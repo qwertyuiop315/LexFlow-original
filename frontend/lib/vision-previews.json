@@ -1,0 +1,32 @@
+{
+  "idforge-face-rvc-1": {
+    "path": "/vision-previews/idforge-face-rvc-1.mp4",
+    "sha256": "7997a842bbaef7cfb9fd48a0b24cd83418b29e526e01269b5f33067e230ee1f6",
+    "original_sha256": "3af83c1d432961711132c9b52b3ba28e2f677fc6c3490428cd856caef776563c",
+    "conversion": "H.264 yuv420p / AAC; compatibility copy; original retained"
+  },
+  "idforge-lip-tts-1": {
+    "path": "/vision-previews/idforge-lip-tts-1.mp4",
+    "sha256": "4d9841a1008f666d0c8150ae123d4428b3a0c7371a7f12681557e6b9c26162d1",
+    "original_sha256": "9f82fb9220000fa5d6c9bd6e71541bd926ad2baff9ffc9bc25abdad9431acb28",
+    "conversion": "H.264 yuv420p / AAC; compatibility copy; original retained"
+  },
+  "chug-short-source": {
+    "path": "/vision-previews/chug-short-source.mp4",
+    "sha256": "126febd6b59c2b533286a4fa5f56d7f1f5c25cab65054d9d52c166b97717ac90",
+    "original_sha256": "3434431f001d8601a019e9cde39200d10c910eb2840e96ae04bd634fd28c8a4d",
+    "conversion": "H.264 yuv420p / AAC; compatibility copy; original retained"
+  },
+  "chug-chain-source": {
+    "path": "/vision-previews/chug-chain-source.mp4",
+    "sha256": "6698e5b08f24838b2ecf7d3134bd13234b22cb61eef3020489fb0553f55f54e1",
+    "original_sha256": "9791418cc82af88a49a40dba8d8cb26b6df90cc5e83984b5b01ea18f44581f7c",
+    "conversion": "H.264 yuv420p / AAC; compatibility copy; original retained"
+  },
+  "stall-real-source": {
+    "path": "/vision-previews/stall-real-source.mp4",
+    "sha256": "b90b974a0ac50f9ab3eb7dee62d7b1807f723ac02c165ddae51b80f9e310d364",
+    "original_sha256": "ad1533bcab244199ad28653efd5fd418d0d9e6479e13383651c74f141f94f0d3",
+    "conversion": "H.264 yuv420p / AAC; compatibility copy; original retained"
+  }
+}

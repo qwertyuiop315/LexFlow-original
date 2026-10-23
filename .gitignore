@@ -1,0 +1,37 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+.env*
+!**/.env.example
+frontend/.next/
+frontend/node_modules/
+frontend/tsconfig.tsbuildinfo
+backend/data/
+backend/app/uploads/
+backend/reports/
+*.db
+*.sqlite
+*.sqlite3
+.coverage
+htmlcov/
+.vercel/
+artifacts/
+dist/
+frontend/test-results/
+*.tar.gz
+*.tar.gz.sha256
+
+# Local workspaces, downloaded upstream repositories, and debug evidence.
+.external/
+.xdg/
+.dbg/
+.playwright-cli/
+.local-vision/
+.local-tools/
+debug-*.md
+
+# Runtime and tooling output.
+*.log
+backend/.vercel/
+frontend/.vercel/

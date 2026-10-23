@@ -1,0 +1,48 @@
+[
+  {
+    "id": "asv-2000031",
+    "title": "ASVspoof 合成语音 2000031",
+    "label": "synthetic",
+    "path": "/open-source-forensics/multimodal-detector/DF_E_2000031.flac",
+    "source": "https://github.com/adit9852/Deepfake-Detector/blob/main/audios/DF_E_2000031.flac",
+    "publisher": "ASVspoof / Deepfake-Detector",
+    "license": "Repository MIT; original dataset media rights not independently cleared",
+    "sha256": "23d57ff50f02d9051ed6cd32356a6ca7a9cb79aefd1ed4b84d39846682097306",
+    "duration": 3.008
+  },
+  {
+    "id": "asv-2000027",
+    "title": "ASVspoof 合成语音 2000027",
+    "label": "synthetic",
+    "path": "/open-source-forensics/multimodal-detector/DF_E_2000027.flac",
+    "source": "https://github.com/adit9852/Deepfake-Detector/blob/main/audios/DF_E_2000027.flac",
+    "publisher": "ASVspoof / Deepfake-Detector",
+    "license": "Repository MIT; original dataset media rights not independently cleared",
+    "sha256": "26102cfda907f084fb1c95171c722e9a3ce54f8f1411fb7b55de6b4c7601f78e",
+    "duration": 1.856
+  },
+  {
+    "id": "asv-2000028",
+    "title": "ASVspoof 合成语音 2000028",
+    "label": "synthetic",
+    "path": "/open-source-forensics/multimodal-detector/DF_E_2000028.flac",
+    "source": "https://github.com/adit9852/Deepfake-Detector/blob/main/audios/DF_E_2000028.flac",
+    "publisher": "ASVspoof / Deepfake-Detector",
+    "license": "Repository MIT; original dataset media rights not independently cleared",
+    "sha256": "7caa898be721a5ec6d925c5131629a54888e9329275ac03e70b3677786ab6c46",
+    "duration": 1.5101
+  },
+  {
+    "id": "librispeech-human",
+    "title": "有声书朗读 · 真实录音",
+    "label": "real",
+    "path": "/audio-examples/librispeech-human.flac",
+    "source": "https://www.openslr.org/12",
+    "publisher": "LibriSpeech / OpenSLR",
+    "license": "CC BY 4.0",
+    "archive": "https://www.openslr.org/resources/12/test-clean.tar.gz",
+    "member": "LibriSpeech/test-clean/6930/75918/6930-75918-0000.flac",
+    "sha256": "9ce35224156f071ab58eb7feb8a5ceae600f6f9f353da2a6cbf797b6b1ac8a23",
+    "duration": 3.505
+  }
+]

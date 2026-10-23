@@ -1,0 +1,371 @@
+from __future__ import annotations
+
+from typing import Any, Optional
+
+from fastapi import APIRouter, Depends
+from fastapi.responses import JSONResponse
+from sqlalchemy import or_
+from sqlalchemy.orm import Session
+
+from .. import models, schemas
+from ..clock import utc_now
+from ..database import get_db
+from ..utils import from_json, to_json
+
+
+router = APIRouter(tags=["evidence"])
+
+
+# Target types that may only reference a *confirmed* artifact. Enforces the
+# "unconfirmed evidence cannot be referenced" rule from Prompt 09.
+_CONFIRMATION_REQUIRED_TARGETS = {"fact", "legal_source", "document_section"}
+
+
+class _EvidenceError(Exception):
+    """Internal control-flow error carrying a consistent 4xx JSON payload."""
+
+    def __init__(self, status_code: int, detail: str, recovery: str) -> None:
+        super().__init__(detail)
+        self.status_code = status_code
+        self.detail = detail
+        self.recovery = recovery
+
+
+def _error_response(error: _EvidenceError) -> JSONResponse:
+    return JSONResponse(
+        status_code=error.status_code,
+        content={"detail": error.detail, "recovery": error.recovery},
+    )
+
+
+def _require_case(db: Session, case_id: int) -> models.Case:
+    case = (
+        db.query(models.Case)
+        .filter(models.Case.id == case_id, models.Case.deleted_at.is_(None))
+        .first()
+    )
+    if not case:
+        raise _EvidenceError(
+            404,
+            f"未找到案件 {case_id}，或该案件已被删除。",
+            "请确认 case_id 是否正确，或改用一个未删除的案件后重试。",
+        )
+    return case
+
+
+def _require_artifact(db: Session, artifact_id: int) -> models.EvidenceArtifact:
+    artifact = (
+        db.query(models.EvidenceArtifact)
+        .filter(
+            models.EvidenceArtifact.id == artifact_id,
+            models.EvidenceArtifact.deleted_at.is_(None),
+        )
+        .first()
+    )
+    if not artifact:
+        raise _EvidenceError(
+            404,
+            f"未找到证据 {artifact_id}，或该证据已被软删除。",
+            "请确认 artifact id 是否正确；被删除的证据不可再复核、引用或派生。",
+        )
+    return artifact
+
+
+def _decode(value: Optional[str]) -> Any:
+    if not value:
+        return None
+    return from_json(value, None)
+
+
+def _artifact_out(artifact: models.EvidenceArtifact) -> schemas.EvidenceArtifactOut:
+    return schemas.EvidenceArtifactOut(
+        id=artifact.id,
+        case_id=artifact.case_id,
+        artifact_type=artifact.artifact_type,
+        title=artifact.title,
+        source_type=artifact.source_type,
+        original_filename=artifact.original_filename,
+        mime_type=artifact.mime_type,
+        size=artifact.size,
+        duration=artifact.duration,
+        dimensions=artifact.dimensions,
+        source_sha256=artifact.source_sha256,
+        derived_sha256=artifact.derived_sha256,
+        storage_policy=artifact.storage_policy,
+        confidentiality_level=artifact.confidentiality_level,
+        status=artifact.status,
+        model_hash=artifact.model_hash,
+        engine=artifact.engine,
+        payload=_decode(artifact.payload),
+        created_by=artifact.created_by,
+        created_at=artifact.created_at,
+        updated_at=artifact.updated_at,
+        deleted_at=artifact.deleted_at,
+    )
+
+
+def _review_out(review: models.EvidenceReview) -> schemas.EvidenceReviewOut:
+    return schemas.EvidenceReviewOut(
+        id=review.id,
+        artifact_id=review.artifact_id,
+        reviewer=review.reviewer,
+        decision=review.decision,
+        note=review.note,
+        reviewed_at=review.reviewed_at,
+    )
+
+
+def _link_out(link: models.EvidenceLink) -> schemas.EvidenceLinkOut:
+    return schemas.EvidenceLinkOut(
+        id=link.id,
+        artifact_id=link.artifact_id,
+        target_type=link.target_type,
+        target_id=link.target_id,
+        relation=link.relation,
+        created_at=link.created_at,
+    )
+
+
+def _derivation_out(derivation: models.EvidenceDerivation) -> schemas.EvidenceDerivationOut:
+    return schemas.EvidenceDerivationOut(
+        id=derivation.id,
+        parent_artifact_id=derivation.parent_artifact_id,
+        child_artifact_id=derivation.child_artifact_id,
+        operation=derivation.operation,
+        tool_name=derivation.tool_name,
+        tool_version=derivation.tool_version,
+        model_hash=derivation.model_hash,
+        parameters=_decode(derivation.parameters),
+        started_at=derivation.started_at,
+        completed_at=derivation.completed_at,
+    )
+
+
+@router.post("/cases/{case_id}/evidence-artifacts", response_model=schemas.EvidenceArtifactOut)
+def create_evidence_artifact(
+    case_id: int,
+    body: schemas.EvidenceArtifactCreate,
+    db: Session = Depends(get_db),
+):
+    try:
+        case = _require_case(db, case_id)
+
+        # Fold an optional idempotency handle into the stored engine payload so a
+        # replayed request returns the existing artifact instead of duplicating.
+        engine_payload = body.payload
+        if body.operation_id:
+            if isinstance(engine_payload, dict):
+                engine_payload = {**engine_payload, "operation_id": body.operation_id}
+            elif engine_payload is None:
+                engine_payload = {"operation_id": body.operation_id}
+            else:
+                engine_payload = {"operation_id": body.operation_id, "value": engine_payload}
+
+            dedup_query = db.query(models.EvidenceArtifact).filter(
+                models.EvidenceArtifact.case_id == case.id,
+                models.EvidenceArtifact.deleted_at.is_(None),
+            )
+            if body.source_sha256 is None:
+                dedup_query = dedup_query.filter(models.EvidenceArtifact.source_sha256.is_(None))
+            else:
+                dedup_query = dedup_query.filter(models.EvidenceArtifact.source_sha256 == body.source_sha256)
+            for existing in dedup_query.all():
+                existing_payload = from_json(existing.payload, None)
+                if isinstance(existing_payload, dict) and existing_payload.get("operation_id") == body.operation_id:
+                    return _artifact_out(existing)
+
+        artifact = models.EvidenceArtifact(
+            case_id=case.id,
+            artifact_type=body.artifact_type,
+            title=body.title,
+            source_type=body.source_type,
+            original_filename=body.original_filename,
+            mime_type=body.mime_type,
+            size=body.size,
+            duration=body.duration,
+            dimensions=body.dimensions,
+            source_sha256=body.source_sha256,
+            derived_sha256=body.derived_sha256,
+            storage_policy=body.storage_policy,
+            confidentiality_level=body.confidentiality_level,
+            status=body.status,
+            model_hash=body.model_hash,
+            engine=body.engine,
+            payload=to_json(engine_payload) if engine_payload is not None else None,
+            created_by=body.created_by,
+        )
+        db.add(artifact)
+        db.commit()
+        db.refresh(artifact)
+        return _artifact_out(artifact)
+    except _EvidenceError as error:
+        db.rollback()
+        return _error_response(error)
+
+
+@router.get("/cases/{case_id}/evidence-artifacts", response_model=list[schemas.EvidenceArtifactOut])
+def list_evidence_artifacts(case_id: int, db: Session = Depends(get_db)):
+    try:
+        case = _require_case(db, case_id)
+        artifacts = (
+            db.query(models.EvidenceArtifact)
+            .filter(
+                models.EvidenceArtifact.case_id == case.id,
+                models.EvidenceArtifact.deleted_at.is_(None),
+            )
+            .order_by(models.EvidenceArtifact.id.desc())
+            .all()
+        )
+        return [_artifact_out(artifact) for artifact in artifacts]
+    except _EvidenceError as error:
+        return _error_response(error)
+
+
+@router.get("/evidence-artifacts/{artifact_id}", response_model=schemas.EvidenceArtifactOut)
+def get_evidence_artifact(artifact_id: int, db: Session = Depends(get_db)):
+    try:
+        artifact = _require_artifact(db, artifact_id)
+        return _artifact_out(artifact)
+    except _EvidenceError as error:
+        return _error_response(error)
+
+
+@router.post("/evidence-artifacts/{artifact_id}/reviews", response_model=schemas.EvidenceReviewOut)
+def create_evidence_review(
+    artifact_id: int,
+    body: schemas.EvidenceReviewCreate,
+    db: Session = Depends(get_db),
+):
+    try:
+        artifact = _require_artifact(db, artifact_id)
+        # Reviews are append-only; existing decisions are never overwritten.
+        review = models.EvidenceReview(
+            artifact_id=artifact.id,
+            reviewer=body.reviewer,
+            decision=body.decision,
+            note=body.note,
+        )
+        db.add(review)
+        # Only an explicit confirmation promotes the artifact; other decisions are
+        # recorded without mutating the artifact status.
+        if body.decision == "confirmed":
+            artifact.status = "confirmed"
+            artifact.updated_at = utc_now()
+        db.commit()
+        db.refresh(review)
+        return _review_out(review)
+    except _EvidenceError as error:
+        db.rollback()
+        return _error_response(error)
+
+
+@router.post("/evidence-artifacts/{artifact_id}/links", response_model=schemas.EvidenceLinkOut)
+def create_evidence_link(
+    artifact_id: int,
+    body: schemas.EvidenceLinkCreate,
+    db: Session = Depends(get_db),
+):
+    try:
+        artifact = _require_artifact(db, artifact_id)
+        if body.target_type in _CONFIRMATION_REQUIRED_TARGETS and artifact.status != "confirmed":
+            raise _EvidenceError(
+                409,
+                (
+                    f"证据 {artifact.id} 当前状态为 “{artifact.status}”，未经确认不可被 "
+                    f"{body.target_type} 引用。"
+                ),
+                (
+                    "请先调用 POST /evidence-artifacts/{id}/reviews 并提交 decision=confirmed "
+                    "完成复核，证据状态变为 confirmed 后再建立引用。"
+                ),
+            )
+        link = models.EvidenceLink(
+            artifact_id=artifact.id,
+            target_type=body.target_type,
+            target_id=body.target_id,
+            relation=body.relation,
+        )
+        db.add(link)
+        db.commit()
+        db.refresh(link)
+        return _link_out(link)
+    except _EvidenceError as error:
+        db.rollback()
+        return _error_response(error)
+
+
+@router.get("/evidence-artifacts/{artifact_id}/lineage", response_model=schemas.EvidenceLineageOut)
+def get_evidence_lineage(artifact_id: int, db: Session = Depends(get_db)):
+    try:
+        artifact = _require_artifact(db, artifact_id)
+        derivations = (
+            db.query(models.EvidenceDerivation)
+            .filter(
+                or_(
+                    models.EvidenceDerivation.parent_artifact_id == artifact.id,
+                    models.EvidenceDerivation.child_artifact_id == artifact.id,
+                )
+            )
+            .order_by(models.EvidenceDerivation.id)
+            .all()
+        )
+        reviews = (
+            db.query(models.EvidenceReview)
+            .filter(models.EvidenceReview.artifact_id == artifact.id)
+            .order_by(models.EvidenceReview.id)
+            .all()
+        )
+        links = (
+            db.query(models.EvidenceLink)
+            .filter(models.EvidenceLink.artifact_id == artifact.id)
+            .order_by(models.EvidenceLink.id)
+            .all()
+        )
+        return schemas.EvidenceLineageOut(
+            artifact=_artifact_out(artifact),
+            derivations=[_derivation_out(item) for item in derivations],
+            reviews=[_review_out(item) for item in reviews],
+            links=[_link_out(item) for item in links],
+        )
+    except _EvidenceError as error:
+        return _error_response(error)
+
+
+@router.delete("/evidence-artifacts/{artifact_id}", response_model=schemas.EvidenceArtifactOut)
+def delete_evidence_artifact(artifact_id: int, db: Session = Depends(get_db)):
+    try:
+        artifact = _require_artifact(db, artifact_id)
+        now = utc_now()
+        # Soft-delete only: the row is retained for audit; it is marked invalid.
+        artifact.deleted_at = now
+        artifact.status = "invalid"
+        artifact.updated_at = now
+
+        # Cascade to derived (child) artifacts so downstream evidence is flagged
+        # as superseded rather than silently orphaned. Never hard-delete.
+        child_ids = [
+            row.child_artifact_id
+            for row in db.query(models.EvidenceDerivation)
+            .filter(models.EvidenceDerivation.parent_artifact_id == artifact.id)
+            .all()
+        ]
+        if child_ids:
+            children = (
+                db.query(models.EvidenceArtifact)
+                .filter(
+                    models.EvidenceArtifact.id.in_(set(child_ids)),
+                    models.EvidenceArtifact.deleted_at.is_(None),
+                    models.EvidenceArtifact.status.notin_(["superseded", "invalid"]),
+                )
+                .all()
+            )
+            for child in children:
+                child.status = "superseded"
+                child.updated_at = now
+
+        db.commit()
+        db.refresh(artifact)
+        return _artifact_out(artifact)
+    except _EvidenceError as error:
+        db.rollback()
+        return _error_response(error)

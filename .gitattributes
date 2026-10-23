@@ -1,0 +1,12 @@
+backend/models/**/*.onnx filter=lfs diff=lfs merge=lfs -text
+backend/models/**/*.safetensors filter=lfs diff=lfs merge=lfs -text
+*.pptx binary
+*.docx binary
+*.pdf binary
+*.mp4 binary
+*.webm binary
+*.wav binary
+*.flac binary
+*.jpg binary
+*.jpeg binary
+*.png binary

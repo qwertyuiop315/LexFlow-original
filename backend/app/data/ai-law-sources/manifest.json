@@ -1,0 +1,92 @@
+[
+  {
+    "id": "ip",
+    "url": "https://www.court.gov.cn/zixun/xiangqing/462881.html",
+    "retrieved_at": "2026-10-13",
+    "sha256": "d081d8be63d8e305508c880faa72bc406aef090c411f4377c01a9fed341161d6",
+    "bytes": 37146,
+    "snapshot": "ip.html",
+    "state": "retrieved"
+  },
+  {
+    "id": "personality",
+    "url": "https://www.court.gov.cn/zixun/xiangqing/467511.html",
+    "retrieved_at": "2026-10-13",
+    "sha256": "fe0e47a2bf44fe183af2a8e41046ad8b05ccc4dee3fa50f127ac2db495ed22a6",
+    "bytes": 32233,
+    "snapshot": "personality.html",
+    "state": "retrieved"
+  },
+  {
+    "id": "opinion",
+    "url": "https://www.court.gov.cn/zixun/xiangqing/511101.html",
+    "retrieved_at": "2026-10-13",
+    "sha256": "b7577f510806ed76d06e8de2a60d3718d92f9fb29c01d2e1a091bac017d940ad",
+    "bytes": 43010,
+    "snapshot": "opinion.html",
+    "state": "retrieved"
+  },
+  {
+    "id": "analysis",
+    "url": "https://enipc.court.gov.cn/zh-cn/news/view-6039.html",
+    "retrieved_at": "2026-10-13",
+    "sha256": "7ac042be1cec45ea0a378c7864013be7c142c53364fcdf49c261b16a6f3e804f",
+    "bytes": 106893,
+    "snapshot": "analysis.html",
+    "state": "retrieved"
+  },
+  {
+    "id": "voice",
+    "url": "https://www.zsfy.gov.cn/article/view/cateid/7382/id/49267.html",
+    "retrieved_at": "2026-10-13",
+    "sha256": "97b9c7eba368977fca56bc93557406dbf843e18a73d480d9f365f0519ec0153b",
+    "bytes": 39062,
+    "snapshot": "voice.html",
+    "state": "retrieved"
+  },
+  {
+    "id": "image",
+    "url": "https://www.bjrd.gov.cn/zyfb/zt/16j2crdh2024/bgjd/lygzbg/202401/t20240123_3543208.html",
+    "retrieved_at": "2026-10-13",
+    "sha256": "d3737e827365da57a839d6b202411fabdbcd5d8aa125d77a4cd0a2c9298ab09e",
+    "bytes": 17861,
+    "snapshot": "image.html",
+    "state": "retrieved"
+  },
+  {
+    "id": "review",
+    "url": "https://www.shszfy.gov.cn/detail.jhtml?id=2025051909080633860ec82bf948302e",
+    "retrieved_at": "2026-10-13",
+    "sha256": "01eca0e074f10019db0e488a880eb1faaee5a3b059f3a271dfbf80fb5dfe8c0b",
+    "bytes": 93423,
+    "snapshot": "review.html",
+    "state": "retrieved"
+  },
+  {
+    "id": "copyright",
+    "url": "https://www.ncac.gov.cn/xxfb/flfg/flfg_532/202103/t20210309_50530.html",
+    "retrieved_at": "2026-10-13",
+    "sha256": "e27fccf5c3a0f29439d7e165f09e4e3d148ac301c16f71d0210339c175cca4f3",
+    "bytes": 122716,
+    "snapshot": "copyright.html",
+    "state": "retrieved"
+  },
+  {
+    "id": "evidence",
+    "url": "https://www.court.gov.cn/fabu/xiangqing/212721.html",
+    "retrieved_at": "2026-10-13",
+    "sha256": "0888578b5664df81c9468a4f0994fee9fde468caac76e42f97dadab3fe4ac89e",
+    "bytes": 53391,
+    "snapshot": "evidence.html",
+    "state": "retrieved"
+  },
+  {
+    "id": "civil",
+    "url": "https://fjca.miit.gov.cn/zwgk/zcwj/wjfb/art/2020/art_9f0ef44677164c5eb3a5585bf82a07cb.html",
+    "retrieved_at": "2026-10-13",
+    "sha256": "ea56579c4a150ccd45a846d795084a5149cf5f1d157b4694dfe4fab30c4ff205",
+    "bytes": 355024,
+    "snapshot": "civil.html",
+    "state": "retrieved"
+  }
+]

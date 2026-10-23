@@ -1,0 +1,103 @@
+services:
+  - type: web
+    name: lexflow-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lexflow-db
+          property: connectionString
+      - key: CORS_ORIGINS
+        sync: false
+      - key: CORS_ORIGIN_REGEX
+        value: 'https://.*\.vercel\.app'
+      - key: LEXFLOW_SEED_DEMO
+        value: "false"
+      - key: LLM_PROVIDER
+        value: deepseek
+      - key: LLM_MODEL
+        value: deepseek-chat
+      - key: ZHIPU_API_KEY
+        sync: false
+      - key: ZHIPU_MODEL
+        value: glm-4-flash-250414
+      - key: ZHIPU_BASE_URL
+        value: https://open.bigmodel.cn/api/paas/v4/
+      - key: ALLOW_LOCAL_AI_FALLBACK
+        value: "false"
+      - key: LEGAL_REASONING_TIMEOUT_SECONDS
+        value: "90"
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: DEEPSEEK_MODEL
+        value: deepseek-chat
+      - key: DEEPSEEK_BASE_URL
+        value: https://api.deepseek.com
+      - key: MOONSHOT_API_KEY
+        sync: false
+      - key: ADMIN_SETTINGS_TOKEN
+        sync: false
+      - key: LEXFLOW_ACCESS_TOKEN
+        sync: false
+      - key: API_KEY_ENCRYPTION_SECRET
+        sync: false
+      - key: LEXFLOW_ENV
+        value: production
+      - key: LEGAL_RESEARCH_PROVIDER
+        value: pkulaw
+      - key: PKULAW_MCP_URL
+        value: https://apim-gateway.pkulaw.com/mcp-law-search-service/mcp
+      - key: PKULAW_MCP_TOKEN
+        sync: false
+      - key: PKULAW_MCP_TIMEOUT_SECONDS
+        value: "10"
+      - key: PKULAW_MCP_MAX_RESULTS
+        value: "20"
+      - key: PKULAW_MCP_VERIFY_TLS
+        value: "true"
+      - key: CASE_RETRIEVAL_PROVIDER
+        value: pkulaw
+      - key: CASE_RETRIEVAL_ALLOW_FAKE
+        value: "false"
+      - key: PKULAW_CASE_MCP_URL
+        value: https://apim-gateway.pkulaw.com/mcp-case-search-service
+      - key: PKULAW_CASE_MCP_TOKEN
+        sync: false
+      - key: PKULAW_CASE_MCP_SEARCH_TOOL
+        value: auto
+      - key: PKULAW_CASE_MCP_TIMEOUT_SECONDS
+        value: "10"
+      - key: PKULAW_CASE_MCP_MAX_RESULTS
+        value: "20"
+      - key: PKULAW_CASE_MCP_VERIFY_TLS
+        value: "true"
+      - key: STORAGE_PROVIDER
+        value: r2
+      - key: S3_ENDPOINT_URL
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_BUCKET_NAME
+        sync: false
+      - key: S3_REGION
+        value: auto
+      - key: MAX_UPLOAD_SIZE_BYTES
+        value: "20971520"
+
+databases:
+  - name: lexflow-db
+    plan: free
+    region: singapore
+    databaseName: lexflow
+    user: lexflow

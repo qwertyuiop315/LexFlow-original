@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="LexFlow">
+  <rect width="64" height="64" rx="14" fill="#173b4f"/>
+  <path d="M16 14h8v28h16v8H16V14Z" fill="#f5f7f5"/>
+  <path d="M31 14h19v8H39v6h10v8H39v14h-8V14Z" fill="#88b7a1"/>
+</svg>

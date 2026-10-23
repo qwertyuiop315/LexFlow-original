@@ -1,0 +1,50 @@
+.ai-law-library { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 24px; min-width: 0; box-shadow: var(--ui-shadow); }
+.ai-law-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.ai-law-heading h2 { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 18px; }
+.ai-law-heading h2 small { font-size: 11px; color: var(--muted); font-weight: 400; }
+.ai-law-loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 48px 0; color: var(--muted); font-size: 13px; }
+.ai-law-error { padding: 12px; color: #b42318; border-radius: 8px; background: #fff1f0; font-size: 13px; }
+.ai-law-case-selector { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-bottom: 20px; }
+.ai-law-case-selector button { display: grid; gap: 8px; text-align: left; padding: 14px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; color: var(--ink); transition: background 180ms,border-color 180ms; }
+.ai-law-case-selector button strong { font-size: 13px; line-height: 1.7; font-weight: 500; }
+.ai-law-case-selector button small { font-size: 11px; color: var(--muted); }
+.ai-law-case-selector button[aria-pressed="true"] { background: var(--court-subtle); border-color: var(--court-border); }
+.ai-law-case-detail { padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-subtle); }
+.ai-law-case-detail > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.ai-law-case-detail header span { color: var(--court); font-size: 11px; }
+.ai-law-case-detail header h3 { color: var(--ink); font-size: 20px; line-height: 1.7; margin-block: 7px; }
+.ai-law-case-detail header p { font-size: 12px; color: var(--muted); }
+.ai-law-detail-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px; padding-block: 24px; }
+.ai-law-detail-grid section { min-width: 0; }
+.ai-law-detail-grid h4 { color: var(--court); font-size: 14px; margin-bottom: 10px; }
+.ai-law-detail-grid p, .ai-law-detail-grid li, .ai-law-detail-grid strong { color: var(--ink-subtle); font-size: 13px; line-height: 1.9; font-weight: 400; }
+.ai-law-detail-grid p { margin-bottom: 9px; }
+.ai-law-detail-grid strong { display: block; border-left: 3px solid var(--court-border); padding-left: 12px; margin-top: 14px; color: var(--ink); }
+.ai-law-detail-grid ul { list-style: disc; padding-left: 18px; }
+.ai-law-case-detail footer { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; border-top: 1px solid var(--line); padding-top: 15px; font-size: 11px; }
+.ai-law-case-detail footer a { display: inline-flex; align-items: center; gap: 5px; }
+.ai-law-case-detail details { margin-left: auto; max-width: 100%; color: var(--muted); }
+.ai-law-library code { display: block; overflow-wrap: anywhere; font-size: 10px; line-height: 2; }
+.ai-law-library summary { cursor: pointer; }
+.ai-law-technical-record { display:flex; align-items:center; flex-wrap:wrap; gap:10px; padding:12px; border:1px solid var(--court-border); background:var(--court-subtle); border-radius:9px; color:var(--court); font-size:12px; }
+.ai-law-technical-record span { min-width:0; overflow-wrap:anywhere; flex:1; }
+.ai-law-template-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.ai-law-template-grid button { display: grid; grid-template-columns: 20px 1fr; align-items: center; text-align: left; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 11px; color: var(--ink); background: var(--surface); }
+.ai-law-template-grid button span { grid-column: 2; color: var(--muted); font-size: 11px; }
+.ai-law-template-grid button strong { font-size: 13px; line-height: 1.7; }
+.ai-law-template-grid button[aria-pressed="true"] { color: var(--court); background: var(--court-subtle); border-color: var(--court-border); }
+.ai-law-document-form { display: grid; gap: 18px; margin-bottom: 24px; }
+.ai-law-document-form label { display: grid; gap: 8px; font-size: 12px; color: var(--muted); min-width: 0; }
+.ai-law-document-form :is(input,select,textarea) { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; width: 100%; min-width: 0; background: var(--surface); color: var(--ink); font-size: 13px; }
+.ai-law-form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.ai-law-generate { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.ai-law-document-preview { margin-top: 24px; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.ai-law-document-preview header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+.ai-law-document-preview header > div:last-child { display: flex; flex-wrap: wrap; gap: 8px; }
+.ai-law-document-preview h3 { font-size: 22px; color: var(--ink); }
+.ai-law-document-preview header p { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.ai-law-document-preview section { margin-block: 22px; }
+.ai-law-document-preview h4 { font-size: 16px; color: var(--court); margin-bottom: 10px; }
+.ai-law-document-preview li { font-size: 13px; line-height: 2; color: var(--ink-subtle); overflow-wrap: anywhere; white-space: pre-wrap; list-style: disc; margin: 7px 0 7px 20px; }
+@media(max-width:800px) { .ai-law-library { padding: 18px; } .ai-law-case-selector,.ai-law-template-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .ai-law-detail-grid { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:500px) { .ai-law-case-selector,.ai-law-template-grid,.ai-law-form-grid { grid-template-columns:minmax(0,1fr); } .ai-law-case-detail,.ai-law-document-preview { padding:16px; } .ai-law-case-detail header h3 { font-size:18px; } }

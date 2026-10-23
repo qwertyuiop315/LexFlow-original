@@ -1,0 +1,4366 @@
+{
+  "schema": "lexflow.original.handoff.v1",
+  "kind": "source",
+  "created_at": "2026-10-23T13:10:14.348932+00:00",
+  "source_directory": "LexFlow-workbench",
+  "file_count": 868,
+  "total_uncompressed_bytes": 45138049,
+  "includes_uncommitted_source": true,
+  "excludes": [
+    "Jianwei variants",
+    "old deployment copies",
+    "installed dependencies",
+    "build caches",
+    "git internals",
+    "real environment files",
+    "credentials",
+    "local databases",
+    "uploaded originals",
+    "training weights"
+  ],
+  "files": [
+    {
+      "path": ".dockerignore",
+      "bytes": 725,
+      "sha256": "61e301d15d4d2c18173058180759b54815997c00c4abb5854c0a0449a9227278"
+    },
+    {
+      "path": ".gitattributes",
+      "bytes": 276,
+      "sha256": "b09706914df8658e190454f19872f5fd217a37ea044716931f3b0139c45e2bb0"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 570,
+      "sha256": "b637e7d57b71d338e8ce457e42bf9f124e2749d1ca9a591bcb47af48d4c18733"
+    },
+    {
+      "path": ".vercelignore",
+      "bytes": 567,
+      "sha256": "172f0ea37828af927af4f4bec78a115e85c5377a708d5df519fb9707ca7effeb"
+    },
+    {
+      "path": "AIGC-DEMO.md",
+      "bytes": 5469,
+      "sha256": "da86f6162bb963ee9a81348e5b244fadfb45f7bd47e47ff57619a4099869ab97"
+    },
+    {
+      "path": "AIGC-V2-VALIDATION.md",
+      "bytes": 7684,
+      "sha256": "951325ae030f0a7ae790bd9f25d5c9f308643985a76af7f59f4be10bd34404d5"
+    },
+    {
+      "path": "AIGC-WORKSPACE-UPDATE.md",
+      "bytes": 6724,
+      "sha256": "72832b683e633d0b04c79adcc7a37631e583b908ba38da92a77aa59ad0d001d6"
+    },
+    {
+      "path": "CLOUD-DEPLOYMENT.md",
+      "bytes": 1308,
+      "sha256": "257bf4344bb63706e8cf039d4daee8391d0926c2b7fa39d01f3cfa036a59aa97"
+    },
+    {
+      "path": "DEPLOYMENT.md",
+      "bytes": 36517,
+      "sha256": "4475284eea0776eab3e43d84494809e2a774189492151bc4e16cf436834ffac8"
+    },
+    {
+      "path": "Dockerfile",
+      "bytes": 1830,
+      "sha256": "96575ec6b18989c9cda16ddb6af8c0b6431ec57091b0f93d2c42f1adc606c495"
+    },
+    {
+      "path": "Frontend-Backend-API-Matrix.md",
+      "bytes": 3638,
+      "sha256": "96ac5386e3ed99776c788e168fa685f80c574a753715d9b7c96b52e789464b26"
+    },
+    {
+      "path": "LEXFLOW-COMPREHENSIVE-IMPROVEMENT-PROMPTS-2026-09-09.md",
+      "bytes": 39432,
+      "sha256": "01ae0394b0bf1c7473c2c5793f4ee364657bd0ee87380861ef0c557d5b160c06"
+    },
+    {
+      "path": "LOCAL-ACCEPTANCE.md",
+      "bytes": 17025,
+      "sha256": "d6636190365c90840ff4433dd09f9ddfd759dcea4cda7e4be98662847f979cb9"
+    },
+    {
+      "path": "LOCAL-VISION.md",
+      "bytes": 5887,
+      "sha256": "980ae72f7f3ef933535f77f2fec414073e990348b57303fb11a62c0a2af802eb"
+    },
+    {
+      "path": "LOCAL-WINDOWS.md",
+      "bytes": 15481,
+      "sha256": "38d04635300cee8fc4100f81da9c2376058b95b730df9b2a74484aaad002651e"
+    },
+    {
+      "path": "Legal Research Architecture Audit.md",
+      "bytes": 9985,
+      "sha256": "05300c8f4a992403bf1b791a0a89598701adda1ff0034ce2f7973ec2e13def22"
+    },
+    {
+      "path": "LegalResearch-Architecture-Report.md",
+      "bytes": 7877,
+      "sha256": "1fba57846aaaca1d55b44e4bb2574c1aa12246e3cbfc902daa2079fb549de444"
+    },
+    {
+      "path": "LegalResearch-E2E-Test.md",
+      "bytes": 2799,
+      "sha256": "12173978ede5149d5cee8adcd9e8395e79d1fd4c63dba464a7d4ad4d74c520d8"
+    },
+    {
+      "path": "LexFlow-Audit-Report-2026-08-04.md",
+      "bytes": 3568,
+      "sha256": "f2b94caff1041f941dcb4a008f57cdc3098e808f4204d5903437ab818f78a7f9"
+    },
+    {
+      "path": "LexFlow-Demo-Validation-Checklist.md",
+      "bytes": 3973,
+      "sha256": "30646950ca7cf0cb675ad7b94149ad07271360cfc365386733299a8287b3e8ef"
+    },
+    {
+      "path": "LexFlow-End-to-End-Test.md",
+      "bytes": 2955,
+      "sha256": "dc1188deeda01f222921377eb3515d896cfe549d1c9f2b5b026dbac944c200d2"
+    },
+    {
+      "path": "LexFlow-Evidence-Intelligence-Domain-Reasoning-Report.md",
+      "bytes": 4810,
+      "sha256": "a600fb0af627814848214db6af4f82fcda1a8a3d2cc333bfc3eb308668c78110"
+    },
+    {
+      "path": "LexFlow-Legal-Intelligence-Validation-Report.md",
+      "bytes": 18256,
+      "sha256": "0955df90ddfc2333258fca6306d3dade3498573e30b2748a4fd838ce21f72de2"
+    },
+    {
+      "path": "LexFlow-Legal-Methodology-Hardening-Report.md",
+      "bytes": 9465,
+      "sha256": "d3ef0a5455904286fd814e3d68eebea557e2e51c01a98bdbb4bae2b6725ebd90"
+    },
+    {
+      "path": "LexFlow-Optimization-Report-2026-08-15.md",
+      "bytes": 10272,
+      "sha256": "5d749d4b50911e1f6acfaddfcffca9f50fc48b343fb098656493b326a14e4bb1"
+    },
+    {
+      "path": "LexFlow-Production-Deployment-Report.md",
+      "bytes": 5067,
+      "sha256": "9dacbd318493c3229a6a9413e2ba5958e641a4d7d111fd9aae1842570a933b1f"
+    },
+    {
+      "path": "LexFlow-Production-Readiness-Report.md",
+      "bytes": 7389,
+      "sha256": "d078d427242b0835503b01b8cea0dfa8e4c8bd20c873d3e9c0335b5b834718ae"
+    },
+    {
+      "path": "LexFlow-Professionalization-Report.md",
+      "bytes": 13648,
+      "sha256": "fd6cafced4d46bfbd72cc618d4a010f062890b72ff14c10b48c6de6d9330284e"
+    },
+    {
+      "path": "LexFlow-Release-Readiness-Report.md",
+      "bytes": 4460,
+      "sha256": "c1a84e7738d57d04f4c63c4a2cbc8bd311532d8093dfb2703a2f7cf5493877d5"
+    },
+    {
+      "path": "LexFlow-Review-Remediation-Report.md",
+      "bytes": 5898,
+      "sha256": "9a753cac55b092f5319e17390d139992c8fb3fb4ef6845d2246d13a2f3ed1fb9"
+    },
+    {
+      "path": "LexFlow-Skill-Architecture-Sprint-Report.md",
+      "bytes": 7193,
+      "sha256": "560869eb89b7f2769cca22b5ddf6be9e41966451dca11a3cd1018881d8da2d08"
+    },
+    {
+      "path": "LexFlow-Skill-Runtime-Sprint-Report.md",
+      "bytes": 6572,
+      "sha256": "796207d926cb0e8dc599c75855959b27a11aee820eb9892ba5e9ffe51e897691"
+    },
+    {
+      "path": "LexFlow-UI-Final-Acceptance-Report.md",
+      "bytes": 6534,
+      "sha256": "de169ef3bd80751e445bfc2e626b4acec6acb9d2f158fdae81928b8ea5b41ea9"
+    },
+    {
+      "path": "LexFlow-UI-Redesign-Final-Report.md",
+      "bytes": 3785,
+      "sha256": "70d6de68dcbc2475d7768a92ff7fec57dc2e9ac7c3a97c2bb317b061058f4229"
+    },
+    {
+      "path": "LexFlow-UIUX-Redesign-Plan.md",
+      "bytes": 6361,
+      "sha256": "14ac4a20a7d75c93917072c3cd2da8eb94b4fbd9be594065376470de3512e5dc"
+    },
+    {
+      "path": "LexFlow-Workflow-Transition-Audit-Report.md",
+      "bytes": 2960,
+      "sha256": "bbbff5bb3a384f0be4d0f1ea350396632b045ada4a7dcd583e18fffd4b7b4f84"
+    },
+    {
+      "path": "README.md",
+      "bytes": 19808,
+      "sha256": "ba614d601d2ced3ddc6cd4b30c78912464724e8232eef623e7bc76cc2e1e0967"
+    },
+    {
+      "path": "RECORDING-GUIDE.md",
+      "bytes": 8082,
+      "sha256": "0d5ab8c95d456ec03cb9ee92f14c8f9f11e962b26c23b302e3ffc84834faddb2"
+    },
+    {
+      "path": "REPOSITORY-IMPORT.md",
+      "bytes": 1393,
+      "sha256": "721181e30e425faaa4f7e31cb95095920dde450ac6cb53ed44e37530fb8b9b62"
+    },
+    {
+      "path": "THIRD-PARTY-NOTICE.md",
+      "bytes": 1623,
+      "sha256": "2b74fc63a88390d0a23330f475d6be182f8bdd64f5053401d2455c2f6f6a7aa8"
+    },
+    {
+      "path": "backend/.dockerignore",
+      "bytes": 46,
+      "sha256": "d69378ea07f62dbad685278528ed94ecce3253586d36e9966a53d8d2c5980058"
+    },
+    {
+      "path": "backend/.env.example",
+      "bytes": 1805,
+      "sha256": "0823795543a9218baea522ae97ac2a874ea2fbc7466309213c3daad37692422b"
+    },
+    {
+      "path": "backend/.python-version",
+      "bytes": 6,
+      "sha256": "8dfda54ba2f66ab3a8ebab460f4338bbeea1fb1e0f85ce06fe3530aa3c64679b"
+    },
+    {
+      "path": "backend/Dockerfile",
+      "bytes": 510,
+      "sha256": "6e8d6ccac129860f17d1aaf96378c2a74fcb4e33d72e2d77833318ff74e57b8d"
+    },
+    {
+      "path": "backend/alembic.ini",
+      "bytes": 609,
+      "sha256": "22b3d7beb7cf80d6b21b54c7d04c3cf088caddf1ba0df5083a393207e3d1bddf"
+    },
+    {
+      "path": "backend/alembic/env.py",
+      "bytes": 1439,
+      "sha256": "37561586590b30b1aaecb8fe92a5d686a69f90779817c46ac13833b325adaa8c"
+    },
+    {
+      "path": "backend/alembic/script.py.mako",
+      "bytes": 617,
+      "sha256": "a5ac647137cc264669781005aca8642744b3666272769fbeb55cb83c5bdee2c3"
+    },
+    {
+      "path": "backend/alembic/versions/0001_baseline.py",
+      "bytes": 13532,
+      "sha256": "92eac6ccffbbf1b52e0ec3142073331fbe2946b860d1b16a5ff1b17ceba39cd5"
+    },
+    {
+      "path": "backend/alembic/versions/0002_mvp2_documents_fact_sources.py",
+      "bytes": 6984,
+      "sha256": "577f59ead649f24a09d4c429ac15b6c5fef925b32a38b3c79123b10eea5c6c4d"
+    },
+    {
+      "path": "backend/alembic/versions/0003_demo_redactions.py",
+      "bytes": 3825,
+      "sha256": "82cff7ebc2b93ba0fda1117e1484ec988ea081636b3dd76775fc5e15faf30d47"
+    },
+    {
+      "path": "backend/alembic/versions/0004_workflow_version_lineage.py",
+      "bytes": 6796,
+      "sha256": "4cf38c63bc94f5f567c11b18eafa8a98b6cf383c25613c12f35f2ab6c2d02557"
+    },
+    {
+      "path": "backend/alembic/versions/0005_analysis_version_lineage.py",
+      "bytes": 1101,
+      "sha256": "09f4a812150c91b84cee6c94e58ce77497b2edd6f6fc63f86035fdc37e580e0e"
+    },
+    {
+      "path": "backend/alembic/versions/0006_report_version_lineage.py",
+      "bytes": 1228,
+      "sha256": "6393e4231b4cb812b856125b0fbd78cae049d47fb83540e2d2238a7214520652"
+    },
+    {
+      "path": "backend/alembic/versions/0007_mvp2_redaction_entity_metadata.py",
+      "bytes": 3411,
+      "sha256": "6e0948cf32d4c48852deab8b4f71c9fc267c023848a922eff656f222b762dd2a"
+    },
+    {
+      "path": "backend/alembic/versions/0008_legal_research.py",
+      "bytes": 13011,
+      "sha256": "748cf1f6478c1a49379ab8cb2c4257d4e057df15055b5428d0a0f2b722dba65b"
+    },
+    {
+      "path": "backend/alembic/versions/0009_case_retrieval.py",
+      "bytes": 14001,
+      "sha256": "337e732449136c66a2b5dedd51c94e3fdfe5326e5bacd8f0c2c51ac05434da0b"
+    },
+    {
+      "path": "backend/alembic/versions/0010_case_lifecycle.py",
+      "bytes": 892,
+      "sha256": "b01c3af55d8d5b7d8a52504a79362abc7a30d6b3be26ad498c5489d6ec40b0b3"
+    },
+    {
+      "path": "backend/alembic/versions/0011_issue_quality.py",
+      "bytes": 1455,
+      "sha256": "54028ca79bd45a45845d0fc631c2bf67249db55f4add55987d4b4594f7d5cb59"
+    },
+    {
+      "path": "backend/alembic/versions/0012_legal_reasoning_engine.py",
+      "bytes": 18259,
+      "sha256": "47b69c266b4f4f645f72e88ef82ec1db389abc8a45202f0b06c22c1e86581482"
+    },
+    {
+      "path": "backend/alembic/versions/0013_llm_gateway.py",
+      "bytes": 1994,
+      "sha256": "33ef026e10492d2ec33099080e012c831bb632d4ecb1edcaad9cfa688939094a"
+    },
+    {
+      "path": "backend/alembic/versions/0014_skill_audit.py",
+      "bytes": 690,
+      "sha256": "666a3993325e41b29383927b83ae81c4f7dcc1b0165d620d5b83df8b79b3132b"
+    },
+    {
+      "path": "backend/alembic/versions/0015_legal_research_intelligence.py",
+      "bytes": 8491,
+      "sha256": "e397f539a8456442ff173cbe125c79f32b0188ded5f3404eaa5483b11e86c98a"
+    },
+    {
+      "path": "backend/alembic/versions/0016_skill_execution_policy_audit.py",
+      "bytes": 1745,
+      "sha256": "5319efdc3d406d892af6b3b1cf7193f6e3dcec0056f0fac088e780d3c0cb884e"
+    },
+    {
+      "path": "backend/alembic/versions/0017_evidence_artifacts.py",
+      "bytes": 7615,
+      "sha256": "8d572255b615fb3742f327380b92b23e78078d8036a281bb3fc31197a43dbe43"
+    },
+    {
+      "path": "backend/app/__init__.py",
+      "bytes": 2,
+      "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    {
+      "path": "backend/app/agents/decision_trace.py",
+      "bytes": 675,
+      "sha256": "418d1e69dc02c14b249ca040c4968d306e8b3755c363e81270072a8cd18c4cf9"
+    },
+    {
+      "path": "backend/app/agents/document_parser.py",
+      "bytes": 2608,
+      "sha256": "ea6b23fcd555ad2c3448ce85d7d2abef626ace66a4e742763ead4a49044f297c"
+    },
+    {
+      "path": "backend/app/agents/draft_agent.py",
+      "bytes": 1119,
+      "sha256": "5125d85add5fed89a8e3bf2c91e212b1d1a4086e35fc2ccd05310069a27e3ca1"
+    },
+    {
+      "path": "backend/app/agents/evidence_agent.py",
+      "bytes": 7135,
+      "sha256": "82bbb0de57f93cdc6f3b9daf02013400a4b17c3c95a3bee05210c3f2dacf4167"
+    },
+    {
+      "path": "backend/app/agents/legal_memory.py",
+      "bytes": 597,
+      "sha256": "5d5d6c7ca9f6f367ec4155321149b728a3402933d80701509176b363f3172270"
+    },
+    {
+      "path": "backend/app/agents/llm_provider.py",
+      "bytes": 838,
+      "sha256": "978b528362568b959bfe66c27b6dc1353f875b4f87e8af690df7996d2cbeae58"
+    },
+    {
+      "path": "backend/app/agents/p0_workflow.py",
+      "bytes": 5070,
+      "sha256": "37143f65a49ae9948de77e16042bf08b7a534ec6ce851b715ecf349275b1f808"
+    },
+    {
+      "path": "backend/app/agents/p1_workflow.py",
+      "bytes": 19450,
+      "sha256": "2571c3a51e0fb8917c59af39e7a64bc313f342df5f66e7345878c27c71edb4aa"
+    },
+    {
+      "path": "backend/app/agents/research_agent.py",
+      "bytes": 1223,
+      "sha256": "72a2d6613cf917307d5131d02df640fcc8d02b828e90f73f19563ff7facbaafe"
+    },
+    {
+      "path": "backend/app/agents/research_connectors.py",
+      "bytes": 667,
+      "sha256": "10c71ba444177041cca66f9389c2e817049deea1e685cedb6d2c83ffef44408e"
+    },
+    {
+      "path": "backend/app/agents/risk_agent.py",
+      "bytes": 960,
+      "sha256": "e7c9af34e98d0ef85928fe013c4262db90e4e8a3332c01f03c4b15f8dd2e5a11"
+    },
+    {
+      "path": "backend/app/agents/similarity_search.py",
+      "bytes": 1873,
+      "sha256": "12d26ebcbc9f1486cc9e82b55af4e71e83aa47c33ed8fb4050fb50103064b891"
+    },
+    {
+      "path": "backend/app/agents/structured_schemas.py",
+      "bytes": 1803,
+      "sha256": "858a1fa88ad4c6366638172aadb7aeefa49ca23b2ac8b76ec2f00afde03ba149"
+    },
+    {
+      "path": "backend/app/api/__init__.py",
+      "bytes": 325,
+      "sha256": "fb133e565e4eb2f465d28167bbf0617a15504604c7cebf17dfe2baacb3ca73b5"
+    },
+    {
+      "path": "backend/app/api/ai_legal_workbench.py",
+      "bytes": 7655,
+      "sha256": "7b7c04d29fc01fbdd7e51281fc6c6136052bf6db82d2c1f85c9e3d27c4095725"
+    },
+    {
+      "path": "backend/app/api/case_comparison.py",
+      "bytes": 4321,
+      "sha256": "d43f5addf62c6395e7e255a416dcec657f20a9e0235cecf98e83da2b0f1decc8"
+    },
+    {
+      "path": "backend/app/api/case_retrieval.py",
+      "bytes": 10568,
+      "sha256": "457dc91972d1cee7471be9c7c3ea112d080cb353d79d1278f512f51083890892"
+    },
+    {
+      "path": "backend/app/api/content_matters.py",
+      "bytes": 10423,
+      "sha256": "9415f78a9ce83e650bb8e94492c7a349b8f2e6b1e9f2c921346dc970bbaa1984"
+    },
+    {
+      "path": "backend/app/api/evidence.py",
+      "bytes": 13829,
+      "sha256": "5375116ea8ef9f2748acfbe7a54d49f63ae5f43bf362621d8fa54e82f6c4d18e"
+    },
+    {
+      "path": "backend/app/api/flagship.py",
+      "bytes": 918,
+      "sha256": "7dc843fb8c99c647bfcfac9f4ddf5e6e3273376d6cd27826d9b3884f82c69b87"
+    },
+    {
+      "path": "backend/app/api/local_forensics.py",
+      "bytes": 6718,
+      "sha256": "e6cde4112a9aa2b24b132616f20a82c6a808bdb17f9a91724e068be8393925c9"
+    },
+    {
+      "path": "backend/app/api/local_ocr.py",
+      "bytes": 1478,
+      "sha256": "311dae950818daf2be4094daa03ebb537cc8fe081781bd433b0f73f84b22bfc6"
+    },
+    {
+      "path": "backend/app/api/local_vision.py",
+      "bytes": 8463,
+      "sha256": "541dc2589bae0f07cbc238972f3c760e68343b95f855331a7cffac453e062ce2"
+    },
+    {
+      "path": "backend/app/api/video_comparison.py",
+      "bytes": 6376,
+      "sha256": "1c29b463a11d513b8ad39e7e594870c0c915608510ef11765f25a8f66b76ae42"
+    },
+    {
+      "path": "backend/app/clock.py",
+      "bytes": 196,
+      "sha256": "fdb2ba83fd44cf306aab0c0b3bd16cef866df14f8e3727b70b0e047b117d5c6f"
+    },
+    {
+      "path": "backend/app/data/ai-law-catalog.json",
+      "bytes": 18544,
+      "sha256": "9861ae291b3c62c83076dcfb6dd3ddc00591a9d157e59c01251331cb72834077"
+    },
+    {
+      "path": "backend/app/data/ai-law-sources/analysis.html",
+      "bytes": 106893,
+      "sha256": "7ac042be1cec45ea0a378c7864013be7c142c53364fcdf49c261b16a6f3e804f"
+    },
+    {
+      "path": "backend/app/data/ai-law-sources/civil.html",
+      "bytes": 355024,
+      "sha256": "ea56579c4a150ccd45a846d795084a5149cf5f1d157b4694dfe4fab30c4ff205"
+    },
+    {
+      "path": "backend/app/data/ai-law-sources/copyright.html",
+      "bytes": 122716,
+      "sha256": "e27fccf5c3a0f29439d7e165f09e4e3d148ac301c16f71d0210339c175cca4f3"
+    },
+    {
+      "path": "backend/app/data/ai-law-sources/evidence.html",
+      "bytes": 53391,
+      "sha256": "0888578b5664df81c9468a4f0994fee9fde468caac76e42f97dadab3fe4ac89e"
+    },
+    {
+      "path": "backend/app/data/ai-law-sources/image.html",
+      "bytes": 17861,
+      "sha256": "d3737e827365da57a839d6b202411fabdbcd5d8aa125d77a4cd0a2c9298ab09e"
+    },
+    {
+      "path": "backend/app/data/ai-law-sources/ip.html",
+      "bytes": 37146,
+      "sha256": "d081d8be63d8e305508c880faa72bc406aef090c411f4377c01a9fed341161d6"
+    },
+    {
+      "path": "backend/app/data/ai-law-sources/manifest.json",
+      "bytes": 3109,
+      "sha256": "81814845d90f1c0545d7b7c899d77219acf4c966c707ac864ebd764cc1c34adb"
+    },
+    {
+      "path": "backend/app/data/ai-law-sources/opinion.html",
+      "bytes": 43010,
+      "sha256": "b7577f510806ed76d06e8de2a60d3718d92f9fb29c01d2e1a091bac017d940ad"
+    },
+    {
+      "path": "backend/app/data/ai-law-sources/personality.html",
+      "bytes": 32233,
+      "sha256": "fe0e47a2bf44fe183af2a8e41046ad8b05ccc4dee3fa50f127ac2db495ed22a6"
+    },
+    {
+      "path": "backend/app/data/ai-law-sources/review.html",
+      "bytes": 93423,
+      "sha256": "01eca0e074f10019db0e488a880eb1faaee5a3b059f3a271dfbf80fb5dfe8c0b"
+    },
+    {
+      "path": "backend/app/data/ai-law-sources/voice.html",
+      "bytes": 39062,
+      "sha256": "97b9c7eba368977fca56bc93557406dbf843e18a73d480d9f365f0519ec0153b"
+    },
+    {
+      "path": "backend/app/database.py",
+      "bytes": 1873,
+      "sha256": "d9c657dbaa8b96f73919774839561a6ed79e172a222e863f33d0a61df97085b1"
+    },
+    {
+      "path": "backend/app/deployment/__init__.py",
+      "bytes": 84,
+      "sha256": "73fc7a740cddd7fb436c87048e5d430d02a60d297ce89807e7eb43d4269ebaa5"
+    },
+    {
+      "path": "backend/app/deployment/modal_gateway.py",
+      "bytes": 12724,
+      "sha256": "1a0764f736b9c98961ec7af5c945374a20564d67918ca6cd87e17a99f3f0cb32"
+    },
+    {
+      "path": "backend/app/main.py",
+      "bytes": 258215,
+      "sha256": "5072dd4c8521b114b8a422c0142c70370b77f00c04a786b28818aac5ddb249bc"
+    },
+    {
+      "path": "backend/app/mock/ai_generated_image_case.txt",
+      "bytes": 695,
+      "sha256": "818a30fa8183a6c679c5ee3061739c1119580e49e9a63b18dd05ca437d08fe9a"
+    },
+    {
+      "path": "backend/app/mock/contract_case.txt",
+      "bytes": 1428,
+      "sha256": "df07666fb2d4f50c7e8d78db8d3da1013db2e9540c6b789d0ea075c37e9d4dae"
+    },
+    {
+      "path": "backend/app/mock/labor_law_rules.json",
+      "bytes": 952,
+      "sha256": "ea199e5ed456107a6816eb623f35b252a82d184b5735fee5bee86f280fcbf48d"
+    },
+    {
+      "path": "backend/app/mock/sample_memory.json",
+      "bytes": 1030,
+      "sha256": "50ade59294e14f7e8294ca3514f21ed916d9867b1fa3a9e0feb30f3e11d264a6"
+    },
+    {
+      "path": "backend/app/models.py",
+      "bytes": 73365,
+      "sha256": "afc7dedf54766e8c727d1dab792f3e5b2bbcf4bd0f9a8a10a8bdb7c2b31c13d5"
+    },
+    {
+      "path": "backend/app/schemas.py",
+      "bytes": 45454,
+      "sha256": "895c5d6a446becabe91855ec02cb22a98958ef831a5bf98842295b6a84015ef1"
+    },
+    {
+      "path": "backend/app/services/__init__.py",
+      "bytes": 66,
+      "sha256": "32ec80fde15e51acd90bf5b5c65fd2f900522919935af489f098e47b87545981"
+    },
+    {
+      "path": "backend/app/services/ai_legal_export.py",
+      "bytes": 4505,
+      "sha256": "ac2be11528ad971287caeab80002fc2f5b850addcf0379525d4b7db16f31edb5"
+    },
+    {
+      "path": "backend/app/services/ai_legal_workbench.py",
+      "bytes": 17757,
+      "sha256": "d4bd56c366cf3cb002776352719a804fe8a92ff6abd46de11aeb1254711c4f3e"
+    },
+    {
+      "path": "backend/app/services/aigc_comparison.py",
+      "bytes": 2078,
+      "sha256": "353b5564a4ce41e6bb91247a1abfe83b3bc531a88c11314e739da2a8e8ab2e92"
+    },
+    {
+      "path": "backend/app/services/aigc_detector.py",
+      "bytes": 6210,
+      "sha256": "9f95f935ef06d1432de9733963314361fc251b679b3b24052d4c88d383537659"
+    },
+    {
+      "path": "backend/app/services/aigc_preprocessing.py",
+      "bytes": 1710,
+      "sha256": "4f6216b95ac74b966cc53b5af6b254f294a7b8e7363f0991206e4372f659a042"
+    },
+    {
+      "path": "backend/app/services/aigc_sampling.py",
+      "bytes": 7661,
+      "sha256": "9649b6c19b97e1dd18d189f2830f733e7a61b3c49d0b1d66aab9de01c9e0af39"
+    },
+    {
+      "path": "backend/app/services/case_comparison/__init__.py",
+      "bytes": 83,
+      "sha256": "ed6b17d70af78080c51e812b6c685b0dd12d34d62bec736e459a4bf3c9e2677d"
+    },
+    {
+      "path": "backend/app/services/case_comparison/errors.py",
+      "bytes": 691,
+      "sha256": "de6e679add728d0a05584614f94e26cfefcba9adf6d406b985289c2ddafb60bb"
+    },
+    {
+      "path": "backend/app/services/case_comparison/prompts.py",
+      "bytes": 489,
+      "sha256": "41ef17582bdf73639ee9d5396ed5d76a622c3ff492f83270a9d36b1b63f10117"
+    },
+    {
+      "path": "backend/app/services/case_comparison/schemas.py",
+      "bytes": 1636,
+      "sha256": "54e71eef5c39a297b3899e0c6527114342167a18ea67e74afed968e4460816f9"
+    },
+    {
+      "path": "backend/app/services/case_comparison/service.py",
+      "bytes": 20039,
+      "sha256": "978a4aff837d6412945610515187b5b7ea0a284b4bdd5df51c7afdaa7cd51f9b"
+    },
+    {
+      "path": "backend/app/services/case_comparison/validator.py",
+      "bytes": 2888,
+      "sha256": "008b54806a5eb40d80586b743f0fc36331bfcb2013f5e0a062a41b0f4493763d"
+    },
+    {
+      "path": "backend/app/services/case_map_updates.py",
+      "bytes": 7754,
+      "sha256": "131303b2a570200da204b6c6f9ada04fa05ad9d28d8581d28570331a87538a5c"
+    },
+    {
+      "path": "backend/app/services/case_overview.py",
+      "bytes": 12082,
+      "sha256": "a7640779cc7f377a7961e055e6107af0a10d3368198b22c6313e0cf59bd51376"
+    },
+    {
+      "path": "backend/app/services/case_retrieval/__init__.py",
+      "bytes": 145,
+      "sha256": "10d213e037c934cf6617bec461966130ca81a041bb996c9655629aaa100ea8c9"
+    },
+    {
+      "path": "backend/app/services/case_retrieval/client.py",
+      "bytes": 286,
+      "sha256": "5facb75523f0ccb1111690fb1425ef1a56dec70696df1533aa418b85351f24c0"
+    },
+    {
+      "path": "backend/app/services/case_retrieval/errors.py",
+      "bytes": 1148,
+      "sha256": "dcfa41220c77be90bf72fdbb18c419d800510ffc931fd50225f929fbb26dd7eb"
+    },
+    {
+      "path": "backend/app/services/case_retrieval/normalizer.py",
+      "bytes": 3545,
+      "sha256": "b8953eb332a80cae7297ba056061493042ecc520c46b9ef469abdcdd95d504f9"
+    },
+    {
+      "path": "backend/app/services/case_retrieval/privacy.py",
+      "bytes": 1842,
+      "sha256": "8add7bd7373120c55934e4fb55c6052fc449f08ef989492d0b766bd2692d215c"
+    },
+    {
+      "path": "backend/app/services/case_retrieval/providers/__init__.py",
+      "bytes": 274,
+      "sha256": "e5de2ac8f1d7b47d33dfabe7058c956404d104ab5883f705217691fb410d07c6"
+    },
+    {
+      "path": "backend/app/services/case_retrieval/providers/factory.py",
+      "bytes": 6588,
+      "sha256": "4ce9cd6aeae777083b753e0c0404a6e82f20d11f73fef37b75325f9d060432d8"
+    },
+    {
+      "path": "backend/app/services/case_retrieval/providers/fake.py",
+      "bytes": 2875,
+      "sha256": "4434454c10e8ae41be89d63f67793dbda73087093e584d1b404a212026b5eebc"
+    },
+    {
+      "path": "backend/app/services/case_retrieval/providers/pkulaw.py",
+      "bytes": 4098,
+      "sha256": "953345ba90f7e2868783572c539dbeaf29c1ec405316ab3fbf0a8c599f0fc7ba"
+    },
+    {
+      "path": "backend/app/services/case_retrieval/providers/pkulaw_schemas.py",
+      "bytes": 19509,
+      "sha256": "c2678a4e47f6d448d05cb0e522609c9b12bee83c5925b6e252707c20fce2a7d5"
+    },
+    {
+      "path": "backend/app/services/case_retrieval/query_builder.py",
+      "bytes": 4585,
+      "sha256": "6faac42f38bef1cafb19aacd1885358492166f899bdd4e92f68077733fb79a56"
+    },
+    {
+      "path": "backend/app/services/case_retrieval/schemas.py",
+      "bytes": 4870,
+      "sha256": "ed5d1b3a9424c07adaca8dc3f93c78349fb52a84ebef4b74efebb4259ba43d2e"
+    },
+    {
+      "path": "backend/app/services/case_retrieval/service.py",
+      "bytes": 51912,
+      "sha256": "be4e2c37453281b00d08d2e84760441e6777691fae4b5e552fda6ddc06643369"
+    },
+    {
+      "path": "backend/app/services/case_retrieval/validator.py",
+      "bytes": 815,
+      "sha256": "01fdee63a7f3bd6b44c5b674d81a529d10fc3c240070027b5b48a369086e2de7"
+    },
+    {
+      "path": "backend/app/services/document_files.py",
+      "bytes": 4647,
+      "sha256": "5472032ce17a52a6f830e894f878b0a37d4843a16cd85596469e1fedba5647e4"
+    },
+    {
+      "path": "backend/app/services/flagship_case_expansion.py",
+      "bytes": 33449,
+      "sha256": "485d69fe01c0e0febcb74d2ed6d147b1a9d9ea7936e283e0de5f8f3a4f4d03b2"
+    },
+    {
+      "path": "backend/app/services/flagship_catalog.py",
+      "bytes": 31000,
+      "sha256": "13c9f396d292ecaf48155b9b67adebae1c4ed8292b87328d9169527969ac2e9c"
+    },
+    {
+      "path": "backend/app/services/forensic_pdf.py",
+      "bytes": 8407,
+      "sha256": "23e44b6ecd4d751e39c64f06ba46c853bd089670d508a1860017e4fc24e3a003"
+    },
+    {
+      "path": "backend/app/services/forensic_runs.py",
+      "bytes": 22529,
+      "sha256": "5d768d21329322d85f4e8a0604eaa1566b37724d491fdfec2a8add0d67277ec9"
+    },
+    {
+      "path": "backend/app/services/integration_status.py",
+      "bytes": 13064,
+      "sha256": "23393c17fa2b02f5b96f982b93144405a11a03ad60511ffb278bcca1340fce10"
+    },
+    {
+      "path": "backend/app/services/issue_quality.py",
+      "bytes": 6509,
+      "sha256": "dd49727458c1e53fa8bdeaf1d22a9ff15c88dd5b24f7784f3d7a8fa3147d6d90"
+    },
+    {
+      "path": "backend/app/services/legal_intelligence_validation/__init__.py",
+      "bytes": 722,
+      "sha256": "8901a59fa4215300501f82d3d01557f300afc8ba30c45964e240da13a8d2db29"
+    },
+    {
+      "path": "backend/app/services/legal_intelligence_validation/dataset.py",
+      "bytes": 16156,
+      "sha256": "405fda2bffde863f7240df29af0d76c208ad555b51393e4c03cf522759a1cd41"
+    },
+    {
+      "path": "backend/app/services/legal_intelligence_validation/evaluator.py",
+      "bytes": 18102,
+      "sha256": "0c54695a145d7c9c4653ccf881ffebb501142aa81d5c97689005a8dba3f19e35"
+    },
+    {
+      "path": "backend/app/services/legal_intelligence_validation/metrics.py",
+      "bytes": 4159,
+      "sha256": "6c5e54396d908c3dc873656e96e8a49ee0254121b10361a552ad497f72482982"
+    },
+    {
+      "path": "backend/app/services/legal_intelligence_validation/report.py",
+      "bytes": 4190,
+      "sha256": "46eb46495c3e69cd7883bfbf34b1e393915e8ade084fc4b83e06f2642e9cd659"
+    },
+    {
+      "path": "backend/app/services/legal_intelligence_validation/schemas.py",
+      "bytes": 2748,
+      "sha256": "e90282ed93d72672afe08019737a36b1e1128cf65f696043bf8605471742d336"
+    },
+    {
+      "path": "backend/app/services/legal_opinion.py",
+      "bytes": 7531,
+      "sha256": "af3a30a9cdd3d954fe6ac91293a450d1b0504f8ecc3b97a19fbcad6d9f648138"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/__init__.py",
+      "bytes": 1030,
+      "sha256": "6e90a4e26fb71cfe3b61873b76f5b14b3f0f1d8b4a368858a4a43a69a232815b"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/benchmark/__init__.py",
+      "bytes": 459,
+      "sha256": "ffe8c8f0b122328826d31e6f05959ab343089764b3debddb21c4e9694eda5376"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/benchmark/cases.py",
+      "bytes": 17652,
+      "sha256": "74f1a4fc94071610e324f087e04c226ff3c8748ec843e6f3760db2454fb3f971"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/benchmark/environment.py",
+      "bytes": 1244,
+      "sha256": "9efdf066db9c5fd740f0b591095e12c73f83508ba40bd9661e2bb2a223a8ab4f"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/benchmark/failures.py",
+      "bytes": 3398,
+      "sha256": "fae2eef0cc2a5f1a6743beb42fd4d7b64aa2cf5009e45e7fa465ea4068718b95"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/benchmark/report.py",
+      "bytes": 9005,
+      "sha256": "a8cfaaccbd72c85390d957a2bbbe685e277e7ba1de400a41441bd4bd2184a8ad"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/benchmark/runner.py",
+      "bytes": 7873,
+      "sha256": "2c9465d5d781389715f2f49b2c3165d5715d574d5101faf3cf3076cec00da3ea"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/benchmark/schemas.py",
+      "bytes": 4696,
+      "sha256": "c779850002934dd1163fcfd1229a861325ab306dee5fab7ac6511f206b3325b9"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/benchmark/scorer.py",
+      "bytes": 7615,
+      "sha256": "e0183f964f16c9dfa564ac27a39b002962fc1c92c4c3f506f6f802a6c0fa6eaf"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/benchmark/suites.py",
+      "bytes": 754,
+      "sha256": "073dc610054bfa42854fef7a2ab84d49d4d46515a381588c0357c0bd04225746"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/claim_integration.py",
+      "bytes": 6666,
+      "sha256": "640d81810adddc1b99451e8422f4fd61d83c788dd9777aa34b90c26780bd04d5"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/context_builder.py",
+      "bytes": 10860,
+      "sha256": "db8c8836952acfa75fb295c9c4c22174281a56b4cf1b793c31a666532f1db753"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/controlled_generation.py",
+      "bytes": 14030,
+      "sha256": "194e67f6bcdf9fab14fad12c3d6c2984b2451f09da528e7aed01bb8f8bd47981"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/errors.py",
+      "bytes": 2172,
+      "sha256": "1b10a54154a573657caf5b75cb7ecf80a8520201e6a0bd0349af592c50f4a492"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/frameworks/__init__.py",
+      "bytes": 316,
+      "sha256": "eb0f7a13067c1b7ff53470f728fab5e112dfff317cf95836589a40ad723a0399"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/frameworks/base.py",
+      "bytes": 965,
+      "sha256": "f49b15a8b2d3828b12840160381c36b381066e15097044a5c5104b65be461370"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/frameworks/contract_breach_v1.py",
+      "bytes": 8491,
+      "sha256": "01a7f6fe061f104a12c9f94ea3091af48b9e55a88d422850533db1350bb78836"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/hashing.py",
+      "bytes": 2448,
+      "sha256": "16f2cb7f9fa4bda0517afed6a2e1c85fcfab5981561fe7ea3260cac5aa426de0"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/input_boundary.py",
+      "bytes": 4261,
+      "sha256": "d11eeaf784951e038518d37633e669b7cd064a0b90a349cee5053b612211027e"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/prompts/__init__.py",
+      "bytes": 725,
+      "sha256": "76b1a9cd56d7eeee4e31c071880aa909d03e3ebbfbd15bde105362490dd5b540"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/prompts/contract_reasoning_v1.py",
+      "bytes": 3049,
+      "sha256": "f58dfb99c6fa7b533bc994e309553583e91ade4859140e52dbfa254aa9acb6f1"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/prompts/contract_reasoning_v2.py",
+      "bytes": 5180,
+      "sha256": "d248254100bc9ba4afca31f4b611c8e2ee60a17e89524e1ac97af0efcb96000a"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/prompts/controlled_reasoning_v1.py",
+      "bytes": 3936,
+      "sha256": "fac0245a133a999048de068230fb6a439fe6b4c9b82720e36062618171924394"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/providers/__init__.py",
+      "bytes": 705,
+      "sha256": "ac240f9a8ca0b57c6621e3da562d4fbdb133043511fa0ad5eaa282d7a48e3c01"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/providers/base.py",
+      "bytes": 6734,
+      "sha256": "9ea793dee86f3161f368549fdb06e5044bd015edb0eed431c9b51dd4b41bbfcf"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/providers/claude_reasoning.py",
+      "bytes": 1814,
+      "sha256": "ba9742efd42d8ca4980be09a6f62d59756d07b4cc6a3b6cfeb69440345e246d6"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/providers/controlled_external.py",
+      "bytes": 4880,
+      "sha256": "db95902f4ae1c22888bd588ab2a5f420f381e776e877ba8128dc35b12defd7b8"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/providers/external_base.py",
+      "bytes": 11555,
+      "sha256": "8efee0251a3f92fe65558e70b99aca7adb04b7bdf71d9a550ce8f3b730e9bd85"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/providers/factory.py",
+      "bytes": 6909,
+      "sha256": "7792bd78b982f4e874576dc1cafacc39b75ac27fd665d5b14ee873ad3d5527a6"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/providers/fake_reasoning.py",
+      "bytes": 4689,
+      "sha256": "fa4b1605c19dbdf54b6a3ba265aa53c5bc2a698a93e99c8a8c9b8c0352e9debe"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/providers/glm_reasoning.py",
+      "bytes": 1914,
+      "sha256": "06e8587989776246a17e3ecaa6601fbcea1acdaa0b1a7ecce56cf5af13ba9ca7"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/providers/openai_compatible_reasoning.py",
+      "bytes": 283,
+      "sha256": "235dc733f5cabdcdc8c35e15c95c92e2b737adbd1843f1653550305346ce457e"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/providers/openai_reasoning.py",
+      "bytes": 1319,
+      "sha256": "ceb7cb70098653afbd2cc7a7d4b201f6cd7c9298b5f6b3db844dbe20f681097d"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/providers/structured_output.py",
+      "bytes": 7171,
+      "sha256": "f51f2579aeb724c3296e5ee64ddd2ebeab7ba54328badf71bc769dd47b4284af"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/providers/transport.py",
+      "bytes": 8937,
+      "sha256": "ea3e082d67ee86fb5fbd809403c770e3b52d116eee75d0b8c97127048cebcc73"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/registry.py",
+      "bytes": 3308,
+      "sha256": "4ef7ba2c28f4d8f863e1b8fbe5063e97ef71624dd4b2f01541fe037938329b54"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/review_service.py",
+      "bytes": 25817,
+      "sha256": "ffd116791ec70e32c437a71db64fa4dcbdaf78f5ee16ea37e43fc260a9842edf"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/router.py",
+      "bytes": 1218,
+      "sha256": "fda807ad212a9624671736c2de64a1a019d47e63bfc5531c5a3313fd80eb6dc8"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/schemas.py",
+      "bytes": 15199,
+      "sha256": "98c1504d1b5bfbaa551a98061c9fcaadf697a2228b17a8b838547af816312b93"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/service.py",
+      "bytes": 15522,
+      "sha256": "10db9960c3a0e56e926b577675cedc39e9ddd9b51dbcd00484b08fb18cab5959"
+    },
+    {
+      "path": "backend/app/services/legal_reasoning/validator.py",
+      "bytes": 9701,
+      "sha256": "462859d2668e3163c8f540f9275d2d113a220a25390b17b1f36edcbc76ebd993"
+    },
+    {
+      "path": "backend/app/services/legal_research/__init__.py",
+      "bytes": 443,
+      "sha256": "0b10dc5a2d4a7176deb1e2c07ad516cc804974fe42435b7ee1076d4e3351b0b7"
+    },
+    {
+      "path": "backend/app/services/legal_research/client.py",
+      "bytes": 714,
+      "sha256": "8b14c54910b21de62ac1026874d7d47c4ee43adf9d5c6d03b8c6e422dd2e5329"
+    },
+    {
+      "path": "backend/app/services/legal_research/errors.py",
+      "bytes": 2667,
+      "sha256": "3e0cc97cb39f5e2f9993b7621aacf078c9108b6677ccd878f282e8a69f43e9c7"
+    },
+    {
+      "path": "backend/app/services/legal_research/normalizer.py",
+      "bytes": 4212,
+      "sha256": "283a65e5376f75dcb17713c861dbf871391c108a0a676c71ef4af339db9872dd"
+    },
+    {
+      "path": "backend/app/services/legal_research/privacy.py",
+      "bytes": 2027,
+      "sha256": "98e2e83c0c33a9a7d81bb7d242e91dead132dbc886ed99c224a475441db94f7b"
+    },
+    {
+      "path": "backend/app/services/legal_research/providers/__init__.py",
+      "bytes": 274,
+      "sha256": "5a24302cf3bd51c507e538ea2a84f05cb523ae32ed6566d34352486839a74a7b"
+    },
+    {
+      "path": "backend/app/services/legal_research/providers/base.py",
+      "bytes": 79,
+      "sha256": "911c967ed7203068c9c0178f0cd87c9d778bb2ea296db17c5c96fd6dc3f41d4e"
+    },
+    {
+      "path": "backend/app/services/legal_research/providers/factory.py",
+      "bytes": 5773,
+      "sha256": "cd4ce6ee2b9344d326fd1176b06117ca6cd004cd651775e05956edc86ba322fa"
+    },
+    {
+      "path": "backend/app/services/legal_research/providers/fake.py",
+      "bytes": 9511,
+      "sha256": "b5670f7cca70ac6c3a6ef7e415fcd117943ad4476c0e4786a25defbea8122783"
+    },
+    {
+      "path": "backend/app/services/legal_research/providers/mcp_transport.py",
+      "bytes": 14032,
+      "sha256": "92405bf65f3966afad2eaa12d17766c4f90623205b6b707cf36342313b275cbd"
+    },
+    {
+      "path": "backend/app/services/legal_research/providers/pkulaw.py",
+      "bytes": 2853,
+      "sha256": "624f01ad5da293f7671e19d830260b9d81977acd11b29a9c688276ae4b171866"
+    },
+    {
+      "path": "backend/app/services/legal_research/providers/pkulaw_schemas.py",
+      "bytes": 13228,
+      "sha256": "427c2c3ccd20bf797a63d37072615f051938c8e9e06fc8afc3d0839cfd88f957"
+    },
+    {
+      "path": "backend/app/services/legal_research/query_builder.py",
+      "bytes": 11411,
+      "sha256": "f3f413606b9abd0e5429d94d397b2f3ea54f937421476c9816c06b3e5376f76c"
+    },
+    {
+      "path": "backend/app/services/legal_research/schemas.py",
+      "bytes": 5083,
+      "sha256": "3a2a308392358d351ed254828f1dcf4be09914819c67f2934c01f0db1bbfb12c"
+    },
+    {
+      "path": "backend/app/services/legal_research/service.py",
+      "bytes": 100513,
+      "sha256": "1e09c0db983f6d40203368e480e9d1f6c919c5aec0213c5ca759bd96f02e674c"
+    },
+    {
+      "path": "backend/app/services/legal_research/validator.py",
+      "bytes": 3052,
+      "sha256": "dca64905eb38b7efa997ff1fd92de11efeccead5a29eedd0c9f7fb17e11595a5"
+    },
+    {
+      "path": "backend/app/services/llm/__init__.py",
+      "bytes": 413,
+      "sha256": "c4f0598145a3ca429635ca76319ebf2354683ca7b7c358833a6f94c7b74240f1"
+    },
+    {
+      "path": "backend/app/services/llm/config.py",
+      "bytes": 5697,
+      "sha256": "e877d91e440f96b3bf7abf2b226e9c178771e1884ce8e8df2d312953b080787d"
+    },
+    {
+      "path": "backend/app/services/llm/gateway.py",
+      "bytes": 15699,
+      "sha256": "5ff4c910173f0352cf9788f3a6ef8ce49777ee298a1d650bb0c46957ac2bb6e3"
+    },
+    {
+      "path": "backend/app/services/local_audio.py",
+      "bytes": 11808,
+      "sha256": "f9dad15d72c12bcd5e065ef45918f6a99964515c8dd90d560fe5a56164ad4707"
+    },
+    {
+      "path": "backend/app/services/local_ocr.py",
+      "bytes": 5943,
+      "sha256": "21720aea0390e2e59bb72f8a7a8b8f2d50ae494033c05f0113c78a1d1003a41b"
+    },
+    {
+      "path": "backend/app/services/local_vision.py",
+      "bytes": 14876,
+      "sha256": "dee42e246b4f56d66e70cb9b2569ce5a368c84ddf6f095eb5e3deacf3ebfac07"
+    },
+    {
+      "path": "backend/app/services/material_scope.py",
+      "bytes": 424,
+      "sha256": "db21da46270b8576ebee2b348fdfb6a0f57c235825c116b14b631865ade6869b"
+    },
+    {
+      "path": "backend/app/services/redaction.py",
+      "bytes": 28021,
+      "sha256": "9ed44bdd9f44ebc7105ce020bce936b42466eebe0de531fdbaea6aa3766fc87c"
+    },
+    {
+      "path": "backend/app/services/redaction_gateway.py",
+      "bytes": 11931,
+      "sha256": "29959c2236e151224559880b18d753c840adbd8ff59415f7def9050410c889a3"
+    },
+    {
+      "path": "backend/app/services/report_docx.py",
+      "bytes": 5777,
+      "sha256": "983fcee5b2428cfb7a311cd49040117bfe451bef72336fda43d1aae84cc5f30c"
+    },
+    {
+      "path": "backend/app/services/secret_store.py",
+      "bytes": 4251,
+      "sha256": "c970923b702a7a04e6104a546c2a45fb899e47404d25a98c9bb37aef46a5f245"
+    },
+    {
+      "path": "backend/app/services/storage.py",
+      "bytes": 16283,
+      "sha256": "08ef424b996acda12107b11c6d50a7209d2f57870d3776df3e11152181249a07"
+    },
+    {
+      "path": "backend/app/services/verified_legal_catalog.py",
+      "bytes": 7433,
+      "sha256": "e9a511f40996e26e6b47a9e36127d41f92c64965dffd52b9001e4198e0f1525d"
+    },
+    {
+      "path": "backend/app/services/version_history.py",
+      "bytes": 13645,
+      "sha256": "7164e5d85021370c3f7d0d1e7aea70e2cdb819a694d8436943ae31661785357e"
+    },
+    {
+      "path": "backend/app/services/versioning/__init__.py",
+      "bytes": 985,
+      "sha256": "05f5eb3dbd8ceaa90fcffd57b8922da1f4054bdb705bcbf458d8ef25ae2e9b09"
+    },
+    {
+      "path": "backend/app/services/versioning/analysis.py",
+      "bytes": 7195,
+      "sha256": "a90f6bc6c88bf1c51f6fc861b3805f622c7127a2487ed439bdb5f78d947f9afb"
+    },
+    {
+      "path": "backend/app/services/versioning/common.py",
+      "bytes": 1964,
+      "sha256": "46762adacadd511be9d821b64bf1770db2433b05d63100e842e2d6a172f1f181"
+    },
+    {
+      "path": "backend/app/services/versioning/fact.py",
+      "bytes": 416,
+      "sha256": "1507c2463661d053c97aef9eb726254db0089b913c0ed9a6ca99d56237d404ec"
+    },
+    {
+      "path": "backend/app/services/versioning/issue.py",
+      "bytes": 420,
+      "sha256": "ffe1adb13d5256b05bb7f34a89bb58b465627c9420bdf0f61be4264e5ad2a145"
+    },
+    {
+      "path": "backend/app/services/versioning/material.py",
+      "bytes": 7494,
+      "sha256": "4092771f0d171cd6679269b360f32be2c2aba85a0a3e0c9f518fe118914f390f"
+    },
+    {
+      "path": "backend/app/services/versioning/report.py",
+      "bytes": 7147,
+      "sha256": "89fac2cad4c408d5b120d668f170895cce7acb1475727b72664ca1fd5ec76892"
+    },
+    {
+      "path": "backend/app/services/video_comparison.py",
+      "bytes": 14603,
+      "sha256": "f15e8b4d1a583d00fdeb4cc8b5f12211e6d80a0b0b1d4c28a7468f6fe0f230cd"
+    },
+    {
+      "path": "backend/app/services/workflow/__init__.py",
+      "bytes": 359,
+      "sha256": "28878cd2f6e1adbfc4217f0fdba816cbfc10d77a67fd58a0ed1a945abe9dc5f1"
+    },
+    {
+      "path": "backend/app/services/workflow/blockers.py",
+      "bytes": 751,
+      "sha256": "3c2eb4a83c2caa4fb3206ae97cdc3a10da64e64e4930f98ecc381a376382798b"
+    },
+    {
+      "path": "backend/app/services/workflow/constants.py",
+      "bytes": 2737,
+      "sha256": "4b28a362539db8638c000b017c74550a31a48f0644995b5321f677a41e240101"
+    },
+    {
+      "path": "backend/app/services/workflow/legacy.py",
+      "bytes": 4936,
+      "sha256": "b34c05735d052b849b9325edcd034d2fa6ab9bbac7f697b34db5bee74d963fd1"
+    },
+    {
+      "path": "backend/app/services/workflow/stale.py",
+      "bytes": 17696,
+      "sha256": "729062f01ed8f8b3394a795f71a4d268869b028ad26debe3d817fc34452d4f73"
+    },
+    {
+      "path": "backend/app/services/workflow/state.py",
+      "bytes": 8009,
+      "sha256": "a56bb8f5ef337037babe9cceac8ec9e9939862a49df172f263daec0822a67478"
+    },
+    {
+      "path": "backend/app/services/workflow/steps/__init__.py",
+      "bytes": 302,
+      "sha256": "85841772fff883eecbe729e378d00e8ea432e74cf5fc3d853328a6cfcc7dd6f0"
+    },
+    {
+      "path": "backend/app/services/workflow/steps/checkers.py",
+      "bytes": 11908,
+      "sha256": "8ab9592d0dc1f9edc4d22e244563566879296c302530eba634f1129e153f9db8"
+    },
+    {
+      "path": "backend/app/skills/__init__.py",
+      "bytes": 1073,
+      "sha256": "d1c4de5cb72912a3841af6891b921fcfb0b3aa2423353fe27caa6c92eb2bb846"
+    },
+    {
+      "path": "backend/app/skills/_build.py",
+      "bytes": 1798,
+      "sha256": "c855e709b6e939c7aecade68a56e066252adda2b01c21943d316905b81df1174"
+    },
+    {
+      "path": "backend/app/skills/base.py",
+      "bytes": 9621,
+      "sha256": "bedefd60422f634ea44c31954893fe8c7e3c93f5b3e67919c8daae75e73ac464"
+    },
+    {
+      "path": "backend/app/skills/contract/__init__.py",
+      "bytes": 143,
+      "sha256": "df31e88a758167be1ac64a5ea2839224c3681fb28875454896e809643e33bcf5"
+    },
+    {
+      "path": "backend/app/skills/contract/breach_analysis_v1.py",
+      "bytes": 3058,
+      "sha256": "cbfcb4708c3f55dd46555520ac0024996b159e4637e7080a862fb9ae48a6464d"
+    },
+    {
+      "path": "backend/app/skills/labor/__init__.py",
+      "bytes": 541,
+      "sha256": "0406d59e3659511dda52fc3d04654fb3cf4082e36ee8f500e8650d2f4835835d"
+    },
+    {
+      "path": "backend/app/skills/labor/employment_relationship_v1.py",
+      "bytes": 6533,
+      "sha256": "854e52b903b342f2dc93ba6ccb50a6f82999cf1d40ba68a66cfc6dfd642dee56"
+    },
+    {
+      "path": "backend/app/skills/labor/termination_analysis_v1.py",
+      "bytes": 4185,
+      "sha256": "89a47f45ec97d9fe415d2eceb8ed928afd6f52ce8d53b79a9ab82bd10af690fc"
+    },
+    {
+      "path": "backend/app/skills/legal_research/__init__.py",
+      "bytes": 363,
+      "sha256": "7c0394bba5079c9b8396a97cf253cbe3c5f96f15c4fe0920e47eaca7fdc198e1"
+    },
+    {
+      "path": "backend/app/skills/legal_research/legal_support_planning_v1.py",
+      "bytes": 22218,
+      "sha256": "4c857a1cb301527131746bc71d0f098c2d40c06ac1ea72bf29272b839f44c53f"
+    },
+    {
+      "path": "backend/app/skills/legal_research/norm_validation_v1.py",
+      "bytes": 9674,
+      "sha256": "8438d2f3c2001787bc0c603168ea5adb6e0f078ae33f7a9127a13111146e865f"
+    },
+    {
+      "path": "backend/app/skills/litigation/__init__.py",
+      "bytes": 395,
+      "sha256": "88e212127553a869771b1e562e8e96b37e64eaa09c2de3ef5ea98192a3dca40c"
+    },
+    {
+      "path": "backend/app/skills/litigation/case_comparison_v1.py",
+      "bytes": 7593,
+      "sha256": "7a5d563c7fe6cde3fe57a408681da8a9ff24453fdaa9d1eea2143cf2d44419c2"
+    },
+    {
+      "path": "backend/app/skills/litigation/claim_analysis_v1.py",
+      "bytes": 13981,
+      "sha256": "afaab20ee876e3daf9c98ca80fc8535c3b989288ed4ad490233d6d053cfc8e63"
+    },
+    {
+      "path": "backend/app/skills/litigation/claim_frameworks.py",
+      "bytes": 8299,
+      "sha256": "c64beb1e18f5e8f74a4e381b17d7b79d91c1da4060494abfc440e7dfe80bb29e"
+    },
+    {
+      "path": "backend/app/skills/litigation/evidence_analysis_v1.py",
+      "bytes": 27236,
+      "sha256": "22f216c397f3e64c1d85d6ab74fefe5f29dd54c68b4f254eb363bbca763ad7be"
+    },
+    {
+      "path": "backend/app/skills/litigation/quality_review_v1.py",
+      "bytes": 3766,
+      "sha256": "f88568246e19a1603695f5d770fd4574e0c793dec5af6f383ed10cba10abedb0"
+    },
+    {
+      "path": "backend/app/skills/registry.py",
+      "bytes": 2349,
+      "sha256": "604edae02747e9746cf71583ab4664c53651b2586de834fd7e9d5ac0b969eb68"
+    },
+    {
+      "path": "backend/app/skills/router.py",
+      "bytes": 3896,
+      "sha256": "cf1f517e87e8fa0c42f0b95ac332e3cd8f991eef431f08119581922f543c18d2"
+    },
+    {
+      "path": "backend/app/skills/runtime/__init__.py",
+      "bytes": 1203,
+      "sha256": "0ceb6d9e4a5eab54844f2712f9ec74dc7b4d2c9483df451ba335afce02c1554f"
+    },
+    {
+      "path": "backend/app/skills/runtime/audit.py",
+      "bytes": 1941,
+      "sha256": "7d5defacadc60e63bc84b860217021e862f631d68644af93a26aecbddd92eeb6"
+    },
+    {
+      "path": "backend/app/skills/runtime/policy.py",
+      "bytes": 2290,
+      "sha256": "fd7403133cd5f7f446d9320d333de5b90b6741c92aa6fe7837ed4c3c1be40ecf"
+    },
+    {
+      "path": "backend/app/skills/runtime/runtime.py",
+      "bytes": 3015,
+      "sha256": "bb4d561e907ae75f689c50d1ec813e4d0c6b0731ea9cb8b3eee72bd2abf7c29d"
+    },
+    {
+      "path": "backend/app/utils.py",
+      "bytes": 1465,
+      "sha256": "e2c75b5ed2242000f7fd5d79953060c2c28b2750859b8aa341d19384320e2861"
+    },
+    {
+      "path": "backend/main.py",
+      "bytes": 2273,
+      "sha256": "7ab703a671ec66138889988879a1038aacbeddb9fdc7dfc8b23e65f5871000de"
+    },
+    {
+      "path": "backend/models/aigc/MODEL_CARD.md",
+      "bytes": 6376,
+      "sha256": "a3be8608b513951b58e3f982dd87cb3eeb8b593c4e37cd919664bd19d75f288e"
+    },
+    {
+      "path": "backend/models/aigc/community/LICENSE",
+      "bytes": 1320,
+      "sha256": "8690a6e37d50304fa8d6e22530bb6e06e9621081808f795bfdee21d57433a443"
+    },
+    {
+      "path": "backend/models/aigc/community/config.json",
+      "bytes": 547,
+      "sha256": "a0273657de7b18486b6a1e22d042d748efd974c2b1d8278c9488510843e9a152"
+    },
+    {
+      "path": "backend/models/aigc/community/preprocessor_config.json",
+      "bytes": 318,
+      "sha256": "880ffe161d4c9fec64f51c68b414dd13aa11c76cb5b8682899053e4c1b6940b7"
+    },
+    {
+      "path": "backend/models/aigc/config.json",
+      "bytes": 814,
+      "sha256": "626fcf9a1eb7a520517734e68100f6db4590ad42a1046518111c43773b0ff4de"
+    },
+    {
+      "path": "backend/models/aigc/manifest.json",
+      "bytes": 3036,
+      "sha256": "0eec42089d78f473d91b98f1affe643fde6a30fb81a7db6917db94abbef3c5d7"
+    },
+    {
+      "path": "backend/models/aigc/preprocessor_config.json",
+      "bytes": 376,
+      "sha256": "ee6588147df4bcd5ca13110900697f7b43b64f07da18a4427fa0d88eae857326"
+    },
+    {
+      "path": "backend/models/aigc/siglip/config.json",
+      "bytes": 1152,
+      "sha256": "4ae0303aff5c84eaeabc3721ccc931a8b2968ed8e1d1a1285159242bf2a36da0"
+    },
+    {
+      "path": "backend/models/aigc/siglip/preprocessor_config.json",
+      "bytes": 418,
+      "sha256": "0540e59bcd8f44c3d097169b846c4745186805fce5a876036f3f8c6d9edfcc32"
+    },
+    {
+      "path": "backend/models/audio/LICENSE",
+      "bytes": 1083,
+      "sha256": "b7290f12e8346f663833ec1c4f9964a84c74cd091db042b3cd680548bdd18a3f"
+    },
+    {
+      "path": "backend/models/audio/MODEL_CARD.md",
+      "bytes": 1795,
+      "sha256": "24387f14af1cb5119e510a6268b606e6608d0e3606f77018e56cd1b57b61f0e5"
+    },
+    {
+      "path": "backend/models/audio/NOTICE",
+      "bytes": 4331,
+      "sha256": "935815a66323ced114b297eb95263528a14330b9cd23922b757a1770ba851f81"
+    },
+    {
+      "path": "backend/models/audio/SILERO_LICENSE",
+      "bytes": 1075,
+      "sha256": "2e63e9a38b6e8fc0c7bc37ce174caca1862870856c6daf5697cfb785e925520b"
+    },
+    {
+      "path": "backend/models/audio/manifest.json",
+      "bytes": 1141,
+      "sha256": "f5f9f526b88cdfc871873701e416a79acdfa3f5510acc27a3bea267eb431226c"
+    },
+    {
+      "path": "backend/models/ocr/LICENSE",
+      "bytes": 11572,
+      "sha256": "85bc35545ccf04bdf4c46b77b1622f27182d84d274a87cedb5016a1516e65dee"
+    },
+    {
+      "path": "backend/models/ocr/README.md",
+      "bytes": 1148,
+      "sha256": "69766836098b36e8ab4b7e40bf40386705a492126ff1eedca895c84aee3edf6a"
+    },
+    {
+      "path": "backend/models/ocr/manifest.json",
+      "bytes": 836,
+      "sha256": "bc6148b1f2ce4bcbc6a9727ae83d6e81a2cfffaf6963c22e85b6af034f0346a1"
+    },
+    {
+      "path": "backend/models/vision/Norfair-LICENSE",
+      "bytes": 1537,
+      "sha256": "da2d60e477c37010e948ff5a11972d8da88c44d96c9756cb41d02a70be26fbbd"
+    },
+    {
+      "path": "backend/models/vision/YOLOX-LICENSE",
+      "bytes": 11572,
+      "sha256": "85bc35545ccf04bdf4c46b77b1622f27182d84d274a87cedb5016a1516e65dee"
+    },
+    {
+      "path": "backend/models/vision/YuNet-LICENSE",
+      "bytes": 1105,
+      "sha256": "0f7785130b92555f4119ec5161b322467722684b2f2f8d548233f9ca5d012fe7"
+    },
+    {
+      "path": "backend/models/vision/manifest.json",
+      "bytes": 1364,
+      "sha256": "a505ae5c7cb1bd81a3b3a41020f77ef4ed4ecc21df5657a000fb37a7e8680ba8"
+    },
+    {
+      "path": "backend/pyproject.toml",
+      "bytes": 816,
+      "sha256": "253d5ae06ff33fce83969777e1445fee35a916ac3e121ad471e675e9193407c1"
+    },
+    {
+      "path": "backend/requirements-aigc-eval.txt",
+      "bytes": 119,
+      "sha256": "351ef54b25c2bb585ab352623b91f5a2c36324fe5597b51f03a64e3edc2a89c6"
+    },
+    {
+      "path": "backend/requirements-cloud.txt",
+      "bytes": 5631,
+      "sha256": "208b1b13943e16f4bca3b1d5d75ccc351333f111aafca01579d569f822e2edfc"
+    },
+    {
+      "path": "backend/requirements-data-import.txt",
+      "bytes": 120,
+      "sha256": "2c48fd973475dc182d854f5cecef9db13a465c7b4481378f6b195d5868f75540"
+    },
+    {
+      "path": "backend/requirements-forensics.txt",
+      "bytes": 41,
+      "sha256": "04a5b2adbf1c1298cfc00c8dc6af7c560a68d6970be45f6e46dde80ad4964cde"
+    },
+    {
+      "path": "backend/requirements-ocr.txt",
+      "bytes": 73,
+      "sha256": "0f028d02b4cd03031abfa6b75577c6e611f118e6cba7a0d2272ff166fca1c776"
+    },
+    {
+      "path": "backend/requirements-vision.txt",
+      "bytes": 124,
+      "sha256": "a7daad02477eb9d3508fc9afd9d2709124e472bd6965d9d44eaedf0754dbe592"
+    },
+    {
+      "path": "backend/requirements.txt",
+      "bytes": 284,
+      "sha256": "8cbe68f80c50d1bebc17b7a5d81802795dcd97960d6dac50509b381a943a70ce"
+    },
+    {
+      "path": "backend/scripts/audit_production_schema.sql",
+      "bytes": 5105,
+      "sha256": "770e089b43ffa2ba255e56828286611aa6d2a41162284d9e832a152ed04c294b"
+    },
+    {
+      "path": "backend/scripts/benchmark_aigc_revision.py",
+      "bytes": 9148,
+      "sha256": "a0bd8d6de44b9bb404cce30488425443f8f9b65bf31c7980ed35aaf519a9a95c"
+    },
+    {
+      "path": "backend/scripts/benchmark_local_vision.py",
+      "bytes": 6787,
+      "sha256": "5e9f164869acd8b79714e737dbba2efe137eeb2bb5b4138e2272926d0b616f63"
+    },
+    {
+      "path": "backend/scripts/evaluate_aigc_benchmarks.py",
+      "bytes": 4034,
+      "sha256": "3acf4c7423b6d77c75309acee6f3f9938e2f5c0ba1ae0527a9d87321f7323f61"
+    },
+    {
+      "path": "backend/scripts/import_frontier_samples.py",
+      "bytes": 5325,
+      "sha256": "2ad37d644649689cb6a0835f0d2de29db29df8fcc374521c2b1eee0237eb06ea"
+    },
+    {
+      "path": "backend/scripts/index_aigc_media.py",
+      "bytes": 3701,
+      "sha256": "98d42d52b243479958d36d32f9bcebf27856a2ba9625a0f1074d1e66bd57675a"
+    },
+    {
+      "path": "backend/scripts/prepare_aigc_siglip.py",
+      "bytes": 4693,
+      "sha256": "bc64998184ca388d1cf13d273afd15707f16963b333ad964067a4aefcbe6fc55"
+    },
+    {
+      "path": "backend/scripts/run_contract_reasoning_benchmark.py",
+      "bytes": 2424,
+      "sha256": "8e5e2f24e3c74e51f5151493192581afa42be615359754fd945a6297c868d7fd"
+    },
+    {
+      "path": "backend/scripts/run_legal_intelligence_validation.py",
+      "bytes": 941,
+      "sha256": "77b0761f8bb736ab20d50fb92db8870b4a8249d422d04a2eedeb0390675e50d3"
+    },
+    {
+      "path": "backend/scripts/seed_legal_research_acceptance.py",
+      "bytes": 10203,
+      "sha256": "81c5eda47ac1c7df8c218b7d4613928770820f62a5da658b676b84cc14d1bbc5"
+    },
+    {
+      "path": "backend/scripts/seed_showcase.py",
+      "bytes": 63849,
+      "sha256": "1badeffa60a98759c8f515ca0607cd94c08e11b73c6e88c4b5b9397150340aea"
+    },
+    {
+      "path": "backend/scripts/validate_external_integrations.py",
+      "bytes": 7507,
+      "sha256": "218aeb03b8759e2d550de1ab0c6391db929ce922cbf2303437e3e70588b1e492"
+    },
+    {
+      "path": "backend/scripts/validate_object_storage.py",
+      "bytes": 7556,
+      "sha256": "6ed7d32daf50aff4cb115a901231b1f29327ebf0191a26c78592facdd68f6f4c"
+    },
+    {
+      "path": "backend/scripts/verify_aigc_serving.py",
+      "bytes": 2849,
+      "sha256": "bf1755f25e218c8ed6ede70b4c15b7fe8604939f7c69a1ce8a375e7d42760c19"
+    },
+    {
+      "path": "backend/tests/conftest.py",
+      "bytes": 211,
+      "sha256": "47539929d9c2cc9c879535c5e1b0399dcf4c1b2810c5247b3d641a796623e633"
+    },
+    {
+      "path": "backend/tests/fixtures/__init__.py",
+      "bytes": 41,
+      "sha256": "c71a5c7ae6665a24d257548403680233d65b7f17614a01154ca00da351a9e3c5"
+    },
+    {
+      "path": "backend/tests/fixtures/contract_reasoning_cases.py",
+      "bytes": 2281,
+      "sha256": "77305a765bdf7e967b8124f18252811861f28ae3e5aa9aa41445846e92f03b35"
+    },
+    {
+      "path": "backend/tests/legal_research_helpers.py",
+      "bytes": 10551,
+      "sha256": "d167831148b9578ede1af1d9e94cfc6c4e3f1713994cb32e6cd4363b120ba9b3"
+    },
+    {
+      "path": "backend/tests/test_ai_legal_workbench.py",
+      "bytes": 9372,
+      "sha256": "d83cea420f8804e31c64b4255dc7fb7657074cbb64a042820495f3af6ffe045b"
+    },
+    {
+      "path": "backend/tests/test_aigc_inference_contract.py",
+      "bytes": 7208,
+      "sha256": "d0ee3616eefc4017c10d1952cdd1001f53597b4764a153552190a2cfdd81f6ce"
+    },
+    {
+      "path": "backend/tests/test_analysis_publishing.py",
+      "bytes": 14594,
+      "sha256": "5ee86c42567a68547e8dbb9f1e5d0f17b65bd4a02e4f2d52e02e5f4553eb0cf5"
+    },
+    {
+      "path": "backend/tests/test_analysis_versioning.py",
+      "bytes": 8392,
+      "sha256": "3df6d0db6b0e47b07dedf94cf4d4274806b6ee41bc19a218edd451e002ded86a"
+    },
+    {
+      "path": "backend/tests/test_case_comparison_service.py",
+      "bytes": 5682,
+      "sha256": "50ce9b64633eaf3ed7818ee162511fd9ee1ff6e059d9a0f1e6f71749e57f8c42"
+    },
+    {
+      "path": "backend/tests/test_case_lifecycle_and_adoption.py",
+      "bytes": 8006,
+      "sha256": "46577673e2f1c3be755bb2d89ef3f37cba51129521be487fdeba50b872b550e4"
+    },
+    {
+      "path": "backend/tests/test_case_overview.py",
+      "bytes": 5001,
+      "sha256": "c620eb8a30eccf882e2b97f242e48243a78873c7814857436257381300793337"
+    },
+    {
+      "path": "backend/tests/test_case_retrieval_comparison_api.py",
+      "bytes": 9360,
+      "sha256": "e71cd6a10384c870a215031d2ca5e023642b4fa3751c896d186e44e7a3b5b116"
+    },
+    {
+      "path": "backend/tests/test_case_retrieval_service.py",
+      "bytes": 12784,
+      "sha256": "fa95ea70a81f1bbb6b4065c294d6b9fdf72bc425ae8dd113a76b83d14408381b"
+    },
+    {
+      "path": "backend/tests/test_case_stage_evidence_api.py",
+      "bytes": 7056,
+      "sha256": "b2f3176f2436ed0c2de6a3150a908cef19efeeeb8f7eb628a6e2b694c042fb58"
+    },
+    {
+      "path": "backend/tests/test_claim_cg_integration.py",
+      "bytes": 8584,
+      "sha256": "c98de9ab30208ee498d14ed63efea1000680642034d89340e0cbf9c40c5a71d9"
+    },
+    {
+      "path": "backend/tests/test_cloud_release.py",
+      "bytes": 2983,
+      "sha256": "d18fb09f914802793df314865dfbecbc036592d7a8bbeb8b04716b8209d18850"
+    },
+    {
+      "path": "backend/tests/test_content_matters.py",
+      "bytes": 9089,
+      "sha256": "8fa4dc5662fe9cffc30656fcfe8a7df0c8aee6f63980c6ee56dabf7aad6e3bc9"
+    },
+    {
+      "path": "backend/tests/test_contract_reasoning_benchmark.py",
+      "bytes": 9982,
+      "sha256": "e407419de100b0aecf341a2b0b8ae6c9d8ee9216800490c426a20e9c03b76718"
+    },
+    {
+      "path": "backend/tests/test_contract_reasoning_real_benchmark.py",
+      "bytes": 1039,
+      "sha256": "f400747f5801e346b79b5256f099048458bc2ff5242ffe286be52290abc26809"
+    },
+    {
+      "path": "backend/tests/test_controlled_generation.py",
+      "bytes": 9286,
+      "sha256": "c34bec18de7c709e0b1ed99876ff26f463ff165dc3b1878787a16ee0ce14ddd8"
+    },
+    {
+      "path": "backend/tests/test_evidence_domain_reasoning.py",
+      "bytes": 11554,
+      "sha256": "119ac86a9777c790ee7d0befdb43c81e75efae288eb84ba16f7d8d37a78b0587"
+    },
+    {
+      "path": "backend/tests/test_fact_publishing.py",
+      "bytes": 10259,
+      "sha256": "70d62ff29fc012b600af02ac7f51578fb9935802a25d8c08e6a8cb6c987caaeb"
+    },
+    {
+      "path": "backend/tests/test_fact_sources.py",
+      "bytes": 2729,
+      "sha256": "824e98fd807e2b21089650f625b5f9fb8472af5754d3e87d35c1f3142cd3f199"
+    },
+    {
+      "path": "backend/tests/test_fallback_audit_persistence.py",
+      "bytes": 5542,
+      "sha256": "e9b4ceb31d759f56852bff421fd67413a5b850b4edc2eeed4e567a4d7907a044"
+    },
+    {
+      "path": "backend/tests/test_flagship_catalog.py",
+      "bytes": 2645,
+      "sha256": "4bcd3ed8567bf8234a1cbb22dda01976cb7b99ffc621a99fad7ba6527a74135a"
+    },
+    {
+      "path": "backend/tests/test_forensic_progress.py",
+      "bytes": 5245,
+      "sha256": "80e0f18eb84c0d7f9a2a4d59e5e374f02c2c1df8ee6b398e78db5b3a73fa5784"
+    },
+    {
+      "path": "backend/tests/test_health.py",
+      "bytes": 425,
+      "sha256": "819df4cc1feb13eb525a64fffb56c147a6f186ed19ab2d0ef9607ed24f52754e"
+    },
+    {
+      "path": "backend/tests/test_integration_status.py",
+      "bytes": 5482,
+      "sha256": "ce864bc996ecff16b0f5566e99b2a1b47d18379a8b9fb252be19ef20cf15a441"
+    },
+    {
+      "path": "backend/tests/test_issue_publishing.py",
+      "bytes": 11341,
+      "sha256": "dfe88bf1ad7ae941d9d03a4b5cc7e9cfa45b52b1daca9376514265cccce35b73"
+    },
+    {
+      "path": "backend/tests/test_issue_quality.py",
+      "bytes": 3455,
+      "sha256": "1b7005b60960dc36f00a782d45cc3ca4319ef9c7cf6cf8b28571acaae309090f"
+    },
+    {
+      "path": "backend/tests/test_legacy_template_scope.py",
+      "bytes": 5317,
+      "sha256": "28fb1bfdfe329a0f137da9d3c63398a61435ebf6ca9dc7ffa5391a016d9eda58"
+    },
+    {
+      "path": "backend/tests/test_legal_intelligence_validation.py",
+      "bytes": 9647,
+      "sha256": "0f891a3dc242ee4162db1a8267b32f6c9dc03d25623e43a0bb60c41d3254cce3"
+    },
+    {
+      "path": "backend/tests/test_legal_opinion.py",
+      "bytes": 1667,
+      "sha256": "a7585f93f6e90d6421ae25c8d797c7ceb976ee5654c5efc1d2859962df8cc917"
+    },
+    {
+      "path": "backend/tests/test_legal_reasoning_context_integration.py",
+      "bytes": 13331,
+      "sha256": "66de9d6d9fef044bbecdb2adb8d43461c87efa0163f84e008b378340cea602b7"
+    },
+    {
+      "path": "backend/tests/test_legal_reasoning_contracts.py",
+      "bytes": 5390,
+      "sha256": "dea0f6e921b538261c6063cbebef3fc86767196e627bc07d82343454346f8a66"
+    },
+    {
+      "path": "backend/tests/test_legal_reasoning_provider_contract.py",
+      "bytes": 5017,
+      "sha256": "e56dc8f9c44c516b3d64f8b3d479f2f04ba03376e8e5c5fc9af21154bbe5c758"
+    },
+    {
+      "path": "backend/tests/test_legal_reasoning_real_providers.py",
+      "bytes": 22874,
+      "sha256": "4a750ee96bad798d26b60ded7033310a2c3c1496c14c157b26d0e1cf02301a17"
+    },
+    {
+      "path": "backend/tests/test_legal_reasoning_review_service.py",
+      "bytes": 11261,
+      "sha256": "616bc69f079db999305ab3df7688b3fc9303fb762fae61dfa5b6b6ed9e9d6a9a"
+    },
+    {
+      "path": "backend/tests/test_legal_reasoning_service.py",
+      "bytes": 10113,
+      "sha256": "7e7d0caea5ed8a88ade2a5319ef9f68e9ff4ec0fdc609c88ce0c9ba348abba58"
+    },
+    {
+      "path": "backend/tests/test_legal_reasoning_three_case_chain.py",
+      "bytes": 6411,
+      "sha256": "59971f402fef826e724575d56d789dc6722a2cae4784bd11b405b55c545f9d33"
+    },
+    {
+      "path": "backend/tests/test_legal_research_api.py",
+      "bytes": 2176,
+      "sha256": "8bace4ae66451eea41a8604e9bc712a733416361a5a767f3072cd6d7b0d8822f"
+    },
+    {
+      "path": "backend/tests/test_legal_research_api_closure.py",
+      "bytes": 13452,
+      "sha256": "1b83b95e50b742ff9e3cb3707cc0943c733e75a04d80836792697ea875c16693"
+    },
+    {
+      "path": "backend/tests/test_legal_research_intelligence.py",
+      "bytes": 12539,
+      "sha256": "488cd31ee0644ee17949b6fba5abd3441fd382070d55037309967b6d2cad6bcd"
+    },
+    {
+      "path": "backend/tests/test_legal_research_labor_e2e.py",
+      "bytes": 2490,
+      "sha256": "70faf4d9df8d1ba4696795c35d97afef1ad01f655a8050b095ac475472fb4746"
+    },
+    {
+      "path": "backend/tests/test_legal_research_provider_validator.py",
+      "bytes": 2775,
+      "sha256": "eee5cd5928f07df7b2dd5846b19d913b4e000d12b35f90d9dd5de535a9e67bb7"
+    },
+    {
+      "path": "backend/tests/test_legal_research_query_builder.py",
+      "bytes": 2985,
+      "sha256": "a9589d44ef0075718d4b647dccdfffa993eeb7a35503f75a827722aec7725a4b"
+    },
+    {
+      "path": "backend/tests/test_legal_research_service.py",
+      "bytes": 8569,
+      "sha256": "f0892cd0b80e03bb293e473f843f315f9071b2d6a454dd3f5c239c97c090d131"
+    },
+    {
+      "path": "backend/tests/test_llm_gateway_error_classification.py",
+      "bytes": 2093,
+      "sha256": "93c0de03a284e8a0dd0f0d31950cb380fa239714c8f6965627736f8c8e3c9abd"
+    },
+    {
+      "path": "backend/tests/test_llm_gateway_timeout.py",
+      "bytes": 2949,
+      "sha256": "9b314e160cbd7b8e5cc275d0345b218e84217404bc540eb8b481c376e9d9930d"
+    },
+    {
+      "path": "backend/tests/test_llm_provider_catalog.py",
+      "bytes": 1376,
+      "sha256": "bd87a8406c76a356e1d829cbab68d9998b5e91a34709ac6ea5925440a8b0adb7"
+    },
+    {
+      "path": "backend/tests/test_local_forensics.py",
+      "bytes": 11778,
+      "sha256": "1df149c3171d16dcd31e559cad9b86f807d48bc93724b3e7d2f275fcab9937ac"
+    },
+    {
+      "path": "backend/tests/test_local_ocr.py",
+      "bytes": 4526,
+      "sha256": "4acc7e4d0d8ea81d7b9293df14ac91231fbbd7f9212665b000666b9715621146"
+    },
+    {
+      "path": "backend/tests/test_local_vision_windows.py",
+      "bytes": 951,
+      "sha256": "f37d0652eb88124ad41090fc96e8b83c24a3a841f8241c7bd15b1fc46d564e38"
+    },
+    {
+      "path": "backend/tests/test_material_versioning_integration.py",
+      "bytes": 6505,
+      "sha256": "626fdb51e1ccfbbea434d42b50b62a008ce8c318c9342af4d98790118a38b117"
+    },
+    {
+      "path": "backend/tests/test_migrations.py",
+      "bytes": 28408,
+      "sha256": "44f63618aba350b9fbccd01b05033f428138ef872ee08841bb88f5b173ccc80b"
+    },
+    {
+      "path": "backend/tests/test_modal_gateway.py",
+      "bytes": 10948,
+      "sha256": "965a413441624e003d98689a22f020c5b9aa00930a21d9791eca3846d123e633"
+    },
+    {
+      "path": "backend/tests/test_modal_release.py",
+      "bytes": 8632,
+      "sha256": "9d3f310bc01531ca2ae796078005f69790b29eb60a5ba07fd948e7401caa5d39"
+    },
+    {
+      "path": "backend/tests/test_ocr_case_archive.py",
+      "bytes": 5040,
+      "sha256": "e375e2bffe45c0b583d1375a5d9c480269bcb4019ef9183b6f4679db1d89828f"
+    },
+    {
+      "path": "backend/tests/test_p1_fact_issue_quality.py",
+      "bytes": 7923,
+      "sha256": "28508a5c43fd235b30ed359b507bd82760b7c3704e2b2f023f16c689b0227ce2"
+    },
+    {
+      "path": "backend/tests/test_pkulaw_case_provider.py",
+      "bytes": 16238,
+      "sha256": "6f981746707a795b2bda009ff32076b60c5e6e9b59c972a8014dc6bdebdf8ad5"
+    },
+    {
+      "path": "backend/tests/test_pkulaw_integration.py",
+      "bytes": 12166,
+      "sha256": "a0a6915d44f69ace3cd22943a3cf67b7175cbefb19573147c137b19bf13541f9"
+    },
+    {
+      "path": "backend/tests/test_pkulaw_mcp_transport.py",
+      "bytes": 9035,
+      "sha256": "6ea9cf22e87c92d1b7cb631e3fe03dbe1f60adcef3c6db08e9f697dc01405846"
+    },
+    {
+      "path": "backend/tests/test_pkulaw_provider.py",
+      "bytes": 16000,
+      "sha256": "bd15d5c132490db1b3eef08bb8710dc12483121b7992a4278e7e404588484ec8"
+    },
+    {
+      "path": "backend/tests/test_postgres_migrations.py",
+      "bytes": 25969,
+      "sha256": "69d526f8ba807ae5eea4d3a227e677181de9178755a93b632d3edae283b804b2"
+    },
+    {
+      "path": "backend/tests/test_redaction.py",
+      "bytes": 7554,
+      "sha256": "d09106bd4dbba8df2d56ca3f2fc36cbf5efddd171b353692a3d8d63a7ccef794"
+    },
+    {
+      "path": "backend/tests/test_redaction_input_gateway.py",
+      "bytes": 23715,
+      "sha256": "cd947b28d84970bf6d2f332ddad0d252df572db2aec93755848d2bde4d017b42"
+    },
+    {
+      "path": "backend/tests/test_redaction_integration_closure.py",
+      "bytes": 12925,
+      "sha256": "4a35b5de7a62f05175028bea57f71d2f63bde476ce57810ab3f5e3873b94a2bb"
+    },
+    {
+      "path": "backend/tests/test_redaction_policy_and_regex.py",
+      "bytes": 9981,
+      "sha256": "23de76ccb942b9b6c2cd39d94fe21e39c75133976c24c504e3ad6846f9f2700f"
+    },
+    {
+      "path": "backend/tests/test_report_docx.py",
+      "bytes": 2765,
+      "sha256": "1bfcee7183d5111f6f2f9cbf7f235b74c9c0f3d5542961f29ccb331482ac15d5"
+    },
+    {
+      "path": "backend/tests/test_report_versioning.py",
+      "bytes": 14388,
+      "sha256": "6a9d0000d04d01ba5966734057dc50e1fefcbc1030b42b49ebde17fc68387251"
+    },
+    {
+      "path": "backend/tests/test_secret_store.py",
+      "bytes": 4114,
+      "sha256": "407fa592d4c5845a461daa6ae4dca446ab0c8f026428e90142cc7b7311991d40"
+    },
+    {
+      "path": "backend/tests/test_seed_legal_research_acceptance.py",
+      "bytes": 5902,
+      "sha256": "0cc31878b3c5c2c12dfde6f511f10956611ccce7826095927831b8f90a6484b1"
+    },
+    {
+      "path": "backend/tests/test_seed_showcase.py",
+      "bytes": 5453,
+      "sha256": "8f5c49a86d6bebd5e6005a10126f13e796b7248f009216e65fe7a77c60020923"
+    },
+    {
+      "path": "backend/tests/test_skill_architecture.py",
+      "bytes": 11347,
+      "sha256": "90342baa8fe47c25b1325945a739e518237a24b95cf9cec23216d1aa80482698"
+    },
+    {
+      "path": "backend/tests/test_skill_methodology_hardening.py",
+      "bytes": 12911,
+      "sha256": "ffa3d0e4ac84574b55c27440243c74c5291aa4df4ae89d904d214fbf151e62e3"
+    },
+    {
+      "path": "backend/tests/test_storage.py",
+      "bytes": 12520,
+      "sha256": "8beaad39b0a07e7473ce2fc02aa6c71265204fc39b693bc85c0fd6d4f0edbac3"
+    },
+    {
+      "path": "backend/tests/test_vercel_blob_storage.py",
+      "bytes": 8282,
+      "sha256": "60649b6b8e69e895f359e918cee015f0f63161a6f3ea696038f65c458154c23b"
+    },
+    {
+      "path": "backend/tests/test_vercel_frontend_release.py",
+      "bytes": 8581,
+      "sha256": "ca729f2fd84aa5c50d9b63a35915b5dcca5d97ddcc6f36015c9302e597676022"
+    },
+    {
+      "path": "backend/tests/test_vercel_services_contract.py",
+      "bytes": 4350,
+      "sha256": "f1647217a0fc0cde25c8086bf31daf2d73775a2feef34a45d515bd13656e2473"
+    },
+    {
+      "path": "backend/tests/test_verified_legal_catalog.py",
+      "bytes": 6223,
+      "sha256": "45bc7abd5461345b5417d201127d69d9ba1c97f350a7fc2c5ebf844e51ebb21a"
+    },
+    {
+      "path": "backend/tests/test_version_history_api.py",
+      "bytes": 7869,
+      "sha256": "581a5a4b30632e07bbd0088cc9c597825c1abbfaf55ddf40173702cd92026fa7"
+    },
+    {
+      "path": "backend/tests/test_version_lineage_chain.py",
+      "bytes": 12746,
+      "sha256": "235ae409b59d9714037ffff8fb5bf5f91435174fc1d3c6c53ca37fe6c266a014"
+    },
+    {
+      "path": "backend/tests/test_versioning.py",
+      "bytes": 8333,
+      "sha256": "42b31d96d8fe39764db7e8240b24e5f9fca1c64435472127dda4afc7c5e6ae61"
+    },
+    {
+      "path": "backend/tests/test_video_rights_comparison.py",
+      "bytes": 6757,
+      "sha256": "2b03ae3b51393cced519f5dbb7f3e92aae99020841015cdff7491ac27b26aba1"
+    },
+    {
+      "path": "backend/tests/test_workflow_state.py",
+      "bytes": 14393,
+      "sha256": "35ff525424e1e89eb715a831e7f49f67fc8d569eac2e71a8edf39f94d67d12ba"
+    },
+    {
+      "path": "backend/tests/test_workspace_access.py",
+      "bytes": 4927,
+      "sha256": "80953342cebb66e0534745913f63bd18a749b17941a234504d4a928219a0606b"
+    },
+    {
+      "path": "backend/tests/test_workspace_workflow_state.py",
+      "bytes": 12984,
+      "sha256": "a4fe6e3980abab701677fe1f44956743f428108a4a5768061b1f6adcad144dd1"
+    },
+    {
+      "path": "backend/uv.lock",
+      "bytes": 174643,
+      "sha256": "f195fcbc21ff0b3add19c51b915844c9856c07b770fa6364cdabf765cd6737f4"
+    },
+    {
+      "path": "compose.yaml",
+      "bytes": 2937,
+      "sha256": "b06f4355fb37f35f01840b1a2b55f70454344bdf441714b8cd5446a22dc51d23"
+    },
+    {
+      "path": "contract_full_flow_audit.md",
+      "bytes": 3563,
+      "sha256": "8d4cb237af458361893d2e9d8a1107eb80b0db4de38e694a2abcf539c0dff45c"
+    },
+    {
+      "path": "deploy/Caddyfile",
+      "bytes": 329,
+      "sha256": "33a0a53b3e6f3b00c68212ec95ae823838a3f82b471e1aef72f14d869156fbc5"
+    },
+    {
+      "path": "deploy/MODAL-DEPLOYMENT.md",
+      "bytes": 4106,
+      "sha256": "f73900b773b3bef4256f0494c97a41c93ca0bfd2c8349fcfc51ab9e5a8276382"
+    },
+    {
+      "path": "deploy/entrypoint.sh",
+      "bytes": 1207,
+      "sha256": "a91fc23f2308e9589e643676226808894283a695361794cd9ec1c9cbb8d80190"
+    },
+    {
+      "path": "deploy/modal_app.py",
+      "bytes": 9925,
+      "sha256": "29f4d2258503d440e4c821b24e23c8d14b37cc6a21d98ef3470d83def5f8f583"
+    },
+    {
+      "path": "design-plans/001-workspace-assistant-nesting.md",
+      "bytes": 3761,
+      "sha256": "40a090adf5478f368f0965b58730aadf24387df46492b84dbc33d706824d5a7e"
+    },
+    {
+      "path": "design-plans/LexFlow-Flagship-CaseMap-VideoVerification-Plan.md",
+      "bytes": 2956,
+      "sha256": "bb2b206c96f3e1b4575626ebe9913dc6b2e8d162a07339873bda36602beb076a"
+    },
+    {
+      "path": "frontend/.gitignore",
+      "bytes": 73,
+      "sha256": "191a1ec17973962c97ece534592ef732f9bb9e7d9f9db28fe0f1232ad788ea74"
+    },
+    {
+      "path": "frontend/app/ai-case-map/case-map.css",
+      "bytes": 47342,
+      "sha256": "508ed8e0211e1cee120ab105cefc89b9dec5d734e811dd375eb81e7ab1fe6b13"
+    },
+    {
+      "path": "frontend/app/ai-case-map/china/page.tsx",
+      "bytes": 160,
+      "sha256": "0dd3bd58a6c6be9ee473a6416120fa3b910c150b6e0de5022f912f471d666255"
+    },
+    {
+      "path": "frontend/app/ai-case-map/europe/page.tsx",
+      "bytes": 165,
+      "sha256": "65840c65ac05b1af2efa3566628e30f76717c6c0d8a311f1918b2c93b179f683"
+    },
+    {
+      "path": "frontend/app/ai-case-map/layout.tsx",
+      "bytes": 174,
+      "sha256": "652db10d0b73baca0559edb911d85e62b7f901621df1f30dbb3e40645800074c"
+    },
+    {
+      "path": "frontend/app/ai-case-map/page.tsx",
+      "bytes": 129,
+      "sha256": "a2432b9838b93b41ab6a5c1e04e564dad4f7533f12030f75ed283c33b2b91212"
+    },
+    {
+      "path": "frontend/app/ai-case-map/united-states/page.tsx",
+      "bytes": 167,
+      "sha256": "2b9ad64c85a623ca4fe7d955643109a0433985f82031f8bbd0862bc3610b3b86"
+    },
+    {
+      "path": "frontend/app/aigc/aigc.css",
+      "bytes": 9264,
+      "sha256": "4c398bea06ab2c54b2ab0015eee81ef18bc0234cc5d5cf44e03f492d87e8fd03"
+    },
+    {
+      "path": "frontend/app/aigc/forensic-workspace.css",
+      "bytes": 23858,
+      "sha256": "7bbabba844943466d0112c383ddd8f1012fb5c9e09ce3036446b2132f1df4fdc"
+    },
+    {
+      "path": "frontend/app/aigc/lab-workspace.css",
+      "bytes": 16049,
+      "sha256": "3422d097fbf73a89440fe8209b14cc106072847e9a26124f9376940e43090b2f"
+    },
+    {
+      "path": "frontend/app/aigc/page.tsx",
+      "bytes": 237,
+      "sha256": "203c6f8af48ae29564806be198afc3af79bd751423ea5e036af524da83998177"
+    },
+    {
+      "path": "frontend/app/audio/page.tsx",
+      "bytes": 121,
+      "sha256": "31db4f74959b58cf607ed03079b621a2d2c8ee41c76c7cb949381b6e833a79ba"
+    },
+    {
+      "path": "frontend/app/benchmark/benchmark.css",
+      "bytes": 9387,
+      "sha256": "ec954e5ce6ff1f7f37dae366dc968579129d272a6bbb65634bb87a5ab24ed1e5"
+    },
+    {
+      "path": "frontend/app/benchmark/page.tsx",
+      "bytes": 384,
+      "sha256": "8014e3580a3046cbf1d940db9c099f4388a818db285c5fe81f5e9bb583f78c81"
+    },
+    {
+      "path": "frontend/app/cases/[id]/page.tsx",
+      "bytes": 5047,
+      "sha256": "b5b141fcc6cf2f048081818c708d4c9df86e5a192531c0285695adf7d2c1ee83"
+    },
+    {
+      "path": "frontend/app/cases/[id]/traces/page.tsx",
+      "bytes": 715,
+      "sha256": "04d12f2603a899cff80f865719ea045f91bc76af03bb48d3092dd3bfc0528809"
+    },
+    {
+      "path": "frontend/app/cases/cases.css",
+      "bytes": 3434,
+      "sha256": "3c391bde6d6ea1f4964691a01d82b7f57981f1b467118135d2ff994c1a496837"
+    },
+    {
+      "path": "frontend/app/cases/new/page.tsx",
+      "bytes": 12263,
+      "sha256": "716cdc499817ff8429461b6e63fce0cb2f8b698cdb8cd0eaa28d08a59a198495"
+    },
+    {
+      "path": "frontend/app/cases/page.tsx",
+      "bytes": 16940,
+      "sha256": "43495b954652fe605ff6c99d020ce1dada1a99cbc017d087b95c418deaebfb0c"
+    },
+    {
+      "path": "frontend/app/cases/trash/page.tsx",
+      "bytes": 3847,
+      "sha256": "5a402902bc37e50cb1438cc779e9896e96828516924bc8506dbfa13466f82999"
+    },
+    {
+      "path": "frontend/app/content-matters.css",
+      "bytes": 6570,
+      "sha256": "a1bb46dab0ab5d7df6fd75cd542accd5e86ead2e5738d08ab565be703d4c1e49"
+    },
+    {
+      "path": "frontend/app/content-matters/[id]/page.tsx",
+      "bytes": 307,
+      "sha256": "239b9614680cbd7ab96acbab2c36d0983a8119e3e05075fb1ea34fd4f1793cc6"
+    },
+    {
+      "path": "frontend/app/content-matters/page.tsx",
+      "bytes": 134,
+      "sha256": "8190323972fd226c86ccb3b6d84fe673ebef10355d051afd7e9f8985b14f4bff"
+    },
+    {
+      "path": "frontend/app/copyright/video-verification/layout.tsx",
+      "bytes": 192,
+      "sha256": "11cfd1a13055c23b96c714fa2f62849d8eeeedb66f5965cc46ca6136a350407d"
+    },
+    {
+      "path": "frontend/app/copyright/video-verification/page.tsx",
+      "bytes": 191,
+      "sha256": "122832fd2812cb184ddde1e3b3cb12a147184624c18039f50fbae32301de540b"
+    },
+    {
+      "path": "frontend/app/copyright/video-verification/rights.css",
+      "bytes": 10340,
+      "sha256": "1d9f689e415cae5821fd7415596f717ca3464eca640746d1d99514225ffd393d"
+    },
+    {
+      "path": "frontend/app/copyright/video-verification/video-verification.css",
+      "bytes": 66938,
+      "sha256": "ee9efe3fe62cbae89188cce7bdd10929c26d7c55d7dfded63c1bdf970d03a543"
+    },
+    {
+      "path": "frontend/app/corporate/page.tsx",
+      "bytes": 154,
+      "sha256": "391a167b8088342419bed25d9739c7af192e46f0d5e20297cf23fbe25fa529c6"
+    },
+    {
+      "path": "frontend/app/demo-workflow.css",
+      "bytes": 7288,
+      "sha256": "d915cddfa8322b80faa977a2646f4bf3733a4b4539dca7caf9946da937205606"
+    },
+    {
+      "path": "frontend/app/error.tsx",
+      "bytes": 590,
+      "sha256": "ffc31f4401126ef3054867e80783452280afbb118878d21e497d73ffbad69e75"
+    },
+    {
+      "path": "frontend/app/globals.css",
+      "bytes": 169527,
+      "sha256": "a47facc31d52c50b357300fc5992cccad64b702142ea59e3da4cd0cdf50c3b23"
+    },
+    {
+      "path": "frontend/app/icon.svg",
+      "bytes": 278,
+      "sha256": "423de0db92b62784d26326b63fccd77549dd07632c3c938bc392300341d14a8f"
+    },
+    {
+      "path": "frontend/app/interface-system.css",
+      "bytes": 57089,
+      "sha256": "4879f91e6757fd20350edcc9ec1462f975ac43131862abfe8ae7786ed2800f1d"
+    },
+    {
+      "path": "frontend/app/knowledge/knowledge.css",
+      "bytes": 7221,
+      "sha256": "a4591c130772a0ab674a533aa173d2b2848d0645945ef802d3b60c39ed3b5f54"
+    },
+    {
+      "path": "frontend/app/knowledge/page.tsx",
+      "bytes": 180,
+      "sha256": "e45f17db03f51c856c1c8e9df089422df3bbcd3f3a59993e50845080ac690694"
+    },
+    {
+      "path": "frontend/app/lawyer/page.tsx",
+      "bytes": 148,
+      "sha256": "69bfa057d1c6953c284ce33e3b9bac2914ad90c1dec7c1e7606f6697759279be"
+    },
+    {
+      "path": "frontend/app/layout.tsx",
+      "bytes": 1143,
+      "sha256": "0555ba20c6238c07cb6790033a12b86107e3599fba777008ed3961b08c27e561"
+    },
+    {
+      "path": "frontend/app/legal-business.css",
+      "bytes": 5961,
+      "sha256": "056ae1a915bd825923ba94aa0580264f2cbc11dad2cbba7cc18184e5fc991adf"
+    },
+    {
+      "path": "frontend/app/legal-docs/legal-docs.css",
+      "bytes": 14597,
+      "sha256": "84ad2aa41d412c85212773aa1b786abf1e5847742d1ab9d4758edd23fba00e14"
+    },
+    {
+      "path": "frontend/app/legal-docs/page.tsx",
+      "bytes": 193,
+      "sha256": "addec09ded96a24703daa1c99746e0031667a4f27b4a8de0536ac24e48d31352"
+    },
+    {
+      "path": "frontend/app/loading.tsx",
+      "bytes": 353,
+      "sha256": "4d5975c50deab1a25da2e4f75e78a4db258459d69d276fe49648be2b2817d88d"
+    },
+    {
+      "path": "frontend/app/memory/page.tsx",
+      "bytes": 5025,
+      "sha256": "9401eda995778a10b98724a1eb7ebdf385bfb1b4c0021043ff461432bb658011"
+    },
+    {
+      "path": "frontend/app/not-found.tsx",
+      "bytes": 559,
+      "sha256": "ff225d02d5b5d7f4f63405d7212839e56710d5d20edc20cabb0b1492895e6c97"
+    },
+    {
+      "path": "frontend/app/ocr/page.tsx",
+      "bytes": 115,
+      "sha256": "a7a3770cc312a29b62d0483c30d1a2e902c8f37231bc39239a6ea151f9db5806"
+    },
+    {
+      "path": "frontend/app/page.tsx",
+      "bytes": 129,
+      "sha256": "9b00dd85c90064feac9239da522845ad4a312b69c3a8dd660414fc56319ade54"
+    },
+    {
+      "path": "frontend/app/progress.css",
+      "bytes": 11948,
+      "sha256": "950c2fe9f351489f0f4a0ea266f02a7d77918c19ddcc8ea7ed031c2898a1d7e1"
+    },
+    {
+      "path": "frontend/app/redaction/page.tsx",
+      "bytes": 515,
+      "sha256": "7a48dc578df3bc213a85b1b3b8d13b4417b677c7c80cb1e9d602482533756901"
+    },
+    {
+      "path": "frontend/app/research/cases/page.tsx",
+      "bytes": 531,
+      "sha256": "3dee82f5801fdee8bb3f4748b7a68c698f8f192e4ec92324d1824dd00e993c61"
+    },
+    {
+      "path": "frontend/app/research/laws/page.tsx",
+      "bytes": 522,
+      "sha256": "440fc461d2ed671bcb0aebdb1cb7e14adecc9258f64f2c122b04c7eb302a1fa3"
+    },
+    {
+      "path": "frontend/app/research/page.tsx",
+      "bytes": 4793,
+      "sha256": "eeb5a1cce5450ec7f4d91b7ec428b13d9d3349345e02809af0bb6e2677e58bb6"
+    },
+    {
+      "path": "frontend/app/settings/ai/page.tsx",
+      "bytes": 17007,
+      "sha256": "da80f1cc8298d345fda1e8ae6fcc7c2089a8bbc87b1bc57c29b740e153b99539"
+    },
+    {
+      "path": "frontend/app/vision/page.tsx",
+      "bytes": 177,
+      "sha256": "83233b16392a68ac47ebfe3aff0a482d19acb81dc264f92905417349b8377426"
+    },
+    {
+      "path": "frontend/app/vision/vision.css",
+      "bytes": 22799,
+      "sha256": "d32cee199fba813fa067da5589c458c35ff2f6479824ab5d9d7a86f1b7365fba"
+    },
+    {
+      "path": "frontend/app/workbench-ui.css",
+      "bytes": 25752,
+      "sha256": "5a05bfb878a4241a444eaa61bd9fc67ed84f72ec1e466e5ddcd45c06fdaa57f2"
+    },
+    {
+      "path": "frontend/app/workspace-modes.css",
+      "bytes": 3903,
+      "sha256": "2341ffe1b5c6d66e1aa0acc8801eb038f87ea5e20790776da5e271346007e224"
+    },
+    {
+      "path": "frontend/app/workspace-refinements.css",
+      "bytes": 8403,
+      "sha256": "c038f744ba84427ca8f99a9848449c7ef189d672cb77751973793082f13cec47"
+    },
+    {
+      "path": "frontend/components/AIContentVerificationPlatform.tsx",
+      "bytes": 37456,
+      "sha256": "58d4315cac1894cf3f6cdd8e31ac8f40110541492b5ab81d67386cece1084949"
+    },
+    {
+      "path": "frontend/components/AIGCAnalysisStudio.tsx",
+      "bytes": 19423,
+      "sha256": "6d2d91160f60b623aebdd7438716bd01b9d05e76d4f6dcfe1ea1947e7fc04bfc"
+    },
+    {
+      "path": "frontend/components/AIGCBatchReview.tsx",
+      "bytes": 14976,
+      "sha256": "5f89d6c70e572ade71db55af40f6e61569250cc2a8491868ac67fa36a557ea2d"
+    },
+    {
+      "path": "frontend/components/AIGCConclusion.tsx",
+      "bytes": 17130,
+      "sha256": "d7379a12c2fdf86a3da88c842527bc3f8460167325b7ed579c7f26801fc33e89"
+    },
+    {
+      "path": "frontend/components/AIGCDemoShelf.tsx",
+      "bytes": 2376,
+      "sha256": "6ca1734e9883030516f1f81666e98bb5783a1f156b7785d687c1f713e25186c6"
+    },
+    {
+      "path": "frontend/components/AIGCSampleLibrary.tsx",
+      "bytes": 8376,
+      "sha256": "a7307a579edb040b9c1a9c615c88f31ca4fbaeec71ea37077dafd10a51000ad6"
+    },
+    {
+      "path": "frontend/components/AIGCSourceRail.tsx",
+      "bytes": 2768,
+      "sha256": "429411658ef9c989d845f9d75a363b00a8eb1ba1e32cd54ee225a3566d85cc76"
+    },
+    {
+      "path": "frontend/components/AILegalLibrary.tsx",
+      "bytes": 13292,
+      "sha256": "87239ebefbcd83ef39aa7bd0e46106a64fd1cfe6d4c16583e62d64ee9bc46458"
+    },
+    {
+      "path": "frontend/components/AccessGate.tsx",
+      "bytes": 4484,
+      "sha256": "55dde724ed185141fe5fd23b7f306f6e393064ddb3e11ca5667fe57a8a315e43"
+    },
+    {
+      "path": "frontend/components/AppShell.tsx",
+      "bytes": 11704,
+      "sha256": "6575da9d1f6e610d48bc6a9848312db7052bc4b2a6774f13d99f5067e7551b0f"
+    },
+    {
+      "path": "frontend/components/AudioDemoShelf.tsx",
+      "bytes": 1538,
+      "sha256": "8826ae794c7bc6e6410468b7af2a802d1907234c04fd1263533ed77140414066"
+    },
+    {
+      "path": "frontend/components/AudioStudio.tsx",
+      "bytes": 10942,
+      "sha256": "38fdbf506e0d76b80718913126cbc3f26a1c4a8226f7e96b6cb68f7f1163cecf"
+    },
+    {
+      "path": "frontend/components/CaseEntryDirectory.tsx",
+      "bytes": 4105,
+      "sha256": "a748f24e6b02ae66e09964f46350f46e827ea74d682596313857142eb4e0bf48"
+    },
+    {
+      "path": "frontend/components/CaseManagementPanel.tsx",
+      "bytes": 13926,
+      "sha256": "dc26ee486b566d1e7a956b65a916a5ccfa81cb5e02c2b27d40f837fec448d4a2"
+    },
+    {
+      "path": "frontend/components/CaseMapExplorer.tsx",
+      "bytes": 34838,
+      "sha256": "a0208857e06e455f52865d7f5fefe9091c4d7fddcd9b2b587c9dc9547173ee50"
+    },
+    {
+      "path": "frontend/components/CaseMapHub.tsx",
+      "bytes": 5981,
+      "sha256": "c9d0e2faddb7f3163642a99ba8789639889d5ee53d37e7b0a359956d4030e9bf"
+    },
+    {
+      "path": "frontend/components/CaseProgressDashboard.tsx",
+      "bytes": 3507,
+      "sha256": "e8d87749f83acca2ffcb25128da55bc774ec44f9e6df7a827ddf77ce1fe4e040"
+    },
+    {
+      "path": "frontend/components/CaseProgressTracker.tsx",
+      "bytes": 2809,
+      "sha256": "9e370c1b6868edeffbcf92bc991ecf49854a40b2bfba7c4544190d38390254c9"
+    },
+    {
+      "path": "frontend/components/ConfirmationProvider.tsx",
+      "bytes": 4930,
+      "sha256": "c0baeb79924c5faec4fff3695d15a883ad6bfdc7ef686f0c8e2b4ad2cec084d0"
+    },
+    {
+      "path": "frontend/components/ContentMatterContext.tsx",
+      "bytes": 1271,
+      "sha256": "7ff15bfb9ca78eb83a16be813b1bba9b0c6a95c361b6bfc4d54a01b94d1425f0"
+    },
+    {
+      "path": "frontend/components/ContentMatterWorkspace.tsx",
+      "bytes": 10025,
+      "sha256": "bf8c834b662855dff8dd1f80f68326255929a40ff872b03cc2fc157495610037"
+    },
+    {
+      "path": "frontend/components/EvidenceWorkspaceUI.tsx",
+      "bytes": 5824,
+      "sha256": "0847e09764b4ca2dd8b465fa2eb39c13cd5d0fdcb3602d9e4701712c7ca7af93"
+    },
+    {
+      "path": "frontend/components/ForensicRecords.tsx",
+      "bytes": 9057,
+      "sha256": "02f50ff43fbe581bd9c40c5295f9fca4602c65a521ac4aa9e250649dd315c837"
+    },
+    {
+      "path": "frontend/components/GlobalCommandPalette.tsx",
+      "bytes": 9296,
+      "sha256": "c09f9a96b4786b04609351b3b1de3f524901b2a25c6db49920558e62f9f57d91"
+    },
+    {
+      "path": "frontend/components/LegalDocumentWorkbench.tsx",
+      "bytes": 2725,
+      "sha256": "3e3642f4299a8728a45dc08659cb573cd0164215f5ab880bb9453d719d7592a5"
+    },
+    {
+      "path": "frontend/components/LegalKnowledgeBase.tsx",
+      "bytes": 14793,
+      "sha256": "c6f47dec2a752173abbcd97f327fc074cb96a6818303e1e9a8c45839c6ac2f14"
+    },
+    {
+      "path": "frontend/components/ModelBenchmarkCenter.tsx",
+      "bytes": 16837,
+      "sha256": "1cad70c6963e9da568720045b5c2203660153f848f064f2fc56d2b8985e0aef9"
+    },
+    {
+      "path": "frontend/components/OCRCaseArchive.tsx",
+      "bytes": 3478,
+      "sha256": "1033a157270329f0931a0ee54e6106db66f6b90b524eedd24ab0853363753c7d"
+    },
+    {
+      "path": "frontend/components/OCRSampleLibrary.tsx",
+      "bytes": 2184,
+      "sha256": "7acacd08915b8333c90b6566d0e4d0471705cdb5a197f8831b0ac95d22f635f1"
+    },
+    {
+      "path": "frontend/components/OCRStudio.tsx",
+      "bytes": 15588,
+      "sha256": "1f35784be3a245323c7c90ec409ceb82df81e1e933b3c27c717c39af32ca7d1e"
+    },
+    {
+      "path": "frontend/components/RegionalAdminMap.tsx",
+      "bytes": 16571,
+      "sha256": "0fbb0a88aad5a3ec962e2a877f08cab084fa06ef4abe944123cfd6e8fc9f80bc"
+    },
+    {
+      "path": "frontend/components/ThemePicker.tsx",
+      "bytes": 2956,
+      "sha256": "2ba78baaacf7fa9bdae1a63ae0c658a66f265a8da18270ffd3c4b00b9db7f1a1"
+    },
+    {
+      "path": "frontend/components/VideoComparisonPreview.tsx",
+      "bytes": 3074,
+      "sha256": "b7833dc159567caf2a5891c90b932e366781c73743231b43142c56135ae21acd"
+    },
+    {
+      "path": "frontend/components/VideoRightsWorkbench.tsx",
+      "bytes": 20789,
+      "sha256": "16808d22df57d6559bb7a22d76b432e9534497d996eb416a51117da7723a03a5"
+    },
+    {
+      "path": "frontend/components/VideoTrackingStudio.tsx",
+      "bytes": 51270,
+      "sha256": "3984ddcef50bfbfbd7eccf89e94a5f67f3ed272c2f989da25d5575a16db0cbc3"
+    },
+    {
+      "path": "frontend/components/VideoVerificationWorkbench.tsx",
+      "bytes": 30790,
+      "sha256": "58df59f0825ff076011f55582584f21431a0a9fabfbc1d64a3b643f6bc7b93a8"
+    },
+    {
+      "path": "frontend/components/WorkspaceHome.tsx",
+      "bytes": 6650,
+      "sha256": "8d87d26ef33366522d04fafe2ceaf099a80f139aef831d1458c2b7068ba3c7ee"
+    },
+    {
+      "path": "frontend/components/WorkspaceMode.tsx",
+      "bytes": 2640,
+      "sha256": "07bc5cac27116622ee2817eeac1ef7b8d29373ad4db13918671048cb278c90c4"
+    },
+    {
+      "path": "frontend/components/WorkspaceOverview.tsx",
+      "bytes": 4764,
+      "sha256": "aa7878a1874eb153a0cae59fe4060c169acd06c0a9dc56bf0e69735e5a1bf85d"
+    },
+    {
+      "path": "frontend/components/case-workspace/CaseComparisonPanel.tsx",
+      "bytes": 8063,
+      "sha256": "3ae11fa7c737ef46858991f11ea8098102796a92eabe25b708e1152855a14c4a"
+    },
+    {
+      "path": "frontend/components/case-workspace/CaseHeader.tsx",
+      "bytes": 2628,
+      "sha256": "9b17a7aa017590ca0eb7a066d2af52c293c9d53415ddd7a5dda5a26a96e07d13"
+    },
+    {
+      "path": "frontend/components/case-workspace/CaseOverviewPanel.tsx",
+      "bytes": 2395,
+      "sha256": "1a10776ef59a776334e735cdd5ecc4e5de7be0205ee2887d344587eb9c1389e5"
+    },
+    {
+      "path": "frontend/components/case-workspace/CaseRetrievalReviewPanel.tsx",
+      "bytes": 16671,
+      "sha256": "11bec6d61739a90271a9524a1526088b34e6b4222d342032b7a2c54ace933c3f"
+    },
+    {
+      "path": "frontend/components/case-workspace/CaseStatusBar.tsx",
+      "bytes": 11645,
+      "sha256": "e0f29f9e3eaebec0a57aa88ed6e5caab67fee506d528ca4127b1430400bd0cb6"
+    },
+    {
+      "path": "frontend/components/case-workspace/CaseTimeline.tsx",
+      "bytes": 4888,
+      "sha256": "00efc6df979b45ef390a07bdfd1bdf0df971543361854fe0e9e19e089ba748f9"
+    },
+    {
+      "path": "frontend/components/case-workspace/CaseWorkspaceView.tsx",
+      "bytes": 15811,
+      "sha256": "67d12cce7c2079ca63466c38d18b4c9f4241ceab5aca180f8aed4d378d14d235"
+    },
+    {
+      "path": "frontend/components/case-workspace/ControlledReasoningPanel.tsx",
+      "bytes": 4411,
+      "sha256": "935af10048792d4c1acd341140eb248923078895c8df7eb268061b4073706f61"
+    },
+    {
+      "path": "frontend/components/case-workspace/DecisionTracePanel.tsx",
+      "bytes": 4826,
+      "sha256": "5b53de918fbc6b3344d76433d478fe65262ab75c60cb2a85ca4582c176404176"
+    },
+    {
+      "path": "frontend/components/case-workspace/EvidenceManager.tsx",
+      "bytes": 11317,
+      "sha256": "33c2127f778347965704562107afea6321ffa6407529b7054b3e0cdf538fb6a6"
+    },
+    {
+      "path": "frontend/components/case-workspace/FactReviewPanel.tsx",
+      "bytes": 13316,
+      "sha256": "756250bb94bba80b0f97e64374ce2b08ec9c02ab28780f1f7cd8af5de6d5c361"
+    },
+    {
+      "path": "frontend/components/case-workspace/IssueReviewPanel.tsx",
+      "bytes": 9868,
+      "sha256": "fad0e63a8fa140dc480f42265b268fa03c29da13f2cda443d21416cf6e1419a4"
+    },
+    {
+      "path": "frontend/components/case-workspace/IssueWorkbench.tsx",
+      "bytes": 25774,
+      "sha256": "f6dbef7474a619d7e35b4bfca8fbe8757825808568850eb269a60f301352d6af"
+    },
+    {
+      "path": "frontend/components/case-workspace/LegalResearchReviewPanel.tsx",
+      "bytes": 20250,
+      "sha256": "4b5de12692ea1a510d20ce6d6bea89bd0dc15d2dba7ee108c878886bcd54ec7c"
+    },
+    {
+      "path": "frontend/components/case-workspace/LitigationChecklist.tsx",
+      "bytes": 5485,
+      "sha256": "1930a6261efc00a694c15e26b488ddbdeced06b5ddbf9b377072b8ad12d17823"
+    },
+    {
+      "path": "frontend/components/case-workspace/MaterialsPanel.tsx",
+      "bytes": 9627,
+      "sha256": "1bf3e7f9aac657e5cecc6e7f63fd8de87dcd9cfb424dcb39e8c0117494f29985"
+    },
+    {
+      "path": "frontend/components/case-workspace/ModificationComparison.tsx",
+      "bytes": 4143,
+      "sha256": "223b31984316beac03debc9b7cf6ff374fab0a04a30b429a7b4bd8ee7f6e3229"
+    },
+    {
+      "path": "frontend/components/case-workspace/ReasoningVisualization.tsx",
+      "bytes": 12257,
+      "sha256": "6dd085b02cc06028a8c9e737de7e994252589b3488555ca47d0d0a14e6347de3"
+    },
+    {
+      "path": "frontend/components/case-workspace/RedactionWorkspace.tsx",
+      "bytes": 31842,
+      "sha256": "f4d4f68d144947c4351167da022209ad3853e5885bbd4f86b9b4520230efd88b"
+    },
+    {
+      "path": "frontend/components/case-workspace/ReportPanel.tsx",
+      "bytes": 25876,
+      "sha256": "d9650df5d0399006ba76483541cb1ef6648fe7375964809b5a1131dbf0f1f9b4"
+    },
+    {
+      "path": "frontend/components/case-workspace/RiskDashboard.tsx",
+      "bytes": 5708,
+      "sha256": "cf85499070fc43d90dcc9d67f55b9fb3e5d86f8492807d8fcadb40ea74ce4868"
+    },
+    {
+      "path": "frontend/components/case-workspace/VersionHistoryPanel.tsx",
+      "bytes": 2356,
+      "sha256": "6a609cdc7d0c37924cd420541506a3ebf127a4e5f2693737b9deb9efdb2a92c7"
+    },
+    {
+      "path": "frontend/components/case-workspace/WorkspaceAssistant.tsx",
+      "bytes": 6175,
+      "sha256": "1184f7a5fac4e17569322221580e1376993c273852ab7d85c09585575698e523"
+    },
+    {
+      "path": "frontend/components/case-workspace/primitives.tsx",
+      "bytes": 1843,
+      "sha256": "1c1b787a8662907908aa691aac895306d7d80151d29cb266e81b8d36d822ff1a"
+    },
+    {
+      "path": "frontend/components/case-workspace/shared.tsx",
+      "bytes": 8210,
+      "sha256": "1acb035d198818bebc79dbba53e2acf83361b4d9b63bda49535130f08829cda6"
+    },
+    {
+      "path": "frontend/components/reasoning-workbench/AiContextSummary.tsx",
+      "bytes": 3810,
+      "sha256": "a9c2689887140e1313b5284ef1abd679a30a783aaec546b905e0ad20164ce424"
+    },
+    {
+      "path": "frontend/components/reasoning-workbench/CaseInfoDrawer.tsx",
+      "bytes": 4941,
+      "sha256": "9761bdb364d098e8e1c6ecb9172c845ef0bc948af2f15d44327b840d09403184"
+    },
+    {
+      "path": "frontend/components/reasoning-workbench/CitationList.tsx",
+      "bytes": 847,
+      "sha256": "3ec83a65647c5c0439047a04baca36a4aa8845398a9becd65e6b1580ec237e0a"
+    },
+    {
+      "path": "frontend/components/reasoning-workbench/ContextRail.tsx",
+      "bytes": 10861,
+      "sha256": "a3fc40cdd22ef854801ea75025a16b4249166182baa5c69f39a96c3582209fec"
+    },
+    {
+      "path": "frontend/components/reasoning-workbench/ReasoningRail.tsx",
+      "bytes": 3541,
+      "sha256": "b15c7776895fd6b5993bcf8530f1cb53aada1122b328551bbda5e5b1e1528744"
+    },
+    {
+      "path": "frontend/components/reasoning-workbench/ReasoningWorkbenchLayout.tsx",
+      "bytes": 5007,
+      "sha256": "f1fbd25e5483848b868492fd0bcf244d9b38891ec1659c328f8c72483fd54508"
+    },
+    {
+      "path": "frontend/components/reasoning-workbench/SourceExcerptViewer.tsx",
+      "bytes": 944,
+      "sha256": "38ae6809ae443f8c1b2866bc7d091538affc5f32f3ec02f64d37cbc23176ec6f"
+    },
+    {
+      "path": "frontend/components/reasoning-workbench/index.ts",
+      "bytes": 386,
+      "sha256": "3e63db8d9de6a24205969f6f9a1c9adbf72cfb98e412c752b424e2e3a88ec16b"
+    },
+    {
+      "path": "frontend/components/ui/ReasoningUI.tsx",
+      "bytes": 2076,
+      "sha256": "1b77be7e66b16fba099f0aaac992d076b253075ea9f1a72e2027da00999cbad5"
+    },
+    {
+      "path": "frontend/e2e/aigc-analysis.spec.ts",
+      "bytes": 13999,
+      "sha256": "621e2528146b70a8105df8e31c84fccac055030776c7eb22fd352ed933d07965"
+    },
+    {
+      "path": "frontend/e2e/aigc-revision.spec.ts",
+      "bytes": 7559,
+      "sha256": "4fab8ce34c8099c198f6129508f470bd5b3de43e02d9021f43d0b94cf2aabf71"
+    },
+    {
+      "path": "frontend/e2e/local-vision.spec.ts",
+      "bytes": 15378,
+      "sha256": "762bd32dfb03c30a3cce0b56d1f059f8c513862452d5d6d579e12a2c7a19565b"
+    },
+    {
+      "path": "frontend/e2e/media-playback.spec.ts",
+      "bytes": 2700,
+      "sha256": "08b55fe73cbea50d95b61ad6c9b928404508e302040a72350bd99cc0494cd0b2"
+    },
+    {
+      "path": "frontend/e2e/workspace.spec.ts",
+      "bytes": 28402,
+      "sha256": "d039ab4acbf6b60ae2deaeea3b4ae61fcbea8e541bcbefda85acd80a1485ce26"
+    },
+    {
+      "path": "frontend/lib/ai-legal.ts",
+      "bytes": 1621,
+      "sha256": "73b142d922d7d0de655a5b7a8245a56bc2caeb70e0cf6ad25271811bc055a9bb"
+    },
+    {
+      "path": "frontend/lib/aigc-analysis.ts",
+      "bytes": 19445,
+      "sha256": "0fbccbaa60fdc85e2e83dcabbefb2c14ce07390cf0816d1ce77eeec9a3a28190"
+    },
+    {
+      "path": "frontend/lib/aigc-benchmarks.json",
+      "bytes": 38414,
+      "sha256": "ab7918645e7caf7c3223d7d1260caa38b5556c03a9d735051c1924c550fc2b54"
+    },
+    {
+      "path": "frontend/lib/aigc-catalog.ts",
+      "bytes": 3180,
+      "sha256": "f339b5c0a9c3c11919702e39b22f8f49c9d56d51f0b06fcaec5ecf4f2c6569af"
+    },
+    {
+      "path": "frontend/lib/aigc-evaluation.json",
+      "bytes": 466,
+      "sha256": "018f48940d2921e29c3b29f6acfeb6ef3ddbfae6ce378cfa2877daae8190899c"
+    },
+    {
+      "path": "frontend/lib/aigc-frontier.json",
+      "bytes": 54511,
+      "sha256": "6b439fe4a1a9a840ad7282873e22f845bc4bce69b28bbef703cf3fac770508a9"
+    },
+    {
+      "path": "frontend/lib/aigc-media-index.json",
+      "bytes": 24772,
+      "sha256": "b77729ef5d2a55e839d8b04da9432efc7c565f94e3fc3fbd5c076e236ba8684c"
+    },
+    {
+      "path": "frontend/lib/aigc-records.ts",
+      "bytes": 2793,
+      "sha256": "6aa9e1ca1b3ec717f2cb0a0ae82c25563212a48609c4f1740d9e38fd409cc6ce"
+    },
+    {
+      "path": "frontend/lib/aigc-showcase-screening.json",
+      "bytes": 209780,
+      "sha256": "0f3ebac5768518cd7458542feccfea84dc66585d0a1dfe5531366df9fd935b9e"
+    },
+    {
+      "path": "frontend/lib/aigc-showcase.json",
+      "bytes": 79868,
+      "sha256": "b5925beaef68f5b1b56b826bd24c80845602ad6ce5a8c644003d995f9e8e87bf"
+    },
+    {
+      "path": "frontend/lib/api.ts",
+      "bytes": 29790,
+      "sha256": "c8defacdf39589f2d7cd551cda0a21cfc20eb5f76fe7529f613e628cb8f214f2"
+    },
+    {
+      "path": "frontend/lib/appearance-bootstrap.ts",
+      "bytes": 634,
+      "sha256": "a9f45f38774a8850c685ce4d0683d27c6d8ce358e18110e48452bbbc90bc424f"
+    },
+    {
+      "path": "frontend/lib/appearance.ts",
+      "bytes": 1566,
+      "sha256": "5c7fc0227255a6e7ea752f7576ee7462eb48f89acb334e45eba0de845dc5ce6f"
+    },
+    {
+      "path": "frontend/lib/audio-examples.json",
+      "bytes": 2145,
+      "sha256": "06dd11a4c04eb4bbe363b981b2173b3b4367ee6d4535a942004d814416d50c4d"
+    },
+    {
+      "path": "frontend/lib/content-matters.ts",
+      "bytes": 1666,
+      "sha256": "35d284eab4e5c4f5be8ecb1263d84e316932872ca7f8459c68d9233e5432d1b6"
+    },
+    {
+      "path": "frontend/lib/content-verification-samples.ts",
+      "bytes": 16286,
+      "sha256": "8c394c855fd4531807507d91a39c6d340cc8409ba058cb95dfd119c491974e2e"
+    },
+    {
+      "path": "frontend/lib/forensics.ts",
+      "bytes": 4249,
+      "sha256": "da5c917f27918db5d6a6f500554f5d1955ea9f16ccf79ea8249da485861e98cf"
+    },
+    {
+      "path": "frontend/lib/legal-research.ts",
+      "bytes": 11442,
+      "sha256": "ed0868ed2f620cbf1ae1f0795bff8dd2569cafb32b3a487dd94ece1a5308e25b"
+    },
+    {
+      "path": "frontend/lib/local-vision.ts",
+      "bytes": 6046,
+      "sha256": "78b60524b2139c867be19277520f3cd75db8df6eac52c93a3267faa0af5e3ce5"
+    },
+    {
+      "path": "frontend/lib/navigation.ts",
+      "bytes": 3763,
+      "sha256": "84618b4b03dbea8faf25d2b106ad5b70bd29340c46faa48a55f711e54a5bf01b"
+    },
+    {
+      "path": "frontend/lib/ocr-examples.json",
+      "bytes": 18682,
+      "sha256": "c4aae326917ad762ad1738af508e2ab443b557c22c5679c3084488477eaa2da1"
+    },
+    {
+      "path": "frontend/lib/ocr-examples.ts",
+      "bytes": 414,
+      "sha256": "08a2e7be6cf3d9908b26ae75f54bfa027689ddf0dde77c695fe0335abf22176c"
+    },
+    {
+      "path": "frontend/lib/open-source-forensic-samples.ts",
+      "bytes": 7659,
+      "sha256": "fd6dd242ec7fdd2da82eb364d446d7695d188f5e1d64f1b2a9dcb94fb04db664"
+    },
+    {
+      "path": "frontend/lib/ui-config.ts",
+      "bytes": 2486,
+      "sha256": "0f51f5c79767398bbef3616b0e8bedd9720703c53d48696786304adf0f324897"
+    },
+    {
+      "path": "frontend/lib/upload-policy.ts",
+      "bytes": 954,
+      "sha256": "1e1c9826123a11362599b603b0c075ea7a96a32678947794a553d8d0a6ff996e"
+    },
+    {
+      "path": "frontend/lib/video-comparison-examples.json",
+      "bytes": 30818,
+      "sha256": "fa3a5a65fa33119ea92474addd640c0849625b116451477016ad721f4dd75707"
+    },
+    {
+      "path": "frontend/lib/video-comparison-examples.ts",
+      "bytes": 1736,
+      "sha256": "d27a127ee134b41b5a4342851853f82d258ef16c19548723454c2e5ecec63b97"
+    },
+    {
+      "path": "frontend/lib/video-samples.ts",
+      "bytes": 11777,
+      "sha256": "e32fcc93a97d1b7511daf92b16b36208662ddf7e687e38501592db47abd7d1bc"
+    },
+    {
+      "path": "frontend/lib/video-verification.ts",
+      "bytes": 43296,
+      "sha256": "5f8869a1aead272b0675d910b0a9872a73b01a2e1a8f37d5393e8e5fb289958e"
+    },
+    {
+      "path": "frontend/lib/vision-previews.json",
+      "bytes": 1717,
+      "sha256": "c432c967ee3c4f2ba5c374fb1ccdd5ff69efeb8a17101edff96c41fa2ffc2003"
+    },
+    {
+      "path": "frontend/lib/workflow-config.ts",
+      "bytes": 15418,
+      "sha256": "c2ba3309c747a345d2fbc10c78e12bfe6426c1a74e4207c1238e62942b8181b6"
+    },
+    {
+      "path": "frontend/lib/workspace-mode.ts",
+      "bytes": 811,
+      "sha256": "eb906b4e9808cf0cea43832b7b234d1ac3aaa569c63fe576923b2be1920bea72"
+    },
+    {
+      "path": "frontend/next-env.d.ts",
+      "bytes": 268,
+      "sha256": "f4e8976c19fc926644d72610bf1058bd6bf52add97e46a02bc0b912a751625c0"
+    },
+    {
+      "path": "frontend/next.config.mjs",
+      "bytes": 569,
+      "sha256": "92756a70af1d1477c79b2d4b9b323fe2044af65f3f13a801fc4c146a113beaf4"
+    },
+    {
+      "path": "frontend/package.json",
+      "bytes": 923,
+      "sha256": "a536cad7ba0112bf177958e7e9379fc8bac13f90aa6c0dcbfa854e3c499feffa"
+    },
+    {
+      "path": "frontend/playwright.aigc.config.ts",
+      "bytes": 814,
+      "sha256": "a2d3b9b6734b834f1f8ed6e1142f206acfbe8eca32bf84a1eaef17c143295f2b"
+    },
+    {
+      "path": "frontend/playwright.config.ts",
+      "bytes": 1395,
+      "sha256": "22426c78452873ed805b58547a31fbb3086e06fb3b56f6c99cb2484ff6ed8867"
+    },
+    {
+      "path": "frontend/playwright.vision.config.ts",
+      "bytes": 965,
+      "sha256": "4f34e765ac37f9aab9052bca3ec2e220d38ee3262769c08d8cc02a077110e513"
+    },
+    {
+      "path": "frontend/pnpm-lock.yaml",
+      "bytes": 47184,
+      "sha256": "3972b08fa21d33178f43cae4317ca9eaf65597d57af069fb81f7de49edca11cf"
+    },
+    {
+      "path": "frontend/pnpm-workspace.yaml",
+      "bytes": 74,
+      "sha256": "ead05d2caa14da1bf4be072f11513dc7160933759da1bc1b5f7db88a46500eb3"
+    },
+    {
+      "path": "frontend/postcss.config.mjs",
+      "bytes": 111,
+      "sha256": "6ebe6241f8347bbea31480fed02d50db4b7232f4d0070dda3d231aa4a6b78ddc"
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/HiDF-LICENSE.txt",
+      "bytes": 19755,
+      "sha256": "8946c49d9a63a62f5621f114027b2842ee914bd237590f2a5496d4b044c95af9"
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/STALL-LICENSE.txt",
+      "bytes": 19753,
+      "sha256": "43a372304b1da21ff143b9dd10424d93dc193073aecd5984a6b3872416dc7acd"
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/hidf-c01276_c01230.jpg",
+      "bytes": 254951,
+      "sha256": "565670572de070dfcc21216c5f00f682d6d0dbe813a29bd1c40bce9bbb0594f5"
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/hidf-c01280_c01245.jpg",
+      "bytes": 327390,
+      "sha256": "c514073a7fda18071491fcfbf456db560b8b1202b087ae47c136455bbf421b6f"
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/hidf-c01282_c01268.jpg",
+      "bytes": 254874,
+      "sha256": "5d581cf67d1c00a21349f5ccb0bb161d878e11f7cc626de5e4189e22d7c0ad65"
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/hidf-c01283_c01242.jpg",
+      "bytes": 223761,
+      "sha256": "6b29a85b80fc91addd6fda1a02cc51c94db3cf1e3833b8cd6c1297424641ad37"
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/hidf-c01284_c01252.jpg",
+      "bytes": 302303,
+      "sha256": "2f1922070739a54739b069a0f40cf12a56204a92009638daf21b009c48128da0"
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/hidf-c01285_c01249.jpg",
+      "bytes": 349160,
+      "sha256": "a63aac265dd8c468b45c4d7b2be18fbbfa10cbce0c8e24aaf3f1741fe9d305a9"
+    },
+    {
+      "path": "frontend/public/aigc-frontier/DATASET_CARD.md",
+      "bytes": 24,
+      "sha256": "d8d7a46d41a1a37fe4f0a5f637bf55c649310185329127d8a2204632e480be17"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/DATASET_CARD.md",
+      "bytes": 1144,
+      "sha256": "15d8e1a8d400484efa60f63212fb599a8fe4e6fc8bef3c6d50495b155e8f0232"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/all-tests.csv",
+      "bytes": 36415,
+      "sha256": "249701bc3f9a08bcaf468e23fbae4e6af98c6b8c5e84913da7c289427f585d8f"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/all-tests.json",
+      "bytes": 1430955,
+      "sha256": "806c691b53471c83ebfc4425abfe010843b0f961ca24d532d9c5397730b79e88"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/dense-tests.json",
+      "bytes": 356785,
+      "sha256": "ae75b1ebe69d3b4840df860684b15cc81d79737e4c05b002cb9192189b705296"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cog-03.jpg",
+      "bytes": 54220,
+      "sha256": "e42dcc6e3f707ce92f8f5a33cf50e518635be379a153d685e5e33ba766ed7085"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cog-04.jpg",
+      "bytes": 55592,
+      "sha256": "8b3fa2b812f624ed554a80ec1f93ecaee92f5963f070124998652426a1cb5f5f"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cog-05.jpg",
+      "bytes": 33019,
+      "sha256": "cd9180c64da903ef336521302335f219bc6c5b4299554760c601aa816131ea5a"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cog-06.jpg",
+      "bytes": 52444,
+      "sha256": "8cbc3ca2543b5925f1967596cd9a4f5dc7096672a7c212f331c03fb8d36584f3"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cog-07.jpg",
+      "bytes": 117981,
+      "sha256": "6bf2c39765b146e37a32bb600e44f1c6baac8e521446cad5fafc423dcdcadac6"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cog-08.jpg",
+      "bytes": 44946,
+      "sha256": "e4bda196f0e37506afc953e810011c0908264493e2032600d49916c76f90fa25"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cog-09.jpg",
+      "bytes": 97301,
+      "sha256": "5325b2c44ebe2d09cb95d5682c5333f6470b73b86754731a09af377ab493806a"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cog-10.jpg",
+      "bytes": 87806,
+      "sha256": "ab5bb2378cd14b4800d06a9809b5ebae9f37516f4818a62082e5c05a39058ced"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cog-11.jpg",
+      "bytes": 96967,
+      "sha256": "79043ee3ff1e86d97ce5f35f296158f4de78eb65bf8b60b7f4ee3f9208ef2fa6"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cog-12.jpg",
+      "bytes": 47643,
+      "sha256": "ed8c3c8841925376bc7aec6355967ead88b282f60ee903c0c1ffb1971a5fecbd"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-006.jpg",
+      "bytes": 170142,
+      "sha256": "fc4ab6848bc827ca3c7ce77d238bc5d1f160fc30fb3f5fb281450ccd9e8ebd38"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-015.jpg",
+      "bytes": 118466,
+      "sha256": "f4c6e49afc9516c2b39e356897697b27e1d2379e5539994054f686a67153db46"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-023.jpg",
+      "bytes": 105698,
+      "sha256": "137c3b44dc0592570c60cd9e2bff7454c9d20d5b88388257c935030a9caf4515"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-034.jpg",
+      "bytes": 50366,
+      "sha256": "f739570540d4c5cf72d18f8ceb9c6b93a0b844f11062f6a53d44e7ddbcca6957"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-036.jpg",
+      "bytes": 74635,
+      "sha256": "211743c4952caacb567eab3222b307f0e3999d047dd5634097542543e54956e5"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-043.jpg",
+      "bytes": 63922,
+      "sha256": "6b8eb776d945ad3c43a5a9abc89d95422dd476087b7f67615bfeb76d77b18ac9"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-053.jpg",
+      "bytes": 107233,
+      "sha256": "569c714a7cb2087fa7237e12c4f30208d50e86bba4bf5cb13168166d860ed8bf"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-055.jpg",
+      "bytes": 91401,
+      "sha256": "f35aea8e65743a613604002769441c9d569333fc94336087ef2e49d52cf9ce72"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-073.jpg",
+      "bytes": 46838,
+      "sha256": "9d2873c102eec6ce0b52798320897496f27bd513302b219925869dbb77100a8d"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-100.jpg",
+      "bytes": 119108,
+      "sha256": "4fac2dfe10b40c18c5ae55f695eb62f60286abc60779e34cd3e59227dce4a461"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-101.jpg",
+      "bytes": 129547,
+      "sha256": "419589620de4d7782c1091bcf0decfcaec60ac6218066031fbd0ec65aa18174a"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-102.jpg",
+      "bytes": 74094,
+      "sha256": "c3c5630d21804fa97b5de3d95213e94f2a23dd1351db8b37571af33a2a1c2ed3"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-103.jpg",
+      "bytes": 43587,
+      "sha256": "adc41165636bff54ec03e315285d65813703507289edfb1e0b2676554e34a0f2"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-104.jpg",
+      "bytes": 92479,
+      "sha256": "f2ae8342fa8aee4821f2e26c0cb556a78b42a010c22293afc8f06bfdc30243b6"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-105.jpg",
+      "bytes": 54870,
+      "sha256": "1d1ce9c7bdda819e2d7a4b314a55362d69c62f168ba996b98cebefc8f598e73e"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-106.jpg",
+      "bytes": 74642,
+      "sha256": "4fb6b1677214376fd08b4c6ce1c82a98631b4c86d809e0293bbedf3fa766bc9a"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-107.jpg",
+      "bytes": 54711,
+      "sha256": "e7c7da90dbfbef2d5e8422e3309870bd8cd4e8df1716c4fbbf2ae4a4c7c11d0e"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-108.jpg",
+      "bytes": 82025,
+      "sha256": "34f34491f5c92b46804bd409e2a504d8a608543eae7ec9bbedebad160bb1d298"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-109.jpg",
+      "bytes": 56849,
+      "sha256": "155d59bc5131bae57a5f738f2bd606b78bb8c74267547c7707ed02e21b586fb6"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-110.jpg",
+      "bytes": 73407,
+      "sha256": "3a55cc1ec5dab681640f586d4f5be3e6c027858575a346c82f4ebc412481dfea"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-111.jpg",
+      "bytes": 69619,
+      "sha256": "47ac9ec3e47079ad0f3235d0e49ce616e522af78d42b9a2cd8f47db7720dd12c"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-112.jpg",
+      "bytes": 57963,
+      "sha256": "1c4cd34e0f64bb7dfb53b25be840b6affacd63439ebcf37ef10d3bb778803349"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-113.jpg",
+      "bytes": 85936,
+      "sha256": "af1c6aaa36ec747544452c8455943c29df2ec6e48b32d3f253fb5eaf3d38947a"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-114.jpg",
+      "bytes": 51349,
+      "sha256": "a7e3637fe4b38e021f44e266ce61c50e5df6e724a9fee555b00d1a8ce3851fb3"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/cogp-5b-115.jpg",
+      "bytes": 77751,
+      "sha256": "8559521e33c2df7a0d7f6ed71e4eaefce8dee48e98e45b1dd969df38885c5e7f"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/hy15-01.jpg",
+      "bytes": 111777,
+      "sha256": "9b4383ab2ff712e48b40895ecdf4e2236908f63b70fe59b784ea73292e88eebc"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/hy15-02.jpg",
+      "bytes": 130855,
+      "sha256": "c2e4b97c61bad9b03aa19ad5eb69a8611c9f3a3a7c556f9052237a37fdb37416"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/hy15-03.jpg",
+      "bytes": 82577,
+      "sha256": "d59778d642430afd751aa3ae0a494e576ced20f24651148eacf5f716d5deba24"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/hy15-04.jpg",
+      "bytes": 69316,
+      "sha256": "ebe220904f69f72af4dada56345b2963a6f9c3ad05fde25d091ddea89ecdafaa"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/hy15-05.jpg",
+      "bytes": 53598,
+      "sha256": "84cffb704de9ec32a34f454ec3ce062152106cb47263dd30337dab4650d35b67"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/hy15-06.jpg",
+      "bytes": 90342,
+      "sha256": "3a18e06ef8d22be8fc3cd5bb12505e1d42c0178e03b509e72be6928b0906a8de"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/hy15-07.jpg",
+      "bytes": 99502,
+      "sha256": "f008fa5a96d3002d6347d3cf001c921701fb07956d283366dcf752ffcacae1f7"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/hy15-08.jpg",
+      "bytes": 60306,
+      "sha256": "683a72043c12170986ebbabc87540e77e55e0ddfa0f5537072ec1e38c9775326"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/hy15-09.jpg",
+      "bytes": 107097,
+      "sha256": "2866a3ccc3225a10fd98313e8edcd899734701fd46208bfbf8ea64bb280f38bc"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/hy15-10.jpg",
+      "bytes": 72546,
+      "sha256": "969c15486ab5896d23292f53caa3ab379290d48a5c8fc92ffadcb0a2e37d0770"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/hy15-11.jpg",
+      "bytes": 104889,
+      "sha256": "415c84ca3e2dc97a7ac390dc054006e48774775b429cf14199a1bf1eb0e3b5f7"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/hy15-12.jpg",
+      "bytes": 53813,
+      "sha256": "9f6bc1649a41b99c3fc1d763c2ad45aa84a4037bb5f2898246f9e8ee784d08ed"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/hy15-13.jpg",
+      "bytes": 70947,
+      "sha256": "c69b5fafc56df197405e9e68cd8cb185660290a0e16a245e020c667b4a88e7cb"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/hy15-14.jpg",
+      "bytes": 138977,
+      "sha256": "afad1bde7b2d449b1558aadcd7a373f8b289cc02a1fe4c8ffa3a739714228048"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/hy15-15.jpg",
+      "bytes": 191909,
+      "sha256": "3f9a51fb5133cd0e125ccda2d471fac843f48d614e249f6d2508c8c03bdb3c8d"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/hy15-16.jpg",
+      "bytes": 98536,
+      "sha256": "0abd09861e68961e0c72243ffdf0209c06bcf5b96b4b0fb5b6ace28a80314419"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/step-01.jpg",
+      "bytes": 102151,
+      "sha256": "da38d4eb7766489140e3738d8993333ce629ffe5541ff59347a9d87467322fb3"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/step-02.jpg",
+      "bytes": 103137,
+      "sha256": "0b9fc36987c2bb72ac2625be21902b28786de73868573e05034255a354c6c2ba"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/step-03.jpg",
+      "bytes": 120029,
+      "sha256": "b9201da70391528ff9fd8ec2f3dee21df97a6445edb6900f10cc4e149af7478d"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/step-04.jpg",
+      "bytes": 54111,
+      "sha256": "a448ec06c1c0a292b4e7295da95d8e6671982d0bd7dfe456011c7446834d30fa"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/step-05.jpg",
+      "bytes": 121652,
+      "sha256": "c8001cd64d20a751544834373c2b436285a2dd7dcbca25444cac1312c0f85cea"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/step-06.jpg",
+      "bytes": 48338,
+      "sha256": "e6d732a3e3b39fcb9c3f812cf6f9838f7697c258fd6b9293bc7643f64f380a38"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/step-07.jpg",
+      "bytes": 69547,
+      "sha256": "4aa716cb8290ea362c7f3e5b00909f2bdd90d54b81537b3a806428aaf2995285"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/step-08.jpg",
+      "bytes": 48206,
+      "sha256": "33357ef5aa097b09463048593017f99e610b87a5b4aff0bca1d497adb55380ed"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/posters/step-09.jpg",
+      "bytes": 57289,
+      "sha256": "fd7cb9cc030377735fa7730e2fe21ff2be2e4ba00f9ca994f33818a8c638cd9a"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/real-dense-tests.json",
+      "bytes": 215435,
+      "sha256": "5a3424d3cfbce158876f17cc6577b9d618a9e3e5b328e7f95f7f5718cde4f227"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/source-manifest.json",
+      "bytes": 65420,
+      "sha256": "97b05646884bfa153d5302c2737fd5d501d95fd5662e7b4d2db9571d6913bcda"
+    },
+    {
+      "path": "frontend/public/aigc-showcase/录屏素材指南.md",
+      "bytes": 4687,
+      "sha256": "301d8637c6e966e77855bfdaad64cce392a79c8efff16e6c31f4077bbe9eb64c"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-cogvideox-01.jpg",
+      "bytes": 19037,
+      "sha256": "8eee912261db5a4f34f714d4c8f32dc35d6f245602cd43240b8896a2812cf2a7"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-cogvideox-02.jpg",
+      "bytes": 12458,
+      "sha256": "8546ba42758399bda9d3e53ae99f02da6a620c9ebf721fffeb56e7c668f2c531"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-easyanimate-01.jpg",
+      "bytes": 24252,
+      "sha256": "6275e969203336f9c9514f2808a56386ebec286ac2d79c89e8129201f5092f92"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-easyanimate-02.jpg",
+      "bytes": 23317,
+      "sha256": "abc6157269608a314249103ddd46cf81a5fc6e7809e1a15e0baba46474ed8c8e"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-gen4-5-01.jpg",
+      "bytes": 15432,
+      "sha256": "c9cb907ffb31363f5a5d0ad4e521e0cb20b9e82d72dfa9be503a6ca162bba02f"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-gen4-5-02.jpg",
+      "bytes": 12870,
+      "sha256": "5f46e5c4678e1f4cd858bc0e2f82ec285ee97b302c077de1474482cf138e21f3"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-hailuo2-3-01.jpg",
+      "bytes": 13738,
+      "sha256": "3c96ec58b208f48835badd873f0dbb6f64292f498b0cf1345f0fa5757e5516e1"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-hailuo2-3-02.jpg",
+      "bytes": 17188,
+      "sha256": "1815a002cc5d0f97c34cf827abdcc9afc33b2ef6af48a1fe9f90fbc2d6da2533"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-hunyuanvideo-01.jpg",
+      "bytes": 17598,
+      "sha256": "16c2d41e5b180e6d91835b33b9c26c13bd8ba35143e3aa8016feabae1683ec4b"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-hunyuanvideo-02.jpg",
+      "bytes": 23038,
+      "sha256": "2a839e9d7013bb422b4e684af2a59a9c24281766ea040d447ddb926d397c8b61"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-kling2-5-turbo-01.jpg",
+      "bytes": 13706,
+      "sha256": "b56a6a5db9f98e6352b91179453f32bdeb61e3194fd5ce15f32743d23b582f58"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-kling2-5-turbo-02.jpg",
+      "bytes": 18197,
+      "sha256": "37d501419762c18b7b99860fb3ee5bd5133f846cee2f54c01f3993e4eb14551f"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-kling2-6-01.jpg",
+      "bytes": 24089,
+      "sha256": "f8666bb8004e62480695cd4e8dcfb32c17fbe7470551bd87ec34ae863db3e306"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-kling2-6-02.jpg",
+      "bytes": 16745,
+      "sha256": "3c5457aa1eaf2da63e1d9f87a9d3214c607eb38fbfda2c9629600637da983bad"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-ltxvideo-01.jpg",
+      "bytes": 11835,
+      "sha256": "e087b7399ea9a3b4ce7e07a1dff9bf59a9a12a288b02ea7e7e788794ff276443"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-ltxvideo-02.jpg",
+      "bytes": 13841,
+      "sha256": "752f27eb0454184dbc8b85815ae1c82b5e398927ab3321eb950a8fe90178a81e"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-pixverse-v5-01.jpg",
+      "bytes": 20874,
+      "sha256": "403aab514aebc8492dc2350acfbaabb4a0ced7e143b3b48b98f430c0ec0c189d"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-pixverse-v5-02.jpg",
+      "bytes": 18285,
+      "sha256": "8969aec982a45bc077131ce9f2df387cfedcaebb293bb22c79adf7f922dae7fd"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-01.jpg",
+      "bytes": 20166,
+      "sha256": "e4768acf0f6069c723220aa0a39206c05c9c10f487a08e51143b3c7e9d6512ac"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-02.jpg",
+      "bytes": 22922,
+      "sha256": "abccadb7b26e66b02e776b542b5e8115108ee0b3bc4a0a97132e8372150f3820"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-03.jpg",
+      "bytes": 18769,
+      "sha256": "da1ccde69761bb4ec92210e4124dc0409c6cac0bc8ca53ddfa3fa9b70f766111"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-04.jpg",
+      "bytes": 26387,
+      "sha256": "c12e7ef67945f614f4a515b214939a62d47397f545940917a6e963ad477ecf94"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-05.jpg",
+      "bytes": 16534,
+      "sha256": "7de78e7a42bb217d1f6c556cc7cd86f8b32cfb165c431293a04c2b51c2482aa8"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-06.jpg",
+      "bytes": 28860,
+      "sha256": "0db9450ad34d0e3f259ed6b451f0bf9b31ddc34f39db3243b3d858b0ff46ff0a"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-07.jpg",
+      "bytes": 17988,
+      "sha256": "755ca806d7ba71e09c69f631ffff092bd2c137330b00f5f82d4a749a94ea2e9b"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-08.jpg",
+      "bytes": 22080,
+      "sha256": "36aef7778484868c0c2104f2a20c29134f6bfb04b33c3f1d4cbaa024c8748e32"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-09.jpg",
+      "bytes": 24520,
+      "sha256": "f38dc6ba5bf3081e6f8dc01cdf105c5e74d1230ba4e46439f8df21466ad35ae5"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-10.jpg",
+      "bytes": 18352,
+      "sha256": "5ad310c7c7880356a81cfb38df208d0ba70c0f0bc0abc205cb35e2a2ccf2893a"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-seedance1-5-pro-01.jpg",
+      "bytes": 12944,
+      "sha256": "466368612b208a0aa778df8d3543d994cb3efb94e135ae104e0f568814b8bf6f"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-seedance1-5-pro-02.jpg",
+      "bytes": 15352,
+      "sha256": "8bea70497264ee832a13dca43c91bcabd8153866b80eea83ec0808155c00749e"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-seedance2-0-01.jpg",
+      "bytes": 10046,
+      "sha256": "2609858808b62b078994f69686e8822b36b601877f23df8e2c5b63d23a2fb371"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-seedance2-0-02.jpg",
+      "bytes": 13960,
+      "sha256": "31a855ba8690268b5757dd04432c19bef317f00221f2afb4f356c9023883cb3f"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-sora2-01.jpg",
+      "bytes": 15933,
+      "sha256": "9fef2f8398b051d0873828061366b4cc6a9027538bfb0d677dcdfe3e8c89c560"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-sora2-02.jpg",
+      "bytes": 13067,
+      "sha256": "7fc9758c6ed389a623752b810e11afa9bc937eb9e1f6c16c35dcd194b1a8b454"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-veo3-1-01.jpg",
+      "bytes": 20583,
+      "sha256": "3e33db26d85c90a0ebb50e30edafc5613bda652435c2af4f9531ac973387af11"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-veo3-1-02.jpg",
+      "bytes": 22820,
+      "sha256": "08aa4eea0a6227e859acc34fcc6abe3ec54995e13d70f4723ac13d4d2e7a1b9f"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-wan2-5-01.jpg",
+      "bytes": 27327,
+      "sha256": "c61634423dd895dcce849e3fb9c53ed6ad28e4397c18518c5ef4edcad2276a77"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-wan2-5-02.jpg",
+      "bytes": 20112,
+      "sha256": "384239d01c364d980ac917dba154a76f4c693a46e4fa36989dbfd43ddc780049"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-wan2-6-01.jpg",
+      "bytes": 17017,
+      "sha256": "984e14ba7f6c51b30edd3bfe78f12d6dd8dfb1061f0af85f13d1f54618b55534"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-wan2-6-02.jpg",
+      "bytes": 26184,
+      "sha256": "4cc27c72e4cec97373f6eeda1f65218c9ecd1eac456e7517af44448be35c15f5"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/hidf-c01276_c01230.jpg",
+      "bytes": 15760,
+      "sha256": "361a6b9e7bea8e5213e7408f52f908f4ab3de55c07f198f45185beae60700044"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/hidf-c01280_c01245.jpg",
+      "bytes": 16665,
+      "sha256": "3eeb04e1dcd2d0ba8b4dcea3124db763d3f5597df953deddb1973533f58a9529"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/hidf-c01282_c01268.jpg",
+      "bytes": 16761,
+      "sha256": "9923d1a26f455aeec05f672995f0a836d6989ca994838c15cd6f8cadcd4b269e"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/hidf-c01283_c01242.jpg",
+      "bytes": 13250,
+      "sha256": "f8b30212c6da3e392cca9ca74afff68d17c331caaca5a891f46f0a4ca19e94f9"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/hidf-c01284_c01252.jpg",
+      "bytes": 18126,
+      "sha256": "da65182e1c03d3be89a005f2d830fb13dbc344bc42bd95308b24ceb1ba5e16b9"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/hidf-c01285_c01249.jpg",
+      "bytes": 18149,
+      "sha256": "1eec251f175e175b4b8cf8a7a45e4a2a67e460c2113ca576d1b6abdeb4e22a1f"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-gen2-1087.jpg",
+      "bytes": 26655,
+      "sha256": "4c1f7b95b71ddd88dee7b5b55729a928d2c05f89bbaf7126842be07b015f28fc"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-gen2-1343.jpg",
+      "bytes": 18743,
+      "sha256": "c0255327537a499a9aef0d1e6d237c77a9c2dcb5debf64c9d1a456bde42a0be6"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-gen2-1822.jpg",
+      "bytes": 33292,
+      "sha256": "53abbdf67969502cca08f3b29aedabc054a02fefc60ac3314a3fa2998126db87"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-hotshot-7450.jpg",
+      "bytes": 37965,
+      "sha256": "8ee9b53faab1a1c468a097e60444644f14362237f92a8323d67e8067242571f1"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-modelscope-28865.jpg",
+      "bytes": 24665,
+      "sha256": "abb6234675c1d071338ba09d3a322202b0530ed3f96b7382bdf69384f1e87154"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-moonvalley-7796.jpg",
+      "bytes": 23134,
+      "sha256": "5f8f1297769ffd501497b6379a58474bd79aba86652692b1725383d81c655962"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-msr-vtt-6282.jpg",
+      "bytes": 18084,
+      "sha256": "3fdb5c623a8d5ec09394fca11140947f774df6ca9243859c1ba5033978e0e544"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-msr-vtt-6501.jpg",
+      "bytes": 16684,
+      "sha256": "e90baf9a94080691f416b25177793ee3aa5dd685d8a4f91bd5f44e0c76395623"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-msr-vtt-6673.jpg",
+      "bytes": 14636,
+      "sha256": "73ffb0bf066fd5397c632c6fd54dd12e955a81a4f2315d7b169d81de3cd58e18"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-msr-vtt-6770.jpg",
+      "bytes": 16547,
+      "sha256": "75ac787ae15c636c3bb9db24967a3532d9be873938d1efaa746da83f646acb47"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-msr-vtt-8807.jpg",
+      "bytes": 17047,
+      "sha256": "a9120724f17f4a8d3241cacd3e0e263935c86f1857ac1baec5a3874e2aaae390"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-msvd-10282.jpg",
+      "bytes": 20983,
+      "sha256": "d039f2e7e4210d21dc5551365a64601062818b96fac5f18d7cd455a2baf1a238"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-msvd-10732.jpg",
+      "bytes": 16396,
+      "sha256": "1950ebf2b087aa8f96dd469569a744d34da12dfd8fe634e5202950cd5ece844e"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-msvd-9671.jpg",
+      "bytes": 16744,
+      "sha256": "3cb309ac407e779c861a30989234ff7371e15a08013149e09b7bfd9a576c80a6"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-msvd-9930.jpg",
+      "bytes": 17291,
+      "sha256": "91966665502094490b812376b0792839918692d45b85b5e081bc9dc5848bb15d"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-sora-10967.jpg",
+      "bytes": 16631,
+      "sha256": "55181119c42457a76c38dad4b548982f5062997776697925b6681bad82269e06"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-sora-11450.jpg",
+      "bytes": 20578,
+      "sha256": "e394a1893e1a0dac24278d131988728f07819c08b70b1a3ffc24c9f392ff0315"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-sora-11452.jpg",
+      "bytes": 20683,
+      "sha256": "35d5225b5eaa9a00451bb8a50c5a5c722fdb658a4fdb31b5118176779caf1f8c"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-sora-11821.jpg",
+      "bytes": 14149,
+      "sha256": "4c97750afc59c7d927b120e6c7381b867ac696c5e85b1ccea3311d244237cfcd"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-sora-4734.jpg",
+      "bytes": 39506,
+      "sha256": "58994cc8ca6e70e68c79b85d60e76dc28f7b10b2e9b6242ccdca141e84d00308"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-text2video-zero-21059.jpg",
+      "bytes": 29105,
+      "sha256": "fa11e71cd4c0652cadc317c7e070ca13e26f89b677520da9be209bec0ff1402f"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-12485.jpg",
+      "bytes": 14983,
+      "sha256": "6096f2f16bf313512df1853f7fa12277d7648f49a33a14ffac9d73360ed4e0bb"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-12553.jpg",
+      "bytes": 20868,
+      "sha256": "385c8dd1ba4181acb8896bb26a60b6531d65adff89239eabd0bd4c0d3d327452"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-12775.jpg",
+      "bytes": 40409,
+      "sha256": "38b0cf2046aef30e385c7dad65333b92283803cdfaa494e2de6fe04c41a3ddbc"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-12818.jpg",
+      "bytes": 18748,
+      "sha256": "6d46e10ae16c04b8c5488803f5c6b0fdd551262ae8afef0d3c2f3d559cb53362"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-12850.jpg",
+      "bytes": 16195,
+      "sha256": "de56379dd031073276493c8ff08daa1ad34beb536a0fca86cbe8a92959f56549"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-12899.jpg",
+      "bytes": 28630,
+      "sha256": "f91f84742e37327fd0235a623d21222c1afebe3a1e4adaab33660b6aa6a328f7"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-12957.jpg",
+      "bytes": 17867,
+      "sha256": "a144cdd76720cb311f700475e5fcc67267ec8b6c7b25c80fee841a2a3af2323e"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-13023.jpg",
+      "bytes": 16973,
+      "sha256": "6452933f19b077ff8c0c4105bdcfe16d819a044132c933bd68ac00d7c56bbdf0"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-13116.jpg",
+      "bytes": 26931,
+      "sha256": "5de0431c437da87d1f289a715e2369211a2c216846d0902f5efab64a027c9259"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-13387.jpg",
+      "bytes": 23785,
+      "sha256": "bd5e9b2e1ae1099fb092ce7d683bf2f4bc9abbcbc1fedea00d994294df0e868b"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-13430.jpg",
+      "bytes": 15096,
+      "sha256": "5e60a984fb357ce24393725de8025b1d047c9b221435c07b65966e9b541b2f39"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-13560.jpg",
+      "bytes": 23489,
+      "sha256": "7d91cfecbfa0249f85be7f7d1ffc47cfc82cdb9d34df8fd571bf30d191245420"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-13648.jpg",
+      "bytes": 27388,
+      "sha256": "cdc6e928d3723e6cd582917e68a21c36be9a15d85e2d4cc03078098bb9935b55"
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-videocrafter2-26490.jpg",
+      "bytes": 26174,
+      "sha256": "fbe9f81cc1444132a7d6779c8e59f4b29eb454f655df03e004c691d0aba4f2f0"
+    },
+    {
+      "path": "frontend/public/audio-examples/screening-tests.json",
+      "bytes": 31490,
+      "sha256": "2abbef44db681f3616a52929e067fbdd5dd14e80b7aea09afe50f67eb140af7e"
+    },
+    {
+      "path": "frontend/public/audio-examples/source-manifest.json",
+      "bytes": 2145,
+      "sha256": "06dd11a4c04eb4bbe363b981b2173b3b4367ee6d4535a942004d814416d50c4d"
+    },
+    {
+      "path": "frontend/public/maps/china-provinces.geojson",
+      "bytes": 582523,
+      "sha256": "4c8bb54be4c85bad2d088c7fe46c5611602b1fe99ee068658f1fe0e731ea7667"
+    },
+    {
+      "path": "frontend/public/maps/us-states.geojson",
+      "bytes": 89316,
+      "sha256": "7f2f10fdea0abd88753eff6c67c17f448cc830cb128f003a6c7685ac4ede5c2c"
+    },
+    {
+      "path": "frontend/public/maps/world-countries.geojson",
+      "bytes": 252665,
+      "sha256": "fea26cafb68128290cb6dbfea8ff4ba3aab1754ad01847db6c91c30425cd89d2"
+    },
+    {
+      "path": "frontend/public/ocr-examples/originals/pds.pdf",
+      "bytes": 917566,
+      "sha256": "8f7c650afd25fe81af6fb12958a9fff55d7040a4bf0c9755ce967cbe5e730668"
+    },
+    {
+      "path": "frontend/public/ocr-examples/originals/penalty.pdf",
+      "bytes": 242897,
+      "sha256": "3508e2f4eae056a6e62bf6738e1e1f06967d59fb41e143271e432b174ee2486a"
+    },
+    {
+      "path": "frontend/public/ocr-examples/originals/petition.pdf",
+      "bytes": 142185,
+      "sha256": "ca740f529813227aac8b4a5b0097990e18ab68e382f47515d6fa4a65bec9505a"
+    },
+    {
+      "path": "frontend/public/ocr-examples/originals/purchase.pdf",
+      "bytes": 3311290,
+      "sha256": "44bc9c96646f12c0c4b89fb22ad4075042e8551f0f4710b79a0808cddf9ce96b"
+    },
+    {
+      "path": "frontend/public/ocr-examples/originals/tax.pdf",
+      "bytes": 5046761,
+      "sha256": "be398846189cf192e97c282516adfc197b141bc674eca72343effd871c0eb3e1"
+    },
+    {
+      "path": "frontend/public/ocr-examples/originals/worker.pdf",
+      "bytes": 127783,
+      "sha256": "50fe34aff369ba52d5fce65df3ab25e9449829183999313bf0c5db40b4b88b45"
+    },
+    {
+      "path": "frontend/public/ocr-examples/pages/pds-01.png",
+      "bytes": 586462,
+      "sha256": "4576dbe7c62b04298646c79a5b3ba8f96a4c8f7401492052347482ff99705aa3"
+    },
+    {
+      "path": "frontend/public/ocr-examples/pages/pds-02.png",
+      "bytes": 656445,
+      "sha256": "edb8ec4836e959fdb9ff2e53ec0b41bfd0d696539626bcec586510755b92f4f0"
+    },
+    {
+      "path": "frontend/public/ocr-examples/pages/pds-03.png",
+      "bytes": 703057,
+      "sha256": "c5300e1885c97498b4e8f449f2b2502a023b6da0b3755b30862437b99980f20e"
+    },
+    {
+      "path": "frontend/public/ocr-examples/pages/penalty-01.png",
+      "bytes": 524138,
+      "sha256": "ee7286d6b06bd19533a7da43a09e7bb2f8232574502843316e2a761b0ac16724"
+    },
+    {
+      "path": "frontend/public/ocr-examples/pages/penalty-02.png",
+      "bytes": 497610,
+      "sha256": "12db83af78a725f5c17274316fef8e54240c93ee3d479481369779548ee692b2"
+    },
+    {
+      "path": "frontend/public/ocr-examples/pages/petition-01.png",
+      "bytes": 431727,
+      "sha256": "d6c69f929b7c8ba2eac0c0a4e4610d0a2fe8d406e7fe6d7b9277119649d57e9d"
+    },
+    {
+      "path": "frontend/public/ocr-examples/pages/petition-02.png",
+      "bytes": 319175,
+      "sha256": "7204f11c3f7ce613009b9ded7bb444b19a3d8200af95fa906f973e272ff3c9ea"
+    },
+    {
+      "path": "frontend/public/ocr-examples/pages/petition-03.png",
+      "bytes": 314612,
+      "sha256": "b39f374a98ef3d68d6bb08205135d31f092ccfa53d6e5bd3869b163e03c428c0"
+    },
+    {
+      "path": "frontend/public/ocr-examples/pages/purchase-01.png",
+      "bytes": 335164,
+      "sha256": "9aa1bd8c662fc3bc93572ea66265c896995b7f51903a7a783d7ef741d9d72c5a"
+    },
+    {
+      "path": "frontend/public/ocr-examples/pages/purchase-02.png",
+      "bytes": 961266,
+      "sha256": "505549a12f03060f92c50f02f909408951f8055a3330faec46dcf92ee9864a6b"
+    },
+    {
+      "path": "frontend/public/ocr-examples/pages/purchase-03.png",
+      "bytes": 1207188,
+      "sha256": "2fc72de4f618dd918ec379a5cc8153e2f3b78c94ee09c0c1a9fc1e00b54f1541"
+    },
+    {
+      "path": "frontend/public/ocr-examples/pages/tax-01.png",
+      "bytes": 1749400,
+      "sha256": "9ddbcbe5edac086d027bf15fe66bd91113f6dd0fef4d8e0f44aec5687efe4e50"
+    },
+    {
+      "path": "frontend/public/ocr-examples/pages/tax-02.png",
+      "bytes": 2105233,
+      "sha256": "7c7f1f49db167651ac0c583336cdfc8a47ee849b877e51ad8df1330fe8c7c3d5"
+    },
+    {
+      "path": "frontend/public/ocr-examples/pages/tax-03.png",
+      "bytes": 1969232,
+      "sha256": "5f721a29997f5ebea1eedf6b1ef0389bb7dc23a68f89bfa51c8835f74a597c1b"
+    },
+    {
+      "path": "frontend/public/ocr-examples/pages/tax-04.png",
+      "bytes": 2079846,
+      "sha256": "f092a0874253a583f93004409370e2d4c5084006296a2aeaaad8c5a3e5bf614f"
+    },
+    {
+      "path": "frontend/public/ocr-examples/pages/worker-01.png",
+      "bytes": 393541,
+      "sha256": "3d469bb552e81fe61a524f47220279031de87bc6acbb3057f52518ffa58e9064"
+    },
+    {
+      "path": "frontend/public/ocr-examples/pages/worker-02.png",
+      "bytes": 625644,
+      "sha256": "7fb82d95d1e41ccffe8366123298e303b96e896b933a3e5eb7990bfa83328d00"
+    },
+    {
+      "path": "frontend/public/ocr-examples/pages/worker-03.png",
+      "bytes": 494497,
+      "sha256": "ab02a4f33ff117f65af4f00475abab048cc8ac07fbc5904764a249e532ecc4b9"
+    },
+    {
+      "path": "frontend/public/ocr-examples/pds-native.json",
+      "bytes": 32,
+      "sha256": "95966552ff6a76e2d4897c31571db1bed91d1d0063875d0c6bb6a142a160eb1f"
+    },
+    {
+      "path": "frontend/public/ocr-examples/penalty-native.json",
+      "bytes": 3360,
+      "sha256": "114cf2aca434c123bf4ea8c2825949cae477fe6a1e03a6cd7ef983cb3dfc729d"
+    },
+    {
+      "path": "frontend/public/ocr-examples/petition-native.json",
+      "bytes": 8945,
+      "sha256": "9fcfea05894d025ed80b65aec71cb945c16d5c968cc901b344ed58affd008c2c"
+    },
+    {
+      "path": "frontend/public/ocr-examples/posters/pds-01.jpg",
+      "bytes": 18653,
+      "sha256": "bf8133d338a5aaf7b341b01106eee96580c7f41117d28d3386a2f6711c13b580"
+    },
+    {
+      "path": "frontend/public/ocr-examples/posters/pds-02.jpg",
+      "bytes": 20247,
+      "sha256": "f7b65b94116b86f7a9fa0e232c85e35ed524224ab256c0f1f60a2cad1ca236b9"
+    },
+    {
+      "path": "frontend/public/ocr-examples/posters/pds-03.jpg",
+      "bytes": 21132,
+      "sha256": "122fbd7759a2c711126e484ed8791b2522809518cc8caf56adb172c75dd4ba4d"
+    },
+    {
+      "path": "frontend/public/ocr-examples/posters/penalty-01.jpg",
+      "bytes": 30457,
+      "sha256": "ef9672cf36e64d6aa21188326cd6056169a0e1ed18c64d2fd5747f4a64c1b2bf"
+    },
+    {
+      "path": "frontend/public/ocr-examples/posters/penalty-02.jpg",
+      "bytes": 27026,
+      "sha256": "ec49188e728b9064dbb74e3fb2c3edc6377df47ffa3f8064844647340d8377f0"
+    },
+    {
+      "path": "frontend/public/ocr-examples/posters/petition-01.jpg",
+      "bytes": 23560,
+      "sha256": "fd000df932714461aa359e471cd06b75a67e75dc7c464caa1b7918267216b8f5"
+    },
+    {
+      "path": "frontend/public/ocr-examples/posters/petition-02.jpg",
+      "bytes": 19539,
+      "sha256": "991f8773322e8f7c475ca5ccf888fc5e992fed1a18a72f97a7b7b40e702dd47b"
+    },
+    {
+      "path": "frontend/public/ocr-examples/posters/petition-03.jpg",
+      "bytes": 21471,
+      "sha256": "9ef4c233cc04a6ad65b2277f2fe4ebb69389d1b9aa13cff07f37d551a3bdde0a"
+    },
+    {
+      "path": "frontend/public/ocr-examples/posters/purchase-01.jpg",
+      "bytes": 10647,
+      "sha256": "f200c37ba0599878294ae9045e448585f22223bca72ddb0177b3bc3cde907ccc"
+    },
+    {
+      "path": "frontend/public/ocr-examples/posters/purchase-02.jpg",
+      "bytes": 23740,
+      "sha256": "09712e474ae21fa1f5b95e093073fb2524649cbb7d715cfd0ebd39e988f6eb21"
+    },
+    {
+      "path": "frontend/public/ocr-examples/posters/purchase-03.jpg",
+      "bytes": 25805,
+      "sha256": "72a22a26230a1c4ebf2604ada95bcc3a0b03dfff8cd852c705698f408d58be54"
+    },
+    {
+      "path": "frontend/public/ocr-examples/posters/tax-01.jpg",
+      "bytes": 19161,
+      "sha256": "25aac011021d384bea3d9962d2be8d35d7532b5c9add0ea844060035914ec24f"
+    },
+    {
+      "path": "frontend/public/ocr-examples/posters/tax-02.jpg",
+      "bytes": 36285,
+      "sha256": "656d2b7fbd4b990078c8a71897bab15babb3d9d9167c39e06d34ffa98d9213ce"
+    },
+    {
+      "path": "frontend/public/ocr-examples/posters/tax-03.jpg",
+      "bytes": 33411,
+      "sha256": "bcf2868406f8329e774dee18310840bf8de6dd296e563af0c1b252d0302d356b"
+    },
+    {
+      "path": "frontend/public/ocr-examples/posters/tax-04.jpg",
+      "bytes": 33677,
+      "sha256": "bf4c693807667fe20b42340c202546ea13f49334e459b4c437a70dc702463f3b"
+    },
+    {
+      "path": "frontend/public/ocr-examples/posters/worker-01.jpg",
+      "bytes": 23168,
+      "sha256": "99e7af59820a8644ef096b6f14322a5a3112c588833753128726fe7c0458dd65"
+    },
+    {
+      "path": "frontend/public/ocr-examples/posters/worker-02.jpg",
+      "bytes": 30700,
+      "sha256": "f7f088693a914f20395f3c5379116ab315ce326548b18e535527f2f8dcbce7a0"
+    },
+    {
+      "path": "frontend/public/ocr-examples/posters/worker-03.jpg",
+      "bytes": 26294,
+      "sha256": "07498d7e6e15e5ec579b9897bd403d289230ec57e08f97d5b4a2ccab9266bf46"
+    },
+    {
+      "path": "frontend/public/ocr-examples/purchase-native.json",
+      "bytes": 24,
+      "sha256": "c86b505a786b8040eecda0e1b557cf9193309bd2c94f75042c9a731ce223116e"
+    },
+    {
+      "path": "frontend/public/ocr-examples/recognition-tests.json",
+      "bytes": 596603,
+      "sha256": "419324b4aa2638a6c95ae5570c2f4d5c9c769454662c7275cc55469e884b944c"
+    },
+    {
+      "path": "frontend/public/ocr-examples/samples.json",
+      "bytes": 18682,
+      "sha256": "c4aae326917ad762ad1738af508e2ab443b557c22c5679c3084488477eaa2da1"
+    },
+    {
+      "path": "frontend/public/ocr-examples/source-manifest.json",
+      "bytes": 3598,
+      "sha256": "9e10f65691509445ed00739985511a8c339805837deb5e8ef693690cd92bfbe3"
+    },
+    {
+      "path": "frontend/public/ocr-examples/tax-native.json",
+      "bytes": 36,
+      "sha256": "8e0f2da6f6161565b6a6b93f5ab0daf68e0f921a020341420676ae7015f7f926"
+    },
+    {
+      "path": "frontend/public/ocr-examples/worker-native.json",
+      "bytes": 7482,
+      "sha256": "7d6a322317b9c735eca4d84630062992cfbb6de2aea970ed94fbcbcee5ab19e1"
+    },
+    {
+      "path": "frontend/public/ocr-examples/材料指南.md",
+      "bytes": 3375,
+      "sha256": "05af4b90c5f6500d410a032aa6865692efa033d2b4b390e555608b69865ff0f8"
+    },
+    {
+      "path": "frontend/public/open-source-forensics/paraphrase-detector/LICENSE",
+      "bytes": 1082,
+      "sha256": "893bc9d0cdaa1976d848374b20aafa44a6e1c2e5a9773f3d3f7ba73df13efa4d"
+    },
+    {
+      "path": "frontend/public/open-source-forensics/paraphrase-detector/Source_MachineLearning.txt",
+      "bytes": 1997,
+      "sha256": "ee1f83570ffd17beaa1089e6f9f7f10a14a9ff2a8d4e6c629babb63c4bad10b7"
+    },
+    {
+      "path": "frontend/public/open-source-forensics/paraphrase-detector/Source_Photosynthesis.txt",
+      "bytes": 2353,
+      "sha256": "b26dee77acba8ebd26e23624e188f676f2379163ece2993786f11b3b4cfb5308"
+    },
+    {
+      "path": "frontend/public/open-source-forensics/paraphrase-detector/Source_WorldWar2.txt",
+      "bytes": 2829,
+      "sha256": "7e712058e752a0edcc5983c42999d932117f218a65ec86f726e3d971c50a221d"
+    },
+    {
+      "path": "frontend/public/open-source-forensics/paraphrase-detector/Submission1.txt",
+      "bytes": 3998,
+      "sha256": "19e890e8634f516d01031e0828097f050453534d2d917f1c47393289a0c94c18"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/manifest.json",
+      "bytes": 30818,
+      "sha256": "fa3a5a65fa33119ea92474addd640c0849625b116451477016ad721f4dd75707"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/actor-crop.jpg",
+      "bytes": 10709,
+      "sha256": "71ca847828239ae2ac5b8c8eebca9bc77ba6374ca4c25de1af3c4e0f32641ff0"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/actor-flip.jpg",
+      "bytes": 10118,
+      "sha256": "e01757b9abf4d06755eb708d4bf5992aabebafa5bdf80a56d64cdc9907593839"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/actor-grade.jpg",
+      "bytes": 10094,
+      "sha256": "f1fa9dbf612d5521046a85c794691a542c7e90eedbec52fcb7d28a40e2f2a30c"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/bunny-close.jpg",
+      "bytes": 10987,
+      "sha256": "e5f5d1bf10461b741ef4c1a7f5e1b98ce793a0b6b2581335dfdcd890f95dc744"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/bunny-fast.jpg",
+      "bytes": 10742,
+      "sha256": "2f255c652228b3a16e75cf07f7388063240de08e0a4c448cf0aa44ec00b2ca3d"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/bunny-slow.jpg",
+      "bytes": 10884,
+      "sha256": "c54589380186ca36b0e2813a7e3278a907e5dda171d05113260b7d794ff36d59"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/bunny-story.jpg",
+      "bytes": 20186,
+      "sha256": "b47915a67c51a4f6df1187c24ca52494c30aba6fc5eabdb0d0c296f8f32bd64c"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/dream-crop.jpg",
+      "bytes": 8040,
+      "sha256": "ab56f02ae7bfb9eeb78fb83e1a9a7182536ecc5505c57eb8833f99d49626f3df"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/dream-framed.jpg",
+      "bytes": 9619,
+      "sha256": "508120daa065aa9d4c7404989673896116d1e84bba699934b737c5faee812f3b"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/dream-machinery.jpg",
+      "bytes": 9665,
+      "sha256": "df16f641f226dea49ed33d4c6af2affc9ed72793d8188d4ff87ae2e4dfdb621a"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/hero-caption-flip.jpg",
+      "bytes": 11234,
+      "sha256": "534a27a8e1b4aa39e7d796e9e627e7d320df4cb725a845ba87dfeb5ced4cc3cb"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/hero-caption.jpg",
+      "bytes": 10590,
+      "sha256": "5417d7edecf545749adc7e79ce85195035ae4b151a61a06915c406f19bb54964"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/hero-jump-repeat.jpg",
+      "bytes": 11141,
+      "sha256": "55d6eb135b6632bb8747213832ae2598692e53429b32c7ba9ad79371ca91851e"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/hero-repeat-reorder.jpg",
+      "bytes": 11003,
+      "sha256": "1ad53af794b490dcc61d91a0891d3d3bbbb844f5691ad346fd9a3d6517fdd37d"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/hero-repeat.jpg",
+      "bytes": 10192,
+      "sha256": "a6a89227d6ed7568086a83d3c084f545023015e8e0d377d6a3a23b30a3fc2566"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/hero-watermark.jpg",
+      "bytes": 11710,
+      "sha256": "46bbb498e5dab439baffb208013108b3ba63f4e761a87d0372b96d8e2a50e688"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/mixed-flip.jpg",
+      "bytes": 10682,
+      "sha256": "a59403bf06e0bae888b33b1cdbdc2f4b1666b70ceea353d1bd22a6909b9f2fa2"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/mixed-half.jpg",
+      "bytes": 18410,
+      "sha256": "9b38153de6e66e86b964d3af30396ee5bc322ca974cc93f0cc5eb78e7dee163f"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/mixed-two-thirds.jpg",
+      "bytes": 10120,
+      "sha256": "503860b5d79118f0b2765fd808d0b1f71572ea7c3d0151e6e2be9370fc56b3e3"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/sintel-hero.jpg",
+      "bytes": 11478,
+      "sha256": "69dd46afc454baa42cd15e40dc44dd8621c094b92a513325612f3515ed3c6266"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/steel-actors.jpg",
+      "bytes": 10143,
+      "sha256": "62ef073520d65a094602f88302de401f0a33bdc2c76fb2d679c7cfd1cf51c594"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/story-excerpt.jpg",
+      "bytes": 19422,
+      "sha256": "dff746c2641538ee5886d66979e15c7b851baee4162199b2fbf64af60ef86e19"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/story-reorder-flip.jpg",
+      "bytes": 20705,
+      "sha256": "0ba40bf9f9eee5ce47a1a83e9f7ea4e697b32b60f3691689c8d7855c6c44bac3"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/posters/story-reorder.jpg",
+      "bytes": 20825,
+      "sha256": "d92f38313b782aaeb51ebbec37682f8ff2bf68f681198abc763a21865dc0c0c7"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/sources/bunny-license.html",
+      "bytes": 14789,
+      "sha256": "bd9eb73ddec647bbb486c47316163042a9655a8483358c093121341d0dc080cf"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/sources/dream-license.html",
+      "bytes": 13848,
+      "sha256": "1cb2b2966d5a28ab91a2e050317ead65e562f9584cf47bb867a1a4b2cb0a18c5"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/sources/sintel-license.html",
+      "bytes": 8463,
+      "sha256": "67f30f30c55022c6f7de66beb997f04117b24f7aca928a912286a53edaa4b627"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/sources/steel-license.html",
+      "bytes": 11331,
+      "sha256": "c3defc0521e16af0a3afb6a96d084517620adf6434038e6a3a2ba1cf50f86947"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/录制步骤.md",
+      "bytes": 1405,
+      "sha256": "00a0a758175d4d847c592c77c67a6907f185e4b4625d8fa8e4b223d0a67cccfb"
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/来源与改动记录.md",
+      "bytes": 1713,
+      "sha256": "67fa05c0ef28e021dc708050bbeea40cee67bf7833b1c59262675b455035b0b7"
+    },
+    {
+      "path": "frontend/scripts/generate-audio-samples.mjs",
+      "bytes": 5268,
+      "sha256": "706394663c886274b6832e84b33ea458309a2dea90b55a82e0f6231e8a2fb89b"
+    },
+    {
+      "path": "frontend/scripts/generate-github-forensic-assets.mjs",
+      "bytes": 11117,
+      "sha256": "ac6236f6ce34ff7443f3e3ada615d0b9a423ee35d95edd0f2c6f11d63322c419"
+    },
+    {
+      "path": "frontend/scripts/generate-open-source-video-cases.mjs",
+      "bytes": 12612,
+      "sha256": "6204b92fa4aad6c3916bb114a638bc2cede6a5644cc720c5a53ddf3c742e1c0d"
+    },
+    {
+      "path": "frontend/scripts/generate-video-samples.mjs",
+      "bytes": 21291,
+      "sha256": "7e4de07fcc3145a2c816f79e4ba0d495065c6265b8371b5ff16a0e788e5bddbb"
+    },
+    {
+      "path": "frontend/scripts/import-aigc-benchmarks.mjs",
+      "bytes": 4331,
+      "sha256": "c7fa664e01bfb7d4dbf6c3bd8c4e6678313c49423232d49aed55f61fe3f0b4c8"
+    },
+    {
+      "path": "frontend/scripts/prepare-vision-media.mjs",
+      "bytes": 1737,
+      "sha256": "13b8064975856d34c6e3b6c56943e751bdee85d0dc3ec7fd36fbe6d294d9cb0e"
+    },
+    {
+      "path": "frontend/scripts/remux-webm-media.mjs",
+      "bytes": 3140,
+      "sha256": "64ba6911c6eb58da6b06a904eed05a9d137f917ab712ab37907bab385ff12821"
+    },
+    {
+      "path": "frontend/scripts/transcode-open-source-idforge.mjs",
+      "bytes": 5215,
+      "sha256": "aaf61b42697e4442efe87b07f8592f09cde43f2bdbb43b498df918ab23723d98"
+    },
+    {
+      "path": "frontend/tailwind.config.ts",
+      "bytes": 2985,
+      "sha256": "8516c980f30f1f102e86927806606ac663b7740058afc67f08ce83d439d75424"
+    },
+    {
+      "path": "frontend/tsconfig.json",
+      "bytes": 613,
+      "sha256": "fff73a2bf79fca02c8e56bd85477570734a46d92b8f358d7cde29a446fdb9beb"
+    },
+    {
+      "path": "lexflow-case-mcp-integration-report.md",
+      "bytes": 3455,
+      "sha256": "a1ea2202b022333babe8dfd912acfad392fd69860843925ddc2133ec1eca813a"
+    },
+    {
+      "path": "llm_online_validation.md",
+      "bytes": 3084,
+      "sha256": "89d35a80aed101e8685771fe4f6ace70c54aab629fa82b835cae1fc4245036c5"
+    },
+    {
+      "path": "postgres_migration_audit.md",
+      "bytes": 3021,
+      "sha256": "95328d60ac9c96c6eedcdffd018816902d42d3aaa724cebde89c52a0a893d638"
+    },
+    {
+      "path": "render.yaml",
+      "bytes": 2941,
+      "sha256": "b796280e5aef1beb276d524210637da1ac66c87b67b991db26fb4503dd75dbe4"
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "scripts/build-video-comparison-examples.py",
+      "bytes": 11467,
+      "sha256": "1798561870fce7c608c4d079dcf05660288f27427b0a77a6f52cc4a77e3dd0e1"
+    },
+    {
+      "path": "scripts/configure-cloud.py",
+      "bytes": 2204,
+      "sha256": "0737dc684a12edb2b323628cdf7a91389745bce888b7ecda079fb2c07a600bdd"
+    },
+    {
+      "path": "scripts/package-offline-macos.sh",
+      "bytes": 18350,
+      "sha256": "bb67b1b9339b79d4c062f6bcc104a146e5896b0a60fff90b29326ade1d099ddb"
+    },
+    {
+      "path": "scripts/package-release.py",
+      "bytes": 7460,
+      "sha256": "ea4d587595a21f760b2b00d14b7b527aeb5a974b919e2dc2b1d609b12a6fd8e1"
+    },
+    {
+      "path": "scripts/package-release.sh",
+      "bytes": 156,
+      "sha256": "95627e5207a37daaaeec93f89a74b21fd3721dfae01d4a9f847e8f6ff87beb0a"
+    },
+    {
+      "path": "scripts/prepare-modal.py",
+      "bytes": 10058,
+      "sha256": "49fff719ce63484941b8ee679a94751240adcdd1b55876ec192c75977010f086"
+    },
+    {
+      "path": "scripts/prepare-vercel.py",
+      "bytes": 12681,
+      "sha256": "2be27e29f99293963dced4c43b5645afd9575bb85a17f848391ac64a4705ef33"
+    },
+    {
+      "path": "scripts/setup-local-windows.ps1",
+      "bytes": 3099,
+      "sha256": "466b51d3d29e556b937615421e2bb9a0c02f37fb96513ed4121980b078a6bc88"
+    },
+    {
+      "path": "scripts/start-local-vision.sh",
+      "bytes": 2438,
+      "sha256": "680d75a901a27ff9c581f684fcdace7473ea32e8ec649a939c3e3c8abaa18e8d"
+    },
+    {
+      "path": "scripts/start-local-windows.ps1",
+      "bytes": 4416,
+      "sha256": "32406e179699e958038a6d1c0b85d305c883043caa235206a057c0c77cc013c3"
+    },
+    {
+      "path": "scripts/stop-local-vision.sh",
+      "bytes": 541,
+      "sha256": "580d0ed3c0bfc0afe2ca9053678e8b1364934d754977d8050dfa4e4474911353"
+    },
+    {
+      "path": "scripts/stop-local-windows.ps1",
+      "bytes": 1033,
+      "sha256": "c36590df70039f139c395ca3d015ba2664cc86f875503543155a9f40d5d6338e"
+    },
+    {
+      "path": "scripts/test-internet-examples.py",
+      "bytes": 17769,
+      "sha256": "2ba40884773b092d10098ccad96a2278954b1f2b30e7a1bfb428134b21a6c33e"
+    },
+    {
+      "path": "scripts/verify-local-models.py",
+      "bytes": 1488,
+      "sha256": "ef3ba0e1acbfd79f69e4e3d31dc4984a6f0298e1c3025fb54ce32c1c2e01c223"
+    },
+    {
+      "path": "vercel.json",
+      "bytes": 613,
+      "sha256": "6a084b803e0ad6b50ab4ea0d40434852a56a2a779693b26d3df03715314b033d"
+    },
+    {
+      "path": "停止本地工作台.cmd",
+      "bytes": 126,
+      "sha256": "d87ba51d483a1b915580c914849ebd0fc857e0dfd94ba37531523688dbc845ae"
+    },
+    {
+      "path": "启动本地工作台.cmd",
+      "bytes": 127,
+      "sha256": "60d782be382170fd39f594864cf1776a9ecbba83bd0dc6d8eb67789b64a48506"
+    },
+    {
+      "path": "打包本地工作台.cmd",
+      "bytes": 106,
+      "sha256": "02af43e3bf77eae6c8a0082cc87279e1c311e32e1d0f095cadacb2db4b7412bd"
+    },
+    {
+      "path": "打开新版工作台.command",
+      "bytes": 151,
+      "sha256": "2c1c4e1ab4acf512b1bdcd9de4b208d92feb9944794ff1d22e62bd729afc9c96"
+    },
+    {
+      "path": "AI-READ-FIRST.md",
+      "bytes": 2180,
+      "sha256": "98ef32cabe08bad63a2f9f4f7a7a6b25b68b3ae3e9951eaa066c5497ece8c4b8",
+      "generated": true
+    },
+    {
+      "path": "RESOURCE-LOCATIONS.json",
+      "bytes": 65341,
+      "sha256": "b269f03109915bd9889a53542a856e89e9947b6615f802d9ac7978596ae2c17c",
+      "generated": true
+    },
+    {
+      "path": "CLOUD-STATUS-20261020.md",
+      "bytes": 3692,
+      "sha256": "305661838e47916b8f5db0efacbd7b109ddba3fd09d8aa1269837c37db116642",
+      "generated": true
+    }
+  ]
+}

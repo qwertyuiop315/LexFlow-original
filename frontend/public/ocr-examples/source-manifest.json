@@ -1,0 +1,84 @@
+{
+  "fetched": "2026-10-13",
+  "sources": [
+    {
+      "id": "worker",
+      "title": "建筑工人劳动合同",
+      "category": "合同文本",
+      "publisher": "人力资源和社会保障部",
+      "document_kind": "官方示范文本",
+      "source": "https://www.gov.cn/zhengce/zhengceku/2023-01/04/5734959/files/338a6d40dc5a4fb3b23b949255f964d9.pdf",
+      "original": "/ocr-examples/originals/worker.pdf",
+      "original_sha256": "50fe34aff369ba52d5fce65df3ab25e9449829183999313bf0c5db40b4b88b45",
+      "pages": 3,
+      "bytes": 127783
+    },
+    {
+      "id": "penalty",
+      "title": "劳动保障行政处罚决定书",
+      "category": "行政文书",
+      "publisher": "广州市白云区人力资源和社会保障局",
+      "document_kind": "公开处罚决定",
+      "source": "https://www.by.gov.cn/attachment/7/7965/7965619/10660073.pdf",
+      "original": "/ocr-examples/originals/penalty.pdf",
+      "original_sha256": "3508e2f4eae056a6e62bf6738e1e1f06967d59fb41e143271e432b174ee2486a",
+      "pages": 2,
+      "bytes": 242897
+    },
+    {
+      "id": "pds",
+      "title": "劳动监察行政处罚裁量规则",
+      "category": "行政文书",
+      "publisher": "平顶山市人力资源和社会保障局",
+      "document_kind": "公开行政执法文件",
+      "source": "https://rsj.pds.gov.cn/upload/files/2022/4/198231672.pdf",
+      "original": "/ocr-examples/originals/pds.pdf",
+      "original_sha256": "8f7c650afd25fe81af6fb12958a9fff55d7040a4bf0c9755ce967cbe5e730668",
+      "pages": 8,
+      "bytes": 917566
+    },
+    {
+      "id": "petition",
+      "title": "买卖合同纠纷民事起诉状",
+      "category": "诉讼表格",
+      "publisher": "深圳市罗湖区人民法院",
+      "document_kind": "官方示范文本",
+      "source": "https://www.szlhfy.gov.cn/attachment/0/87/87885/1529270.pdf",
+      "original": "/ocr-examples/originals/petition.pdf",
+      "original_sha256": "ca740f529813227aac8b4a5b0097990e18ab68e382f47515d6fa4a65bec9505a",
+      "pages": 5,
+      "bytes": 142185
+    },
+    {
+      "id": "tax",
+      "title": "税务系统设备采购合同",
+      "category": "采购合同",
+      "publisher": "国家税务总局广东省税务局",
+      "document_kind": "公开采购合同",
+      "source": "https://guangdong.chinatax.gov.cn/stgkml/stcygkml_zfcg/2025-09/30/31872ee9d387414787d1b1038dee6028/files/12d3f6373e1e40498dd1b1197fa3130e.pdf",
+      "original": "/ocr-examples/originals/tax.pdf",
+      "original_sha256": "be398846189cf192e97c282516adfc197b141bc674eca72343effd871c0eb3e1",
+      "pages": 9,
+      "bytes": 5046761
+    },
+    {
+      "id": "purchase",
+      "title": "生态环境厅设备采购合同",
+      "category": "采购合同",
+      "publisher": "陕西省政府采购网",
+      "document_kind": "公开采购合同",
+      "source": "https://www.ccgp-shaanxi.gov.cn/uploader-gpms/upload/commoninfo/2025/6/26/1750907322730_6717.pdf?accessCode=6131561579852ce02e743d33dd07719f",
+      "original": "/ocr-examples/originals/purchase.pdf",
+      "original_sha256": "44bc9c96646f12c0c4b89fb22ad4075042e8551f0f4710b79a0808cddf9ce96b",
+      "pages": 6,
+      "bytes": 3311290
+    }
+  ],
+  "unavailable_sources": [
+    {
+      "id": "labor",
+      "source": "https://rsj.beijing.gov.cn/xxgk/zfxxgk/zdlygk/yhys/xgzc/202311/P020231117343285173532.pdf",
+      "error": "404 Client Error: Not Found for url: https://rsj.beijing.gov.cn/xxgk/zfxxgk/zdlygk/yhys/xgzc/202311/P020231117343285173532.pdf"
+    }
+  ]
+}

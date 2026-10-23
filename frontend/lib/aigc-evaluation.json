@@ -1,0 +1,21 @@
+{
+  "scope": "41 份公开演示样本，非独立测试集；视频抽取 6 帧后取中位数",
+  "general": {
+    "count": 35,
+    "correct_at_0_5": 17,
+    "agreement_at_0_5": 0.4857142857142857,
+    "high": 0,
+    "low": 0,
+    "uncertain": 35,
+    "real_count": 9
+  },
+  "face": {
+    "count": 6,
+    "correct_at_0_5": 5,
+    "agreement_at_0_5": 0.8333333333333334,
+    "high": 0,
+    "low": 0,
+    "uncertain": 6,
+    "real_count": 0
+  }
+}

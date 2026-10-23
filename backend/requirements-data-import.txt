@@ -1,0 +1,3 @@
+# Optional, only for downloading fixed subsets from upstream dataset archives.
+remotezip==0.12.3
+requests>=2.32.0,<3

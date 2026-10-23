@@ -1,0 +1,85 @@
+/* Shared work surfaces: charcoal navigation, cool paper, semantic accents. */
+html { --app-bg: #f4f6f5; --surface-subtle: #f6f8f7; --line: #dbe2de; --line-subtle: #e9eeeb; --court: #285f4b; --muted: #6c7871; }
+html[data-visual-theme="classic"] { --app-bg: #fff; --line: #d3dad6; }
+body .app-content { max-width: 1920px; margin: 0 auto; padding: 28px 32px 38px; }
+body .app-sidebar { background: #14231d; border-right-color: #25362c; }
+body .app-sidebar-brand { height: 78px; }
+body .app-sidebar .brand-wordmark strong { font-family: "Avenir Next", sans-serif; font-size: 21px; font-weight: 600; }
+body .app-sidebar .brand-symbol { color: #e5d4ac; border-color: #5b665b; background: transparent; }
+body .app-sidebar .side-link-active, body .app-sidebar .side-link-active:visited { background: #e6eee9; color: #204532 !important; }
+body .app-sidebar .sidebar-primary-action { background: #c9ad76; border-color: #c9ad76; font-weight: 600; }
+body .app-sidebar .side-link { font-size: 12px; min-height: 42px; }
+body .app-sidebar .rail-section-label { color: #8b9e91; }
+body .app-sidebar .sidebar-assurance { border-top-color: #36463c; }
+body .app-desktop-topbar { background: #fffffff0; min-height: 58px; backdrop-filter: blur(12px); }
+body .app-desktop-topbar .desktop-command-trigger { border-color: #dde4df; background: #f6f8f6; min-height: 34px; border-radius: 5px; }
+body .desk-heading { margin-bottom: 0; }
+body .desk-heading h1 { font-size: 30px; }
+body .desk-heading p { font-size: 12px; color: #829087; }
+body .desk-kicker { color: #7a8a80; font-size: 9px; }
+body .priority-matter { box-shadow: none; border-radius: 0; background: #eaf0eb; border: 0; border-left: 3px solid #8ca894; }
+body .priority-matter h2 { font-size: 21px; color: #294536; }
+body .priority-matter-copy > p, body .priority-case-meta { color: #687e70; }
+body .priority-label { color: #88703e; }
+body .priority-progress { color: #687e70; }
+body .priority-progress strong { color: #294536; }
+body .priority-progress > div { background: #cbd9ce; }
+body .priority-matter-action { border-color: #ccd7cf; }
+body .priority-matter::after { display: none; }
+body .priority-matter .entity-code { background: #d9e5dc; color: #375f45; border-color: #bdcfc2; }
+body .desk-metrics { border-radius: 0; box-shadow: none; background: #fff; border-inline: 0; }
+body .desk-metric > strong { font-family: "Avenir Next", sans-serif; font-size: 28px; }
+body .desk-grid { gap: 28px; }
+body .desk-side > section, body .desk-queue { box-shadow: none; border-radius: 0; }
+body .reasoning-card, body .workspace-card { box-shadow: 0 1px 2px #172b1e06; border-radius: 6px; }
+body .reasoning-card:hover, body .workspace-card:hover { transform: none; box-shadow: 0 2px 8px #172b1e08; }
+body .page-heading h1, body .research-heading h1 { font-size: 28px; }
+body .command-palette { border-radius: 8px; box-shadow: 0 30px 80px #0e241836; }
+body .command-palette-list { max-height: min(490px, 60vh); overflow-y: auto; }
+body .command-palette-item > span:nth-child(2) > span:first-child { overflow-wrap: anywhere; }
+body .work-queue table td, body .work-queue table th { overflow-wrap: anywhere; }
+body .work-queue table .queue-case-cell { min-width: 0; }
+.workspace-overview { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, .9fr); gap: 32px; border-block: 1px solid var(--line); padding-block: 22px; }
+.workspace-tool-index { display: grid; gap: 0; }
+.workspace-tool-row { display: flex; gap: 16px; align-items: center; padding: 17px 12px; border-bottom: 1px solid var(--line); color: #28543d !important; transition: background 180ms; }
+.workspace-tool-row:last-child { border-bottom: 0; }
+.workspace-tool-row:hover { background: #ecf1ed; }
+.workspace-tool-row > svg:first-child { flex-shrink: 0; width: 42px; height: 42px; padding: 9px; border: 1px solid #d7e1d9; border-radius: 5px; }
+.workspace-tool-row > span { flex: 1; display: grid; gap: 3px; min-width: 0; }
+.workspace-tool-row > span > small { font: 8px Menlo, monospace; color: #85968b; }
+.workspace-tool-row strong { font-size: 17px; font-weight: 650; color: #293e31; }
+.workspace-tool-row > span > span { font-size: 10px; color: #7c8a81; display: flex; align-items: center; gap: 5px; }
+.workspace-tool-vision > svg:first-child { background: #dcebe2; border-color: #bcd2c4; color: #316747; }
+.workspace-tool-vision strong { color: #245837; }
+.workspace-research-pulse { display: flex; flex-direction: column; justify-content: center; padding: 16px 0 16px 26px; border-left: 1px solid var(--line); }
+.workspace-research-pulse > header { display: flex; align-items: center; justify-content: space-between; color: #89998e; margin-bottom: 6px; font: 9px Menlo, monospace; }
+.workspace-research-pulse h2 { font-size: 17px; font-weight: 600; }
+.workspace-region-bars { display: grid; gap: 15px; margin: 22px 0; }
+.workspace-region-bars a { display: flex; gap: 16px; align-items: center; font-size: 11px; }
+.workspace-region-bars a > span:first-child { width: 32px; color: #798b7f; }
+.workspace-region-bars a > span:nth-child(2) { height: 8px; flex: 1; background: #e5ece7; border-radius: 1px; }
+.workspace-region-bars i { display: block; height: 100%; transition: width 500ms ease; }
+.workspace-region-bars strong { width: 24px; font-family: Menlo, monospace; font-size: 11px; text-align: right; }
+.workspace-topic-stat { display: flex; border-top: 1px solid var(--line); padding-top: 16px; gap: 26px; }
+.workspace-topic-stat > span { display: grid; font-size: 10px; color: #7f9085; gap: 5px; }
+.workspace-topic-stat strong { font: 600 22px "Avenir Next", sans-serif; color: #3b5745; }
+.knowledge-filterbar { display: flex; gap: 14px; align-items: center; border-block: 1px solid var(--line); padding: 14px 0; }
+.knowledge-filterbar > label { display: flex; gap: 10px; align-items: center; flex: 1; background: white; border: 1px solid var(--line); border-radius: 5px; padding: 9px 12px; color: #839287; min-width: 0; }
+.knowledge-filterbar input { min-width: 0; flex: 1; border: 0; box-shadow: none; font-size: 12px; }
+.knowledge-filterbar input:focus { box-shadow: none; }
+.knowledge-filterbar select { border: 1px solid var(--line); border-radius: 5px; padding: 9px; font-size: 12px; max-width: 170px; }
+.knowledge-filterbar > span { font-size: 11px; color: #8b968e; white-space: nowrap; }
+.workspace-vision-entry { display: flex; gap: 12px; align-items: center; border-block: 1px solid #ced9d1; padding: 15px 18px; background: #f2f7f3; color: #39604a !important; }
+.workspace-vision-entry > span { display: grid; gap: 3px; flex: 1; font-size: 14px; font-weight: 600; }
+.workspace-vision-entry small { font-size: 10px; font-weight: 400; color: #839185; }
+.aigc-legacy-notice { border-left: 3px solid #b59a62; padding: 10px 14px; background: #f7f4eb; color: #8e794a; font-size: 11px; line-height: 1.7; }
+body .ai-verification-hero { background: #f5f8f5; box-shadow: none; border-radius: 0; border-inline: 0; padding-block: 20px; }
+body .ai-verification-hero h1 { font-size: 28px; }
+body .ai-verification-hero::before, body .ai-verification-hero::after { display: none; }
+body .case-map-hub-hero { background: #edf3ef; box-shadow: none; border-radius: 0; }
+body .case-map-hub-orbit > i { display: none; }
+body .case-map-region-card { box-shadow: none; border-radius: 6px; }
+@media (max-width: 1199px) { body .app-content { padding: 22px; } .workspace-overview { gap: 22px; } .workspace-topic-stat { gap: 16px; } }
+@media (max-width: 800px) { .workspace-overview { grid-template-columns: 1fr; gap: 10px; } .workspace-research-pulse { border-left: 0; border-top: 1px solid var(--line); padding: 18px 12px 0; } .workspace-topic-stat { gap: 36px; } }
+@media (max-width: 560px) { body .app-content { padding: 18px 14px 28px; } body .desk-heading h1 { font-size: 27px; } .knowledge-filterbar { flex-wrap: wrap; gap: 8px; } .knowledge-filterbar > label { flex-basis: 100%; } .workspace-tool-row { padding: 15px 0; gap: 12px; } .workspace-tool-row strong { font-size: 15px; } .workspace-tool-row > span > span { font-size: 9px; } body .priority-matter h2 { font-size: 19px; } }
+@media (prefers-reduced-motion: reduce) { body *, body *::before, body *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

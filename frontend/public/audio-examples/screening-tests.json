@@ -1,0 +1,781 @@
+{
+  "scope": "Preselected short public demonstration cases, unchanged original files and AASIST thresholds. These do not estimate general accuracy or establish speaker identity.",
+  "records": [
+    {
+      "id": "asv-2000031",
+      "repeat": 1,
+      "sha256": "23d57ff50f02d9051ed6cd32356a6ca7a9cb79aefd1ed4b84d39846682097306",
+      "result": {
+        "kind": "audio",
+        "duration": 3.008,
+        "sample_rate": 16000,
+        "pcm_sha256": "6e3ed91a241e7f9942c6b253df07227f56f96a0b2db8b19179c5410b9282f7f5",
+        "decoder": "ffmpeg-mono-16k-f32-v1",
+        "model": {
+          "id": "aasist",
+          "name": "AASIST · Audio Anti-Spoofing",
+          "file": "aasist.onnx",
+          "sha256": "d9bafb4e49f6e74cd045dbbe347bf2d5caf8a940e3e67318dedfae09f2b461b7",
+          "source": "https://github.com/clovaai/aasist",
+          "revision": "a04c9863f63d44471dde8a6abcb3b082b07cd1d1",
+          "license": "MIT",
+          "sample_rate": 16000,
+          "window_samples": 64600,
+          "labels": [
+            "spoof",
+            "bonafide"
+          ],
+          "fake_index": 0,
+          "normalization": "none",
+          "padding": "repeat",
+          "training": "ASVspoof 2019 Logical Access",
+          "validation": "Chinese, telephone codecs and current generators not independently validated",
+          "score_calibrated": false,
+          "local_post_training": false,
+          "opset": 17,
+          "export_max_logit_error": 2.86102294921875e-06,
+          "upstream_weight_sha256": "51d2d9cf0738172f61e2a384ec50a54a55363240f67c971ed55a92435bc1a1c0",
+          "vad": {
+            "name": "Silero VAD",
+            "file": "silero_vad.onnx",
+            "license": "MIT",
+            "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+            "source": "https://github.com/snakers4/silero-vad",
+            "revision": "1e261b036686cd0017d500ee96acd1c4ba572a9d"
+          }
+        },
+        "vad_model": {
+          "name": "Silero VAD",
+          "file": "silero_vad.onnx",
+          "license": "MIT",
+          "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+          "source": "https://github.com/snakers4/silero-vad",
+          "revision": "1e261b036686cd0017d500ee96acd1c4ba572a9d"
+        },
+        "segments": [
+          {
+            "start": 0.0,
+            "end": 3.008,
+            "score": 0.997141,
+            "band": "high",
+            "rms_dbfs": -16.94,
+            "clipping_fraction": 2.1e-05,
+            "speech_fraction": 0.9681,
+            "excluded_reason": "",
+            "repeated_padding": true,
+            "pcm_sha256": "6e3ed91a241e7f9942c6b253df07227f56f96a0b2db8b19179c5410b9282f7f5",
+            "model_input_sha256": "31270c01776cc47c6681a8acc9da89e9e59a421e5c489aab5a914126515ede30"
+          }
+        ],
+        "complete": true,
+        "processing_ms": 498.53,
+        "summary": {
+          "title": "检出语音合成或转换线索",
+          "band": "high",
+          "median": 0.997141,
+          "high": 1,
+          "low": 0,
+          "uncertain": 0,
+          "excluded": 0,
+          "coverage": 1.0,
+          "mixed": false
+        },
+        "method": {
+          "window_samples": 64600,
+          "stride_samples": 32300,
+          "padding": "repeat",
+          "normalization": "none",
+          "speech_threshold": 0.5,
+          "min_speech_fraction": 0.2,
+          "min_rms": 0.001,
+          "max_clipping_fraction": 0.05
+        },
+        "limitations": [
+          "AASIST 训练于 ASVspoof 2019 LA；中文、电话转码及当前生成器尚无独立业务验证。",
+          "分数未经校准，不代表 AI 含量或真实性概率；低分不能排除仿声。",
+          "仅检测合成或语音转换线索，不确认说话者身份、生成工具或侵权事实。",
+          "语音不足、音量过低或严重削波的片段不参与汇总；应结合原始录音和人工听辨。"
+        ]
+      }
+    },
+    {
+      "id": "asv-2000031",
+      "repeat": 2,
+      "sha256": "23d57ff50f02d9051ed6cd32356a6ca7a9cb79aefd1ed4b84d39846682097306",
+      "result": {
+        "kind": "audio",
+        "duration": 3.008,
+        "sample_rate": 16000,
+        "pcm_sha256": "6e3ed91a241e7f9942c6b253df07227f56f96a0b2db8b19179c5410b9282f7f5",
+        "decoder": "ffmpeg-mono-16k-f32-v1",
+        "model": {
+          "id": "aasist",
+          "name": "AASIST · Audio Anti-Spoofing",
+          "file": "aasist.onnx",
+          "sha256": "d9bafb4e49f6e74cd045dbbe347bf2d5caf8a940e3e67318dedfae09f2b461b7",
+          "source": "https://github.com/clovaai/aasist",
+          "revision": "a04c9863f63d44471dde8a6abcb3b082b07cd1d1",
+          "license": "MIT",
+          "sample_rate": 16000,
+          "window_samples": 64600,
+          "labels": [
+            "spoof",
+            "bonafide"
+          ],
+          "fake_index": 0,
+          "normalization": "none",
+          "padding": "repeat",
+          "training": "ASVspoof 2019 Logical Access",
+          "validation": "Chinese, telephone codecs and current generators not independently validated",
+          "score_calibrated": false,
+          "local_post_training": false,
+          "opset": 17,
+          "export_max_logit_error": 2.86102294921875e-06,
+          "upstream_weight_sha256": "51d2d9cf0738172f61e2a384ec50a54a55363240f67c971ed55a92435bc1a1c0",
+          "vad": {
+            "name": "Silero VAD",
+            "file": "silero_vad.onnx",
+            "license": "MIT",
+            "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+            "source": "https://github.com/snakers4/silero-vad",
+            "revision": "1e261b036686cd0017d500ee96acd1c4ba572a9d"
+          }
+        },
+        "vad_model": {
+          "name": "Silero VAD",
+          "file": "silero_vad.onnx",
+          "license": "MIT",
+          "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+          "source": "https://github.com/snakers4/silero-vad",
+          "revision": "1e261b036686cd0017d500ee96acd1c4ba572a9d"
+        },
+        "segments": [
+          {
+            "start": 0.0,
+            "end": 3.008,
+            "score": 0.997141,
+            "band": "high",
+            "rms_dbfs": -16.94,
+            "clipping_fraction": 2.1e-05,
+            "speech_fraction": 0.9681,
+            "excluded_reason": "",
+            "repeated_padding": true,
+            "pcm_sha256": "6e3ed91a241e7f9942c6b253df07227f56f96a0b2db8b19179c5410b9282f7f5",
+            "model_input_sha256": "31270c01776cc47c6681a8acc9da89e9e59a421e5c489aab5a914126515ede30"
+          }
+        ],
+        "complete": true,
+        "processing_ms": 222.81,
+        "summary": {
+          "title": "检出语音合成或转换线索",
+          "band": "high",
+          "median": 0.997141,
+          "high": 1,
+          "low": 0,
+          "uncertain": 0,
+          "excluded": 0,
+          "coverage": 1.0,
+          "mixed": false
+        },
+        "method": {
+          "window_samples": 64600,
+          "stride_samples": 32300,
+          "padding": "repeat",
+          "normalization": "none",
+          "speech_threshold": 0.5,
+          "min_speech_fraction": 0.2,
+          "min_rms": 0.001,
+          "max_clipping_fraction": 0.05
+        },
+        "limitations": [
+          "AASIST 训练于 ASVspoof 2019 LA；中文、电话转码及当前生成器尚无独立业务验证。",
+          "分数未经校准，不代表 AI 含量或真实性概率；低分不能排除仿声。",
+          "仅检测合成或语音转换线索，不确认说话者身份、生成工具或侵权事实。",
+          "语音不足、音量过低或严重削波的片段不参与汇总；应结合原始录音和人工听辨。"
+        ]
+      }
+    },
+    {
+      "id": "asv-2000027",
+      "repeat": 1,
+      "sha256": "26102cfda907f084fb1c95171c722e9a3ce54f8f1411fb7b55de6b4c7601f78e",
+      "result": {
+        "kind": "audio",
+        "duration": 1.856,
+        "sample_rate": 16000,
+        "pcm_sha256": "9411b95ca7850c380666434237f218db6270332b95b3e3cd187d39bec0f6d7d1",
+        "decoder": "ffmpeg-mono-16k-f32-v1",
+        "model": {
+          "id": "aasist",
+          "name": "AASIST · Audio Anti-Spoofing",
+          "file": "aasist.onnx",
+          "sha256": "d9bafb4e49f6e74cd045dbbe347bf2d5caf8a940e3e67318dedfae09f2b461b7",
+          "source": "https://github.com/clovaai/aasist",
+          "revision": "a04c9863f63d44471dde8a6abcb3b082b07cd1d1",
+          "license": "MIT",
+          "sample_rate": 16000,
+          "window_samples": 64600,
+          "labels": [
+            "spoof",
+            "bonafide"
+          ],
+          "fake_index": 0,
+          "normalization": "none",
+          "padding": "repeat",
+          "training": "ASVspoof 2019 Logical Access",
+          "validation": "Chinese, telephone codecs and current generators not independently validated",
+          "score_calibrated": false,
+          "local_post_training": false,
+          "opset": 17,
+          "export_max_logit_error": 2.86102294921875e-06,
+          "upstream_weight_sha256": "51d2d9cf0738172f61e2a384ec50a54a55363240f67c971ed55a92435bc1a1c0",
+          "vad": {
+            "name": "Silero VAD",
+            "file": "silero_vad.onnx",
+            "license": "MIT",
+            "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+            "source": "https://github.com/snakers4/silero-vad",
+            "revision": "1e261b036686cd0017d500ee96acd1c4ba572a9d"
+          }
+        },
+        "vad_model": {
+          "name": "Silero VAD",
+          "file": "silero_vad.onnx",
+          "license": "MIT",
+          "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+          "source": "https://github.com/snakers4/silero-vad",
+          "revision": "1e261b036686cd0017d500ee96acd1c4ba572a9d"
+        },
+        "segments": [
+          {
+            "start": 0.0,
+            "end": 1.856,
+            "score": 0.985632,
+            "band": "high",
+            "rms_dbfs": -19.64,
+            "clipping_fraction": 3.4e-05,
+            "speech_fraction": 0.7759,
+            "excluded_reason": "",
+            "repeated_padding": true,
+            "pcm_sha256": "9411b95ca7850c380666434237f218db6270332b95b3e3cd187d39bec0f6d7d1",
+            "model_input_sha256": "e4b4354877e82a2bd570d147b68e10d1eca01fba3faed80f447c7b51154fefaa"
+          }
+        ],
+        "complete": true,
+        "processing_ms": 187.87,
+        "summary": {
+          "title": "检出语音合成或转换线索",
+          "band": "high",
+          "median": 0.985632,
+          "high": 1,
+          "low": 0,
+          "uncertain": 0,
+          "excluded": 0,
+          "coverage": 1.0,
+          "mixed": false
+        },
+        "method": {
+          "window_samples": 64600,
+          "stride_samples": 32300,
+          "padding": "repeat",
+          "normalization": "none",
+          "speech_threshold": 0.5,
+          "min_speech_fraction": 0.2,
+          "min_rms": 0.001,
+          "max_clipping_fraction": 0.05
+        },
+        "limitations": [
+          "AASIST 训练于 ASVspoof 2019 LA；中文、电话转码及当前生成器尚无独立业务验证。",
+          "分数未经校准，不代表 AI 含量或真实性概率；低分不能排除仿声。",
+          "仅检测合成或语音转换线索，不确认说话者身份、生成工具或侵权事实。",
+          "语音不足、音量过低或严重削波的片段不参与汇总；应结合原始录音和人工听辨。"
+        ]
+      }
+    },
+    {
+      "id": "asv-2000027",
+      "repeat": 2,
+      "sha256": "26102cfda907f084fb1c95171c722e9a3ce54f8f1411fb7b55de6b4c7601f78e",
+      "result": {
+        "kind": "audio",
+        "duration": 1.856,
+        "sample_rate": 16000,
+        "pcm_sha256": "9411b95ca7850c380666434237f218db6270332b95b3e3cd187d39bec0f6d7d1",
+        "decoder": "ffmpeg-mono-16k-f32-v1",
+        "model": {
+          "id": "aasist",
+          "name": "AASIST · Audio Anti-Spoofing",
+          "file": "aasist.onnx",
+          "sha256": "d9bafb4e49f6e74cd045dbbe347bf2d5caf8a940e3e67318dedfae09f2b461b7",
+          "source": "https://github.com/clovaai/aasist",
+          "revision": "a04c9863f63d44471dde8a6abcb3b082b07cd1d1",
+          "license": "MIT",
+          "sample_rate": 16000,
+          "window_samples": 64600,
+          "labels": [
+            "spoof",
+            "bonafide"
+          ],
+          "fake_index": 0,
+          "normalization": "none",
+          "padding": "repeat",
+          "training": "ASVspoof 2019 Logical Access",
+          "validation": "Chinese, telephone codecs and current generators not independently validated",
+          "score_calibrated": false,
+          "local_post_training": false,
+          "opset": 17,
+          "export_max_logit_error": 2.86102294921875e-06,
+          "upstream_weight_sha256": "51d2d9cf0738172f61e2a384ec50a54a55363240f67c971ed55a92435bc1a1c0",
+          "vad": {
+            "name": "Silero VAD",
+            "file": "silero_vad.onnx",
+            "license": "MIT",
+            "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+            "source": "https://github.com/snakers4/silero-vad",
+            "revision": "1e261b036686cd0017d500ee96acd1c4ba572a9d"
+          }
+        },
+        "vad_model": {
+          "name": "Silero VAD",
+          "file": "silero_vad.onnx",
+          "license": "MIT",
+          "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+          "source": "https://github.com/snakers4/silero-vad",
+          "revision": "1e261b036686cd0017d500ee96acd1c4ba572a9d"
+        },
+        "segments": [
+          {
+            "start": 0.0,
+            "end": 1.856,
+            "score": 0.985632,
+            "band": "high",
+            "rms_dbfs": -19.64,
+            "clipping_fraction": 3.4e-05,
+            "speech_fraction": 0.7759,
+            "excluded_reason": "",
+            "repeated_padding": true,
+            "pcm_sha256": "9411b95ca7850c380666434237f218db6270332b95b3e3cd187d39bec0f6d7d1",
+            "model_input_sha256": "e4b4354877e82a2bd570d147b68e10d1eca01fba3faed80f447c7b51154fefaa"
+          }
+        ],
+        "complete": true,
+        "processing_ms": 189.2,
+        "summary": {
+          "title": "检出语音合成或转换线索",
+          "band": "high",
+          "median": 0.985632,
+          "high": 1,
+          "low": 0,
+          "uncertain": 0,
+          "excluded": 0,
+          "coverage": 1.0,
+          "mixed": false
+        },
+        "method": {
+          "window_samples": 64600,
+          "stride_samples": 32300,
+          "padding": "repeat",
+          "normalization": "none",
+          "speech_threshold": 0.5,
+          "min_speech_fraction": 0.2,
+          "min_rms": 0.001,
+          "max_clipping_fraction": 0.05
+        },
+        "limitations": [
+          "AASIST 训练于 ASVspoof 2019 LA；中文、电话转码及当前生成器尚无独立业务验证。",
+          "分数未经校准，不代表 AI 含量或真实性概率；低分不能排除仿声。",
+          "仅检测合成或语音转换线索，不确认说话者身份、生成工具或侵权事实。",
+          "语音不足、音量过低或严重削波的片段不参与汇总；应结合原始录音和人工听辨。"
+        ]
+      }
+    },
+    {
+      "id": "asv-2000028",
+      "repeat": 1,
+      "sha256": "7caa898be721a5ec6d925c5131629a54888e9329275ac03e70b3677786ab6c46",
+      "result": {
+        "kind": "audio",
+        "duration": 1.5101,
+        "sample_rate": 16000,
+        "pcm_sha256": "5693be228b581a580d95bc4df759825b428e254c4066d99a00be32c52e8db234",
+        "decoder": "ffmpeg-mono-16k-f32-v1",
+        "model": {
+          "id": "aasist",
+          "name": "AASIST · Audio Anti-Spoofing",
+          "file": "aasist.onnx",
+          "sha256": "d9bafb4e49f6e74cd045dbbe347bf2d5caf8a940e3e67318dedfae09f2b461b7",
+          "source": "https://github.com/clovaai/aasist",
+          "revision": "a04c9863f63d44471dde8a6abcb3b082b07cd1d1",
+          "license": "MIT",
+          "sample_rate": 16000,
+          "window_samples": 64600,
+          "labels": [
+            "spoof",
+            "bonafide"
+          ],
+          "fake_index": 0,
+          "normalization": "none",
+          "padding": "repeat",
+          "training": "ASVspoof 2019 Logical Access",
+          "validation": "Chinese, telephone codecs and current generators not independently validated",
+          "score_calibrated": false,
+          "local_post_training": false,
+          "opset": 17,
+          "export_max_logit_error": 2.86102294921875e-06,
+          "upstream_weight_sha256": "51d2d9cf0738172f61e2a384ec50a54a55363240f67c971ed55a92435bc1a1c0",
+          "vad": {
+            "name": "Silero VAD",
+            "file": "silero_vad.onnx",
+            "license": "MIT",
+            "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+            "source": "https://github.com/snakers4/silero-vad",
+            "revision": "1e261b036686cd0017d500ee96acd1c4ba572a9d"
+          }
+        },
+        "vad_model": {
+          "name": "Silero VAD",
+          "file": "silero_vad.onnx",
+          "license": "MIT",
+          "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+          "source": "https://github.com/snakers4/silero-vad",
+          "revision": "1e261b036686cd0017d500ee96acd1c4ba572a9d"
+        },
+        "segments": [
+          {
+            "start": 0.0,
+            "end": 1.5101,
+            "score": 0.999921,
+            "band": "high",
+            "rms_dbfs": -15.36,
+            "clipping_fraction": 4.1e-05,
+            "speech_fraction": 0.875,
+            "excluded_reason": "",
+            "repeated_padding": true,
+            "pcm_sha256": "5693be228b581a580d95bc4df759825b428e254c4066d99a00be32c52e8db234",
+            "model_input_sha256": "162e49b4fa561e84d575d699d73151a11e7851bf00a6a8e8dee363cbf1ebf918"
+          }
+        ],
+        "complete": true,
+        "processing_ms": 192.46,
+        "summary": {
+          "title": "检出语音合成或转换线索",
+          "band": "high",
+          "median": 0.999921,
+          "high": 1,
+          "low": 0,
+          "uncertain": 0,
+          "excluded": 0,
+          "coverage": 1.0,
+          "mixed": false
+        },
+        "method": {
+          "window_samples": 64600,
+          "stride_samples": 32300,
+          "padding": "repeat",
+          "normalization": "none",
+          "speech_threshold": 0.5,
+          "min_speech_fraction": 0.2,
+          "min_rms": 0.001,
+          "max_clipping_fraction": 0.05
+        },
+        "limitations": [
+          "AASIST 训练于 ASVspoof 2019 LA；中文、电话转码及当前生成器尚无独立业务验证。",
+          "分数未经校准，不代表 AI 含量或真实性概率；低分不能排除仿声。",
+          "仅检测合成或语音转换线索，不确认说话者身份、生成工具或侵权事实。",
+          "语音不足、音量过低或严重削波的片段不参与汇总；应结合原始录音和人工听辨。"
+        ]
+      }
+    },
+    {
+      "id": "asv-2000028",
+      "repeat": 2,
+      "sha256": "7caa898be721a5ec6d925c5131629a54888e9329275ac03e70b3677786ab6c46",
+      "result": {
+        "kind": "audio",
+        "duration": 1.5101,
+        "sample_rate": 16000,
+        "pcm_sha256": "5693be228b581a580d95bc4df759825b428e254c4066d99a00be32c52e8db234",
+        "decoder": "ffmpeg-mono-16k-f32-v1",
+        "model": {
+          "id": "aasist",
+          "name": "AASIST · Audio Anti-Spoofing",
+          "file": "aasist.onnx",
+          "sha256": "d9bafb4e49f6e74cd045dbbe347bf2d5caf8a940e3e67318dedfae09f2b461b7",
+          "source": "https://github.com/clovaai/aasist",
+          "revision": "a04c9863f63d44471dde8a6abcb3b082b07cd1d1",
+          "license": "MIT",
+          "sample_rate": 16000,
+          "window_samples": 64600,
+          "labels": [
+            "spoof",
+            "bonafide"
+          ],
+          "fake_index": 0,
+          "normalization": "none",
+          "padding": "repeat",
+          "training": "ASVspoof 2019 Logical Access",
+          "validation": "Chinese, telephone codecs and current generators not independently validated",
+          "score_calibrated": false,
+          "local_post_training": false,
+          "opset": 17,
+          "export_max_logit_error": 2.86102294921875e-06,
+          "upstream_weight_sha256": "51d2d9cf0738172f61e2a384ec50a54a55363240f67c971ed55a92435bc1a1c0",
+          "vad": {
+            "name": "Silero VAD",
+            "file": "silero_vad.onnx",
+            "license": "MIT",
+            "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+            "source": "https://github.com/snakers4/silero-vad",
+            "revision": "1e261b036686cd0017d500ee96acd1c4ba572a9d"
+          }
+        },
+        "vad_model": {
+          "name": "Silero VAD",
+          "file": "silero_vad.onnx",
+          "license": "MIT",
+          "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+          "source": "https://github.com/snakers4/silero-vad",
+          "revision": "1e261b036686cd0017d500ee96acd1c4ba572a9d"
+        },
+        "segments": [
+          {
+            "start": 0.0,
+            "end": 1.5101,
+            "score": 0.999921,
+            "band": "high",
+            "rms_dbfs": -15.36,
+            "clipping_fraction": 4.1e-05,
+            "speech_fraction": 0.875,
+            "excluded_reason": "",
+            "repeated_padding": true,
+            "pcm_sha256": "5693be228b581a580d95bc4df759825b428e254c4066d99a00be32c52e8db234",
+            "model_input_sha256": "162e49b4fa561e84d575d699d73151a11e7851bf00a6a8e8dee363cbf1ebf918"
+          }
+        ],
+        "complete": true,
+        "processing_ms": 190.41,
+        "summary": {
+          "title": "检出语音合成或转换线索",
+          "band": "high",
+          "median": 0.999921,
+          "high": 1,
+          "low": 0,
+          "uncertain": 0,
+          "excluded": 0,
+          "coverage": 1.0,
+          "mixed": false
+        },
+        "method": {
+          "window_samples": 64600,
+          "stride_samples": 32300,
+          "padding": "repeat",
+          "normalization": "none",
+          "speech_threshold": 0.5,
+          "min_speech_fraction": 0.2,
+          "min_rms": 0.001,
+          "max_clipping_fraction": 0.05
+        },
+        "limitations": [
+          "AASIST 训练于 ASVspoof 2019 LA；中文、电话转码及当前生成器尚无独立业务验证。",
+          "分数未经校准，不代表 AI 含量或真实性概率；低分不能排除仿声。",
+          "仅检测合成或语音转换线索，不确认说话者身份、生成工具或侵权事实。",
+          "语音不足、音量过低或严重削波的片段不参与汇总；应结合原始录音和人工听辨。"
+        ]
+      }
+    },
+    {
+      "id": "librispeech-human",
+      "repeat": 1,
+      "sha256": "9ce35224156f071ab58eb7feb8a5ceae600f6f9f353da2a6cbf797b6b1ac8a23",
+      "result": {
+        "kind": "audio",
+        "duration": 3.505,
+        "sample_rate": 16000,
+        "pcm_sha256": "51efadc8c74ac6aed3972c75006d034908a6d73d99bd0af64705693bf1b89909",
+        "decoder": "ffmpeg-mono-16k-f32-v1",
+        "model": {
+          "id": "aasist",
+          "name": "AASIST · Audio Anti-Spoofing",
+          "file": "aasist.onnx",
+          "sha256": "d9bafb4e49f6e74cd045dbbe347bf2d5caf8a940e3e67318dedfae09f2b461b7",
+          "source": "https://github.com/clovaai/aasist",
+          "revision": "a04c9863f63d44471dde8a6abcb3b082b07cd1d1",
+          "license": "MIT",
+          "sample_rate": 16000,
+          "window_samples": 64600,
+          "labels": [
+            "spoof",
+            "bonafide"
+          ],
+          "fake_index": 0,
+          "normalization": "none",
+          "padding": "repeat",
+          "training": "ASVspoof 2019 Logical Access",
+          "validation": "Chinese, telephone codecs and current generators not independently validated",
+          "score_calibrated": false,
+          "local_post_training": false,
+          "opset": 17,
+          "export_max_logit_error": 2.86102294921875e-06,
+          "upstream_weight_sha256": "51d2d9cf0738172f61e2a384ec50a54a55363240f67c971ed55a92435bc1a1c0",
+          "vad": {
+            "name": "Silero VAD",
+            "file": "silero_vad.onnx",
+            "license": "MIT",
+            "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+            "source": "https://github.com/snakers4/silero-vad",
+            "revision": "1e261b036686cd0017d500ee96acd1c4ba572a9d"
+          }
+        },
+        "vad_model": {
+          "name": "Silero VAD",
+          "file": "silero_vad.onnx",
+          "license": "MIT",
+          "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+          "source": "https://github.com/snakers4/silero-vad",
+          "revision": "1e261b036686cd0017d500ee96acd1c4ba572a9d"
+        },
+        "segments": [
+          {
+            "start": 0.0,
+            "end": 3.505,
+            "score": 0.002743,
+            "band": "low",
+            "rms_dbfs": -30.64,
+            "clipping_fraction": 0.0,
+            "speech_fraction": 0.7909,
+            "excluded_reason": "",
+            "repeated_padding": true,
+            "pcm_sha256": "51efadc8c74ac6aed3972c75006d034908a6d73d99bd0af64705693bf1b89909",
+            "model_input_sha256": "c477cb77b5c950042c2aabf1ff972ccdaa41b262447bc72331699f8b47c3edc7"
+          }
+        ],
+        "complete": true,
+        "processing_ms": 195.58,
+        "summary": {
+          "title": "未检出稳定的语音合成信号",
+          "band": "low",
+          "median": 0.002743,
+          "high": 0,
+          "low": 1,
+          "uncertain": 0,
+          "excluded": 0,
+          "coverage": 1.0,
+          "mixed": false
+        },
+        "method": {
+          "window_samples": 64600,
+          "stride_samples": 32300,
+          "padding": "repeat",
+          "normalization": "none",
+          "speech_threshold": 0.5,
+          "min_speech_fraction": 0.2,
+          "min_rms": 0.001,
+          "max_clipping_fraction": 0.05
+        },
+        "limitations": [
+          "AASIST 训练于 ASVspoof 2019 LA；中文、电话转码及当前生成器尚无独立业务验证。",
+          "分数未经校准，不代表 AI 含量或真实性概率；低分不能排除仿声。",
+          "仅检测合成或语音转换线索，不确认说话者身份、生成工具或侵权事实。",
+          "语音不足、音量过低或严重削波的片段不参与汇总；应结合原始录音和人工听辨。"
+        ]
+      }
+    },
+    {
+      "id": "librispeech-human",
+      "repeat": 2,
+      "sha256": "9ce35224156f071ab58eb7feb8a5ceae600f6f9f353da2a6cbf797b6b1ac8a23",
+      "result": {
+        "kind": "audio",
+        "duration": 3.505,
+        "sample_rate": 16000,
+        "pcm_sha256": "51efadc8c74ac6aed3972c75006d034908a6d73d99bd0af64705693bf1b89909",
+        "decoder": "ffmpeg-mono-16k-f32-v1",
+        "model": {
+          "id": "aasist",
+          "name": "AASIST · Audio Anti-Spoofing",
+          "file": "aasist.onnx",
+          "sha256": "d9bafb4e49f6e74cd045dbbe347bf2d5caf8a940e3e67318dedfae09f2b461b7",
+          "source": "https://github.com/clovaai/aasist",
+          "revision": "a04c9863f63d44471dde8a6abcb3b082b07cd1d1",
+          "license": "MIT",
+          "sample_rate": 16000,
+          "window_samples": 64600,
+          "labels": [
+            "spoof",
+            "bonafide"
+          ],
+          "fake_index": 0,
+          "normalization": "none",
+          "padding": "repeat",
+          "training": "ASVspoof 2019 Logical Access",
+          "validation": "Chinese, telephone codecs and current generators not independently validated",
+          "score_calibrated": false,
+          "local_post_training": false,
+          "opset": 17,
+          "export_max_logit_error": 2.86102294921875e-06,
+          "upstream_weight_sha256": "51d2d9cf0738172f61e2a384ec50a54a55363240f67c971ed55a92435bc1a1c0",
+          "vad": {
+            "name": "Silero VAD",
+            "file": "silero_vad.onnx",
+            "license": "MIT",
+            "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+            "source": "https://github.com/snakers4/silero-vad",
+            "revision": "1e261b036686cd0017d500ee96acd1c4ba572a9d"
+          }
+        },
+        "vad_model": {
+          "name": "Silero VAD",
+          "file": "silero_vad.onnx",
+          "license": "MIT",
+          "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+          "source": "https://github.com/snakers4/silero-vad",
+          "revision": "1e261b036686cd0017d500ee96acd1c4ba572a9d"
+        },
+        "segments": [
+          {
+            "start": 0.0,
+            "end": 3.505,
+            "score": 0.002743,
+            "band": "low",
+            "rms_dbfs": -30.64,
+            "clipping_fraction": 0.0,
+            "speech_fraction": 0.7909,
+            "excluded_reason": "",
+            "repeated_padding": true,
+            "pcm_sha256": "51efadc8c74ac6aed3972c75006d034908a6d73d99bd0af64705693bf1b89909",
+            "model_input_sha256": "c477cb77b5c950042c2aabf1ff972ccdaa41b262447bc72331699f8b47c3edc7"
+          }
+        ],
+        "complete": true,
+        "processing_ms": 195.47,
+        "summary": {
+          "title": "未检出稳定的语音合成信号",
+          "band": "low",
+          "median": 0.002743,
+          "high": 0,
+          "low": 1,
+          "uncertain": 0,
+          "excluded": 0,
+          "coverage": 1.0,
+          "mixed": false
+        },
+        "method": {
+          "window_samples": 64600,
+          "stride_samples": 32300,
+          "padding": "repeat",
+          "normalization": "none",
+          "speech_threshold": 0.5,
+          "min_speech_fraction": 0.2,
+          "min_rms": 0.001,
+          "max_clipping_fraction": 0.05
+        },
+        "limitations": [
+          "AASIST 训练于 ASVspoof 2019 LA；中文、电话转码及当前生成器尚无独立业务验证。",
+          "分数未经校准，不代表 AI 含量或真实性概率；低分不能排除仿声。",
+          "仅检测合成或语音转换线索，不确认说话者身份、生成工具或侵权事实。",
+          "语音不足、音量过低或严重削波的片段不参与汇总；应结合原始录音和人工听辨。"
+        ]
+      }
+    }
+  ]
+}

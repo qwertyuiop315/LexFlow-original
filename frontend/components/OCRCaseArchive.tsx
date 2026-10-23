@@ -1,0 +1,48 @@
+"use client";
+import { preferredMatterId } from "@/lib/content-matters";
+
+import Link from "next/link";
+import { Archive, Check, LoaderCircle } from "lucide-react";
+import { useState } from "react";
+import { api, type CaseOverview, type DocumentItem } from "@/lib/api";
+
+export function OCRCaseArchive({ file, text, sha256, disabled }: { file: File | null; text: string; sha256?: string; disabled: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [cases, setCases] = useState<CaseOverview[] | null>(null);
+  const [caseId, setCaseId] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [savedCase, setSavedCase] = useState<number | null>(null);
+  const [savedText, setSavedText] = useState("");
+  async function start() {
+    setOpen(true); setError("");
+    setBusy(true);
+    try {
+      const result = await api<CaseOverview[]>("/cases/overview");
+      const target=preferredMatterId(result,result[0]?.case.id??null);setCases(result);setCaseId(target);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "案件加载失败"); }
+    finally { setBusy(false); }
+  }
+  async function archive() {
+    if (!file || !sha256 || !caseId || busy || !text.trim()) return;
+    setBusy(true); setError("");
+    const data = new FormData(); data.append("file", file); data.append("reviewed_text", text); data.append("source_sha256", sha256);
+    try {
+      const document = await api<DocumentItem>(`/cases/${caseId}/documents/upload`, { method: "POST", body: data });
+      if (document.processing_status !== "ready") throw new Error(document.extraction_error || "原件解析未完成");
+      setSavedCase(caseId); setSavedText(text);
+    }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "归档失败"); }
+    finally { setBusy(false); }
+  }
+  return <section className="ocr-case-link ocr-archive">
+    <div><strong>案件材料</strong>{savedCase && <span className="ocr-archive-saved" role="status"><Check size={14} />{text === savedText ? "已归档原件与核对文字" : "归档后有新修改"}</span>}</div>
+    {savedCase ? <Link href={`/cases/${savedCase}`} className="button-primary">查看案件</Link> : <button disabled={disabled || !file || !sha256 || !text.trim()} className="button-secondary" onClick={() => void start()}><Archive size={15} />归档到案件</button>}
+    <Link href="/cases/new" className="button-ghost">新建案件</Link>
+    {open && !savedCase && <div className="ocr-archive-fields">
+      {cases?.length ? <><label>目标案件<select aria-label="目标案件" value={caseId ?? ""} disabled={busy} onChange={event => setCaseId(Number(event.target.value))}>{cases.map(item => <option key={item.case.id} value={item.case.id}>{item.case.case_no || `#${item.case.id}`} · {item.case.title}</option>)}</select></label><button className="button-primary" disabled={busy || !caseId || disabled} onClick={() => void archive()}>{busy ? <LoaderCircle size={15} className="animate-spin" /> : <Archive size={15} />}{busy ? "正在归档" : "确认归档"}</button></> : busy ? <span role="status">正在加载案件…</span> : cases ? <span>暂无案件</span> : <button className="button-secondary" onClick={() => void start()}>重试</button>}
+      <button className="button-ghost" disabled={busy} onClick={() => setOpen(false)}>收起</button>
+      {error && <p role="alert">{error}</p>}
+    </div>}
+  </section>;
+}

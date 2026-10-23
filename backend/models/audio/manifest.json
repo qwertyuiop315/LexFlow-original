@@ -1,0 +1,30 @@
+{
+  "id": "aasist",
+  "name": "AASIST \u00b7 Audio Anti-Spoofing",
+  "file": "aasist.onnx",
+  "sha256": "d9bafb4e49f6e74cd045dbbe347bf2d5caf8a940e3e67318dedfae09f2b461b7",
+  "source": "https://github.com/clovaai/aasist",
+  "revision": "a04c9863f63d44471dde8a6abcb3b082b07cd1d1",
+  "license": "MIT",
+  "sample_rate": 16000,
+  "window_samples": 64600,
+  "labels": [
+    "spoof",
+    "bonafide"
+  ],
+  "fake_index": 0,
+  "normalization": "none",
+  "padding": "repeat",
+  "training": "ASVspoof 2019 Logical Access",
+  "validation": "Chinese, telephone codecs and current generators not independently validated",
+  "score_calibrated": false,
+  "local_post_training": false,
+  "opset": 17,
+  "export_max_logit_error": 2.86102294921875e-06,
+  "upstream_weight_sha256": "51d2d9cf0738172f61e2a384ec50a54a55363240f67c971ed55a92435bc1a1c0",
+  "vad": {
+    "name": "Silero VAD", "file": "silero_vad.onnx", "license": "MIT",
+    "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+    "source": "https://github.com/snakers4/silero-vad", "revision": "1e261b036686cd0017d500ee96acd1c4ba572a9d"
+  }
+}

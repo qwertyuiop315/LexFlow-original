@@ -1,0 +1,29 @@
+{
+  "source": "LexFlow-workbench/",
+  "packages": [
+    {
+      "name": "LexFlow-original-source-20261023.zip",
+      "bytes": 35535566,
+      "file_count": 868,
+      "sha256": "d26f1ec1057aac85d776dec0a9e084214f86334249cbae346e01dac97943df32",
+      "all_member_hashes_verified": true
+    },
+    {
+      "name": "LexFlow-original-models-media-20261023.zip",
+      "bytes": 897669343,
+      "file_count": 447,
+      "sha256": "c37c8ad7a598dc9d0f7bf6116d9b733ce1c3379e4bbb3fb65149e68ad7d577d4",
+      "all_member_hashes_verified": true
+    }
+  ],
+  "contents_from_mature_lexflow_only": true,
+  "model_hashes_verified": 12,
+  "extraction_verified": true,
+  "extracted_backend_import_passed": true,
+  "backend_route_count": 171,
+  "core_source_completeness_passed": true,
+  "all_archive_sha256_passed": true,
+  "forbidden_paths_absent": true,
+  "verified_model_files": 12,
+  "runtime_dependencies_used_for_check": "existing local venv, not included in archives"
+}

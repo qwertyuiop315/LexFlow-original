@@ -1,0 +1,719 @@
+{
+  "stall-msr-vtt-6282": {
+    "poster": "/aigc-thumbnails/stall-msr-vtt-6282.jpg",
+    "width": 320,
+    "height": 240,
+    "duration": 2.0,
+    "bytes": 60275,
+    "h264_path": "/aigc-thumbnails/stall-msr-vtt-6282.mp4",
+    "h264_sha256": "54573c7c6b08f80333e9b001cbb5d200b4f2e1ce5a83013771159bda8d2f66ef"
+  },
+  "stall-msr-vtt-6501": {
+    "poster": "/aigc-thumbnails/stall-msr-vtt-6501.jpg",
+    "width": 320,
+    "height": 240,
+    "duration": 2.0,
+    "bytes": 115894,
+    "h264_path": "/aigc-thumbnails/stall-msr-vtt-6501.mp4",
+    "h264_sha256": "048a4bb22eb953123e6e2f827cb29f0f5fbe4d0f40fb47b8e6fbd5058006b125"
+  },
+  "stall-msr-vtt-6673": {
+    "poster": "/aigc-thumbnails/stall-msr-vtt-6673.jpg",
+    "width": 320,
+    "height": 240,
+    "duration": 2.0,
+    "bytes": 72685,
+    "h264_path": "/aigc-thumbnails/stall-msr-vtt-6673.mp4",
+    "h264_sha256": "0b52343ff921ca557ec3ad4d32c66753fbe75f459c39c5abdc9a7f9b31122d44"
+  },
+  "stall-msr-vtt-6770": {
+    "poster": "/aigc-thumbnails/stall-msr-vtt-6770.jpg",
+    "width": 320,
+    "height": 240,
+    "duration": 2.0,
+    "bytes": 71438,
+    "h264_path": "/aigc-thumbnails/stall-msr-vtt-6770.mp4",
+    "h264_sha256": "0d668de48379ab2f272aedf7bcf228fba54fe23b5a04e290caf3ac91494bc023"
+  },
+  "stall-msr-vtt-8807": {
+    "poster": "/aigc-thumbnails/stall-msr-vtt-8807.jpg",
+    "width": 320,
+    "height": 240,
+    "duration": 2.0,
+    "bytes": 60935,
+    "h264_path": "/aigc-thumbnails/stall-msr-vtt-8807.mp4",
+    "h264_sha256": "466d58f8ddd7323d1495af09a6d162dfe0b16c19175837f97105cfad1825e51d"
+  },
+  "stall-msvd-10282": {
+    "poster": "/aigc-thumbnails/stall-msvd-10282.jpg",
+    "width": 640,
+    "height": 480,
+    "duration": 2.0,
+    "bytes": 198964,
+    "h264_path": "/aigc-thumbnails/stall-msvd-10282.mp4",
+    "h264_sha256": "be3f5aa1b27ca5b17e1880854427ccbe16d7004add76a92c055f08a11dd51883"
+  },
+  "stall-msvd-10732": {
+    "poster": "/aigc-thumbnails/stall-msvd-10732.jpg",
+    "width": 640,
+    "height": 480,
+    "duration": 2.0,
+    "bytes": 167621,
+    "h264_path": "/aigc-thumbnails/stall-msvd-10732.mp4",
+    "h264_sha256": "d152c107785f050651bdee3bc72f616adec73b4345547445411249328851687d"
+  },
+  "stall-msvd-9671": {
+    "poster": "/aigc-thumbnails/stall-msvd-9671.jpg",
+    "width": 320,
+    "height": 240,
+    "duration": 2.0,
+    "bytes": 76759,
+    "h264_path": "/aigc-thumbnails/stall-msvd-9671.mp4",
+    "h264_sha256": "7ca045809b2f09b917eb185066da9d3542642686636501563f9afc2143505372"
+  },
+  "stall-msvd-9930": {
+    "poster": "/aigc-thumbnails/stall-msvd-9930.jpg",
+    "width": 322,
+    "height": 240,
+    "duration": 2.0,
+    "bytes": 60461,
+    "h264_path": "/aigc-thumbnails/stall-msvd-9930.mp4",
+    "h264_sha256": "d68a44a745266b9105f3854311353429e52b36ebc9338bca90aa28fcb2e60c4b"
+  },
+  "stall-gen2-1087": {
+    "poster": "/aigc-thumbnails/stall-gen2-1087.jpg",
+    "width": 1408,
+    "height": 768,
+    "duration": 2.0,
+    "bytes": 279717,
+    "h264_path": "/aigc-thumbnails/stall-gen2-1087.mp4",
+    "h264_sha256": "a75a46c4ed0c170e161a31d850c390641266cde5ecbcdc9ba29d96af48917e3d"
+  },
+  "stall-gen2-1343": {
+    "poster": "/aigc-thumbnails/stall-gen2-1343.jpg",
+    "width": 1408,
+    "height": 768,
+    "duration": 2.0,
+    "bytes": 201040,
+    "h264_path": "/aigc-thumbnails/stall-gen2-1343.mp4",
+    "h264_sha256": "e9255103cad125a836daf05d12f38d3b3fcd5ce67248f8523c383820cbc425d4"
+  },
+  "stall-gen2-1822": {
+    "poster": "/aigc-thumbnails/stall-gen2-1822.jpg",
+    "width": 1408,
+    "height": 768,
+    "duration": 2.0,
+    "bytes": 658347,
+    "h264_path": "/aigc-thumbnails/stall-gen2-1822.mp4",
+    "h264_sha256": "1e1de6c4ed4a1ebb6d24ec335c7ba374899bc44ab6d061c4ea44ac5712e8b4ed"
+  },
+  "stall-hotshot-7450": {
+    "poster": "/aigc-thumbnails/stall-hotshot-7450.jpg",
+    "width": 672,
+    "height": 384,
+    "duration": 1.0,
+    "bytes": 462647,
+    "h264_path": "/aigc-thumbnails/stall-hotshot-7450.mp4",
+    "h264_sha256": "64468b9ad2a12324b13c59f7db9174e8ae51d7899d4dd3e17153ab82575ec468"
+  },
+  "stall-modelscope-28865": {
+    "poster": "/aigc-thumbnails/stall-modelscope-28865.jpg",
+    "width": 256,
+    "height": 256,
+    "duration": 2.0,
+    "bytes": 99154,
+    "h264_path": "/aigc-thumbnails/stall-modelscope-28865.mp4",
+    "h264_sha256": "547705f0c51c6cad72183d8166a1788d42f08ac4ebe0e83cb5c90e17cdbba0cd"
+  },
+  "stall-moonvalley-7796": {
+    "poster": "/aigc-thumbnails/stall-moonvalley-7796.jpg",
+    "width": 1184,
+    "height": 672,
+    "duration": 1.0,
+    "bytes": 163851,
+    "h264_path": "/aigc-thumbnails/stall-moonvalley-7796.mp4",
+    "h264_sha256": "9c5e38344a5bf1535dd1b724acc6ff1069fd9ae462b8a549bf77b11a195eb81d"
+  },
+  "stall-sora-10967": {
+    "poster": "/aigc-thumbnails/stall-sora-10967.jpg",
+    "width": 480,
+    "height": 720,
+    "duration": 2.0,
+    "bytes": 133222,
+    "h264_path": "/aigc-thumbnails/stall-sora-10967.mp4",
+    "h264_sha256": "0ef60385cfa9c362e923b56647f6c0278b697414a145695524f3962603b9d539"
+  },
+  "stall-sora-11450": {
+    "poster": "/aigc-thumbnails/stall-sora-11450.jpg",
+    "width": 480,
+    "height": 720,
+    "duration": 2.0,
+    "bytes": 202586,
+    "h264_path": "/aigc-thumbnails/stall-sora-11450.mp4",
+    "h264_sha256": "09522dd21f6369356e5124f40829d1e5930c0a7106b1478233362860aea7679b"
+  },
+  "stall-sora-11452": {
+    "poster": "/aigc-thumbnails/stall-sora-11452.jpg",
+    "width": 480,
+    "height": 480,
+    "duration": 2.0,
+    "bytes": 155653,
+    "h264_path": "/aigc-thumbnails/stall-sora-11452.mp4",
+    "h264_sha256": "1a42ab2a8f6a7c28ea027350a1c0c4f2f3c2d7e6a88eb4d0a55c28569c79df11"
+  },
+  "stall-sora-11821": {
+    "poster": "/aigc-thumbnails/stall-sora-11821.jpg",
+    "width": 480,
+    "height": 720,
+    "duration": 2.0,
+    "bytes": 220248,
+    "h264_path": "/aigc-thumbnails/stall-sora-11821.mp4",
+    "h264_sha256": "0cf7083129983a1ca1ff93ad3ebd7add491a47d06be6afc7499dd85454794b2b"
+  },
+  "stall-sora-4734": {
+    "poster": "/aigc-thumbnails/stall-sora-4734.jpg",
+    "width": 1920,
+    "height": 1080,
+    "duration": 2.0,
+    "bytes": 1163146,
+    "h264_path": "/aigc-thumbnails/stall-sora-4734.mp4",
+    "h264_sha256": "5525b66f25b712b15783b09fb25d733060e841e04f91f9ef381da2bb924b1849"
+  },
+  "stall-text2video-zero-21059": {
+    "poster": "/aigc-thumbnails/stall-text2video-zero-21059.jpg",
+    "width": 256,
+    "height": 256,
+    "duration": 2.0,
+    "bytes": 234323,
+    "h264_path": "/aigc-thumbnails/stall-text2video-zero-21059.mp4",
+    "h264_sha256": "e3871cb0b6cc1365af8246b6c3d01a4117251ef214b733c900b223127a87f269"
+  },
+  "stall-veo3-12485": {
+    "poster": "/aigc-thumbnails/stall-veo3-12485.jpg",
+    "width": 1280,
+    "height": 720,
+    "duration": 2.0,
+    "bytes": 205199,
+    "h264_path": "/aigc-thumbnails/stall-veo3-12485.mp4",
+    "h264_sha256": "dfbcd1ae7e2bc68b86dfc83612659f4201d4a8c3ea4403f0ad32e7857c18566e"
+  },
+  "stall-veo3-12553": {
+    "poster": "/aigc-thumbnails/stall-veo3-12553.jpg",
+    "width": 1280,
+    "height": 720,
+    "duration": 2.0,
+    "bytes": 250532,
+    "h264_path": "/aigc-thumbnails/stall-veo3-12553.mp4",
+    "h264_sha256": "fcb215053da8e6af68bba5d3b6aced6c110207ff0b93daa0c040fd993c10e411"
+  },
+  "stall-veo3-12775": {
+    "poster": "/aigc-thumbnails/stall-veo3-12775.jpg",
+    "width": 1280,
+    "height": 720,
+    "duration": 2.0,
+    "bytes": 570994,
+    "h264_path": "/aigc-thumbnails/stall-veo3-12775.mp4",
+    "h264_sha256": "c50f0113102fa0e9e796682ebf9dcf21e6cf304cfff5e3a47d6a4e2da75edcc6"
+  },
+  "stall-veo3-12818": {
+    "poster": "/aigc-thumbnails/stall-veo3-12818.jpg",
+    "width": 1280,
+    "height": 720,
+    "duration": 2.0,
+    "bytes": 313096,
+    "h264_path": "/aigc-thumbnails/stall-veo3-12818.mp4",
+    "h264_sha256": "78bb31031fb933c84cfbcc75e0414c13c585a54f6f4456083bcd24c5cbcb2af4"
+  },
+  "stall-veo3-12850": {
+    "poster": "/aigc-thumbnails/stall-veo3-12850.jpg",
+    "width": 1280,
+    "height": 720,
+    "duration": 2.0,
+    "bytes": 412173,
+    "h264_path": "/aigc-thumbnails/stall-veo3-12850.mp4",
+    "h264_sha256": "93004726a6d4c7831eee8bbd39de01c9b2b5789a793f2f8b1ada63d2cfb9ec2c"
+  },
+  "stall-veo3-12899": {
+    "poster": "/aigc-thumbnails/stall-veo3-12899.jpg",
+    "width": 1280,
+    "height": 720,
+    "duration": 2.0,
+    "bytes": 614855,
+    "h264_path": "/aigc-thumbnails/stall-veo3-12899.mp4",
+    "h264_sha256": "08760a364e71e6a7937f1af7f05cddb056b02392577f257c7412cca54f4c82b7"
+  },
+  "stall-veo3-12957": {
+    "poster": "/aigc-thumbnails/stall-veo3-12957.jpg",
+    "width": 1280,
+    "height": 720,
+    "duration": 2.0,
+    "bytes": 314391,
+    "h264_path": "/aigc-thumbnails/stall-veo3-12957.mp4",
+    "h264_sha256": "53274e2990a2ba062e5b49c8ae4aa4c3c8c47d633cab07fa3fa85231796331c8"
+  },
+  "stall-veo3-13023": {
+    "poster": "/aigc-thumbnails/stall-veo3-13023.jpg",
+    "width": 1280,
+    "height": 720,
+    "duration": 2.0,
+    "bytes": 236570,
+    "h264_path": "/aigc-thumbnails/stall-veo3-13023.mp4",
+    "h264_sha256": "e4c52ad3e87ac746c366221a203cec0456f0ff891a1409909d9e108c10b1cb21"
+  },
+  "stall-veo3-13116": {
+    "poster": "/aigc-thumbnails/stall-veo3-13116.jpg",
+    "width": 1280,
+    "height": 720,
+    "duration": 2.0,
+    "bytes": 645223,
+    "h264_path": "/aigc-thumbnails/stall-veo3-13116.mp4",
+    "h264_sha256": "f46e7570fdc6be556946684413d086b13a0fe225e1fff1c99c8908c4520ecc32"
+  },
+  "stall-veo3-13387": {
+    "poster": "/aigc-thumbnails/stall-veo3-13387.jpg",
+    "width": 1280,
+    "height": 720,
+    "duration": 2.0,
+    "bytes": 839011,
+    "h264_path": "/aigc-thumbnails/stall-veo3-13387.mp4",
+    "h264_sha256": "8b6546ef1f03a4d4e223f8c18776cb0d3f091594bdb31fe6fa569ebccb3124bf"
+  },
+  "stall-veo3-13430": {
+    "poster": "/aigc-thumbnails/stall-veo3-13430.jpg",
+    "width": 1280,
+    "height": 720,
+    "duration": 2.0,
+    "bytes": 269515,
+    "h264_path": "/aigc-thumbnails/stall-veo3-13430.mp4",
+    "h264_sha256": "477d1f9d8a5181f76e5a9389432b0bef451af0903742d76aad68bdf77bbdf80f"
+  },
+  "stall-veo3-13560": {
+    "poster": "/aigc-thumbnails/stall-veo3-13560.jpg",
+    "width": 1280,
+    "height": 720,
+    "duration": 2.0,
+    "bytes": 435669,
+    "h264_path": "/aigc-thumbnails/stall-veo3-13560.mp4",
+    "h264_sha256": "c3d98f5db46800d38359530d32a965b0f0da29cccdaf6e1feb992969add18c2e"
+  },
+  "stall-veo3-13648": {
+    "poster": "/aigc-thumbnails/stall-veo3-13648.jpg",
+    "width": 1280,
+    "height": 720,
+    "duration": 2.0,
+    "bytes": 214823,
+    "h264_path": "/aigc-thumbnails/stall-veo3-13648.mp4",
+    "h264_sha256": "64a0114dc55d37d0bc1bad01b363e04e7525fa7202e6990fc0794925e6f0bf47"
+  },
+  "stall-videocrafter2-26490": {
+    "poster": "/aigc-thumbnails/stall-videocrafter2-26490.jpg",
+    "width": 512,
+    "height": 320,
+    "duration": 2.0,
+    "bytes": 99886,
+    "h264_path": "/aigc-thumbnails/stall-videocrafter2-26490.mp4",
+    "h264_sha256": "114b37a7a4d6e6a3d679a1baf7ddc451dd4bb749637c2c3613e6f00b247cf4fa"
+  },
+  "hidf-c01276_c01230": {
+    "poster": "/aigc-thumbnails/hidf-c01276_c01230.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 0,
+    "bytes": 254951
+  },
+  "hidf-c01280_c01245": {
+    "poster": "/aigc-thumbnails/hidf-c01280_c01245.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 0,
+    "bytes": 327390
+  },
+  "hidf-c01282_c01268": {
+    "poster": "/aigc-thumbnails/hidf-c01282_c01268.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 0,
+    "bytes": 254874
+  },
+  "hidf-c01283_c01242": {
+    "poster": "/aigc-thumbnails/hidf-c01283_c01242.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 0,
+    "bytes": 223761
+  },
+  "hidf-c01284_c01252": {
+    "poster": "/aigc-thumbnails/hidf-c01284_c01252.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 0,
+    "bytes": 302303
+  },
+  "hidf-c01285_c01249": {
+    "poster": "/aigc-thumbnails/hidf-c01285_c01249.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 0,
+    "bytes": 349160
+  },
+  "gb-gen4-5-01": {
+    "poster": "/aigc-thumbnails/gb-gen4-5-01.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 540713,
+    "h264_path": "/aigc-thumbnails/gb-gen4-5-01.mp4",
+    "h264_sha256": "a1ea8003e7aa59c21c2d73e0a3cf38aa043a2c44c4e7df8d30a0ee433015fa28"
+  },
+  "gb-gen4-5-02": {
+    "poster": "/aigc-thumbnails/gb-gen4-5-02.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 761065,
+    "h264_path": "/aigc-thumbnails/gb-gen4-5-02.mp4",
+    "h264_sha256": "a89967d83113ced1e827f01c81b25cb416f6f29e4cdb083ad96387b716e8b636"
+  },
+  "gb-hailuo2-3-01": {
+    "poster": "/aigc-thumbnails/gb-hailuo2-3-01.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 455056,
+    "h264_path": "/aigc-thumbnails/gb-hailuo2-3-01.mp4",
+    "h264_sha256": "727b78b6c7b262ec1849ddc7a51be5f3f1ba60814a4a107e1c74806ce7da8901"
+  },
+  "gb-hailuo2-3-02": {
+    "poster": "/aigc-thumbnails/gb-hailuo2-3-02.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 316291,
+    "h264_path": "/aigc-thumbnails/gb-hailuo2-3-02.mp4",
+    "h264_sha256": "6814d3b4ab36e1529d8fbb5678f97cf387181290fff4e4c1a10ff33a67ecf2f5"
+  },
+  "gb-kling2-5-turbo-01": {
+    "poster": "/aigc-thumbnails/gb-kling2-5-turbo-01.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 517770,
+    "h264_path": "/aigc-thumbnails/gb-kling2-5-turbo-01.mp4",
+    "h264_sha256": "bb87504511f05449365714684f8a57fa258bc7fa48c0cb59a026f0eabe0ed88f"
+  },
+  "gb-kling2-5-turbo-02": {
+    "poster": "/aigc-thumbnails/gb-kling2-5-turbo-02.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 728083,
+    "h264_path": "/aigc-thumbnails/gb-kling2-5-turbo-02.mp4",
+    "h264_sha256": "7c678aa2dc045f61937fe541d0d6456ede0d8f9402a90c27a4a820dc148bc662"
+  },
+  "gb-kling2-6-01": {
+    "poster": "/aigc-thumbnails/gb-kling2-6-01.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 298483,
+    "h264_path": "/aigc-thumbnails/gb-kling2-6-01.mp4",
+    "h264_sha256": "f8233d27d86df2bf008341a8423b0fcde35dd7bc40492f56d63d3b4308214927"
+  },
+  "gb-kling2-6-02": {
+    "poster": "/aigc-thumbnails/gb-kling2-6-02.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 410332,
+    "h264_path": "/aigc-thumbnails/gb-kling2-6-02.mp4",
+    "h264_sha256": "2fdb7a53363c996a73d154c8030c923443ce51608cbccbb29e28e45168b27fe1"
+  },
+  "gb-pixverse-v5-01": {
+    "poster": "/aigc-thumbnails/gb-pixverse-v5-01.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 1059709,
+    "h264_path": "/aigc-thumbnails/gb-pixverse-v5-01.mp4",
+    "h264_sha256": "0ce6e673d8179b3805a6c72f071a6e1a311d0a2285d55340b5caf9d63345eaa6"
+  },
+  "gb-pixverse-v5-02": {
+    "poster": "/aigc-thumbnails/gb-pixverse-v5-02.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 716832,
+    "h264_path": "/aigc-thumbnails/gb-pixverse-v5-02.mp4",
+    "h264_sha256": "57c9cd6218a51f96adbefa2bca161c7e15e0deccb18ed92505adcd8c73e68ea6"
+  },
+  "gb-seedance1-5-pro-01": {
+    "poster": "/aigc-thumbnails/gb-seedance1-5-pro-01.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 175788,
+    "h264_path": "/aigc-thumbnails/gb-seedance1-5-pro-01.mp4",
+    "h264_sha256": "c973f8eaec6e965f2f0ccdbd972e9f1885a909361c73a3d21c82ef25786b3853"
+  },
+  "gb-seedance1-5-pro-02": {
+    "poster": "/aigc-thumbnails/gb-seedance1-5-pro-02.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 423089,
+    "h264_path": "/aigc-thumbnails/gb-seedance1-5-pro-02.mp4",
+    "h264_sha256": "c97253351befc4f0ec1006a801fe614c2b6f5910a75a80b4ced83c4944a4a9b7"
+  },
+  "gb-seedance2-0-01": {
+    "poster": "/aigc-thumbnails/gb-seedance2-0-01.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 198028,
+    "h264_path": "/aigc-thumbnails/gb-seedance2-0-01.mp4",
+    "h264_sha256": "7e891d86b9540aad8050b0268f3998335f6340a0adbcebc44afc90e8e0c1747d"
+  },
+  "gb-seedance2-0-02": {
+    "poster": "/aigc-thumbnails/gb-seedance2-0-02.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 244783,
+    "h264_path": "/aigc-thumbnails/gb-seedance2-0-02.mp4",
+    "h264_sha256": "1f4c136a0a058de4ce35e1442c224cd3f2ffe623c9e51d2c31a4cb709f754cb6"
+  },
+  "gb-sora2-01": {
+    "poster": "/aigc-thumbnails/gb-sora2-01.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 317381,
+    "h264_path": "/aigc-thumbnails/gb-sora2-01.mp4",
+    "h264_sha256": "ae01e10ea9d500b92af76241e0328f0f378484529de7ed33173b72175aac08aa"
+  },
+  "gb-sora2-02": {
+    "poster": "/aigc-thumbnails/gb-sora2-02.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 527369,
+    "h264_path": "/aigc-thumbnails/gb-sora2-02.mp4",
+    "h264_sha256": "859aade6a2859df4f64bd2a47eeb35009cecdf982e9a83d0a47605ec4cd8c27c"
+  },
+  "gb-veo3-1-01": {
+    "poster": "/aigc-thumbnails/gb-veo3-1-01.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 588531,
+    "h264_path": "/aigc-thumbnails/gb-veo3-1-01.mp4",
+    "h264_sha256": "c0a188176e5102b23c1fa2d703878023969876688af2e95244b60e1585953bd5"
+  },
+  "gb-veo3-1-02": {
+    "poster": "/aigc-thumbnails/gb-veo3-1-02.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 828019,
+    "h264_path": "/aigc-thumbnails/gb-veo3-1-02.mp4",
+    "h264_sha256": "6c47fd8b3373c309e0a88ea83e6a74aa07853dac8223d2f1939df1c8012e5919"
+  },
+  "gb-wan2-5-01": {
+    "poster": "/aigc-thumbnails/gb-wan2-5-01.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 1004512,
+    "h264_path": "/aigc-thumbnails/gb-wan2-5-01.mp4",
+    "h264_sha256": "77dd1df5a3cf6147437a0d2405af5364c31e7044f0724fc5ddbbce5817e25e55"
+  },
+  "gb-wan2-5-02": {
+    "poster": "/aigc-thumbnails/gb-wan2-5-02.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 767422,
+    "h264_path": "/aigc-thumbnails/gb-wan2-5-02.mp4",
+    "h264_sha256": "938110142489bfe99eb1de178bf1f01d1ca97702af3aeb7bb91b0c055b564f0e"
+  },
+  "gb-wan2-6-01": {
+    "poster": "/aigc-thumbnails/gb-wan2-6-01.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 251435,
+    "h264_path": "/aigc-thumbnails/gb-wan2-6-01.mp4",
+    "h264_sha256": "41b13a2a01a769c79ca8c228beef67a0b12c4f3156dc123f7b4a8e9103cdf1a8"
+  },
+  "gb-wan2-6-02": {
+    "poster": "/aigc-thumbnails/gb-wan2-6-02.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 1150354,
+    "h264_path": "/aigc-thumbnails/gb-wan2-6-02.mp4",
+    "h264_sha256": "0f0dfbcc42460e6712982b2c04163cc2ee09045e7a558238d9f29876b3e2b842"
+  },
+  "gb-cogvideox-01": {
+    "poster": "/aigc-thumbnails/gb-cogvideox-01.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 454426,
+    "h264_path": "/aigc-thumbnails/gb-cogvideox-01.mp4",
+    "h264_sha256": "31d9234ee02d2c13d54ecd3096ec993d25832d3e2adde12980375bea8d6c9ff8"
+  },
+  "gb-cogvideox-02": {
+    "poster": "/aigc-thumbnails/gb-cogvideox-02.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 161160,
+    "h264_path": "/aigc-thumbnails/gb-cogvideox-02.mp4",
+    "h264_sha256": "af9583b11b70a96b234f04df3cee013474df1a5d0e77df6d45e8472a05482436"
+  },
+  "gb-easyanimate-01": {
+    "poster": "/aigc-thumbnails/gb-easyanimate-01.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 547183,
+    "h264_path": "/aigc-thumbnails/gb-easyanimate-01.mp4",
+    "h264_sha256": "47ee5942666301abd6c1f655af98c74110a3edc3c0b3a1e3c92d3234147bdc71"
+  },
+  "gb-easyanimate-02": {
+    "poster": "/aigc-thumbnails/gb-easyanimate-02.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 433562,
+    "h264_path": "/aigc-thumbnails/gb-easyanimate-02.mp4",
+    "h264_sha256": "ffc5f53d0039df077144b15a9c60c49a3deac8fc113d0373d055a5d55d3e0262"
+  },
+  "gb-hunyuanvideo-01": {
+    "poster": "/aigc-thumbnails/gb-hunyuanvideo-01.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 279492,
+    "h264_path": "/aigc-thumbnails/gb-hunyuanvideo-01.mp4",
+    "h264_sha256": "2a0d5d16f2b64041ab54fe459b3ce77ac4c8faaf80f26117a197402af874c1f3"
+  },
+  "gb-hunyuanvideo-02": {
+    "poster": "/aigc-thumbnails/gb-hunyuanvideo-02.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 473130,
+    "h264_path": "/aigc-thumbnails/gb-hunyuanvideo-02.mp4",
+    "h264_sha256": "704125c66c8853e68aac7b8bd93f2d169647cdad84675ca234a8cee82db80999"
+  },
+  "gb-ltxvideo-01": {
+    "poster": "/aigc-thumbnails/gb-ltxvideo-01.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 582518,
+    "h264_path": "/aigc-thumbnails/gb-ltxvideo-01.mp4",
+    "h264_sha256": "33ff02489e0b2b44bb80215bac245faee22df774888b0329e80648165de63bb9"
+  },
+  "gb-ltxvideo-02": {
+    "poster": "/aigc-thumbnails/gb-ltxvideo-02.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 221533,
+    "h264_path": "/aigc-thumbnails/gb-ltxvideo-02.mp4",
+    "h264_sha256": "c40fcfca8693e92ffbdc9305f1ce3a91c95bddabd5c51d6798e56627a8e4d81c"
+  },
+  "gb-real-01": {
+    "poster": "/aigc-thumbnails/gb-real-01.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 708062,
+    "h264_path": "/aigc-thumbnails/gb-real-01.mp4",
+    "h264_sha256": "c52821a451e378edd4098212bb2de54f13b0fae7bd4c967082e5ff1fdaa923a7"
+  },
+  "gb-real-02": {
+    "poster": "/aigc-thumbnails/gb-real-02.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 780734,
+    "h264_path": "/aigc-thumbnails/gb-real-02.mp4",
+    "h264_sha256": "0a50df99332bec84604671b81bb734dbc30f2a0c6d6cbb9c3a1aa9b417f726e6"
+  },
+  "gb-real-03": {
+    "poster": "/aigc-thumbnails/gb-real-03.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 1674668,
+    "h264_path": "/aigc-thumbnails/gb-real-03.mp4",
+    "h264_sha256": "60ca235f28b7b679cb2bb54bc15bf8230c39a429ef1d449bba02cfb31ffeb421"
+  },
+  "gb-real-04": {
+    "poster": "/aigc-thumbnails/gb-real-04.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 785611,
+    "h264_path": "/aigc-thumbnails/gb-real-04.mp4",
+    "h264_sha256": "f3f71173bcdb20df49d400806dad60809ed7a4104b91b5e209560d153f16adfb"
+  },
+  "gb-real-05": {
+    "poster": "/aigc-thumbnails/gb-real-05.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 908242,
+    "h264_path": "/aigc-thumbnails/gb-real-05.mp4",
+    "h264_sha256": "1ac80c41ba2c03e5b0ccbe940f84547e8cfc52f905569394e9e89ae754bffc8b"
+  },
+  "gb-real-06": {
+    "poster": "/aigc-thumbnails/gb-real-06.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 1260666,
+    "h264_path": "/aigc-thumbnails/gb-real-06.mp4",
+    "h264_sha256": "4a312e9cd7cf23bec5ddb8cdf3359cd6c52b6997ddcac53a3b3ed5823d94d072"
+  },
+  "gb-real-07": {
+    "poster": "/aigc-thumbnails/gb-real-07.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 869513,
+    "h264_path": "/aigc-thumbnails/gb-real-07.mp4",
+    "h264_sha256": "4f132f377892ca3bacf06891de324c3b9f3997365f6595099b4344e1be892214"
+  },
+  "gb-real-08": {
+    "poster": "/aigc-thumbnails/gb-real-08.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 881361,
+    "h264_path": "/aigc-thumbnails/gb-real-08.mp4",
+    "h264_sha256": "53a4f0760328ffa9d169985f616596374939551876a7d41845f2cd86502525a8"
+  },
+  "gb-real-09": {
+    "poster": "/aigc-thumbnails/gb-real-09.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 772594,
+    "h264_path": "/aigc-thumbnails/gb-real-09.mp4",
+    "h264_sha256": "aa77edab4d413b5fa3e7096dc6eaabaf32b10ee06d98155ecc26d1238924b396"
+  },
+  "gb-real-10": {
+    "poster": "/aigc-thumbnails/gb-real-10.jpg",
+    "width": 1024,
+    "height": 1024,
+    "duration": 5.042,
+    "bytes": 1038251,
+    "h264_path": "/aigc-thumbnails/gb-real-10.mp4",
+    "h264_sha256": "c55d3ab7f6aeef4852d1f3d82e21b46aff62293d7cdbfd11a4abc70afe269468"
+  }
+}

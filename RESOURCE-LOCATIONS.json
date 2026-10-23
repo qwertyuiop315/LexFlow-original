@@ -1,0 +1,2240 @@
+{
+  "companion_archive": "LexFlow-original-models-media-20261023.zip",
+  "files": [
+    {
+      "path": "backend/models/aigc/community/model.onnx",
+      "bytes": 87395610,
+      "expected_model_sha256": "841b3187b144dfc51a59329768628903f3e715ab6ca38854ea8bf5f1d11bd0e3"
+    },
+    {
+      "path": "backend/models/aigc/model_uint8.onnx",
+      "bytes": 87333629,
+      "expected_model_sha256": "3519c22b9695f99ddc00821228eeac91239065a90bfbdb4917858b3ec1dcfc42"
+    },
+    {
+      "path": "backend/models/aigc/siglip/model.onnx",
+      "bytes": 343361413,
+      "expected_model_sha256": "c2276a7a850011d4eb3538eed689c22f0aa256a190e5761b854274fba4c1924b"
+    },
+    {
+      "path": "backend/models/audio/aasist.onnx",
+      "bytes": 1501485,
+      "expected_model_sha256": "d9bafb4e49f6e74cd045dbbe347bf2d5caf8a940e3e67318dedfae09f2b461b7"
+    },
+    {
+      "path": "backend/models/audio/silero_vad.onnx",
+      "bytes": 2327524,
+      "expected_model_sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3"
+    },
+    {
+      "path": "backend/models/ocr/ch_PP-OCRv4_det_infer.onnx",
+      "bytes": 4745517,
+      "expected_model_sha256": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9"
+    },
+    {
+      "path": "backend/models/ocr/ch_PP-OCRv4_rec_infer.onnx",
+      "bytes": 10857958,
+      "expected_model_sha256": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b"
+    },
+    {
+      "path": "backend/models/ocr/ch_ppocr_mobile_v2.0_cls_infer.onnx",
+      "bytes": 585532,
+      "expected_model_sha256": "e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c"
+    },
+    {
+      "path": "backend/models/vision/face_detection_yunet_2023mar.onnx",
+      "bytes": 232589,
+      "expected_model_sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+    },
+    {
+      "path": "backend/models/vision/yolox_nano.onnx",
+      "bytes": 3659407,
+      "expected_model_sha256": "c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d"
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-gen2-1087.mp4",
+      "bytes": 279717,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-gen2-1087.webm",
+      "bytes": 259411,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-gen2-1343.mp4",
+      "bytes": 201040,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-gen2-1343.webm",
+      "bytes": 222054,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-gen2-1822.mp4",
+      "bytes": 658347,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-gen2-1822.webm",
+      "bytes": 360274,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-hotshot-7450.mp4",
+      "bytes": 462647,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-hotshot-7450.webm",
+      "bytes": 304060,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-modelscope-28865.mp4",
+      "bytes": 99154,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-modelscope-28865.webm",
+      "bytes": 314822,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-moonvalley-7796.mp4",
+      "bytes": 163851,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-moonvalley-7796.webm",
+      "bytes": 131105,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-msr-vtt-6282.mp4",
+      "bytes": 60275,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-msr-vtt-6282.webm",
+      "bytes": 80577,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-msr-vtt-6501.mp4",
+      "bytes": 115894,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-msr-vtt-6501.webm",
+      "bytes": 285782,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-msr-vtt-6673.mp4",
+      "bytes": 72685,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-msr-vtt-6673.webm",
+      "bytes": 138699,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-msr-vtt-6770.mp4",
+      "bytes": 71438,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-msr-vtt-6770.webm",
+      "bytes": 241854,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-msr-vtt-8807.mp4",
+      "bytes": 60935,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-msr-vtt-8807.webm",
+      "bytes": 207974,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-msvd-10282.mp4",
+      "bytes": 198964,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-msvd-10282.webm",
+      "bytes": 365284,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-msvd-10732.mp4",
+      "bytes": 167621,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-msvd-10732.webm",
+      "bytes": 377052,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-msvd-9671.mp4",
+      "bytes": 76759,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-msvd-9671.webm",
+      "bytes": 238437,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-msvd-9930.mp4",
+      "bytes": 60461,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-msvd-9930.webm",
+      "bytes": 192304,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-sora-10967.mp4",
+      "bytes": 133222,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-sora-10967.webm",
+      "bytes": 255529,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-sora-11450.mp4",
+      "bytes": 202586,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-sora-11450.webm",
+      "bytes": 349394,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-sora-11452.mp4",
+      "bytes": 155653,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-sora-11452.webm",
+      "bytes": 356921,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-sora-11821.mp4",
+      "bytes": 220248,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-sora-11821.webm",
+      "bytes": 363791,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-sora-4734.mp4",
+      "bytes": 1163146,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-sora-4734.webm",
+      "bytes": 351469,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-text2video-zero-21059.mp4",
+      "bytes": 234323,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-text2video-zero-21059.webm",
+      "bytes": 425243,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-12485.mp4",
+      "bytes": 205199,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-12485.webm",
+      "bytes": 201182,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-12553.mp4",
+      "bytes": 250532,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-12553.webm",
+      "bytes": 309794,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-12775.mp4",
+      "bytes": 570994,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-12775.webm",
+      "bytes": 354209,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-12818.mp4",
+      "bytes": 313096,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-12818.webm",
+      "bytes": 332375,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-12850.mp4",
+      "bytes": 412173,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-12850.webm",
+      "bytes": 294655,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-12899.mp4",
+      "bytes": 614855,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-12899.webm",
+      "bytes": 377997,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-12957.mp4",
+      "bytes": 314391,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-12957.webm",
+      "bytes": 298558,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-13023.mp4",
+      "bytes": 236570,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-13023.webm",
+      "bytes": 298481,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-13116.mp4",
+      "bytes": 645223,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-13116.webm",
+      "bytes": 373393,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-13387.mp4",
+      "bytes": 839011,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-13387.webm",
+      "bytes": 381324,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-13430.mp4",
+      "bytes": 269515,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-13430.webm",
+      "bytes": 303843,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-13560.mp4",
+      "bytes": 435669,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-13560.webm",
+      "bytes": 341833,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-13648.mp4",
+      "bytes": 214823,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-veo3-13648.webm",
+      "bytes": 277554,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-videocrafter2-26490.mp4",
+      "bytes": 99886,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-benchmarks/stall-videocrafter2-26490.webm",
+      "bytes": 309024,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-cogvideox-01.mp4",
+      "bytes": 454426,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-cogvideox-01.webm",
+      "bytes": 1204491,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-cogvideox-02.mp4",
+      "bytes": 161160,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-cogvideox-02.webm",
+      "bytes": 1141970,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-easyanimate-01.mp4",
+      "bytes": 547183,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-easyanimate-01.webm",
+      "bytes": 1248279,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-easyanimate-02.mp4",
+      "bytes": 433562,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-easyanimate-02.webm",
+      "bytes": 1232385,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-gen4-5-01.mp4",
+      "bytes": 540713,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-gen4-5-01.webm",
+      "bytes": 1150806,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-gen4-5-02.mp4",
+      "bytes": 761065,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-gen4-5-02.webm",
+      "bytes": 1138992,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-hailuo2-3-01.mp4",
+      "bytes": 455056,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-hailuo2-3-01.webm",
+      "bytes": 1155109,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-hailuo2-3-02.mp4",
+      "bytes": 316291,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-hailuo2-3-02.webm",
+      "bytes": 1181317,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-hunyuanvideo-01.mp4",
+      "bytes": 279492,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-hunyuanvideo-01.webm",
+      "bytes": 1175034,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-hunyuanvideo-02.mp4",
+      "bytes": 473130,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-hunyuanvideo-02.webm",
+      "bytes": 1182521,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-kling2-5-turbo-01.mp4",
+      "bytes": 517770,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-kling2-5-turbo-01.webm",
+      "bytes": 1142827,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-kling2-5-turbo-02.mp4",
+      "bytes": 728083,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-kling2-5-turbo-02.webm",
+      "bytes": 1151278,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-kling2-6-01.mp4",
+      "bytes": 298483,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-kling2-6-01.webm",
+      "bytes": 1222837,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-kling2-6-02.mp4",
+      "bytes": 410332,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-kling2-6-02.webm",
+      "bytes": 1142426,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-ltxvideo-01.mp4",
+      "bytes": 582518,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-ltxvideo-01.webm",
+      "bytes": 1179273,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-ltxvideo-02.mp4",
+      "bytes": 221533,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-ltxvideo-02.webm",
+      "bytes": 1095311,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-pixverse-v5-01.mp4",
+      "bytes": 1059709,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-pixverse-v5-01.webm",
+      "bytes": 1157110,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-pixverse-v5-02.mp4",
+      "bytes": 716832,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-pixverse-v5-02.webm",
+      "bytes": 1179317,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-01.mp4",
+      "bytes": 708062,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-01.webm",
+      "bytes": 1129334,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-02.mp4",
+      "bytes": 780734,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-02.webm",
+      "bytes": 1148643,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-03.mp4",
+      "bytes": 1674668,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-03.webm",
+      "bytes": 1138212,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-04.mp4",
+      "bytes": 785611,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-04.webm",
+      "bytes": 1157306,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-05.mp4",
+      "bytes": 908242,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-05.webm",
+      "bytes": 1142318,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-06.mp4",
+      "bytes": 1260666,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-06.webm",
+      "bytes": 1173522,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-07.mp4",
+      "bytes": 869513,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-07.webm",
+      "bytes": 1154064,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-08.mp4",
+      "bytes": 881361,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-08.webm",
+      "bytes": 1167956,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-09.mp4",
+      "bytes": 772594,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-09.webm",
+      "bytes": 1152278,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-10.mp4",
+      "bytes": 1038251,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-real-10.webm",
+      "bytes": 1156037,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-seedance1-5-pro-01.mp4",
+      "bytes": 175788,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-seedance1-5-pro-01.webm",
+      "bytes": 1153613,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-seedance1-5-pro-02.mp4",
+      "bytes": 423089,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-seedance1-5-pro-02.webm",
+      "bytes": 1282176,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-seedance2-0-01.mp4",
+      "bytes": 198028,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-seedance2-0-01.webm",
+      "bytes": 1097405,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-seedance2-0-02.mp4",
+      "bytes": 244783,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-seedance2-0-02.webm",
+      "bytes": 1140481,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-sora2-01.mp4",
+      "bytes": 317381,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-sora2-01.webm",
+      "bytes": 1173331,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-sora2-02.mp4",
+      "bytes": 527369,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-sora2-02.webm",
+      "bytes": 1148840,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-veo3-1-01.mp4",
+      "bytes": 588531,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-veo3-1-01.webm",
+      "bytes": 1196271,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-veo3-1-02.mp4",
+      "bytes": 828019,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-veo3-1-02.webm",
+      "bytes": 1165331,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-wan2-5-01.mp4",
+      "bytes": 1004512,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-wan2-5-01.webm",
+      "bytes": 1142575,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-wan2-5-02.mp4",
+      "bytes": 767422,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-wan2-5-02.webm",
+      "bytes": 1171897,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-wan2-6-01.mp4",
+      "bytes": 251435,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-wan2-6-01.webm",
+      "bytes": 1158096,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-wan2-6-02.mp4",
+      "bytes": 1150354,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-frontier/gb-wan2-6-02.webm",
+      "bytes": 1160194,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cog-03.mp4",
+      "bytes": 425376,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cog-04.mp4",
+      "bytes": 323901,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cog-05.mp4",
+      "bytes": 184470,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cog-06.mp4",
+      "bytes": 477040,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cog-07.mp4",
+      "bytes": 1555199,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cog-08.mp4",
+      "bytes": 303160,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cog-09.mp4",
+      "bytes": 635842,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cog-10.mp4",
+      "bytes": 1683616,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cog-11.mp4",
+      "bytes": 745877,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cog-12.mp4",
+      "bytes": 232625,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-006.mp4",
+      "bytes": 1554176,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-015.mp4",
+      "bytes": 1805587,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-023.mp4",
+      "bytes": 2166507,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-034.mp4",
+      "bytes": 871822,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-036.mp4",
+      "bytes": 773982,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-043.mp4",
+      "bytes": 1867133,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-053.mp4",
+      "bytes": 1030207,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-055.mp4",
+      "bytes": 1111781,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-073.mp4",
+      "bytes": 610412,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-100.mp4",
+      "bytes": 2281065,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-101.mp4",
+      "bytes": 876533,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-102.mp4",
+      "bytes": 920025,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-103.mp4",
+      "bytes": 541148,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-104.mp4",
+      "bytes": 2100652,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-105.mp4",
+      "bytes": 234821,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-106.mp4",
+      "bytes": 1903131,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-107.mp4",
+      "bytes": 665365,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-108.mp4",
+      "bytes": 998717,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-109.mp4",
+      "bytes": 364960,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-110.mp4",
+      "bytes": 475477,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-111.mp4",
+      "bytes": 495440,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-112.mp4",
+      "bytes": 554371,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-113.mp4",
+      "bytes": 1203015,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-114.mp4",
+      "bytes": 348404,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/cogp-5b-115.mp4",
+      "bytes": 1128356,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/hy15-01.mp4",
+      "bytes": 1784685,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/hy15-02.mp4",
+      "bytes": 1310998,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/hy15-03.mp4",
+      "bytes": 1633392,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/hy15-04.mp4",
+      "bytes": 1647570,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/hy15-05.mp4",
+      "bytes": 888086,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/hy15-06.mp4",
+      "bytes": 1281561,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/hy15-07.mp4",
+      "bytes": 1765093,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/hy15-08.mp4",
+      "bytes": 1221716,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/hy15-09.mp4",
+      "bytes": 555647,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/hy15-10.mp4",
+      "bytes": 623859,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/hy15-11.mp4",
+      "bytes": 2999671,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/hy15-12.mp4",
+      "bytes": 2368315,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/hy15-13.mp4",
+      "bytes": 899495,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/hy15-14.mp4",
+      "bytes": 6519274,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/hy15-15.mp4",
+      "bytes": 3140746,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/hy15-16.mp4",
+      "bytes": 1269702,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/step-01.mp4",
+      "bytes": 1797791,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/step-02.mp4",
+      "bytes": 4904265,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/step-03.mp4",
+      "bytes": 2796979,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/step-04.mp4",
+      "bytes": 4183979,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/step-05.mp4",
+      "bytes": 4837301,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/step-06.mp4",
+      "bytes": 1736682,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/step-07.mp4",
+      "bytes": 4650110,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/step-08.mp4",
+      "bytes": 2697732,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-showcase/originals/step-09.mp4",
+      "bytes": 5054580,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-cogvideox-01.mp4",
+      "bytes": 521204,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-cogvideox-02.mp4",
+      "bytes": 237936,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-easyanimate-01.mp4",
+      "bytes": 465451,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-easyanimate-02.mp4",
+      "bytes": 417115,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-gen4-5-01.mp4",
+      "bytes": 631749,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-gen4-5-02.mp4",
+      "bytes": 885291,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-hailuo2-3-01.mp4",
+      "bytes": 550426,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-hailuo2-3-02.mp4",
+      "bytes": 355292,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-hunyuanvideo-01.mp4",
+      "bytes": 232456,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-hunyuanvideo-02.mp4",
+      "bytes": 404127,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-kling2-5-turbo-01.mp4",
+      "bytes": 539290,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-kling2-5-turbo-02.mp4",
+      "bytes": 733796,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-kling2-6-01.mp4",
+      "bytes": 314520,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-kling2-6-02.mp4",
+      "bytes": 479317,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-ltxvideo-01.mp4",
+      "bytes": 552716,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-ltxvideo-02.mp4",
+      "bytes": 193094,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-pixverse-v5-01.mp4",
+      "bytes": 1140130,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-pixverse-v5-02.mp4",
+      "bytes": 832704,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-01.mp4",
+      "bytes": 792299,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-02.mp4",
+      "bytes": 658762,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-03.mp4",
+      "bytes": 1544295,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-04.mp4",
+      "bytes": 733145,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-05.mp4",
+      "bytes": 967945,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-06.mp4",
+      "bytes": 894116,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-07.mp4",
+      "bytes": 916539,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-08.mp4",
+      "bytes": 881080,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-09.mp4",
+      "bytes": 711329,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-real-10.mp4",
+      "bytes": 1119164,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-seedance1-5-pro-01.mp4",
+      "bytes": 171245,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-seedance1-5-pro-02.mp4",
+      "bytes": 477001,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-seedance2-0-01.mp4",
+      "bytes": 271206,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-seedance2-0-02.mp4",
+      "bytes": 257583,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-sora2-01.mp4",
+      "bytes": 411303,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-sora2-02.mp4",
+      "bytes": 682698,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-veo3-1-01.mp4",
+      "bytes": 430403,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-veo3-1-02.mp4",
+      "bytes": 775514,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-wan2-5-01.mp4",
+      "bytes": 1065445,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-wan2-5-02.mp4",
+      "bytes": 796214,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-wan2-6-01.mp4",
+      "bytes": 293044,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/gb-wan2-6-02.mp4",
+      "bytes": 1100569,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-gen2-1087.mp4",
+      "bytes": 186013,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-gen2-1343.mp4",
+      "bytes": 126435,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-gen2-1822.mp4",
+      "bytes": 427352,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-hotshot-7450.mp4",
+      "bytes": 815974,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-modelscope-28865.mp4",
+      "bytes": 334177,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-moonvalley-7796.mp4",
+      "bytes": 149964,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-msr-vtt-6282.mp4",
+      "bytes": 127966,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-msr-vtt-6501.mp4",
+      "bytes": 341668,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-msr-vtt-6673.mp4",
+      "bytes": 187008,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-msr-vtt-6770.mp4",
+      "bytes": 267128,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-msr-vtt-8807.mp4",
+      "bytes": 239266,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-msvd-10282.mp4",
+      "bytes": 313388,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-msvd-10732.mp4",
+      "bytes": 264686,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-msvd-9671.mp4",
+      "bytes": 283375,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-msvd-9930.mp4",
+      "bytes": 235233,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-sora-10967.mp4",
+      "bytes": 94395,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-sora-11450.mp4",
+      "bytes": 176821,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-sora-11452.mp4",
+      "bytes": 236986,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-sora-11821.mp4",
+      "bytes": 175331,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-sora-4734.mp4",
+      "bytes": 492739,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-text2video-zero-21059.mp4",
+      "bytes": 692573,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-12485.mp4",
+      "bytes": 175282,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-12553.mp4",
+      "bytes": 234206,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-12775.mp4",
+      "bytes": 518678,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-12818.mp4",
+      "bytes": 293668,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-12850.mp4",
+      "bytes": 378950,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-12899.mp4",
+      "bytes": 524329,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-12957.mp4",
+      "bytes": 297392,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-13023.mp4",
+      "bytes": 216408,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-13116.mp4",
+      "bytes": 547248,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-13387.mp4",
+      "bytes": 677472,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-13430.mp4",
+      "bytes": 242250,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-13560.mp4",
+      "bytes": 359330,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-veo3-13648.mp4",
+      "bytes": 206123,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/aigc-thumbnails/stall-videocrafter2-26490.mp4",
+      "bytes": 263860,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/audio-examples/librispeech-human.flac",
+      "bytes": 74138,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/chug/platform-1m.mp4",
+      "bytes": 2462710,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/chug/platform-1m.webm",
+      "bytes": 952158,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/chug/platform-360.mp4",
+      "bytes": 266966,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/chug/platform-360.webm",
+      "bytes": 830112,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/chug/platform-3m.mp4",
+      "bytes": 5569163,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/chug/platform-3m.webm",
+      "bytes": 979471,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/chug/platform-720-05m.mp4",
+      "bytes": 634521,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/chug/platform-720-05m.webm",
+      "bytes": 898165,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/chug/short-portrait-1m.mp4",
+      "bytes": 2487038,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/chug/short-portrait-1m.webm",
+      "bytes": 1284422,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/chug/short-portrait-360.mp4",
+      "bytes": 268823,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/chug/short-portrait-360.webm",
+      "bytes": 1197364,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/chug/short-portrait-3m.mp4",
+      "bytes": 5570043,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/chug/short-portrait-3m.webm",
+      "bytes": 1237535,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/chug/short-portrait-720-05m.mp4",
+      "bytes": 638198,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/chug/short-portrait-720-05m.webm",
+      "bytes": 1260645,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/derived/ai-interpolated.webm",
+      "bytes": 226364,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/derived/ai-local-reconstruction.webm",
+      "bytes": 222258,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/derived/ai-speed-reframe.webm",
+      "bytes": 155823,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/derived/platform-ai-repair.webm",
+      "bytes": 279092,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/derived/platform-generation-1.webm",
+      "bytes": 172734,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/derived/platform-generation-2.webm",
+      "bytes": 117033,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/derived/rights-excerpt.webm",
+      "bytes": 259151,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/derived/rights-mirror-crop.webm",
+      "bytes": 256280,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/derived/rights-platform-transcode.webm",
+      "bytes": 114575,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/derived/short-drama-mirror-recut.webm",
+      "bytes": 272745,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/derived/short-drama-platform-repost.webm",
+      "bytes": 662363,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/derived/short-drama-vertical-record.webm",
+      "bytes": 246204,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/51.mp4",
+      "bytes": 285123,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/51.webm",
+      "bytes": 506891,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/52.mp4",
+      "bytes": 315485,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/52.webm",
+      "bytes": 278630,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/53.mp4",
+      "bytes": 430066,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/53.webm",
+      "bytes": 708315,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/54.mp4",
+      "bytes": 1359840,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/54.webm",
+      "bytes": 954850,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/55.mp4",
+      "bytes": 1032573,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/55.webm",
+      "bytes": 857251,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/56.mp4",
+      "bytes": 1284170,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/56.webm",
+      "bytes": 914297,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/57.mp4",
+      "bytes": 243721,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/57.webm",
+      "bytes": 344740,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/58.mp4",
+      "bytes": 631435,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/58.webm",
+      "bytes": 1042692,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/59.mp4",
+      "bytes": 2053167,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/59.webm",
+      "bytes": 1249762,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/60.mp4",
+      "bytes": 884519,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/hidf/60.webm",
+      "bytes": 1085938,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/idforge/face_rvc_textmismatch_1.mp4",
+      "bytes": 4197864,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/idforge/face_rvc_textmismatch_1.webm",
+      "bytes": 662363,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/idforge/face_rvc_textmismatch_2.mp4",
+      "bytes": 2621600,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/idforge/face_rvc_textmismatch_2.webm",
+      "bytes": 513354,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/idforge/lip_tts_textgen_1.mp4",
+      "bytes": 1951034,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/idforge/lip_tts_textgen_1.webm",
+      "bytes": 286773,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/idforge/lip_tts_textgen_2.mp4",
+      "bytes": 3500756,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/idforge/lip_tts_textgen_2.webm",
+      "bytes": 611747,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/multimodal-detector/DF_E_2000027.flac",
+      "bytes": 30298,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/multimodal-detector/DF_E_2000028.flac",
+      "bytes": 29741,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/multimodal-detector/DF_E_2000031.flac",
+      "bytes": 65174,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/multimodal-detector/DF_E_2000032.flac",
+      "bytes": 80262,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/multimodal-detector/aaa.mp4",
+      "bytes": 597097,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/multimodal-detector/aaa.webm",
+      "bytes": 438893,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/multimodal-detector/bbb.mp4",
+      "bytes": 630952,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/multimodal-detector/bbb.webm",
+      "bytes": 963348,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/multimodal-detector/real-1.mp4",
+      "bytes": 630952,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/multimodal-detector/real-1.webm",
+      "bytes": 977123,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/music-source-classifier/ai-demo.wav",
+      "bytes": 352844,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/music-source-classifier/human-demo.wav",
+      "bytes": 352844,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/stall/fake-gen2-1087.mp4",
+      "bytes": 279717,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/stall/fake-gen2-1087.webm",
+      "bytes": 165584,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/stall/fake-sora-10967.mp4",
+      "bytes": 133222,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/stall/fake-sora-10967.webm",
+      "bytes": 130015,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/stall/fake-veo3-12485.mp4",
+      "bytes": 205199,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/stall/fake-veo3-12485.webm",
+      "bytes": 128629,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/stall/real-msrvtt-6282.mp4",
+      "bytes": 60275,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/stall/real-msrvtt-6282.webm",
+      "bytes": 155993,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/videohash/rocket.mkv",
+      "bytes": 830411,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/open-source-forensics/videohash/rocket.webm",
+      "bytes": 1324135,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-audio/music-ai-rearrangement.wav",
+      "bytes": 814198,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-audio/music-ai-variation.wav",
+      "bytes": 694078,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-audio/music-original-motif.wav",
+      "bytes": 814198,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-audio/music-reharmonized.wav",
+      "bytes": 900810,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-audio/music-unrelated-control.wav",
+      "bytes": 973286,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-audio/voice-authorized-reference.wav",
+      "bytes": 404932,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-audio/voice-cloned-commerce.wav",
+      "bytes": 403684,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-audio/voice-cloned-drama.wav",
+      "bytes": 346704,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-audio/voice-unrelated-control.wav",
+      "bytes": 244644,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/control-unrelated-flower.mp4",
+      "bytes": 1128375,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/control-unrelated-flower.webm",
+      "bytes": 374296,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/face-demographics-reference.mp4",
+      "bytes": 9406029,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/face-reference.webm",
+      "bytes": 643558,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/face-swap-donor.webm",
+      "bytes": 648867,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/face-synthetic-reconstruction.webm",
+      "bytes": 610800,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/face-voice-repost.webm",
+      "bytes": 367172,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/github-classroom.mp4",
+      "bytes": 13548133,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/github-deepfake-reference.webm",
+      "bytes": 375206,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/github-deepfake-subtle.webm",
+      "bytes": 359169,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/github-drama-ai-dub.webm",
+      "bytes": 893993,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/github-drama-original.webm",
+      "bytes": 997523,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/github-drama-recut.webm",
+      "bytes": 732334,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/github-drama-screen-record.webm",
+      "bytes": 702305,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/github-head-pose-female.mp4",
+      "bytes": 15628037,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/github-head-pose-male.mp4",
+      "bytes": 15522596,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/github-person-sequence.mp4",
+      "bytes": 3291918,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/rights-original-bbb.mp4",
+      "bytes": 991017,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/rights-original-flower-reference.webm",
+      "bytes": 374296,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/rights-original-reference.webm",
+      "bytes": 1504488,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/short-drama-mirror-recut.webm",
+      "bytes": 558192,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/short-drama-reference.webm",
+      "bytes": 814279,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/short-drama-screen-record.webm",
+      "bytes": 389894,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/suspect-ai-interpolated.webm",
+      "bytes": 950395,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/suspect-ai-local-reconstruction.webm",
+      "bytes": 906532,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/suspect-exact-repost.mp4",
+      "bytes": 991017,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/suspect-exact-repost.webm",
+      "bytes": 1504488,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/suspect-excerpt.m4v",
+      "bytes": 674504,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/suspect-excerpt.webm",
+      "bytes": 565167,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/suspect-flower-ai-restored.webm",
+      "bytes": 348923,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/suspect-flower-platform-chain.webm",
+      "bytes": 136411,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/suspect-mirror-crop-overlay.webm",
+      "bytes": 926857,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/suspect-speed-reframe.webm",
+      "bytes": 679111,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/suspect-transcoded.m4v",
+      "bytes": 170839,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/sample-videos/suspect-transcoded.webm",
+      "bytes": 298300,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/actor-crop.mp4",
+      "bytes": 1123657,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/actor-flip.mp4",
+      "bytes": 937357,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/actor-grade.mp4",
+      "bytes": 943502,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/bunny-close.mp4",
+      "bytes": 1242939,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/bunny-fast.mp4",
+      "bytes": 1028293,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/bunny-slow.mp4",
+      "bytes": 1250929,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/bunny-story.mp4",
+      "bytes": 1406470,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/dream-crop.mp4",
+      "bytes": 911869,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/dream-framed.mp4",
+      "bytes": 708555,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/dream-machinery.mp4",
+      "bytes": 842050,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/hero-caption-flip.mp4",
+      "bytes": 1372490,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/hero-caption.mp4",
+      "bytes": 1354803,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/hero-jump-repeat.mp4",
+      "bytes": 994140,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/hero-repeat-reorder.mp4",
+      "bytes": 943974,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/hero-repeat.mp4",
+      "bytes": 811375,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/hero-watermark.mp4",
+      "bytes": 1372952,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/mixed-flip.mp4",
+      "bytes": 1009629,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/mixed-half.mp4",
+      "bytes": 831278,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/mixed-two-thirds.mp4",
+      "bytes": 1032421,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/sintel-hero.mp4",
+      "bytes": 1390987,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/steel-actors.mp4",
+      "bytes": 966106,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/story-excerpt.mp4",
+      "bytes": 612060,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/story-reorder-flip.mp4",
+      "bytes": 1082351,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/video-comparison-examples/media/story-reorder.mp4",
+      "bytes": 1125303,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/vision-previews/chug-chain-source.mp4",
+      "bytes": 5657434,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/vision-previews/chug-short-source.mp4",
+      "bytes": 5111291,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/vision-previews/idforge-face-rvc-1.mp4",
+      "bytes": 450971,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/vision-previews/idforge-lip-tts-1.mp4",
+      "bytes": 228676,
+      "expected_model_sha256": null
+    },
+    {
+      "path": "frontend/public/vision-previews/stall-real-source.mp4",
+      "bytes": 349998,
+      "expected_model_sha256": null
+    }
+  ]
+}
