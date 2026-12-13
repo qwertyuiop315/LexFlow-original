@@ -85,59 +85,6 @@ body .app-topbar { background: var(--surface); backdrop-filter: none; }
 .appearance-check { width: 16px; color: var(--court); }
 .skip-to-content { position: fixed; top: 8px; left: 8px; z-index: 100; transform: translateY(-150%); padding: 10px 16px; background: var(--surface); border: 2px solid var(--court); border-radius: 8px; }
 .skip-to-content:focus { transform: none; }
-.workbench-home { display: grid; gap: 30px; max-width: 1320px; margin: 0 auto; }
-.home-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.home-eyebrow { font-size: 9px; color: var(--muted); font-weight: 600; letter-spacing: 1.5px !important; }
-.home-heading h1 { font: 600 30px "Segoe UI", "Microsoft YaHei", sans-serif; margin: 7px 0 8px; line-height: 1.25; color: var(--ink); }
-.home-heading p { font-size: 12px; color: var(--muted); }
-.home-heading .button-primary { background: var(--court); padding: 0 17px; min-height: 40px; border-radius: 8px; font-size: 12px; }
-.home-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.home-section-heading h2 { font-size: 14px; color: var(--ink); font-weight: 600; }
-.home-section-heading > span, .home-section-heading > a { font-size: 10px; color: var(--muted); }
-.home-section-heading > a { display: inline-flex; align-items: center; gap: 6px; }
-.home-tool-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.home-tool-card { display: flex; flex-direction: column; min-width: 0; min-height: 205px; border: 1px solid var(--line); border-radius: 13px; padding: 23px; background: var(--surface); transition: border-color 140ms ease, box-shadow 140ms ease; color: var(--ink) !important; }
-.home-tool-card:hover { border-color: var(--court-border); box-shadow: 0 5px 16px #172b2309; }
-.home-tool-top { display: flex; align-items: center; justify-content: space-between; color: var(--faint); margin-bottom: 17px; }
-.home-tool-icon { display: inline-grid; place-items: center; height: 43px; width: 43px; border-radius: 11px; background: #eaf2ed; color: #2f6b4a; }
-.home-tool-icon-1 { background: #edf0f9; color: #4e6598; }
-.home-tool-icon-2 { background: #f5efe2; color: #987441; }
-.home-tool-icon-3 { background: #eef2f4; color: #4f6b7b; }
-.home-tool-card h3 { font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--ink); }
-.home-tool-card p { color: var(--muted); font-size: 12px; margin: 7px 0 20px; line-height: 1.7; }
-.home-tool-action { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; font-size: 11px; color: var(--court); font-weight: 600; }
-.home-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-.home-metrics a { display: flex; align-items: center; gap: 10px; padding: 19px 22px; min-width: 0; color: var(--muted) !important; }
-.home-metrics a + a { border-left: 1px solid var(--line); }
-.home-metrics a:hover { background: var(--surface-subtle); }
-.home-metrics span { font-size: 11px; }
-.home-metrics strong { margin-left: auto; font-size: 23px; line-height: 1; color: var(--ink); font-weight: 600; }
-.home-work-grid { display: grid; grid-template-columns: minmax(0, 1fr) 285px; gap: 24px; align-items: start; }
-.home-recent { border: 1px solid var(--line); border-radius: 13px; background: var(--surface); overflow: hidden; }
-.home-recent > .home-section-heading { margin: 0; padding: 22px 22px 18px; }
-.home-case-list { border-top: 1px solid var(--line-subtle); }
-.home-case-row { display: flex; min-width: 0; align-items: center; gap: 12px; padding: 19px 22px; color: var(--muted) !important; }
-.home-case-row + .home-case-row { border-top: 1px solid var(--line-subtle); }
-.home-case-row:hover { background: var(--surface-subtle); }
-.home-case-icon { display: inline-grid; place-items: center; height: 34px; width: 34px; flex-shrink: 0; border: 1px solid var(--line); border-radius: 8px; }
-.home-case-copy { display: grid; gap: 6px; flex: 1; min-width: 0; }
-.home-case-copy strong { color: var(--ink); font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.home-case-copy small { font-size: 10px; color: var(--muted); }
-.home-case-stage { font-size: 10px; white-space: nowrap; padding: 5px 8px; border-radius: 5px; background: var(--surface-subtle); }
-.home-pending { font-size: 9px; color: var(--warning); white-space: nowrap; }
-.home-case-row > svg { flex-shrink: 0; }
-.home-empty { display: grid; justify-items: center; align-content: center; gap: 12px; min-height: 205px; padding: 25px; text-align: center; color: var(--muted); font-size: 12px; }
-.home-empty strong { font-size: 13px; color: var(--ink); }
-.home-empty p { max-width: 360px; font-size: 11px; }
-.home-guide { padding: 24px; border: 1px solid var(--home-guide-line); border-radius: 13px; background: var(--home-guide-bg); }
-.home-guide h2 { font-size: 14px; font-weight: 600; color: var(--ink); margin-top: 8px; }
-.home-guide ol { display: grid; gap: 22px; margin-top: 23px; }
-.home-guide li { display: flex; align-items: flex-start; gap: 12px; }
-.home-guide li > span { display: grid; place-items: center; width: 24px; height: 24px; flex-shrink: 0; border: 1px solid var(--home-guide-line); border-radius: 50%; font-size: 10px; color: var(--court); background: var(--surface); }
-.home-guide li > div { display: grid; gap: 4px; }
-.home-guide li strong { font-size: 11px; color: var(--ink); font-weight: 600; }
-.home-guide li small { font-size: 10px; color: var(--muted); line-height: 1.7; }
-.home-guide > p { border-top: 1px solid var(--home-guide-line); padding-top: 16px; margin-top: 23px; font-size: 10px; color: var(--muted); line-height: 1.8; }
 .mobile-nav-settings { margin-top: auto; padding-top: 24px; border-top: 1px solid var(--line); }
 .ocr-studio h1 { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; }
 body .mobile-nav-drawer { width: min(86vw, 310px); background: var(--surface); border-color: var(--line); }
@@ -151,43 +98,14 @@ body .app-topbar .brand-wordmark strong { font: 600 18px "Segoe UI", sans-serif;
 @media (max-width: 1099px) {
   body .app-main, body .app-main-collapsed { margin-left: 0; }
   body .app-content { padding: 26px 24px 36px; }
-  .home-work-grid { grid-template-columns: minmax(0, 1fr) 265px; gap: 18px; }
-  .home-tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 760px) {
-  .home-tool-grid { grid-template-columns: 1fr; gap: 11px; }
-  .home-tool-card { min-height: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 2px 15px; padding: 17px; align-items: center; }
-  .home-tool-top { grid-column: 1; grid-row: 1 / 3; margin: 0; }
-  .home-tool-top > svg { display: none; }
-  .home-tool-card h3 { grid-column: 2; font-size: 14px; }
-  .home-tool-card p { grid-column: 2; margin: 2px 0 0; font-size: 10px; }
-  .home-tool-action { grid-column: 3; grid-row: 1 / 3; font-size: 0; gap: 0; margin-top: 0; }
-  .home-tool-action svg { width: 18px; height: 18px; }
-  .home-work-grid { grid-template-columns: 1fr; }
-  .home-guide { padding: 22px; }
-  .home-guide ol { grid-template-columns: 1fr 1fr; }
-  .home-metrics a { padding: 16px 12px; flex-wrap: wrap; gap: 7px; }
-  .home-metrics a svg { display: none; }
-  .home-metrics strong { flex-basis: 100%; font-size: 22px; }
 }
 @media (max-width: 560px) {
   body .app-content { padding: 24px 16px 32px; }
-  .workbench-home { gap: 25px; }
-  .home-heading h1 { font-size: 26px; }
-  .home-heading p { font-size: 11px; max-width: 220px; }
-  .home-heading .button-primary { padding-inline: 11px; font-size: 11px; }
-  .home-section-heading > span { font-size: 9px; }
-  .home-case-row { flex-wrap: wrap; gap: 8px 11px; padding: 17px; }
-  .home-case-copy { flex-basis: calc(100% - 80px); }
-  .home-case-stage { margin-left: 45px; }
-  .home-case-row > svg { margin-left: auto; }
-  .home-recent > .home-section-heading { padding-inline: 17px; }
-  .home-metrics span { font-size: 10px; }
   .appearance-trigger-compact { width: 38px; height: 38px; padding: 0; }
   .appearance-trigger-compact > span, .appearance-trigger-compact > svg:last-child { display: none; }
   .appearance-popover { width: min(302px, calc(100vw - 32px)); }
 }
-@media (prefers-reduced-motion: reduce) { .appearance-option, .home-tool-card, .nav-group-toggle > svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .appearance-option, .nav-group-toggle > svg { transition: none; } }
 
 .audio-studio { display: grid; gap: 24px; max-width: 1380px; margin: auto; }
 .audio-studio h1, .audio-studio h2, .audio-studio h3 { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; }
@@ -274,7 +192,6 @@ body .app-topbar .brand-wordmark strong { font: 600 18px "Segoe UI", sans-serif;
 .forensic-history-detail > h3, .forensic-history-detail > p { margin: 18px 24px; font-size: 13px; }
 .forensic-history-detail > p { color: var(--muted); font-size: 12px; }
 @media (max-width: 1250px) { .audio-workspace { grid-template-columns: minmax(0, 1fr) minmax(330px, 1fr); } }
-@media (max-width: 900px) { .audio-workspace { grid-template-columns: 1fr; }.audio-page-header { flex-wrap: wrap; }.home-tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 760px) { .home-tool-grid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .audio-workspace { grid-template-columns: 1fr; }.audio-page-header { flex-wrap: wrap; } }
 @media (max-width: 560px) { .audio-page-header h1 { font-size: 25px; }.audio-source-panel > header, .audio-report-panel > header, .forensic-history > header { padding-inline: 17px; }.audio-segments, .audio-method, .forensic-record-review, .audio-integrity { padding-inline: 17px; }.audio-verdict h3 { font-size: 18px; }.forensic-history-list > button { flex-wrap: wrap; gap: 10px; padding-inline: 17px; }.forensic-history-list > button > span:last-child { flex-shrink: 1; }.forensic-review-fields { grid-template-columns: 1fr; }.forensic-archive-inline { grid-template-columns: 1fr 1fr; }.forensic-archive-inline > label { grid-column: 1 / -1; } }
 .forensic-history-more { display: flex; justify-content: center; margin-top: 14px; }

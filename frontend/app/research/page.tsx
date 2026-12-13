@@ -1,5 +1,7 @@
 "use client";
 
+import { loadCaseOverviews } from "@/lib/case-overviews";
+
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -11,7 +13,7 @@ import {
   SearchCheck,
   ShieldCheck,
 } from "lucide-react";
-import { api, type CaseOverview } from "@/lib/api";
+import { type CaseOverview } from "@/lib/api";
 import { EntityCode, ErrorState, LoadingState, ReasoningStatusBadge } from "@/components/ui/ReasoningUI";
 
 export default function ResearchPage() {
@@ -24,7 +26,7 @@ export default function ResearchPage() {
     setLoading(true);
     setError("");
     try {
-      setItems(await api<CaseOverview[]>("/cases/overview"));
+      setItems(await loadCaseOverviews());
     } catch {
       setError("暂时无法读取案件研究工作区，请稍后重试。");
     } finally {

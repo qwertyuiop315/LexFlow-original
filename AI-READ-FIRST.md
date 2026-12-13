@@ -1,4 +1,6 @@
-# 原版 LexFlow 源码交接包
+# LexFlow 源码交接
+
+[下载最新源码](https://github.com/qwertyuiop315/LexFlow-original/archive/refs/heads/main.zip)。模型与媒体沿用独立资源包，合并步骤见 [下载说明](DOWNLOADS.md)。以下交接包说明和校验清单对应 2026-10-23 的原始发布快照。
 
 此包只取当前成熟 LexFlow 主项目的实际文件，包含已有未提交改动。没有混入见微系列、旧部署目录、录屏工程、依赖缓存、本地案件、上传材料或账号密钥。中文楷体、英文数字 Times New Roman，以及法务／律师双入口均保留。
 

@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import datetime
 from typing import Iterable
 
+from sqlalchemy import func, literal, select, union_all
 from sqlalchemy.orm import Session
 
 from .. import models, schemas
@@ -68,6 +70,22 @@ def build_case_overviews(
         ).all()
     )
 
+    # Aggregate timestamps only. Notes and attachments are not needed by the list.
+    record, artifact, review = models.CaseWorkRecord, models.EvidenceArtifact, models.EvidenceReview
+    activities = union_all(
+        select(record.case_id, func.max(record.created_at), literal("工作记录"))
+        .where(record.case_id.in_(case_ids)).group_by(record.case_id),
+        select(artifact.case_id, func.max(artifact.created_at), literal("证据归档"))
+        .where(artifact.case_id.in_(case_ids), artifact.deleted_at.is_(None)).group_by(artifact.case_id),
+        select(artifact.case_id, func.max(review.reviewed_at), literal("证据复核"))
+        .join(review, review.artifact_id == artifact.id)
+        .where(artifact.case_id.in_(case_ids), artifact.deleted_at.is_(None)).group_by(artifact.case_id),
+    )
+    activity_by_case = defaultdict(list)
+    for case_id, timestamp, label in db.execute(activities):
+        if timestamp:
+            activity_by_case[case_id].append((timestamp, label))
+
     return [
         _overview_for_case(
             case,
@@ -79,6 +97,7 @@ def build_case_overviews(
             outputs[case.id],
             research_runs[case.id],
             retrieval_runs[case.id],
+            activity_by_case[case.id],
         )
         for case in selected_cases
     ]
@@ -94,6 +113,7 @@ def _overview_for_case(
     outputs: list[models.AIOutput],
     research_runs: list[models.LegalResearchRun],
     retrieval_runs: list[models.CaseRetrievalRun],
+    activities: list[tuple[datetime, str]],
 ) -> schemas.CaseOverviewOut:
     current_facts = [item for item in facts if item.fact_version == case.fact_version]
     current_issues = [item for item in issues if item.issue_version == case.issue_version]
@@ -124,10 +144,17 @@ def _overview_for_case(
         status = "failed"
 
     latest = max(outputs, key=lambda item: (item.created_at, item.id), default=None)
-    legal_document_count = sum(
-        metadata.get("source_type") == "verified_legal_document" and bool(metadata.get("report_id"))
-        for metadata in (from_json(document.parsed_json, {}) for document in documents)
-    )
+    if latest:
+        activities.append((latest.created_at, f"{latest.title} · V{latest.version}"))
+    activities.extend((doc.uploaded_at, doc.filename) for doc in documents if doc.uploaded_at)
+    last_at, last_label = max(activities, key=lambda item: item[0], default=(None, "尚无分析记录"))
+    archived = []
+    for doc in sorted(documents, key=lambda item: item.id, reverse=True):
+        metadata = from_json(doc.parsed_json, {})
+        if isinstance(metadata, dict) and metadata.get("source_type") == "verified_legal_document" and metadata.get("report_id"):
+            archived.append(schemas.ArchivedDocumentRef(
+                report_id=str(metadata["report_id"]), filename=doc.filename, uploaded_at=doc.uploaded_at,
+            ))
     return schemas.CaseOverviewOut(
         case=schemas.CaseOut.model_validate(case),
         stage_code=stage_code,
@@ -135,9 +162,10 @@ def _overview_for_case(
         status=status,
         pending_count=pending_count,
         blocker_count=blocker_count,
-        latest_action=f"{latest.title} · V{latest.version}" if latest else "尚无分析记录",
-        latest_action_at=latest.created_at if latest else None,
-        legal_document_count=legal_document_count,
+        latest_action=last_label,
+        latest_action_at=last_at,
+        legal_document_count=len(archived),
+        legal_documents=archived,
     )
 
 

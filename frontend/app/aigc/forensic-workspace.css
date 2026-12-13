@@ -207,3 +207,89 @@ html:has(.forensic-studio) { scroll-behavior: auto; }
   .forensic-heading-right { flex-shrink: 0; }
   .forensic-studio .lab-library { padding: 15px; }
 }
+
+/* The viewer and the report are linked in both directions. */
+.forensic-studio :is(.forensic-viewer, .forensic-viewer-toolbar, #inspection-report, #aigc-library) { scroll-margin-top: 88px; }
+.forensic-studio { --comparison-color: #ad7136; }
+html[data-visual-theme="classic"] .forensic-studio { --comparison-color: #347785; }
+.forensic-studio .inspection-notice { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+.forensic-studio .forensic-viewer-toolbar { flex-wrap: wrap; gap: 6px; }
+.forensic-studio .inspection-seek { align-items: center; font-variant-numeric: tabular-nums; }
+.forensic-studio .inspection-seek span { min-width: 40px; text-align: center; font-size: 13px; color: white; }
+.forensic-studio .inspection-seek button { justify-content: center; width: 32px; padding: 0; background: #ffffff14; color: white; }
+.forensic-studio .inspection-seek button:disabled { opacity: .4; }
+.forensic-studio .inspection-seek button:hover:not(:disabled) { background: #ffffff30; }
+.app-shell .forensic-studio .forensic-frame-readout { font-size: 13px; color: #edf5f1; flex-wrap: wrap; gap: 4px 10px; }
+.forensic-studio .inspection-report-jump { display: none; }
+.forensic-studio .inspection-faces { display: flex; gap: 12px; overflow-x: auto; padding-block: 12px 4px; }
+.forensic-studio .inspection-faces figure { flex: 0 0 104px; margin: 0; }
+.forensic-studio .inspection-faces img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 8px; background: var(--surface-sunken); }
+.forensic-studio .inspection-faces figcaption { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-subtle); margin-top: 5px; }
+.forensic-studio .inspection-exclusions { font-size: 12px; color: var(--muted); margin-block: 12px; line-height: 1.7; }
+.forensic-studio .inspection-exclusions summary { cursor: pointer; }
+
+/* Model colors are constant across the timeline, including on the selected bar. */
+.forensic-studio .inspection-chart-key { display: flex; gap: 16px; font-size: 12px; color: var(--ink-subtle); }
+.forensic-studio .inspection-chart-key span { display: inline-flex; align-items: center; gap: 6px; }
+.forensic-studio .inspection-chart-key span::before { content: ""; height: 8px; width: 8px; border-radius: 2px; background: var(--court); }
+.forensic-studio .inspection-chart-key span + span::before { background: var(--comparison-color); }
+.forensic-studio .inspection-chart-scroll { overflow-x: auto; scrollbar-width: thin; padding-block: 12px 5px; margin-bottom: 14px; }
+.forensic-studio .inspection-chart-scroll .lab-signal-chart {
+  min-width: min-content; height: 68px; gap: 4px; margin-bottom: 22px; border-color: var(--line);
+  background: repeating-linear-gradient(0deg, var(--line-subtle) 0 1px, transparent 1px 17px);
+}
+.forensic-studio .inspection-chart-scroll button { min-width: 24px; padding: 0; gap: 2px; border-radius: 4px 4px 0 0; }
+.forensic-studio .inspection-chart-scroll button:is(:hover, [aria-pressed="true"]) { background: var(--court-subtle); }
+.forensic-studio .inspection-chart-scroll button:focus-visible { outline: 2px solid var(--court); outline-offset: -2px; }
+.forensic-studio .inspection-chart-scroll button i { min-height: 1px; width: min(34%, 21px); background: var(--court); opacity: .85; }
+.forensic-studio .inspection-chart-scroll button i + i { background: var(--comparison-color); }
+.forensic-studio .inspection-chart-scroll button small { display: block; color: var(--muted); bottom: -21px; font-size: 12px; }
+.forensic-studio .inspection-chart-scroll button[aria-pressed="true"] small { color: var(--court); font-weight: bold; }
+.forensic-studio .forensic-empty-timeline span[data-processed="true"] i { background: var(--court-subtle); border: 1px solid var(--court-border); }
+.forensic-studio .forensic-empty-timeline span[data-running="true"] i { border: 1px solid var(--court); background: var(--court-subtle); }
+@media (prefers-reduced-motion: no-preference) {
+  .forensic-studio .forensic-empty-timeline span[data-running="true"] i { animation: inspection-pulse 950ms ease-in-out infinite alternate; }
+  .forensic-studio .inspection-chart-scroll button i { transform-origin: bottom; animation: inspection-score-in 240ms ease-out; }
+  @keyframes inspection-pulse { to { opacity: .35; } }
+  @keyframes inspection-score-in { from { transform: scaleY(0); } }
+}
+.app-shell .forensic-studio .aigc-frame-grid > button { background: var(--surface); border-color: var(--line); min-width: 0; }
+.app-shell .forensic-studio .aigc-frame-grid > button[aria-pressed="true"] { border-color: var(--court); background: var(--court-subtle); }
+.app-shell .forensic-studio .aigc-frame-grid > button > span { display: grid; gap: 2px; justify-content: stretch; font-size: 12px; padding: 6px; }
+.app-shell .forensic-studio .aigc-frame-grid > button > span small { font-size: 11px; color: var(--muted); }
+.app-shell .forensic-studio .aigc-frame-grid > button > span > strong { text-align: left; font-size: 12px; color: var(--ink); }
+.app-shell .forensic-studio .aigc-frame-grid > button > span > strong[data-high="true"] { color: #9c4c35; }
+.forensic-studio .aigc-frame-grid > button em { position: absolute; right: 3px; top: 3px; background: #573614e6; color: white; font-size: 10px; padding: 2px 5px; border-radius: 4px; font-style: normal; }
+.forensic-studio .forensic-legend { color: var(--muted); font-size: 12px; }
+.forensic-studio .forensic-peak { color: var(--ink-subtle); border-color: var(--line); font-size: 12px; flex-wrap: wrap; }
+.forensic-studio .forensic-peak:hover { color: var(--court); background: var(--court-subtle); }
+.forensic-studio .forensic-peak :is(b,strong) { color: var(--court); font-size: 12px; }
+.app-shell .forensic-studio .forensic-report-actions > .forensic-archive-toggle { grid-column: 1 / -1; }
+.forensic-studio .inspection-review .forensic-record-review { margin-top: 14px; padding: 0; overflow-wrap: anywhere; }
+.forensic-studio .inspection-review .forensic-review-fields { grid-template-columns: minmax(0, 1fr); margin-top: 14px; }
+.forensic-studio .inspection-review .forensic-review-editor :is(input, textarea, select, label) { font-size: 13px; }
+.forensic-studio .inspection-review .forensic-review-editor > button { width: 100%; }
+@container visual-panel (max-width: 560px) {
+  .app-shell .forensic-studio .aigc-frame-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container visual-panel (max-width: 306px) {
+  .app-shell .forensic-studio .aigc-frame-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .forensic-studio .forensic-viewer-toolbar { padding-inline: 6px; }
+  .forensic-studio .forensic-viewer-toolbar button { padding-inline: 4px; }
+  .forensic-studio .forensic-viewer-toolbar > div:first-child button svg { display: none; }
+}
+@media (max-width: 900px) {
+  .forensic-studio .inspection-report-jump { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--court); background: var(--court-subtle); font-size: 14px; border-radius: 8px; padding: 10px; margin-top: 10px; }
+}
+@media (max-width: 560px) {
+  .forensic-studio .demo-shelf-filters > button { flex: 1; }
+  .app-shell .forensic-studio .forensic-report-actions > button { min-height: 41px; padding-inline: 5px; gap: 5px; }
+}
+@media (max-width: 385px) {
+  .app-shell .forensic-studio { grid-template-columns: minmax(0,1fr); }
+  .app-shell .forensic-studio .forensic-navigation { gap: 4px; min-width: 0; }
+  .app-shell .forensic-navigation .lab-tabs > button { padding-inline: 5px; }
+  .forensic-studio .demo-shelf-method { display: none; }
+  .app-shell .forensic-studio .evidence-steps li { flex-direction: column; align-items: center; gap: 4px; padding-inline: 3px; }
+  .forensic-studio .forensic-cross-check > div > p { padding-inline: 8px; }
+}

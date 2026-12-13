@@ -228,7 +228,8 @@ function CaseMapExplorerInner({ scope }: { scope: CaseMapRegionScope }) {
   const [status, setStatus] = useState(() => searchParams.get("status") ?? "all");
   const [selectedAdmin, setSelectedAdmin] = useState(() => searchParams.get("admin") ?? "");
   const [selectedAdminName, setSelectedAdminName] = useState(() => searchParams.get("adminName") ?? "");
-  const [selectedId, setSelectedId] = useState("");
+  const [selectedId, setSelectedId] = useState(() => searchParams.get("case") ?? "");
+  const focusDossier = useRef(Boolean(searchParams.get("case")));
   const [compareIds, setCompareIds] = useState<string[]>(() => parseCompareParam(searchParams.get("compare")));
   const [compareOpen, setCompareOpen] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -258,6 +259,7 @@ function CaseMapExplorerInner({ scope }: { scope: CaseMapRegionScope }) {
       if (force) queryString.set("refresh", "true");
       if (incremental && live?.cursor) queryString.set("after", live.cursor);
       const payload = await api<AICaseMapLiveUpdates>(`/flagship/ai-case-map/updates?${queryString}`);
+      if (!Array.isArray(payload.items)) return;
       setLive(payload);
       if (incremental) {
         setLiveItems((current) => {
@@ -305,6 +307,16 @@ function CaseMapExplorerInner({ scope }: { scope: CaseMapRegionScope }) {
   const selectedCase = visibleCases.find((item) => item.id === selectedId)
     ?? visibleCases[0];
   const activeCaseId = selectedCase?.id ?? "";
+  useEffect(() => {
+    if (!focusDossier.current || !activeCaseId) return;
+    const frame = requestAnimationFrame(() => {
+      const dossier = document.getElementById("dossier");
+      dossier?.focus({ preventScroll: true });
+      dossier?.scrollIntoView({ block: "start", behavior: "instant" });
+      focusDossier.current = false;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activeCaseId]);
   const regionIds = useMemo(() => new Set(regionCases.map((item) => item.id)), [regionCases]);
   const regionRelations = useMemo(
     () => catalog?.relations.filter((item) => regionIds.has(item.source) && regionIds.has(item.target)) ?? [],
@@ -368,6 +380,7 @@ function CaseMapExplorerInner({ scope }: { scope: CaseMapRegionScope }) {
     apply("admin", selectedAdmin, "");
     apply("adminName", selectedAdmin ? selectedAdminName : "", "");
     apply("compare", compareIds.join(","), "");
+    if (catalog) apply("case", selectedId ? activeCaseId : "", "");
     const next = params.toString();
     const current = searchParams.toString();
     if (next !== current) {
@@ -376,7 +389,7 @@ function CaseMapExplorerInner({ scope }: { scope: CaseMapRegionScope }) {
     // searchParams is intentionally excluded: this effect writes the URL from
     // state, it does not react to external URL edits after mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, topic, status, selectedAdmin, selectedAdminName, compareIds, pathname, router]);
+  }, [query, topic, status, selectedAdmin, selectedAdminName, compareIds, pathname, router, catalog, selectedId, activeCaseId]);
 
   const compareStale = compareIds.length > compareCases.length;
 
@@ -573,7 +586,7 @@ function CaseMapExplorerInner({ scope }: { scope: CaseMapRegionScope }) {
             )}
           </div>
 
-          <aside className="case-map-detail" aria-live="polite">
+          <aside className="case-map-detail" id="dossier" tabIndex={-1} aria-live="polite">
             {selectedCase ? (
               <>
                 <div className="case-map-dossier-label">
@@ -595,7 +608,7 @@ function CaseMapExplorerInner({ scope }: { scope: CaseMapRegionScope }) {
                 </button>
                 <div className="case-map-detail-head">
                   <div>
-                    <span>{selectedCase.admin_name} · {selectedCase.city} · {selectedCase.court}</span>
+                    <span>{Array.from(new Set([selectedCase.admin_name, selectedCase.city, selectedCase.court].filter(Boolean))).join(" · ")}</span>
                     <h2>{selectedCase.title}</h2>
                     {selectedCase.case_number && <p>{selectedCase.case_number}</p>}
                   </div>

@@ -1,0 +1,185 @@
+.case-intake {
+  container: intake / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  max-width: 1000px;
+  margin-inline: auto;
+}
+.case-intake .page-heading { flex-wrap: wrap; align-items: center; gap: 14px; }
+.case-intake-back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  color: var(--ink-subtle);
+  font-size: 14px;
+}
+.case-intake-back:hover { color: var(--court); }
+.case-intake-resume { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px; color: var(--court-strong); background: var(--court-subtle); border-radius: 10px; font-size: 14px; }
+.case-intake-steps, .case-intake-steps li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.case-intake-steps li + li::before { content: ""; width: 24px; height: 1px; background: var(--line); }
+.case-intake-steps li span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  background: var(--surface-sunken);
+}
+.case-intake-steps [aria-current] { color: var(--court); font-weight: 600; }
+.case-intake-steps [aria-current] span { color: white; background: var(--court); }
+.case-intake-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  box-shadow: var(--ui-shadow);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: clamp(16px, 3cqi, 28px);
+  border-radius: var(--ui-radius);
+  font-size: 15px;
+  color: var(--ink);
+}
+.case-intake-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 5px;
+  background: var(--surface-subtle);
+  border-radius: 13px;
+}
+.case-intake-options button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 4px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 15px;
+  color: var(--ink-subtle);
+  transition: color 160ms, background-color 160ms, border-color 160ms;
+}
+.case-intake-options button:hover { color: var(--court); }
+.case-intake-options button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--court);
+  font-weight: 600;
+  border-color: var(--court-border);
+  box-shadow: var(--ui-shadow);
+}
+.case-intake-panel fieldset {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+.case-intake-panel fieldset > :last-child { grid-column: 1 / -1; }
+.case-intake-panel label { min-width: 0; display: grid; gap: 6px; }
+.case-intake-panel label > span { display: flex; align-items: center; justify-content: space-between; }
+.case-intake-panel label:first-child:has(input[required]) > span { justify-content: flex-start; }
+.case-intake-panel label:first-child:has(input[required]) > span::after { content: "*"; color: var(--danger); margin-left: 4px; }
+.case-intake-panel small { color: var(--muted); font-size: 13px; }
+.case-intake-panel label :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 9px 12px;
+  line-height: 1.6;
+}
+.case-intake-panel :is(input, select) { height: 44px; }
+.case-intake-panel textarea { resize: vertical; min-height: 84px; }
+.case-intake-panel :is(input, select, textarea):focus { border-color: var(--court); }
+.case-intake-drop, .case-intake-blank, .case-intake-source {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  align-items: center;
+  padding: 18px;
+  background: var(--surface-subtle);
+  color: var(--court);
+  border-radius: 12px;
+  text-align: left;
+}
+.case-intake-drop { border: 1px dashed var(--court-border); }
+.case-intake-drop > * { pointer-events: none; }
+.case-intake-drop > :is(svg, span:last-child) { flex-shrink: 0; }
+.case-intake-drop small { display: block; margin-top: 5px; line-height: 1.6; }
+.case-intake-drop > span:last-child {
+  margin-left: auto;
+  padding: 8px 12px;
+  font-size: 14px;
+  background: var(--surface);
+  border-radius: 9px;
+  border: 1px solid var(--court-border);
+}
+.case-intake-drop:is(:hover, [data-dragging="true"]) {
+  background: var(--court-subtle);
+  border-color: var(--court);
+}
+.case-intake-blank { min-height: 112px; justify-content: center; }
+.case-intake-source { padding: 12px 15px; font-size: 14px; }
+.case-intake-files { margin-top: 8px; }
+.case-intake-files li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 5px 8px;
+  font-size: 14px;
+}
+.case-intake-files li + li { border-top: 1px solid var(--line-subtle); }
+.case-intake-files li > :not(span) { flex-shrink: 0; }
+.case-intake-files li > span { margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.case-intake-files button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--muted);
+}
+.case-intake-files button:hover { color: var(--danger); background: var(--danger-bg); }
+.case-intake-panel [role="alert"] {
+  overflow-wrap: anywhere;
+  padding: 12px 14px;
+  border-radius: 9px;
+  font-size: 14px;
+  color: var(--warning);
+  background: var(--warning-bg);
+}
+.case-intake-panel footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-subtle);
+  color: var(--muted);
+  font-size: 13px;
+}
+.case-intake-panel footer button { flex-shrink: 0; }
+@container intake (max-width: 600px) {
+  .case-intake-panel fieldset { grid-template-columns: minmax(0, 1fr); }
+  .case-intake-options { gap: 4px; }
+  .case-intake-options button { flex-direction: column; font-size: 13px; padding-inline: 2px; gap: 5px; }
+  .case-intake-drop { display: grid; gap: 8px; justify-items: center; text-align: center; padding: 14px; }
+  .case-intake-drop > span:last-child { margin-left: 0; }
+}
+@container intake (max-width: 329px) {
+  .case-intake-options { grid-template-columns: minmax(0, 1fr); }
+  .case-intake-options button { flex-direction: row; padding-block: 9px; }
+  .case-intake-panel footer { flex-direction: column; align-items: stretch; }
+  .case-intake-panel footer [role="status"]:empty { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .case-intake-options button { transition: none; }
+}

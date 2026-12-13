@@ -1,0 +1,47 @@
+.app-shell .atlas { display: grid; gap: 20px; grid-template-columns: minmax(0,1fr); }
+.atlas-top, .atlas-search, .atlas-results a, .atlas-regions a > span { display: flex; align-items: center; gap: 14px; }
+.atlas-top, .atlas-regions a > span { justify-content: space-between; }
+.atlas-top h1 { font-size: clamp(24px, 2.3vw, 34px); color: var(--ink); line-height: 1.35; font-weight: 600; }
+.atlas-top span { display: block; font-size: 14px; color: var(--muted); margin-top: 4px; }
+.atlas-top button { flex-shrink: 0; }
+.atlas-search, .atlas-results { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--ui-shadow); }
+.atlas-search { gap: 10px; padding: 0 18px; color: var(--muted); }
+.atlas-search:focus-within { border-color: var(--court); box-shadow: 0 0 0 3px var(--court-subtle); }
+.app-shell .atlas-search input { font-size: 16px; flex: 1; min-width: 0; height: 52px; border: 0; background: transparent; color: var(--ink); box-shadow: none; outline: none; }
+.atlas-search input::-webkit-search-cancel-button { display: none; }
+.atlas-regions { display: grid; gap: 18px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.atlas-regions a { display: grid; gap: 4px; isolation: isolate; position: relative; overflow: hidden; padding: 22px; border-radius: var(--ui-radius); background: linear-gradient(110deg,var(--sidebar-bg), var(--court)); transition: transform 220ms var(--ui-ease), box-shadow 220ms; }
+.atlas .atlas-regions a, .atlas .atlas-regions a:hover { color: #fff; }
+.atlas-regions a:nth-child(2) { background: linear-gradient(110deg,#1f3143,#3c5774); }
+.atlas-regions a:nth-child(3) { background: linear-gradient(110deg,#49392e,#82664a); }
+.atlas-regions a > svg { position: absolute; z-index: -1; top: -20px; right: -10px; opacity: .17; transform: rotate(-22deg); transition: transform .5s var(--ui-ease); }
+.atlas-regions a:hover { box-shadow: var(--ui-shadow-hover); transform: translateY(-3px); }
+.atlas-regions a:hover > svg { transform: rotate(-9deg) scale(1.05); }
+.atlas-regions small { font-size: 12px; letter-spacing: .14em; opacity: .82; }
+.atlas-regions h2 { font-size: 27px; color: inherit; }
+.atlas-regions a > span { font-size: 15px; border-top: 1px solid #ffffff36; padding-top: 12px; margin-top: 8px; }
+.atlas-results h2 { font-size: 19px; font-weight: 600; padding: 16px 22px; }
+.atlas-results a { border-top: 1px solid var(--line-subtle); padding: 14px 22px; gap: 20px; transition: background-color 180ms; }
+.atlas-results a:hover { background: var(--court-subtle); }
+.atlas-results a > div { display: grid; flex: 1; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.atlas-results strong { font-size: 16px; color: var(--ink); }
+.atlas-results small, .atlas-results time, .atlas-results p { font-size: 14px; color: var(--muted); }
+.atlas-results span { font-size: 13px; padding: 4px 9px; border-radius: 7px; color: var(--court-strong); background: var(--court-subtle); }
+.atlas-results p { text-align: center; padding: 40px; }
+#dossier { scroll-margin-top: 78px; }
+#dossier:focus { outline: none; }
+#dossier .case-map-dossier-label code { font-size: 12px; }
+#dossier :is(.case-map-detail-head > div > span, .case-map-detail-meta span, .case-map-coordinate span) { font-size: 12px; }
+#dossier :is(section h3, .case-map-holding span, .case-map-source-link) { font-size: 14px; }
+#dossier :is(section p, .case-map-facts li) { font-size: 15px; line-height: 1.85; overflow-wrap: anywhere; }
+#dossier .case-map-detail-meta { flex-wrap: wrap; }
+@media (max-width:760px) {
+  .app-shell .atlas { gap: 14px; }
+  .atlas-regions { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .atlas-regions a { grid-template-columns: auto 1fr; align-items: center; padding: 14px 18px; gap: 14px; }
+  .atlas-regions h2 { font-size: 22px; }
+  .atlas-regions small, .atlas-results span, .atlas-results time { display: none; }
+  .atlas-regions a > span { border: 0; margin: 0; padding: 0; justify-content: flex-end; font-size: 14px; }
+  .atlas-results a { padding: 14px; gap: 10px; }
+  .app-shell .atlas-top button { padding-inline: 9px; }
+}

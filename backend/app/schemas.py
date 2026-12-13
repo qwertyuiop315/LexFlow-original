@@ -772,6 +772,12 @@ class CaseOut(BaseModel):
     created_at: datetime
     deleted_at: Optional[datetime] = None
 
+class ArchivedDocumentRef(BaseModel):
+    report_id: str
+    filename: str
+    uploaded_at: Optional[datetime] = None
+
+
 class CaseOverviewOut(BaseModel):
     case: CaseOut
     stage_code: str
@@ -788,6 +794,7 @@ class CaseOverviewOut(BaseModel):
     latest_action: str = ""
     latest_action_at: Optional[datetime] = None
     legal_document_count: int = 0
+    legal_documents: list[ArchivedDocumentRef] = Field(default_factory=list)
 
 
 class DocumentOut(BaseModel):

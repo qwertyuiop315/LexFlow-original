@@ -36,6 +36,7 @@ from .agents.p1_workflow import P1_INITIAL_WORKFLOW, fact_extraction, issue_iden
 from .agents.llm_provider import StructuredOutputError
 from .agents.research_agent import generate_analysis
 from .agents.risk_agent import generate_risk
+from .agents.similarity_search import recommend_memories
 from .clock import utc_now
 from .database import SessionLocal, engine, get_db
 from .services.document_files import PreparedUpload, prepare_upload
@@ -2550,7 +2551,7 @@ def list_case_overviews(
 ):
     cases = db.query(models.Case).filter(
         models.Case.deleted_at.is_(None)
-    ).order_by(models.Case.created_at.desc()).offset(offset).limit(limit).all()
+    ).order_by(models.Case.created_at.desc(), models.Case.id.desc()).offset(offset).limit(limit).all()
     return build_case_overviews(db, cases)
 
 

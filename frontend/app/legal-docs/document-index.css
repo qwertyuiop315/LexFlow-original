@@ -1,0 +1,32 @@
+.app-shell .legal-document-index { grid-template-columns: minmax(0,1fr); gap: 18px; }
+.document-switch { display: flex; gap: 8px; align-items: center; border-bottom: 1px solid var(--line); }
+.document-switch button, .legal-document-filter button, .document-message, .document-ref, .legal-document-card-action a { display: flex; align-items: center; gap: 8px; }
+.document-switch button { min-height: 44px; font-size: 16px; color: var(--muted); padding: 0 15px; border-bottom: 2px solid transparent; }
+.document-switch button[aria-pressed="true"] { border-color: var(--court); color: var(--court); font-weight: 600; }
+.document-message { padding: 22px; justify-content: center; color: var(--muted); }
+.legal-document-filter button { font-size: 14px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
+.legal-document-filter button[aria-pressed="true"] { background: var(--court-subtle); color: var(--court-strong); border-color: var(--court-border); }
+.legal-document-index .legal-document-filter :is(input, span), .legal-document-index .legal-document-card :is(p,.legal-document-card-action), .document-editor .ai-law-document-form label { font-size: 14px; }
+.legal-document-index .legal-document-card { padding: 20px; overflow-wrap: anywhere; }
+.legal-document-index .legal-document-card h2 { font-size: 17px; }
+.legal-document-index .legal-document-card-top { margin-bottom: 12px; }
+.legal-document-index .legal-document-card > p { margin-block: 6px 14px; }
+.document-ref { padding: 10px 12px; border-radius: 8px; font-size: 14px; background: var(--surface-subtle); margin-bottom: 10px; }
+.document-ref span { flex: 1; overflow-wrap: anywhere; }
+.document-ref time { color: var(--muted); }
+.document-ref:hover { background: var(--court-subtle); }
+.document-editor .ai-law-document-preview { scroll-margin-top: 88px; }
+.document-editor .ai-law-document-form, .document-editor .ai-law-document-form label { grid-template-columns: minmax(0,1fr); }
+.document-editor .ai-law-document-form :is(input,select,textarea), .document-editor .ai-law-template-grid button strong { font-size: 15px; }
+.document-editor .ai-law-template-grid button { transition: background-color 180ms, border-color 180ms; min-width: 0; border-radius: 12px; }
+.document-editor .ai-law-template-grid button:hover { border-color: var(--court); }
+.document-editor .ai-law-template-grid button[aria-pressed="true"] { box-shadow: inset 3px 0 var(--court); }
+@media (max-width:640px) {
+  .legal-document-index .legal-document-filter { padding: 12px; gap: 10px; }
+  .legal-document-index .legal-document-filter > label { flex-basis: 100%; }
+  .document-editor .ai-law-template-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+  .document-editor .ai-law-template-grid button { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 10px; gap: 2px; }
+  .document-editor .ai-law-template-grid button svg, .document-ref time { display: none; }
+  .document-editor .ai-law-template-grid button strong { font-size: 14px; }
+  .document-switch button { padding: 0 8px; font-size: 15px; }
+}

@@ -69,11 +69,11 @@ body { background: var(--app-bg); text-rendering: optimizeLegibility; }
 .app-shell .icon-button { width: 36px; height: 36px; min-width: 36px; border-radius: 9px; transition: background-color 180ms, transform 180ms; }
 .app-shell .icon-button:hover:not(:disabled) { background: var(--surface-subtle); transform: translateY(-1px); }
 .app-shell :is(input:not([type="range"]):not([type="checkbox"]):not([type="file"]), select, textarea) { border-radius: 9px; accent-color: var(--court); }
-.app-shell :is(.reasoning-card, .workspace-card, .service-panel, .connection-card, .case-map-region-card, .kb-doc-card, .kb-link-card, .benchmark-model-card) {
+.app-shell :is(.reasoning-card, .workspace-card, .service-panel, .connection-card, .kb-doc-card, .kb-link-card, .benchmark-model-card) {
   border-color: var(--line); border-radius: var(--ui-radius); background: var(--surface); box-shadow: var(--ui-shadow);
   transition: border-color 200ms, box-shadow 260ms, transform 260ms var(--ui-ease);
 }
-.app-shell :is(.workspace-card, .connection-card, .case-map-region-card, .kb-doc-card):hover { border-color: var(--court-border); box-shadow: var(--ui-shadow-hover); transform: translateY(-3px); }
+.app-shell :is(.workspace-card, .connection-card, .kb-doc-card):hover { border-color: var(--court-border); box-shadow: var(--ui-shadow-hover); transform: translateY(-3px); }
 .app-shell .reasoning-card.border-court { border-color: var(--court); background: var(--court-subtle); }
 .app-shell :is(.page-heading, .research-heading) h1 { font-family: inherit; font-size: 32px; line-height: 1.35; color: var(--ink); letter-spacing: -.8px; }
 .app-shell :is(.page-heading, .research-heading) p { font-size: 13px; line-height: 1.8; color: var(--muted); }
@@ -81,19 +81,7 @@ body { background: var(--app-bg); text-rendering: optimizeLegibility; }
 .app-shell .cases-search { min-width: 0; min-height: 40px; background: var(--surface-subtle); }
 .app-shell .cases-field select { height: 40px; background: var(--surface); }
 .app-shell :is(.work-queue, .research-case-section, .kb-section) { border-radius: var(--ui-radius); }
-.app-shell :is(.research-case-row, .home-case-row, .forensic-history-list > button) { transition: background-color 180ms; }
-.app-shell .case-map-region-grid { align-items: stretch; }
-.app-shell .case-map-region-card { display: flex; flex-direction: column; }
-.app-shell .region-card-copy { flex: 1; }
-.app-shell .case-map-hub-hero { border: 1px solid var(--court-border); border-radius: 22px; background: linear-gradient(120deg, var(--court-subtle), var(--surface)); }
-.app-shell .case-map-hub-hero { min-height: 250px; }
-.app-shell .case-map-hub-hero-copy { padding: 32px; }
-.app-shell .case-map-hub-hero h1 { font-family: inherit; font-size: 36px; font-weight: 600; color: var(--ink); line-height: 1.35; }
-.app-shell .case-map-hub-hero-copy > p { color: var(--ink-subtle); font-size: 13px; }
-.app-shell .case-map-hub-kicker { color: var(--court); font-size: 10px; }
-.app-shell .case-map-hub-method span { color: var(--muted); border-color: var(--court-border); }
-.app-shell .case-map-hub-orbit { min-height: 250px; border-color: var(--line); }
-.app-shell .case-map-region-heading h2, .app-shell .region-card-copy h2 { font-family: inherit; font-size: 24px; }
+.app-shell :is(.research-case-row, .forensic-history-list > button) { transition: background-color 180ms; }
 .app-shell .service-hero { border-radius: 22px; }
 .app-shell .connection-card { display: flex; flex-direction: column; }
 .app-shell .connection-card > p { flex: 1; }
@@ -128,52 +116,6 @@ body { background: var(--app-bg); text-rendering: optimizeLegibility; }
 .app-shell .workflow-step-copy strong { font-size: 12px; }
 .app-shell .workflow-step-copy small { font-size: 10px; }
 .app-shell .case-status-bar { border-radius: 12px; background: var(--surface); }
-
-/* Home: matching card rows and a guide that stretches to the case list. */
-.app-shell .workbench-home { gap: 28px; max-width: 1360px; }
-.app-shell .home-heading { padding: 6px 0 8px; }
-.app-shell .home-heading h1 { font-size: 34px; letter-spacing: -1px; margin-block: 10px; }
-.app-shell .home-heading p { font-size: 13px; line-height: 1.8; }
-.app-shell .home-eyebrow { font-size: 10px; letter-spacing: 1.4px !important; }
-.app-shell .home-section-heading { min-height: 24px; }
-.app-shell .home-section-heading h2 { font-size: 15px; }
-.app-shell .home-section-heading > span, .app-shell .home-section-heading > a { font-size: 11px; }
-.app-shell .home-tool-grid { gap: 18px; align-items: stretch; }
-.app-shell .home-tool-card { min-height: 228px; padding: 24px; border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); position: relative; overflow: hidden; animation: ui-card-enter 440ms var(--ui-ease) both; transition: transform 280ms var(--ui-ease), border-color 200ms, box-shadow 280ms; }
-.app-shell .home-tool-card:nth-child(2) { animation-delay: 45ms; }
-.app-shell .home-tool-card:nth-child(3) { animation-delay: 90ms; }
-.app-shell .home-tool-card:nth-child(4) { animation-delay: 135ms; }
-.app-shell .home-tool-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--court); opacity: 0; transition: opacity 240ms; }
-.app-shell .home-tool-card:hover { transform: translateY(-5px); border-color: var(--court-border); box-shadow: var(--ui-shadow-hover); }
-.app-shell .home-tool-card:hover::before { opacity: 1; }
-.app-shell .home-tool-top { margin-bottom: 20px; }
-.app-shell .home-tool-top > svg { transition: transform 260ms var(--ui-ease), color 260ms; }
-.app-shell .home-tool-card:hover .home-tool-top > svg { transform: translate(3px, -3px); color: var(--court); }
-.app-shell .home-tool-icon { width: 48px; height: 48px; border-radius: 14px; transition: transform 280ms var(--ui-ease); }
-.app-shell .home-tool-card:hover .home-tool-icon { transform: rotate(-5deg); }
-.app-shell .home-tool-card h3 { font-size: 16px; min-height: 24px; }
-.app-shell .home-tool-card p { font-size: 12px; line-height: 1.85; margin-bottom: 20px; }
-.app-shell .home-tool-action { font-size: 12px; padding-top: 4px; }
-.app-shell .home-metrics { border-radius: 14px; box-shadow: var(--ui-shadow); overflow: hidden; }
-.app-shell .home-metrics a { padding: 23px 24px; transition: background-color 200ms; }
-.app-shell .home-metrics a > svg { color: var(--court); }
-.app-shell .home-metrics span { font-size: 12px; }
-.app-shell .home-metrics strong { font-size: 28px; font-variant-numeric: tabular-nums; }
-.app-shell .home-work-grid { grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: stretch; }
-.app-shell .home-recent { border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); }
-.app-shell .home-recent > .home-section-heading { min-height: 72px; padding: 20px 24px; }
-.app-shell .home-case-row { min-height: 82px; padding: 20px 24px; }
-.app-shell .home-case-icon { width: 38px; height: 38px; border-radius: 11px; background: var(--surface-subtle); color: var(--court); }
-.app-shell .home-case-copy small, .app-shell .home-case-stage { font-size: 11px; }
-.app-shell .home-guide { padding: 26px; border-radius: var(--ui-radius); display: flex; flex-direction: column; background: linear-gradient(150deg, var(--home-guide-bg), var(--surface)); }
-.app-shell .home-guide h2 { font-size: 15px; margin-top: 10px; }
-.app-shell .home-guide ol { gap: 22px; margin-block: 26px; }
-.app-shell .home-guide li { position: relative; gap: 14px; }
-.app-shell .home-guide li:not(:last-child)::after { content: ""; position: absolute; width: 1px; background: var(--home-guide-line); top: 30px; bottom: -18px; left: 14px; }
-.app-shell .home-guide li > span { width: 29px; height: 29px; font-size: 11px; }
-.app-shell .home-guide li strong { font-size: 12px; }
-.app-shell .home-guide li small { font-size: 11px; }
-.app-shell .home-guide > p { margin-top: auto; font-size: 11px; }
 
 /* Evidence screens: one header, process rail and panel baseline. */
 .app-shell :is(.forensic-studio, .audio-studio, .ocr-studio) { font-family: inherit; max-width: 1400px; margin: auto; display: grid; gap: 24px; min-width: 0; }
@@ -383,7 +325,7 @@ body { background: var(--app-bg); text-rendering: optimizeLegibility; }
 .legal-document-card-action { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; border-top: 1px solid var(--line-subtle); padding-top: 16px; font-size: 12px; color: var(--court); }
 
 /* Only color-bearing surfaces transition during theme changes: no remounts. */
-html[data-theme-changing="true"] :is(body, .app-main, .app-sidebar, .app-desktop-topbar, .app-topbar, .appearance-popover, .appearance-option, .home-tool-card, .home-metrics, .home-recent, .home-guide, .evidence-steps, .evidence-steps li, .evidence-step-icon, .evidence-engine-status, .ocr-material-panel, .ocr-result-panel, .ocr-preview, .ocr-result-body textarea, .audio-source-panel, .audio-report-panel, .audio-verdict, .audio-player, .forensic-viewer, .forensic-report, .aigc-verdict, .forensic-history, .reasoning-card, .workspace-card, .service-panel, .connection-card) {
+html[data-theme-changing="true"] :is(body, .app-main, .app-sidebar, .app-desktop-topbar, .app-topbar, .appearance-popover, .appearance-option, .desk-sheet, .desk-stats, .desk-row, .desk-tool-mark, .atlas-results, .atlas-search, .case-register, .ai-law-library, .evidence-steps, .evidence-steps li, .evidence-step-icon, .evidence-engine-status, .ocr-material-panel, .ocr-result-panel, .ocr-preview, .ocr-result-body textarea, .audio-source-panel, .audio-report-panel, .audio-verdict, .audio-player, .forensic-viewer, .forensic-report, .aigc-verdict, .forensic-history, .reasoning-card, .workspace-card, .service-panel, .connection-card) {
   transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
 }
 @keyframes ui-page-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -400,8 +342,6 @@ html[data-theme-changing="true"] :is(body, .app-main, .app-sidebar, .app-desktop
 @media (max-width: 1250px) {
   .app-shell .evidence-heading-actions { flex-direction: column; align-items: flex-end; gap: 10px; }
   .app-shell .forensic-studio .forensic-workspace { grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; }
-  .app-shell .home-work-grid { grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; }
-  .app-shell .home-tool-card { padding: 20px; }
 }
 @media (max-width: 1099px) {
   .app-shell .app-main { margin-left: 0; }
@@ -420,17 +360,6 @@ html[data-theme-changing="true"] :is(body, .app-main, .app-sidebar, .app-desktop
   .evidence-steps b { display: none; }
 }
 @media (max-width: 760px) {
-  .app-shell .home-work-grid { grid-template-columns: minmax(0, 1fr); }
-  .app-shell .home-tool-grid { gap: 12px; }
-  .app-shell .home-tool-card { display: grid; min-height: 100px; padding: 18px; grid-template-columns: 48px minmax(0, 1fr) 20px; gap: 4px 16px; }
-  .app-shell .home-tool-top { margin: 0; }
-  .app-shell .home-tool-card h3 { font-size: 15px; min-height: 0; }
-  .app-shell .home-tool-card p { margin: 0; font-size: 11px; }
-  .app-shell .home-tool-action { font-size: 0; padding: 0; }
-  .app-shell .home-guide > p { margin-top: 0; }
-  .app-shell .home-guide li:not(:last-child)::after { display: none; }
-  .app-shell .home-metrics a { padding: 18px 14px; }
-  .app-shell .home-metrics span { font-size: 11px; }
   .app-shell .evidence-page-heading { flex-wrap: wrap; gap: 16px; }
   .app-shell .evidence-heading-actions { flex-direction: row; align-items: center; justify-content: space-between; width: 100%; }
   .app-shell .evidence-steps small { display: none; }
@@ -443,18 +372,7 @@ html[data-theme-changing="true"] :is(body, .app-main, .app-sidebar, .app-desktop
 @media (max-width: 560px) {
   .app-shell[data-area] main.app-content { padding: 24px 16px 36px; }
   .app-shell :is(.forensic-studio, .audio-studio, .ocr-studio) { gap: 20px; }
-  .app-shell .home-heading h1 { font-size: 30px; }
-  .app-shell .home-heading p { font-size: 12px; }
-  .app-shell .home-section-heading > span { font-size: 10px; }
-  .app-shell .home-tool-card { padding: 16px; gap: 4px 12px; }
-  .app-shell .home-metrics a { padding: 18px 10px; }
-  .app-shell .home-metrics span { font-size: 10px; }
-  .app-shell .home-metrics strong { font-size: 25px; }
-  .app-shell .home-recent > .home-section-heading, .app-shell .home-case-row { padding-inline: 18px; }
-  .app-shell .home-case-row { min-height: 100px; }
   .app-shell .evidence-page-heading h1 { font-size: 26px; }
-  .app-shell .case-map-hub-hero h1 { font-size: 28px; }
-  .app-shell .case-map-hub-hero-copy { padding: 24px; }
   .app-shell .evidence-page-heading p { font-size: 12px; }
   .app-shell .evidence-steps > li { padding: 12px 8px; gap: 6px; justify-content: center; }
   .app-shell .evidence-steps strong { font-size: 10px; }

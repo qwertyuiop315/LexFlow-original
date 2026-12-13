@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ContentMatterContext } from "@/components/ContentMatterContext";
+import { CaseIntakeDraftProvider } from "@/components/CaseIntakeDraft";
 import { ChevronDown, LockKeyhole, Menu, PanelLeftClose, PanelLeftOpen, Scale, Search, ShieldCheck, X } from "lucide-react";
 import { GlobalCommandPalette } from "@/components/GlobalCommandPalette";
 import { ThemePicker } from "@/components/ThemePicker";
@@ -49,7 +50,7 @@ function NavGroup({ group, compact, onNavigate }: { group: NavigationGroup; comp
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  return <WorkspaceModeProvider><WorkspaceShell>{children}</WorkspaceShell></WorkspaceModeProvider>;
+  return <WorkspaceModeProvider><CaseIntakeDraftProvider><WorkspaceShell>{children}</WorkspaceShell></CaseIntakeDraftProvider></WorkspaceModeProvider>;
 }
 
 function WorkspaceShell({ children }: { children: ReactNode }) {
@@ -60,6 +61,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
   const [focusMode, setFocusMode] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [serviceOnline, setServiceOnline] = useState<boolean | null>(null);
+  const [recheck, setRecheck] = useState(0);
   const [accessRequired, setAccessRequired] = useState(false);
   const [shortcut, setShortcut] = useState("Ctrl K");
   const drawer = useRef<HTMLElement>(null);
@@ -81,15 +83,20 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
       try { await api<{ status: string }>("/health"); if (active) setServiceOnline(true); }
       catch { if (active) setServiceOnline(false); }
     }
+    window.addEventListener("online", checkHealth);
     void checkHealth();
     const timer = process.env.NEXT_PUBLIC_DEPLOYMENT_TARGET === "vercel"
       ? undefined : window.setInterval(() => { void checkHealth(); }, 60_000);
-    return () => { active = false; if (timer !== undefined) window.clearInterval(timer); };
-  }, []);
+    return () => {
+      active = false;
+      window.removeEventListener("online", checkHealth);
+      if (timer !== undefined) window.clearInterval(timer);
+    };
+  }, [recheck]);
 
   useEffect(() => {
     function onShortcut(event: KeyboardEvent) {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      if (!event.isComposing && !event.repeat && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault(); setMobileOpen(false); setCommandOpen((value) => !value);
       }
     }
@@ -103,7 +110,14 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     drawer.current?.querySelector<HTMLButtonElement>('button[aria-label="关闭导航"]')?.focus();
-    return () => { document.body.style.overflow = previousOverflow; previousFocus?.focus(); };
+    const desktop = window.matchMedia("(min-width: 1100px)");
+    const close = () => { if (desktop.matches) setMobileOpen(false); };
+    desktop.addEventListener("change", close);
+    return () => {
+      desktop.removeEventListener("change", close);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
   }, [mobileOpen]);
 
   function toggleSidebar() {
@@ -150,7 +164,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
     {mobileOpen && <div className="mobile-nav-layer" role="dialog" aria-modal="true" aria-label="全局导航" onKeyDown={(event) => {
       if (event.key === "Escape") setMobileOpen(false);
       if (event.key === "Tab") {
-        const elements = Array.from(drawer.current?.querySelectorAll<HTMLElement>('a[href],button:not(:disabled)') || []).filter((element) => element.getClientRects().length);
+        const elements = Array.from(drawer.current?.querySelectorAll<HTMLElement>('a[href],button:not(:disabled)') || []).filter((element) => !element.closest("[inert]") && element.getClientRects().length);
         const first = elements[0], last = elements[elements.length - 1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
@@ -170,7 +184,10 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
       {!focusMode && <div className="app-desktop-topbar">
         <div className="workspace-location"><span>{activeGroup?.label || "工作空间"}</span><span>/</span><strong>{pageLabel}</strong></div>
         <button type="button" className="desktop-command-trigger" onClick={() => setCommandOpen(true)}><Search size={15} /><span>搜索功能、案件…</span><kbd>{shortcut}</kbd></button>
-        <div className="desktop-topbar-status" data-online={serviceOnline === true}><span />{serviceOnline === null ? "连接中" : serviceOnline ? "服务就绪" : "服务待恢复"}</div>
+        <button type="button" className="desktop-topbar-status" aria-live="polite" data-online={serviceOnline === true}
+          disabled={serviceOnline !== false} onClick={() => { setServiceOnline(null); setRecheck(value => value + 1); }}>
+          <span />{serviceOnline === null ? "连接中" : serviceOnline ? "服务就绪" : "重新连接"}
+        </button>
         <ThemePicker />
       </div>}
       <main key={pathname} id="workspace-content" tabIndex={-1} className="app-content"><Suspense fallback={null}><ContentMatterContext/></Suspense>{children}</main>

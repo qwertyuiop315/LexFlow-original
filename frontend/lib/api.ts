@@ -38,6 +38,7 @@ export type CaseItem = {
 export type CaseOverview = {
   case: CaseItem;
   legal_document_count: number;
+  legal_documents?: { report_id: string; filename: string; uploaded_at: string | null }[];
   stage_code: string;
   stage_label: string;
   status: "ai_generated" | "pending_review" | "human_confirmed" | "rerun_required" | "failed";

@@ -1,72 +1,484 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, ChevronRight, Download, FolderOpen, LoaderCircle, RefreshCw, ScanSearch, ShieldCheck } from "lucide-react";
-import { api } from "@/lib/api";
+import {
+  ArrowLeft, ArrowRight, AudioLines, Check, ChevronRight, Download, FileText, Film, FolderOpen,
+  LoaderCircle, RefreshCw, ScanFace, Search, ShieldCheck,
+} from "lucide-react";
+import { API_BASE, api, apiAccessHeaders, apiErrorMessage, isNetworkError } from "@/lib/api";
 import { downloadMatterBrief, type ContentMatter, type ContentScenario } from "@/lib/content-matters";
+import { downloadForensicFile } from "@/lib/forensics";
+import { downloadBlob } from "@/lib/local-vision";
 
-export function ContentMatterHome() {
+type TaskRow = { case_id: number; title: string; scenario_id: string };
+type RecordItem = ContentMatter["records"][number] & {
+  kind?: string;
+  source_sha256?: string;
+  result_sha256?: string;
+  latest_review?: { decision: string; reviewer: string; note: string; reviewed_at: string } | null;
+};
+type Matter = Omit<ContentMatter, "records" | "documents"> & {
+  records: RecordItem[];
+  documents: (ContentMatter["documents"][number] & { report_id?: string | null })[];
+};
+
+const decisions: Record<string, string> = { needs_more: "需要补充材料", confirmed: "采纳", rejected: "不采纳" };
+const sceneIcons: Record<string, typeof Film> = { "video-reuse": Film, "voice-misuse": AudioLines, "face-misuse": ScanFace };
+
+function errorText(error: unknown, fallback: string) {
+  if (isNetworkError(error)) return "无法连接服务，请检查网络后重试。";
+  const message = apiErrorMessage(error, fallback);
+  return message.startsWith("<") ? fallback : message;
+}
+
+// Background refreshes never override a newer read after a review.
+function useMatterData<T>(path: string, watch = false) {
+  const [data, setData] = useState<T>();
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const request = useRef<AbortController | null>(null);
+  const refresh = useCallback(async (silent = false) => {
+    if (silent && request.current) return;
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    if (!silent) setLoading(true);
+    try {
+      const value = await api<T>(path, { signal: controller.signal });
+      if (!controller.signal.aborted) {
+        setData(value);
+        setError("");
+      }
+    } catch (cause) {
+      if (!controller.signal.aborted) setError(errorText(cause, "读取失败，请重试。"));
+    } finally {
+      if (!controller.signal.aborted) {
+        request.current = null;
+        setLoading(false);
+      }
+    }
+  }, [path]);
+
+  useEffect(() => {
+    void refresh();
+    const sync = () => { if (document.visibilityState === "visible") void refresh(true); };
+    const timer = watch && process.env.NEXT_PUBLIC_DEPLOYMENT_TARGET !== "vercel" ? setInterval(sync, 8000) : undefined;
+    if (watch) window.addEventListener("focus", sync);
+    return () => {
+      request.current?.abort();
+      request.current = null;
+      if (timer !== undefined) clearInterval(timer);
+      window.removeEventListener("focus", sync);
+    };
+  }, [refresh, watch]);
+  return { data, error, loading, refresh };
+}
+
+function ReadState({ error, loading, refresh }: { error: string; loading: boolean; refresh: () => void }) {
+  return error ? (
+    <div className="matter-alert" role="alert">
+      {error}
+      <button className="button-secondary" disabled={loading} onClick={() => refresh()}>{loading ? "重试中…" : "重试"}</button>
+    </div>
+  ) : (
+    <div className="matter-empty" role="status"><LoaderCircle className="animate-spin" size={18} />正在读取…</div>
+  );
+}
+
+function SceneIcon({ id }: { id: string }) {
+  const Icon = sceneIcons[id] || ShieldCheck;
+  return <span className="matter-icon"><Icon aria-hidden size={21} strokeWidth={1.65} /></span>;
+}
+
+function NewMatter({ scenarios }: { scenarios: ContentScenario[] }) {
   const router = useRouter();
-  const [scenarios, setScenarios] = useState<ContentScenario[]>([]);
-  const [rows, setRows] = useState<{case_id:number;title:string;scenario_id:string}[]>([]);
-  const [selected, setSelected] = useState("video-reuse");
+  const [selected, setSelected] = useState("");
   const [title, setTitle] = useState("");
   const [facts, setFacts] = useState("");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    const abort = new AbortController();
-    Promise.all([api<ContentScenario[]>("/content-matters/scenarios", {signal:abort.signal}),
-      api<typeof rows>("/content-matters", {signal:abort.signal})]).then(([catalog, tasks]) => {
-      setScenarios(catalog);setRows(tasks);
-      const requested=new URLSearchParams(window.location.search).get("scenario");
-      if(catalog.some(s=>s.id===requested))setSelected(requested!);
-    }).catch(e=>{if(!abort.signal.aborted)setError(e.message);}).finally(()=>{if(!abort.signal.aborted)setLoading(false);});
-    return()=>abort.abort();
+    setSelected(new URLSearchParams(window.location.search).get("scenario") || "video-reuse");
   }, []);
-  const scenario=scenarios.find(s=>s.id===selected);
-  async function create(event:React.FormEvent) {
-    event.preventDefault();if(busy||!title.trim()||!scenario)return;
-    setBusy(true);setError("");
-    try {const value=await api<ContentMatter>("/content-matters",{method:"POST",body:JSON.stringify({scenario_id:selected,title:title.trim(),facts})});router.push(`/content-matters/${value.case_id}`);}
-    catch(e){setError(e instanceof Error?e.message:"创建失败");setBusy(false);}
+  const scenario = scenarios.find(item => item.id === selected) || scenarios[0];
+
+  async function create(event: FormEvent) {
+    event.preventDefault();
+    if (busy || !title.trim() || !scenario) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api<ContentMatter>("/content-matters", {
+        method: "POST", body: JSON.stringify({ scenario_id: scenario.id, title: title.trim(), facts: facts.trim() }),
+      });
+      router.push("/content-matters/" + result.case_id);
+    } catch (cause) {
+      setError(errorText(cause, "创建任务失败。"));
+      setBusy(false);
+    }
   }
-  return <div className="content-matters">
-    <header className="content-matter-heading"><div><h1>内容核验任务</h1></div><ShieldCheck size={40} strokeWidth={1.25}/></header>
-    {loading?<div className="content-matter-empty" role="status"><LoaderCircle className="animate-spin" size={20}/>正在读取任务…</div>:<>
-      <div className="content-scenario-grid" role="group" aria-label="选择核验场景">{scenarios.map((s,i)=><button key={s.id} aria-pressed={selected===s.id} onClick={()=>setSelected(s.id)} disabled={busy} className="content-scenario-card"><span>0{i+1}<ScanSearch size={19}/></span><h2>{s.title}</h2><small>{selected===s.id?"已选择":"选择场景"}<ArrowRight size={15}/></small></button>)}</div>
-      {scenario&&<div className="content-intake-grid"><form onSubmit={event=>void create(event)} className="content-intake-form"><h2>新建任务</h2><label>任务名称<input value={title} onChange={e=>setTitle(e.target.value)} maxLength={255} required disabled={busy}/></label><label>已知情况<textarea value={facts} onChange={e=>setFacts(e.target.value)} maxLength={20000} rows={5} disabled={busy}/></label><button className="button-primary" disabled={busy||!title.trim()}>{busy?<LoaderCircle size={16} className="animate-spin"/>:<ArrowRight size={16}/>} {busy?"创建中…":"创建任务"}</button></form><aside className="content-material-list"><h2>所需材料</h2><ol>{scenario.materials.map((m,i)=><li key={m}><span>0{i+1}</span>{m}</li>)}</ol></aside></div>}
-      <section className="content-task-history"><h2>继续核验</h2>{rows.length?<div>{rows.map(row=><Link key={row.case_id} href={`/content-matters/${row.case_id}`}><FolderOpen size={19}/><span><strong>{row.title}</strong><small>{scenarios.find(s=>s.id===row.scenario_id)?.title}</small></span><ChevronRight size={18}/></Link>)}</div>:<p>尚无核验任务</p>}</section>
-    </>}{error&&<p className="content-matter-error" role="alert">{error}</p>}
-  </div>;
+
+  if (!scenario) return <p className="matter-empty">暂无核验场景</p>;
+  return (
+    <form className="matter-form" onSubmit={create}>
+      <div className="matter-scenes" role="group" aria-label="选择核验场景">
+        {scenarios.map(item => (
+          <button key={item.id} type="button" aria-pressed={scenario.id === item.id}
+            onClick={() => setSelected(item.id)} disabled={busy}>
+            <SceneIcon id={item.id} />
+            <strong>{item.title}</strong>
+            {scenario.id === item.id && <Check className="matter-selection" aria-hidden size={15} />}
+          </button>
+        ))}
+      </div>
+      <div className="matter-materials" aria-live="polite">
+        <h3>所需材料</h3>
+        <ul>{scenario.materials.map(name => <li key={name}>{name}</li>)}</ul>
+      </div>
+      <label>任务名称
+        <input value={title} onChange={event => setTitle(event.target.value)} maxLength={255} required disabled={busy}
+          placeholder="填写作品名称或案件简称" />
+      </label>
+      <label>已知情况
+        <textarea value={facts} onChange={event => setFacts(event.target.value)} maxLength={20000} rows={3}
+          placeholder="权属、授权范围与传播情况（选填）" disabled={busy} />
+      </label>
+      {error && <p className="matter-alert" role="alert">{error}</p>}
+      <button className="button-primary" disabled={busy || !title.trim()}>
+        {busy ? <>创建中…<LoaderCircle size={16} className="animate-spin" /></> : <>创建任务<ArrowRight size={16} /></>}
+      </button>
+    </form>
+  );
 }
 
-export function ContentMatterDetail({id}:{id:number}) {
-  const [matter,setMatter]=useState<ContentMatter|null>(null),[error,setError]=useState(""),[busy,setBusy]=useState(false);
-  const [reviewId,setReviewId]=useState<number|null>(null),[reviewer,setReviewer]=useState(""),[decision,setDecision]=useState("needs_more"),[note,setNote]=useState("");
-  const refresh=useCallback(async(signal?:AbortSignal)=>{try{const next=await api<ContentMatter>(`/content-matters/${id}`,{signal});if(!signal?.aborted){setMatter(next);setError("");}}catch(e){if(!signal?.aborted)setError(e instanceof Error?e.message:"任务读取失败");}},[id]);
-  useEffect(()=>{
-    const abort=new AbortController();void refresh(abort.signal);
-    const timer=process.env.NEXT_PUBLIC_DEPLOYMENT_TARGET==="vercel"?undefined:setInterval(()=>{if(document.visibilityState==="visible")void refresh(abort.signal);},8000);
-    const onFocus=()=>{if(document.visibilityState==="visible")void refresh(abort.signal);};
-    window.addEventListener("focus",onFocus);
-    return()=>{abort.abort();if(timer!==undefined)clearInterval(timer);window.removeEventListener("focus",onFocus);};
-  },[refresh]);
-  async function download(){setBusy(true);try{await downloadMatterBrief(id);}catch(e){setError(e instanceof Error?e.message:"导出失败");}finally{setBusy(false);}}
-  async function review(event:React.FormEvent){event.preventDefault();if(!reviewId||busy||!reviewer.trim()||!note.trim())return;setBusy(true);setError("");try{await api(`/evidence-artifacts/${reviewId}/reviews`,{method:"POST",body:JSON.stringify({reviewer:reviewer.trim(),decision,note:note.trim()})});setReviewId(null);setNote("");await refresh();}catch(e){setError(e instanceof Error?e.message:"复核保存失败");}finally{setBusy(false);}}
-  if(!matter)return <div className="content-matter-empty" role={error?"alert":"status"}>{error||"正在读取核验任务…"}{error&&<button className="button-secondary" onClick={()=>void refresh()}>重试</button>}</div>;
-  const done=matter.milestones.filter(m=>m.done).length;
-  return <div className="content-matters">
-    <Link className="content-back" href="/content-matters">内容核验任务 / {matter.scenario.title}</Link>
-    <header className="content-matter-heading"><div><span className="content-eyebrow">LF-{id} / {matter.scenario.title}</span><h1>{matter.title}</h1></div><button className="button-secondary" onClick={()=>void refresh()}><RefreshCw size={15}/>刷新进度</button></header>
-    {error&&<p className="content-matter-error" role="alert">{error}</p>}
-    <nav className="content-milestones" aria-label="任务办理进度">{matter.milestones.map((m,i)=><Link href={m.href} key={m.id} data-done={m.done}><span>{m.done?<Check size={20}/>:String(i+1).padStart(2,"0")}</span><strong>{m.title}</strong><small>{m.done?"已完成":"待办理"}</small></Link>)}</nav>
-    <section className="content-next-action"><div><span>{done} / 4 个环节已完成</span><h2>{matter.next_step?`下一步：${matter.next_step.title}`:matter.state==="ready"?"核验完成":"检查记录完整性"}</h2></div><Link href={matter.next_step?.href||`/cases/${id}`} className="button-primary">{matter.next_step?"继续办理":"打开案件复核"}<ArrowRight size={16}/></Link></section>
-    {!!matter.unavailable_artifact_ids.length&&<p className="content-matter-error" role="alert">{matter.unavailable_artifact_ids.length} 条记录待重新校验（未计入进度）</p>}
-    <section className="content-matter-metrics" aria-label="任务实际成果">{[["保留材料",matter.metrics.originals],["技术记录",matter.metrics.analyses],["案件已确认",matter.metrics.confirmed],["归档文书",matter.metrics.documents]].map(([label,value])=><div key={label}><span>{label}</span><strong>{value}</strong></div>)}</section>
-    <div className="content-intake-grid"><section className="content-results" id="review"><h2>核验记录</h2>{matter.records.length?matter.records.map(r=><article key={r.id}><span>{r.status==="confirmed"?"案件已确认":"待案件复核"}</span><h3>{r.title}</h3><p>{r.conclusion}</p><small>{r.engine}</small><div><button className="button-secondary" disabled={busy} onClick={()=>{setReviewId(r.id);setDecision("needs_more");setNote("");}}>复核此记录</button></div></article>):<p>暂无核验记录</p>}{reviewId&&<form className="content-intake-form content-review-panel" onSubmit={event=>void review(event)}><h3>人工复核</h3><label>复核人<input value={reviewer} onChange={e=>setReviewer(e.target.value)} maxLength={120} required disabled={busy}/></label><label>复核决定<select value={decision} onChange={e=>setDecision(e.target.value)} disabled={busy}><option value="needs_more">需要补充材料</option><option value="confirmed">采纳</option><option value="rejected">不采纳</option></select></label><label>复核意见<textarea value={note} onChange={e=>setNote(e.target.value)} maxLength={4000} rows={3} required disabled={busy}/></label><button className="button-primary" disabled={busy||!reviewer.trim()||!note.trim()}>{busy?"正在保存":"保存案件复核"}</button><button type="button" className="button-secondary" onClick={()=>setReviewId(null)} disabled={busy}>取消</button></form>}<Link href={matter.tool_href} className="button-secondary">{matter.scenario.action}<ArrowRight size={15}/></Link></section><aside className="content-material-list"><h2>文书与导出</h2>{matter.documents.map(d=><p key={d.id}>{d.title}</p>)}<div className="content-delivery-actions"><Link href={matter.legal_href} className="button-primary">形成法律文书<ArrowRight size={15}/></Link><button className="button-secondary" disabled={busy} onClick={()=>void download()}><Download size={15}/>{busy?"正在导出":"导出任务简报"}</button><Link href={`/cases/${id}`} className="button-secondary">查看完整案件<FolderOpen size={15}/></Link><Link href={`/ocr?matter=${id}`} className="button-secondary">补充扫描材料<ArrowRight size={15}/></Link></div></aside></div>
+function TaskHistory({ scenarios }: { scenarios: ContentScenario[] }) {
+  const tasks = useMatterData<TaskRow[]>("/content-matters");
+  const [query, setQuery] = useState("");
+  const [kind, setKind] = useState("");
+  const rows = tasks.data || [];
+  const names = new Map(scenarios.map(item => [item.id, item.title]));
+  const keyword = query.trim().toLowerCase();
+  const matching = rows.filter(row =>
+    (!kind || row.scenario_id === kind) &&
+    ["LF-" + row.case_id, row.title, names.get(row.scenario_id)].join(" ").toLowerCase().includes(keyword)
+  );
+  return (
+    <section className="matter-panel matter-history" id="history">
+      <div className="matter-bar">
+        <h2>继续核验</h2>
+        {tasks.data && <span className="matter-meta" role="status">
+          {kind || keyword ? matching.length + " / " : ""}{rows.length} 项
+        </span>}
+      </div>
+      {!tasks.data ? <ReadState {...tasks} /> : rows.length ? <>
+        <div className="matter-search">
+          <label>
+            <Search size={16} aria-hidden />
+            <input type="search" aria-label="查找任务" placeholder="任务名称或编号" value={query} onChange={e => setQuery(e.target.value)} />
+          </label>
+          <select value={kind} onChange={e => setKind(e.target.value)} aria-label="筛选核验场景" disabled={!scenarios.length}>
+            <option value="">全部场景</option>
+            {scenarios.map(item => <option value={item.id} key={item.id}>{item.title}</option>)}
+          </select>
+        </div>
+        {matching.length ? <ul className="matter-list">
+          {matching.map(row => (
+            <li key={row.case_id}>
+              <Link href={"/content-matters/" + row.case_id} prefetch={false}>
+                <SceneIcon id={row.scenario_id} />
+                <span><strong>{row.title}</strong>
+                  <small>LF-{row.case_id}{names.has(row.scenario_id) && <> · {names.get(row.scenario_id)}</>}</small>
+                </span>
+                <ChevronRight size={16} aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul> : <div className="matter-empty">未找到匹配任务
+          <button type="button" className="button-secondary" onClick={() => { setKind(""); setQuery(""); }}>清除筛选</button>
+        </div>}
+      </> : <div className="matter-empty"><FolderOpen size={26} />尚无核验任务</div>}
+    </section>
+  );
+}
+
+export function ContentMatterHome() {
+  const catalog = useMatterData<ContentScenario[]>("/content-matters/scenarios");
+  return (
+    <div className="content-matters">
+      <header className="matter-heading">
+        <h1>内容核验任务</h1>
+        <a className="matter-jump button-secondary" href="#history">继续核验<ArrowRight size={15} /></a>
+      </header>
+      <div className="matter-grid">
+        <section className="matter-panel">
+          <h2>新建任务</h2>
+          {catalog.data ? <NewMatter scenarios={catalog.data} /> : <ReadState {...catalog} />}
+        </section>
+        <TaskHistory scenarios={catalog.data || []} />
+      </div>
+    </div>
+  );
+}
+
+async function downloadEvidence(record: RecordItem, comparison: boolean) {
+  if (!comparison) return downloadForensicFile({ id: record.run_id, filename: record.title }, "zip");
+  const response = await fetch(API_BASE + "/vision/comparisons/runs/" + encodeURIComponent(record.run_id) + "/download?format=zip", {
+    headers: apiAccessHeaders(), cache: "no-store",
+  });
+  if (!response.ok) throw new Error("比对记录导出失败，请刷新进度后重试。");
+  downloadBlob(await response.blob(), "LexFlow-Comparison-" + record.run_id + ".zip");
+}
+
+function ExportButton({ action, label }: { action: () => Promise<void>; label: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function run() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try { await action(); }
+    catch (cause) { setError(errorText(cause, "导出失败，请重试。")); }
+    finally { setBusy(false); }
+  }
+  return <>
+    <button className="button-secondary" onClick={run} disabled={busy}>
+      {busy ? <LoaderCircle className="animate-spin" size={15} /> : <Download size={15} />}
+      {busy ? "正在导出…" : label}
+    </button>
+    {error && <p className="matter-alert" role="alert">{error}</p>}
+  </>;
+}
+
+function RecordCard({ record, comparison, refresh, hidden }: {
+  record: RecordItem; comparison: boolean; refresh: () => Promise<void>; hidden: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [reviewer, setReviewer] = useState("");
+  const [decision, setDecision] = useState("needs_more");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+  const confirmed = record.status === "confirmed";
+  const latest = record.latest_review;
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (busy || !reviewer.trim() || !note.trim()) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api("/evidence-artifacts/" + record.id + "/reviews", {
+        method: "POST", body: JSON.stringify({ reviewer: reviewer.trim(), decision, note: note.trim() }),
+      });
+      setOpen(false);
+      setNote("");
+      setDecision("needs_more");
+      setSaved(true);
+      await refresh();
+    } catch (cause) {
+      setError(errorText(cause, "复核保存失败。"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <article className="matter-record" hidden={hidden}>
+      <div className="matter-bar">
+        <h3>{record.title}</h3>
+        <span className="matter-badge" data-confirmed={confirmed}>
+          {confirmed ? "案件已确认" : latest?.decision === "needs_more" ? "待补材料" : "待确认"}
+        </span>
+      </div>
+      <p>{record.conclusion}</p>
+      <details className="matter-details">
+        <summary>核验信息 · #{record.id}</summary>
+        <dl>
+          {record.engine && <><dt>引擎</dt><dd>{record.engine}</dd></>}
+          <dt>记录编号</dt><dd>{record.run_id}</dd>
+          {record.source_sha256 && <><dt>原件 SHA-256</dt><dd>{record.source_sha256}</dd></>}
+          {record.result_sha256 && <><dt>结果 SHA-256</dt><dd>{record.result_sha256}</dd></>}
+        </dl>
+      </details>
+      {latest && <div className="matter-opinion">
+        <strong>最近复核 · {decisions[latest.decision] || latest.decision}</strong>
+        <span>{latest.reviewer} · {latest.reviewed_at?.slice(0, 10)}</span>
+        {latest.note && <p>{latest.note}</p>}
+      </div>}
+      {saved && <span className="matter-saved" role="status"><Check size={15} />复核意见已保存</span>}
+      <div className="matter-actions">
+        {!open && <button className="button-secondary" disabled={busy} onClick={() => {
+          setOpen(true); setSaved(false); setError("");
+        }}>{latest || confirmed ? "追加复核" : "复核此记录"}</button>}
+        <ExportButton label="证据包 ZIP" action={() => downloadEvidence(record, comparison)} />
+      </div>
+      {open && <form className="matter-form matter-review" onSubmit={submit} aria-label={"复核 " + record.title}>
+        <div className="matter-fields">
+          <label>复核人
+            <input autoFocus value={reviewer} onChange={e => setReviewer(e.target.value)} maxLength={120} required disabled={busy} />
+          </label>
+          <label>复核决定
+            <select value={decision} onChange={e => setDecision(e.target.value)} disabled={busy}>
+              {Object.entries(decisions).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select>
+          </label>
+        </div>
+        {confirmed && decision !== "confirmed" && <small>追加意见不会撤销案件确认。</small>}
+        <label>复核意见
+          <textarea value={note} onChange={e => setNote(e.target.value)} maxLength={4000} rows={3} required disabled={busy} />
+        </label>
+        {error && <p className="matter-alert" role="alert">{error}</p>}
+        <div className="matter-actions">
+          <button className="button-primary" disabled={busy || !reviewer.trim() || !note.trim()}>
+            {busy ? "正在保存…" : "保存案件复核"}
+          </button>
+          <button type="button" className="button-secondary" onClick={() => setOpen(false)} disabled={busy}>取消</button>
+        </div>
+      </form>}
+    </article>
+  );
+}
+
+function legalLink(matter: Matter, record: RecordItem) {
+  const query = new URLSearchParams({ matter: String(matter.case_id), reference: matter.scenario.reference });
+  query.set(matter.scenario.id === "video-reuse" ? "comparison" : "forensic", record.run_id);
+  return "/legal-docs?" + query;
+}
+
+function MatterView({ id }: { id: number }) {
+  const task = useMatterData<Matter>("/content-matters/" + id, true);
+  const [source, setSource] = useState("");
+  const [filter, setFilter] = useState("all");
+  const matter = task.data;
+  const ready = Boolean(matter);
+  useEffect(() => {
+    if (ready && window.location.hash === "#review") document.getElementById("review")?.scrollIntoView();
+  }, [ready]);
+  if (!matter) return <div className="content-matters">
+    <Link className="matter-back" href="/content-matters"><ArrowLeft size={15} />内容核验任务</Link>
+    <ReadState {...task} />
   </div>;
+
+  const { metrics, records, milestones, scenario, documents, tool_href } = matter;
+  const confirmed = records.filter(record => record.status === "confirmed");
+  const pending = records.length - confirmed.length;
+  const chosen = confirmed.find(record => record.run_id === source) || confirmed[confirmed.length - 1];
+  const legalHref = chosen ? legalLink(matter, chosen) : "";
+  const caseHref = "/cases/" + id;
+  const current = milestones.find(step => !step.done);
+  const counts: Record<string, string> = {
+    originals: metrics.originals + " 份材料", analysis: metrics.analyses + " 条记录",
+    review: metrics.confirmed + " 条已确认", document: metrics.documents + " 份已归档",
+  };
+  const tabs = [
+    { id: "all", label: "全部", total: records.length },
+    { id: "pending", label: "待确认", total: pending },
+    { id: "confirmed", label: "已确认", total: confirmed.length },
+  ];
+  const selected = tabs.some(tab => tab.id === filter && tab.total) ? filter : "all";
+  const reviewFilter = () => setFilter(pending ? "pending" : "all");
+  const nextHref = current?.id === "document" ? legalHref : current?.id === "review" ? "#review" : current?.href || caseHref;
+  const nextAction = current?.id === "document" ? "形成法律文书" : current?.id === "review" ? "复核记录" :
+    current ? scenario.action : "查看完整案件";
+
+  return (
+    <div className="content-matters">
+      <Link className="matter-back" href="/content-matters"><ArrowLeft size={15} />内容核验任务</Link>
+      <header className="matter-heading">
+        <div>
+          <div className="matter-meta">LF-{id} · {scenario.title}</div>
+          <h1>{matter.title}</h1>
+        </div>
+        <button className="button-secondary" onClick={() => void task.refresh()} disabled={task.loading}>
+          <RefreshCw size={15} className={task.loading ? "animate-spin" : ""} />刷新进度
+        </button>
+      </header>
+      {task.error && <ReadState {...task} />}
+      <section className="matter-progress">
+        <nav aria-label="任务办理进度">
+          {milestones.map((step, index) => {
+            const href = step.id === "document" ? legalHref : step.id === "review" ? (records.length ? "#review" : "") : step.href;
+            const content = <>
+              <span className="matter-step-icon">{step.done ? <Check aria-label="已完成" size={17} /> : String(index + 1).padStart(2, "0")}</span>
+              <span><strong>{step.title}</strong><small>{counts[step.id]}</small></span>
+            </>;
+            return href ? (
+              <Link key={step.id} href={href} className="matter-step" data-done={step.done}
+                aria-current={step === current ? "step" : undefined} onClick={step.id === "review" ? () => setFilter("all") : undefined}>
+                {content}
+              </Link>
+            ) : <span key={step.id} className="matter-step" aria-disabled="true">{content}</span>;
+          })}
+        </nav>
+        <div className="matter-next">
+          <div>
+            <small>{milestones.filter(step => step.done).length} / {milestones.length} 个环节已完成</small>
+            <h2>{current ? "下一步 · " + current.title : matter.state === "ready" ? "核验完成" : "检查记录完整性"}
+              {current?.id === "review" && "（" + pending + " 条待确认）"}
+            </h2>
+          </div>
+          <Link className="button-primary" href={nextHref} onClick={current?.id === "review" ? reviewFilter : undefined}>
+            {nextAction}<ArrowRight size={15} />
+          </Link>
+        </div>
+      </section>
+      {!!matter.unavailable_artifact_ids.length && <div className="matter-alert" role="alert">
+        原件或结果校验未通过，未计入进度（#{matter.unavailable_artifact_ids.join("、#")}）
+        <Link className="button-secondary" href={tool_href}>重新核验</Link>
+      </div>}
+      <div className="matter-grid">
+        <section className="matter-panel" id="review">
+          <div className="matter-bar">
+            <h2>核验记录</h2>
+            {!!records.length && <Link className="matter-back" href={tool_href}>新增核验<ArrowRight size={15} /></Link>}
+          </div>
+          {records.length ? <>
+            <div className="matter-filters" role="group" aria-label="按案件确认状态筛选">
+              {tabs.map(tab => <button key={tab.id} aria-pressed={selected === tab.id} disabled={!tab.total}
+                onClick={() => setFilter(tab.id)}>{tab.label} {tab.total}</button>)}
+            </div>
+            {records.map(record => <RecordCard key={record.id} record={record} comparison={scenario.id === "video-reuse"}
+              refresh={task.refresh} hidden={selected !== "all" && (selected === "confirmed") !== (record.status === "confirmed")} />)}
+          </> : <div className="matter-empty"><ShieldCheck size={27} strokeWidth={1.5} />暂无核验记录</div>}
+        </section>
+        <aside className="matter-side">
+          <section className="matter-panel matter-delivery">
+            <h2>文书与导出</h2>
+            {documents.map(doc => doc.report_id ? (
+              <Link className="matter-report" key={doc.id} href={"/legal-docs?matter=" + id + "&report=" + encodeURIComponent(doc.report_id)}>
+                <FileText size={16} />{doc.title}<ChevronRight size={15} />
+              </Link>
+            ) : <p className="matter-report" key={doc.id}><FileText size={16} />{doc.title}</p>)}
+            {confirmed.length > 1 && <label>文书引用记录
+              <select value={chosen.run_id} onChange={event => setSource(event.target.value)}>
+                {confirmed.map(record => <option key={record.id} value={record.run_id}>#{record.id} · {record.title}</option>)}
+              </select>
+            </label>}
+            {chosen ? (
+              <Link href={legalHref} className="button-secondary">形成法律文书<ArrowRight size={15} /></Link>
+            ) : <p className="matter-meta">确认核验记录后可形成文书</p>}
+            <div className="matter-exports">
+              <ExportButton label="导出任务简报" action={() => downloadMatterBrief(id)} />
+              <ExportButton label="JSON" action={() => downloadMatterBrief(id, "json")} />
+            </div>
+          </section>
+          <section className="matter-panel matter-delivery">
+            <h2>案件材料</h2>
+            {matter.facts && <details className="matter-details">
+              <summary>已知情况</summary><p>{matter.facts}</p>
+            </details>}
+            <ul className="matter-requirements">{scenario.materials.map(material => <li key={material}>{material}</li>)}</ul>
+            <Link href={"/ocr?matter=" + id} className="button-secondary">补充扫描材料<ArrowRight size={15} /></Link>
+            <Link href={caseHref} className="button-secondary">查看完整案件<FolderOpen size={15} /></Link>
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+export function ContentMatterDetail({ id }: { id: number }) {
+  return <MatterView key={id} id={id} />;
 }

@@ -1,173 +1,310 @@
 "use client";
 
+import "./intake.css";
 import Link from "next/link";
-import { type ChangeEvent, type FormEvent, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, FilePlus2, FileText, Files, Scale, Upload } from "lucide-react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, FilePlus2, FileText, Files, LoaderCircle, Scale, Upload, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { api, apiErrorMessage, type CaseItem } from "@/lib/api";
 import { MAX_UPLOAD_SIZE_LABEL, uploadValidationError } from "@/lib/upload-policy";
+import { useConfirmation } from "@/components/ConfirmationProvider";
+import { useIntakeDraft } from "@/components/CaseIntakeDraft";
 import { PageHeading } from "@/components/ui/ReasoningUI";
 
-type InputMode = "paste" | "upload" | "blank";
-
 const inputModes = [
-  { code: "paste" as const, title: "案情与材料", icon: FileText },
-  { code: "upload" as const, title: "上传材料", icon: Upload },
-  { code: "blank" as const, title: "创建空白案件", icon: FilePlus2 },
-];
+  { code: "paste", title: "案情与材料", icon: FileText },
+  { code: "upload", title: "上传材料", icon: Upload },
+  { code: "blank", title: "创建空白案件", icon: FilePlus2 },
+] as const;
+type InputMode = typeof inputModes[number]["code"];
+
+const caseTypes = ["AI 著作权纠纷", "AI 肖像权纠纷", "AI 声音权益纠纷", "AI 服务责任纠纷", "知识产权", "合同纠纷", "公司纠纷", "劳动争议", "其他"];
+const initialForm = {
+  title: "", claimant: "", employer: "", case_type: caseTypes[0],
+  fact_text: "", claims: "", defenses: "", procedural_posture: "",
+};
+const extensions = [".pdf", ".docx", ".txt", ".jpg", ".jpeg", ".png", ".webp"];
+
+async function duplicateAttachment(file: File, existing: File[]) {
+  const candidates = existing.filter((entry) => entry.size === file.size);
+  if (!candidates.length) return false;
+  // The API rejects identical bytes, even when a copy has a different name.
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  for (const candidate of candidates) {
+    const other = new Uint8Array(await candidate.arrayBuffer());
+    if (bytes.every((value, i) => value === other[i])) return true;
+  }
+  return false;
+}
+
+function fileSize(size: number) {
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 export default function NewCasePage() {
   const router = useRouter();
-  const [step, setStep] = useState<1 | 2>(1);
-  const [mode, setMode] = useState<InputMode>("paste");
-  const [form, setForm] = useState({ title: "", claimant: "", employer: "", case_type: "AI 著作权纠纷", fact_text: "", claims: "", defenses: "", procedural_posture: "" });
-  const [files, setFiles] = useState<File[]>([]);
+  const confirmAction = useConfirmation();
+  const draft = useIntakeDraft();
+  const [resumed, setResumed] = useState(() => !!draft.current);
+  const [step, setStep] = useState<1 | 2>(() => draft.current?.step ?? 1);
+  const [mode, setMode] = useState<InputMode>(() => draft.current?.mode ?? "paste");
+  const [form, setForm] = useState(() => draft.current?.form ?? initialForm);
+  const [files, setFiles] = useState<File[]>(() => draft.current?.files ?? []);
   const [busy, setBusy] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
+  const picker = useRef<HTMLInputElement>(null);
+  const titleInput = useRef<HTMLInputElement>(null);
+  const factsInput = useRef<HTMLTextAreaElement>(null);
+  const uploadButton = useRef<HTMLButtonElement>(null);
+  const submitting = useRef(false);
+  const completed = useRef(false);
 
-  function pickFiles(event: ChangeEvent<HTMLInputElement>) {
-    const selected = Array.from(event.target.files || []);
-    const validationError = uploadValidationError(selected);
-    if (validationError) {
-      setFiles([]);
-      setError(validationError);
-      event.target.value = "";
-      return;
+  const dirty = !!files.length || (Object.keys(initialForm) as Array<keyof typeof initialForm>)
+    .some((key) => form[key] !== initialForm[key]);
+  // Input modes share in-memory drafts. Only the visible fields belong to this submission.
+  const facts = mode === "paste" ? form.fact_text.trim() : "";
+  const attachments = mode === "blank" ? [] : files;
+  const source = [
+    inputModes.find((item) => item.code === mode)?.title,
+    facts && `${facts.length} 字`,
+    attachments.length > 0 && `${attachments.length} 份附件`,
+  ].filter(Boolean).join(" · ");
+
+  useEffect(() => {
+    if (!completed.current) draft.current = dirty ? { step, mode, form, files } : null;
+  }, [draft, dirty, step, mode, form, files]);
+
+  useEffect(() => {
+    if (!dirty) return;
+    function warn(event: BeforeUnloadEvent) {
+      if (completed.current) return;
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  async function leave(reset = false) {
+    if (submitting.current) return;
+    if (dirty && !await confirmAction({
+      title: "放弃新建案件？",
+      description: "已填写的信息和所选材料将被清空。",
+      confirmLabel: reset ? "清空草稿" : "放弃并返回",
+      cancelLabel: "继续填写",
+      tone: "destructive",
+    })) return;
+    draft.current = null;
+    if (reset) {
+      setResumed(false); setStep(1); setMode("paste"); setForm(initialForm); setFiles([]); setError("");
+    } else {
+      completed.current = true;
+      router.push("/cases");
+    }
+  }
+
+  async function addFiles(selected: FileList | null) {
+    if (checking || !selected?.length) return;
+    setChecking(true);
+    setError("");
+    const next = [...files];
+    let skipped = 0;
+    try {
+      for (const file of Array.from(selected)) {
+        if (!extensions.some((extension) => file.name.toLowerCase().endsWith(extension))) {
+          return setError(`未添加本批材料。“${file.name}”格式不支持。`);
+        }
+        if (!file.size) return setError(`未添加本批材料。“${file.name}”是空文件。`);
+        if (await duplicateAttachment(file, next)) { skipped++; continue; }
+        next.push(file);
+        const validationError = uploadValidationError(next);
+        if (validationError) return setError(`未添加本批材料。${validationError}`);
+      }
+      setFiles(next);
+      if (skipped) setError(`已跳过 ${skipped} 份重复选择的材料。`);
+    } catch {
+      setError("无法读取所选文件，请重新选择。");
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  function continueToInfo() {
+    if (mode !== "blank" && !facts && !attachments.length) {
+      if (mode === "paste") factsInput.current?.focus();
+      else uploadButton.current?.focus();
+      return setError(mode === "paste" ? "请粘贴案件事实或选择至少一份材料。" : "请先选择至少一份材料。");
     }
     setError("");
-    setFiles(selected);
-  }
-  function continueToInfo() {
-    if (mode === "paste" && !form.fact_text.trim() && !files.length) return setError("请粘贴案件事实或选择至少一份材料。");
-    if (mode === "upload" && !files.length) return setError("请先选择至少一份 PDF、DOCX 或 TXT 材料。");
-    setError(""); setStep(2);
+    setStep(2);
   }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!form.title.trim()) return setError("请填写案件名称。");
-    setBusy(true); setError("");
+    if (submitting.current) return;
+    if (!form.title.trim()) {
+      titleInput.current?.focus();
+      return setError("请填写案件名称。");
+    }
+    submitting.current = true;
+    setBusy(true);
+    setError("");
+    const fields = {
+      title: form.title.trim(),
+      claimant: form.claimant.trim() || "待识别",
+      employer: form.employer.trim() || "待识别",
+      case_type: form.case_type,
+      claims: form.claims.trim(),
+      defenses: form.defenses.trim(),
+      procedural_posture: form.procedural_posture.trim(),
+    };
     try {
       let created: CaseItem;
       if (mode === "blank") {
-        created = await api<CaseItem>("/cases", { method: "POST", body: JSON.stringify({ title: form.title.trim(), claimant: form.claimant.trim() || "待识别", employer: form.employer.trim() || "待识别", case_type: form.case_type, workflow_mode: form.case_type === "劳动争议" ? "standard" : "ai_case", claims: form.claims.trim(), defenses: form.defenses.trim(), procedural_posture: form.procedural_posture.trim(), summary: "", raw_facts: "" }) });
+        created = await api<CaseItem>("/cases", {
+          method: "POST",
+          body: JSON.stringify({
+            ...fields, workflow_mode: fields.case_type === "劳动争议" ? "standard" : "ai_case",
+            summary: "", raw_facts: "",
+          }),
+        });
       } else {
         const body = new FormData();
-        body.append("title", form.title.trim()); body.append("claimant", form.claimant.trim() || "待识别"); body.append("employer", form.employer.trim() || "待识别"); body.append("case_type", form.case_type);
-        body.append("fact_text", form.fact_text.trim());
-        body.append("claims", form.claims.trim()); body.append("defenses", form.defenses.trim()); body.append("procedural_posture", form.procedural_posture.trim());
-        files.forEach((file) => body.append("files", file));
+        Object.entries(fields).forEach(([key, value]) => body.append(key, value));
+        body.append("fact_text", facts);
+        attachments.forEach((file) => body.append("files", file));
         created = await api<CaseItem>("/ai-cases", { method: "POST", body });
       }
-      router.push(`/cases/${created.id}`);
-    } catch (requestError) {
-      setError(apiErrorMessage(requestError, "案件创建未完成，请检查材料格式或后端服务状态后重试。"));
-    } finally { setBusy(false); }
+      completed.current = true;
+      draft.current = null;
+      router.replace(`/cases/${created.id}`);
+    } catch (cause) {
+      submitting.current = false;
+      setBusy(false);
+      setError(apiErrorMessage(cause, "案件创建未完成，请检查材料格式或稍后重试。"));
+    }
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <Link href="/cases" className="inline-flex items-center gap-2 text-sm text-slate-600 hover:text-court"><ArrowLeft size={16} />返回案件工作区</Link>
-      <PageHeading title={step === 1 ? "提供案件材料" : "补充案件信息"} />
-      <div className="grid gap-2 sm:grid-cols-2"><StepIndicator active={step === 1} done={step > 1} label="01 提供材料" /><StepIndicator active={step === 2} done={false} label="02 补充信息" /></div>
-
+    <div className="case-intake">
+      <Link href="/cases" className="case-intake-back" aria-disabled={busy}
+        onNavigate={(event) => { event.preventDefault(); void leave(); }}>
+        <ArrowLeft size={16} />返回案件工作区
+      </Link>
+      <PageHeading title={step === 1 ? "提供案件材料" : "补充案件信息"} action={
+        <ol className="case-intake-steps" aria-label="新建案件进度">
+          <li aria-current={step === 1 ? "step" : undefined}>
+            <span>{step === 2 ? <Check size={14} /> : "1"}</span>提供材料
+          </li>
+          <li aria-current={step === 2 ? "step" : undefined}><span>2</span>补充信息</li>
+        </ol>
+      } />
+      {resumed && dirty && <div className="case-intake-resume" role="status">已恢复未提交的案件
+        <button type="button" className="button-ghost" disabled={busy || checking} onClick={() => void leave(true)}>清空草稿</button>
+      </div>}
       {step === 1 ? (
-        <section className="space-y-5">
-          <div className="grid gap-3 md:grid-cols-3">
-            {inputModes.map((item) => {
-              const Icon = item.icon;
-              const active = mode === item.code;
-              return (
-                <button type="button" key={item.code} onClick={() => { setMode(item.code); setError(""); }} className={`reasoning-card min-h-36 text-left transition ${active ? "border-court bg-[var(--court-subtle)]" : "hover:border-court"}`}>
-                  <Icon size={20} className={active ? "text-court" : "text-slate-400"} />
-                  <h2 className="mt-4 font-semibold text-ink">{item.title}</h2>
-                </button>
-              );
-            })}
+        <section className="case-intake-panel" aria-label="案件材料">
+          <div className="case-intake-options" role="group" aria-label="材料来源">
+            {inputModes.map(({ code, icon: Icon, title }) => (
+              <button type="button" key={code} disabled={checking} aria-pressed={mode === code} onClick={() => {
+                setMode(code); setError(""); setDragging(false);
+              }}>
+                <Icon size={18} />{title}
+              </button>
+            ))}
           </div>
-          {mode === "paste" && (
-            <div className="intake-composer">
-              <div className="intake-field-heading"><div><strong>案件事实</strong></div><span>{form.fact_text.length} 字</span></div>
-              <textarea className="min-h-64 w-full rounded-md border border-line bg-white px-4 py-3 text-sm leading-7 focus:border-court" value={form.fact_text} onChange={(event) => setForm({ ...form, fact_text: event.target.value })} placeholder="填写或粘贴案情" />
-              <label className="intake-attachment">
-                <Files size={17} />
-                <span><strong>附加案件材料</strong><small>支持 PDF、DOCX、TXT、图片与扫描件 · 单次不超过 {MAX_UPLOAD_SIZE_LABEL}</small></span>
-                <span className="button-secondary">选择文件</span>
-                <input className="hidden" type="file" accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,.webp" multiple onChange={pickFiles} />
-              </label>
-              {files.length > 0 && <div className="intake-file-list">{files.map((file) => <span key={`${file.name}-${file.lastModified}`}><FileText size={13} />{file.name}</span>)}</div>}
+          {mode === "paste" && <label>
+            <span>案件事实<small>{facts.length} 字</small></span>
+            <textarea aria-label="案件事实" ref={factsInput} rows={6} value={form.fact_text} placeholder="填写或粘贴案件事实"
+              onChange={(event) => setForm({ ...form, fact_text: event.target.value })} />
+          </label>}
+          {mode === "blank" ? (
+            <div className="case-intake-blank"><FilePlus2 size={23} />仅登记案件信息，不提交案情与附件</div>
+          ) : (
+            <div>
+              <input ref={picker} type="file" hidden multiple accept={extensions.join(",")} onChange={(event) => {
+                void addFiles(event.currentTarget.files);
+                event.currentTarget.value = "";
+              }} />
+              <button type="button" ref={uploadButton} disabled={checking} className="case-intake-drop" data-dragging={dragging}
+                onClick={() => picker.current?.click()}
+                onDragOver={(event) => { event.preventDefault(); setDragging(true); }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(event) => {
+                  event.preventDefault(); setDragging(false); void addFiles(event.dataTransfer.files);
+                }}>
+                <Files size={23} />
+                <span>
+                  <strong>{mode === "paste" ? "附加案件材料" : "选择案件材料"}</strong>
+                  <small>可拖入 PDF、DOCX、TXT、JPG、PNG、WEBP · 总计 {MAX_UPLOAD_SIZE_LABEL} 以内</small>
+                </span>
+                <span>{files.length ? "继续添加" : "选择文件"}</span>
+              </button>
+              {files.length > 0 && <ul className="case-intake-files" aria-label="待上传材料">
+                {files.map((file, index) => (
+                  <li key={`${file.name}-${index}`}>
+                    <FileText size={15} /><span title={file.name}>{file.name}</span><small>{fileSize(file.size)}</small>
+                    <button type="button" disabled={checking} aria-label={`移除 ${file.name}`} onClick={() => {
+                      setFiles(files.filter((current) => current !== file)); setError("");
+                    }}><X size={15} /></button>
+                  </li>
+                ))}
+              </ul>}
             </div>
           )}
-          {mode === "upload" && (
-            <label className="flex min-h-64 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-line bg-white p-6 text-center hover:border-court">
-              <Files size={24} className="text-court" />
-              <span className="mt-3 font-medium text-ink">选择案件材料</span>
-              <span className="mt-2 text-sm text-slate-500">支持 PDF、DOCX、TXT、图片与扫描件 · 单次不超过 {MAX_UPLOAD_SIZE_LABEL}</span>
-              <input className="hidden" type="file" accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,.webp" multiple onChange={pickFiles} />
-              {files.length > 0 && (
-                <div className="mt-5 flex flex-wrap justify-center gap-2">
-                  {files.map((file) => <span className="badge bg-[var(--court-subtle)] text-court" key={`${file.name}-${file.lastModified}`}>{file.name}</span>)}
-                </div>
-              )}
-            </label>
-          )}
-          {mode === "blank" && (
-            <div className="empty-state min-h-64">
-              <FilePlus2 size={24} />
-              <div>
-                <div className="font-medium text-ink">空白案件</div>
-              </div>
-            </div>
-          )}
-          {error && <div className="rounded-md border-l-2 border-[var(--warning)] bg-[var(--warning-bg)] px-4 py-3 text-sm text-[var(--warning)]">{error}</div>}
-          <div className="flex justify-end"><button className="button-primary" type="button" onClick={continueToInfo}>继续补充信息<ArrowRight size={16} /></button></div>
+          {error && <div role="alert">{error}</div>}
+          <footer>
+            <span role="status">{attachments.length > 0 && `${attachments.length} 份材料 · ${fileSize(attachments.reduce((sum, file) => sum + file.size, 0))}`}</span>
+            <button className="button-primary" type="button" disabled={checking} onClick={continueToInfo}>
+              {checking ? <><LoaderCircle size={16} className="animate-spin" />核对材料</> : <>继续补充信息<ArrowRight size={16} /></>}
+            </button>
+          </footer>
         </section>
       ) : (
-        <form className="space-y-5" onSubmit={submit}>
-          <section className="card p-5 sm:p-6">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="案件名称" value={form.title} required onChange={(value) => setForm({ ...form, title: value })} placeholder="例如：视频二创著作权争议" />
-              <label className="block">
-                <span className="text-xs font-medium text-slate-600">案件类型</span>
-                <select className="mt-1 w-full rounded-md border border-line bg-white px-3 py-2 text-sm focus:border-court" value={form.case_type} onChange={(event) => setForm({ ...form, case_type: event.target.value })}>
-                  {["AI 著作权纠纷", "AI 肖像权纠纷", "AI 声音权益纠纷", "AI 服务责任纠纷", "知识产权", "合同纠纷", "公司纠纷", "劳动争议", "其他"].map((item) => <option key={item}>{item}</option>)}
-                </select>
-              </label>
-              <Field label="申请人" value={form.claimant} onChange={(value) => setForm({ ...form, claimant: value })} placeholder="可留空，由材料识别" />
-              <Field label="被申请人" value={form.employer} onChange={(value) => setForm({ ...form, employer: value })} placeholder="可留空，由材料识别" />
-              <label className="block sm:col-span-2"><span className="text-xs font-medium text-slate-600">诉讼请求</span><textarea className="mt-1 min-h-20 w-full rounded-md border border-line px-3 py-2 text-sm focus:border-court" value={form.claims} onChange={(event) => setForm({ ...form, claims: event.target.value })} placeholder="例如：停止传播、删除相关内容、赔偿损失及合理开支" /></label>
-              <label className="block sm:col-span-2"><span className="text-xs font-medium text-slate-600">抗辩与反请求</span><textarea className="mt-1 min-h-20 w-full rounded-md border border-line px-3 py-2 text-sm focus:border-court" value={form.defenses} onChange={(event) => setForm({ ...form, defenses: event.target.value })} placeholder="例如：已履行、逾期由对方原因造成、金额尚未结算" /></label>
-              <label className="block sm:col-span-2"><span className="text-xs font-medium text-slate-600">程序阶段</span><input className="mt-1 w-full rounded-md border border-line px-3 py-2 text-sm focus:border-court" value={form.procedural_posture} onChange={(event) => setForm({ ...form, procedural_posture: event.target.value })} placeholder="例如：起诉前协商、仲裁一审、诉讼二审" /></label>
-            </div>
-            <div className="mt-5 rounded-md bg-[var(--surface-subtle)] px-4 py-3 text-sm text-slate-600">
-              材料来源：{inputModes.find((item) => item.code === mode)?.title}{files.length ? ` · ${files.length} 份附件` : ""}
-            </div>
-          </section>
-          {error && <div className="rounded-md border-l-2 border-[var(--warning)] bg-[var(--warning-bg)] px-4 py-3 text-sm text-[var(--warning)]">{error}</div>}
-          <div className="flex flex-wrap justify-between gap-3">
-            <button className="button-secondary" type="button" onClick={() => setStep(1)}><ArrowLeft size={16} />返回材料</button>
-            <button className="button-primary" disabled={busy} type="submit"><Scale size={16} />{busy ? "正在建立工作区" : mode === "blank" ? "创建空白案件" : "创建案件并整理事实"}</button>
-          </div>
+        <form className="case-intake-panel" onSubmit={submit} aria-busy={busy}>
+          <div className="case-intake-source"><Files size={16} />{source}</div>
+          <fieldset disabled={busy}>
+            <label><span>案件名称</span>
+              <input aria-label="案件名称" autoFocus required ref={titleInput} value={form.title} maxLength={255}
+                onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="例如：视频二创著作权争议" />
+            </label>
+            <label><span>案件类型</span>
+              <select value={form.case_type} onChange={(event) => setForm({ ...form, case_type: event.target.value })}>
+                {caseTypes.map((type) => <option key={type}>{type}</option>)}
+              </select>
+            </label>
+            <label><span>申请人</span>
+              <input value={form.claimant} maxLength={120} onChange={(event) => setForm({ ...form, claimant: event.target.value })} placeholder="可留空" />
+            </label>
+            <label><span>被申请人</span>
+              <input value={form.employer} maxLength={120} onChange={(event) => setForm({ ...form, employer: event.target.value })} placeholder="可留空" />
+            </label>
+            <label><span>诉讼请求</span>
+              <textarea rows={3} value={form.claims} onChange={(event) => setForm({ ...form, claims: event.target.value })} placeholder="例如：停止传播、删除内容、赔偿损失" />
+            </label>
+            <label><span>抗辩与反请求</span>
+              <textarea rows={3} value={form.defenses} onChange={(event) => setForm({ ...form, defenses: event.target.value })} placeholder="例如：已取得授权、使用范围符合合同约定" />
+            </label>
+            <label><span>程序阶段</span>
+              <input value={form.procedural_posture} maxLength={255} onChange={(event) => setForm({ ...form, procedural_posture: event.target.value })} placeholder="例如：起诉前协商、仲裁、一审" />
+            </label>
+          </fieldset>
+          {error && <div role="alert">{error}</div>}
+          <footer>
+            <button className="button-secondary" type="button" disabled={busy} onClick={() => { setError(""); setStep(1); }}>
+              <ArrowLeft size={16} />返回材料
+            </button>
+            <button className="button-primary" disabled={busy} type="submit">
+              {busy ? <><LoaderCircle size={16} className="animate-spin" />正在建立工作区</>
+                : <><Scale size={16} />{mode === "blank" ? "创建空白案件" : "创建案件并整理事实"}</>}
+            </button>
+          </footer>
         </form>
       )}
     </div>
-  );
-}
-
-function StepIndicator({ active, done, label }: { active: boolean; done: boolean; label: string }) {
-  return (
-    <div className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm ${active ? "border-court bg-[var(--court-subtle)] text-court" : "border-line bg-white text-slate-500"}`}>
-      {done ? <Check size={15} /> : <span className="h-2 w-2 rounded-full bg-current" />}
-      {label}
-    </div>
-  );
-}
-
-function Field({ label, value, onChange, placeholder, required = false }: { label: string; value: string; onChange: (value: string) => void; placeholder: string; required?: boolean }) {
-  return (
-    <label className="block">
-      <span className="text-xs font-medium text-slate-600">{label}</span>
-      <input required={required} className="mt-1 w-full rounded-md border border-line px-3 py-2 text-sm focus:border-court" value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} />
-    </label>
   );
 }

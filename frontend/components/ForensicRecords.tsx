@@ -1,15 +1,19 @@
 "use client";
+
+import { loadCaseOverviews } from "@/lib/case-overviews";
 import { preferredMatterId } from "@/lib/content-matters";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Archive, Download, FileText, LoaderCircle, RotateCw, Save } from "lucide-react";
-import { api, type CaseOverview } from "@/lib/api";
+import { type CaseOverview } from "@/lib/api";
 import { downloadForensicFile, forensicRequest, type ForensicRun } from "@/lib/forensics";
 
 const decisions: Record<string, string> = { confirmed: "确认线索记录", needs_more: "需补充材料", rejected: "不采纳检测线索" };
 
-export function ForensicReview({ run, onChange }: { run: ForensicRun; onChange?: (run: ForensicRun) => void }) {
+export function ForensicReview({ run, onChange, reviewOnly = false }: {
+  run: ForensicRun; onChange?: (run: ForensicRun) => void; reviewOnly?: boolean;
+}) {
   const [reviewer, setReviewer] = useState("");
   const [note, setNote] = useState("");
   const [decision, setDecision] = useState("needs_more");
@@ -35,22 +39,22 @@ export function ForensicReview({ run, onChange }: { run: ForensicRun; onChange?:
   }
   return <div className="forensic-record-review" aria-busy={busy}>
     {busy && <p className="forensic-action-progress" role="status"><LoaderCircle size={16} className="animate-spin" />{busyLabel}</p>}
-    <div className="forensic-record-actions">
+    {!reviewOnly && <div className="forensic-record-actions">
       <button className="button-secondary" disabled={busy} onClick={() => void action(() => downloadForensicFile(run, "pdf"), "正在生成 PDF 报告")}><FileText size={15} />PDF 报告</button>
       <button className="button-secondary" disabled={busy} onClick={() => void action(() => downloadForensicFile(run, "zip"), "正在整理证据包")}><Download size={15} />证据包</button>
       <button className="button-secondary" disabled={busy} onClick={() => void action(() => downloadForensicFile(run, "json"))}>检测 JSON</button>
       <button className="button-secondary" disabled={busy} onClick={() => void action(() => downloadForensicFile(run, "original"))}>下载原件</button>
       {run.state === "complete" && <Link className="button-secondary" href={`/legal-docs?forensic=${run.id}&reference=${run.kind === "audio" ? "cn-ai-voice-yin" : run.kind === "video" ? "cn-shanghai-ai-face-copyright" : "cn-bic-ai-image"}`}><FileText size={15} />法律研判文书</Link>}
       {run.state === "complete" && <button className="button-secondary" disabled={busy} onClick={() => void action(async () => {
-        const rows = await api<CaseOverview[]>("/cases/overview"); const target=preferredMatterId(rows);setCases(rows);setCaseId(target?String(target):"");setArchiveOpen(true);
+        const rows = await loadCaseOverviews(); const target=preferredMatterId(rows);setCases(rows);setCaseId(target?String(target):"");setArchiveOpen(true);
       })}><Archive size={15} />归档到案件</button>}
-    </div>
+    </div>}
     {archiveOpen && <div className="forensic-archive-inline"><label>选择案件<select value={caseId} onChange={(event) => setCaseId(event.target.value)}><option value="">请选择</option>{cases.map((item) => <option key={item.case.id} value={item.case.id}>{item.case.title}</option>)}</select></label>
       <button className="button-primary" disabled={!caseId || busy} onClick={() => void action(async () => {
         const archived = await forensicRequest<{ id: number }>(`/runs/${run.id}/archive`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ case_id: Number(caseId), purpose: "真实性初筛" }) });
         setArchiveOpen(false); setMessage(`已归档为证据 #${archived.id}，待人工确认。`);
       })}>确认归档</button><button className="button-secondary" onClick={() => setArchiveOpen(false)}>取消</button></div>}
-    <details className="forensic-review-editor"><summary>人工复核与记录 {run.reviews?.length ? `（${run.reviews.length} 条）` : ""}</summary>
+    <details className="forensic-review-editor" open={reviewOnly || undefined}><summary>人工复核与记录 {run.reviews?.length ? `（${run.reviews.length} 条）` : ""}</summary>
       
       <div className="forensic-review-fields"><label>复核人<input value={reviewer} maxLength={100} onChange={(event) => setReviewer(event.target.value)} placeholder="姓名或内部编号" /></label>
         <label>复核决定<select aria-label="复核决定" value={decision} onChange={(event) => setDecision(event.target.value)}>{Object.entries(decisions).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label></div>

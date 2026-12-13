@@ -1,11 +1,13 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Play, Check } from "lucide-react";
+import { ChevronLeft, ChevronRight, Play, Check, LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { CATALOG_BY_ID, DEMO_CURATED_IDS, DEMO_REAL_IDS } from "@/lib/aigc-catalog";
 import type { Source } from "@/lib/aigc-analysis";
 
-export function AIGCDemoShelf({ active, disabled, onAnalyze }: { active: string; disabled: boolean; onAnalyze: (source: Source) => void }) {
+export function AIGCDemoShelf({ active, running, completed, disabled, onAnalyze }: {
+  active: string; running: boolean; completed: boolean; disabled: boolean; onAnalyze: (source: Source) => void;
+}) {
   const [group, setGroup] = useState<"generated" | "real">("generated");
   const [page, setPage] = useState(0);
   const ids = group === "generated" ? DEMO_CURATED_IDS : DEMO_REAL_IDS;
@@ -26,7 +28,7 @@ export function AIGCDemoShelf({ active, disabled, onAnalyze }: { active: string;
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={source.poster} alt="" loading="lazy" />
         <span><strong>{source.title}</strong><small>{source.scene} · {group === "generated" ? source.family : "真实来源"}</small></span>
-        <i>{active === id ? <Check size={16} /> : <Play size={16} />}</i>
+        <i>{active === id && running ? <LoaderCircle size={16} className="animate-spin" /> : active === id && completed ? <Check size={16} /> : <Play size={16} />}</i>
       </button>;
     })}</div>
   </section>;

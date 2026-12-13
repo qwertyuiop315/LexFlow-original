@@ -45,10 +45,8 @@ $env:LEXFLOW_BACKEND_PROXY = 'http://127.0.0.1:8785'
 $env:NEXT_TELEMETRY_DISABLED = '1'
 Push-Location $backend
 try { & $pythonExe -m alembic upgrade head; if ($LASTEXITCODE -ne 0) { throw 'Database migration failed.' } } finally { Pop-Location }
-if (-not (Test-Path -LiteralPath (Join-Path $frontend '.next\BUILD_ID'))) {
-    Push-Location $frontend
-    try { & $nodeExe node_modules/next/dist/bin/next build; if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' } } finally { Pop-Location }
-}
+& $pythonExe (Join-Path $PSScriptRoot 'local-frontend-build.py') --node $nodeExe
+if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }
 $children = @()
 try {
     $back = Start-Process -FilePath $pythonExe -ArgumentList @('-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', '8785') -WorkingDirectory $backend -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $stateDir 'logs\backend.log') -RedirectStandardError (Join-Path $stateDir 'logs\backend-error.log')

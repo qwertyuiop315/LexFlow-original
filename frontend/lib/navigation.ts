@@ -1,4 +1,4 @@
-import { AudioLines, BookOpen, BookOpenCheck, BriefcaseBusiness, FileText, Gauge, LayoutDashboard, Map, ScanFace, ScanSearch, ScanText, Scale, Settings, ShieldCheck, type LucideIcon } from "lucide-react";
+import { AudioLines, BookOpen, BookOpenCheck, BriefcaseBusiness, FileText, Film, Gauge, LayoutDashboard, Map, ScanFace, ScanSearch, ScanText, Scale, Settings, ShieldCheck, type LucideIcon } from "lucide-react";
 
 export type NavigationItem = { href: string; label: string; description: string; keywords: string; icon: LucideIcon };
 export type NavigationGroup = { id: string; label: string; icon: LucideIcon; collapsible?: boolean; items: NavigationItem[] };
@@ -14,7 +14,7 @@ export const NAVIGATION: NavigationGroup[] = [
   { id: "evidence", label: "证据工具", icon: ScanSearch, items: [
     { href: "/ocr", label: "图片与扫描件识别", description: "提取图片、扫描 PDF 中的文字", keywords: "OCR 文字识别 扫描 中文 材料 recognition", icon: ScanText },
     { href: "/aigc", label: "AI / 深伪检测", description: "对图片和视频运行本地模型初筛", keywords: "AI 成分 合成 生成 真假 检测 deepfake synthetic", icon: ScanSearch },
-    { href: "/copyright/video-verification", label: "视频二创比对", description: "比对相似片段与权利线索", keywords: "video copyright 视频 二创 版权 侵权 相似度 比对", icon: FileText },
+    { href: "/copyright/video-verification", label: "视频二创比对", description: "比对相似片段与权利线索", keywords: "video copyright 视频 二创 版权 侵权 相似度 比对", icon: Film },
     { href: "/audio", label: "音频仿声检测", description: "逐段检查语音合成与转换线索", keywords: "音频 仿声 录音 voice audio spoof AASIST 克隆", icon: AudioLines },
     { href: "/vision", label: "视频证据定位", description: "定位人物、目标与关键画面", keywords: "YOLO 人脸 追踪 证据 定位 video face tracking", icon: ScanFace },
   ] },
@@ -29,7 +29,7 @@ export const NAVIGATION: NavigationGroup[] = [
 ];
 
 export const SETTINGS_NAV: NavigationItem = { href: "/settings/ai", label: "服务设置", description: "配置分析引擎与数据来源", keywords: "settings 设置 服务 接入 模型", icon: Settings };
-export const COMMON_TOOLS = NAVIGATION.find((group) => group.id === "evidence")!.items.filter(item => item.href !== "/vision");
+export const COMMON_TOOLS = NAVIGATION.find((group) => group.id === "evidence")!.items;
 export function isNavigationActive(href: string, path: string) {
   return href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
 }

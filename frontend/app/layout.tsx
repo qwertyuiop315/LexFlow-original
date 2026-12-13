@@ -8,6 +8,7 @@ import "./demo-workflow.css";
 import "./legal-business.css";
 import "./content-matters.css";
 import "./workspace-modes.css";
+import "./desk.css";
 import { AppShell } from "@/components/AppShell";
 import { AccessGate } from "@/components/AccessGate";
 import { ConfirmationProvider } from "@/components/ConfirmationProvider";
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="zh-CN" suppressHydrationWarning>
+    <html lang="zh-CN" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} /></head>
       <body>
         <ConfirmationProvider>

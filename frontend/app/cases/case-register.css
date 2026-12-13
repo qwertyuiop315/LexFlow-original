@@ -1,0 +1,191 @@
+.case-register {
+  container: register / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.case-register .page-heading { flex-wrap: wrap; gap: 12px; }
+
+.register-views {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.register-views button,
+.register-feedback button,
+.register-summary button,
+.register-query button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 32px;
+  color: var(--court);
+  font-weight: 600;
+}
+.register-views button {
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--ink-subtle);
+  transition: background-color 180ms, color 180ms;
+}
+.register-views button:last-child { margin-left: auto; }
+.register-views button span {
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 12px;
+  font-size: 12px;
+  background: var(--surface-sunken);
+}
+.register-views button:hover { color: var(--court); background: var(--surface); }
+.register-views button[aria-pressed="true"] {
+  color: var(--court-strong);
+  background: var(--court-subtle);
+  border-color: var(--court-border);
+}
+.register-views button[aria-pressed="true"] span { background: var(--court); color: white; }
+
+.register-panel {
+  --register-pad: clamp(14px, 2cqi, 24px);
+  border: 1px solid var(--line);
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-shadow);
+  background: var(--surface);
+  overflow: clip;
+}
+.register-toolbar {
+  display: grid;
+  grid-template-columns: minmax(240px, 2.4fr) repeat(4, minmax(112px, 1fr));
+  gap: 10px;
+  padding: var(--register-pad);
+}
+.register-query, .register-toolbar select {
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  font-size: 14px;
+  background: var(--surface);
+  color: var(--ink-subtle);
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.register-query { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.register-query > svg { flex-shrink: 0; }
+.register-query input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.app-shell .register-query input:focus-visible, .register-query input:focus { outline: 0; box-shadow: none; }
+.register-query:focus-within { border-color: var(--court); box-shadow: 0 0 0 3px var(--court-subtle); }
+.register-summary, .register-feedback {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 0 var(--register-pad) 10px;
+}
+.register-summary { margin-top: -8px; justify-content: space-between; }
+.register-feedback { padding-block: 8px; background: var(--court-subtle); color: var(--court); }
+.register-feedback[role="alert"] { background: var(--danger-bg); color: var(--danger); overflow-wrap: anywhere; }
+.register-feedback button { flex: none; }
+.register-feedback span { margin-right: auto; }
+.register-empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 54px 14px;
+  border-top: 1px solid var(--line-subtle);
+  color: var(--muted);
+}
+
+.register-table {
+  width: 100%;
+  table-layout: fixed;
+  text-align: left;
+  font-size: 14px;
+  color: var(--ink-subtle);
+}
+.register-table th, .register-table td {
+  padding: 16px 10px;
+  border-top: 1px solid var(--line-subtle);
+  vertical-align: middle;
+}
+.register-table th {
+  padding-block: 12px;
+  background: var(--surface-subtle);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.register-table :is(th,td):first-child { padding-left: var(--register-pad); }
+.register-table th:nth-child(2) { width: 17%; }
+.register-table th:nth-child(3) { width: 18%; }
+.register-table th:nth-child(4) { width: 25%; }
+.register-table th:last-child { width: 58px; }
+.register-table tbody tr { cursor: pointer; transition: background-color 160ms; }
+.register-table tbody tr:is(:hover, :focus-within) { background: var(--surface-subtle); }
+.register-table td > :is(a, small, span:not(.status-badge)) {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.register-table a { color: var(--ink); font-weight: 600; font-size: 15px; }
+.register-table a:hover { color: var(--court); text-decoration: underline; text-underline-offset: 3px; }
+.register-table small { margin-top: 6px; font-size: 12px; color: var(--muted); }
+.register-table .status-badge { font-size: 12px; }
+.register-pending { color: var(--warning); font-weight: 600; }
+.register-table .row-menu-trigger { height: 36px; width: 36px; }
+.register-table .row-menu-trigger:hover { color: var(--court); background: var(--court-subtle); }
+.case-register-menu.row-menu { background: var(--surface); z-index: 120; }
+
+@container register (max-width: 805px) {
+  .register-toolbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .register-query { grid-column: 1 / -1; }
+  .register-table :is(th, td):nth-child(4) { display: none; }
+  .register-table th:nth-child(2) { width: 23%; }
+  .register-table th:nth-child(3) { width: 152px; }
+}
+@container register (max-width: 600px) {
+  .app-shell .case-register .page-heading h1 { font-size: 25px; }
+  .app-shell .case-register .page-heading :is(.button-primary, .button-secondary) { padding-inline: 10px; }
+  .register-toolbar, .register-views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .register-views button { padding-inline: 4px; border-color: var(--line); }
+  .register-views button:last-child { margin-left: 0; }
+  .register-table, .register-table tbody { display: block; }
+  .register-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .register-table tbody tr {
+    padding: 16px var(--register-pad);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: start;
+    border-top: 1px solid var(--line);
+  }
+  .register-table td, .register-table td:first-child { min-width: 0; border: 0; padding: 0; }
+  .register-table td:first-child { grid-area: 1 / 1 / 2 / -1; padding-right: 42px; }
+  .register-table td:first-child > a { white-space: normal; overflow-wrap: anywhere; }
+  .register-table td:nth-child(3) { text-align: right; }
+  .register-table td:last-child { grid-area: 1 / 2; justify-self: end; }
+  .register-table small { margin-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .register-views button, .register-table tbody tr { transition: none; }
+}

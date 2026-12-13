@@ -239,20 +239,23 @@ async function installPublishedComparisonFixture(page: Page) {
 
 test("matter desk loads actionable case data", async ({ page }) => {
   const errors = collectPageErrors(page);
-  const memoryResponse = page.waitForResponse((response) => response.url().endsWith("/memory") && response.request().resourceType() === "fetch" && response.status() === 200);
+  const response = page.waitForResponse(res => res.url().endsWith("/cases/overview") && res.ok());
   await page.goto("/");
-
-  await expect(page.getByRole("heading", { name: "案件工作台" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "优先案件" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "待办队列" })).toBeVisible();
-  await expect(page.locator(".workspace-overview").getByRole("link", { name: /AI 成分分析/ })).toBeVisible();
-  await expect(page.locator(".workspace-overview").getByRole("link", { name: /全球 AI 案例地图/ })).toBeVisible();
-  await expect(page.locator(".workspace-overview").getByRole("link", { name: /AI 内容核验/ })).toBeVisible();
-  await expect(page.getByText("李某诉刘某AI生成图片著作权侵权案").first()).toBeVisible();
-  await expect(page.getByText("大模型训练数据来源及输出复现争议").first()).toBeVisible();
-  await expect(page.locator(".desk-metric").filter({ hasText: "全部案件" })).toContainText("13");
-  const memories = await (await memoryResponse).json();
-  await expect(page.locator(".desk-metric").filter({ hasText: "法律记忆" }).locator("strong")).toHaveText(String(memories.length));
+  const rows = await (await response).json();
+  await expect(page.getByRole("heading", { name: "工作台", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "近期案件" })).toBeVisible();
+  await expect(page.locator(".desk-tools .desk-row")).toHaveCount(5);
+  if (rows.length < 100) await expect(page.locator(".desk-stats [data-stat=all] strong")).toHaveText(String(rows.length));
+  await page.getByRole("button", { name: "切换为企业法务模式" }).click();
+  await expect(page).toHaveURL(/\/corporate$/);
+  await expect(page.locator(".desk-actions a").first()).toHaveAttribute("href", "/content-matters");
+  await page.getByRole("button", { name: "切换为执业律师模式" }).click();
+  await expect(page).toHaveURL(/\/lawyer$/);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "执业律师工作台" })).toBeVisible();
+  await page.getByRole("link", { name: "审阅案件" }).click();
+  await expect(page).toHaveURL(/view=pending/);
+  await expect(page.locator(".register-views button[aria-pressed=true]")).toContainText("待确认");
   await assertNoHorizontalOverflow(page);
   expect(errors).toEqual([]);
 });
@@ -262,26 +265,26 @@ test("AI legal case map connects filters, graph views, analysis and updates", as
   await page.goto("/ai-case-map");
 
   await expect(page.getByRole("heading", { name: "AI 法律案例地图" })).toBeVisible();
-  await expect(page.locator(".case-map-region-card")).toHaveCount(3);
-  await expect(page.locator(".region-card-cn")).toContainText("14案例坐标");
-  await page.locator(".region-card-cn").click();
+  await expect(page.locator(".atlas-regions a")).toHaveCount(3);
+  await expect(page.locator(".atlas-regions a").first()).toContainText("15 个案例");
+  await page.locator(".atlas-regions a").first().click();
 
   await expect(page.getByRole("heading", { name: "中国 AI 法律案例地图", exact: true })).toBeVisible();
   await expect(page.locator(".regional-admin-boundaries path")).toHaveCount(35);
-  await expect(page.locator(".case-map-filters > strong")).toHaveText("14 个坐标");
-  await expect(page.locator(".regional-case-hit")).toHaveCount(14);
+  await expect(page.locator(".case-map-filters > strong")).toHaveText("15 个案例");
+  await expect(page.locator(".regional-case-hit")).toHaveCount(15);
   await page.getByRole("button", { name: "争点关系" }).click();
   await expect(page.locator(".case-map-canvas")).toHaveAttribute("data-view", "relations");
   await page.locator(".regional-case-hit").nth(1).click();
   await expect(page.locator(".case-map-detail h2")).toBeVisible();
   await expect(page.getByRole("heading", { name: "实务解析" })).toBeVisible();
-  await expect(page.getByText("15 秒增量更新，程序与裁判分层。")).toBeVisible();
+  await expect(page.getByRole("button", { name: "查看区域全部更新" })).toBeVisible();
   await assertNoHorizontalOverflow(page);
 
   await page.goto("/ai-case-map/united-states");
   await expect(page.getByRole("heading", { name: "美国 AI 法律案例地图", exact: true })).toBeVisible();
   await expect(page.locator(".regional-admin-boundaries path")).toHaveCount(52);
-  await expect(page.locator(".case-map-filters > strong")).toHaveText("33 个坐标");
+  await expect(page.locator(".case-map-filters > strong")).toHaveText("33 个案例");
   await assertNoHorizontalOverflow(page);
 
   await page.goto("/ai-case-map/europe");
@@ -291,7 +294,7 @@ test("AI legal case map connects filters, graph views, analysis and updates", as
   await england.focus();
   await england.press("Enter");
   await expect(page.locator(".active-admin-filter")).toHaveText("England×");
-  await expect(page.locator(".case-map-filters > strong")).toHaveText("2 个坐标");
+  await expect(page.locator(".case-map-filters > strong")).toHaveText("2 个案例");
   await assertNoHorizontalOverflow(page);
 
   expect(errors).toEqual([]);
@@ -570,4 +573,67 @@ test("private material proxy download carries the workspace access header", asyn
   expect(download.suggestedFilename()).toBe(documentItem.original_filename);
   await assertNoHorizontalOverflow(page);
   expect(errors).toEqual([]);
+});
+
+test("workspace continuity across tools and form tabs", async ({ page }) => {
+  await page.goto("/cases/new");
+  await page.getByLabel("案件事实").fill("待办材料");
+  await page.locator('input[type="file"]').setInputFiles([
+    { name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("test") },
+    { name: "b.txt", mimeType: "text/plain", buffer: Buffer.from("test") },
+  ]);
+  await expect(page.locator(".case-intake-files li")).toHaveCount(1);
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox", { name: "搜索操作" }).fill("法律文书");
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("本案事实")).toBeVisible();
+  await page.getByLabel("本案事实").fill("保留输入");
+  await page.getByRole("button", { name: "案件文书", exact: true }).click();
+  await page.getByRole("button", { name: "文书起草" }).click();
+  await expect(page.getByLabel("本案事实")).toHaveValue("保留输入");
+  await page.goBack();
+  await expect(page.getByLabel("案件事实")).toHaveValue("待办材料");
+  await expect(page.locator(".case-intake-files li")).toHaveCount(1);
+  await page.getByRole("button", { name: "清空草稿" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "清空草稿" }).click();
+  await expect(page.getByLabel("案件事实")).toHaveValue("");
+  await expect(page.locator(".case-intake-files li")).toHaveCount(0);
+  await assertNoHorizontalOverflow(page);
+});
+
+test("workspace map resolves a matching case without the live feed", async ({ page }) => {
+  await page.route("**/flagship/ai-case-map/updates*", route => route.fulfill({ status: 500, body: "offline" }));
+  await page.goto("/ai-case-map");
+  await page.getByLabel("检索全部司法区域").fill("北京 殷某");
+  const hit = page.locator(".atlas-results a").first();
+  await expect(hit).toContainText("殷某");
+  await hit.click();
+  await expect(page.locator("#dossier h2")).toContainText("殷某");
+  await page.reload();
+  await expect(page.locator("#dossier h2")).toContainText("殷某");
+  await assertNoHorizontalOverflow(page);
+});
+
+test("workspace counts older cases and keeps search available if memory fails", async ({ page }) => {
+  const rows = Array.from({length: 101}, (_, i) => ({
+    case: { id: i + 1, title: `检索样例 ${i + 1}`, created_at: "2026-01-02T10:00:00", report_version: 0 },
+    pending_count: 0, legal_document_count: 0, stage_label: "材料处理", status: "pending_review",
+  }));
+  await page.route("**/cases/overview*", route => {
+    const offset = Number(new URL(route.request().url()).searchParams.get("offset"));
+    return route.fulfill({ json: rows.slice(offset, offset + 100) });
+  });
+  await page.route("**/cases", route => route.fulfill({ json: rows.map(row => row.case) }));
+  await page.route("**/memory", route => route.fulfill({ status: 500, body: "offline" }));
+  await page.goto("/");
+  await expect(page.locator(".desk-stats [data-stat=all] strong")).toHaveText("101");
+  await expect(page.locator(".desk-stats [data-stat=pending] strong")).toHaveText("101");
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox", { name: "搜索操作" }).fill("ＬＦ－１０１");
+  await expect(page.getByRole("option")).toContainText("检索样例 101");
+  await expect(page.getByRole("dialog")).toContainText("法律记忆暂不可用");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
 });

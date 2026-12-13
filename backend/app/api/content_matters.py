@@ -7,7 +7,7 @@ from urllib.parse import urlencode
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 from sqlalchemy import or_
 
 from .. import models, schemas
@@ -55,9 +55,20 @@ def registered_scenario(db, case):
     return next((s for s in SCENARIOS if (record.record_type == "核验任务:" + s["id"] if record else s["case_type"] == case.case_type)), None)
 
 
+def comparison_summary(value: dict) -> str:
+    items = value.get("comparisons") or []
+    if not items or not all("compared_samples" in item and "matched_samples" in item for item in items):
+        return "片段比对已完成"
+    total = sum(item["compared_samples"] for item in items)
+    matched = sum(item["matched_samples"] for item in items)
+    return f"{len(items)} 份比对视频 · {total} 个采样点中 {matched} 个匹配"
+
+
 def verified_records(db, case, scenario):
-    rows = db.query(models.EvidenceArtifact).filter(models.EvidenceArtifact.case_id == case.id,
-        models.EvidenceArtifact.deleted_at.is_(None), models.EvidenceArtifact.status.in_(["pending_review", "confirmed"])).all()
+    rows = db.query(models.EvidenceArtifact).options(selectinload(models.EvidenceArtifact.reviews)).filter(
+        models.EvidenceArtifact.case_id == case.id, models.EvidenceArtifact.deleted_at.is_(None),
+        models.EvidenceArtifact.status.in_(["pending_review", "confirmed"])
+    ).order_by(models.EvidenceArtifact.id).all()
     records, unavailable = [], []
     seen = set()
     for artifact in rows:
@@ -81,10 +92,12 @@ def verified_records(db, case, scenario):
         if run_id in seen:
             continue
         seen.add(run_id)
+        review = max(artifact.reviews, key=lambda item: (item.reviewed_at, item.id), default=None)
         records.append({"id":artifact.id, "run_id":run_id, "title":artifact.title, "status":artifact.status,
+            "latest_review": {key: getattr(review, key) for key in ("decision", "reviewer", "note", "reviewed_at")} if review else None,
             "kind":"comparison" if comparison else value["kind"], "source_sha256":source,
             "result_sha256":value["result_sha256"], "engine":artifact.engine,
-            "conclusion":value.get("summary", {}).get("title", "片段比对已完成")})
+            "conclusion":comparison_summary(value) if comparison else value.get("summary", {}).get("title", "检测已完成")})
     return records, unavailable
 
 
@@ -96,7 +109,7 @@ def overview(db, case, scenario):
     confirmed = sum(r["status"] == "confirmed" for r in records)
     params = {"matter":case.id, "reference":scenario["reference"]}
     if records:
-        latest = records[-1]
+        latest = next((r for r in reversed(records) if r["status"] == "confirmed"), records[-1])
         params["comparison" if latest["kind"] == "comparison" else "forensic"] = latest["run_id"]
     legal_href = "/legal-docs?" + urlencode(params)
     tool_href = scenario["tool"] + "?" + urlencode({"matter":case.id})
@@ -113,7 +126,7 @@ def overview(db, case, scenario):
         "metrics":{"originals":len({d.checksum or f"document:{d.id}" for d in originals}|{r["source_sha256"] for r in records}), "analyses":len(records),
             "confirmed":confirmed, "documents":len(reports)}, "records":records,
         "unavailable_artifact_ids":unavailable, "legal_href":legal_href, "tool_href":tool_href,
-        "documents":[{"id":d.id,"title":d.filename} for d in reports]}
+        "documents":[{"id":d.id,"title":d.filename,"report_id":from_json(d.parsed_json, {}).get("report_id")} for d in reports]}
 
 
 class MatterCreate(BaseModel):

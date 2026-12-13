@@ -44,7 +44,7 @@ try {
     $env:NEXT_PUBLIC_LOCAL_WORKBENCH = 'true'
     $env:LEXFLOW_BACKEND_PROXY = 'http://127.0.0.1:8785'
     $env:NEXT_TELEMETRY_DISABLED = '1'
-    & node node_modules/next/dist/bin/next build
+    & (Join-Path $root 'backend\.venv\Scripts\python.exe') (Join-Path $PSScriptRoot 'local-frontend-build.py') --node (Get-Command node).Source --force
     if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }
 } finally { Pop-Location }
 Write-Host 'Setup complete. Run start-local-windows.ps1.'

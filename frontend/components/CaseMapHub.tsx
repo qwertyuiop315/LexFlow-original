@@ -1,161 +1,94 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import {
-  ArrowRight,
-  CheckCircle2,
-  Globe2,
-  MapPinned,
-  Radio,
-  RefreshCw,
-} from "lucide-react";
-import { api, type AICaseMapCatalog, type AICaseMapLiveUpdates } from "@/lib/api";
+import { useEffect, useState } from "react";
+import { ArrowRight, Globe2, RefreshCw, Search, X } from "lucide-react";
+import { api, type AICaseMapCase, type AICaseMapCatalog, type AICaseMapLiveUpdates } from "@/lib/api";
 
-const REGION_CARDS = [
-  {
-    key: "CN",
-    route: "/ai-case-map/china",
-    index: "01",
-    title: "中国",
-    english: "CHINA",
-    description: "版权、人格权与平台责任。",
-    regions: ["CN"],
-    admin: "35 个省级行政区",
-  },
-  {
-    key: "US",
-    route: "/ai-case-map/united-states",
-    index: "02",
-    title: "美国",
-    english: "UNITED STATES",
-    description: "训练数据、新闻、图像与音乐。",
-    regions: ["US"],
-    admin: "50 州、特区与属地",
-  },
-  {
-    key: "EUROPE",
-    route: "/ai-case-map/europe",
-    index: "03",
-    title: "欧洲",
-    english: "EUROPE",
-    description: "裁判、监管与跨境训练。",
-    regions: ["UK", "DE", "EU"],
-    admin: "国家与欧盟双层视图",
-  },
-] as const;
+const REGIONS = [
+  { route: "/ai-case-map/china", title: "中国", english: "CHINA", codes: ["CN"] },
+  { route: "/ai-case-map/united-states", title: "美国", english: "UNITED STATES", codes: ["US"] },
+  { route: "/ai-case-map/europe", title: "欧洲", english: "EUROPE", codes: ["UK", "DE", "EU"] },
+];
+
+function regionFor(item: AICaseMapCase) {
+  return REGIONS.find(region => region.codes.includes(item.region));
+}
+
+function caseLink(item: AICaseMapCase) {
+  return regionFor(item)!.route + "?case=" + encodeURIComponent(item.id);
+}
 
 export function CaseMapHub() {
   const [catalog, setCatalog] = useState<AICaseMapCatalog | null>(null);
   const [live, setLive] = useState<AICaseMapLiveUpdates | null>(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [reload, setReload] = useState(0);
+  const [query, setQuery] = useState("");
 
-  async function load() {
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    setLoading(true);
     setError("");
-    try {
-      const [catalogPayload, livePayload] = await Promise.all([
-        api<AICaseMapCatalog>("/flagship/ai-case-map"),
-        api<AICaseMapLiveUpdates>("/flagship/ai-case-map/updates"),
-      ]);
-      setCatalog(catalogPayload);
-      setLive(livePayload);
-    } catch {
-      setError("区域案例地图资料暂时无法读取。");
-    }
-  }
+    const sources = api<AICaseMapCatalog>("/flagship/ai-case-map", { signal })
+      .then(data => { if (!signal.aborted) setCatalog(data); });
+    const updates = api<AICaseMapLiveUpdates>("/flagship/ai-case-map/updates", { signal })
+      .then(data => { if (!signal.aborted) setLive(data); });
+    Promise.allSettled([sources, updates]).then(([base, feed]) => {
+      if (signal.aborted) return;
+      if (base.status === "rejected") setError("案例目录读取失败");
+      else if (feed.status === "rejected") { setLive(null); setError("同步失败，当前为内置资料"); }
+      setLoading(false);
+    });
+    return () => controller.abort();
+  }, [reload]);
 
-  useEffect(() => { void load(); }, []);
-
-  const recentUpdates = useMemo(
-    () => [...(live?.items.length ? live.items : catalog?.updates ?? [])].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5),
-    [catalog, live],
-  );
-
-  return (
-    <div className="case-map-hub">
-      <header className="case-map-hub-hero">
-        <div className="case-map-hub-hero-copy">
-          <h1>AI 法律案例地图</h1>
-
-        </div>
-        <div className="case-map-hub-orbit" aria-hidden="true">
-          <div className="hub-orbit-core">
-            <Globe2 size={46} />
-            <span><strong>{catalog?.summary.case_count ?? "—"}</strong> 案例</span>
-          </div>
-          <i /><i /><i />
-        </div>
-      </header>
-
-      <section className="case-map-hub-status" aria-label="案例地图资料状态">
-        <div className="hub-status-live" role="status"><Radio size={14} /><span><strong>{error ? "资料同步失败" : catalog ? "案例资料已载入" : "正在读取案例资料"}</strong></span></div>
-        <div><CheckCircle2 size={14} /><span><strong>{catalog?.summary.case_count ?? 0} 个案例</strong><small>{catalog?.summary.source_count ?? 0} 项来源</small></span></div>
-        <button type="button" onClick={() => void load()} aria-label="同步案例地图资料"><RefreshCw size={14} />同步资料</button>
-      </section>
-
-      {error && <div className="flagship-error"><span>{error}</span><button onClick={() => void load()}><RefreshCw size={14} />重试</button></div>}
-
-      <div className="case-map-region-heading">
-        <div>
-          <h2>选择司法区域</h2>
-        </div>
-
-      </div>
-
-      <section className="case-map-region-grid" aria-label="选择案例地图区域">
-        {REGION_CARDS.map((card) => {
-          const cases = catalog?.cases.filter((item) => card.regions.includes(item.region as never)) ?? [];
-          const updates = (live?.items ?? []).filter((item) => cases.some((caseItem) => caseItem.id === item.case_id));
-          return (
-            <Link key={card.key} href={card.route} className={`case-map-region-card region-card-${card.key.toLowerCase()}`}>
-              <div className="region-card-heading">
-                <span>{card.index}</span>
-              </div>
-              <div className="region-card-map" aria-hidden="true">
-                <i /><i /><i /><i />
-                <MapPinned size={31} />
-              </div>
-              <div className="region-card-copy">
-                <h2>{card.title}</h2>
-
-              </div>
-              <div className="region-card-metrics">
-                <span><strong>{cases.length}</strong>案例</span>
-                <span><strong>{new Set(cases.map((item) => item.admin_code)).size}</strong>行政区</span>
-                <span><strong>{updates.length}</strong>更新</span>
-              </div>
-              <footer><span>{card.admin}</span><strong>进入区域地图<ArrowRight size={15} /></strong></footer>
-            </Link>
-          );
-        })}
-      </section>
-
-      <section className="case-map-hub-updates">
-        <div className="hub-update-heading">
-          <h2>资料更新</h2>
-
-        </div>
-        <div className="hub-update-list">
-          {recentUpdates.map((update, index) => {
-            const linkedCase = catalog?.cases.find((item) => item.id === update.case_id);
-            const regionCard = REGION_CARDS.find((item) => item.regions.includes(linkedCase?.region as never));
-            return (
-              <Link key={update.id} href={regionCard?.route ?? "/ai-case-map"}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <time>{update.date}</time>
-                <div><strong>{update.title}</strong><small>{linkedCase?.short_title} · {linkedCase?.city}</small></div>
-                <ArrowRight size={14} />
-              </Link>
-            );
-          })}
-          {!recentUpdates.length && (
-            <div className="hub-update-empty">
-              <RefreshCw size={15} />
-              <span>暂无更新</span>
-            </div>
-          )}
-        </div>
-      </section>
+  const cases = (catalog?.cases ?? []).filter(regionFor);
+  const updates = (live?.items?.length ? live.items : catalog?.updates ?? [])
+    .flatMap(update => {
+      const item = cases.find(entry => entry.id === update.case_id);
+      return item ? [{ item, update }] : [];
+    }).sort((a,b) => b.update.date.localeCompare(a.update.date));
+  const keywords = query.normalize("NFKC").trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = keywords.length ? cases.filter(item => {
+    const text = [item.title, item.short_title, item.case_number, item.court, item.city, item.admin_name, item.jurisdiction,
+      regionFor(item)?.title, item.topic_label, item.technology, item.question, item.holding].join(" ").normalize("NFKC").toLowerCase();
+    return keywords.every(word => text.includes(word));
+  }) : [];
+  return <div className="case-map-hub atlas">
+    <header className="atlas-top">
+      <div><h1>AI 法律案例地图</h1><span role="status">{error || (catalog ? `${catalog.summary.case_count} 个案例 · ${catalog.summary.source_count} 项来源` : "正在读取案例")}</span></div>
+      <button type="button" disabled={loading} className="button-secondary" onClick={() => setReload(n => n + 1)}>
+        <RefreshCw size={15} className={loading ? "animate-spin" : ""}/>{loading ? "同步中" : "同步资料"}
+      </button>
+    </header>
+    <div className="atlas-search">
+      <Search size={18} />
+      <input type="search" value={query} aria-label="检索全部司法区域" placeholder="搜索案名、案号、法院或争点" onChange={event => setQuery(event.target.value)} />
+      {query && <button type="button" aria-label="清空搜索" onClick={() => setQuery("")}><X size={17} /></button>}
     </div>
-  );
+    {!keywords.length && <section className="atlas-regions" aria-label="选择案例地图区域">
+      {REGIONS.map(region => {
+        const items = cases.filter(item => region.codes.includes(item.region));
+        return <Link key={region.route} href={region.route}>
+          <Globe2 size={134} strokeWidth={.47} aria-hidden="true"/>
+          <small>{region.english}</small><h2>{region.title}</h2>
+          <span>{catalog ? `${items.length} 个案例 · ${new Set(items.map(item => item.admin_code)).size} 个区域` : "—"}<ArrowRight size={18} /></span>
+        </Link>;
+      })}
+    </section>}
+    <section className="atlas-results" aria-label="案例列表">
+      <h2 aria-live="polite">{keywords.length ? `检索结果 · ${matches.length}` : "近期更新"}</h2>
+      {(keywords.length ? matches.map(item => ({ item, title: item.title, date: item.updated_at }))
+        : updates.slice(0, 8).map(({item,update}) => ({item,title:update.title,date:update.date})))
+        .map(({ item, title, date }, index) => <Link key={`${item.id}-${index}`} href={caseLink(item)}>
+          <time>{date.slice(0,10)}</time>
+          <div><strong>{title}</strong><small>{item.city} · {item.court}</small></div>
+          <span>{item.topic_label}</span><ArrowRight size={16}/>
+        </Link>)}
+      {!(keywords.length ? matches : updates).length && <p role="status">{loading ? "正在读取…" : keywords.length ? "没有匹配的案例" : "暂无更新"}</p>}
+    </section>
+  </div>;
 }

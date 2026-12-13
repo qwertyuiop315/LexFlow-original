@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { api, type CaseItem, type MemoryItem } from "@/lib/api";
 import { NAVIGATION, SETTINGS_NAV } from "@/lib/navigation";
+import { useWorkspaceMode } from "@/components/WorkspaceMode";
+import { workspaceModeHome } from "@/lib/workspace-mode";
 import {
   BookOpenCheck,
   BriefcaseBusiness,
@@ -39,18 +41,19 @@ const COMMANDS: CommandItem[] = [
 export function GlobalCommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter();
   const pathname = usePathname();
+  const { mode } = useWorkspaceMode();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [records, setRecords] = useState<CommandItem[]>([]);
-  const [indexState, setIndexState] = useState<"loading" | "ready" | "error">("loading");
+  const [indexState, setIndexState] = useState("");
   const dialogRef = useRef<HTMLElement>(null);
 
   const filtered = useMemo(() => {
-    const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const tokens = query.normalize("NFKC").trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (!tokens.length) return [...COMMANDS.slice(0, 7), ...records.slice(0, 4)];
     return [...COMMANDS, ...records].filter((item) =>
-      tokens.every((token) => `${item.label} ${item.description} ${item.keywords}`.toLowerCase().includes(token)),
+      tokens.every((token) => `${item.label} ${item.description} ${item.keywords}`.normalize("NFKC").toLowerCase().includes(token)),
     ).sort((a, b) => {
       const score = (item: CommandItem) => tokens.reduce((sum, token) => {
         const label = item.label.toLowerCase();
@@ -65,10 +68,14 @@ export function GlobalCommandPalette({ open, onOpenChange }: { open: boolean; on
 
   useEffect(() => {
     if (!open) return;
-    let active = true;
-    setIndexState("loading");
-    Promise.all([api<CaseItem[]>("/cases"), api<MemoryItem[]>("/memory")]).then(([cases, memories]) => {
-      if (!active) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    setIndexState("正在读取索引");
+    setRecords([]);
+    Promise.allSettled([api<CaseItem[]>("/cases", { signal }), api<MemoryItem[]>("/memory", { signal })]).then(([caseResult, memoryResult]) => {
+      if (signal.aborted) return;
+      const cases = caseResult.status === "fulfilled" ? caseResult.value.filter(item => !item.deleted_at) : [];
+      const memories = memoryResult.status === "fulfilled" ? memoryResult.value : [];
       setRecords([
         ...cases.map((item) => ({ href: `/cases/${item.id}`, label: item.title,
           description: `${item.case_no || `LF-${item.id}`} · ${item.case_type}`,
@@ -78,9 +85,10 @@ export function GlobalCommandPalette({ open, onOpenChange }: { open: boolean; on
           description: item.category, keywords: `${item.legal_issue} ${item.tags.join(" ")} ${item.rule_summary}`,
           icon: BookOpenCheck, category: "法律记忆" })),
       ]);
-      setIndexState("ready");
-    }).catch(() => { if (active) { setRecords([]); setIndexState("error"); } });
-    return () => { active = false; };
+      const missing = [caseResult.status === "rejected" && "案件", memoryResult.status === "rejected" && "法律记忆"].filter(Boolean);
+      setIndexState(missing.length ? missing.join("、") + "暂不可用" : `${cases.length} 个案件 · ${memories.length} 条法律记忆`);
+    });
+    return () => controller.abort();
   }, [open]);
 
   useEffect(() => {
@@ -112,7 +120,7 @@ export function GlobalCommandPalette({ open, onOpenChange }: { open: boolean; on
 
   function navigate(item: CommandItem) {
     onOpenChange(false);
-    router.push(item.href);
+    router.push(item.href === "/" && mode ? workspaceModeHome(mode) : item.href);
   }
 
   if (!open) return null;
@@ -126,13 +134,15 @@ export function GlobalCommandPalette({ open, onOpenChange }: { open: boolean; on
         aria-modal="true"
         aria-labelledby="command-palette-title"
         onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
           if (event.key === "Escape") onOpenChange(false);
           if (event.key === "Tab") {
-            const elements = dialogRef.current?.querySelectorAll<HTMLElement>("button:not(:disabled),input");
+            const elements = dialogRef.current?.querySelectorAll<HTMLElement>("button:not(:disabled):not([tabindex='-1']),input");
             const first = elements?.[0], last = elements?.[elements.length - 1];
             if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
             else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
           }
+          if (event.target !== inputRef.current) return;
           if (event.key === "ArrowDown") {
             event.preventDefault();
             setActiveIndex((index) => filtered.length ? (index + 1) % filtered.length : 0);
@@ -152,7 +162,7 @@ export function GlobalCommandPalette({ open, onOpenChange }: { open: boolean; on
             <span className="command-palette-mark"><Command size={17} /></span>
             <div className="min-w-0">
               <h2 id="command-palette-title" className="text-sm font-semibold text-ink">工作区检索</h2>
-              <p className="text-xs text-slate-500">{indexState === "loading" ? "正在读取索引" : indexState === "error" ? "案件索引不可用" : `${records.length} 条案件与法律记忆`}</p>
+              <p className="text-xs text-slate-500" role="status">{indexState}</p>
             </div>
           </div>
           <button type="button" className="button-ghost h-8 w-8 p-0" aria-label="关闭快速操作" onClick={() => onOpenChange(false)}><X size={16} /></button>
@@ -164,15 +174,19 @@ export function GlobalCommandPalette({ open, onOpenChange }: { open: boolean; on
             ref={inputRef}
             value={query}
             onChange={(event) => { setQuery(event.target.value); setActiveIndex(0); }}
-            placeholder="搜索功能或案件"
+            placeholder="搜索功能、案号、当事人或法律记忆"
             aria-label="搜索操作"
-            role="searchbox"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="true"
+            aria-controls="command-results"
+            aria-activedescendant={filtered[activeIndex] ? `command-result-${activeIndex}` : undefined}
             autoComplete="off"
           />
           <kbd>Esc</kbd>
         </div>
 
-        <div className="command-palette-list" role="listbox" aria-label="可用操作">
+        <div className="command-palette-list" role="listbox" id="command-results" aria-label="可用操作">
           {filtered.map((item, index) => {
             const Icon = item.icon;
             const active = index === activeIndex;
@@ -181,7 +195,10 @@ export function GlobalCommandPalette({ open, onOpenChange }: { open: boolean; on
                 type="button"
                 role="option"
                 aria-selected={active}
-                key={item.href}
+                key={`${item.href}-${index}`}
+                id={`command-result-${index}`}
+                tabIndex={-1}
+                onMouseDown={event => event.preventDefault()}
                 className={`command-palette-item ${active ? "command-palette-item-active" : ""}`}
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => navigate(item)}

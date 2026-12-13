@@ -1,4 +1,6 @@
 "use client";
+
+import { loadCaseOverviews } from "@/lib/case-overviews";
 import { preferredMatterId } from "@/lib/content-matters";
 
 import Link from "next/link";
@@ -47,7 +49,7 @@ export function VideoRightsWorkbench() {
   useEffect(() => {
     const abort = new AbortController();
     api<Run[]>("/vision/comparisons/runs", { signal: abort.signal }).then(setHistory).catch(() => {});
-    api<CaseOverview[]>("/cases/overview", { signal: abort.signal }).then(rows=>{const target=preferredMatterId(rows);setMatters(rows);if(target)setMatterId(String(target));}).catch(e=>{if(!abort.signal.aborted)setError(e.message);});
+    loadCaseOverviews(abort.signal).then(rows=>{const target=preferredMatterId(rows);setMatters(rows);if(target)setMatterId(String(target));}).catch(e=>{if(!abort.signal.aborted)setError(e.message);});
     return () => abort.abort();
   }, []);
   useEffect(() => {

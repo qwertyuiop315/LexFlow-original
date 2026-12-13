@@ -10,17 +10,6 @@
 .workspace-mode-switch > button:focus-visible { outline-offset: -2px; }
 .workspace-drawer-mode { padding: 0 15px 12px; }
 .workspace-mobile-mode { display: none; }
-.home-mode-entries { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
-.home-heading-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; }
-.home-mode-entry { display: flex; align-items: center; gap: 14px; min-width: 0; min-height: 92px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); transition: border-color 180ms, background-color 180ms, box-shadow 180ms; }
-.home-mode-entry:hover, .home-mode-entry.is-selected { border-color: var(--court-border); background: var(--court-subtle); }
-.home-mode-entry.is-selected { box-shadow: inset 3px 0 var(--court); }
-.home-mode-entry > svg:first-child { width: 22px; height: 22px; flex-shrink: 0; color: var(--court); }
-.home-mode-entry > svg:last-child { margin-left: auto; flex-shrink: 0; color: var(--muted); width: 17px; height: 17px; }
-.home-mode-entry > div, .home-mode-entry > span { display: grid; gap: 5px; min-width: 0; }
-.home-mode-entry strong { font-size: 16px; font-weight: 600; color: var(--ink); }
-.home-mode-entry p, .home-mode-entry small { margin: 0; font-size: 12px; line-height: 1.65; color: var(--muted); overflow-wrap: anywhere; }
-.home-mode-entry [data-entry-note] { color: var(--court); font-size: 11px; }
 @media (max-width:1099px) {
   .workspace-mobile-mode { display: flex; justify-content: flex-end; padding: 13px 24px 0; }
   .workspace-mobile-mode .workspace-mode-switch { min-width: 244px; max-width: 100%; border-color: var(--line); background: var(--surface-subtle); }
@@ -29,15 +18,6 @@
   .workspace-mobile-mode .workspace-mode-switch > button[aria-pressed="true"] { background: var(--court-subtle); color: var(--court); }
 }
 @media (max-width:600px) {
-  .app-shell .workbench-mode-home .home-heading { flex-direction: column; align-items: stretch; gap: 10px; }
-  .workbench-mode-home .home-heading-actions > a { flex: 1; }
-  .home-heading-actions { width: 100%; justify-content: flex-start; }
-  .home-mode-entries { gap: 10px; }
-  .home-mode-entry { min-height: 110px; padding: 14px 12px; align-items: flex-start; gap: 9px; }
-  .home-mode-entry > svg:first-child { display: none; }
-  .home-mode-entry > svg:last-child { width: 14px; height: 14px; margin-top: 4px; }
-  .home-mode-entry strong { font-size: 15px; }
-  .home-mode-entry p, .home-mode-entry small { font-size: 11px; }
   .workspace-mobile-mode { padding: 12px 16px 0; }
   .workspace-mobile-mode .workspace-mode-switch { min-width: 230px; }
 }

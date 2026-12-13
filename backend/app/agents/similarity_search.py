@@ -4,7 +4,7 @@ from .. import models
 
 
 def recommend_memories(case: models.Case, memories: list[models.LegalMemory], limit: int = 5) -> list[dict]:
-    query_terms = _terms(" ".join([case.title, case.summary, case.claimant, case.employer]))
+    query_terms = _terms(" ".join(filter(None, (case.title, case.case_type, case.summary, case.claimant, case.employer))))
     scored = []
     for memory in memories:
         memory_terms = _terms(" ".join([memory.title, memory.scenario, memory.legal_issue, memory.rule_summary, memory.tags or ""]))
@@ -12,7 +12,7 @@ def recommend_memories(case: models.Case, memories: list[models.LegalMemory], li
         score = len(overlap) / max(len(query_terms), 1)
         if score > 0:
             scored.append((score, overlap, memory))
-    scored.sort(key=lambda item: item[0], reverse=True)
+    scored.sort(key=lambda item: (item[0], item[2].id or 0), reverse=True)
     return [
         {
             "id": memory.id,
@@ -46,7 +46,16 @@ def _terms(text: str) -> set[str]:
         "入职时间",
         "证据链",
         "赔偿金",
+        "换脸",
+        "肖像",
+        "仿声",
+        "声音权益",
+        "深度合成",
+        "视频二创",
+        "著作权",
+        "信息网络传播权",
+        "个人信息",
     }
     words.update(keyword for keyword in legal_keywords if keyword in text)
-    stop = {"申请人", "被申请人", "案件", "公司", "劳动", "仲裁"}
+    stop = {"申请人", "被申请人", "案件", "公司", "劳动", "仲裁", "ai", "待核实", "相对方"}
     return {word for word in words if word not in stop}

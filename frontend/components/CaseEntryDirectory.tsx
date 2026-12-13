@@ -1,10 +1,12 @@
 "use client";
 
+import { loadCaseOverviews } from "@/lib/case-overviews";
+
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import { ArrowRight, BookOpenCheck, Search, SearchCheck, ShieldCheck } from "lucide-react";
-import { api, type CaseOverview } from "@/lib/api";
+import { type CaseOverview } from "@/lib/api";
 import type { WorkflowStepCode } from "@/lib/workflow-config";
 import { EntityCode, ErrorState, LoadingState, ReasoningStatusBadge } from "@/components/ui/ReasoningUI";
 
@@ -44,7 +46,7 @@ export function CaseEntryDirectory({
     setLoading(true);
     setError("");
     try {
-      setItems(await api<CaseOverview[]>("/cases/overview"));
+      setItems(await loadCaseOverviews());
     } catch {
       setError("暂时无法读取案件目录，请稍后重试。");
     } finally {

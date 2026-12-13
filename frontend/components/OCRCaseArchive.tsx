@@ -1,4 +1,6 @@
 "use client";
+
+import { loadCaseOverviews } from "@/lib/case-overviews";
 import { preferredMatterId } from "@/lib/content-matters";
 
 import Link from "next/link";
@@ -18,7 +20,7 @@ export function OCRCaseArchive({ file, text, sha256, disabled }: { file: File | 
     setOpen(true); setError("");
     setBusy(true);
     try {
-      const result = await api<CaseOverview[]>("/cases/overview");
+      const result = await loadCaseOverviews();
       const target=preferredMatterId(result,result[0]?.case.id??null);setCases(result);setCaseId(target);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "案件加载失败"); }
     finally { setBusy(false); }

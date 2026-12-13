@@ -26,6 +26,8 @@ def test_source_bound_legal_documents_count_without_publishing_formal_report():
         db.commit()
         overview = main.list_case_overviews(db)[0]
         assert overview.legal_document_count == 1
+        assert overview.legal_documents[0].report_id == "saved-report"
+        assert overview.legal_documents[0].filename == "取证方案.md"
         assert overview.case.report_version == 0
         assert main.list_case_overviews(db)[0].case.material_version == case.material_version
     finally:
@@ -47,6 +49,23 @@ def test_case_overview_empty_database() -> None:
     db, engine = make_db()
     try:
         assert main.list_case_overviews(db) == []
+    finally:
+        db.close()
+        engine.dispose()
+
+
+def test_memory_recommendations_match_reviewed_media_rules_only() -> None:
+    db, engine = make_db()
+    try:
+        case = models.Case(title="短片争议", case_type="AI换脸肖像核验", claimant="甲", employer="乙")
+        db.add(case)
+        for status in ("待审核", "已沉淀"):
+            db.add(models.LegalMemory(title=status, scenario="模板换脸", legal_issue="肖像使用",
+                                      rule_summary="授权范围", decision_pattern="查验授权", status=status))
+        db.commit()
+        results = main.memory_recommendations(case.id, db)
+        assert [item["title"] for item in results] == ["已沉淀"]
+        assert {"肖像", "换脸"} <= set(results[0]["matched_terms"])
     finally:
         db.close()
         engine.dispose()
@@ -114,7 +133,29 @@ def test_case_overview_query_count_is_constant_for_many_cases() -> None:
         overview = main.list_case_overviews(db, limit=100, offset=0)
 
         assert len(overview) == 25
-        assert len(statements) == 9
+        # One grouped activity query covers all records and reviews across the page.
+        assert len(statements) == 10
+    finally:
+        db.close()
+        engine.dispose()
+
+
+def test_overview_includes_newer_work_without_disclosing_notes() -> None:
+    db, engine = make_db()
+    try:
+        case = models.Case(title="核验", claimant="甲", employer="乙")
+        db.add(case)
+        db.flush()
+        doc = models.Document(case_id=case.id, filename="原片.mp4", file_type="mp4")
+        db.add(doc)
+        db.commit()
+        assert main.list_case_overviews(db)[0].latest_action == doc.filename
+        record = models.CaseWorkRecord(case_id=case.id, content="内部备注")
+        db.add(record)
+        db.commit()
+        row = main.list_case_overviews(db)[0]
+        assert row.latest_action_at == record.created_at
+        assert row.latest_action == "工作记录"
     finally:
         db.close()
         engine.dispose()

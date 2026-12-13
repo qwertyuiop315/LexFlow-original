@@ -10,10 +10,18 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import models
-from app.api.content_matters import router
+from app.api.content_matters import comparison_summary, router
 from app.clock import utc_now
 from app.database import get_db
 from app.services import forensic_runs
+
+
+def test_comparison_counts_are_summed_across_suspect_videos():
+    assert comparison_summary({"comparisons": [
+        {"compared_samples": 96, "matched_samples": 66},
+        {"compared_samples": 24, "matched_samples": 0},
+    ]}) == "2 份比对视频 · 120 个采样点中 66 个匹配"
+    assert comparison_summary({}) == "片段比对已完成"
 
 
 @pytest.fixture
@@ -127,9 +135,17 @@ def test_unrelated_deleted_or_metadata_only_records_cannot_complete_analysis(mat
 
 def test_one_confirmation_cannot_hide_another_pending_record(matter_client):
     client,db=matter_client;case_id=create(client)["case_id"]
-    retain_record(db,case_id,status="confirmed")
+    directory,confirmed=retain_record(db,case_id,status="confirmed")
     _,pending=retain_record(db,case_id)
+    db.add_all([
+        models.EvidenceReview(artifact_id=confirmed.id, reviewer="甲", decision="needs_more"),
+        models.EvidenceReview(artifact_id=confirmed.id, reviewer="乙", decision="confirmed", note="确认片段"),
+    ])
+    db.commit()
     value=client.get(f"/content-matters/{case_id}").json()
+    assert f"forensic={directory.name}" in value["legal_href"]
+    assert value["records"][0]["latest_review"]["note"] == "确认片段"
+    assert value["records"][1]["latest_review"] is None
     assert value["metrics"]["confirmed"]==1 and value["metrics"]["analyses"]==2
     assert not value["milestones"][2]["done"]
     assert value["next_step"]["title"]=="人工复核"
