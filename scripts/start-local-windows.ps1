@@ -49,7 +49,30 @@ try { & $pythonExe -m alembic upgrade head; if ($LASTEXITCODE -ne 0) { throw 'Da
 if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }
 $children = @()
 try {
+    $env:LEXFLOW_ORIGIN_KEY = $null
+    $originPython = Join-Path $root '.local-tools\ai-origin\env\Scripts\python.exe'
+    if ((Test-Path -LiteralPath $originPython) -and $env:LEXFLOW_ORIGIN_DISABLED -ne '1') {
+        try {
+            if (Get-NetTCPConnection -LocalPort 8791 -State Listen -ErrorAction SilentlyContinue) { throw 'Port 8791 occupied' }
+            $env:LEXFLOW_ORIGIN_KEY = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+            # Keep application credentials out of the optional detector process.
+            $savedEnvironment = [Environment]::GetEnvironmentVariables('Process')
+            try {
+                foreach ($name in $savedEnvironment.Keys) {
+                    if ($name -notin @('SystemRoot','WINDIR','PATH','TEMP','TMP','USERPROFILE','LOCALAPPDATA','APPDATA','ProgramData','SystemDrive','COMSPEC','PATHEXT','USERNAME','PYTHONUTF8','LEXFLOW_ORIGIN_KEY','LEXFLOW_AIC_DISTRO','LEXFLOW_ORIGIN_DATA','LEXFLOW_ORIGIN_DOCUMENTS_DISABLED','LEXFLOW_ORIGIN_STYLE_DISABLED','LEXFLOW_ORIGIN_REMOTE_CONFIG','LEXFLOW_ORIGIN_REMOTE_DISABLED')) {
+                        [Environment]::SetEnvironmentVariable($name, $null, 'Process')
+                    }
+                }
+                $origin = Start-Process -FilePath $originPython -ArgumentList @('-m','uvicorn','main:app','--host','127.0.0.1','--port','8791','--no-access-log','--no-proxy-headers') -WorkingDirectory (Join-Path $root 'services\ai-origin') -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $stateDir 'logs\origin.log') -RedirectStandardError (Join-Path $stateDir 'logs\origin-error.log')
+            } finally {
+                foreach ($name in $savedEnvironment.Keys) { [Environment]::SetEnvironmentVariable($name, $savedEnvironment[$name], 'Process') }
+                $savedEnvironment = $null
+            }
+            $children += $origin
+        } catch { $env:LEXFLOW_ORIGIN_KEY = $null; Write-Warning 'Optional AI Origin service unavailable.' }
+    }
     $back = Start-Process -FilePath $pythonExe -ArgumentList @('-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', '8785') -WorkingDirectory $backend -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $stateDir 'logs\backend.log') -RedirectStandardError (Join-Path $stateDir 'logs\backend-error.log')
+    $env:LEXFLOW_ORIGIN_KEY = $null
     $children += $back
     $front = Start-Process -FilePath $nodeExe -ArgumentList @('node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '8784') -WorkingDirectory $frontend -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $stateDir 'logs\frontend.log') -RedirectStandardError (Join-Path $stateDir 'logs\frontend-error.log')
     $children += $front

@@ -1,0 +1,35 @@
+{
+  "py": {
+    "total": 902,
+    "counts": {
+      "tn": 148,
+      "abstain_ai": 334,
+      "abstain_human": 259,
+      "fn": 61,
+      "fp": 23,
+      "tp": 77
+    }
+  },
+  "c": {
+    "total": 239,
+    "counts": {
+      "tn": 36,
+      "fn": 10,
+      "abstain_ai": 85,
+      "fp": 9,
+      "tp": 30,
+      "abstain_human": 69
+    }
+  },
+  "cn": {
+    "total": 9258,
+    "counts": {
+      "abstain_ai": 2906,
+      "abstain_human": 694,
+      "tn": 3092,
+      "fn": 1259,
+      "tp": 1305,
+      "fp": 2
+    }
+  }
+}

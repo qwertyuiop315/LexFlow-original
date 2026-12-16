@@ -14,6 +14,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .local_vision import require_local
 from .ai_legal_workbench import guarded
+from ..services.evidence_cards import cards_for, edition
 from .. import models
 from ..database import get_db
 from ..services import video_comparison as service
@@ -64,6 +65,14 @@ def get_run(run_id: str):
     return guarded(service.read_result,run_id)
 
 
+@router.get("/runs/{run_id}/explanation")
+def explain_run(run_id: str):
+    result = guarded(service.read_result, run_id, True)
+    if result["state"] != "complete":
+        raise HTTPException(409, "检测未完成，不能生成解释")
+    return edition(cards_for(result))
+
+
 @router.get("/runs/{run_id}/original")
 def original(run_id: str, index: int=-1):
     result=guarded(service.read_result,run_id,True)
@@ -108,7 +117,7 @@ def archive(run_id: str, body: Archive, db: Session=Depends(get_db)):
             source_type="upload",original_filename=result["source"]["filename"],source_sha256=result["source"]["sha256"],derived_sha256=result["result_sha256"],
             size=sum(item["bytes"] for item in [result["source"],*result["suspects"]]),duration=result["source"]["duration"],
             storage_policy="local_case_store",status="pending_review",engine=result["method"],created_by="video-comparison",
-            payload=to_json({"schema_version":"lexflow.video-comparison.v1","operation_id":run_id,"run_id":run_id,"execution":result["execution"],
+            payload=to_json({"schema_version":"lexflow.video-comparison.v1","evidence_cards": cards_for(result), "operation_id": run_id,"run_id":run_id,"execution":result["execution"],
                 "purpose":body.purpose,"original_retained":True,"result_sha256":result["result_sha256"],"source":result["source"],"suspects":result["suspects"],
                 "comparisons":[{key:value for key,value in item.items() if key not in {"pairs","ai_analysis"}} for item in result["comparisons"]]}))
         db.add(artifact);db.flush()

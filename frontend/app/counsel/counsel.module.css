@@ -1,0 +1,59 @@
+.columns {display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr);gap:20px;align-items:start}
+.form,.output {display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:0;scroll-margin-top:90px}
+.two {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.form label {display:grid;gap:6px;color:var(--ink);font-weight:600}
+.desk :is(input:not([type=checkbox]),textarea,select) {padding:10px 12px;font:inherit;font-weight:400;line-height:1.55;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);min-width:0;width:100%;resize:vertical}
+.desk :is(input,textarea,select):focus-visible {outline:2px solid var(--court);outline-offset:2px}
+.evidence,.lead,.item {background:var(--surface-subtle);border-radius:12px;padding:15px;display:grid;gap:8px;min-width:0}
+.desk .lead {background:var(--court-subtle);margin:12px 0;color:var(--court)}
+.output .item {margin-block:12px;border:1px solid var(--line-subtle)}
+.output .next {color:var(--court);font-weight:600}
+.form .choice,.bar {display:flex;align-items:center;gap:9px}
+.bar {justify-content:space-between;flex-wrap:wrap}
+.choice input {accent-color:var(--court);width:17px;height:17px;flex-shrink:0}
+.desk summary {color:var(--court);cursor:pointer;line-height:1.7}
+.evidence details {font-size:14px;margin-left:26px}
+.desk textarea.editor {min-height:460px;line-height:1.9;padding:18px;font-size:16px}
+@container matters (max-width:900px){.columns {grid-template-columns:minmax(0,1fr)}}
+@container matters (max-width:480px){.two {grid-template-columns:minmax(0,1fr)}.bar button{width:100%}}
+.desk {font-family:"Microsoft YaHei UI","PingFang SC",sans-serif;overflow-wrap:anywhere}
+.head,.steps,.steps span,.desk h2,.eyebrow,.brief span,.tabs,.next,.guide {display:flex;align-items:center;gap:9px}
+.head {justify-content:space-between;flex-wrap:wrap;gap:16px}
+.head h1 {font-family:"Songti SC",SimSun,serif;font-size:30px;letter-spacing:1px;margin:6px 0 0}
+.eyebrow,.brief span {font-size:13px;font-weight:600;letter-spacing:1px;color:var(--court)}
+.steps {flex-wrap:wrap;gap:18px;font-size:13px;color:var(--muted)}
+.steps b,.guide b {display:grid;place-items:center;border-radius:50%;width:28px;height:28px;background:var(--surface);border:1px solid var(--line);font:600 12px Arial;flex-shrink:0}
+.steps [aria-current],.desk h2 svg {color:var(--court);font-weight:700}
+.steps [aria-current] b {background:var(--court);color:var(--surface);border-color:transparent}
+.desk .form,.desk .output {padding:24px;gap:16px;font-size:14px;line-height:1.7}
+.desk h2 {font:600 18px/1.5 "Microsoft YaHei UI",sans-serif;margin:0}
+.desk small,.desk summary {font-size:13px}
+.desk small,.guide p {color:var(--muted)}
+.desk .brief {display:grid;gap:7px;border-radius:12px;background:linear-gradient(118deg,#153b32,#286251);padding:18px 20px;color:#f1faf6;line-height:1.8}
+.brief span {color:#c9e2d7}
+.brief strong {font-size:18px}
+.guide {align-items:flex-start;gap:15px;padding:15px 0;border-bottom:1px solid var(--line)}
+.guide b {background:var(--court-subtle);color:var(--court);border:0}
+.guide strong {font-size:16px}
+.guide p {margin:6px 0 0}
+.plan>summary {margin-bottom:10px;font-weight:600}
+.plan .tabs {margin:16px 0}
+.tabs {flex-wrap:wrap;gap:6px}
+.tabs button,.markers button {cursor:pointer;color:var(--muted);border:1px solid var(--line);font:inherit;font-size:13px;background:var(--surface);padding:6px 11px;border-radius:7px}
+.tabs button[aria-pressed=true],.tabs button:hover,.markers button:hover {background:var(--court-subtle);color:var(--court);border-color:var(--court);font-weight:600}
+.output .item {background:var(--surface);border:1px solid var(--line);gap:6px;padding:16px 18px}
+.item p {margin:0;line-height:1.75}
+.item strong {font-size:15px}
+.item b {font:700 12px Arial;display:inline-block;margin-right:10px;border-radius:5px;background:#e5edf5;color:#385479;padding:5px 7px}
+.item b[data-level=P0],.lead[data-block=true] {color:#943f2b;background:#ffede6}
+.item b[data-level=P1] {color:#835820;background:#faf0d8}
+.item details[open] p,.item details .evidence {margin-top:7px}
+.next,.guide {align-items:flex-start}
+.next svg {flex-shrink:0;margin-top:4px}
+.markers {background:var(--surface-subtle);padding:12px;border-radius:10px}
+.markers button {display:block;margin-top:6px;width:100%;text-align:left}
+.paper,.desk textarea.editor {font-family:SimSun,"Songti SC",serif;line-height:2;font-size:17px;padding:28px;border:1px solid var(--line);border-radius:7px;box-shadow:0 4px 14px #11291b08}
+.paper {max-height:65vh;overflow:auto;white-space:pre-wrap}
+.paper h3 {text-align:center;font-size:22px;margin:6px 0 22px}
+.paper h4,.paper p {margin:0;line-height:2;font-size:17px}
+@container matters (max-width:600px){.desk .form,.desk .output,.desk textarea.editor,.paper {padding:16px}.steps {gap:10px}.steps span {font-size:12px;gap:5px}.steps b {width:23px;height:23px}.tabs button {padding:6px 8px}.bar .tabs button{width:auto}}

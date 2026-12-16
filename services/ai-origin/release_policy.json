@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "low": 0.2,
+  "high": 0.8,
+  "max_decided_fpr_upper95": 0.05,
+  "min_all_recall_lower95": 0.5,
+  "min_decision_coverage_lower95": 0.6,
+  "min_per_class": 100,
+  "max_p95_ms": 2500,
+  "max_peak_rss_mib": 512,
+  "max_install_mib": 400,
+  "max_temp_mib": 64,
+  "hc3_revision": "09a687b8dc164b89e7df95abf15df3b216bc31c2",
+  "hc3_sha256": {
+    "law":"03993cd7d9e1c1e277927f599760c85083d928f65cec7d9c99cc3641b557309c",
+    "finance":"91251b749d645543f834012384554c753c2950db475e052508a469688fe82699",
+    "medicine":"f125aa6787298773905109fcf81d303b40a33f3e4f9cfa836cead0723aeab9bc"
+  },
+  "lpcode_blobs":{"c":"12020ff9db97b220f14f70dbe67ba20279dd6cd6","py":"c97869e0551c70ac22b6c1635559340d770981dd","cpp":"24e2d2e8ea2343288aa86186f1b50d5569ecbd32"}
+}

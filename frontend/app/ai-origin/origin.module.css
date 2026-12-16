@@ -1,0 +1,384 @@
+.grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.65fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 24px;
+}
+.panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.row,
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.badge,
+.summary {
+  background: #edf6f4;
+  color: #185b53;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.panel h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.panel small,
+.empty,
+.panel code {
+  color: #57677c;
+  font-size: 13px;
+}
+.input,
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: #f6f8fb;
+  gap: 8px;
+  min-height: 245px;
+  border-radius: 12px;
+  margin: 20px 0;
+  padding: 18px;
+  position: relative;
+}
+.input {
+  border: 1px dashed #9fb2c8;
+  color: #24466a;
+  cursor: pointer;
+}
+.input:focus-within,
+.input:hover {
+  outline: 2px solid #488582;
+}
+.input input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.preview {
+  width: 100%;
+  height: 175px;
+  background: center/contain no-repeat;
+}
+.empty {
+  min-height: 350px;
+  margin-bottom: 0;
+}
+.empty h3,
+.panel p {
+  margin: 8px 0;
+}
+.panel article {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+}
+.summary {
+  margin-top: 18px;
+  padding: 18px;
+}
+.summary strong {
+  font-size: 17px;
+}
+.panel code {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 10px;
+  user-select: all;
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel {
+    padding: 16px;
+  }
+}
+
+.scope {
+  display: grid;
+  gap: 5px;
+  margin-top: 15px;
+}
+.scope select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px;
+  background: white;
+  color: inherit;
+}
+.panel video,
+.panel audio {
+  width: 100%;
+  display: block;
+  margin: 18px 0;
+  max-height: 320px;
+  border-radius: 10px;
+}
+.panel h3 {
+  font-size: 15px;
+  margin: 19px 0 9px;
+  color: #244c40;
+}
+.tabs,
+.columns,
+.stats {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0;
+}
+.tabs {
+  background: #edf2ef;
+  padding: 4px;
+  border-radius: 10px;
+  gap: 4px;
+}
+.tabs button {
+  flex: 1;
+  background: none;
+  padding: 9px 3px;
+  color: #56685e;
+  font-size: 13px;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.tabs button[aria-pressed="true"] {
+  background: white;
+  color: #165946;
+  box-shadow: 0 1px 5px #133d2820;
+  font-weight: 600;
+}
+.columns section,
+.stats span {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+}
+.columns h3,
+.columns article {
+  margin: 0 0 5px;
+  padding: 0;
+  border: 0;
+}
+.stats b {
+  display: block;
+  color: #185b53;
+  font-size: 18px;
+}
+.points {
+  max-height: 305px;
+  overflow: auto;
+}
+.points > div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding: 9px 0;
+  font-size: 13px;
+}
+.points small {
+  margin-left: auto;
+}
+.conflict {
+  width: 100%;
+  background: #fff6e8;
+  border: 1px solid #ead5b3;
+  border-radius: 8px;
+  color: #824918;
+  padding: 11px;
+  text-align: left;
+  margin: 5px 0;
+  cursor: pointer;
+}
+.panel details {
+  margin-top: 16px;
+  font-size: 13px;
+}
+.panel summary {
+  cursor: pointer;
+  color: #225b50;
+  padding: 8px 0;
+}
+.scope {
+  margin-bottom: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 901px) {
+  .grid > .panel:first-child {
+    position: sticky;
+    top: 80px;
+    max-height: calc(100vh - 100px);
+    overflow: auto;
+  }
+}
+@media (max-width: 650px) {
+  .columns,
+  .stats {
+    flex-direction: column;
+  }
+  .panel .row {
+    gap: 6px;
+  }
+}
+.scope textarea,
+.scope input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  resize: vertical;
+}
+.segments {
+  max-height: 320px;
+  overflow: auto;
+  margin: 15px 0;
+}
+.segments button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  padding: 12px;
+  background: white;
+  color: #244c40;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.segments button[aria-pressed="true"] {
+  background: #edf6f4;
+  box-shadow: inset 3px 0 #276653;
+}
+.segments small {
+  display: block;
+  margin-top: 4px;
+}
+.source {
+  background: #172f2a;
+  color: #ecf6f3;
+  border-radius: 10px;
+  padding: 14px;
+  max-height: 285px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font: 13px/1.8 monospace;
+}
+.remote {
+  margin: 16px 0;
+  padding: 14px;
+  background: #f4f8f8;
+  border: 1px solid #dbe8e6;
+  border-radius: 12px;
+  min-width: 0;
+}
+.remote summary {
+  cursor: pointer;
+  color: #185b53;
+  font-weight: 600;
+}
+.remote fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.remote fieldset div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.remote label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.remote input,
+.remote select {
+  border: 1px solid #c8d7d5;
+  border-radius: 7px;
+  padding: 8px;
+  background: white;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.remote pre {
+  max-height: 220px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: white;
+  padding: 12px;
+  font: inherit;
+  unicode-bidi: plaintext;
+}
+.remote button {
+  margin-top: 8px;
+  white-space: normal;
+}
+.review {
+  margin-top: 20px;
+  min-width: 0;
+}
+.review article {
+  padding: 16px;
+  border: 1px solid #dce8e6;
+  border-radius: 12px;
+  background: #f8fbfa;
+  margin: 10px 0;
+  min-width: 0;
+}
+.review article p {
+  margin: 6px 0;
+  white-space: pre-wrap;
+}
+.review details {
+  margin-top: 16px;
+}
+.review summary,
+.review a {
+  color: #175b51;
+  font-weight: 600;
+  cursor: pointer;
+}
+.review select,
+.review input,
+.review textarea {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.cardList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 12px;
+}

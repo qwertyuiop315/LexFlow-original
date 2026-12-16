@@ -1,0 +1,53 @@
+{
+  "cn": {
+    "training": 32151,
+    "test": 9258,
+    "counts": {
+      "abstain_ai": 2906,
+      "abstain_human": 694,
+      "tn": 3092,
+      "fn": 1259,
+      "tp": 1305,
+      "fp": 2
+    },
+    "false_positive": 0.0006464124111182935,
+    "false_negative": 0.4910296411856474,
+    "coverage": 0.611147116007777,
+    "recall_all": 0.23857404021937842,
+    "sha256": "7b73dd2b19e70b86f1344ecf02185078065214327ec5dd39916b901a29c34acd"
+  },
+  "c": {
+    "training": 1275,
+    "test": 239,
+    "counts": {
+      "tn": 37,
+      "fn": 10,
+      "abstain_ai": 82,
+      "fp": 9,
+      "tp": 33,
+      "abstain_human": 68
+    },
+    "false_positive": 0.1956521739130435,
+    "false_negative": 0.23255813953488372,
+    "coverage": 0.3723849372384937,
+    "recall_all": 0.264,
+    "sha256": "ef001419f308cbf51e90b4904e80f6afdd4dced484324bde3a790691ba41d277"
+  },
+  "py": {
+    "training": 5614,
+    "test": 902,
+    "counts": {
+      "tn": 170,
+      "abstain_ai": 301,
+      "abstain_human": 234,
+      "fn": 76,
+      "fp": 26,
+      "tp": 95
+    },
+    "false_positive": 0.1326530612244898,
+    "false_negative": 0.4444444444444444,
+    "coverage": 0.40687361419068735,
+    "recall_all": 0.20127118644067796,
+    "sha256": "455f53720d03e83ea4d1c857f88e900d80daa8b9d013030a42e369626c9150d7"
+  }
+}

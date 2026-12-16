@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadEvidenceCards } from "@/components/EvidenceCards";
 import { loadCaseOverviews } from "@/lib/case-overviews";
 import { preferredMatterId } from "@/lib/content-matters";
 
@@ -182,6 +183,7 @@ export function VideoRightsWorkbench() {
           <div className="rights-segments">{current.segments.map((item, index) => <div key={index}><span>片段 {index + 1}</span><strong>{seconds(item.source_start)}—{seconds(item.source_end)} ↔ {seconds(item.suspect_start)}—{seconds(item.suspect_end)}</strong><small>{item.transforms.join(" · ")} · {item.samples} 个画面</small></div>)}</div>
           {current.ai_analysis && <div className="rights-ai-summary"><strong>{current.ai_analysis.summary.title}</strong><span>高分 {current.ai_analysis.summary.high} · 低分 {current.ai_analysis.summary.low} · 需复核 {current.ai_analysis.summary.uncertain}</span></div>}
         </>}
+        <LoadEvidenceCards key={run.id} path={`/vision/comparisons/runs/${run.id}/explanation`} />
         <details className="rights-integrity"><summary>原件与比对记录</summary><p>原件 SHA-256：{run.source.sha256}</p>{run.suspects.map(item => <p key={item.sha256}>{item.filename}：{item.sha256}</p>)}<p>结果 SHA-256：{run.result_sha256}</p></details>
       </section>
       <section className="rights-legal"><header><h2><Scale size={18} />法律研判与取证</h2><Link href={`/legal-docs?reference=cn-shanghai-ai-face-copyright&comparison=${run.id}${matterId ? `&matter=${matterId}` : ""}`}>换脸短视频参考判例</Link></header><div className="ai-law-form-grid"><label>权利与授权状态<select disabled={working} aria-label="权利与授权状态" value={rights} onChange={event => { setRights(event.target.value); setReport(null); }}><option value="unknown">待核对</option><option value="owned">主张拥有作品权利</option><option value="authorized">已取得许可</option><option value="none">尚未取得相关权利</option></select></label><label>归入案件<select disabled={working} aria-label="比对归入案件" value={matterId} onChange={event => { setMatterId(event.target.value); setArchived(null); setReport(null); }}><option value="">独立研判</option>{matters.map(item => <option key={item.case.id} value={item.case.id}>{item.case.title}</option>)}</select></label></div><label>权属、授权与传播事实<textarea disabled={working} aria-label="权属授权与传播事实" rows={4} maxLength={30000} value={facts} onChange={event => { setFacts(event.target.value); setReport(null); }} /></label><div className="rights-legal-actions"><button className="button-primary" disabled={working} onClick={() => void generate()}>{busy === "report" ? <LoaderCircle size={16} className="animate-spin" /> : <Scale size={16} />}形成研判文书</button><button className="button-secondary" disabled={working || !matterId} onClick={() => void archive()}><FolderPlus size={16} />归档比对证据</button>{archived && <Link href={`/cases/${archived}`} className="button-ghost">查看案件证据</Link>}</div>

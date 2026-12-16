@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
 from .local_vision import require_local
+from ..services.evidence_cards import cards_for, edition
 from .. import models
 from ..database import get_db
 from ..services import forensic_runs as runs
@@ -65,6 +66,14 @@ async def create_run(background_tasks: BackgroundTasks, file: UploadFile = File(
 @router.get("/runs/{run_id}")
 def get_run(run_id: str):
     return guarded(runs.get_run, run_id)
+
+
+@router.get("/runs/{run_id}/explanation")
+def explain_run(run_id: str):
+    result = guarded(runs.get_run, run_id, verify_original=True)
+    if result["state"] != "complete":
+        raise HTTPException(409, "检测未完成，不能生成解释")
+    return edition(cards_for(result))
 
 
 @router.get("/runs/{run_id}/original")
@@ -130,7 +139,7 @@ def _archive(run_id: str, body: Archive, db: Session):
         models.EvidenceArtifact.derived_sha256 == result["result_sha256"], models.EvidenceArtifact.deleted_at.is_(None)).first()
     if existing:
         return {"id": existing.id, "status": existing.status, "run_id": run_id}
-    payload = {"schema_version": "lexflow.forensics.archive.v1", "operation_id": run_id, "run_id": run_id,
+    payload = {"schema_version": "lexflow.forensics.archive.v1", "evidence_cards": cards_for(result), "operation_id": run_id, "run_id": run_id,
                "result_sha256": result["result_sha256"], "summary": result["summary"], "purpose": body.purpose,
                "execution": result["execution"], "original_retained": True, "model": result["model"]}
     artifact = models.EvidenceArtifact(case_id=body.case_id, artifact_type="detection", title=f"内容检测 · {result['filename']}",

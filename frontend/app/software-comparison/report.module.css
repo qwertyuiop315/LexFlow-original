@@ -1,0 +1,60 @@
+.report.report { container: review / inline-size; padding:0; border-radius:18px; box-shadow:0 10px 35px #163f3210; }
+.cover { position:relative; isolation:isolate; overflow:hidden; border-radius:17px 17px 0 0; background:linear-gradient(112deg,#103d37,#1b5b4d 70%,#256654); padding:26px 34px; color:white; }
+.art { position:absolute; height:120%; right:0; top:0; fill:none; stroke:#c8e5c4; stroke-width:.65; opacity:.35; z-index:-1; }
+.kicker { font-size:11px; letter-spacing:.19em; color:#c2dfcf; }
+.title,.sources,.title span,.sources span,.nav button,.columns h3,.columns button,.methods summary {display:flex;align-items:center;gap:8px;}
+.title { margin:9px 0 15px; flex-wrap:wrap; gap:14px; }
+.cover .title h2 {font-size:27px;letter-spacing:.045em;color:white;line-height:1.25;margin:0;}
+.title span {border:1px solid #ffffff40;background:#ffffff0d;border-radius:20px;font-size:13px;padding:4px 10px;color:#ecfff5;}
+.sources {flex-wrap:wrap;gap:10px 26px;}
+.sources span {font-size:15px;overflow-wrap:anywhere;min-width:0;}
+.sources b {color:#f1ddb3;font-size:13px;line-height:21px;min-width:22px;text-align:center;background:#07271e55;border-radius:5px;flex-shrink:0;}
+.nav {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line);padding:0 18px;}
+.nav button,.columns button {background:none;font:inherit;font-size:15px;border:0;cursor:pointer;color:var(--muted);}
+.nav button {justify-content:center;padding:18px 0;position:relative;}
+.nav button[aria-pressed=true],.nav button:hover,.columns button {color:var(--court);font-weight:600;}
+.nav button[aria-pressed=true]::after {content:'';position:absolute;bottom:-1px;width:min(120px,90%);height:3px;background:currentColor;border-radius:5px;}
+.body {padding:26px 32px;overflow-wrap:anywhere;}
+.body > section,.body > div {min-width:0;}
+.overview {display:grid;grid-template-columns:24% 1fr;align-items:center;padding:8px 0 14px;gap:10px;}
+.dial {display:grid;justify-items:center;align-content:center;position:relative;width:154px;aspect-ratio:1;margin:auto;gap:3px;}
+.dial svg {position:absolute;width:100%;height:100%;fill:none;stroke:var(--court-subtle);stroke-width:7;}
+.dial circle+circle {stroke:var(--court);stroke-linecap:round;}
+.dial strong {color:var(--court);font-size:30px;line-height:1.15;}
+.dial span,.numbers dt {font-size:14px;color:var(--muted);}
+.numbers {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;row-gap:22px;}
+.numbers div {border-left:1px solid var(--line);padding-left:clamp(14px,4cqi,56px);}
+.numbers dd {margin:6px 0 0;color:var(--ink);font-size:24px;font-weight:600;line-height:1.15;}
+.columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+.columns article {padding:22px;display:flex;flex-direction:column;gap:12px;border-radius:14px;border:1px solid var(--line);}
+.columns article:first-child {background:var(--court-subtle);border-color:transparent;}
+.columns h3 {font-size:18px;color:var(--court);flex-wrap:wrap;margin:0;}
+.columns h3 span {font-size:13px;line-height:1.5;background:#fbf2dd;color:#81541d;border-radius:6px;padding:3px 9px;}
+.columns p,.columns ul,.methods p {line-height:1.8;font-size:15px;margin:0;}
+.columns ul {color:var(--muted);padding-left:18px;}
+.columns li::marker {color:var(--court);}
+.columns button {margin-top:auto;padding:6px 0 0;align-self:flex-start;}
+.columns button:hover {text-decoration:underline;}
+.methods {border-top:1px solid var(--line);padding-top:16px;}
+.methods summary {font-size:14px;list-style:none;}
+.methods summary::after {content:'＋';margin-left:auto;}
+.methods[open] summary::after {content:'－';}
+.methods p {padding-top:10px;color:var(--muted);}
+@container review (max-width:720px){
+  .columns {grid-template-columns:minmax(0,1fr);gap:12px;}
+  .nav {padding:0 4px;}
+  .nav button {flex-direction:column;gap:6px;padding:13px 0;font-size:clamp(11px,3.45cqi,14px);}
+  .cover,.body {padding:20px 16px;}
+  .columns article {padding:16px;}
+  .overview {grid-template-columns:minmax(0,1fr);gap:20px;padding:0;}
+  .numbers {row-gap:16px;text-align:center;}
+  .numbers div {padding:0;}
+  .numbers div:nth-child(3n+1) {border:0;}
+  .numbers dt {font-size:clamp(11px,3.6cqi,14px);}
+  .numbers dd {font-size:20px;}
+  .dial {width:132px;}
+  .dial strong {font-size:26px;}
+  .cover .title h2 {font-size:22px;}
+  .title {gap:8px;}
+  .art {opacity:.16;}
+}

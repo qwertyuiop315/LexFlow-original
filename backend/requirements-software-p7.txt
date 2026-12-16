@@ -1,0 +1,5 @@
+python-docx==1.2.0
+openpyxl==3.1.5
+PyMuPDF==1.28.2
+pefile==2024.8.26
+pyelftools==0.33

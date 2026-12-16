@@ -1,0 +1,626 @@
+{
+  "policy_sha256": "81d7dd10465d7b520bdce61e275ade4f7959e1455c28aed512843ef26c6b4be2",
+  "models": {
+    "cn": "7b73dd2b19e70b86f1344ecf02185078065214327ec5dd39916b901a29c34acd",
+    "py": "455f53720d03e83ea4d1c857f88e900d80daa8b9d013030a42e369626c9150d7",
+    "c": "ef001419f308cbf51e90b4904e80f6afdd4dced484324bde3a790691ba41d277"
+  },
+  "trace_sha256": "7aaf63d65dba35384227f304a8f7a8387061770e6b2e64213a309e1736b48e37",
+  "audit": {
+    "law_excluded": 18,
+    "finance_excluded": 197,
+    "medicine_excluded": 3,
+    "c_train_or_unchanged": 1334,
+    "c_prior_or_duplicate": 128,
+    "c_reused_controls": 114,
+    "py_train_or_unchanged": 5847,
+    "py_prior_or_duplicate": 484,
+    "py_reused_controls": 430
+  },
+  "groups": {
+    "law": {
+      "n": 708,
+      "counts": {
+        "tn": 34,
+        "fn": 255,
+        "abstain_human": 320,
+        "abstain_ai": 98,
+        "tp": 1
+      },
+      "decided_fpr": [
+        0.0,
+        0,
+        0.1015146
+      ],
+      "all_fpr": [
+        0.0,
+        0,
+        0.0107351
+      ],
+      "decided_fnr": [
+        0.9960938,
+        0.978209,
+        0.9993101
+      ],
+      "all_recall": [
+        0.0028249,
+        0.0004988,
+        0.0158253
+      ],
+      "coverage": [
+        0.4096045,
+        0.3739638,
+        0.4462208
+      ],
+      "abstention": [
+        0.5903955,
+        0.5537792,
+        0.6260362
+      ],
+      "metrics_pass": false
+    },
+    "long": {
+      "n": 2930,
+      "counts": {
+        "tn": 1078,
+        "fn": 1501,
+        "abstain_ai": 318,
+        "tp": 5,
+        "abstain_human": 27,
+        "fp": 1
+      },
+      "decided_fpr": [
+        0.0009268,
+        0.0001636,
+        0.0052309
+      ],
+      "all_fpr": [
+        0.0009042,
+        0.0001596,
+        0.0051037
+      ],
+      "decided_fnr": [
+        0.9966799,
+        0.9922514,
+        0.9985811
+      ],
+      "all_recall": [
+        0.0027412,
+        0.0011714,
+        0.0064011
+      ],
+      "coverage": [
+        0.8822526,
+        0.8700785,
+        0.8934256
+      ],
+      "abstention": [
+        0.1177474,
+        0.1065744,
+        0.1299215
+      ],
+      "metrics_pass": false
+    },
+    "mixed_law": {
+      "n": 708,
+      "counts": {
+        "tn": 34,
+        "fn": 255,
+        "abstain_human": 320,
+        "abstain_ai": 98,
+        "tp": 1
+      },
+      "decided_fpr": [
+        0.0,
+        0,
+        0.1015146
+      ],
+      "all_fpr": [
+        0.0,
+        0,
+        0.0107351
+      ],
+      "decided_fnr": [
+        0.9960938,
+        0.978209,
+        0.9993101
+      ],
+      "all_recall": [
+        0.0028249,
+        0.0004988,
+        0.0158253
+      ],
+      "coverage": [
+        0.4096045,
+        0.3739638,
+        0.4462208
+      ],
+      "abstention": [
+        0.5903955,
+        0.5537792,
+        0.6260362
+      ],
+      "metrics_pass": false
+    },
+    "short": {
+      "n": 904,
+      "counts": {
+        "abstain_human": 811,
+        "abstain_ai": 93
+      },
+      "decided_fpr": null,
+      "all_fpr": [
+        0.0,
+        0.0,
+        0.0047144
+      ],
+      "decided_fnr": null,
+      "all_recall": [
+        0.0,
+        0,
+        0.0396675
+      ],
+      "coverage": [
+        0.0,
+        0,
+        0.0042314
+      ],
+      "abstention": [
+        1.0,
+        0.9957686,
+        1
+      ],
+      "metrics_pass": false
+    },
+    "finance": {
+      "n": 984,
+      "counts": {
+        "abstain_human": 334,
+        "fn": 353,
+        "tn": 158,
+        "abstain_ai": 138,
+        "tp": 1
+      },
+      "decided_fpr": [
+        0.0,
+        0,
+        0.0237359
+      ],
+      "all_fpr": [
+        0.0,
+        0,
+        0.0077474
+      ],
+      "decided_fnr": [
+        0.9971751,
+        0.9841747,
+        0.9995012
+      ],
+      "all_recall": [
+        0.0020325,
+        0.0003589,
+        0.011422
+      ],
+      "coverage": [
+        0.5203252,
+        0.489092,
+        0.5514004
+      ],
+      "abstention": [
+        0.4796748,
+        0.4485996,
+        0.510908
+      ],
+      "metrics_pass": false
+    },
+    "mixed_finance": {
+      "n": 984,
+      "counts": {
+        "abstain_human": 334,
+        "fn": 353,
+        "tn": 158,
+        "abstain_ai": 138,
+        "tp": 1
+      },
+      "decided_fpr": [
+        0.0,
+        0,
+        0.0237359
+      ],
+      "all_fpr": [
+        0.0,
+        0,
+        0.0077474
+      ],
+      "decided_fnr": [
+        0.9971751,
+        0.9841747,
+        0.9995012
+      ],
+      "all_recall": [
+        0.0020325,
+        0.0003589,
+        0.011422
+      ],
+      "coverage": [
+        0.5203252,
+        0.489092,
+        0.5514004
+      ],
+      "abstention": [
+        0.4796748,
+        0.4485996,
+        0.510908
+      ],
+      "metrics_pass": false
+    },
+    "medicine": {
+      "n": 2142,
+      "counts": {
+        "tn": 886,
+        "abstain_ai": 175,
+        "fn": 893,
+        "abstain_human": 184,
+        "tp": 3,
+        "fp": 1
+      },
+      "decided_fpr": [
+        0.0011274,
+        0.000199,
+        0.0063582
+      ],
+      "all_fpr": [
+        0.0009337,
+        0.0001648,
+        0.0052699
+      ],
+      "decided_fnr": [
+        0.9966518,
+        0.9902025,
+        0.9988607
+      ],
+      "all_recall": [
+        0.0028011,
+        0.0009531,
+        0.0082031
+      ],
+      "coverage": [
+        0.8323996,
+        0.8159899,
+        0.8476192
+      ],
+      "abstention": [
+        0.1676004,
+        0.1523808,
+        0.1840101
+      ],
+      "metrics_pass": false
+    },
+    "mixed_medicine": {
+      "n": 2142,
+      "counts": {
+        "tn": 886,
+        "abstain_ai": 175,
+        "fn": 893,
+        "abstain_human": 184,
+        "tp": 3,
+        "fp": 1
+      },
+      "decided_fpr": [
+        0.0011274,
+        0.000199,
+        0.0063582
+      ],
+      "all_fpr": [
+        0.0009337,
+        0.0001648,
+        0.0052699
+      ],
+      "decided_fnr": [
+        0.9966518,
+        0.9902025,
+        0.9988607
+      ],
+      "all_recall": [
+        0.0028011,
+        0.0009531,
+        0.0082031
+      ],
+      "coverage": [
+        0.8323996,
+        0.8159899,
+        0.8476192
+      ],
+      "abstention": [
+        0.1676004,
+        0.1523808,
+        0.1840101
+      ],
+      "metrics_pass": false
+    },
+    "c_gemini-pro": {
+      "n": 248,
+      "counts": {
+        "tn": 36,
+        "tp": 41,
+        "abstain_ai": 79,
+        "fp": 9,
+        "abstain_human": 79,
+        "fn": 4
+      },
+      "decided_fpr": [
+        0.2,
+        0.1089613,
+        0.3382297
+      ],
+      "all_fpr": [
+        0.0725806,
+        0.0386522,
+        0.1321958
+      ],
+      "decided_fnr": [
+        0.0888889,
+        0.0351111,
+        0.2073358
+      ],
+      "all_recall": [
+        0.3306452,
+        0.2540259,
+        0.4174422
+      ],
+      "coverage": [
+        0.3629032,
+        0.3055718,
+        0.424417
+      ],
+      "abstention": [
+        0.6370968,
+        0.575583,
+        0.6944282
+      ],
+      "metrics_pass": false
+    },
+    "c_wizardcoder:33b-v1.1": {
+      "n": 244,
+      "counts": {
+        "tn": 36,
+        "tp": 55,
+        "abstain_ai": 65,
+        "fp": 9,
+        "abstain_human": 77,
+        "fn": 2
+      },
+      "decided_fpr": [
+        0.2,
+        0.1089613,
+        0.3382297
+      ],
+      "all_fpr": [
+        0.0737705,
+        0.0392938,
+        0.1342695
+      ],
+      "decided_fnr": [
+        0.0350877,
+        0.0096757,
+        0.1192078
+      ],
+      "all_recall": [
+        0.4508197,
+        0.3653729,
+        0.539269
+      ],
+      "coverage": [
+        0.4180328,
+        0.3578834,
+        0.4807231
+      ],
+      "abstention": [
+        0.5819672,
+        0.5192769,
+        0.6421166
+      ],
+      "metrics_pass": false
+    },
+    "c_deepseek-coder:33b-instruct": {
+      "n": 240,
+      "counts": {
+        "tn": 36,
+        "tp": 48,
+        "abstain_ai": 67,
+        "fp": 8,
+        "abstain_human": 76,
+        "fn": 5
+      },
+      "decided_fpr": [
+        0.1818182,
+        0.0951281,
+        0.3196055
+      ],
+      "all_fpr": [
+        0.0666667,
+        0.0341653,
+        0.1260513
+      ],
+      "decided_fnr": [
+        0.0943396,
+        0.0409726,
+        0.2025373
+      ],
+      "all_recall": [
+        0.4,
+        0.3167641,
+        0.4894398
+      ],
+      "coverage": [
+        0.4041667,
+        0.3440641,
+        0.4672887
+      ],
+      "abstention": [
+        0.5958333,
+        0.5327113,
+        0.6559359
+      ],
+      "metrics_pass": false
+    },
+    "py_gemini-pro": {
+      "n": 948,
+      "counts": {
+        "tn": 169,
+        "abstain_ai": 378,
+        "abstain_human": 281,
+        "fn": 41,
+        "fp": 24,
+        "tp": 55
+      },
+      "decided_fpr": [
+        0.1243523,
+        0.0850061,
+        0.1783605
+      ],
+      "all_fpr": [
+        0.0506329,
+        0.0342583,
+        0.0742327
+      ],
+      "decided_fnr": [
+        0.4270833,
+        0.3328208,
+        0.5269569
+      ],
+      "all_recall": [
+        0.1160338,
+        0.0902396,
+        0.1480015
+      ],
+      "coverage": [
+        0.3048523,
+        0.2763845,
+        0.3348953
+      ],
+      "abstention": [
+        0.6951477,
+        0.6651047,
+        0.7236155
+      ],
+      "metrics_pass": false
+    },
+    "py_wizardcoder:33b-v1.1": {
+      "n": 944,
+      "counts": {
+        "tn": 168,
+        "tp": 240,
+        "abstain_human": 280,
+        "abstain_ai": 226,
+        "fp": 24,
+        "fn": 6
+      },
+      "decided_fpr": [
+        0.125,
+        0.0854567,
+        0.1792546
+      ],
+      "all_fpr": [
+        0.0508475,
+        0.0344044,
+        0.0745425
+      ],
+      "decided_fnr": [
+        0.0243902,
+        0.0112251,
+        0.0521809
+      ],
+      "all_recall": [
+        0.5084746,
+        0.4634877,
+        0.5533246
+      ],
+      "coverage": [
+        0.4639831,
+        0.4323804,
+        0.4958777
+      ],
+      "abstention": [
+        0.5360169,
+        0.5041223,
+        0.5676196
+      ],
+      "metrics_pass": false
+    },
+    "py_deepseek-coder:33b-instruct": {
+      "n": 926,
+      "counts": {
+        "tn": 162,
+        "abstain_ai": 200,
+        "abstain_human": 277,
+        "tp": 261,
+        "fp": 24,
+        "fn": 2
+      },
+      "decided_fpr": [
+        0.1290323,
+        0.0882643,
+        0.1848133
+      ],
+      "all_fpr": [
+        0.0518359,
+        0.0350779,
+        0.0759693
+      ],
+      "decided_fnr": [
+        0.0076046,
+        0.0020879,
+        0.0272983
+      ],
+      "all_recall": [
+        0.5637149,
+        0.5182015,
+        0.6081798
+      ],
+      "coverage": [
+        0.4848812,
+        0.4528207,
+        0.5170667
+      ],
+      "abstention": [
+        0.5151188,
+        0.4829333,
+        0.5471793
+      ],
+      "metrics_pass": false
+    },
+    "cpp_control": {
+      "n": 1879,
+      "counts": {
+        "abstain_human": 369,
+        "abstain_ai": 1510
+      },
+      "decided_fpr": null,
+      "all_fpr": [
+        0.0,
+        0,
+        0.0103032
+      ],
+      "decided_fnr": null,
+      "all_recall": [
+        0.0,
+        0.0,
+        0.0025376
+      ],
+      "coverage": [
+        0.0,
+        0,
+        0.0020402
+      ],
+      "abstention": [
+        1.0,
+        0.9979598,
+        1
+      ],
+      "metrics_pass": false
+    }
+  },
+  "author_project_isolation": "unverified",
+  "release": "experimental"
+}

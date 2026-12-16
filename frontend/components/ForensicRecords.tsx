@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadEvidenceCards } from "@/components/EvidenceCards";
 import { loadCaseOverviews } from "@/lib/case-overviews";
 import { preferredMatterId } from "@/lib/content-matters";
 
@@ -38,6 +39,7 @@ export function ForensicReview({ run, onChange, reviewOnly = false }: {
     });
   }
   return <div className="forensic-record-review" aria-busy={busy}>
+    {run.state === "complete" && <LoadEvidenceCards key={run.id} path={`/vision/forensics/runs/${run.id}/explanation`} />}
     {busy && <p className="forensic-action-progress" role="status"><LoaderCircle size={16} className="animate-spin" />{busyLabel}</p>}
     {!reviewOnly && <div className="forensic-record-actions">
       <button className="button-secondary" disabled={busy} onClick={() => void action(() => downloadForensicFile(run, "pdf"), "正在生成 PDF 报告")}><FileText size={15} />PDF 报告</button>

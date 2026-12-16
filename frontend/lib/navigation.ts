@@ -1,5 +1,7 @@
 import { AudioLines, BookOpen, BookOpenCheck, BriefcaseBusiness, FileText, Film, Gauge, LayoutDashboard, Map, ScanFace, ScanSearch, ScanText, Scale, Settings, ShieldCheck, type LucideIcon } from "lucide-react";
 
+import { FileCode2 } from "lucide-react";
+
 export type NavigationItem = { href: string; label: string; description: string; keywords: string; icon: LucideIcon };
 export type NavigationGroup = { id: string; label: string; icon: LucideIcon; collapsible?: boolean; items: NavigationItem[] };
 
@@ -10,8 +12,11 @@ export const NAVIGATION: NavigationGroup[] = [
     { href: "/ai-case-map", label: "AI 法律案例地图", description: "浏览司法判例与监管案例", keywords: "AI case map 案例 地图 图谱", icon: Map },
     { href: "/cases", label: "案件管理", description: "查找和继续办理案件", keywords: "case 全部 案件 工作区", icon: BriefcaseBusiness },
     { href: "/legal-docs", label: "法律文书", description: "从案件生成和审阅法律意见", keywords: "文书 报告 意见书 documents", icon: FileText },
+    { href: "/counsel", label: "律师建议与初稿", description: "从已采纳证据研判缺口并起草文书", keywords: "补证 律师函 起诉状 答辩状 备忘录", icon: Scale },
   ] },
   { id: "evidence", label: "证据工具", icon: ScanSearch, items: [
+    { href: "/ai-origin", label: "AI 生成来源分析", description: "核对媒体、中文文本与源码的生成线索", keywords: "AI 来源 生成 标识 C2PA 元数据", icon: ShieldCheck },
+    { href: "/software-comparison", label: "软件作品技术比较", description: "比较两份源码与共同上游，定位对应行", keywords: "软件 代码 源码 指纹 比对 知识产权 著作权", icon: FileCode2 },
     { href: "/ocr", label: "图片与扫描件识别", description: "提取图片、扫描 PDF 中的文字", keywords: "OCR 文字识别 扫描 中文 材料 recognition", icon: ScanText },
     { href: "/aigc", label: "AI / 深伪检测", description: "对图片和视频运行本地模型初筛", keywords: "AI 成分 合成 生成 真假 检测 deepfake synthetic", icon: ScanSearch },
     { href: "/copyright/video-verification", label: "视频二创比对", description: "比对相似片段与权利线索", keywords: "video copyright 视频 二创 版权 侵权 相似度 比对", icon: Film },

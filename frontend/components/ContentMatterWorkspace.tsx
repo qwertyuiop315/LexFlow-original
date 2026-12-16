@@ -13,7 +13,9 @@ import { downloadForensicFile } from "@/lib/forensics";
 import { downloadBlob } from "@/lib/local-vision";
 
 type TaskRow = { case_id: number; title: string; scenario_id: string };
+import { EvidenceCards, type Explanation } from "@/components/EvidenceCards";
 type RecordItem = ContentMatter["records"][number] & {
+  explanation?: Explanation | null;
   kind?: string;
   source_sha256?: string;
   result_sha256?: string;
@@ -231,6 +233,13 @@ async function downloadEvidence(record: RecordItem, comparison: boolean) {
   downloadBlob(await response.blob(), "LexFlow-Comparison-" + record.run_id + ".zip");
 }
 
+async function downloadReviewOriginal(record: RecordItem, index?: number) {
+  if (index === undefined) return downloadForensicFile({ id: record.run_id, filename: record.title }, "original");
+  const response = await fetch(`${API_BASE}/vision/comparisons/runs/${encodeURIComponent(record.run_id)}/original?index=${index}`, { headers: apiAccessHeaders(), cache: "no-store" });
+  if (!response.ok) throw new Error("无法校验并读取原件。");
+  downloadBlob(await response.blob(), `LexFlow-${record.run_id}-${index < 0 ? "source" : "target-"+(index+1)}.media`);
+}
+
 function ExportButton({ action, label }: { action: () => Promise<void>; label: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -261,6 +270,18 @@ function RecordCard({ record, comparison, refresh, hidden }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [choice, setChoice] = useState<Explanation | null>(null);
+  const [mode, setMode] = useState("");
+  const explanation = choice || record.explanation;
+  async function suggest() {
+    setBusy(true); setError("");
+    try {
+      const value = await api<{mode: string; explanation: Explanation}>(`/v1/evidence-artifacts/${record.id}/advice`, {method: "POST", body: JSON.stringify({strategy: "ai", expected_result_sha256: record.result_sha256})});
+      setChoice(value.explanation);
+      setMode(value.mode === "llm_selected" ? "模型选择了复核建议；检测数值未变。" : "模型不可用或输出无效，使用规则建议。");
+    } catch (cause) { setError(errorText(cause, "获取建议失败，规则报告仍可使用。")); }
+    finally { setBusy(false); }
+  }
   const confirmed = record.status === "confirmed";
   const latest = record.latest_review;
   async function submit(event: FormEvent) {
@@ -270,13 +291,14 @@ function RecordCard({ record, comparison, refresh, hidden }: {
     setError("");
     try {
       await api("/evidence-artifacts/" + record.id + "/reviews", {
-        method: "POST", body: JSON.stringify({ reviewer: reviewer.trim(), decision, note: note.trim() }),
+        method: "POST", body: JSON.stringify({ reviewer: reviewer.trim(), decision, note: note.trim(), explanation_sha256: explanation?.sha256, explanation_tip: explanation?.tip }),
       });
       setOpen(false);
       setNote("");
       setDecision("needs_more");
       setSaved(true);
       await refresh();
+      setChoice(null); setMode("");
     } catch (cause) {
       setError(errorText(cause, "复核保存失败。"));
     } finally {
@@ -293,6 +315,11 @@ function RecordCard({ record, comparison, refresh, hidden }: {
         </span>
       </div>
       <p>{record.conclusion}</p>
+      {explanation && <section><EvidenceCards report={explanation} />
+        <p><button type="button" disabled={busy} onClick={() => void suggest()}>让模型建议复核顺序</button>（仅发送匿名类别，不发送原件）</p>
+        {mode && <p role="status">{mode}</p>}
+        {!open && error && <p role="alert">{error}</p>}
+      </section>}
       <details className="matter-details">
         <summary>核验信息 · #{record.id}</summary>
         <dl>
@@ -312,6 +339,9 @@ function RecordCard({ record, comparison, refresh, hidden }: {
         {!open && <button className="button-secondary" disabled={busy} onClick={() => {
           setOpen(true); setSaved(false); setError("");
         }}>{latest || confirmed ? "追加复核" : "复核此记录"}</button>}
+        {explanation && (comparison ? explanation.original_sha256.map((_, index) => <ExportButton key={index}
+          label={index ? `待比原件 ${index}` : "回看来源原件"} action={() => downloadReviewOriginal(record, index - 1)} />)
+          : <ExportButton label="回看检测原件" action={() => downloadReviewOriginal(record)} />)}
         <ExportButton label="证据包 ZIP" action={() => downloadEvidence(record, comparison)} />
       </div>
       {open && <form className="matter-form matter-review" onSubmit={submit} aria-label={"复核 " + record.title}>
@@ -325,7 +355,7 @@ function RecordCard({ record, comparison, refresh, hidden }: {
             </select>
           </label>
         </div>
-        {confirmed && decision !== "confirmed" && <small>追加意见不会撤销案件确认。</small>}
+        {confirmed && decision !== "confirmed" && <small>{explanation ? "此决定会取消本解释在后续文书中的采纳，不改变已归档文书。" : "追加意见不会撤销案件确认。"}</small>}
         <label>复核意见
           <textarea value={note} onChange={e => setNote(e.target.value)} maxLength={4000} rows={3} required disabled={busy} />
         </label>
@@ -460,6 +490,7 @@ function MatterView({ id }: { id: number }) {
               <Link href={legalHref} className="button-secondary">形成法律文书<ArrowRight size={15} /></Link>
             ) : <p className="matter-meta">确认核验记录后可形成文书</p>}
             <div className="matter-exports">
+              {chosen?.explanation && <Link href={`/counsel?case=${id}&evidence=${chosen.id}`} className="button-secondary">律师建议与初稿</Link>}
               <ExportButton label="导出任务简报" action={() => downloadMatterBrief(id)} />
               <ExportButton label="JSON" action={() => downloadMatterBrief(id, "json")} />
             </div>

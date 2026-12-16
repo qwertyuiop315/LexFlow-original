@@ -92,7 +92,7 @@ def legal_focus(case):
     }
 
 
-def build_document(reference_id, template_id, *, matter_title="", client="", opponent="", facts="", comparison_run_id=None, forensic_run_id=None, rights_status="unknown"):
+def build_document(reference_id, template_id, *, matter_title="", client="", opponent="", facts="", comparison_run_id=None, forensic_run_id=None, rights_status="unknown", adopted_explanations=()):
     data = catalog()
     case = reference_case(reference_id)
     template = next((item for item in data["templates"] if item["id"] == template_id), None)
@@ -181,11 +181,19 @@ def build_document(reference_id, template_id, *, matter_title="", client="", opp
     import re
     for index,section in enumerate(sections):
         section["title"]="一二三四五六七八九十"[index]+"、"+re.sub(r"^[一二三四五六七八九十]+、","",section["title"])
+    if adopted_explanations:
+        from .evidence_cards import adopted_lines
+        current_records = {(record["id"], record["sha256"]) for record in records}
+        if any((item["run_id"], item["result_sha256"]) not in current_records for item in adopted_explanations):
+            raise VisionError("技术记录与已采纳的解释版本不一致，请重新复核。", 409)
+        sections.append({"title":"人工采纳的技术解释", "items":[line for exp in adopted_explanations for line in adopted_lines(exp)]})
     report = {"id": str(uuid.uuid4()), "title": template["title"], "created_at": utc_now().replace(tzinfo=timezone.utc).isoformat(),
         "reference_case_id": reference_id, "template_id": template_id, "matter_title": matter_title or case["title"],
         "catalog_version": data["version"], "execution": "verified_source_rules", "sections": sections,
         "sources": deepcopy(case["sources"]), "laws": laws, "client_facts_provided": bool(facts.strip()),"technical_records":records,
         "rights_status":rights_status,"inputs":{"matter_title":matter_title,"client":client,"opponent":opponent,"facts":facts}}
+    if adopted_explanations:
+        report["adopted_explanations"] = adopted_explanations
     report["sha256"] = hashlib.sha256(canonical(report)).hexdigest()
     path = root_dir().parent / "legal-reports" / report["id"]
     path.mkdir(parents=True, exist_ok=False)
