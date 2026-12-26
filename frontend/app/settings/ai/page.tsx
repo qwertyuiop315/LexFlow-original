@@ -1,24 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  Activity,
-  CheckCircle2,
-  ChevronDown,
-  Clock3,
-  Database,
-  ExternalLink,
-  Eye,
-  EyeOff,
-  KeyRound,
-  LockKeyhole,
-  RefreshCw,
-  Save,
-  ShieldCheck,
-  Trash2,
-  Wifi,
-  XCircle,
-} from "lucide-react";
+import { ArrowUpRight, ChevronDown, Eye, EyeOff, LockKeyhole, RefreshCw } from "lucide-react";
 import {
   api,
   apiErrorMessage,
@@ -29,6 +12,10 @@ import {
   type LLMSettings,
 } from "@/lib/api";
 import { useConfirmation } from "@/components/ConfirmationProvider";
+import { Nil, Pip, Title } from "@/components/ui/Display";
+import { LoadingState } from "@/components/ui/ReasoningUI";
+import type { Tone } from "@/lib/tone";
+import "./services.css";
 
 const taskLabels: Record<string, string> = {
   fact_extraction: "事实整理",
@@ -46,6 +33,11 @@ const keySourceLabels = {
   none: "尚未配置",
   unavailable: "保险箱不可用",
 } as const;
+
+function connection(item: IntegrationStatus, result?: IntegrationTestResult): { label: string; tone: Tone } {
+  if (result) return result.success ? { label: "已连通", tone: "ok" } : { label: "连接失败", tone: "miss" };
+  return item.configured ? { label: "待检测", tone: "near" } : { label: "未配置", tone: "none" };
+}
 
 export default function AISettingsPage() {
   const [settings, setSettings] = useState<LLMSettings | null>(null);
@@ -96,7 +88,6 @@ export default function AISettingsPage() {
     [provider, settings],
   );
   const successCount = useMemo(() => logs.filter((item) => item.success).length, [logs]);
-  const readyCount = integrations.filter((item) => item.configured).length;
 
   async function applySettings() {
     if (!settings) return;
@@ -213,193 +204,85 @@ export default function AISettingsPage() {
     }
   }
 
-  return (
-    <div className="service-console">
-      <header className="service-hero reveal-up">
-        <div className="service-hero-glow" aria-hidden="true" />
-        <div className="relative z-10 flex flex-wrap items-end justify-between gap-5">
-          <div>
-            <h1>服务接入</h1>
-          </div>
-          <div className="flex flex-wrap items-end gap-2">
-            <label className="admin-token-field">
-              <span>管理口令</span>
-              <input
-                type="password"
-                value={adminToken}
-                onChange={(event) => setAdminToken(event.target.value)}
-                autoComplete="off"
-                placeholder="仅本次会话"
-                aria-label="管理口令"
-              />
-            </label>
-            <button className="button-secondary" disabled={Boolean(busy)} onClick={() => void load()}>
-              <RefreshCw size={15} className={busy === "load" ? "animate-spin" : ""} />
-              刷新
-            </button>
-          </div>
-        </div>
-        <div className="service-metrics relative z-10">
-          <span><Activity size={14} />{integrations.length || 3} 项服务</span>
-          <span><ShieldCheck size={14} />{readyCount} 项已配置</span>
-          <span><LockKeyhole size={14} />密钥不回显</span>
-        </div>
-      </header>
+  return <div className="services">
+    <header className="page-heading">
+      <Title>服务接入</Title>
+      <div className="acts">
+        <label className="find services-token"><LockKeyhole /><input type="password" value={adminToken} onChange={(event) => setAdminToken(event.target.value)} autoComplete="off" placeholder="管理口令" aria-label="管理口令" /></label>
+        <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => void load()}><RefreshCw className={busy === "load" ? "animate-spin" : ""} />刷新</button>
+      </div>
+    </header>
 
-      <div aria-live="polite" className="min-h-0">
-        {error && <div className="feedback-state reveal-up border-[var(--miss)] bg-[var(--miss1)] text-[var(--miss2)]">{error}</div>}
-        {notice && <div className="feedback-state reveal-up border-[var(--ok)] bg-[var(--ok1)] text-[var(--ok2)]"><CheckCircle2 size={17} />{notice}</div>}
+    <div aria-live="polite">
+      {error && <p className="ban bad">{error}</p>}
+      {notice && <p className="ban ok">{notice}</p>}
+    </div>
+
+    {!settings && busy === "load" && <LoadingState label="正在读取服务设置" />}
+
+    {integrations.length > 0 && <section className="services-status" aria-label="连接状态">
+      {integrations.map((item) => {
+        const result = integrationResults[item.code], state = connection(item, result);
+        return <article key={item.code} className="card" data-tone={state.tone}>
+          <header><Pip tone={state.tone} /><h2>{item.label}</h2></header>
+          <p className="services-state">{state.label}{result?.success && <small>{result.latency_ms} ms</small>}</p>
+          <p>{result?.message || item.message}</p>
+          <footer>
+            <button type="button" className="btn sm" disabled={Boolean(busy) || !item.configured} onClick={() => void testIntegration(item.code)}>{busy === `test:${item.code}` ? "检测中" : "检测连接"}</button>
+            <span title={item.endpoint}>{item.provider}</span>
+            {item.documentation_url && <a href={item.documentation_url} target="_blank" rel="noreferrer" aria-label={`${item.label} 文档`}>文档<ArrowUpRight /></a>}
+          </footer>
+        </article>;
+      })}
+    </section>}
+
+    {settings && <section className="card services-engine" aria-label="分析引擎">
+      <div className="services-providers">
+        <h2>分析引擎</h2>
+        <div role="radiogroup" aria-label="分析服务">
+          {settings.providers.map((item) => <button key={item.code} type="button" role="radio" aria-checked={provider === item.code} onClick={() => {
+            setProvider(item.code);
+            setModel(item.default_model);
+            setApiKey("");
+          }}>
+            <Pip tone={item.configured ? "ok" : "none"} label={item.configured ? "已配置" : "未配置"} />
+            <strong>{item.label}</strong>
+            {settings.provider === item.code && <small>使用中</small>}
+          </button>)}
+        </div>
       </div>
 
-      <section className="service-config-grid">
-        <div className="service-panel reveal-up" style={{ animationDelay: "40ms" }}>
-          <div className="service-panel-heading">
-            <div><span>01</span><h2>分析引擎</h2></div>
-            <small>{settings?.source === "database" ? "在线设置" : "部署默认"}</small>
-          </div>
-          <div className="provider-list" role="radiogroup" aria-label="分析服务">
-            {settings?.providers.map((item) => (
-              <button
-                type="button"
-                role="radio"
-                aria-checked={provider === item.code}
-                key={item.code}
-                className="provider-choice"
-                data-selected={provider === item.code}
-                onClick={() => {
-                  setProvider(item.code);
-                  setModel(item.default_model);
-                  setApiKey("");
-                }}
-              >
-                <span className="provider-monogram">{item.label.slice(0, 1)}</span>
-                <span className="min-w-0 flex-1 text-left">
-                  <strong>{item.label}</strong>
-                  <small>{item.default_model}</small>
-                </span>
-                <span className="provider-dot" data-ready={item.configured} />
-              </button>
-            ))}
-          </div>
-        </div>
+      <form className="services-key" onSubmit={(event) => { event.preventDefault(); void saveKeyAndTest(); }}>
+        <header><h2>{selectedProvider?.label ?? "服务密钥"}</h2>
+          {selectedProvider && <span className={`chip ${selectedProvider.configured ? "ok" : ""}`}>{selectedProvider.configured ? `${keySourceLabels[selectedProvider.key_source]} ${selectedProvider.key_hint ?? ""}` : keySourceLabels[selectedProvider.key_source]}</span>}</header>
+        <label className="field"><span>模型</span><input value={model} onChange={(event) => setModel(event.target.value)} placeholder={selectedProvider?.default_model} /></label>
+        <label className="field"><span>API Key</span>
+          <span className="services-secret">
+            <input type={showApiKey ? "text" : "password"} value={apiKey} onChange={(event) => setApiKey(event.target.value)} autoComplete="new-password" spellCheck={false} maxLength={4096}
+              placeholder={selectedProvider?.key_hint ? `已保存 ${selectedProvider.key_hint}` : "粘贴密钥"} />
+            <button type="button" className="icon-button" onClick={() => setShowApiKey((current) => !current)} aria-label={showApiKey ? "隐藏密钥" : "显示密钥"}>{showApiKey ? <EyeOff /> : <Eye />}</button>
+          </span>
+        </label>
+        <footer>
+          {selectedProvider?.key_source === "database" && <button type="button" className="btn quiet" disabled={Boolean(busy)} onClick={() => void removeStoredKey()}>移除密钥</button>}
+          <button type="button" className="button-secondary" disabled={Boolean(busy)} onClick={() => void applySettings()}>{busy === "save" ? "正在应用" : "应用设置"}</button>
+          <button type="submit" className="button-primary" disabled={Boolean(busy) || apiKey.trim().length < 8}>{busy === "key-save" ? "正在连接" : "保存并检测"}</button>
+        </footer>
+      </form>
+    </section>}
 
-        <div className="service-panel secret-panel reveal-up" style={{ animationDelay: "80ms" }}>
-          <div className="service-panel-heading">
-            <div><span>02</span><h2>{selectedProvider?.label ?? "服务密钥"}</h2></div>
-            <small>{selectedProvider ? keySourceLabels[selectedProvider.key_source] : "等待加载"}</small>
-          </div>
-
-          <label className="service-field">
-            <span>模型</span>
-            <input value={model} onChange={(event) => setModel(event.target.value)} placeholder={selectedProvider?.default_model} />
-          </label>
-
-          <label className="service-field">
-            <span>API Key</span>
-            <div className="secret-input-shell">
-              <KeyRound size={17} />
-              <input
-                type={showApiKey ? "text" : "password"}
-                value={apiKey}
-                onChange={(event) => setApiKey(event.target.value)}
-                autoComplete="new-password"
-                spellCheck={false}
-                maxLength={4096}
-                placeholder={selectedProvider?.key_hint ? `已保存 ${selectedProvider.key_hint}` : "粘贴密钥"}
-              />
-              <button type="button" onClick={() => setShowApiKey((current) => !current)} aria-label={showApiKey ? "隐藏密钥" : "显示密钥"}>
-                {showApiKey ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
-            </div>
-          </label>
-
-          <div className="secret-status-row">
-            <span className="status-orb" data-ready={selectedProvider?.configured ?? false} />
-            <span>{selectedProvider?.configured ? `${keySourceLabels[selectedProvider.key_source]} ${selectedProvider.key_hint ?? ""}` : "等待密钥"}</span>
-            {selectedProvider?.key_source === "database" && (
-              <button type="button" disabled={Boolean(busy)} onClick={() => void removeStoredKey()}>
-                <Trash2 size={13} />移除
-              </button>
-            )}
-          </div>
-
-          <div className="service-actions">
-            <button className="button-secondary" disabled={Boolean(busy) || !settings} onClick={() => void applySettings()}>
-              <Save size={15} />应用设置
-            </button>
-            <button className="button-primary" disabled={Boolean(busy) || apiKey.trim().length < 8 || !settings} onClick={() => void saveKeyAndTest()}>
-              <Wifi size={15} className={busy === "key-save" ? "animate-pulse" : ""} />
-              {busy === "key-save" ? "正在连接" : "保存并检测"}
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section className="connection-section reveal-up" style={{ animationDelay: "120ms" }}>
-        <div className="section-title-row">
-          <div><Database size={17} /><h2>连接状态</h2></div>
-          <span>{readyCount}/{integrations.length || 3}</span>
-        </div>
-        <div className="connection-grid">
-          {integrations.map((item, index) => {
-            const result = integrationResults[item.code];
-            const succeeded = Boolean(result?.success);
-            const failed = result?.success === false;
-            const state = succeeded ? "ready" : failed ? "failed" : item.configured ? "pending" : "offline";
-            return (
-              <article key={item.code} className="connection-card" data-state={state} style={{ animationDelay: `${160 + index * 45}ms` }}>
-                <div className="connection-card-head">
-                  <span className="connection-icon">{item.code === "llm" ? <Activity size={17} /> : <Database size={17} />}</span>
-                  <span className="connection-state">{state === "ready" ? "已连通" : state === "failed" ? "失败" : item.configured ? "待检测" : "未配置"}</span>
-                </div>
-                <h3>{item.label}</h3>
-                <p>{item.provider}</p>
-                <div className="connection-actions">
-                  <button className="button-secondary" disabled={Boolean(busy) || !item.configured} onClick={() => void testIntegration(item.code)}>
-                    <Wifi size={14} className={busy === `test:${item.code}` ? "animate-pulse" : ""} />
-                    {busy === `test:${item.code}` ? "检测中" : "检测"}
-                  </button>
-                  {item.documentation_url && (
-                    <a href={item.documentation_url} target="_blank" rel="noreferrer" aria-label={`${item.label} 文档`}><ExternalLink size={15} /></a>
-                  )}
-                </div>
-                <details className="connection-detail">
-                  <summary>详情 <ChevronDown size={13} /></summary>
-                  <div>{result?.message || item.message}</div>
-                  {item.endpoint && <code>{item.endpoint}</code>}
-                </details>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      <details className="execution-drawer reveal-up">
-        <summary>
-          <span><Clock3 size={16} />处理记录</span>
-          <span>最近 {logs.length} 次 · 成功 {successCount}<ChevronDown size={14} /></span>
-        </summary>
-        {!logs.length ? (
-          <div className="execution-empty">尚无记录</div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="execution-table">
-              <thead><tr><th>时间</th><th>任务</th><th>服务</th><th>耗时</th><th>结果</th></tr></thead>
-              <tbody>
-                {logs.map((item) => (
-                  <tr key={item.id}>
-                    <td>{new Date(item.created_at).toLocaleString("zh-CN")}</td>
-                    <td>{item.skill_name || taskLabels[item.task_type] || item.task_type}</td>
-                    <td>{item.provider} / {item.model}</td>
-                    <td>{item.latency_ms} ms</td>
-                    <td>{item.success ? <span className="result-ok"><CheckCircle2 size={13} />成功</span> : <span className="result-failed"><XCircle size={13} />失败</span>}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </details>
-    </div>
-  );
+    {settings && <details className="card services-log">
+      <summary><h2>处理记录</h2><span>{logs.length ? `最近 ${logs.length} 次，成功 ${successCount} 次` : "还没有记录"}</span><ChevronDown /></summary>
+      {logs.length ? <div className="sheetbox"><table>
+        <thead><tr><th>时间</th><th>任务</th><th>服务</th><th>耗时</th><th>结果</th></tr></thead>
+        <tbody>{logs.map((item) => <tr key={item.id}>
+          <td>{new Date(item.created_at).toLocaleString("zh-CN")}</td>
+          <td>{item.skill_name || taskLabels[item.task_type] || item.task_type}</td>
+          <td>{item.provider} / {item.model}</td>
+          <td>{item.latency_ms} ms</td>
+          <td><span className="services-result"><Pip tone={item.success ? "ok" : "miss"} />{item.success ? "成功" : "失败"}</span></td>
+        </tr>)}</tbody>
+      </table></div> : <Nil title="还没有处理记录" />}
+    </details>}
+  </div>;
 }

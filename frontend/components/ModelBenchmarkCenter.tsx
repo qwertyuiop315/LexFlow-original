@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ArrowLeft, Download, FileJson, Gauge, Info, LoaderCircle, ShieldCheck } from "lucide-react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { ArrowUpRight, Download } from "lucide-react";
 import { api } from "@/lib/api";
 import { deriveQualityMetrics, type Model, type QualityMetrics } from "@/lib/aigc-analysis";
 import benchmarksData from "@/lib/aigc-benchmarks.json";
 import evaluationData from "@/lib/aigc-evaluation.json";
+import { Nil, Title } from "@/components/ui/Display";
+import { ErrorState, LoadingState } from "@/components/ui/ReasoningUI";
 
 // Real dataset composition file (41-sample public demo catalog). Only fields used here are typed.
 type BenchmarkSample = {
@@ -21,39 +23,42 @@ type EvaluationFile = { scope: string; general: EngineEval; face: EngineEval };
 
 const SAMPLES = benchmarksData as BenchmarkSample[];
 const EVALUATION = evaluationData as EvaluationFile;
-const ENGINE_LABEL: Record<string, string> = { general: "通用生成检测", face: "人脸深伪检测" };
+const ENGINE_LABEL: Record<string, string> = { general: "通用生成检测", face: "人脸深伪检测", community: "第二模型复核" };
 
 const pct = (value: number | null | undefined) => (value === null || value === undefined ? "—" : `${(value * 100).toFixed(1)}%`);
 const dec = (value: number | null | undefined) => (value === null || value === undefined ? "—" : value.toFixed(3));
 const shortHash = (value?: string) => (value ? `${value.slice(0, 12)}…` : "—");
 
 type MetricRow = {
-  key: string; label: string; value: number | null; detail: string; tone?: "neutral" | "risk";
+  key: string; label: string; short: string; part?: string; value: number | null; detail: string; tone?: "neutral" | "risk";
 };
 
 function buildMetricRows(q: QualityMetrics): MetricRow[] {
   const { confusion } = q;
   return [
-    { key: "accuracy", label: "一致率 Accuracy", value: q.accuracy, detail: `${q.correct} / ${q.count}` },
-    { key: "precision", label: "精确率 Precision", value: q.precision, detail: `TP / (TP+FP) = ${confusion.tp} / ${confusion.tp + confusion.fp}` },
-    { key: "recall", label: "召回率 Recall（生成样本）", value: q.recall, detail: `TP / 生成 = ${confusion.tp} / ${q.fakes}` },
-    { key: "f1", label: "F1", value: q.f1, detail: "2·P·R / (P+R)" },
-    { key: "fpr", label: "真实样本误报率 FPR", value: q.realVideoFPR, detail: `FP / 真实 = ${confusion.fp} / ${q.realCount}`, tone: "risk" },
-    { key: "holdout", label: "保留组一致率 Holdout", value: q.holdoutAccuracy, detail: `${q.holdoutCorrect} / ${q.holdoutCount}` },
+    { key: "accuracy", short: "一致率", label: "一致率 Accuracy", value: q.accuracy, detail: `${q.correct} / ${q.count}` },
+    { key: "precision", short: "精确率", part: `${confusion.tp} / ${confusion.tp + confusion.fp}`, label: "精确率 Precision", value: q.precision, detail: `TP / (TP+FP) = ${confusion.tp} / ${confusion.tp + confusion.fp}` },
+    { key: "recall", short: "召回率", part: `${confusion.tp} / ${q.fakes}`, label: "召回率 Recall（生成样本）", value: q.recall, detail: `TP / 生成 = ${confusion.tp} / ${q.fakes}` },
+    { key: "f1", short: "F1", label: "F1", value: q.f1, detail: "2·P·R / (P+R)" },
+    // 前几项越高越好，误报率相反，放最后
+    { key: "holdout", short: "保留组", part: `${q.holdoutCorrect} / ${q.holdoutCount}`, label: "保留组一致率 Holdout", value: q.holdoutAccuracy, detail: `${q.holdoutCorrect} / ${q.holdoutCount}` },
+    { key: "fpr", short: "误报率", part: `${confusion.fp} / ${q.realCount}`, label: "真实样本误报率 FPR", value: q.realVideoFPR, detail: `FP / 真实 = ${confusion.fp} / ${q.realCount}`, tone: "risk" },
   ];
 }
 
 export function ModelBenchmarkCenter() {
   const [engines, setEngines] = useState<Model[] | null>(null);
   const [error, setError] = useState("");
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let active = true;
+    setError("");
     api<{ engines: Model[] }>("/vision/aigc/status")
       .then((data) => { if (active) setEngines(Array.isArray(data.engines) ? data.engines : []); })
       .catch(() => { if (active) setError("无法读取评测数据，请重试。"); });
     return () => { active = false; };
-  }, []);
+  }, [reload]);
 
   const families = useMemo(() => {
     const acc: Record<string, { family: string; engine: string; category: string; repository: string; n: number; real: number; fake: number }> = {};
@@ -111,231 +116,104 @@ export function ModelBenchmarkCenter() {
     downloadFile("\uFEFF" + csv, "text/csv;charset=utf-8", "model-benchmark.csv");
   }
 
-  if (error) {
-    return (
-      <div className="benchmark-center">
-        <BenchmarkHeading onExport={exportMetrics} exportDisabled />
-        <div className="benchmark-state benchmark-state-error" role="alert">
-          <AlertTriangle size={18} />
-          <div><strong>{error}</strong></div>
-        </div>
+  const measured = engineViews.flatMap(({ model, quality }) => quality ? [{ model, quality }] : []);
+  const waiting = engineViews.filter(({ quality }) => !quality);
+
+  return <div className="bm">
+    <header className="page-heading">
+      <Title>检测模型质量评测</Title>
+      <div className="acts">
+        <Link href="/aigc" className="btn quiet">AI 成分分析</Link>
+        <button type="button" className="btn" disabled={!engines} onClick={() => exportMetrics("csv")}><Download />导出 CSV</button>
+        <button type="button" className="btn" disabled={!engines} onClick={() => exportMetrics("json")}><Download />导出 JSON</button>
       </div>
-    );
-  }
+    </header>
 
-  if (!engines) {
-    return (
-      <div className="benchmark-center">
-        <BenchmarkHeading onExport={exportMetrics} exportDisabled />
-        <div className="benchmark-state" role="status">
-          <LoaderCircle size={18} className="benchmark-spin" />
-          <span>正在读取评测数据…</span>
-        </div>
-      </div>
-    );
-  }
+    {error ? <ErrorState message={error} onRetry={() => setReload((value) => value + 1)} />
+      : !engines ? <LoadingState label="正在读取评测数据" />
+        : !engines.length && <Nil title="还没有检测引擎" />}
 
-  if (!engines.length) {
-    return (
-      <div className="benchmark-center">
-        <BenchmarkHeading onExport={exportMetrics} exportDisabled />
-        <div className="benchmark-state" role="status">
-          <Info size={18} />
-          <span>暂无检测引擎数据</span>
-        </div>
-      </div>
-    );
-  }
+    {measured.map(({ model, quality }) => <EngineCard key={model.id} model={model} quality={quality} />)}
 
-  return (
-    <div className="benchmark-center">
-      <BenchmarkHeading onExport={exportMetrics} />
+    {waiting.length > 0 && <section className="bm-waiting" aria-label="还没有评测的引擎">
+      {waiting.map(({ model }) => <article key={model.id} className="card">
+        <div><small>{ENGINE_LABEL[model.id] || model.id}</small><h2>{model.name}</h2><p>{model.scope}</p></div>
+        <span className="chip">暂无评测数据</span>
+        <Identity model={model} />
+      </article>)}
+    </section>}
 
-
-
-      {engineViews.map(({ model, quality }) => (
-        <section key={model.id} className="benchmark-card" aria-labelledby={`bmc-engine-${model.id}`}>
-          <header className="benchmark-model-head">
+    <section className="bm-demo" aria-labelledby="bm-demo-title">
+      <div className="section-header"><h2 id="bm-demo-title">公开演示集</h2><p>{EVALUATION.scope}</p></div>
+      <div className="bm-demo-grid">
+        {(["general", "face"] as const).map((key) => {
+          const row = EVALUATION[key];
+          return <article key={key} className="card bm-pair">
             <div>
-              <span className="benchmark-eyebrow">{ENGINE_LABEL[model.id] || model.id}</span>
-              <h2 id={`bmc-engine-${model.id}`}>{model.name}</h2>
+              <h3>{ENGINE_LABEL[key]}</h3>
+              <p className="bm-rate"><b>{pct(row.agreement_at_0_5).slice(0, -1)}</b>%</p>
+              <p>{row.real_count ? `含 ${row.real_count} 份真实样本` : "没有真实样本"}</p>
+              {row.count < 10 && <span className="chip near">样本不到 10 份</span>}
             </div>
-            <dl className="benchmark-identity">
-              <div><dt>版本</dt><dd title={model.revision}>{shortHash(model.revision)}</dd></div>
-              <div><dt>权重 SHA-256</dt><dd title={model.sha256}>{shortHash(model.sha256)}</dd></div>
-              <div><dt>判定阈值</dt><dd>0.5</dd></div>
-              <div><dt>数据范围</dt><dd className="benchmark-scope">{model.validation?.scope || model.scope || "—"}</dd></div>
-            </dl>
-
-          </header>
-
-          {quality ? (
-            <>
-
-
-              <div className="benchmark-panels">
-                <div className="benchmark-panel">
-                  <h3>混淆矩阵</h3>
-                  <table className="benchmark-confusion">
-                    <caption>{quality.count} 份样本 · 生成 {quality.fakes} · 真实 {quality.realCount} · 阈值 0.5</caption>
-                    <thead>
-                      <tr>
-                        <td className="benchmark-confusion-corner" aria-hidden="true" />
-                        <th scope="col">预测：生成</th>
-                        <th scope="col">预测：真实</th>
-                        <th scope="col" className="benchmark-confusion-total">合计</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <th scope="row">实际：生成</th>
-                        <td className="benchmark-cell-pos">TP {quality.confusion.tp}</td>
-                        <td>FN {quality.confusion.fn}</td>
-                        <td className="benchmark-confusion-total">{quality.confusion.tp + quality.confusion.fn}</td>
-                      </tr>
-                      <tr>
-                        <th scope="row">实际：真实</th>
-                        <td>FP {quality.confusion.fp}</td>
-                        <td className="benchmark-cell-pos">TN {quality.confusion.tn}</td>
-                        <td className="benchmark-confusion-total">{quality.confusion.fp + quality.confusion.tn}</td>
-                      </tr>
-                      <tr className="benchmark-confusion-foot">
-                        <th scope="row">合计</th>
-                        <td>{quality.confusion.tp + quality.confusion.fp}</td>
-                        <td>{quality.confusion.fn + quality.confusion.tn}</td>
-                        <td className="benchmark-confusion-total">{quality.count}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="benchmark-panel">
-                  <h3>核心指标</h3>
-                  <table className="benchmark-metrics">
-                    <caption>判定阈值 0.5</caption>
-                    <thead>
-                      <tr><th scope="col">指标</th><th scope="col">数值</th><th scope="col">占比示意</th><th scope="col">计算口径</th></tr>
-                    </thead>
-                    <tbody>
-                      {buildMetricRows(quality).map((row) => (
-                        <tr key={row.key}>
-                          <th scope="row">{row.label}</th>
-                          <td className="benchmark-metric-value">{row.key === "f1" ? dec(row.value) : pct(row.value)}</td>
-                          <td className="benchmark-metric-bar-cell">
-                            <span className="benchmark-bar" aria-hidden="true">
-                              <i data-tone={row.tone || "neutral"} style={{ width: `${Math.max(0, Math.min(1, row.value ?? 0)) * 100}%` }} />
-                            </span>
-                          </td>
-                          <td className="benchmark-metric-detail">{row.detail}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </>
-          ) : (
-            <p className="benchmark-empty" role="note">
-              <Info size={15} />
-              <span>暂无评测数据</span>
-            </p>
-          )}
-        </section>
-      ))}
-
-      <section className="benchmark-card" aria-labelledby="bmc-version">
-        <header className="benchmark-section-head"><h2 id="bmc-version">版本对比</h2></header>
-        <p className="benchmark-empty" role="note">
-          <Info size={15} />
-          <span>暂无历史版本</span>
-        </p>
-      </section>
-
-      <section className="benchmark-card" aria-labelledby="bmc-grouped">
-        <header className="benchmark-section-head">
-          <h2 id="bmc-grouped">分组指标</h2>
-          <span className="benchmark-scope-tag">{EVALUATION.scope}</span>
-        </header>
-
-        <div className="benchmark-panel">
-          <h3>引擎级评测（公开演示集）</h3>
-          <table className="benchmark-group-table">
-            <caption>公开演示集 · 阈值 0.5；与上方验证集分别统计。</caption>
-            <thead>
-              <tr><th scope="col">引擎</th><th scope="col">样本数 n</th><th scope="col">命中 @0.5</th><th scope="col">一致率 @0.5</th><th scope="col">真实样本</th><th scope="col">备注</th></tr>
-            </thead>
-            <tbody>
-              {(["general", "face"] as const).map((key) => {
-                const row = EVALUATION[key];
-                return (
-                  <tr key={key}>
-                    <th scope="row">{ENGINE_LABEL[key]}</th>
-                    <td>{row.count}</td>
-                    <td>{row.correct_at_0_5}</td>
-                    <td>{pct(row.agreement_at_0_5)}</td>
-                    <td>{row.real_count}</td>
-                    <td>{row.count < 10 ? <span className="benchmark-tag-small">n&lt;10 样本过少</span> : "—"}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="benchmark-panel">
-          <h3>家族样本构成（公开演示集）</h3>
-          <table className="benchmark-group-table">
-            <caption>按生成家族及来源统计样本构成，不代表各家族准确率。</caption>
-            <thead>
-              <tr><th scope="col">家族 / 来源</th><th scope="col">引擎</th><th scope="col">类别</th><th scope="col">样本数 n</th><th scope="col">真实 / 生成</th><th scope="col">备注</th></tr>
-            </thead>
-            <tbody>
-              {families.map((group) => (
-                <tr key={`${group.engine}-${group.family}`}>
-                  <th scope="row">{group.family}</th>
-                  <td>{ENGINE_LABEL[group.engine] || group.engine}</td>
-                  <td>{group.category}</td>
-                  <td>
-                    <span className="benchmark-count-inline">
-                      <span className="benchmark-bar benchmark-bar-inline" aria-hidden="true"><i data-tone="neutral" style={{ width: `${Math.min(1, group.n / 13) * 100}%` }} /></span>
-                      {group.n}
-                    </span>
-                  </td>
-                  <td>{group.real} / {group.fake}</td>
-                  <td>{group.n < 10 ? <span className="benchmark-tag-small">n&lt;10 样本过少</span> : "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <footer className="benchmark-footer">
-
-        <Link href="/aigc" className="benchmark-back-link"><ArrowLeft size={14} />返回 AI 成分分析</Link>
-      </footer>
-    </div>
-  );
+            <div className="bm-bars" aria-hidden="true">
+              <span style={{ "--v": 1 } as CSSProperties}><b>{row.count}</b><i /><small>样本</small></span>
+              <span data-main style={{ "--v": row.agreement_at_0_5 } as CSSProperties}><b>{row.correct_at_0_5}</b><i /><small>判对</small></span>
+            </div>
+            <p className="sr-only">{row.count} 份样本，判对 {row.correct_at_0_5} 份，一致率 {pct(row.agreement_at_0_5)}</p>
+          </article>;
+        })}
+        <article className="card bm-families">
+          <header><h3>样本从哪来</h3><p aria-hidden="true"><i />生成 <i data-real />真实</p></header>
+          <ul>{families.map((group) => <li key={`${group.engine}-${group.family}`} aria-label={`${group.family}，${group.category}，真实 ${group.real} 份，生成 ${group.fake} 份`}>
+            <strong>{group.family}</strong>
+            <span aria-hidden="true">{Array.from({ length: group.n }, (_, index) => <i key={index} data-real={index >= group.fake} />)}</span>
+            <b aria-hidden="true">{group.n}</b>
+          </li>)}</ul>
+        </article>
+      </div>
+    </section>
+  </div>;
 }
 
-function BenchmarkHeading({ onExport, exportDisabled }: { onExport: (format: "csv" | "json") => void; exportDisabled?: boolean }) {
-  return (
-    <div className="benchmark-heading">
-      <div className="benchmark-heading-main">
-        <span className="benchmark-wordmark"><Gauge size={16} />模型评测中心</span>
-        <h1>检测模型质量评测</h1>
+function Identity({ model }: { model: Model }) {
+  return <dl className="bm-identity">
+    <div><dt>版本</dt><dd title={model.revision}>{shortHash(model.revision)}</dd></div>
+    <div><dt>权重 SHA-256</dt><dd title={model.sha256}>{shortHash(model.sha256)}</dd></div>
+    <div><dt>判定阈值</dt><dd>0.5</dd></div>
+    {model.source && <div><dt>来源</dt><dd><a href={model.source} target="_blank" rel="noreferrer">模型主页<ArrowUpRight /></a></dd></div>}
+  </dl>;
+}
 
-      </div>
-      <div className="benchmark-heading-actions">
-        <button type="button" className="button-secondary" disabled={exportDisabled} onClick={() => onExport("csv")}>
-          <Download size={15} />导出 CSV
-        </button>
-        <button type="button" className="button-secondary" disabled={exportDisabled} onClick={() => onExport("json")}>
-          <FileJson size={15} />导出 JSON
-        </button>
-      </div>
+/** 一个引擎：左边总成绩，中间每份样本判到了哪里，右边五项指标。 */
+function EngineCard({ model, quality }: { model: Model; quality: QualityMetrics }) {
+  const { confusion } = quality;
+  const [accuracy, ...metrics] = buildMetricRows(quality);
+  const groups = [
+    { key: "fake", label: "生成样本", total: quality.fakes, right: confusion.tp, wrong: confusion.fn, missed: "判成真实" },
+    { key: "real", label: "真实样本", total: quality.realCount, right: confusion.tn, wrong: confusion.fp, missed: "判成生成" },
+  ].filter((group) => group.total > 0);
+  return <section className="card bm-engine" aria-labelledby={`bm-engine-${model.id}`}>
+    <div className="bm-summary">
+      <small>{ENGINE_LABEL[model.id] || model.id}</small>
+      <h2 id={`bm-engine-${model.id}`}>{model.name}</h2>
+      <p className="bm-rate"><b>{accuracy.value === null ? "—" : (accuracy.value * 100).toFixed(1)}</b>%</p>
+      <p className="bm-count">{quality.count} 份样本，判对 {quality.correct} 份{quality.smallSample && <span className="chip near">保留组不到 30 份</span>}</p>
+      <p className="bm-scope">{model.validation?.scope || model.scope}</p>
+      <Identity model={model} />
     </div>
-  );
+    <div className="bm-mosaic" role="group" aria-label="混淆矩阵">
+      {groups.map((group) => <div key={group.key} style={{ "--g": group.total } as CSSProperties}>
+        <h3>{group.label}<small>{group.total}</small></h3>
+        {group.wrong > 0 && <p data-wrong style={{ "--g": group.wrong } as CSSProperties}><b>{group.wrong}</b><span>{group.missed}</span></p>}
+        {group.right > 0 && <p style={{ "--g": group.right } as CSSProperties}><b>{group.right}</b><span>判对</span></p>}
+      </div>)}
+    </div>
+    <dl className="bm-metrics">
+      {metrics.map((row) => <div key={row.key} data-tone={row.tone} title={row.detail} style={{ "--v": Math.max(0, Math.min(1, row.value ?? 0)) } as CSSProperties}>
+        <dd>{row.key === "f1" ? dec(row.value) : pct(row.value)}</dd><i aria-hidden="true" /><dt>{row.short}{row.part && <small>{row.part}</small>}</dt>
+      </div>)}
+    </dl>
+  </section>;
 }
 
 function downloadFile(content: string, mime: string, filename: string) {

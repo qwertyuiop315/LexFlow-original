@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import {
-  BookOpen, ChevronDown, ChevronRight, ExternalLink, Filter,
-  FileText, Gavel, Link2, Scale, Search, Shield, Tag,
-} from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { ArrowRight, ArrowUpRight, Search, X } from "lucide-react";
+import { ReadingDesk, type DeskItem } from "@/components/ReadingDesk";
+import { Nil, Title } from "@/components/ui/Display";
+import { Seg } from "@/components/ui/Slide";
 
 /* ── Data ────────────────────────────────────────────────────────── */
 
@@ -167,158 +167,103 @@ const DETECTION_LINKS: DetectionLink[] = [
   },
 ];
 
-const DOC_TYPE_COLORS: Record<DocType, { bg: string; fg: string }> = {
-  "司法指导文件": { bg: "#dbeafe", fg: "#1e40af" },
-  "部门规章": { bg: "#fef3c7", fg: "#92400e" },
-  "法律": { bg: "#dcfce7", fg: "#166534" },
-};
+const OPINION = JUDICIAL_DOCS[0];
 
-/* ── Component ───────────────────────────────────────────────────── */
+/* ── 条目 ─────────────────────────────────────────────────────────── */
+
+type Entry = DeskItem & { group: DocType | "审理要点" | "检测关联"; text: string };
+
+const GROUPS = ["司法指导文件", "部门规章", "法律", "审理要点", "检测关联"] as const;
+
+const ENTRIES: Entry[] = [
+  ...JUDICIAL_DOCS.map((doc) => ({ id: doc.id, group: doc.type, title: doc.title, sub: doc.docNumber || doc.publishDate, mark: "文", text: `${doc.source} ${doc.highlights.join(" ")}` })),
+  ...LEGAL_PROVISIONS.map((item) => ({ id: item.law, group: "法律" as const, title: item.law, mark: String(item.provisions.length), text: item.provisions.map((line) => `${line.article} ${line.summary}`).join(" ") })),
+  ...COURT_GUIDELINES.map((item) => { const [title, article] = item.title.split(" · "); return { id: `g${item.id}`, group: "审理要点" as const, title, sub: article, mark: String(item.id), text: item.summary }; }),
+  ...DETECTION_LINKS.map((item) => ({ id: item.detection, group: "检测关联" as const, title: item.detection, mark: String(item.provisions.length), text: item.provisions.join(" ") })),
+];
+
+/** 检测关联里写的依据，对应到库里的哪一条。 */
+function resolve(provision: string) {
+  if (provision.startsWith(OPINION.docNumber!)) {
+    const article = provision.match(/第\d+项/)?.[0];
+    return ENTRIES.find((item) => item.group === "审理要点" && item.sub === article)?.id || OPINION.id;
+  }
+  const name = provision.match(/《(.+?)》/)?.[1];
+  return ENTRIES.find((item) => name && (item.title === name || item.title.startsWith(`《${name}》`)))?.id;
+}
+
+/** 依据对应的条文内容；库里没有收录这一条时返回空。 */
+function excerpt(provision: string) {
+  const id = resolve(provision), article = provision.match(/第[\d—]+条(之一)?/)?.[0];
+  return COURT_GUIDELINES.find((item) => `g${item.id}` === id)?.summary
+    || LEGAL_PROVISIONS.find((item) => item.law === id)?.provisions.find((item) => item.article === article)?.summary || "";
+}
+
+function Source({ href, children }: { href: string; children: ReactNode }) {
+  return <a className="button-secondary" href={href} target="_blank" rel="noreferrer">{children}<ArrowUpRight /></a>;
+}
+
+function Sheet({ entry, open }: { entry: Entry; open: (id: string) => void }) {
+  const doc = JUDICIAL_DOCS.find((item) => item.id === entry.id);
+  const law = LEGAL_PROVISIONS.find((item) => item.law === entry.id);
+  const guideline = COURT_GUIDELINES.find((item) => `g${item.id}` === entry.id);
+  const link = DETECTION_LINKS.find((item) => item.detection === entry.id);
+  const signals = DETECTION_LINKS.filter((item) => item.provisions.some((line) => resolve(line) === entry.id || (doc === OPINION && line.startsWith(OPINION.docNumber!))));
+  return <>
+    <header className="desk-head"><h2 className="desk-title">{entry.title}</h2><span className="chip ok">{entry.group}</span></header>
+    <p className="desk-meta">
+      {doc && <><span>{doc.source}</span>{doc.docNumber && <span>{doc.docNumber}</span>}<span>{doc.publishDate}发布</span>{doc.effectiveDate && <span>{doc.effectiveDate}施行</span>}</>}
+      {law && <span>{law.provisions.length} 条常用条文</span>}
+      {guideline && <span>{OPINION.docNumber} {entry.sub}</span>}
+      {link && <span>{link.provisions.length} 项依据</span>}
+    </p>
+    <div className={`desk-body ${signals.length ? "" : "wide"}`}>
+      <div className="desk-text">
+        {doc && <ol className="kb-points">{doc.highlights.map((item, index) => <li key={item}><b>{index + 1}</b><p>{item}</p></li>)}</ol>}
+        {doc === OPINION && <section><h3>审理要点</h3><div className="kb-links">{ENTRIES.filter((item) => item.group === "审理要点").map((item) => <button key={item.id} type="button" onClick={() => open(item.id)}><strong>{item.title}</strong><small>{item.sub}</small><ArrowRight /></button>)}</div></section>}
+        {law && <dl className="kb-articles">{law.provisions.map((item) => <div key={item.article}><dt>{item.article}</dt><dd>{item.summary}</dd></div>)}</dl>}
+        {guideline && <p className="desk-lead">{guideline.summary}</p>}
+        {link && <div className="kb-basis">{link.provisions.map((line, index) => {
+          const target = resolve(line), [, name, detail] = line.match(/^(.+?)（(.+)）$/) || ["", line, ""];
+          return <button key={line} type="button" disabled={!target} onClick={() => target && open(target)}><b>{index + 1}</b><span><strong>{name}</strong><em>{detail}</em>{excerpt(line) && <span>{excerpt(line)}</span>}</span><ArrowRight /></button>;
+        })}</div>}
+        {!link && <p><Source href={doc?.sourceUrl || law?.sourceUrl || OPINION.sourceUrl}>{law ? "法律原文" : "官方原文"}</Source></p>}
+      </div>
+      {signals.length > 0 && <aside className="note"><h3>检测结果会用到它</h3><div className="kb-signals">{signals.map((item) => <button key={item.detection} type="button" onClick={() => open(item.detection)}>{item.detection}<ArrowRight /></button>)}</div></aside>}
+    </div>
+  </>;
+}
+
+/* ── 页面 ─────────────────────────────────────────────────────────── */
 
 export function LegalKnowledgeBase() {
   const [query, setQuery] = useState("");
-  const [docTypeFilter, setDocTypeFilter] = useState<DocType | "全部">("全部");
-  const [expandedProvision, setExpandedProvision] = useState<string | null>(null);
-  const [expandedGuideline, setExpandedGuideline] = useState<number | null>(null);
+  const [group, setGroup] = useState<Entry["group"] | "全部">("全部");
+  const [selected, setSelected] = useState(ENTRIES[0].id);
 
-  const filteredDocs = JUDICIAL_DOCS.filter((doc) => {
-    const matchesType = docTypeFilter === "全部" || doc.type === docTypeFilter;
-    const matchesQuery = !query || `${doc.title} ${doc.source} ${doc.docNumber || ""} ${doc.highlights.join(" ")}`.toLowerCase().includes(query.toLowerCase());
-    return matchesType && matchesQuery;
-  });
+  const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const found = ENTRIES.filter((item) => (group === "全部" || item.group === group)
+    && words.every((word) => `${item.title} ${item.sub || ""} ${item.group} ${item.text}`.toLowerCase().includes(word)));
+  const current = found.find((item) => item.id === selected) || found[0];
 
-  return (
-    <div className="kb-container">
-      <header className="kb-header">
-        <div>
-          <h1><Scale size={26} />法律知识库</h1>
+  function open(id: string) {
+    // 从正文里跳到别的条目时，清单要能看见它
+    if (!found.some((item) => item.id === id)) { setQuery(""); setGroup("全部"); }
+    setSelected(id);
+  }
 
-        </div>
-      </header>
-
-      <div className="kb-filterbar">
-        <label className="kb-search">
-          <Search size={16} />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="搜索文件名称、来源、关键内容..." aria-label="搜索法律知识库" />
-        </label>
-        <div className="kb-filter-tags">
-          <Filter size={14} />
-          {(["全部", "司法指导文件", "部门规章", "法律"] as const).map((type) => (
-            <button key={type} className="kb-tag" aria-pressed={docTypeFilter === type} onClick={() => setDocTypeFilter(type)}>{type}</button>
-          ))}
-        </div>
+  return <div>
+    <header className="page-heading">
+      <Title>法律知识库</Title>
+      <div className="acts">
+        <label className="find kb-search"><Search /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="文件、条文、关键词" aria-label="搜索法律知识库" />
+          {query && <button type="button" className="icon-button" aria-label="清空搜索" onClick={() => setQuery("")}><X /></button>}</label>
+        <Seg label="资料类型" value={group} onChange={setGroup} options={(["全部", ...GROUPS] as const).map((value) => ({ value, label: value }))} />
       </div>
-
-      {/* A. Latest Judicial Documents */}
-      <section className="kb-section">
-        <header>
-          <h2><Gavel size={18} />最新司法文件</h2>
-          <span>{filteredDocs.length} / {JUDICIAL_DOCS.length}</span>
-        </header>
-        <div className="kb-doc-grid">
-          {filteredDocs.map((doc) => (
-            <article key={doc.id} className="kb-doc-card">
-              <div className="kb-doc-card-head">
-                <span className="kb-type-badge" style={{ background: DOC_TYPE_COLORS[doc.type].bg, color: DOC_TYPE_COLORS[doc.type].fg }}><Tag size={10} />{doc.type}</span>
-                {doc.docNumber && <span className="kb-doc-number">{doc.docNumber}</span>}
-              </div>
-              <h3><a href={doc.sourceUrl} target="_blank" rel="noreferrer">{doc.title}<ExternalLink size={12} className="ml-1 inline" /></a></h3>
-              <dl className="kb-doc-meta">
-                <div><dt>发布日期</dt><dd>{doc.publishDate}</dd></div>
-                {doc.effectiveDate && <div><dt>施行日期</dt><dd>{doc.effectiveDate}</dd></div>}
-                <div><dt>来源</dt><dd>{doc.source}</dd></div>
-              </dl>
-              <div className="kb-doc-highlights">
-                <span className="kb-label">核心要点</span>
-                <ul>
-                  {doc.highlights.map((h, i) => <li key={i}>{h}</li>)}
-                </ul>
-              </div>
-            </article>
-          ))}
-          {!filteredDocs.length && <div className="kb-empty">没有匹配的司法文件</div>}
-        </div>
-      </section>
-
-      {/* B. AI Legal Provisions Quick Reference */}
-      <section className="kb-section">
-        <header>
-          <h2><BookOpen size={18} />AI法律条文速查</h2>
-          <span>{LEGAL_PROVISIONS.length} 部法律</span>
-        </header>
-        <div className="kb-provisions">
-          {LEGAL_PROVISIONS.map((group) => (
-            <div key={group.law} className="kb-provision-group">
-              <button className="kb-provision-header" aria-expanded={expandedProvision === group.law} onClick={() => setExpandedProvision(expandedProvision === group.law ? null : group.law)}>
-                <FileText size={16} />
-                <span>{group.law}</span>
-                <small>{group.provisions.length} 条</small>
-                {expandedProvision === group.law ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-              </button>
-              {expandedProvision === group.law && (
-                <div className="kb-provision-list">
-                  <a href={group.sourceUrl} target="_blank" rel="noreferrer" className="text-xs text-ok-2">法律原文<ExternalLink size={12} className="ml-1 inline" /></a>
-                  {group.provisions.map((p) => (
-                    <div key={p.article} className="kb-provision-item">
-                      <span className="kb-article-tag">{p.article}</span>
-                      <span>{p.summary}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* C. Supreme Court AI Guidelines Highlights */}
-      <section className="kb-section">
-        <header>
-          <h2><Shield size={18} />最高法AI审理意见要点</h2>
-          <a href="https://www.court.gov.cn/zixun/xiangqing/511101.html" target="_blank" rel="noreferrer" className="text-xs text-ok-2">法发〔2026〕10号 · 原文<ExternalLink size={12} className="ml-1 inline" /></a>
-        </header>
-        <div className="kb-guidelines-grid">
-          {COURT_GUIDELINES.map((item) => (
-            <button key={item.id} className="kb-guideline-card" aria-expanded={expandedGuideline === item.id} onClick={() => setExpandedGuideline(expandedGuideline === item.id ? null : item.id)}>
-              <span className="kb-guideline-num">{String(item.id).padStart(2, "0")}</span>
-              <div>
-                <h4>{item.title}</h4>
-                {expandedGuideline === item.id && <p>{item.summary}</p>}
-              </div>
-              {expandedGuideline === item.id ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* D. Detection Result Linking */}
-      <section className="kb-section">
-        <header>
-          <h2><Link2 size={18} />检测结果关联</h2>
-          <span>检测信号 → 法律条文对应</span>
-        </header>
-
-        <div className="kb-links-grid">
-          {DETECTION_LINKS.filter((link) => !query || `${link.detection} ${link.provisions.join(" ")}`.toLowerCase().includes(query.toLowerCase())).map((link) => (
-            <div key={link.detection} className="kb-link-card">
-              <div className="kb-link-signal">
-                <ExternalLink size={14} />
-                <strong>{link.detection}</strong>
-              </div>
-              <div className="kb-link-provisions">
-                {link.provisions.map((prov, i) => (
-                  <div key={i} className="kb-link-provision-item">
-                    <ChevronRight size={10} />
-                    <span>{prov}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-
-    </div>
-  );
+    </header>
+    <ReadingDesk block="block-ok" count={found.length} unit="条资料" label="资料清单" selected={current?.id || ""} onSelect={setSelected}
+      groups={GROUPS.map((label) => ({ label: group === "全部" ? label : undefined, items: found.filter((item) => item.group === label) }))}>
+      {current ? <Sheet entry={current} open={open} /> : <Nil title="没有匹配的资料"><button type="button" className="button-secondary" onClick={() => { setQuery(""); setGroup("全部"); }}>清除筛选</button></Nil>}
+    </ReadingDesk>
+  </div>;
 }
