@@ -85,7 +85,7 @@ test("search, filters and responsive workflow surfaces", async ({ page }, info) 
   await expect(page.getByRole("option")).toHaveCount(1);
   await expect(page.getByRole("option")).toContainText("李某诉刘某");
   await page.keyboard.press("Escape");
-  await page.goto("/cases");
+  await page.goto("/cases?layout=table");
   await page.getByLabel("搜索案件", { exact: true }).fill("京0491");
   await expect(page.locator("tbody tr")).toHaveCount(1);
   await page.goto("/memory");
