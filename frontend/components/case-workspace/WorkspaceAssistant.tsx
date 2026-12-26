@@ -39,9 +39,9 @@ export function WorkspaceAssistant({ caseId, workspace }: { caseId: number; work
 
   if (!open) {
     return (
-      <button type="button" className="flex w-full items-center gap-2 rounded-lg border border-dashed border-line px-4 py-2.5 text-left text-sm text-slate-500 hover:border-slate-400"
+      <button type="button" className="flex w-full items-center gap-2 rounded-lg border border-dashed border-line px-4 py-2.5 text-left text-sm text-ink-3 hover:border-line-2"
         onClick={() => setOpen(true)}>
-        <ShieldCheck size={16} className="text-[var(--court)]" />
+        <ShieldCheck size={16} className="text-[var(--ok)]" />
         案件资料与记录
         <ChevronDown size={14} className="ml-auto" />
       </button>
@@ -67,8 +67,8 @@ export function WorkspaceAssistant({ caseId, workspace }: { caseId: number; work
           ["分析", workspace.case.analysis_version],
           ["报告", workspace.case.report_version],
         ].map(([label, value]) => (
-          <div key={String(label)} className="flex items-center justify-between rounded border border-line bg-white px-3 py-2">
-            <span className="text-slate-500">{label}</span>
+          <div key={String(label)} className="flex items-center justify-between rounded border border-line bg-card px-3 py-2">
+            <span className="text-ink-3">{label}</span>
             <span className="font-semibold text-ink">V{value}</span>
           </div>
         ))}
@@ -77,23 +77,23 @@ export function WorkspaceAssistant({ caseId, workspace }: { caseId: number; work
   };
 
   return (
-    <div className="rounded-lg border border-line bg-[var(--surface-subtle)] shadow-sm">
+    <div className="rounded-lg border border-line bg-[var(--sunk)] shadow-sm">
       {/* Header with tabs */}
       <div className="flex items-center justify-between border-b border-line px-3 py-2">
         <div className="flex flex-wrap items-center gap-1">
-          <span className="mr-1 flex items-center gap-1.5 text-xs font-semibold text-[var(--court)]">
+          <span className="mr-1 flex items-center gap-1.5 text-xs font-semibold text-[var(--ok)]">
             <ShieldCheck size={14} />案件资料
           </span>
           <button type="button" onClick={() => switchTab({ kind: "review", view: "evidence" })}
-            className={`rounded px-2 py-1 text-xs ${tab.kind === "review" ? "bg-[var(--court-subtle)] font-medium text-[var(--court-strong)]" : "text-slate-500 hover:bg-slate-100"}`}>
+            className={`rounded px-2 py-1 text-xs ${tab.kind === "review" ? "bg-[var(--ok1)] font-medium text-[var(--ink)]" : "text-ink-3 hover:bg-fill"}`}>
             审查
           </button>
           <button type="button" onClick={() => switchTab({ kind: "audit", view: "reasoning" })}
-            className={`rounded px-2 py-1 text-xs ${tab.kind === "audit" ? "bg-[var(--ai-100)] font-medium text-[var(--ai-700)]" : "text-slate-500 hover:bg-slate-100"}`}>
+            className={`rounded px-2 py-1 text-xs ${tab.kind === "audit" ? "bg-[var(--none1)] font-medium text-[var(--ink)]" : "text-ink-3 hover:bg-fill"}`}>
             审计
           </button>
         </div>
-        <button className="text-slate-400" onClick={() => setOpen(false)} title="收起"><ChevronUp size={16} /></button>
+        <button className="text-ink-3" onClick={() => setOpen(false)} title="收起"><ChevronUp size={16} /></button>
       </div>
 
       {/* Sub-tabs */}
@@ -102,7 +102,7 @@ export function WorkspaceAssistant({ caseId, workspace }: { caseId: number; work
           <div className="flex flex-wrap gap-1">
             {REVIEW_TABS.map((t) => (
               <button key={t.id} type="button" onClick={() => switchTab({ kind: "review", view: t.id })}
-                className={`flex items-center gap-1 rounded px-2 py-1 text-xs ${tab.view === t.id ? "bg-[var(--court-subtle)] text-[var(--court-strong)] font-medium" : "text-slate-500 hover:bg-slate-100"}`}>
+                className={`flex items-center gap-1 rounded px-2 py-1 text-xs ${tab.view === t.id ? "bg-[var(--ok1)] text-[var(--ink)] font-medium" : "text-ink-3 hover:bg-fill"}`}>
                 {t.icon}{t.label}
               </button>
             ))}
@@ -111,7 +111,7 @@ export function WorkspaceAssistant({ caseId, workspace }: { caseId: number; work
           <div className="flex flex-wrap gap-1">
             {AUDIT_TABS.map((t) => (
               <button key={t.id} type="button" onClick={() => switchTab({ kind: "audit", view: t.id })}
-                className={`flex items-center gap-1 rounded px-2 py-1 text-xs ${tab.view === t.id ? "bg-[var(--ai-100)] text-[var(--ai-700)] font-medium" : "text-slate-500 hover:bg-slate-100"}`}>
+                className={`flex items-center gap-1 rounded px-2 py-1 text-xs ${tab.view === t.id ? "bg-[var(--none1)] text-[var(--ink)] font-medium" : "text-ink-3 hover:bg-fill"}`}>
                 {t.icon}{t.label}
               </button>
             ))}

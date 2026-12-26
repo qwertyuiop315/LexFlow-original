@@ -1,0 +1,77 @@
+/* 设计变量。颜色只落在状态上：蓝＝已确认，黄＝待确认，珊瑚红＝需处理，灰＝未开始。
+   其余一律用墨色和白卡片。组件样式只引用这里的变量，不写死颜色。 */
+:root {
+  color-scheme: light;
+
+  --bg: #f8f9fb;
+  --card: #fff;
+  --veil: rgba(248, 249, 251, .72);
+  --sunk: #f3f4f7;
+  --ink: #0f1014;
+  --ink2: #555a66;
+  --ink3: #6b707c;
+  --line: rgba(20, 22, 28, .08);
+  --line2: rgba(20, 22, 28, .16);
+  --fill: rgba(20, 22, 28, .055);
+  --fill2: rgba(20, 22, 28, .1);
+
+  --ok: #2140ff;      --ok1: #ebefff;    --ok2: #1c37d8;
+  --near: #ffce3a;    --near1: #fff5d8;  --near2: #7a5200;
+  --miss: #ff4a1c;    --miss1: #ffece7;  --miss2: #b92b06;
+  --none: #c4c9d3;    --none1: #f0f1f4;
+  --note: #ffe27a;
+  --glow-a: rgba(33, 64, 255, .12);
+  --glow-b: rgba(255, 206, 58, .13);
+  --glow-c: rgba(255, 74, 28, .1);
+
+  --io: cubic-bezier(.7, 0, .2, 1);
+  --out: cubic-bezier(.16, .84, .2, 1);
+  --back: cubic-bezier(.3, 1.5, .5, 1);
+
+  --sh: 0 0 0 1px rgba(20, 22, 28, .035), 0 1.1rem 2.2rem -1.5rem rgba(20, 22, 28, .3);
+  --sh2: 0 0 0 1px rgba(20, 22, 28, .05), 0 1.8rem 3rem -1.5rem rgba(20, 22, 28, .4);
+  --thumb: 0 1px 3px rgba(20, 22, 28, .12), 0 .5rem 1rem -.6rem rgba(20, 22, 28, .3);
+  --focus: inset 0 0 0 2px var(--ok), 0 0 0 .3rem rgba(33, 64, 255, .13);
+
+  --serif: "Times New Roman", "Tinos", "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --sans: "Geist Variable", "Noto Sans SC Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --t-xs: max(.8rem, 12px);
+  --t-sm: max(.9rem, 13px);
+  --t-md: max(1rem, 14px);
+  --t-lg: max(1.15rem, 16px);
+  --t-h3: max(1.05rem, 15px);
+  --t-h2: max(1.42rem, 19px);
+  --t-h1: clamp(28px, 2.95rem, 60px);
+
+  --top: 4.6rem;
+  --rail: 4.8rem;
+  --px: 2.9rem;
+  --r-lg: 1.6rem;
+  --r: 1.3rem;
+  --r-sm: .85rem;
+  --gap: 1.05rem;
+}
+
+:root[data-visual-theme="classic"] {
+  --bg: #f6f1e6;
+  --card: #fffdf7;
+  --veil: rgba(246, 241, 230, .76);
+  --sunk: #f3ecdd;
+  --ink: #1b1812;
+  --ink2: #5c5546;
+  --ink3: #6f6755;
+  --line: rgba(60, 46, 16, .1);
+  --line2: rgba(60, 46, 16, .2);
+  --fill: rgba(60, 46, 16, .07);
+  --fill2: rgba(60, 46, 16, .12);
+  --none: #cfc6b2;
+  --none1: #f0e9da;
+  --ok1: #e9eafa;
+  --near1: #fff0c4;
+  --miss1: #fde6da;
+  --glow-a: rgba(33, 64, 255, .06);
+  --glow-b: rgba(255, 190, 40, .16);
+  --glow-c: rgba(255, 110, 28, .08);
+}

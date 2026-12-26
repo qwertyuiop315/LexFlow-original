@@ -13,30 +13,30 @@ type Request = (path: string, method?: string, body?: unknown) => Promise<boolea
 function IssueCard({ issue, busy, onAdopt, onModify, onDelete }: { issue: CaseIssue; busy: boolean; onAdopt: () => void; onModify: () => void; onDelete: () => void }) {
   const confirmed = isReviewedIssueStatus(issue.status);
   return (
-    <article className={`workspace-card ${confirmed ? "border-[var(--mint-border)]" : ""}`}>
+    <article className={`workspace-card ${confirmed ? "border-[var(--ok)]" : ""}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <EntityCode kind="issue" id={issue.id} />
             <h3 className="font-semibold text-ink">{issue.title}</h3>
-            <span className="text-xs text-slate-500">{issue.issue_type || "法律争点"}</span>
+            <span className="text-xs text-ink-3">{issue.issue_type || "法律争点"}</span>
             <StatusBadge status={issue.status} />
           </div>
-          <p className="mt-2 text-sm leading-6 text-slate-600">{issue.description}</p>
+          <p className="mt-2 text-sm leading-6 text-ink-2">{issue.description}</p>
           {issue.analysis_hint && (
-            <div className="mt-2 rounded-md bg-[var(--ai-50)] px-3 py-2">
-              <p className="text-xs text-[var(--ai-600)]">分析提示：{issue.analysis_hint}</p>
+            <div className="mt-2 rounded-md bg-[var(--sunk)] px-3 py-2">
+              <p className="text-xs text-[var(--ink2)]">分析提示：{issue.analysis_hint}</p>
             </div>
           )}
           {issue.related_facts?.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
-              <span className="text-xs text-slate-500">关联事实：</span>
+              <span className="text-xs text-ink-3">关联事实：</span>
               {issue.related_facts.slice(0, 5).map((f, i) => (
-                <span key={i} className="rounded-full bg-[var(--surface-subtle)] px-2 py-0.5 text-xs text-slate-600">{f}</span>
+                <span key={i} className="rounded-full bg-[var(--sunk)] px-2 py-0.5 text-xs text-ink-2">{f}</span>
               ))}
             </div>
           )}
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-3">
             <VersionChip label="争点版本" value={issue.issue_version > 0 ? `V${issue.issue_version}` : "未发布"} />
             {issue.elements?.length > 0 && <span>要件：{issue.elements.slice(0, 3).join("、")}</span>}
           </div>
@@ -157,13 +157,13 @@ export function IssueReviewPanel({ caseId, workspace, busy, request, onAdvance }
 
       {/* Manual add */}
       {!showAdd ? (
-        <button type="button" className="flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-line bg-white px-4 py-3 text-sm text-slate-500 hover:border-slate-400 hover:text-ink"
+        <button type="button" className="flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-line bg-card px-4 py-3 text-sm text-ink-3 hover:border-line-2 hover:text-ink"
           onClick={() => setShowAdd(true)}>
-          <Gavel size={16} className="text-[var(--court)]" />
+          <Gavel size={16} className="text-[var(--ok)]" />
           手动增加争点
         </button>
       ) : (
-        <div className="rounded-md border border-dashed border-line bg-white p-4">
+        <div className="rounded-md border border-dashed border-line bg-card p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-medium text-ink"><Gavel size={16} />手动增加争点</div>
             <button title="关闭" onClick={() => setShowAdd(false)}><X size={18} /></button>

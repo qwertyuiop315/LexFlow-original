@@ -15,5 +15,5 @@ export function ContentMatterContext(){
     const abort=new AbortController();api<ContentMatter>(`/content-matters/${id}`,{signal:abort.signal}).then(setMatter).catch(e=>{if(!abort.signal.aborted)setError(e.message);});return()=>abort.abort();
   },[id,tool]);
   if(!tool||!id)return null;
-  return <aside className="content-context" aria-label="当前核验任务"><strong>{error||matter?.title||"加载任务…"}</strong><Link href={matter?`/content-matters/${matter.case_id}`:"/content-matters"}><ArrowLeft size={15}/>返回核验任务</Link></aside>;
+  return <aside className="content-context" aria-label="当前核验任务"><strong>{error||matter?.title||"加载任务…"}</strong><Link className="btn sm" href={matter?`/content-matters/${matter.case_id}`:"/content-matters"}><ArrowLeft/>返回核验任务</Link></aside>;
 }

@@ -163,22 +163,22 @@ export function CaseStatusBar({ caseId, workspace, activeStep, onStepChange }: {
 
           {stageInfo && (
             <div className="case-status-insights">
-              <div className="text-xs font-semibold text-slate-500">办理状态</div>
+              <div className="text-xs font-semibold text-ink-3">办理状态</div>
               <div className="grid gap-1.5">
                 {stageInfo.progress_detail.completed_stages > 0 && (
-                  <InsightRow icon={<CheckCircle2 size={11} />} color="text-[var(--mint)]" text={`已完成 ${stageInfo.progress_detail.completed_stages} 个阶段`} />
+                  <InsightRow icon={<CheckCircle2 size={11} />} color="text-[var(--ok2)]" text={`已完成 ${stageInfo.progress_detail.completed_stages} 个阶段`} />
                 )}
                 {stageInfo.blockers.length > 0 && (
-                  <InsightRow icon={<AlertTriangle size={11} />} color="text-[var(--warning)]" text={`${stageInfo.blockers.length} 项待处理：${stageInfo.blockers[0].message}`} />
+                  <InsightRow icon={<AlertTriangle size={11} />} color="text-[var(--near2)]" text={`${stageInfo.blockers.length} 项待处理：${stageInfo.blockers[0].message}`} />
                 )}
                 {stageInfo.next_steps.length > 0 && (
-                  <InsightRow icon={<ArrowRight size={11} />} color="text-[var(--ai-600)]" text={`建议下一步：${stageInfo.next_steps[0].label}`} />
+                  <InsightRow icon={<ArrowRight size={11} />} color="text-[var(--ink2)]" text={`建议下一步：${stageInfo.next_steps[0].label}`} />
                 )}
                 {workspace.facts_adopted && workspace.issues_adopted && (
-                  <InsightRow icon={<CheckCircle2 size={11} />} color="text-[var(--mint)]" text="事实和争点版本已确认，可以进入分析阶段" />
+                  <InsightRow icon={<CheckCircle2 size={11} />} color="text-[var(--ok2)]" text="事实和争点版本已确认，可以进入分析阶段" />
                 )}
                 {workspace.case.fact_version > 0 && workspace.case.issue_version === 0 && (
-                  <InsightRow icon={<AlertTriangle size={11} />} color="text-[var(--warning)]" text="事实已确认，请继续确认争议焦点" />
+                  <InsightRow icon={<AlertTriangle size={11} />} color="text-[var(--near2)]" text="事实已确认，请继续确认争议焦点" />
                 )}
               </div>
             </div>
@@ -193,7 +193,7 @@ function InsightRow({ icon, color, text }: { icon: React.ReactNode; color: strin
   return (
     <div className="flex items-start gap-2 text-xs">
       <span className={`mt-0.5 shrink-0 ${color}`}>{icon}</span>
-      <span className="text-slate-600">{text}</span>
+      <span className="text-ink-2">{text}</span>
     </div>
   );
 }

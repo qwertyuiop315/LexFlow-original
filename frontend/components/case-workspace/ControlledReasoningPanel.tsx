@@ -59,19 +59,19 @@ export function ControlledReasoningPanel({ caseId, workspace, onWorkspaceReload 
       />
 
       {!ready && (
-        <div className="feedback-state border-[var(--warning-border)] bg-[var(--warning-bg)] text-[var(--warning)]">
+        <div className="feedback-state border-[var(--near)] bg-[var(--near1)] text-[var(--near2)]">
           <AlertTriangle size={17} />需要先确认事实、争点并完成基本分析，才能使用请求权分析模式。
         </div>
       )}
 
       {error && (
-        <div className="feedback-state border-[var(--warning-border)] bg-[var(--warning-bg)] text-[var(--warning)]">
+        <div className="feedback-state border-[var(--near)] bg-[var(--near1)] text-[var(--near2)]">
           <AlertTriangle size={17} />{error}
         </div>
       )}
 
       {notice && (
-        <div className="feedback-state border-[var(--mint)] bg-[var(--mint-subtle)] text-[var(--mint)]">
+        <div className="feedback-state border-[var(--ok2)] bg-[var(--ok1)] text-[var(--ok2)]">
           <ShieldCheck size={17} />{notice}
         </div>
       )}
@@ -84,13 +84,13 @@ export function ControlledReasoningPanel({ caseId, workspace, onWorkspaceReload 
       )}
 
       {snapshot && (
-        <div className="rounded-lg border border-line bg-white px-4 py-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-ink"><ShieldCheck size={16} className="text-[var(--court)]" />请求权分析记录</div>
+        <div className="rounded-lg border border-line bg-card px-4 py-4">
+          <div className="flex items-center gap-2 text-sm font-semibold text-ink"><ShieldCheck size={16} className="text-[var(--ok)]" />请求权分析记录</div>
 
           <div className="mt-3 grid gap-2 text-xs sm:grid-cols-3">
-            <div className="rounded-md bg-[var(--surface-subtle)] p-3"><span className="text-slate-500">记录版本</span><strong className="mt-1 block text-ink">V{String(snapshot.generation_version || 1)}</strong></div>
-            <div className="rounded-md bg-[var(--surface-subtle)] p-3"><span className="text-slate-500">请求权项</span><strong className="mt-1 block text-ink">{Array.isArray(snapshot.claims) ? snapshot.claims.length : 0}</strong></div>
-            <div className="rounded-md bg-[var(--surface-subtle)] p-3"><span className="text-slate-500">形成方式</span><strong className="mt-1 block text-ink">系统辅助整理</strong></div>
+            <div className="rounded-md bg-[var(--sunk)] p-3"><span className="text-ink-3">记录版本</span><strong className="mt-1 block text-ink">V{String(snapshot.generation_version || 1)}</strong></div>
+            <div className="rounded-md bg-[var(--sunk)] p-3"><span className="text-ink-3">请求权项</span><strong className="mt-1 block text-ink">{Array.isArray(snapshot.claims) ? snapshot.claims.length : 0}</strong></div>
+            <div className="rounded-md bg-[var(--sunk)] p-3"><span className="text-ink-3">形成方式</span><strong className="mt-1 block text-ink">系统辅助整理</strong></div>
           </div>
         </div>
       )}

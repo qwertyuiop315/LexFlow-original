@@ -69,14 +69,14 @@ export function ReasoningVisualization({ workspace }: { workspace: CaseWorkspace
   const activeIndex = currentIndex === -1 ? steps.length - 1 : currentIndex;
 
   return (
-    <section className="rounded-lg border border-[var(--court-border)] bg-white shadow-sm">
+    <section className="rounded-lg border border-[var(--ok)] bg-card shadow-sm">
       <button type="button" className="flex w-full items-center justify-between px-5 py-4 text-left" onClick={() => setExpanded((v) => !v)}>
         <div className="flex items-center gap-2">
-          <Sparkles size={18} className="text-[var(--ai-600)]" />
+          <Sparkles size={18} className="text-[var(--ink2)]" />
           <h2 className="text-sm font-semibold text-ink">案件分析过程</h2>
-          <span className="text-xs text-slate-500">{finishedCount}/{steps.length} 步完成</span>
+          <span className="text-xs text-ink-3">{finishedCount}/{steps.length} 步完成</span>
         </div>
-        <span className="text-xs text-slate-400">{expanded ? <EyeOff size={16} /> : <Eye size={16} />}</span>
+        <span className="text-xs text-ink-3">{expanded ? <EyeOff size={16} /> : <Eye size={16} />}</span>
       </button>
       {expanded && (
         <div className="border-t border-line px-5 py-4">
@@ -84,23 +84,23 @@ export function ReasoningVisualization({ workspace }: { workspace: CaseWorkspace
             {steps.map((step, index) => (
               <div key={step.id} className="flex gap-3 pb-4 last:pb-0">
                 <div className="flex flex-col items-center">
-                  <div className={`flex h-8 w-8 items-center justify-center rounded-full border-2 ${step.finished ? "border-[var(--mint)] bg-[var(--mint-subtle)] text-[var(--mint)]" : index === activeIndex ? "border-[var(--ai-600)] bg-[var(--ai-100)] text-[var(--ai-600)]" : "border-slate-200 bg-slate-50 text-slate-400"}`}>
+                  <div className={`flex h-8 w-8 items-center justify-center rounded-full border-2 ${step.finished ? "border-[var(--ok2)] bg-[var(--ok1)] text-[var(--ok2)]" : index === activeIndex ? "border-[var(--ink2)] bg-[var(--none1)] text-[var(--ink2)]" : "border-line bg-sunk text-ink-3"}`}>
                     {step.finished ? <Check size={14} /> : step.icon}
                   </div>
-                  {index < steps.length - 1 && <div className={`mt-1 w-0.5 flex-1 ${step.finished ? "bg-[var(--mint)]" : "bg-slate-200"}`} />}
+                  {index < steps.length - 1 && <div className={`mt-1 w-0.5 flex-1 ${step.finished ? "bg-[var(--ok2)]" : "bg-fill"}`} />}
                 </div>
                 <div className="min-w-0 flex-1 pt-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-sm font-semibold text-ink">{step.title}</h3>
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-500">{step.detail}</p>
+                  <p className="mt-0.5 text-xs text-ink-3">{step.detail}</p>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
-                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] ${step.finished ? "bg-[var(--mint-subtle)] text-[var(--mint)]" : index === activeIndex && step.active ? "bg-[var(--ai-100)] text-[var(--ai-600)]" : "bg-slate-100 text-slate-400"}`}>
+                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] ${step.finished ? "bg-[var(--ok1)] text-[var(--ok2)]" : index === activeIndex && step.active ? "bg-[var(--none1)] text-[var(--ink2)]" : "bg-fill text-ink-3"}`}>
                       {step.finished ? <Check size={11} /> : index === activeIndex ? <Clock3 size={11} /> : null}
                       {step.meta}
                     </span>
                     {index === activeIndex && !step.finished && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ai-100)] px-2 py-0.5 text-[11px] text-[var(--ai-600)]"><Sparkles size={11} />当前步骤</span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--none1)] px-2 py-0.5 text-[11px] text-[var(--ink2)]"><Sparkles size={11} />当前步骤</span>
                     )}
                   </div>
                 </div>
@@ -108,13 +108,13 @@ export function ReasoningVisualization({ workspace }: { workspace: CaseWorkspace
             ))}
           </div>
           {/* Technical audit data is intentionally kept inside the expanded audit view. */}
-          <div className="mt-4 rounded-md border border-[var(--ai-border)] bg-[var(--ai-50)] p-3">
-            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-[var(--ai-600)]">
+          <div className="mt-4 rounded-md border border-[var(--line2)] bg-[var(--sunk)] p-3">
+            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-[var(--ink2)]">
               <Sparkles size={12} /> 技术审计信息
             </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[420px] text-left text-[11px]">
-                <thead className="text-slate-400">
+                <thead className="text-ink-3">
                   <tr>
                     <th className="pr-3 py-1 font-medium">Skill</th>
                     <th className="pr-3 py-1 font-medium">用途</th>
@@ -125,27 +125,27 @@ export function ReasoningVisualization({ workspace }: { workspace: CaseWorkspace
                 </thead>
                 <tbody>
                   {buildUsedSkills(workspace).map((skill) => (
-                    <tr key={skill.name} className="border-t border-[var(--ai-border)]">
-                      <td className="pr-3 py-1.5 text-ink">{skill.name} <span className="text-slate-400">{skill.version}</span></td>
-                      <td className="pr-3 py-1.5 text-slate-500">{skill.purpose}</td>
-                      <td className="pr-3 py-1.5 text-slate-500">{skill.model}</td>
-                      <td className="pr-3 py-1.5 text-slate-500">{skill.prompt}</td>
-                      <td className="py-1.5"><span className="inline-flex items-center gap-1 text-[var(--mint)]"><Check size={10} />已记录</span></td>
+                    <tr key={skill.name} className="border-t border-[var(--line2)]">
+                      <td className="pr-3 py-1.5 text-ink">{skill.name} <span className="text-ink-3">{skill.version}</span></td>
+                      <td className="pr-3 py-1.5 text-ink-3">{skill.purpose}</td>
+                      <td className="pr-3 py-1.5 text-ink-3">{skill.model}</td>
+                      <td className="pr-3 py-1.5 text-ink-3">{skill.prompt}</td>
+                      <td className="py-1.5"><span className="inline-flex items-center gap-1 text-[var(--ok2)]"><Check size={10} />已记录</span></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             {buildUsedSkills(workspace).length === 0 && (
-              <p className="mt-1 text-[11px] text-slate-400">暂无执行记录</p>
+              <p className="mt-1 text-[11px] text-ink-3">暂无执行记录</p>
             )}
 
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-4 border-t border-line pt-3 text-xs text-slate-500">
-            <span className="flex items-center gap-1"><Sparkles size={12} className="text-[var(--ai-600)]" /> 系统辅助</span>
-            <span className="flex items-center gap-1"><UserCheck size={12} className="text-[var(--court)]" /> 律师审核</span>
-            <span className="flex items-center gap-1"><Check size={12} className="text-[var(--mint)]" /> 已完成</span>
+          <div className="mt-4 flex flex-wrap gap-4 border-t border-line pt-3 text-xs text-ink-3">
+            <span className="flex items-center gap-1"><Sparkles size={12} className="text-[var(--ink2)]" /> 系统辅助</span>
+            <span className="flex items-center gap-1"><UserCheck size={12} className="text-[var(--ok)]" /> 律师审核</span>
+            <span className="flex items-center gap-1"><Check size={12} className="text-[var(--ok2)]" /> 已完成</span>
           </div>
         </div>
       )}

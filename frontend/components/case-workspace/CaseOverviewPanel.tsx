@@ -13,12 +13,12 @@ export function CaseOverviewPanel({ workspace, onNext }: { workspace: CaseWorksp
       <SectionHeader title="案件概况"  />
       <div className="grid gap-5 lg:grid-cols-[1.25fr_0.75fr]">
         <div className="min-w-0">
-          <div className="text-xs font-medium text-slate-500">案件摘要</div>
-          <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-slate-700">{workspace.case.summary || workspace.case.raw_facts || "尚未补充案件摘要。"}</p>
+          <div className="text-xs font-medium text-ink-3">案件摘要</div>
+          <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-ink-2">{workspace.case.summary || workspace.case.raw_facts || "尚未补充案件摘要。"}</p>
           {workspace.case.raw_facts && workspace.case.summary && (
-            <details className="mt-4 rounded-md border border-line bg-[var(--surface-subtle)] p-3">
+            <details className="mt-4 rounded-md border border-line bg-[var(--sunk)] p-3">
               <summary className="cursor-pointer text-sm font-medium text-ink">查看原始案件事实</summary>
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-600">{workspace.case.raw_facts}</p>
+              <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-ink-2">{workspace.case.raw_facts}</p>
             </details>
           )}
         </div>
@@ -40,8 +40,8 @@ export function CaseOverviewPanel({ workspace, onNext }: { workspace: CaseWorksp
 
 function Metric({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="rounded-md border border-line bg-white p-3">
-      <div className="text-xs text-slate-500">{label}</div>
+    <div className="rounded-md border border-line bg-card p-3">
+      <div className="text-xs text-ink-3">{label}</div>
       <div className="mt-1 text-xl font-semibold text-ink">{value}</div>
     </div>
   );

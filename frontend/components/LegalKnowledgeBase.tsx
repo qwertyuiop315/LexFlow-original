@@ -257,7 +257,7 @@ export function LegalKnowledgeBase() {
               </button>
               {expandedProvision === group.law && (
                 <div className="kb-provision-list">
-                  <a href={group.sourceUrl} target="_blank" rel="noreferrer" className="text-xs text-court">法律原文<ExternalLink size={12} className="ml-1 inline" /></a>
+                  <a href={group.sourceUrl} target="_blank" rel="noreferrer" className="text-xs text-ok-2">法律原文<ExternalLink size={12} className="ml-1 inline" /></a>
                   {group.provisions.map((p) => (
                     <div key={p.article} className="kb-provision-item">
                       <span className="kb-article-tag">{p.article}</span>
@@ -275,7 +275,7 @@ export function LegalKnowledgeBase() {
       <section className="kb-section">
         <header>
           <h2><Shield size={18} />最高法AI审理意见要点</h2>
-          <a href="https://www.court.gov.cn/zixun/xiangqing/511101.html" target="_blank" rel="noreferrer" className="text-xs text-court">法发〔2026〕10号 · 原文<ExternalLink size={12} className="ml-1 inline" /></a>
+          <a href="https://www.court.gov.cn/zixun/xiangqing/511101.html" target="_blank" rel="noreferrer" className="text-xs text-ok-2">法发〔2026〕10号 · 原文<ExternalLink size={12} className="ml-1 inline" /></a>
         </header>
         <div className="kb-guidelines-grid">
           {COURT_GUIDELINES.map((item) => (

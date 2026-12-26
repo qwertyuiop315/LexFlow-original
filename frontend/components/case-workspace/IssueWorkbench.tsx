@@ -19,21 +19,21 @@ function analysisNeedsGeneration(output: AIOutput | undefined) {
 function StructuredAnalysis({ output }: { output: AIOutput }) {
   const structured = ((output.meta_json as { structured?: Record<string, unknown> })?.structured || {}) as Record<string, unknown>;
   const fields: Array<[string, unknown, string]> = [
-    ["暂定结论", structured.core_conclusion, "border-[var(--court-border)] bg-[var(--court-subtle)]"],
-    ["风险等级", structured.risk_level, "border-[var(--warning-border)] bg-[var(--warning-bg)]"],
-    ["主要理由", structured.main_reasons, "border-line bg-white"],
-    ["法律方向", structured.applicable_laws || structured.legal_directions || structured.supporting_basis, "border-line bg-white"],
-    ["反方观点", structured.counter_arguments, "border-line bg-white"],
-    ["不确定事项", structured.uncertainties, "border-line bg-white"],
-    ["证据需求", structured.evidence_needs || structured.next_evidence, "border-line bg-white"],
-    ["下一步", structured.next_actions, "border-line bg-white"],
+    ["暂定结论", structured.core_conclusion, "border-[var(--ok)] bg-[var(--ok1)]"],
+    ["风险等级", structured.risk_level, "border-[var(--near)] bg-[var(--near1)]"],
+    ["主要理由", structured.main_reasons, "border-line bg-card"],
+    ["法律方向", structured.applicable_laws || structured.legal_directions || structured.supporting_basis, "border-line bg-card"],
+    ["反方观点", structured.counter_arguments, "border-line bg-card"],
+    ["不确定事项", structured.uncertainties, "border-line bg-card"],
+    ["证据需求", structured.evidence_needs || structured.next_evidence, "border-line bg-card"],
+    ["下一步", structured.next_actions, "border-line bg-card"],
   ];
   return (
     <div className="space-y-2">
       {fields.map(([label, value, border]) => (
         <section key={label} className={`rounded-md border p-3 ${border}`}>
-          <div className="text-xs font-semibold text-slate-500">{label}</div>
-          <div className="mt-1 whitespace-pre-wrap text-sm leading-7 text-slate-700">{value ? (Array.isArray(value) ? value.map((v: unknown) => `• ${String(v)}`).join("\n") : String(value)) : "待生成"}</div>
+          <div className="text-xs font-semibold text-ink-3">{label}</div>
+          <div className="mt-1 whitespace-pre-wrap text-sm leading-7 text-ink-2">{value ? (Array.isArray(value) ? value.map((v: unknown) => `• ${String(v)}`).join("\n") : String(value)) : "待生成"}</div>
         </section>
       ))}
     </div>
@@ -211,21 +211,21 @@ export function IssueWorkbench({ caseId, workspace, busy, request, onAdvance, on
         </div>
       </div>
 
-      {!ready && <div className="feedback-state border-[var(--warning-border)] bg-[var(--warning-bg)] text-[var(--warning)]"><AlertTriangle size={17} />需要先确认事实、争点并完成法律研究。</div>}
+      {!ready && <div className="feedback-state border-[var(--near)] bg-[var(--near1)] text-[var(--near2)]"><AlertTriangle size={17} />需要先确认事实、争点并完成法律研究。</div>}
 
       {ready && !allAnalysesGenerated && (
-        <div className={`rounded-lg border px-4 py-4 ${batchState === "failed" ? "border-[var(--warning-border)] bg-[var(--warning-bg)]" : "border-[var(--court-border)] bg-[var(--court-subtle)]"}`} role="status" aria-live="polite">
+        <div className={`rounded-lg border px-4 py-4 ${batchState === "failed" ? "border-[var(--near)] bg-[var(--near1)]" : "border-[var(--ok)] bg-[var(--ok1)]"}`} role="status" aria-live="polite">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 items-start gap-3">
-              {batchState === "running" ? <LoaderCircle size={20} className="mt-0.5 shrink-0 animate-spin text-[var(--court)]" /> : <Scale size={20} className="mt-0.5 shrink-0 text-[var(--court)]" />}
+              {batchState === "running" ? <LoaderCircle size={20} className="mt-0.5 shrink-0 animate-spin text-[var(--ok)]" /> : <Scale size={20} className="mt-0.5 shrink-0 text-[var(--ok)]" />}
               <div>
                 <h3 className="text-sm font-semibold text-ink">{batchState === "failed" ? "部分分析草稿未能形成" : batchState === "running" ? "正在生成分析草稿" : "准备分析"}</h3>
-                <p className="mt-1 text-xs leading-6 text-slate-600">
+                <p className="mt-1 text-xs leading-6 text-ink-2">
                   {batchState === "failed"
                     ? `已完成 ${generatedCount} 个草稿，可继续剩余争点。`
                     : `已完成 ${generatedCount}/${issues.length} 个争点。`}
                 </p>
-                {batchError && <p className="mt-2 text-xs leading-5 text-[var(--danger)]">{batchError}</p>}
+                {batchError && <p className="mt-2 text-xs leading-5 text-[var(--miss2)]">{batchError}</p>}
               </div>
             </div>
             {batchState === "running" && <span className="version-chip version-chip-court">本次进度 {batchProgress.completed}/{batchProgress.total || issues.length}</span>}
@@ -233,7 +233,7 @@ export function IssueWorkbench({ caseId, workspace, busy, request, onAdvance, on
         </div>
       )}
 
-      <details className="rounded-lg border border-line bg-white" open={detailsOpen} onToggle={(event) => setDetailsOpen(event.currentTarget.open)}>
+      <details className="rounded-lg border border-line bg-card" open={detailsOpen} onToggle={(event) => setDetailsOpen(event.currentTarget.open)}>
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
           <div>
             <h3 className="text-sm font-semibold text-ink">逐争点分析明细</h3>
@@ -247,17 +247,17 @@ export function IssueWorkbench({ caseId, workspace, busy, request, onAdvance, on
           const output = unit ? workspace.ai_outputs.find((o) => o.work_unit_id === unit.id && o.output_type === "legal_analysis" && o.fact_version === workspace.case.fact_version && o.issue_version === workspace.case.issue_version) : undefined;
           return (
             <button key={issue.id} type="button" onClick={() => setSelectedIssueId(issue.id)}
-              className={`rounded-lg border px-4 py-3 text-left transition ${selectedIssue?.id === issue.id ? "border-[var(--court)] bg-[var(--court-subtle)]" : "border-line hover:bg-[var(--surface-subtle)]"}`}>
+              className={`rounded-lg border px-4 py-3 text-left transition ${selectedIssue?.id === issue.id ? "border-[var(--ok)] bg-[var(--ok1)]" : "border-line hover:bg-[var(--sunk)]"}`}>
               <div className="flex items-center gap-2">
-                <Gavel size={14} className={selectedIssue?.id === issue.id ? "text-[var(--court)]" : "text-slate-400"} />
+                <Gavel size={14} className={selectedIssue?.id === issue.id ? "text-[var(--ok)]" : "text-ink-3"} />
                 <span className="text-sm font-medium text-ink">{issue.title}</span>
               </div>
               <div className="mt-1 flex flex-wrap gap-1.5 text-[11px]">
-                <span className={`badge-compact ${output?.review_status === "已接受" || output?.review_status === "已修改" ? "bg-[var(--mint-subtle)] text-[var(--mint)]" : "bg-[var(--warning-bg)] text-[var(--warning)]"}`}>
+                <span className={`badge-compact ${output?.review_status === "已接受" || output?.review_status === "已修改" ? "bg-[var(--ok1)] text-[var(--ok2)]" : "bg-[var(--near1)] text-[var(--near2)]"}`}>
                   {output?.review_status || issue.status}
                 </span>
-                {output?.execution_mode === "llm" && <span className="badge-compact bg-[var(--ai-100)] text-[var(--ai-600)]">大模型</span>}
-                {!output && batchState === "running" && <span className="badge-compact bg-slate-100 text-slate-500">排队处理中</span>}
+                {output?.execution_mode === "llm" && <span className="badge-compact bg-[var(--none1)] text-[var(--ink2)]">大模型</span>}
+                {!output && batchState === "running" && <span className="badge-compact bg-fill text-ink-3">排队处理中</span>}
               </div>
             </button>
           );
@@ -270,17 +270,17 @@ export function IssueWorkbench({ caseId, workspace, busy, request, onAdvance, on
         <>
           {/* Citations */}
           {citations.length > 0 && (
-            <section className="rounded-lg border border-line bg-white p-4">
+            <section className="rounded-lg border border-line bg-card p-4">
               <h3 className="mb-3 text-sm font-semibold text-ink">引用的法律依据</h3>
               <div className="space-y-2">
                 {citations.map((c) => (
                   <div key={c.citation_id} className="flex items-start gap-3 rounded-md border border-line p-2.5">
-                    <Scale size={14} className="mt-0.5 shrink-0 text-[var(--court)]" />
+                    <Scale size={14} className="mt-0.5 shrink-0 text-[var(--ok)]" />
                     <div className="min-w-0">
                       <p className="text-xs font-medium text-ink">{c.title}</p>
-                      <p className="text-xs text-slate-500">{c.article_number} · {legalSourceProviderLabel(c.provider)}</p>
+                      <p className="text-xs text-ink-3">{c.article_number} · {legalSourceProviderLabel(c.provider)}</p>
                     </div>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] ${c.validation_status === "VALID" ? "bg-[var(--mint-subtle)] text-[var(--mint)]" : "bg-[var(--warning-bg)] text-[var(--warning)]"}`}>{c.validation_status}</span>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] ${c.validation_status === "VALID" ? "bg-[var(--ok1)] text-[var(--ok2)]" : "bg-[var(--near1)] text-[var(--near2)]"}`}>{c.validation_status}</span>
                   </div>
                 ))}
               </div>
@@ -289,14 +289,14 @@ export function IssueWorkbench({ caseId, workspace, busy, request, onAdvance, on
 
           {/* Analysis content */}
           {currentOutput ? (
-            <section className="rounded-lg border border-line bg-white p-5">
+            <section className="rounded-lg border border-line bg-card p-5">
               <div className="mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Scale size={16} className="text-[var(--court)]" />
+                  <Scale size={16} className="text-[var(--ok)]" />
                   <h3 className="font-semibold text-ink">法律分析草稿</h3>
-                  <span className="text-xs text-slate-400">V{currentOutput.version}</span>
+                  <span className="text-xs text-ink-3">V{currentOutput.version}</span>
                 </div>
-                <span className={`badge-compact ${currentOutput.execution_mode === "llm" ? "bg-[var(--ai-100)] text-[var(--ai-600)]" : "bg-slate-100 text-slate-500"}`}>
+                <span className={`badge-compact ${currentOutput.execution_mode === "llm" ? "bg-[var(--none1)] text-[var(--ink2)]" : "bg-fill text-ink-3"}`}>
                   {currentOutput.execution_mode === "fallback" ? "备用模式" : "系统辅助形成"}
                 </span>
               </div>
@@ -310,9 +310,9 @@ export function IssueWorkbench({ caseId, workspace, busy, request, onAdvance, on
               {/* Lawyer review section */}
               <div className="mt-5 border-t border-line pt-5">
                 <div className="mb-3 flex items-center gap-2">
-                  <Check size={14} className="text-[var(--court)]" />
+                  <Check size={14} className="text-[var(--ok)]" />
                   <h4 className="text-sm font-semibold text-ink">律师复核</h4>
-                  <span className="text-xs text-slate-400">系统辅助整理，律师审核判断</span>
+                  <span className="text-xs text-ink-3">系统辅助整理，律师审核判断</span>
                 </div>
                 <ReviewActions output={currentOutput} busy={busy} request={request} />
               </div>
@@ -321,8 +321,8 @@ export function IssueWorkbench({ caseId, workspace, busy, request, onAdvance, on
               {relatedTraces.length > 0 && (
                 <div className="mt-5 border-t border-line pt-5">
                   <div className="mb-3 flex items-center gap-2">
-                    <History size={14} className="text-slate-400" />
-                    <h4 className="text-sm font-semibold text-slate-600">修改记录</h4>
+                    <History size={14} className="text-ink-3" />
+                    <h4 className="text-sm font-semibold text-ink-2">修改记录</h4>
                   </div>
                   <ModificationComparison traces={relatedTraces} emptyLabel="暂无修改记录。" />
                 </div>
@@ -351,8 +351,8 @@ function ReviewActions({ output, busy, request }: { output: AIOutput; busy: stri
   return (
     <div>
       {output.review_status === "已接受" || output.review_status === "已修改" ? (
-        <div className="rounded-md bg-[var(--mint-subtle)] px-4 py-3">
-          <div className="flex items-center gap-2 text-sm text-[var(--mint)]"><Check size={16} />已复核</div>
+        <div className="rounded-md bg-[var(--ok1)] px-4 py-3">
+          <div className="flex items-center gap-2 text-sm text-[var(--ok2)]"><Check size={16} />已复核</div>
 
           <button className="button-secondary mt-2" disabled={Boolean(busy)} onClick={() => submit("驳回")}>驳回重新分析</button>
         </div>
@@ -365,7 +365,7 @@ function ReviewActions({ output, busy, request }: { output: AIOutput; busy: stri
               <button className="button-secondary" disabled={Boolean(busy)} onClick={() => submit("驳回")}>驳回</button>
             </div>
           ) : (
-            <div className="space-y-3 rounded-md border border-line bg-[var(--surface-subtle)] p-4">
+            <div className="space-y-3 rounded-md border border-line bg-[var(--sunk)] p-4">
               <textarea className="min-h-32 w-full rounded-md border border-line px-3 py-2 text-sm" value={revision} onChange={(e) => setRevision(e.target.value)} placeholder="修改分析结论" />
               <input className="w-full rounded-md border border-line px-3 py-2 text-sm" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="修改原因" />
               <div className="flex gap-2">
@@ -422,20 +422,20 @@ function MemorySink({ caseId, workspace, issueUnit, output, busy, request }: {
   return (
     <div className="mt-5 border-t border-line pt-5">
       <div className="mb-3 flex items-center gap-2">
-        <Sparkles size={14} className="text-[var(--court)]" />
+        <Sparkles size={14} className="text-[var(--ok)]" />
         <h4 className="text-sm font-semibold text-ink">保存到法律记忆</h4>
       </div>
-      {!reviewed ? <span className="text-xs text-slate-500">待律师复核</span> : !candidate ? (
+      {!reviewed ? <span className="text-xs text-ink-3">待律师复核</span> : !candidate ? (
         <button className="button-secondary" type="button" disabled={Boolean(busy) || generating} onClick={() => void generateCandidate()}>
           <Sparkles size={15} />{generating ? "整理中…" : "整理候选记录"}
         </button>
       ) : (
-        <div className="rounded-md border border-[var(--ai-border)] bg-[var(--ai-100)] p-4">
+        <div className="rounded-md border border-[var(--line2)] bg-[var(--none1)] p-4">
           <div className="flex items-center gap-2">
             <h5 className="font-medium text-ink">{candidate.title}</h5>
             <StatusBadge status={candidate.status} />
           </div>
-          <p className="mt-2 text-xs text-slate-600">{candidate.rule_summary}</p>
+          <p className="mt-2 text-xs text-ink-2">{candidate.rule_summary}</p>
           {candidate.status === "候选" && (
             <div className="mt-3 flex flex-wrap gap-2">
               <button className="button-primary" type="button" disabled={Boolean(busy)} onClick={() => void decideCandidate("批准沉淀")}>确认保存</button>

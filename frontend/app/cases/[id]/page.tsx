@@ -103,7 +103,7 @@ export default function CaseDetailPage() {
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}`);
   }
 
-  if (!workspace) return <section className="card p-6"><div className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600"><span>{error || "正在加载案件工作台..."}</span>{error && <button className="button-secondary" type="button" onClick={() => void load()}><RefreshCw size={16} />重新加载案件</button>}</div></section>;
+  if (!workspace) return <section className="card p-6"><div className="flex flex-wrap items-center justify-between gap-3 text-sm text-ink-2"><span>{error || "正在加载案件工作台..."}</span>{error && <button className="button-secondary" type="button" onClick={() => void load()}><RefreshCw size={16} />重新加载案件</button>}</div></section>;
 
   return <CaseWorkspaceView caseId={caseId} workspace={workspace} activeStep={activeStep} supplementalLoaded={supplementalLoaded} onStepChange={changeStep} onReload={load} />;
 }

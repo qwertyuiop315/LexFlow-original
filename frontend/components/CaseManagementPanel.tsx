@@ -111,11 +111,11 @@ export function CaseManagementPanel({ caseItem, onUpdated }: Props) {
           <h2 className="font-semibold text-ink">案件管理</h2>
 
         </div>
-        <div className="flex items-center gap-2 text-sm text-court"><CalendarDays size={16} />下次跟进：{caseItem.next_follow_up_at || "未设置"}</div>
+        <div className="flex items-center gap-2 text-sm text-ok-2"><CalendarDays size={16} />下次跟进：{caseItem.next_follow_up_at || "未设置"}</div>
       </div>
 
-      {error && <div role="alert" className="mt-4 border-l-2 border-amber-500 pl-3 text-sm text-slate-600">{error}</div>}
-      {notice && <div role="status" className="mt-4 border-l-2 border-[var(--mint)] pl-3 text-sm text-[var(--mint)]">{notice}</div>}
+      {error && <div role="alert" className="mt-4 border-l-2 border-near pl-3 text-sm text-ink-2">{error}</div>}
+      {notice && <div role="status" className="mt-4 border-l-2 border-[var(--ok2)] pl-3 text-sm text-[var(--ok2)]">{notice}</div>}
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[1.05fr_0.95fr]">
         <form onSubmit={saveManagement} className="space-y-3">
@@ -126,9 +126,9 @@ export function CaseManagementPanel({ caseItem, onUpdated }: Props) {
             <Select label="当前阶段" value={management.stage} onChange={(value) => setManagement({ ...management, stage: value })} options={["材料收集", "法律分析", "文书准备", "已立案", "庭审准备", "结案归档"]} />
             <Field label="下次跟进日期" type="date" value={management.next_follow_up_at} onChange={(value) => setManagement({ ...management, next_follow_up_at: value })} />
             <Field label="下一步行动" value={management.next_action} onChange={(value) => setManagement({ ...management, next_action: value })} />
-            <label className="block sm:col-span-2"><span className="text-xs font-medium text-slate-600">诉讼请求</span><textarea className="mt-1 min-h-20 w-full rounded-md border border-line px-3 py-2 text-sm" value={management.claims} onChange={(event) => setManagement({ ...management, claims: event.target.value })} /></label>
-            <label className="block sm:col-span-2"><span className="text-xs font-medium text-slate-600">抗辩与反请求</span><textarea className="mt-1 min-h-20 w-full rounded-md border border-line px-3 py-2 text-sm" value={management.defenses} onChange={(event) => setManagement({ ...management, defenses: event.target.value })} /></label>
-            <label className="block sm:col-span-2"><span className="text-xs font-medium text-slate-600">程序阶段</span><input className="mt-1 w-full rounded-md border border-line px-3 py-2 text-sm" value={management.procedural_posture} onChange={(event) => setManagement({ ...management, procedural_posture: event.target.value })} /></label>
+            <label className="block sm:col-span-2"><span className="text-xs font-medium text-ink-2">诉讼请求</span><textarea className="mt-1 min-h-20 w-full rounded-md border border-line px-3 py-2 text-sm" value={management.claims} onChange={(event) => setManagement({ ...management, claims: event.target.value })} /></label>
+            <label className="block sm:col-span-2"><span className="text-xs font-medium text-ink-2">抗辩与反请求</span><textarea className="mt-1 min-h-20 w-full rounded-md border border-line px-3 py-2 text-sm" value={management.defenses} onChange={(event) => setManagement({ ...management, defenses: event.target.value })} /></label>
+            <label className="block sm:col-span-2"><span className="text-xs font-medium text-ink-2">程序阶段</span><input className="mt-1 w-full rounded-md border border-line px-3 py-2 text-sm" value={management.procedural_posture} onChange={(event) => setManagement({ ...management, procedural_posture: event.target.value })} /></label>
           </div>
           <button className="button-secondary" type="submit" disabled={Boolean(busy)}><Save size={15} />{busy === "management" ? "保存中" : "保存管理信息"}</button>
         </form>
@@ -136,13 +136,13 @@ export function CaseManagementPanel({ caseItem, onUpdated }: Props) {
         <div className="border-l-0 border-line xl:border-l xl:pl-5">
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-sm font-semibold text-ink">待办提醒</h3>
-            <span className="text-xs text-slate-500">未完成 {todos.filter((item) => !item.completed).length} 项</span>
+            <span className="text-xs text-ink-3">未完成 {todos.filter((item) => !item.completed).length} 项</span>
           </div>
           <div className="mt-3 space-y-2">
             {todos.map((item) => (
               <label key={item.id} className="flex items-start gap-3 rounded-md border border-line px-3 py-2 text-sm">
                 <input type="checkbox" className="mt-0.5 h-4 w-4 accent-court" checked={item.completed} disabled={Boolean(busy)} onChange={() => void toggleTodo(item)} />
-                <span className={item.completed ? "flex-1 text-slate-400 line-through" : "flex-1 text-ink"}>{item.title}</span>
+                <span className={item.completed ? "flex-1 text-ink-3 line-through" : "flex-1 text-ink"}>{item.title}</span>
                 <span className={`shrink-0 text-xs ${priorityClass(item.priority)}`}>{item.due_date || "未设日期"} · {item.priority}</span>
               </label>
             ))}
@@ -150,7 +150,7 @@ export function CaseManagementPanel({ caseItem, onUpdated }: Props) {
           <form onSubmit={addTodo} className="mt-3 grid gap-2 sm:grid-cols-[1fr_132px_76px_auto]">
             <input className="rounded-md border border-line px-3 py-2 text-sm" placeholder="新增待办事项" value={todo.title} onChange={(e) => setTodo({ ...todo, title: e.target.value })} />
             <input type="date" className="rounded-md border border-line px-3 py-2 text-sm" value={todo.due_date} onChange={(e) => setTodo({ ...todo, due_date: e.target.value })} />
-            <select className="rounded-md border border-line bg-white px-2 py-2 text-sm" value={todo.priority} onChange={(e) => setTodo({ ...todo, priority: e.target.value })}><option>高</option><option>普通</option><option>低</option></select>
+            <select className="rounded-md border border-line bg-card px-2 py-2 text-sm" value={todo.priority} onChange={(e) => setTodo({ ...todo, priority: e.target.value })}><option>高</option><option>普通</option><option>低</option></select>
             <button className="button-primary" type="submit" title="新增待办" disabled={Boolean(busy)}><Plus size={16} /></button>
           </form>
         </div>
@@ -199,23 +199,23 @@ function managementValues(caseItem: CaseItem) {
 }
 
 function Field({ label, value, onChange, type = "text" }: { label: string; value: string; onChange: (value: string) => void; type?: string }) {
-  return <label className="block"><span className="text-xs font-medium text-slate-600">{label}</span><input type={type} className="mt-1 w-full rounded-md border border-line px-3 py-2 text-sm" value={value} onChange={(e) => onChange(e.target.value)} /></label>;
+  return <label className="block"><span className="text-xs font-medium text-ink-2">{label}</span><input type={type} className="mt-1 w-full rounded-md border border-line px-3 py-2 text-sm" value={value} onChange={(e) => onChange(e.target.value)} /></label>;
 }
 
 function Select({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: string[] }) {
-  return <label className="block"><span className="text-xs font-medium text-slate-600">{label}</span><select className="mt-1 w-full rounded-md border border-line bg-white px-3 py-2 text-sm" value={value} onChange={(e) => onChange(e.target.value)}>{options.map((item) => <option key={item}>{item}</option>)}</select></label>;
+  return <label className="block"><span className="text-xs font-medium text-ink-2">{label}</span><select className="mt-1 w-full rounded-md border border-line bg-card px-3 py-2 text-sm" value={value} onChange={(e) => onChange(e.target.value)}>{options.map((item) => <option key={item}>{item}</option>)}</select></label>;
 }
 
 function RecordList({ items }: { items: WorkRecord[] }) {
-  return <div className="mt-4 space-y-3">{items.slice(0, 4).map((item) => <div key={item.id} className="border-l-2 border-court pl-3 text-sm"><div className="text-slate-700">{item.content}</div><div className="mt-1 text-xs text-slate-500">{formatDate(item.created_at)}</div></div>)}</div>;
+  return <div className="mt-4 space-y-3">{items.slice(0, 4).map((item) => <div key={item.id} className="border-l-2 border-ok pl-3 text-sm"><div className="text-ink-2">{item.content}</div><div className="mt-1 text-xs text-ink-3">{formatDate(item.created_at)}</div></div>)}</div>;
 }
 
 function FollowUpList({ items }: { items: FollowUp[] }) {
-  return <div className="mt-4 space-y-3">{items.slice(0, 4).map((item) => <div key={item.id} className="border-l-2 border-mint pl-3 text-sm"><div className="text-slate-700">{item.progress}</div><div className="mt-1 text-xs text-slate-500">{item.stage || "未更新阶段"} · 下次跟进 {item.follow_up_at || "未设置"}</div></div>)}</div>;
+  return <div className="mt-4 space-y-3">{items.slice(0, 4).map((item) => <div key={item.id} className="border-l-2 border-ok pl-3 text-sm"><div className="text-ink-2">{item.progress}</div><div className="mt-1 text-xs text-ink-3">{item.stage || "未更新阶段"} · 下次跟进 {item.follow_up_at || "未设置"}</div></div>)}</div>;
 }
 
 function priorityClass(priority: string) {
-  return priority === "高" ? "text-rose-600" : priority === "低" ? "text-slate-400" : "text-amber-600";
+  return priority === "高" ? "text-miss-2" : priority === "低" ? "text-ink-3" : "text-near-2";
 }
 
 function formatDate(value: string) {

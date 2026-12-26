@@ -247,8 +247,8 @@ export default function AISettingsPage() {
       </header>
 
       <div aria-live="polite" className="min-h-0">
-        {error && <div className="feedback-state reveal-up border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger)]">{error}</div>}
-        {notice && <div className="feedback-state reveal-up border-[var(--mint-border)] bg-[var(--mint-subtle)] text-[var(--mint)]"><CheckCircle2 size={17} />{notice}</div>}
+        {error && <div className="feedback-state reveal-up border-[var(--miss)] bg-[var(--miss1)] text-[var(--miss2)]">{error}</div>}
+        {notice && <div className="feedback-state reveal-up border-[var(--ok)] bg-[var(--ok1)] text-[var(--ok2)]"><CheckCircle2 size={17} />{notice}</div>}
       </div>
 
       <section className="service-config-grid">

@@ -3,18 +3,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { api, type CaseItem, type MemoryItem } from "@/lib/api";
-import { NAVIGATION, SETTINGS_NAV } from "@/lib/navigation";
+import { NAVIGATION, RESEARCH_ENTRIES, SETTINGS_NAV } from "@/lib/navigation";
+import { Nil } from "@/components/ui/Display";
 import { useWorkspaceMode } from "@/components/WorkspaceMode";
 import { workspaceModeHome } from "@/lib/workspace-mode";
 import {
   BookOpenCheck,
   BriefcaseBusiness,
-  Command,
   CornerDownLeft,
   Home,
   Plus,
   Search,
-  SearchCheck,
   ShieldCheck,
   X,
 } from "lucide-react";
@@ -25,16 +24,13 @@ type CommandItem = {
   description: string;
   keywords: string;
   icon: typeof Home;
-  primary?: boolean;
   category?: string;
 };
 
 const COMMANDS: CommandItem[] = [
-  { href: "/cases/new", label: "新建案件", description: "录入材料并开始分析", keywords: "create 新建 创建 案件", icon: Plus, primary: true },
+  { href: "/cases/new", label: "新建案件", description: "录入材料并开始分析", keywords: "create 新建 创建 案件", icon: Plus },
   ...NAVIGATION.flatMap((group) => group.items.map((item) => ({ ...item, category: group.label }))),
-  { href: "/redaction", label: "材料脱敏", description: "进入案件材料安全处理", keywords: "redaction 脱敏 材料 隐私", icon: ShieldCheck },
-  { href: "/research/laws", label: "法律依据", description: "选择案件核验法规来源", keywords: "laws 法规 法律依据 来源", icon: BookOpenCheck },
-  { href: "/research/cases", label: "类案参考", description: "选择案件比较裁判案例", keywords: "cases 类案 案例 裁判", icon: SearchCheck },
+  ...RESEARCH_ENTRIES,
   SETTINGS_NAV,
 ];
 
@@ -157,24 +153,13 @@ export function GlobalCommandPalette({ open, onOpenChange }: { open: boolean; on
           }
         }}
       >
-        <header className="command-palette-header">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="command-palette-mark"><Command size={17} /></span>
-            <div className="min-w-0">
-              <h2 id="command-palette-title" className="text-sm font-semibold text-ink">工作区检索</h2>
-              <p className="text-xs text-slate-500" role="status">{indexState}</p>
-            </div>
-          </div>
-          <button type="button" className="button-ghost h-8 w-8 p-0" aria-label="关闭快速操作" onClick={() => onOpenChange(false)}><X size={16} /></button>
-        </header>
-
         <div className="command-palette-search">
-          <Search size={18} className="shrink-0 text-slate-400" />
+          <Search aria-hidden="true" />
           <input
             ref={inputRef}
             value={query}
             onChange={(event) => { setQuery(event.target.value); setActiveIndex(0); }}
-            placeholder="搜索功能、案号、当事人或法律记忆"
+            placeholder="找功能、案号、当事人、法律记忆"
             aria-label="搜索操作"
             role="combobox"
             aria-autocomplete="list"
@@ -183,8 +168,9 @@ export function GlobalCommandPalette({ open, onOpenChange }: { open: boolean; on
             aria-activedescendant={filtered[activeIndex] ? `command-result-${activeIndex}` : undefined}
             autoComplete="off"
           />
-          <kbd>Esc</kbd>
+          <button type="button" className="icon-button" aria-label="关闭快速操作" onClick={() => onOpenChange(false)}><X /></button>
         </div>
+        <div className="command-palette-head"><h2 id="command-palette-title">工作区检索</h2><span role="status">{indexState}</span></div>
 
         <div className="command-palette-list" role="listbox" id="command-results" aria-label="可用操作">
           {filtered.map((item, index) => {
@@ -203,24 +189,17 @@ export function GlobalCommandPalette({ open, onOpenChange }: { open: boolean; on
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => navigate(item)}
               >
-                <span className={`command-palette-item-icon ${item.primary ? "command-palette-item-icon-primary" : ""}`}><Icon size={17} /></span>
-                <span className="min-w-0 flex-1 text-left">
-                  <span className="block text-sm font-medium text-ink">{item.label}</span>
-                  <span className="block truncate text-xs text-slate-500">{item.category ? `${item.category} · ` : ""}{item.description}</span>
-                </span>
-                {active && <CornerDownLeft size={14} className="text-slate-400" />}
+                <span aria-hidden="true"><Icon strokeWidth={1.8} /></span>
+                <span className="min-w-0"><strong>{item.label}</strong><small>{item.category ? `${item.category} · ` : ""}{item.description}</small></span>
+                {active && <CornerDownLeft aria-hidden="true" />}
               </button>
             );
           })}
           {!filtered.length && (
-            <div className="command-palette-empty">
-              <Search size={20} />
-              <span>无匹配结果</span>
-            </div>
+            <Nil title="没有匹配的结果" />
           )}
         </div>
 
-        <footer className="command-palette-footer"><span>{filtered.length} 条结果</span></footer>
       </section>
     </div>
   );

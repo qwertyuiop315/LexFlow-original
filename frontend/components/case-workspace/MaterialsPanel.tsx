@@ -101,13 +101,13 @@ export function MaterialsPanel({
         action={<label className="button-secondary cursor-pointer"><FileUp size={16} />{busy === "upload" ? "正在上传" : "上传材料"}<input className="hidden" type="file" accept=".txt,.pdf,.docx,.jpg,.jpeg,.png,.webp" onChange={onUpload} /></label>}
       />
 
-      {listError && <div className="feedback-state border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger)]">{listError}</div>}
+      {listError && <div className="feedback-state border-[var(--miss)] bg-[var(--miss1)] text-[var(--miss2)]">{listError}</div>}
 
       <div className="materials-review-layout">
-        <aside className="min-w-0 overflow-hidden rounded-lg border border-line bg-white shadow-sm">
+        <aside className="min-w-0 overflow-hidden rounded-lg border border-line bg-card shadow-sm">
           <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
             <h2 className="text-sm font-semibold text-ink">案件材料</h2>
-            <span className="text-xs text-slate-500">{sourceDocuments.length} 份</span>
+            <span className="text-xs text-ink-3">{sourceDocuments.length} 份</span>
           </div>
           {!sourceDocuments.length ? <div className="p-3"><EmptyState title="暂无案件材料"  /></div> : <div className="material-list-scroll">
             {sourceDocuments.map((item) => {
@@ -116,21 +116,21 @@ export function MaterialsPanel({
               const record = latestRecords.get(item.id);
               const selected = selectedDocumentId === item.id;
               const citations = facts.filter((fact) => fact.source_document === sourceName || fact.source_document === item.filename).length;
-              return <div key={item.id} className={`border-b border-line last:border-b-0 ${selected ? "bg-[var(--court-subtle)]" : "hover:bg-[var(--surface-subtle)]"}`}>
+              return <div key={item.id} className={`border-b border-line last:border-b-0 ${selected ? "bg-[var(--ok1)]" : "hover:bg-[var(--sunk)]"}`}>
                 <button type="button" className="flex w-full min-w-0 items-start gap-2 px-3 py-3 text-left" onClick={() => selectDocument(item.id)}>
-                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[var(--primary-100)] text-[var(--court)]"><FileText size={16} /></span>
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[var(--ok1)] text-[var(--ok)]"><FileText size={16} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-ink">{sourceName}</span>
-                    <span className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-[11px] text-slate-500"><span>{item.file_type?.toUpperCase() || "文件"}</span><span>{documentStatusLabel[item.processing_status] || (item.raw_text ? "已解析" : "待解析")}</span><span>{record ? `R${record.version}` : "R0"}</span></span>
-                    {item.parsed_json.requires_review === true && <span className="mt-1 block text-[11px] text-amber-700">OCR 已识别 · 请核对文字</span>}
-                    <span className="mt-1 flex items-center gap-2"><span className={`badge-compact ${record?.status === "confirmed" && record.source_current ? "bg-[var(--mint-subtle)] text-[var(--mint)]" : "bg-[var(--warning-bg)] text-[var(--warning)]"}`}>{redactionLabel(record)}</span><span className="text-[11px] text-slate-400">事实引用 {citations}</span></span>
+                    <span className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-[11px] text-ink-3"><span>{item.file_type?.toUpperCase() || "文件"}</span><span>{documentStatusLabel[item.processing_status] || (item.raw_text ? "已解析" : "待解析")}</span><span>{record ? `R${record.version}` : "R0"}</span></span>
+                    {item.parsed_json.requires_review === true && <span className="mt-1 block text-[11px] text-near-2">OCR 已识别 · 请核对文字</span>}
+                    <span className="mt-1 flex items-center gap-2"><span className={`badge-compact ${record?.status === "confirmed" && record.source_current ? "bg-[var(--ok1)] text-[var(--ok2)]" : "bg-[var(--near1)] text-[var(--near2)]"}`}>{redactionLabel(record)}</span><span className="text-[11px] text-ink-3">事实引用 {citations}</span></span>
                   </span>
                 </button>
-                <div className="flex items-center gap-1 border-t border-line-subtle px-3 py-2">
+                <div className="flex items-center gap-1 border-t border-line px-3 py-2">
                   <button className="button-ghost h-8 w-8 p-0" type="button" title="查看并审阅" aria-label={`查看 ${sourceName}`} onClick={() => selectDocument(item.id)}><Eye size={14} /></button>
                   <button className="button-ghost h-8 w-8 p-0" type="button" title="重新检测" aria-label={`重新检测 ${sourceName}`} disabled={Boolean(busy) || redetectingId !== null || !item.raw_text?.trim()} onClick={() => void redetect(item)}><RefreshCw size={14} className={redetectingId === item.id ? "animate-spin" : ""} /></button>
                   {!legacy && <button className="button-ghost h-8 w-8 p-0" type="button" title="下载材料" aria-label={`下载 ${sourceName}`} disabled={Boolean(busy)} onClick={() => onDownload(item)}><Download size={14} /></button>}
-                  <button className="button-ghost ml-auto h-8 w-8 p-0 text-[var(--danger)]" type="button" title="删除材料" aria-label={`删除 ${sourceName}`} disabled={Boolean(busy)} onClick={() => onDelete(item)}><Trash2 size={14} /></button>
+                  <button className="button-ghost ml-auto h-8 w-8 p-0 text-[var(--miss2)]" type="button" title="删除材料" aria-label={`删除 ${sourceName}`} disabled={Boolean(busy)} onClick={() => onDelete(item)}><Trash2 size={14} /></button>
                 </div>
               </div>;
             })}

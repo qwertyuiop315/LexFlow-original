@@ -222,7 +222,7 @@ export function CaseWorkspaceView({ caseId, workspace, activeStep, supplementalL
         <CaseStatusBar caseId={caseId} workspace={workspace} activeStep={activeStep} onStepChange={(step) => goToStep(step)} />
 
         {workspace.workflow_state?.stale_outputs?.length ? (
-          <details className="rounded-md border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3 py-2 text-xs text-[var(--warning)]">
+          <details className="rounded-md border border-[var(--near)] bg-[var(--near1)] px-3 py-2 text-xs text-[var(--near2)]">
             <summary className="cursor-pointer font-medium">{workspace.workflow_state.stale_outputs.length} 项产物需更新</summary>
           </details>
         ) : null}
@@ -243,12 +243,12 @@ export function CaseWorkspaceView({ caseId, workspace, activeStep, supplementalL
 
       {transition && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/30 p-4" role="dialog" aria-modal="true" aria-labelledby="transition-title">
-          <div className="w-full max-w-lg rounded-lg border border-line bg-white p-5 shadow-xl">
+          <div className="w-full max-w-lg rounded-lg border border-line bg-card p-5 shadow-xl">
             <div className="flex items-start justify-between gap-4">
               <div><h2 id="transition-title" className="text-lg font-semibold text-ink">当前步骤还有待处理项</h2></div>
               <button type="button" className="button-ghost h-8 w-8 p-0" aria-label="关闭提示" onClick={() => setTransition(null)}><X size={16} /></button>
             </div>
-            <div className="mt-4 space-y-2 rounded-md bg-[var(--warning-bg)] p-3 text-sm text-[var(--warning)]">{transition.reasons.map((reason) => <div className="flex items-start gap-2" key={reason}><AlertTriangle size={14} className="mt-1 shrink-0" /><span>{reason}</span></div>)}</div>
+            <div className="mt-4 space-y-2 rounded-md bg-[var(--near1)] p-3 text-sm text-[var(--near2)]">{transition.reasons.map((reason) => <div className="flex items-start gap-2" key={reason}><AlertTriangle size={14} className="mt-1 shrink-0" /><span>{reason}</span></div>)}</div>
             <div className="mt-5 flex flex-wrap justify-end gap-2">
               <button type="button" className="button-secondary" onClick={() => setTransition(null)}>返回修改</button>
               <button type="button" className="button-primary" onClick={() => { const target = transition.target; setTransition(null); onStepChange(target); }}>先查看{getWorkflowStepConfig(transition.target).title}</button>

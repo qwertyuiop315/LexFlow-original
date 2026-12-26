@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { RotateCcw, Trash2 } from "lucide-react";
+import { ArrowLeft, RotateCcw, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, type CaseItem } from "@/lib/api";
 import { useConfirmation } from "@/components/ConfirmationProvider";
+import { Nil } from "@/components/ui/Display";
+import { formatEntityCode } from "@/lib/ui-config";
 import { ErrorState, LoadingState, PageHeading } from "@/components/ui/ReasoningUI";
 
 export default function CaseTrashPage() {
@@ -64,12 +66,23 @@ export default function CaseTrashPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <PageHeading  title="回收站"  action={<Link href="/cases" className="button-secondary">返回案件</Link>} />
-      {loading && <LoadingState label="正在读取回收站" />}
-      {error && <ErrorState message={error} onRetry={() => void load()} />}
-      {!loading && !error && !cases.length && <div className="empty-state">回收站为空。</div>}
-      {!loading && !error && cases.length > 0 && <div className="work-queue"><table className="w-full table-fixed"><thead><tr><th className="w-[45%]">案件</th><th>类型</th><th>删除时间</th><th className="w-40">操作</th></tr></thead><tbody>{cases.map((item) => <tr key={item.id}><td><div className="truncate font-medium text-ink">{item.title}</div><div className="truncate text-xs text-slate-500">案件 {item.id} · {item.case_type}</div></td><td className="text-sm text-slate-600">{item.case_type}</td><td className="text-sm text-slate-500">{item.deleted_at ? new Date(item.deleted_at).toLocaleString("zh-CN") : "—"}</td><td><div className="flex gap-2"><button type="button" className="button-secondary h-8 px-2" onClick={() => void restore(item)}><RotateCcw size={14} />恢复</button><button type="button" className="button-ghost h-8 w-8 p-0 text-[var(--danger)]" title="永久删除" aria-label={`永久删除 ${item.title}`} onClick={() => void permanentlyDelete(item)}><Trash2 size={14} /></button></div></td></tr>)}</tbody></table></div>}
+    <div>
+      <PageHeading title={cases.length ? `回收站里有 ${cases.length} 件案件` : "回收站"} action={<Link href="/cases" className="button-secondary"><ArrowLeft />返回案件</Link>} />
+      {error && <div className="mb-4"><ErrorState message={error} onRetry={() => void load()} /></div>}
+      {loading ? <LoadingState label="正在读取回收站" /> : !cases.length && !error ? <Nil title="回收站是空的" /> : cases.length > 0 && <div className="sheetbox">
+        <table className="min-w-[46rem]">
+          <thead><tr><th>案件</th><th>类型</th><th>删除时间</th><th><span className="sr-only">操作</span></th></tr></thead>
+          <tbody>{cases.map((item) => <tr key={item.id}>
+            <td><b>{item.title}</b><small className="block text-sm text-ink-3">{formatEntityCode("case", item.id)}{item.case_no && ` · ${item.case_no}`}</small></td>
+            <td>{item.case_type}</td>
+            <td>{item.deleted_at ? new Date(item.deleted_at).toLocaleString("zh-CN", { dateStyle: "short", timeStyle: "short" }) : "—"}</td>
+            <td><div className="flex justify-end gap-2">
+              <button type="button" className="btn sm" onClick={() => void restore(item)}><RotateCcw />恢复</button>
+              <button type="button" className="x" title="永久删除" aria-label={`永久删除 ${item.title}`} onClick={() => void permanentlyDelete(item)}><Trash2 /></button>
+            </div></td>
+          </tr>)}</tbody>
+        </table>
+      </div>}
     </div>
   );
 }

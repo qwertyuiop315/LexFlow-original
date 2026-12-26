@@ -33,7 +33,7 @@ export function CaseInfoDrawer({
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="案件管理信息">
       <button className="absolute inset-0 bg-slate-950/25" aria-label="关闭案件信息" onClick={onClose} />
-      <aside className="absolute inset-y-0 right-0 w-full max-w-3xl overflow-y-auto border-l border-line bg-[var(--surface-subtle)] p-5 shadow-2xl">
+      <aside className="absolute inset-y-0 right-0 w-full max-w-3xl overflow-y-auto border-l border-line bg-[var(--sunk)] p-5 shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold text-ink">案件信息</h2>
@@ -41,7 +41,7 @@ export function CaseInfoDrawer({
           </div>
           <button type="button" className="button-secondary h-9 w-9 p-0" title="关闭" onClick={onClose}><X size={17} /></button>
         </div>
-        <dl className="mb-4 grid gap-3 rounded-md border border-line bg-white p-4 sm:grid-cols-3">
+        <dl className="mb-4 grid gap-3 rounded-md border border-line bg-card p-4 sm:grid-cols-3">
           <CaseMeta label="申请人" value={caseItem.claimant} />
           <CaseMeta label="被申请人" value={caseItem.employer} />
           <CaseMeta label="争议金额" value={caseItem.claim_amount} />
@@ -49,7 +49,7 @@ export function CaseInfoDrawer({
           <CaseMeta label="案件阶段" value={caseItem.stage} />
           <CaseMeta label="下一步行动" value={caseItem.next_action} />
         </dl>
-        <section className="mb-4 rounded-md border border-line bg-white p-4">
+        <section className="mb-4 rounded-md border border-line bg-card p-4">
           <h3 className="text-sm font-semibold text-ink">版本链</h3>
           <div className="mt-3 grid gap-2 sm:grid-cols-3">
             <CaseMeta label="材料" value={versionLabel(caseItem.material_version)} />
@@ -61,13 +61,13 @@ export function CaseInfoDrawer({
           </div>
         </section>
         <CaseManagementPanel caseItem={caseItem} onUpdated={onUpdated} />
-        <section className="mt-5 rounded-md border border-rose-200 bg-rose-50 p-4">
-          <h3 className="text-sm font-semibold text-rose-800">案件生命周期</h3>
-          <p className="mt-1 text-xs leading-5 text-rose-700">删除会将案件移入回收站，不会立即清理版本或原始材料。永久删除请在回收站中操作。</p>
-          {lifecycleError && <p role="alert" className="mt-2 text-xs font-medium text-rose-800">{lifecycleError}</p>}
+        <section className="mt-5 rounded-md border border-miss bg-miss-1 p-4">
+          <h3 className="text-sm font-semibold text-miss-2">案件生命周期</h3>
+          <p className="mt-1 text-xs leading-5 text-miss-2">删除会将案件移入回收站，不会立即清理版本或原始材料。永久删除请在回收站中操作。</p>
+          {lifecycleError && <p role="alert" className="mt-2 text-xs font-medium text-miss-2">{lifecycleError}</p>}
           <button
             type="button"
-            className="button-secondary mt-3 border-rose-300 text-rose-700"
+            className="button-secondary mt-3 border-miss text-miss-2"
             onClick={async () => {
               const confirmed = await confirmAction({
                 title: "将案件移入回收站？",
@@ -100,7 +100,7 @@ function versionLabel(value: number) {
 function CaseMeta({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs font-medium text-slate-500">{label}</dt>
+      <dt className="text-xs font-medium text-ink-3">{label}</dt>
       <dd className="mt-1 break-words text-sm font-medium text-ink">{value || "未填写"}</dd>
     </div>
   );

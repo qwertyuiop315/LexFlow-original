@@ -132,7 +132,7 @@ export function OCRStudio() {
     <OCRSampleLibrary active={sample?.id} disabled={busy || !installed} onRecognize={(next) => void recognizeSample(next)} />
     <ProcessingStatus active={busy} kind="ocr" label={loadingSample ? "读取公开材料" : "PP-OCRv4 正在识别"} />
 
-    {error && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+    {error && <div role="alert" className="rounded-lg border border-miss bg-miss-1 p-3 text-sm text-miss-2">{error}</div>}
 
     <div className="ocr-workspace">
       <section className="ocr-material-panel" {...drop.handlers} data-dragging={drop.dragging}>
@@ -153,7 +153,7 @@ export function OCRStudio() {
             <strong>上传合同扫描件、截图或 PDF</strong>
             <small>PDF / JPEG / PNG / WebP · 最大 {MAX_UPLOAD_SIZE_LABEL}<br />扫描 PDF 最多 50 页</small>
           </button> : file.name.toLowerCase().endsWith(".pdf") ?
-            <iframe className="h-[560px] w-full rounded-lg border border-line bg-white" title="PDF 原件预览" src={`${preview}#page=${selectedPage + 1}`} /> :
+            <iframe className="h-[560px] w-full rounded-lg border border-line bg-card" title="PDF 原件预览" src={`${preview}#page=${selectedPage + 1}`} /> :
             <div className="relative w-full" style={currentPage?.width && currentPage.height ? { maxWidth: `${560 * currentPage.width / currentPage.height}px` } : undefined}>
               {/* Local object URL; preserve the source dimensions for box alignment. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -164,7 +164,7 @@ export function OCRStudio() {
             </div>}
         </div>
         <footer className="ocr-material-footer">
-          <span className="max-w-[60%] truncate text-xs text-slate-500" title={file?.name}>{file?.name || "待选择材料"}</span>
+          <span className="max-w-[60%] truncate text-xs text-ink-3" title={file?.name}>{file?.name || "待选择材料"}</span>
           {busy ? <button className="button-secondary" onClick={cancel}><LoaderCircle size={15} className="animate-spin" />识别中 · 取消</button> :
             <button className="button-primary" disabled={!file || !installed} onClick={() => void recognize()}><ScanText size={16} />开始文字识别</button>}
         </footer>
@@ -181,15 +181,15 @@ export function OCRStudio() {
         </header>
         <div className="ocr-result-body">
           {result ? <>
-            <div className="flex flex-wrap gap-2 text-xs text-slate-500"><span>{result.parsed_json.pages.length} 页</span><span>·</span><span>{(result.processing_ms / 1000).toFixed(2)} 秒</span><span>·</span><span>{result.parsed_json.extraction_method === "native" ? "原生文本提取" : "PP-OCRv4"}</span></div>
+            <div className="flex flex-wrap gap-2 text-xs text-ink-3"><span>{result.parsed_json.pages.length} 页</span><span>·</span><span>{(result.processing_ms / 1000).toFixed(2)} 秒</span><span>·</span><span>{result.parsed_json.extraction_method === "native" ? "原生文本提取" : "PP-OCRv4"}</span></div>
             <div className="flex flex-wrap gap-2" aria-label="识别页面">{result.parsed_json.pages.map((page, index) =>
-              <button key={page.page} onClick={() => setSelectedPage(index)} aria-pressed={selectedPage === index} className={`rounded-md border px-3 py-1.5 text-xs ${selectedPage === index ? "border-emerald-500 bg-emerald-50 text-emerald-800" : "border-line text-slate-500"}`}>第 {page.page} 页 · {page.method === "ocr" ? "OCR" : "文本"}</button>)}</div>
-            <details className="rounded-lg border border-line p-3 text-xs"><summary className="cursor-pointer font-medium text-slate-600">当前页识别行与置信分数（{currentPage?.lines.length || 0} 行）</summary>
-              <div className="mt-3 max-h-48 space-y-2 overflow-auto">{currentPage?.lines.map((line, index) => <div key={index} className="flex justify-between gap-3"><span>{line.text}</span><span className={`shrink-0 tabular-nums ${line.confidence < 0.85 ? "text-amber-600" : "text-emerald-700"}`}>{line.confidence.toFixed(3)}</span></div>)}{!currentPage?.lines.length && <p className="text-slate-500">原生文本</p>}</div>
+              <button key={page.page} onClick={() => setSelectedPage(index)} aria-pressed={selectedPage === index} className={`rounded-md border px-3 py-1.5 text-xs ${selectedPage === index ? "border-ok bg-ok-1 text-ok-2" : "border-line text-ink-3"}`}>第 {page.page} 页 · {page.method === "ocr" ? "OCR" : "文本"}</button>)}</div>
+            <details className="rounded-lg border border-line p-3 text-xs"><summary className="cursor-pointer font-medium text-ink-2">当前页识别行与置信分数（{currentPage?.lines.length || 0} 行）</summary>
+              <div className="mt-3 max-h-48 space-y-2 overflow-auto">{currentPage?.lines.map((line, index) => <div key={index} className="flex justify-between gap-3"><span>{line.text}</span><span className={`shrink-0 tabular-nums ${line.confidence < 0.85 ? "text-near-2" : "text-ok-2"}`}>{line.confidence.toFixed(3)}</span></div>)}{!currentPage?.lines.length && <p className="text-ink-3">原生文本</p>}</div>
             </details>
           </> : <div className="ocr-result-placeholder"><span><ScanText size={20} /></span><p>{busy ? "正在识别原件中的文字…" : "待识别"}</p>{busy && <div className="processing-text-lines" aria-hidden="true"><i /><i /><i /></div>}</div>}
-          <label className="block text-xs font-medium text-slate-600" htmlFor="ocr-text">全文</label>
-          <textarea id="ocr-text" className="min-h-[330px] w-full resize-y rounded-lg border border-line bg-slate-50 p-4 text-sm leading-7 text-ink focus:border-emerald-500 focus:outline-none" value={text} onChange={(event) => { setText(event.target.value); setCopied(false); }} disabled={!result} placeholder="识别文字将在这里显示" />
+          <label className="block text-xs font-medium text-ink-2" htmlFor="ocr-text">全文</label>
+          <textarea id="ocr-text" className="min-h-[330px] w-full resize-y rounded-lg border border-line bg-sunk p-4 text-sm leading-7 text-ink focus:border-ok focus:outline-none" value={text} onChange={(event) => { setText(event.target.value); setCopied(false); }} disabled={!result} placeholder="识别文字将在这里显示" />
           {result && <details className="ocr-source-details"><summary>文件与识别记录</summary><code>SHA-256: {result.source_sha256}</code>{sample && <div><a href={sample.original} download><Download size={13} />原始 PDF</a><a href={sample.source} target="_blank" rel="noreferrer"><ExternalLink size={13} />官方来源</a><span>{sample.publisher}</span></div>}</details>}
           
         </div>

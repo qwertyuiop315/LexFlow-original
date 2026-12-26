@@ -38,7 +38,7 @@ export default function MemoryPage() {
 
         title="法律记忆"
 
-        action={<div className="flex items-center gap-2 text-sm text-slate-500"><Layers3 size={16} />{items.length} 条</div>}
+        action={<div className="flex items-center gap-2 text-sm text-ink-3"><Layers3 size={16} />{items.length} 条</div>}
       />
 
       {loading && <LoadingState label="正在读取法律记忆" />}
@@ -57,36 +57,36 @@ export default function MemoryPage() {
           <article key={item.id} className="reasoning-card p-5">
             <div className="flex items-start gap-3">
               <EntityCode kind="report" id={item.id} />
-              <BookOpen size={19} className="mt-1 text-court" />
+              <BookOpen size={19} className="mt-1 text-ok-2" />
               <div className="min-w-0 flex-1">
                 <h2 className="font-semibold text-ink">{item.title}</h2>
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-court">
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-ok-2">
                   <span>{item.category}</span>
-                  {item.legal_issue && <><span className="text-slate-300">·</span><span className="text-slate-500">{item.legal_issue}</span></>}
+                  {item.legal_issue && <><span className="text-ink-3">·</span><span className="text-ink-3">{item.legal_issue}</span></>}
                 </div>
               </div>
               <ReasoningStatusBadge status={item.status === "已沉淀" && Boolean(item.source_work_unit_id || item.source_trace_id) && Boolean(item.review_reason.trim()) ? "human_confirmed" : item.status === "已沉淀" ? "ai_generated" : "pending_review"} label={item.status === "已沉淀" && !(Boolean(item.source_work_unit_id || item.source_trace_id) && Boolean(item.review_reason.trim())) ? "已保存" : undefined} />
             </div>
 
-            <p className="mt-4 text-sm leading-6 text-slate-600">{item.scenario}</p>
+            <p className="mt-4 text-sm leading-6 text-ink-2">{item.scenario}</p>
 
             {item.rule_summary && (
               <div className="mt-3">
-                <div className="text-[11px] font-medium uppercase tracking-wide text-slate-400">规则摘要</div>
-                <p className="mt-1 text-sm leading-6 text-slate-700">{item.rule_summary}</p>
+                <div className="text-[11px] font-medium uppercase tracking-wide text-ink-3">规则摘要</div>
+                <p className="mt-1 text-sm leading-6 text-ink-2">{item.rule_summary}</p>
               </div>
             )}
 
             {item.decision_pattern && (
-              <div className="mt-3 rounded-md border border-[var(--mint-border)] bg-[var(--mint-subtle)] p-3 text-sm leading-6 text-slate-700">
-                <div className="mb-1 flex items-center gap-1 text-[11px] font-medium text-[var(--mint)]"><Scale size={12} />论证模式</div>
+              <div className="mt-3 rounded-md border border-[var(--ok)] bg-[var(--ok1)] p-3 text-sm leading-6 text-ink-2">
+                <div className="mb-1 flex items-center gap-1 text-[11px] font-medium text-[var(--ok2)]"><Scale size={12} />论证模式</div>
                 {item.decision_pattern}
               </div>
             )}
 
             {item.tags?.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">
-                {item.tags.map((tag) => <span key={tag} className="badge bg-[var(--mint-subtle)] text-mint">{tag}</span>)}
+                {item.tags.map((tag) => <span key={tag} className="badge bg-[var(--ok1)] text-ok-2">{tag}</span>)}
               </div>
             )}
           </article>

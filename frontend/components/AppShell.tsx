@@ -2,50 +2,74 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronDown, LockKeyhole, Menu, MoreHorizontal, Plus, Search, X } from "lucide-react";
 import { ContentMatterContext } from "@/components/ContentMatterContext";
 import { CaseIntakeDraftProvider } from "@/components/CaseIntakeDraft";
-import { ChevronDown, LockKeyhole, Menu, PanelLeftClose, PanelLeftOpen, Scale, Search, ShieldCheck, X } from "lucide-react";
 import { GlobalCommandPalette } from "@/components/GlobalCommandPalette";
 import { ThemePicker } from "@/components/ThemePicker";
-import { NAVIGATION, SETTINGS_NAV, isNavigationActive, type NavigationGroup } from "@/lib/navigation";
-import { api } from "@/lib/api";
 import { WorkspaceModeProvider, WorkspaceModeSwitch, useWorkspaceMode } from "@/components/WorkspaceMode";
+import { Logo } from "@/components/shell/Logo";
+import { Rail, RailSlot, type RailItem } from "@/components/shell/Rail";
+import { Pip } from "@/components/ui/Display";
+import { useSlide } from "@/components/ui/Slide";
+import { api } from "@/lib/api";
+import { GROUPED_NAV, NAVIGATION, PRIMARY_NAV, REGION_NAV, RESEARCH_ENTRIES, SETTINGS_NAV, isNavigationActive, type NavigationGroup } from "@/lib/navigation";
 import { isWorkspaceHome, workspaceModeHome } from "@/lib/workspace-mode";
 
-function Brand({ compact = false }: { compact?: boolean }) {
-  return <Link href="/" className={`brand-lockup ${compact ? "brand-lockup-compact" : ""}`} aria-label="LexFlow 工作台">
-    <span className="brand-symbol" aria-hidden="true"><Scale size={18} strokeWidth={1.8} /></span>
-    {!compact && <span className="brand-wordmark"><strong>LexFlow</strong></span>}
-  </Link>;
+const AREAS: [string, string][] = [
+  ["/cases", "cases"], ["/redaction", "research"], ["/content-matters", "matters"], ["/legal-docs", "documents"], ["/ai-case-map", "map"],
+  ...GROUPED_NAV[0].items.map((item): [string, string] => [item.href, "evidence"]),
+  ["/research", "research"], ["/knowledge", "research"], ["/memory", "research"], ["/benchmark", "research"],
+];
+
+function areaOf(path: string) {
+  return AREAS.find(([href]) => isNavigationActive(href, path))?.[1] || "home";
 }
 
-function NavGroup({ group, compact, onNavigate }: { group: NavigationGroup; compact: boolean; onNavigate?: () => void }) {
-  const pathname = usePathname();
-  const { mode } = useWorkspaceMode();
-  const itemActive = (href: string) => href === "/" ? isWorkspaceHome(pathname) : isNavigationActive(href, pathname);
-  const hasActive = group.items.some((item) => itemActive(item.href));
-  const [expanded, setExpanded] = useState(hasActive);
-  const id = useId();
-  const GroupIcon = group.icon;
-  useEffect(() => { if (hasActive) setExpanded(true); }, [hasActive]);
-  const visible = !group.collapsible || expanded;
-  return <div className={`nav-group ${compact ? "nav-group-compact" : ""}`}>
-    {group.collapsible ? <button type="button" className="nav-group-toggle" aria-expanded={visible} aria-controls={id}
-      aria-label={`${visible ? "收起" : "展开"}${group.label}`} title={compact ? group.label : undefined} onClick={() => setExpanded((value) => !value)}>
-      {compact && <GroupIcon size={18} />}{!compact && <><span>{group.label}</span><ChevronDown size={13} /></>}
-    </button> : !compact && <div className="rail-section-label">{group.label}</div>}
-    <div className="nav-group-content" data-expanded={visible} inert={!visible} aria-hidden={!visible}><nav id={id} aria-label={group.label}>
-      {group.items.map((item) => {
-        const active = itemActive(item.href);
-        const Icon = item.icon;
-        return <Link key={item.href} href={item.href === "/" && mode ? workspaceModeHome(mode) : item.href} onClick={onNavigate} prefetch={false}
-          className={`side-link ${compact ? "side-link-compact" : ""} ${active ? "side-link-active" : ""}`}
-          aria-current={active ? "page" : undefined} aria-label={item.label} title={compact ? item.label : undefined}>
-          <Icon size={18} strokeWidth={1.8} />{!compact && <span>{item.label}</span>}
-        </Link>;
-      })}
-    </nav></div>
+/** 证据工具、研究资料、案例地图各有几个平级页面，默认用底部轨道切换；案件和首页自己给轨道。 */
+function SectionRail({ pathname }: { pathname: string }) {
+  const area = areaOf(pathname);
+  const [evidence, research] = GROUPED_NAV;
+  const entries: { href: string; label: string; short?: string }[] | null = area === "evidence" ? evidence.items
+    : area === "research" ? [research.items[0], ...RESEARCH_ENTRIES, ...research.items.slice(1)]
+    : area === "map" ? REGION_NAV : null;
+  if (!entries) return null;
+  // 取最长匹配，/research/laws 不会同时点亮 /research
+  const current = [...entries].sort((a, b) => b.href.length - a.href.length).find((item) => isNavigationActive(item.href, pathname));
+  const items: RailItem[] = entries.map((item) => ({
+    key: item.href, href: item.href, label: item.short || item.label, title: item.label,
+    current: item === current, tone: item === current ? "ok" : "none",
+  }));
+  const at = items.findIndex((item) => item.current);
+  const before = items[at - 1], after = items[(at + 1) % items.length];
+  return <Rail label={area === "evidence" ? "证据工具" : area === "research" ? "研究资料" : "司法区域"} items={items}
+    prev={before && { label: before.label, ariaLabel: `上一项：${before.title}`, href: before.href }}
+    next={{ label: after.label, ariaLabel: `下一项：${after.title}`, href: after.href }} />;
+}
+
+function GroupTab({ group, pathname }: { group: NavigationGroup; pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const active = group.items.some((item) => isNavigationActive(item.href, pathname));
+  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
+    window.addEventListener("pointerdown", outside);
+    return () => window.removeEventListener("pointerdown", outside);
+  }, [open]);
+  return <div ref={root} className="tab-more" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false); }}
+    onKeyDown={(event) => { if (event.key === "Escape" && open) { event.stopPropagation(); setOpen(false); trigger.current?.focus(); } }}>
+    <button ref={trigger} type="button" className="tab" aria-expanded={open} aria-current={active ? "true" : undefined}
+      aria-controls={`nav-${group.id}`} onClick={() => setOpen((value) => !value)}>{group.label}<ChevronDown /></button>
+    {open && <div className="mega" id={`nav-${group.id}`}><div>
+      {group.items.map((item) => <Link key={item.href} href={item.href} prefetch={false} onClick={() => setOpen(false)}
+        aria-current={isNavigationActive(item.href, pathname) ? "page" : undefined}>
+        <span aria-hidden="true"><item.icon strokeWidth={1.7} /></span><strong>{item.label}</strong><small>{item.description}</small>
+      </Link>)}
+    </div></div>}
   </div>;
 }
 
@@ -57,17 +81,21 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { mode } = useWorkspaceMode();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [serviceOnline, setServiceOnline] = useState<boolean | null>(null);
   const [recheck, setRecheck] = useState(0);
   const [accessRequired, setAccessRequired] = useState(false);
   const [shortcut, setShortcut] = useState("Ctrl K");
+  const [railSlot, setRailSlot] = useState<HTMLElement | null>(null);
+  const tabs = useSlide<HTMLElement>();
   const drawer = useRef<HTMLElement>(null);
+  const more = useRef<HTMLDivElement>(null);
+  const home = mode ? workspaceModeHome(mode) : "/";
+  const navPath = isWorkspaceHome(pathname) ? "/" : pathname;
 
   useEffect(() => {
-    try { setSidebarCollapsed(window.localStorage.getItem("lexflow:sidebar-collapsed") === "true"); } catch { /* Use expanded navigation. */ }
     setAccessRequired(document.documentElement.dataset.lexflowAccessRequired === "true");
     if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut("⌘ K");
     const onFocusMode = (event: Event) => setFocusMode(Boolean((event as CustomEvent<{ active?: boolean }>).detail?.active));
@@ -75,7 +103,7 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("lexflow:focus-mode", onFocusMode);
   }, []);
 
-  useEffect(() => { setMobileOpen(false); }, [pathname]);
+  useEffect(() => { setMobileOpen(false); setMoreOpen(false); }, [pathname]);
 
   useEffect(() => {
     let active = true;
@@ -105,12 +133,19 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!moreOpen) return;
+    const outside = (event: PointerEvent) => { if (!more.current?.contains(event.target as Node)) setMoreOpen(false); };
+    window.addEventListener("pointerdown", outside);
+    return () => window.removeEventListener("pointerdown", outside);
+  }, [moreOpen]);
+
+  useEffect(() => {
     if (!mobileOpen) return;
     const previousFocus = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     drawer.current?.querySelector<HTMLButtonElement>('button[aria-label="关闭导航"]')?.focus();
-    const desktop = window.matchMedia("(min-width: 1100px)");
+    const desktop = window.matchMedia("(min-width: 1081px)");
     const close = () => { if (desktop.matches) setMobileOpen(false); };
     desktop.addEventListener("change", close);
     return () => {
@@ -120,78 +155,72 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
     };
   }, [mobileOpen]);
 
-  function toggleSidebar() {
-    const next = !sidebarCollapsed;
-    setSidebarCollapsed(next);
-    try { window.localStorage.setItem("lexflow:sidebar-collapsed", String(next)); } catch { /* Session-only navigation. */ }
+  function lockWorkspace() {
+    setMobileOpen(false); setMoreOpen(false);
+    window.dispatchEvent(new CustomEvent("lexflow:lock-workspace"));
   }
-  function lockWorkspace() { setMobileOpen(false); window.dispatchEvent(new CustomEvent("lexflow:lock-workspace")); }
-  const compact = sidebarCollapsed || focusMode;
-  const navPath = isWorkspaceHome(pathname) ? "/" : pathname;
-  const activeGroup = NAVIGATION.find((group) => group.items.some((item) => isNavigationActive(item.href, navPath)));
-  const activeItem = activeGroup?.items.find((item) => isNavigationActive(item.href, navPath));
-  const pageLabel = pathname === "/corporate" ? "法务工作台" : pathname === "/lawyer" ? "律师工作台" : pathname.startsWith("/settings") ? "服务设置" : activeItem?.label || "案件工作区";
 
-  const settingsLink = (small = false) => <Link href={SETTINGS_NAV.href} onClick={() => setMobileOpen(false)}
-    className={`side-link ${small ? "side-link-compact" : ""}`} aria-label={SETTINGS_NAV.label} title={small ? SETTINGS_NAV.label : undefined}>
-    <SETTINGS_NAV.icon size={18} />{!small && <span>{SETTINGS_NAV.label}</span>}
-  </Link>;
-
-  return <div className="app-shell" data-workspace-mode={mode || "default"} data-area={pathname.startsWith("/aigc") ? "forensics" : pathname.startsWith("/legal-docs") ? "legal-docs" : "legal"}>
+  return <RailSlot.Provider value={railSlot}><div className="app-shell" data-area={areaOf(pathname)} data-focus={focusMode}>
     <a href="#workspace-content" className="skip-to-content">跳转到主要内容</a>
-    <aside className={`app-sidebar ${compact ? "app-sidebar-collapsed" : ""}`} aria-label="主导航" inert={mobileOpen}>
-      <div className="app-sidebar-brand"><Brand compact={compact} />
-        <button type="button" className="sidebar-collapse-button" disabled={focusMode} onClick={toggleSidebar}
-          aria-label={focusMode ? "专注模式下导航保持收起" : compact ? "展开导航" : "收起导航"} title={compact ? "展开导航" : "收起导航"}>
-          {compact ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
-        </button>
-      </div>
-      <div className="workspace-sidebar-mode"><WorkspaceModeSwitch compact={compact} /></div>
-      <div className="app-sidebar-nav">{NAVIGATION.map((group) => <NavGroup key={group.id} group={group} compact={compact} />)}</div>
-      <div className="app-sidebar-footer">
-        {settingsLink(compact)}
-        {accessRequired && <button type="button" className={`side-link ${compact ? "side-link-compact" : ""}`} onClick={lockWorkspace} aria-label="锁定工作区" title={compact ? "锁定工作区" : undefined}><LockKeyhole size={17} />{!compact && <span>锁定工作区</span>}</button>}
-      </div>
-    </aside>
 
-    <header className="app-topbar" inert={mobileOpen}>
-      <button type="button" className="icon-button" aria-label="打开导航" onClick={() => setMobileOpen(true)}><Menu size={18} /></button>
-      <Brand />
-      <button type="button" className="icon-button ml-auto" aria-label="搜索功能与案件" onClick={() => setCommandOpen(true)}><Search size={17} /></button>
-      <ThemePicker compact />
+    <header className="top" inert={mobileOpen}>
+      <button type="button" className="icon-button menu-open" aria-label="打开导航" onClick={() => setMobileOpen(true)}><Menu /></button>
+      <Logo href={home} />
+      <nav ref={tabs} className="tabs" aria-label="主导航">
+        {PRIMARY_NAV.map((item) => <Link key={item.href} className="tab" href={item.href === "/" ? home : item.href} prefetch={false}
+          aria-current={isNavigationActive(item.href, navPath) ? "page" : undefined} title={item.label}>{item.short || item.label}</Link>)}
+        {GROUPED_NAV.map((group) => <GroupTab key={group.id} group={group} pathname={navPath} />)}
+      </nav>
+      <div className="top-r">
+        <button type="button" className="icon-button" aria-label="搜索功能与案件" title={`搜索功能与案件（${shortcut}）`} onClick={() => setCommandOpen(true)}><Search /></button>
+        <div ref={more} className="more" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null) && event.relatedTarget) setMoreOpen(false); }}
+          onKeyDown={(event) => { if (event.key === "Escape" && moreOpen) { event.stopPropagation(); setMoreOpen(false); more.current?.querySelector("button")?.focus(); } }}>
+          <button type="button" className="icon-button" aria-label={serviceOnline === false ? "更多，服务未连接" : "更多"} aria-expanded={moreOpen} aria-controls="shell-more" onClick={() => setMoreOpen((value) => !value)}><MoreHorizontal /></button>
+          {serviceOnline === false && <span className="offline" aria-hidden="true" />}
+          {moreOpen && <div className="menu" id="shell-more">
+            <Link href={SETTINGS_NAV.href} onClick={() => setMoreOpen(false)}><SETTINGS_NAV.icon />{SETTINGS_NAV.label}</Link>
+            {accessRequired && <button type="button" onClick={lockWorkspace}><LockKeyhole />锁定工作区</button>}
+            <ThemePicker />
+            <p>服务状态<button type="button" className="svc" aria-live="polite" disabled={serviceOnline !== false}
+              onClick={() => { setServiceOnline(null); setRecheck((value) => value + 1); }}>
+              <Pip tone={serviceOnline === null ? "none" : serviceOnline ? "ok" : "miss"} />{serviceOnline === null ? "连接中" : serviceOnline ? "服务就绪" : "重新连接"}
+            </button></p>
+          </div>}
+        </div>
+        <WorkspaceModeSwitch />
+        <Link className="cta" href="/cases/new" aria-label="新建案件" aria-current={pathname === "/cases/new" ? "page" : undefined}><Plus /><b>新建案件</b></Link>
+      </div>
     </header>
 
-    {mobileOpen && <div className="mobile-nav-layer" role="dialog" aria-modal="true" aria-label="全局导航" onKeyDown={(event) => {
+    {mobileOpen && <div className="drawer-layer" role="dialog" aria-modal="true" aria-label="全局导航" onKeyDown={(event) => {
       if (event.key === "Escape") setMobileOpen(false);
       if (event.key === "Tab") {
-        const elements = Array.from(drawer.current?.querySelectorAll<HTMLElement>('a[href],button:not(:disabled)') || []).filter((element) => !element.closest("[inert]") && element.getClientRects().length);
+        const elements = Array.from(drawer.current?.querySelectorAll<HTMLElement>("a[href],button:not(:disabled)") || []).filter((element) => element.getClientRects().length);
         const first = elements[0], last = elements[elements.length - 1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
       }
     }}>
-      <button className="mobile-nav-backdrop" tabIndex={-1} aria-label="关闭导航" onClick={() => setMobileOpen(false)} />
-      <aside ref={drawer} className="mobile-nav-drawer">
-        <div className="mobile-nav-header"><Brand /><button type="button" className="icon-button" aria-label="关闭导航" onClick={() => setMobileOpen(false)}><X size={18} /></button></div>
-        <div className="workspace-drawer-mode"><WorkspaceModeSwitch onSelect={() => setMobileOpen(false)} /></div>
-        {NAVIGATION.map((group) => <NavGroup key={group.id} group={group} compact={false} onNavigate={() => setMobileOpen(false)} />)}
-        <div className="mobile-nav-settings">{settingsLink()}{accessRequired && <button className="side-link" onClick={lockWorkspace}><LockKeyhole size={17} />锁定工作区</button>}</div>
+      <button className="scrim" tabIndex={-1} aria-label="关闭导航遮罩" onClick={() => setMobileOpen(false)} />
+      <aside ref={drawer} className="drawer">
+        <header><Logo href={home} /><button type="button" className="icon-button" aria-label="关闭导航" onClick={() => setMobileOpen(false)}><X /></button></header>
+        {NAVIGATION.map((group) => <section key={group.id}><h2>{group.label}</h2><nav aria-label={group.label}>
+          {group.items.map((item) => <Link key={item.href} href={item.href === "/" ? home : item.href} prefetch={false} onClick={() => setMobileOpen(false)}
+            aria-current={isNavigationActive(item.href, navPath) ? "page" : undefined}><item.icon />{item.label}</Link>)}
+        </nav></section>)}
+        <nav aria-label="设置">
+          <Link href={SETTINGS_NAV.href} onClick={() => setMobileOpen(false)}><SETTINGS_NAV.icon />{SETTINGS_NAV.label}</Link>
+          {accessRequired && <button type="button" onClick={lockWorkspace}><LockKeyhole />锁定工作区</button>}
+        </nav>
       </aside>
     </div>}
 
-    <div className={`app-main ${compact ? "app-main-collapsed" : ""} ${focusMode ? "app-main-focus" : ""}`} inert={mobileOpen}>
-      {!focusMode && <div className="workspace-mobile-mode"><WorkspaceModeSwitch /></div>}
-      {!focusMode && <div className="app-desktop-topbar">
-        <div className="workspace-location"><span>{activeGroup?.label || "工作空间"}</span><span>/</span><strong>{pageLabel}</strong></div>
-        <button type="button" className="desktop-command-trigger" onClick={() => setCommandOpen(true)}><Search size={15} /><span>搜索功能、案件…</span><kbd>{shortcut}</kbd></button>
-        <button type="button" className="desktop-topbar-status" aria-live="polite" data-online={serviceOnline === true}
-          disabled={serviceOnline !== false} onClick={() => { setServiceOnline(null); setRecheck(value => value + 1); }}>
-          <span />{serviceOnline === null ? "连接中" : serviceOnline ? "服务就绪" : "重新连接"}
-        </button>
-        <ThemePicker />
-      </div>}
-      <main key={pathname} id="workspace-content" tabIndex={-1} className="app-content"><Suspense fallback={null}><ContentMatterContext/></Suspense>{children}</main>
-    </div>
+    <main key={pathname} id="workspace-content" tabIndex={-1} className="app-content" inert={mobileOpen}>
+      <Suspense fallback={null}><ContentMatterContext /></Suspense>
+      {children}
+    </main>
+    <footer ref={setRailSlot} className="rail" inert={mobileOpen} />
+    <SectionRail pathname={pathname} />
     <GlobalCommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
-  </div>;
+  </div></RailSlot.Provider>;
 }

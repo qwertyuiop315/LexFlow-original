@@ -92,35 +92,35 @@ export function CaseTimeline({ workspace }: { workspace: CaseWorkspace }) {
 
   if (!entries.length) {
     return (
-      <section className="rounded-lg border border-line bg-white p-5">
+      <section className="rounded-lg border border-line bg-card p-5">
         <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <CalendarClock size={16} className="text-[var(--court)]" />
+          <CalendarClock size={16} className="text-[var(--ok)]" />
           案件时间线
         </div>
-        <p className="mt-3 text-sm text-slate-400">暂无时间线</p>
+        <p className="mt-3 text-sm text-ink-3">暂无时间线</p>
       </section>
     );
   }
 
   return (
-    <section className="rounded-lg border border-line bg-white">
+    <section className="rounded-lg border border-line bg-card">
       <div className="flex items-center justify-between border-b border-line px-5 py-3">
         <div className="flex items-center gap-2">
-          <CalendarClock size={16} className="text-[var(--court)]" />
+          <CalendarClock size={16} className="text-[var(--ok)]" />
           <h2 className="text-sm font-semibold text-ink">案件时间线</h2>
         </div>
-        <span className="text-xs text-slate-400">{entries.length} 个节点</span>
+        <span className="text-xs text-ink-3">{entries.length} 个节点</span>
       </div>
       <div className="px-5 py-4">
-        <div className="relative border-l-2 border-[var(--court-border)] pl-5">
+        <div className="relative border-l-2 border-[var(--ok)] pl-5">
           {entries.map((entry, idx) => (
             <div key={idx} className="relative pb-4 last:pb-0">
-              <span className="absolute -left-[26px] top-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-[var(--court)] bg-white text-[var(--court)]">
+              <span className="absolute -left-[26px] top-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-[var(--ok)] bg-card text-[var(--ok)]">
                 {entry.icon}
               </span>
-              <span className="text-[11px] font-medium text-slate-400">{entry.date}</span>
+              <span className="text-[11px] font-medium text-ink-3">{entry.date}</span>
               <h4 className="mt-0.5 text-sm font-semibold text-ink">{entry.title}</h4>
-              <p className="mt-0.5 text-xs leading-5 text-slate-600 line-clamp-2">{entry.description}</p>
+              <p className="mt-0.5 text-xs leading-5 text-ink-2 line-clamp-2">{entry.description}</p>
             </div>
           ))}
         </div>

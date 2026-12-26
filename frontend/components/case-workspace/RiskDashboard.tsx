@@ -28,9 +28,9 @@ function assessIssueRisk(issue: CaseIssue, workspace: CaseWorkspace) {
   }
 
   const riskMap = {
-    low: { level: "low" as const, label: "低风险", color: "text-[var(--mint)]", bg: "bg-[var(--mint-subtle)]" },
-    medium: { level: "medium" as const, label: "中风险", color: "text-[var(--warning)]", bg: "bg-[var(--warning-bg)]" },
-    high: { level: "high" as const, label: "高风险", color: "text-[var(--danger)]", bg: "bg-[var(--danger-bg)]" },
+    low: { level: "low" as const, label: "低风险", color: "text-[var(--ok2)]", bg: "bg-[var(--ok1)]" },
+    medium: { level: "medium" as const, label: "中风险", color: "text-[var(--near2)]", bg: "bg-[var(--near1)]" },
+    high: { level: "high" as const, label: "高风险", color: "text-[var(--miss2)]", bg: "bg-[var(--miss1)]" },
   };
 
   return { issue, risk: riskMap[level], factors };
@@ -45,10 +45,10 @@ export function RiskDashboard({ workspace }: { workspace: CaseWorkspace }) {
   const highs = issueRisks.filter((r) => r.risk.level === "high").length;
   const mediums = issueRisks.filter((r) => r.risk.level === "medium").length;
   const overall = highs > 0
-    ? { level: "high" as const, label: "高风险案件", color: "text-[var(--danger)]", bg: "bg-[var(--danger-bg)]" }
+    ? { level: "high" as const, label: "高风险案件", color: "text-[var(--miss2)]", bg: "bg-[var(--miss1)]" }
     : mediums > 1
-      ? { level: "medium" as const, label: "中等风险", color: "text-[var(--warning)]", bg: "bg-[var(--warning-bg)]" }
-      : { level: "low" as const, label: "低风险", color: "text-[var(--mint)]", bg: "bg-[var(--mint-subtle)]" };
+      ? { level: "medium" as const, label: "中等风险", color: "text-[var(--near2)]", bg: "bg-[var(--near1)]" }
+      : { level: "low" as const, label: "低风险", color: "text-[var(--ok2)]", bg: "bg-[var(--ok1)]" };
 
   const confirmedFacts = workspace.facts.filter((f) => f.status === "已确认").length;
   const totalFacts = workspace.facts.length;
@@ -56,10 +56,10 @@ export function RiskDashboard({ workspace }: { workspace: CaseWorkspace }) {
   const approvedAnalysis = workspace.ai_outputs.filter((o) => o.output_type === "legal_analysis" && ["已接受", "已修改"].includes(o.review_status)).length;
 
   return (
-    <section className="rounded-lg border border-line bg-white">
+    <section className="rounded-lg border border-line bg-card">
       <div className="flex items-center justify-between px-5 py-3">
         <div className="flex items-center gap-2">
-          <Shield size={16} className="text-[var(--court)]" />
+          <Shield size={16} className="text-[var(--ok)]" />
           <h2 className="text-sm font-semibold text-ink">案件风险评估</h2>
         </div>
         <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${overall.bg} ${overall.color}`}>
@@ -69,21 +69,21 @@ export function RiskDashboard({ workspace }: { workspace: CaseWorkspace }) {
       </div>
       <div className="border-t border-line px-5 py-4">
         <div className="mb-4 grid grid-cols-3 gap-3">
-          <div className="rounded-md bg-[var(--surface-subtle)] p-2 text-center">
+          <div className="rounded-md bg-[var(--sunk)] p-2 text-center">
             <div className="text-lg font-bold text-ink">{factCoverage}%</div>
-            <div className="text-[11px] text-slate-500">事实确认率</div>
+            <div className="text-[11px] text-ink-3">事实确认率</div>
           </div>
-          <div className="rounded-md bg-[var(--surface-subtle)] p-2 text-center">
+          <div className="rounded-md bg-[var(--sunk)] p-2 text-center">
             <div className="text-lg font-bold text-ink">{activeIssues.length}</div>
-            <div className="text-[11px] text-slate-500">争议焦点</div>
+            <div className="text-[11px] text-ink-3">争议焦点</div>
           </div>
-          <div className="rounded-md bg-[var(--surface-subtle)] p-2 text-center">
+          <div className="rounded-md bg-[var(--sunk)] p-2 text-center">
             <div className="text-lg font-bold text-ink">{approvedAnalysis}</div>
-            <div className="text-[11px] text-slate-500">已分析项</div>
+            <div className="text-[11px] text-ink-3">已分析项</div>
           </div>
         </div>
         <div className="space-y-2">
-          <div className="text-xs font-semibold text-slate-500">争点风险拆解</div>
+          <div className="text-xs font-semibold text-ink-3">争点风险拆解</div>
           {issueRisks.map(({ issue, risk, factors }) => (
             <div key={issue.id} className="rounded-md border border-line p-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -92,7 +92,7 @@ export function RiskDashboard({ workspace }: { workspace: CaseWorkspace }) {
                   {factors.length > 0 && (
                     <ul className="mt-1.5 space-y-0.5">
                       {factors.slice(0, 3).map((f: string, i: number) => (
-                        <li key={i} className="flex items-start gap-1 text-xs text-slate-500">
+                        <li key={i} className="flex items-start gap-1 text-xs text-ink-3">
                           <TrendingUp size={10} className="mt-0.5 shrink-0" />{f}
                         </li>
                       ))}

@@ -54,7 +54,7 @@ export function VersionChip({
 }) {
   return (
     <span className={`version-chip ${tone === "court" ? "version-chip-court" : ""}`}>
-      <span className="text-slate-400">{label}</span>
+      <span className="text-ink-3">{label}</span>
       <span className="font-semibold">{value}</span>
     </span>
   );

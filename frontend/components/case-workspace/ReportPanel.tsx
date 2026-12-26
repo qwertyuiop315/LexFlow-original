@@ -83,9 +83,9 @@ function parseReportSections(reportText: string): ReportSection[] {
 
 function ReportSectionCard({ section }: { section: ReportSection }) {
   return (
-    <article className="report-section-card border-b border-slate-200 py-5 last:border-b-0" id={section.anchor}>
-      <h3 className="mb-3 text-[16px] font-semibold tracking-wide text-slate-900">{section.title}</h3>
-      <div className="max-w-none text-[15px] leading-8 text-slate-800">
+    <article className="report-section-card border-b border-line py-5 last:border-b-0" id={section.anchor}>
+      <h3 className="mb-3 text-[16px] font-semibold tracking-wide text-ink">{section.title}</h3>
+      <div className="max-w-none text-[15px] leading-8 text-ink">
         {renderSectionLines(section.content)}
       </div>
     </article>
@@ -140,25 +140,25 @@ function ReportVersionHistory({ outputs, current }: { outputs: AIOutput[]; curre
   if (!history.length) return null;
   const active = outputs.find((item) => item.id === activeId) || history[0];
   return (
-    <div className="rounded-md border border-line bg-[var(--surface-subtle)]">
+    <div className="rounded-md border border-line bg-[var(--sunk)]">
       <button type="button" className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left" onClick={() => setOpen((v) => !v)}>
-        <span className="flex items-center gap-2 text-xs font-medium text-slate-600">
-          <History size={14} className="text-slate-400" />
+        <span className="flex items-center gap-2 text-xs font-medium text-ink-2">
+          <History size={14} className="text-ink-3" />
           意见书形成历史
         </span>
-        <span className="text-[11px] text-slate-500">{outputs.length} 次生成</span>
+        <span className="text-[11px] text-ink-3">{outputs.length} 次生成</span>
       </button>
       {open && (
-        <div className="border-t border-line-subtle px-3 py-3">
+        <div className="border-t border-line px-3 py-3">
           <div className="flex flex-wrap gap-2">
             {outputs.map((item) => (
               <button key={item.id} type="button" onClick={() => setActiveId(item.id)}
                 className={`version-chip ${item.id === active.id ? "version-chip-court" : ""}`}>
-                <span className="text-slate-400">G</span><span className="font-semibold">{item.version}</span>
+                <span className="text-ink-3">G</span><span className="font-semibold">{item.version}</span>
               </button>
             ))}
           </div>
-          <pre className="neutral-surface mt-3 max-h-56 overflow-auto whitespace-pre-wrap p-3 text-xs leading-6 text-slate-700">
+          <pre className="neutral-surface mt-3 max-h-56 overflow-auto whitespace-pre-wrap p-3 text-xs leading-6 text-ink-2">
             {active.reviewed_content || active.content}
           </pre>
         </div>
@@ -183,7 +183,7 @@ function ReportReviewControls({ report, busy, request }: { report: AIOutput; bus
   });
 
   return (
-    <section className="rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] p-4">
+    <section className="rounded-lg border border-[var(--near)] bg-[var(--near1)] p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="font-semibold text-ink">法律意见书待复核</h3>
@@ -199,9 +199,9 @@ function ReportReviewControls({ report, busy, request }: { report: AIOutput; bus
         </div>
       </div>
       {editing && (
-        <div className="mt-4 border-t border-[var(--warning-border)] pt-4">
+        <div className="mt-4 border-t border-[var(--near)] pt-4">
           <textarea
-            className="min-h-[28rem] w-full rounded-md border border-line bg-white px-4 py-3 text-sm leading-7 text-ink"
+            className="min-h-[28rem] w-full rounded-md border border-line bg-card px-4 py-3 text-sm leading-7 text-ink"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
           />
@@ -228,7 +228,7 @@ export function ReportPanel({ caseId, workspace, busy, request, onBackToAnalysis
         {draft ? (
           <section className="workspace-card">
             <div className="flex items-center gap-2"><EntityCode kind="report" id={draft.id} /><h3 className="font-semibold text-ink">{draft.title}</h3><StatusBadge status={draft.review_status} /></div>
-            <div className="mt-4 whitespace-pre-wrap text-sm leading-8 text-slate-700">{draft.reviewed_content || draft.content}</div>
+            <div className="mt-4 whitespace-pre-wrap text-sm leading-8 text-ink-2">{draft.reviewed_content || draft.content}</div>
           </section>
         ) : <EmptyState title="尚未生成文书"  />}
       </section>
@@ -345,13 +345,13 @@ export function ReportPanel({ caseId, workspace, busy, request, onBackToAnalysis
       {report && (
         <div className="report-verification-strip">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="flex items-center gap-1 text-slate-500"><FileText size={13} />数据模式：{dataMode}</span>
-            <span className="flex items-center gap-1 text-slate-500"><CalendarClock size={13} />生成时间：{new Date(report.created_at).toLocaleString("zh-CN")}</span>
-            <span className="flex items-center gap-1 text-slate-500"><History size={13} />版本：生成 G{report.version} · 事实 V{report.fact_version} · 争点 V{report.issue_version}</span>
-            {qualityScore !== null && <span className="flex items-center gap-1 text-[var(--mint)]"><Check size={13} />格式质检：{qualityScore} 分</span>}
+            <span className="flex items-center gap-1 text-ink-3"><FileText size={13} />数据模式：{dataMode}</span>
+            <span className="flex items-center gap-1 text-ink-3"><CalendarClock size={13} />生成时间：{new Date(report.created_at).toLocaleString("zh-CN")}</span>
+            <span className="flex items-center gap-1 text-ink-3"><History size={13} />版本：生成 G{report.version} · 事实 V{report.fact_version} · 争点 V{report.issue_version}</span>
+            {qualityScore !== null && <span className="flex items-center gap-1 text-[var(--ok2)]"><Check size={13} />格式质检：{qualityScore} 分</span>}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`status-badge ${reportReviewed ? "bg-[var(--mint-subtle)] text-[var(--mint)]" : "bg-[var(--warning-bg)] text-[var(--warning)]"}`}>
+            <span className={`status-badge ${reportReviewed ? "bg-[var(--ok1)] text-[var(--ok2)]" : "bg-[var(--near1)] text-[var(--near2)]"}`}>
               {reportStatusLabel}
             </span>
             <span className={`status-badge ${reportPublished ? "status-confirmed" : "status-pending"}`}>{reportPublished ? `正式版本 R${report.report_version}` : "尚未发布"}</span>
@@ -360,7 +360,7 @@ export function ReportPanel({ caseId, workspace, busy, request, onBackToAnalysis
       )}
 
       {exportNotice && (
-        <div className={`feedback-state ${exportNotice.includes("失败") ? "border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger)]" : "border-[var(--mint-border)] bg-[var(--mint-subtle)] text-[var(--mint)]"}`}>
+        <div className={`feedback-state ${exportNotice.includes("失败") ? "border-[var(--miss)] bg-[var(--miss1)] text-[var(--miss2)]" : "border-[var(--ok)] bg-[var(--ok1)] text-[var(--ok2)]"}`}>
           {exportNotice}
         </div>
       )}
@@ -370,9 +370,9 @@ export function ReportPanel({ caseId, workspace, busy, request, onBackToAnalysis
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="font-semibold text-ink">发布前文书质检</h3>
-              <p className="mt-1 text-xs text-slate-500">{activeIssues.length} 个争点 · {reportCitations.length} 条引用</p>
+              <p className="mt-1 text-xs text-ink-3">{activeIssues.length} 个争点 · {reportCitations.length} 条引用</p>
             </div>
-            <span className={`status-badge ${qualityScore === 100 ? "bg-[var(--mint-subtle)] text-[var(--mint)]" : "bg-[var(--warning-bg)] text-[var(--warning)]"}`}>
+            <span className={`status-badge ${qualityScore === 100 ? "bg-[var(--ok1)] text-[var(--ok2)]" : "bg-[var(--near1)] text-[var(--near2)]"}`}>
               {qualityScore} 分
             </span>
           </div>
@@ -380,19 +380,19 @@ export function ReportPanel({ caseId, workspace, busy, request, onBackToAnalysis
             {qualityItems.map(([key, label]) => {
               const passed = qualityChecks[key] === true;
               return (
-                <div key={key} className={`flex items-center gap-2 rounded-md border px-3 py-2 text-xs ${passed ? "border-[var(--mint-border)] bg-[var(--mint-subtle)] text-[var(--mint)]" : "border-[var(--warning-border)] bg-[var(--warning-bg)] text-[var(--warning)]"}`}>
+                <div key={key} className={`flex items-center gap-2 rounded-md border px-3 py-2 text-xs ${passed ? "border-[var(--ok)] bg-[var(--ok1)] text-[var(--ok2)]" : "border-[var(--near)] bg-[var(--near1)] text-[var(--near2)]"}`}>
                   {passed ? <Check size={14} /> : <AlertTriangle size={14} />}
                   <span>{label}</span>
                 </div>
               );
             })}
           </div>
-          {qualityIssues.length > 0 && <p className="mt-3 text-xs text-[var(--warning)]">待处理：{qualityIssues.join("；")}</p>}
+          {qualityIssues.length > 0 && <p className="mt-3 text-xs text-[var(--near2)]">待处理：{qualityIssues.join("；")}</p>}
         </section>
       )}
 
       {!ready && !report && (
-        <div className="feedback-state border-[var(--warning-border)] bg-[var(--warning-bg)] text-[var(--warning)]">
+        <div className="feedback-state border-[var(--near)] bg-[var(--near1)] text-[var(--near2)]">
           <div className="flex min-w-0 flex-1 items-start gap-2"><AlertTriangle size={17} className="mt-0.5 shrink-0" /><span>请先完成分析意见复核并发布正式版本，再形成法律意见书。</span></div>
           {onBackToAnalysis && <button type="button" className="button-secondary shrink-0" onClick={onBackToAnalysis}>返回分析意见</button>}
         </div>
@@ -408,8 +408,8 @@ export function ReportPanel({ caseId, workspace, busy, request, onBackToAnalysis
           <div className="legal-opinion-paper print:max-w-none print:border-0 print:shadow-none">
             <div className="legal-opinion-masthead">
               <h2>法律意见书</h2>
-              <div className="mt-3 text-sm text-slate-700">关于{workspace.case.title}</div>
-              <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs text-slate-500">
+              <div className="mt-3 text-sm text-ink-2">关于{workspace.case.title}</div>
+              <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs text-ink-3">
                 <span>申请人：{workspace.case.claimant}</span>
                 <span>被申请人：{workspace.case.employer}</span>
                 <span>类型：{workspace.case.case_type}</span>
@@ -419,15 +419,15 @@ export function ReportPanel({ caseId, workspace, busy, request, onBackToAnalysis
           {(keyFacts.length > 0) && (
             <div className="px-8 pt-6">
               <div className="mb-3 flex items-center gap-2">
-                <CalendarClock size={16} className="text-[var(--court)]" />
+                <CalendarClock size={16} className="text-[var(--ok)]" />
                 <h3 className="font-semibold text-ink">事实认定</h3>
               </div>
-              <div className="relative border-l-2 border-[var(--court-border)] pl-4">
+              <div className="relative border-l-2 border-[var(--ok)] pl-4">
                 {keyFacts.map((fact, idx) => (
                   <div key={fact.id} className="relative pb-3 last:pb-0">
-                    <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full border-2 border-[var(--court)] bg-white" />
-                    <span className="text-xs font-medium text-slate-400">{idx + 1}.</span>
-                    <p className="mt-0.5 text-sm leading-6 text-slate-700">{fact.human_fact || fact.ai_fact}</p>
+                    <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full border-2 border-[var(--ok)] bg-card" />
+                    <span className="text-xs font-medium text-ink-3">{idx + 1}.</span>
+                    <p className="mt-0.5 text-sm leading-6 text-ink-2">{fact.human_fact || fact.ai_fact}</p>
                   </div>
                 ))}
               </div>
@@ -440,20 +440,20 @@ export function ReportPanel({ caseId, workspace, busy, request, onBackToAnalysis
                   <ReportSectionCard key={section.anchor} section={section} />
                 ))
               ) : (
-                <section className="rounded-lg border border-line bg-white">
-                  <div className="whitespace-pre-wrap text-sm leading-8 text-slate-700">{report.reviewed_content || report.content}</div>
+                <section className="rounded-lg border border-line bg-card">
+                  <div className="whitespace-pre-wrap text-sm leading-8 text-ink-2">{report.reviewed_content || report.content}</div>
                 </section>
               )}
             </div>
-            <div className="border-t border-slate-200 px-10 py-4 text-center text-[11px] text-slate-400">
+            <div className="border-t border-line px-10 py-4 text-center text-[11px] text-ink-3">
               文书版本 R{report.report_version > 0 ? report.report_version : report.version} · 形成后须由承办律师复核签发
             </div>
           </div>
 
           {/* Technical audit information stays available without dominating the legal work product. */}
-          <details className="rounded-lg border border-line bg-white p-5">
+          <details className="rounded-lg border border-line bg-card p-5">
             <summary className="flex cursor-pointer list-none items-center gap-2">
-              <History size={16} className="text-slate-500" />
+              <History size={16} className="text-ink-3" />
               <span className="font-semibold text-ink">技术审计信息</span>
             </summary>
             <div className="mt-4 grid gap-4 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -466,9 +466,9 @@ export function ReportPanel({ caseId, workspace, busy, request, onBackToAnalysis
           </details>
 
           {/* Modification records */}
-          <section className="rounded-lg border border-line bg-white p-5">
+          <section className="rounded-lg border border-line bg-card p-5">
             <div className="mb-4 flex items-center gap-2">
-              <UserCheck size={16} className="text-[var(--court)]" />
+              <UserCheck size={16} className="text-[var(--ok)]" />
               <h3 className="font-semibold text-ink">律师审核记录</h3>
             </div>
             <ModificationComparison
@@ -486,8 +486,8 @@ export function ReportPanel({ caseId, workspace, busy, request, onBackToAnalysis
 
 function AuditItem({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="rounded-md border border-line bg-[var(--surface-subtle)] p-3">
-      <div className="flex items-center gap-1.5 text-xs text-slate-500">{icon}{label}</div>
+    <div className="rounded-md border border-line bg-[var(--sunk)] p-3">
+      <div className="flex items-center gap-1.5 text-xs text-ink-3">{icon}{label}</div>
       <div className="mt-1 text-sm font-semibold text-ink">{value}</div>
     </div>
   );

@@ -35,7 +35,7 @@ export function CaseHeader({
         <div className="case-header-copy">
           <div className="case-header-kicker">
             <EntityCode kind="case" id={item.id} />
-            <span className="text-xs text-slate-500">{item.case_no || `案件 ${item.id}`}</span>
+            <span className="text-xs text-ink-3">{item.case_no || `案件 ${item.id}`}</span>
             <span>{item.case_type || "案件分析"}</span>
           </div>
           <h1>{item.title}</h1>

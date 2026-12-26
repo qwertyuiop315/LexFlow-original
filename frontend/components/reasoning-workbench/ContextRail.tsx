@@ -48,15 +48,15 @@ export function ContextRail({ workspace, activeStep, collapsed = false, onToggle
   }, [activeStep]);
 
   if (collapsed) {
-    return <button type="button" className="flex h-full min-h-48 w-full flex-col items-center gap-3 rounded-lg border border-line bg-white py-4 text-slate-500 shadow-sm hover:bg-[var(--surface-subtle)] hover:text-ink" aria-label="展开案件依据" title="展开案件依据" onClick={onToggle}><PanelRightOpen size={17} /><span className="text-xs [writing-mode:vertical-rl]">案件依据</span></button>;
+    return <button type="button" className="flex h-full min-h-48 w-full flex-col items-center gap-3 rounded-lg border border-line bg-card py-4 text-ink-3 shadow-sm hover:bg-[var(--sunk)] hover:text-ink" aria-label="展开案件依据" title="展开案件依据" onClick={onToggle}><PanelRightOpen size={17} /><span className="text-xs [writing-mode:vertical-rl]">案件依据</span></button>;
   }
 
   return (
-    <section className="overflow-hidden rounded-lg border border-line bg-white shadow-sm">
+    <section className="overflow-hidden rounded-lg border border-line bg-card shadow-sm">
       <div className="border-b border-line px-4 pt-4">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-semibold text-ink">案件依据</h2>
-          <div className="flex items-center gap-2"><span className="text-xs text-slate-400">当前引用</span>{onToggle && <button type="button" className="button-ghost h-8 w-8 p-0" aria-label="收起案件依据" title="收起案件依据" onClick={onToggle}><PanelRightClose size={16} /></button>}</div>
+          <div className="flex items-center gap-2"><span className="text-xs text-ink-3">当前引用</span>{onToggle && <button type="button" className="button-ghost h-8 w-8 p-0" aria-label="收起案件依据" title="收起案件依据" onClick={onToggle}><PanelRightClose size={16} /></button>}</div>
         </div>
         <div className="flex gap-1 overflow-x-auto pb-0">
           {tabs.map((tab) => {
@@ -66,7 +66,7 @@ export function ContextRail({ workspace, activeStep, collapsed = false, onToggle
                 key={tab.code}
                 type="button"
                 onClick={() => setActiveTab(tab.code)}
-                className={`flex shrink-0 items-center gap-1 border-b-2 px-2 py-2 text-xs font-medium ${activeTab === tab.code ? "border-court text-court" : "border-transparent text-slate-500 hover:text-ink"}`}
+                className={`flex shrink-0 items-center gap-1 border-b-2 px-2 py-2 text-xs font-medium ${activeTab === tab.code ? "border-ok text-ok-2" : "border-transparent text-ink-3 hover:text-ink"}`}
               >
                 <Icon size={13} />
                 {tab.label}
@@ -84,12 +84,12 @@ export function ContextRail({ workspace, activeStep, collapsed = false, onToggle
                 type="button"
                 key={item.id}
                 onClick={() => setSelectedDocumentId(item.id)}
-                className={`flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left ${selectedDocumentId === item.id ? "border-court bg-[var(--court-subtle)]" : "border-line hover:bg-[var(--surface-subtle)]"}`}
+                className={`flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left ${selectedDocumentId === item.id ? "border-ok bg-[var(--ok1)]" : "border-line hover:bg-[var(--sunk)]"}`}
               >
                 <EntityCode kind="document" id={item.id} className="mt-0.5 shrink-0" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-ink">{item.original_filename || item.filename}</span>
-                  <span className="mt-1 block text-xs text-slate-500">{item.file_type?.toUpperCase() || "文件"} · {item.processing_status || "已上传"}</span>
+                  <span className="mt-1 block text-xs text-ink-3">{item.file_type?.toUpperCase() || "文件"} · {item.processing_status || "已上传"}</span>
                 </span>
               </button>
             ))}
@@ -105,8 +105,8 @@ export function ContextRail({ workspace, activeStep, collapsed = false, onToggle
                   <EntityCode kind="fact" id={fact.id} />
                   <StatusBadge status={fact.status} />
                 </div>
-                <p className="mt-2 text-sm leading-6 text-slate-700">{fact.human_fact || fact.ai_fact}</p>
-                <p className="mt-2 text-xs leading-5 text-slate-500">来源：{fact.source_document || "案件输入"}</p>
+                <p className="mt-2 text-sm leading-6 text-ink-2">{fact.human_fact || fact.ai_fact}</p>
+                <p className="mt-2 text-xs leading-5 text-ink-3">来源：{fact.source_document || "案件输入"}</p>
               </article>
             ))}
           </div>
@@ -125,12 +125,12 @@ function CaseRetrievalContext({ workspace }: { workspace: CaseWorkspace }) {
   const citations = (retrieval?.citation_decisions || []).filter((item) => item.selection_status === "adopted");
   if (!run) return <ContextPlaceholder title="尚无正式类案参考"  />;
   return <div className="space-y-3">
-    <div className="rounded-md border border-[var(--court-border)] bg-[var(--court-subtle)] p-3">
-      <div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold text-[var(--court)]">正式类案参考</span><span className="version-chip version-chip-court">V{run.published_version}</span></div>
-      <p className="mt-2 text-xs text-slate-500">{citations.length} 条已采用类案 · {run.published_at ? new Date(run.published_at).toLocaleString("zh-CN") : "未记录发布时间"}</p>
+    <div className="rounded-md border border-[var(--ok)] bg-[var(--ok1)] p-3">
+      <div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold text-[var(--ok)]">正式类案参考</span><span className="version-chip version-chip-court">V{run.published_version}</span></div>
+      <p className="mt-2 text-xs text-ink-3">{citations.length} 条已采用类案 · {run.published_at ? new Date(run.published_at).toLocaleString("zh-CN") : "未记录发布时间"}</p>
     </div>
     {!citations.length && <ContextPlaceholder title="暂无已采用类案"  />}
-    {citations.map((citation) => <article key={citation.id} className="rounded-md border border-line p-3"><div className="flex items-start justify-between gap-2"><div className="min-w-0 text-sm font-medium leading-5 text-ink">{citation.source.case_name || "未提供案例名称"}</div><span className="badge-compact bg-[var(--mint-subtle)] text-[var(--mint)]">已采用</span></div><p className="mt-1 text-xs text-slate-500">{citation.source.case_number || "案号未提供"} · {citation.source.court_name || "法院未提供"}</p></article>)}
+    {citations.map((citation) => <article key={citation.id} className="rounded-md border border-line p-3"><div className="flex items-start justify-between gap-2"><div className="min-w-0 text-sm font-medium leading-5 text-ink">{citation.source.case_name || "未提供案例名称"}</div><span className="badge-compact bg-[var(--ok1)] text-[var(--ok2)]">已采用</span></div><p className="mt-1 text-xs text-ink-3">{citation.source.case_number || "案号未提供"} · {citation.source.court_name || "法院未提供"}</p></article>)}
   </div>;
 }
 
@@ -140,16 +140,16 @@ function LegalResearchContext({ workspace }: { workspace: CaseWorkspace }) {
   const unique = citations.filter((item, index, values) => values.findIndex((candidate) => candidate.id === item.id) === index);
   if (!run) return <ContextPlaceholder title="尚无正式法律依据"  />;
   return <div className="space-y-3">
-    <div className="rounded-md border border-[var(--court-border)] bg-[var(--court-subtle)] p-3"><div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold text-[var(--court)]">正式法律依据</span><span className="version-chip version-chip-court">V{run.published_version}</span></div><p className="mt-2 text-xs text-slate-500">{unique.length} 条已采用依据 · {run.published_at ? new Date(run.published_at).toLocaleString("zh-CN") : "未记录发布时间"}</p></div>
+    <div className="rounded-md border border-[var(--ok)] bg-[var(--ok1)] p-3"><div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold text-[var(--ok)]">正式法律依据</span><span className="version-chip version-chip-court">V{run.published_version}</span></div><p className="mt-2 text-xs text-ink-3">{unique.length} 条已采用依据 · {run.published_at ? new Date(run.published_at).toLocaleString("zh-CN") : "未记录发布时间"}</p></div>
     {unique.map((citation) => <LawCitation key={citation.id} citation={citation} />)}
   </div>;
 }
 
 function LawCitation({ citation }: { citation: IssueLegalCitation }) {
   const warning = citation.source.validation_messages.length > 0;
-  return <article className="rounded-md border border-line p-3"><div className="flex items-start justify-between gap-2"><div className="text-sm font-medium leading-5 text-ink">{citation.source.title}</div><span className={`badge-compact ${citation.source.validation_status === "VALID" ? "bg-[var(--mint-subtle)] text-[var(--mint)]" : "bg-[var(--warning-bg)] text-[var(--warning)]"}`}>{citation.source.validation_status}</span></div><p className="mt-1 text-xs text-slate-500">{citation.source.article_number || "无条号"} · {citation.source.version_label || "无版本"}</p>{warning && <p className="mt-2 text-xs leading-5 text-[var(--warning)]">{citation.source.validation_messages.join("；")}</p>}<p className="mt-2 text-[11px] text-slate-400">{legalSourceProviderLabel(citation.source.provider)} · {citation.source.provider}</p></article>;
+  return <article className="rounded-md border border-line p-3"><div className="flex items-start justify-between gap-2"><div className="text-sm font-medium leading-5 text-ink">{citation.source.title}</div><span className={`badge-compact ${citation.source.validation_status === "VALID" ? "bg-[var(--ok1)] text-[var(--ok2)]" : "bg-[var(--near1)] text-[var(--near2)]"}`}>{citation.source.validation_status}</span></div><p className="mt-1 text-xs text-ink-3">{citation.source.article_number || "无条号"} · {citation.source.version_label || "无版本"}</p>{warning && <p className="mt-2 text-xs leading-5 text-[var(--near2)]">{citation.source.validation_messages.join("；")}</p>}<p className="mt-2 text-[11px] text-ink-3">{legalSourceProviderLabel(citation.source.provider)} · {citation.source.provider}</p></article>;
 }
 
 function ContextPlaceholder({ title }: { title: string; description?: string }) {
-  return <div className="rounded-md border border-dashed border-line bg-[var(--surface-subtle)] px-4 py-8 text-center"><div className="text-sm font-medium text-ink">{title}</div></div>;
+  return <div className="rounded-md border border-dashed border-line bg-[var(--sunk)] px-4 py-8 text-center"><div className="text-sm font-medium text-ink">{title}</div></div>;
 }

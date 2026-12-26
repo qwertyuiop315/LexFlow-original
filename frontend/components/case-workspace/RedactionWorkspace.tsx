@@ -68,9 +68,9 @@ function activeItems(items: RedactionItem[]) {
    replacements. The source pane is kept but collapsed by default.
    ================================================================ */
 function RedactedTextPreview({ text, items, onEntity }: { text: string; items: RedactionItem[]; onEntity: (item: RedactionItem) => void }) {
-  if (!text) return <p className="text-sm text-slate-400">暂无脱敏文本</p>;
+  if (!text) return <p className="text-sm text-ink-3">暂无脱敏文本</p>;
   const active = activeItems(items).filter((item) => item.action !== "keep" && item.replacement.trim());
-  if (!active.length) return <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">{text}</p>;
+  if (!active.length) return <p className="whitespace-pre-wrap text-sm leading-7 text-ink-2">{text}</p>;
 
   // Build a simple highlighted view
   const segments: Array<{ type: "text" | "replacement"; content: string; item?: RedactionItem }> = [];
@@ -89,10 +89,10 @@ function RedactedTextPreview({ text, items, onEntity }: { text: string; items: R
   }
 
   return (
-    <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
+    <p className="whitespace-pre-wrap text-sm leading-7 text-ink-2">
       {segments.map((seg, i) =>
         seg.type === "replacement" ? (
-          <button key={i} type="button" className="rounded bg-[var(--mint-subtle)] px-0.5 font-medium text-[var(--mint)] hover:underline" onClick={() => seg.item && onEntity(seg.item)} title={`${entityLabels[seg.item!.entity_type] || seg.item!.entity_type} → ${seg.content}`}>
+          <button key={i} type="button" className="rounded bg-[var(--ok1)] px-0.5 font-medium text-[var(--ok2)] hover:underline" onClick={() => seg.item && onEntity(seg.item)} title={`${entityLabels[seg.item!.entity_type] || seg.item!.entity_type} → ${seg.content}`}>
             {seg.content}
           </button>
         ) : (
@@ -123,7 +123,7 @@ function RedactedHighlightedText({ text, items, focusedId, onEntity, register }:
     const item = group[Math.min(groupOccurrence, group.length - 1)];
     replacementOccurrences.set(nextReplacement, groupOccurrence + 1);
     if (!item) break;
-    nodes.push(<button ref={(node) => register(item.id, node)} type="button" key={`replacement-${item.id}-${occurrence}`} onClick={() => onEntity(item)} className={`rounded bg-[var(--court-subtle)] px-1 font-medium text-[var(--court)] transition focus:outline-none focus:ring-2 focus:ring-[var(--warning)] ${focusedId === item.id ? "ring-2 ring-[var(--warning)]" : ""}`} title={`定位原文：${entityLabels[item.entity_type] || item.entity_type}`}>{item.replacement}</button>);
+    nodes.push(<button ref={(node) => register(item.id, node)} type="button" key={`replacement-${item.id}-${occurrence}`} onClick={() => onEntity(item)} className={`rounded bg-[var(--ok1)] px-1 font-medium text-[var(--ok)] transition focus:outline-none focus:ring-2 focus:ring-[var(--near2)] ${focusedId === item.id ? "ring-2 ring-[var(--near2)]" : ""}`} title={`定位原文：${entityLabels[item.entity_type] || item.entity_type}`}>{item.replacement}</button>);
     cursor = nextIndex + item.replacement.length; occurrence += 1;
   }
   if (!text.length) return null;
@@ -253,7 +253,7 @@ export function RedactionWorkspace({ caseId, rawFacts, documents, selectedDocume
     if (result?.status === "confirmed") onContinue();
   }
 
-  if (!readableDocuments.length) return <div className="space-y-3"><div className="feedback-state border-[var(--warning)] bg-[var(--warning-bg)] text-[var(--warning)]"><FileWarning size={18} />请先上传并解析 TXT、PDF 或 DOCX 材料。</div>{rawFacts.trim() && <button className="button-secondary" type="button" disabled={Boolean(busy)} onClick={() => void addCaseFactsSource()}><ShieldCheck size={16} />将案件原始事实纳入脱敏</button>}</div>;
+  if (!readableDocuments.length) return <div className="space-y-3"><div className="feedback-state border-[var(--near2)] bg-[var(--near1)] text-[var(--near2)]"><FileWarning size={18} />请先上传并解析 TXT、PDF 或 DOCX 材料。</div>{rawFacts.trim() && <button className="button-secondary" type="button" disabled={Boolean(busy)} onClick={() => void addCaseFactsSource()}><ShieldCheck size={16} />将案件原始事实纳入脱敏</button>}</div>;
 
   return (
     <section className="min-w-0 space-y-3" aria-label="材料脱敏工作区">
@@ -261,18 +261,18 @@ export function RedactionWorkspace({ caseId, rawFacts, documents, selectedDocume
       <div className="redaction-toolbar redaction-command-bar">
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-2">
-            <ShieldCheck size={18} className="shrink-0 text-[var(--mint)]" />
+            <ShieldCheck size={18} className="shrink-0 text-[var(--ok2)]" />
             <h2 className="truncate text-sm font-semibold text-ink">{selectedDocument?.original_filename || selectedDocument?.filename}</h2>
             {selectedRecord && <ReasoningStatusBadge status={redactionStatus(selectedRecord)} />}
           </div>
 
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <select className="max-w-56 rounded-md border border-line bg-white px-2.5 py-2 text-sm" value={selectedDocument?.id || ""} onChange={(event) => { onSelectedDocumentChange(Number(event.target.value)); setSelectedRecordId(null); }}>
+          <select className="max-w-56 rounded-md border border-line bg-card px-2.5 py-2 text-sm" value={selectedDocument?.id || ""} onChange={(event) => { onSelectedDocumentChange(Number(event.target.value)); setSelectedRecordId(null); }}>
             {readableDocuments.map((item) => <option value={item.id} key={item.id}>{item.original_filename || item.filename}</option>)}
           </select>
           <select
-            className="rounded-md border border-line bg-white px-2.5 py-2 text-sm"
+            className="rounded-md border border-line bg-card px-2.5 py-2 text-sm"
             aria-label="敏感信息检测方式"
             value={detectionMode}
             onChange={(event) => setDetectionMode(event.target.value as "REGEX_ONLY" | "REGEX_AND_LLM")}
@@ -296,8 +296,8 @@ export function RedactionWorkspace({ caseId, rawFacts, documents, selectedDocume
         </div>
       </div>
 
-      {error && <div role="alert" className="feedback-state border-[var(--danger)] bg-[var(--danger-bg)] text-[var(--danger)]"><FileWarning size={17} />{error}</div>}
-      {notice && <div role="status" className="feedback-state border-[var(--mint)] bg-[var(--mint-subtle)] text-[var(--mint)]"><ShieldCheck size={17} />{notice}</div>}
+      {error && <div role="alert" className="feedback-state border-[var(--miss2)] bg-[var(--miss1)] text-[var(--miss2)]"><FileWarning size={17} />{error}</div>}
+      {notice && <div role="status" className="feedback-state border-[var(--ok2)] bg-[var(--ok1)] text-[var(--ok2)]"><ShieldCheck size={17} />{notice}</div>}
 
       {!selectedRecord ? (
         <div className="empty-state"><ShieldOff size={21} /><div><div className="font-medium text-ink">尚未检测敏感信息</div></div><button className="button-primary" type="button" disabled={Boolean(busy)} onClick={() => void detect()}>开始检测</button></div>
@@ -307,10 +307,10 @@ export function RedactionWorkspace({ caseId, rawFacts, documents, selectedDocume
           {!confirmed && (
             <section className="workspace-card redaction-risk-console">
               <div className="flex items-start gap-3">
-                <Bot size={20} className="mt-0.5 shrink-0 text-[var(--ai-600)]" />
+                <Bot size={20} className="mt-0.5 shrink-0 text-[var(--ink2)]" />
                 <div className="min-w-0 flex-1">
                   <h3 className="font-semibold text-ink">敏感信息检测完成</h3>
-                  <p className="mt-1 text-sm text-slate-600">
+                  <p className="mt-1 text-sm text-ink-2">
                     敏感信息 <strong>{activeItemCount}</strong> 处
                     · {selectedRecord.detection_mode === "REGEX_AND_LLM" ? "AI 增强检测" : "本地规则检测"}
                   </p>
@@ -324,51 +324,51 @@ export function RedactionWorkspace({ caseId, rawFacts, documents, selectedDocume
 
                   {/* Redacted preview */}
                   <div className="redaction-document-preview">
-                    <div className="mb-2 text-xs font-semibold text-[var(--mint)]">脱敏后文本预览</div>
+                    <div className="mb-2 text-xs font-semibold text-[var(--ok2)]">脱敏后文本预览</div>
                     <RedactedTextPreview text={selectedRecord.redacted_text} items={selectedRecord.items} onEntity={() => setShowDetailReview(true)} />
                   </div>
 
                   {/* Show source toggle */}
                   <div className="mt-3">
-                    <button type="button" className="text-xs text-slate-500 underline" onClick={() => setShowSource((v) => !v)}>
+                    <button type="button" className="text-xs text-ink-3 underline" onClick={() => setShowSource((v) => !v)}>
                       {showSource ? "收起原文对比" : "查看原文对比"}
                     </button>
                     {showSource && (
-                      <div className="mt-2 rounded-md border border-line bg-[var(--surface-subtle)] p-3">
-                        <div className="mb-1 text-xs font-semibold text-slate-500">原始文本（只读）</div>
-                        <p className="whitespace-pre-wrap text-sm leading-7 text-slate-600">{selectedDocument?.raw_text?.slice(0, 2000) || "无原文"}{(selectedDocument?.raw_text?.length || 0) > 2000 ? "…" : ""}</p>
+                      <div className="mt-2 rounded-md border border-line bg-[var(--sunk)] p-3">
+                        <div className="mb-1 text-xs font-semibold text-ink-3">原始文本（只读）</div>
+                        <p className="whitespace-pre-wrap text-sm leading-7 text-ink-2">{selectedDocument?.raw_text?.slice(0, 2000) || "无原文"}{(selectedDocument?.raw_text?.length || 0) > 2000 ? "…" : ""}</p>
                       </div>
                     )}
                   </div>
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--ai-border)] pt-4">
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--line2)] pt-4">
                 <button className="button-secondary" type="button" onClick={() => setShowDetailReview((v) => !v)}>
                   <ListChecks size={16} />{showDetailReview ? "收起详细审阅" : "逐项查看修改"}
                 </button>
-                {pendingRequiredItems.length > 0 && <span className="self-center text-xs text-[var(--warning)]">{pendingRequiredItems.length} 项需人工确认</span>}
-                {activeInvalidItems.length > 0 && <span className="self-center text-xs text-[var(--danger)]">{activeInvalidItems.length} 项替换值无效，请先修正</span>}
+                {pendingRequiredItems.length > 0 && <span className="self-center text-xs text-[var(--near2)]">{pendingRequiredItems.length} 项需人工确认</span>}
+                {activeInvalidItems.length > 0 && <span className="self-center text-xs text-[var(--miss2)]">{activeInvalidItems.length} 项替换值无效，请先修正</span>}
               </div>
             </section>
           )}
 
           {/* === CONFIRMED STATE === */}
           {confirmed && (
-            <section className="workspace-card border-[var(--mint-border)] bg-[var(--mint-subtle)]">
+            <section className="workspace-card border-[var(--ok)] bg-[var(--ok1)]">
               <div className="flex items-start gap-3">
-                <ShieldCheck size={20} className="mt-0.5 shrink-0 text-[var(--mint)]" />
+                <ShieldCheck size={20} className="mt-0.5 shrink-0 text-[var(--ok2)]" />
                 <div className="min-w-0 flex-1">
                   <h3 className="font-semibold text-ink">脱敏版本已确认</h3>
-                  <p className="mt-1 text-sm text-slate-600">敏感信息 <strong>{activeItemCount}</strong> 处</p>
-                  <div className="mt-3 rounded-md border border-[var(--mint-border)] bg-white p-4">
-                    <div className="mb-2 text-xs font-semibold text-[var(--mint)]">脱敏文本</div>
+                  <p className="mt-1 text-sm text-ink-2">敏感信息 <strong>{activeItemCount}</strong> 处</p>
+                  <div className="mt-3 rounded-md border border-[var(--ok)] bg-card p-4">
+                    <div className="mb-2 text-xs font-semibold text-[var(--ok2)]">脱敏文本</div>
                     <RedactedTextPreview text={selectedRecord.redacted_text} items={selectedRecord.items} onEntity={() => setShowDetailReview(true)} />
                   </div>
-                  <p className="mt-3 text-xs text-slate-500">确认于 {selectedRecord.confirmed_at ? new Date(selectedRecord.confirmed_at).toLocaleString("zh-CN") : "未记录"}</p>
+                  <p className="mt-3 text-xs text-ink-3">确认于 {selectedRecord.confirmed_at ? new Date(selectedRecord.confirmed_at).toLocaleString("zh-CN") : "未记录"}</p>
                 </div>
               </div>
-              <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--mint-border)] pt-4">
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--ok)] pt-4">
                 <button className="button-secondary" type="button" onClick={() => void run("cancel", () => api<RedactionRecord>(`/redactions/${selectedRecord.id}/cancel`, { method: "POST" }))}>取消确认</button>
                 <button className="button-secondary" type="button" onClick={() => setShowDetailReview((v) => !v)}><ListChecks size={16} />{showDetailReview ? "收起详情" : "查看详情"}</button>
               </div>
@@ -386,12 +386,12 @@ export function RedactionWorkspace({ caseId, rawFacts, documents, selectedDocume
               {/* Group summary */}
               <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {groupedItems.map(([type, items]) => (
-                  <div key={type} className="rounded-md border border-line bg-[var(--surface-subtle)] px-3 py-2">
+                  <div key={type} className="rounded-md border border-line bg-[var(--sunk)] px-3 py-2">
                     <div className="flex items-center justify-between text-sm font-medium text-ink">
                       <span>{entityLabels[type] || type}</span>
-                      <span className="text-xs text-slate-500">{items.length} 项</span>
+                      <span className="text-xs text-ink-3">{items.length} 项</span>
                     </div>
-                    <p className="mt-1 text-xs text-slate-500">{items.filter((i) => ["已确认", "已接受"].includes(i.review_status)).length} 已接受</p>
+                    <p className="mt-1 text-xs text-ink-3">{items.filter((i) => ["已确认", "已接受"].includes(i.review_status)).length} 已接受</p>
                   </div>
                 ))}
               </div>
@@ -404,7 +404,7 @@ export function RedactionWorkspace({ caseId, rawFacts, documents, selectedDocume
               </div>
 
               {/* Manual add — find-and-replace style */}
-              <div className="mt-4 rounded-md border border-dashed border-line bg-white p-3">
+              <div className="mt-4 rounded-md border border-dashed border-line bg-card p-3">
                 <div className="flex items-center gap-2 text-sm font-medium text-ink"><Plus size={16} />人工新增敏感项</div>
 
                 <div className="mt-2 grid gap-2">
@@ -450,13 +450,13 @@ function RedactionItemRow({ item, editing, busy, onEdit, onCancel, onUpdate, onD
   useEffect(() => { setReplacement(item.replacement); setEntityType(item.entity_type); setAction(item.action); }, [item]);
 
   return (
-    <div className="rounded-md border border-line bg-white p-3">
+    <div className="rounded-md border border-line bg-card p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium text-sm text-ink">{entityLabels[item.entity_type] || item.entity_type}</span>
-          <span className="badge-compact bg-[var(--ai-100)] text-[var(--ai-600)]">{Math.round(item.confidence * 100)}%</span>
+          <span className="badge-compact bg-[var(--none1)] text-[var(--ink2)]">{Math.round(item.confidence * 100)}%</span>
           <span className="badge-compact">{riskLabels[item.risk_level]}</span>
-          <span className="text-xs text-slate-500">{actionLabels[item.action]}</span>
+          <span className="text-xs text-ink-3">{actionLabels[item.action]}</span>
         </div>
         <div className="flex gap-2">
           {!editing ? (
@@ -464,7 +464,7 @@ function RedactionItemRow({ item, editing, busy, onEdit, onCancel, onUpdate, onD
               <button className="button-secondary px-2 py-1 text-xs" type="button" disabled={busy} onClick={() => onUpdate({ review_status: "已接受" })}>接受</button>
               <button className="button-secondary px-2 py-1 text-xs" type="button" disabled={busy} onClick={() => onUpdate({ action: "keep", review_status: "已保留" })}>保留</button>
               <button className="button-ghost h-7 w-7 p-0" type="button" disabled={busy} onClick={onEdit}><Pencil size={14} /></button>
-              <button className="button-ghost h-7 w-7 p-0 text-[var(--danger)]" type="button" disabled={busy} onClick={onDelete}><Trash2 size={14} /></button>
+              <button className="button-ghost h-7 w-7 p-0 text-[var(--miss2)]" type="button" disabled={busy} onClick={onDelete}><Trash2 size={14} /></button>
             </>
           ) : (
             <>
@@ -481,7 +481,7 @@ function RedactionItemRow({ item, editing, busy, onEdit, onCancel, onUpdate, onD
           <input className="rounded-md border border-line px-2 py-1.5 text-xs sm:col-span-2" value={replacement} onChange={(e) => setReplacement(e.target.value)} placeholder="替换文本" />
         </div>
       ) : (
-        <p className="mt-1 text-xs text-slate-600">替换：<span className="font-medium text-ink">{item.replacement || "（空）"}</span> · {item.review_status}{item.requires_confirmation ? " · 需确认" : ""}</p>
+        <p className="mt-1 text-xs text-ink-2">替换：<span className="font-medium text-ink">{item.replacement || "（空）"}</span> · {item.review_status}{item.requires_confirmation ? " · 需确认" : ""}</p>
       )}
     </div>
   );

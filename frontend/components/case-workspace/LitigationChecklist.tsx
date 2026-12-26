@@ -38,13 +38,13 @@ export function LitigationChecklist({ workspace }: { workspace: CaseWorkspace })
   const percent = Math.round((doneCount / items.length) * 100);
 
   return (
-    <section className="rounded-lg border border-line bg-white">
+    <section className="rounded-lg border border-line bg-card">
       <div className="flex items-center justify-between border-b border-line px-5 py-3">
         <div className="flex items-center gap-2">
-          <ListChecks size={16} className="text-[var(--court)]" />
+          <ListChecks size={16} className="text-[var(--ok)]" />
           <h2 className="text-sm font-semibold text-ink">诉讼准备清单</h2>
         </div>
-        <span className="text-xs text-slate-400">{doneCount}/{items.length} 项 · {percent}%</span>
+        <span className="text-xs text-ink-3">{doneCount}/{items.length} 项 · {percent}%</span>
       </div>
       <div className="px-5 py-4 max-h-[400px] overflow-y-auto">
         {/* Category groups */}
@@ -54,15 +54,15 @@ export function LitigationChecklist({ workspace }: { workspace: CaseWorkspace })
           return (
             <div key={cat} className="mb-4 last:mb-0">
               <div className="mb-2 flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-500">{cat}</span>
-                <span className="text-slate-400">{catDone}/{catItems.length}</span>
+                <span className="font-semibold text-ink-3">{cat}</span>
+                <span className="text-ink-3">{catDone}/{catItems.length}</span>
               </div>
               {catItems.map((item) => (
-                <div key={item.id} className={`flex items-start gap-3 rounded-md p-2.5 ${item.done ? "bg-[var(--mint-subtle)]" : "bg-[var(--surface-subtle)]"}`}>
-                  {item.done ? <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[var(--mint)]" /> : <Clock3 size={16} className="mt-0.5 shrink-0 text-slate-400" />}
+                <div key={item.id} className={`flex items-start gap-3 rounded-md p-2.5 ${item.done ? "bg-[var(--ok1)]" : "bg-[var(--sunk)]"}`}>
+                  {item.done ? <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[var(--ok2)]" /> : <Clock3 size={16} className="mt-0.5 shrink-0 text-ink-3" />}
                   <div className="min-w-0">
-                    <p className={`text-sm ${item.done ? "text-slate-600" : "text-ink"}`}>{item.label}</p>
-                    <p className="mt-0.5 text-xs text-slate-400">{item.detail}</p>
+                    <p className={`text-sm ${item.done ? "text-ink-2" : "text-ink"}`}>{item.label}</p>
+                    <p className="mt-0.5 text-xs text-ink-3">{item.detail}</p>
                   </div>
                 </div>
               ))}
