@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
+import { Seg } from "@/components/ui/Slide";
 
 export type ComparisonSeek = { source: number; target: number; pair: number };
-export function VideoComparisonPreview({ source, targets, selected, onSelected, seek, disabled }: {
-  source: File | null; targets: File[]; selected: number; onSelected: (index: number) => void; seek: ComparisonSeek | null; disabled: boolean;
+export function VideoComparisonPreview({ source, targets, selected, onSelected, seek, disabled, badge }: {
+  source: File | null; targets: File[]; selected: number; onSelected: (index: number) => void; seek: ComparisonSeek | null; disabled: boolean; badge?: ReactNode;
 }) {
   const [urls, setUrls] = useState<string[]>([]);
   const [playing, setPlaying] = useState(false);
@@ -31,9 +32,17 @@ export function VideoComparisonPreview({ source, targets, selected, onSelected, 
     catch { pause(); setError("此文件的浏览器预览暂不可用"); }
   }
   if (!source || !targets.length || !urls[0]) return null;
-  return <div className="rights-media-preview" aria-label="原片与对照片段预览">
-    <div className="rights-media-toolbar"><div className="rights-media-tabs" role="group" aria-label="选择预览视频">{targets.map((file, index) => <button key={index} disabled={disabled} aria-pressed={selected === index} onClick={() => { pause(); onSelected(index); }}>{file.name}</button>)}</div><button className="button-secondary" onClick={() => void play()}>{playing ? <Pause size={15} /> : <Play size={15} />}{playing ? "暂停播放" : "并排播放"}</button></div>
-    <div className="rights-video-pair"><figure><div><span>原片</span><video ref={sourceRef} src={urls[0]} controls muted playsInline preload="metadata" onLoadedMetadata={locate} onEnded={pause} onError={() => setError("此文件的浏览器预览暂不可用")} /></div><figcaption>{source.name}</figcaption></figure><figure><div><span>对照片段</span><video key={selected} ref={targetRef} src={urls[selected + 1]} controls muted playsInline preload="metadata" onLoadedMetadata={locate} onEnded={pause} onError={() => setError("此文件的浏览器预览暂不可用")} /></div><figcaption>{targets[selected]?.name}</figcaption></figure></div>
-    {error && <p role="alert" className="ai-law-error">{error}</p>}
+  const failed = () => setError("此文件的浏览器预览暂不可用");
+  return <div className="rights-preview" aria-label="原片与对照片段预览">
+    <div className="rights-preview-bar">
+      <Seg small label="选择预览视频" value={String(selected)} onChange={(value) => { pause(); onSelected(Number(value)); }} options={targets.map((file, index) => ({ value: String(index), label: file.name, disabled }))} />
+      <button type="button" className="button-secondary" onClick={() => void play()}>{playing ? <Pause /> : <Play />}{playing ? "暂停播放" : "并排播放"}</button>
+    </div>
+    <div className="rights-pair-view">
+      <figure><video ref={sourceRef} src={urls[0]} controls muted playsInline preload="metadata" onLoadedMetadata={locate} onEnded={pause} onError={failed} /><figcaption><b>原片</b>{source.name}</figcaption></figure>
+      <figure><video key={selected} ref={targetRef} src={urls[selected + 1]} controls muted playsInline preload="metadata" onLoadedMetadata={locate} onEnded={pause} onError={failed} /><figcaption><b>对照</b>{targets[selected]?.name}</figcaption></figure>
+      {badge}
+    </div>
+    {error && <p role="alert" className="ban bad">{error}</p>}
   </div>;
 }

@@ -1,0 +1,53 @@
+/* 文字识别：原件和文字左右对照，左边色块列出要核对的行。 */
+.ocr .ev-board { grid-template-columns: minmax(0, 20.5rem) minmax(0, 1fr) minmax(0, 1fr); }
+.ocr:not([data-state="idle"]) .ev-board > * { height: var(--ev-h); }
+
+.ocr-paper { display: grid; align-content: start; gap: .85rem; width: min(21rem, 70%); height: 100%; max-height: 27rem; padding: 2.3rem 2.2rem; border-radius: .9rem; background: var(--card); box-shadow: var(--sh2); transform: rotate(-3deg); transition: transform .8s var(--back); }
+.ocr-paper i { height: .58rem; border-radius: 9rem; background: var(--none1); transition: background .4s; }
+.ocr-paper i[data-tone] { height: .85rem; } .ocr-paper [data-tone="ok"] { background: var(--ok); } .ocr-paper [data-tone="near"] { background: var(--near); } .ocr-paper [data-tone="miss"] { background: var(--miss); }
+.ev-drop:hover:not(:disabled) .ocr-paper { transform: rotate(1.5deg) scale(1.04); }
+
+.ocr-view { position: relative; flex: 1; min-height: 0; margin: 0 1.1rem 1.1rem; border-radius: 1.1rem; background: var(--sunk); overflow: auto; overscroll-behavior: contain; }
+.ocr-view iframe { display: block; width: 100%; height: 100%; border: 0; }
+.ocr-image { position: relative; width: 100%; }
+.ocr-image img { display: block; width: 100%; height: auto; }
+.ocr-image svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ocr-image polygon { fill: rgba(33, 64, 255, .07); stroke: var(--ok); stroke-width: 1.5px; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill .25s; }
+.ocr-image polygon[data-tone="near"] { fill: rgba(255, 206, 58, .3); stroke: #c08a00; }
+.ocr-image polygon:hover { fill: rgba(33, 64, 255, .2); } .ocr-image polygon[data-tone="near"]:hover { fill: rgba(255, 206, 58, .55); }
+.ocr-image polygon[data-on="true"] { fill: rgba(255, 206, 58, .5); stroke: var(--ink); stroke-width: 3px; }
+/* 识别时一道蓝光从上往下扫 */
+
+.ocr-pages { display: flex; flex-wrap: wrap; gap: .35rem; max-height: 8.4rem; overflow: auto; }
+.ocr-pages button { min-width: 2.35rem; height: 2.35rem; padding: 0 .5rem; border: 0; border-radius: .7rem; background: var(--side-veil); font-weight: 600; font-variant-numeric: tabular-nums; transition: background .25s, transform .45s var(--back); }
+.ocr-pages button[data-tone="near"] { box-shadow: inset 0 0 0 2px var(--side-ink); }
+.ocr-pages button:hover { transform: translateY(-.15rem); } .ocr-pages button[aria-pressed="true"] { background: #fff; color: #0f1014; }
+.ocr-lines { flex: 1; min-height: 4rem; margin: 0 -.8rem; overflow: auto; }
+.ocr-lines button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .7rem; width: 100%; padding: .48rem .8rem; border: 0; border-radius: .9rem; background: none; text-align: left; transition: background .2s, color .2s; }
+.ocr-lines span:not(.pip) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ocr-lines b { font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+.ocr-lines .pip.s-ok::before { box-shadow: 0 0 0 2px #fff; }
+.ocr-lines button:hover { background: var(--side-veil); }
+.ocr-lines button[aria-pressed="true"] { background: #fff; color: #0f1014; box-shadow: 0 .8rem 1.4rem -1rem rgba(20, 22, 28, .7); }
+
+.ocr-text textarea { flex: 1; min-height: 12rem; width: 100%; padding: .4rem 1.6rem 1rem; border: 0; background: none; font-size: var(--t-lg); line-height: 1.95; resize: none; }
+.ocr-text textarea:focus { outline: none; } .ocr-text:has(textarea:focus) { box-shadow: var(--focus), var(--sh); }
+.ocr-blank { flex: 1; display: grid; align-content: start; gap: 1.15rem; padding: 1.1rem 1.6rem; }
+.ocr-blank i { height: .8rem; border-radius: 9rem; background: var(--none1); }
+.ocr-blank[data-busy="true"] i { animation: ev-pulse 1.4s calc(var(--i) * 90ms) ease-in-out infinite; }
+
+.ocr-lightbox { width: min(94vw, 78rem); max-width: none; height: 94svh; max-height: none; margin: auto; padding: 0; border: 0; border-radius: var(--r-lg); background: var(--card); color: var(--ink); box-shadow: var(--sh2); overflow: hidden; }
+.ocr-lightbox[open] { display: flex; flex-direction: column; animation: dlg .45s var(--out); }
+.ocr-lightbox::backdrop { background: rgba(15, 16, 20, .5); }
+.ocr-lightbox header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 1rem .8rem 1.6rem; } .ocr-lightbox header strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ocr-lightbox > div { flex: 1; overflow: auto; background: var(--sunk); } .ocr-lightbox img { display: block; width: min(100%, 60rem); margin: 0 auto; }
+
+@media (max-width: 1280px) {
+  .ocr .ev-board { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-width: 1080px) {
+  .ocr .ev-board { grid-template-columns: minmax(0, 1fr); }
+  .ocr:not([data-state="idle"]) .ev-board > * { height: auto; }
+  .ocr:not([data-state="idle"]) .ocr-view { height: 70svh; flex: none; }
+  .ocr-paper { max-height: 15rem; padding: 1.5rem 1.6rem; gap: .7rem; overflow: hidden; }
+  .ocr-lines { max-height: 17rem; } .ocr-text textarea { min-height: 50svh; }
+}

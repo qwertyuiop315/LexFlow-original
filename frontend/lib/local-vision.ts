@@ -101,8 +101,9 @@ export function timestamp(value: number) {
   return `${String(Math.floor(time / 60)).padStart(2, "0")}:${(time % 60).toFixed(1).padStart(4, "0")}`;
 }
 
+/** 导出标记图的框线与标签底色，和页面上的叠加框一致：人脸蓝、人物黄、物体白。 */
 export function trackColor(label: string) {
-  return label === "face" ? "#71e6bc" : label === "person" ? "#f0ce75" : "#7fc4f5";
+  return label === "face" ? "#2140ff" : label === "person" ? "#ffce3a" : "#ffffff";
 }
 
 export function downloadBlob(blob: Blob, filename: string) {
@@ -137,7 +138,7 @@ export function drawDetections(context: CanvasRenderingContext2D, result: FrameR
     const left = Math.max(0, Math.min(x, width - textWidth));
     const top = Math.max(font + 7, y);
     context.fillRect(left, top - font - 7, textWidth, font + 7);
-    context.fillStyle = "#101b17";
+    context.fillStyle = detection.label === "face" ? "#ffffff" : "#0f1014";
     context.fillText(label, left + 5, top - 5);
   }
   context.setLineDash([]);

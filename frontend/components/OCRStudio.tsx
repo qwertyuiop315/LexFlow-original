@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Clipboard, Download, ExternalLink, FileText, LoaderCircle, Maximize2, ScanText, Upload, X } from "lucide-react";
+import { Check, Clipboard, Download, ExternalLink, Maximize2, ScanText, Square, Upload, X } from "lucide-react";
 import { OCRSampleLibrary } from "@/components/OCRSampleLibrary";
 import { OCRCaseArchive } from "@/components/OCRCaseArchive";
 import type { OCRExample } from "@/lib/ocr-examples";
-import { EvidencePageHeader, EvidenceSteps, FileDropOverlay, ProcessingStatus, useFileDrop } from "@/components/EvidenceWorkspaceUI";
+import { EvidenceDrop, EvidencePageHeader, EvidenceSteps, FileDropOverlay, ProcessingStatus, useFileDrop } from "@/components/EvidenceWorkspaceUI";
+import { Count, Pip } from "@/components/ui/Display";
+import { ErrorState } from "@/components/ui/ReasoningUI";
 import { API_BASE, apiAccessHeaders } from "@/lib/api";
 import { downloadBlob } from "@/lib/local-vision";
 import { MAX_UPLOAD_SIZE_BYTES, MAX_UPLOAD_SIZE_LABEL } from "@/lib/upload-policy";
@@ -16,7 +18,15 @@ type Recognition = {
   raw_text: string; source_sha256: string; processing_ms: number;
   parsed_json: { file_name: string; extraction_method: string; pages: Page[]; requires_review: boolean; ocr_models?: unknown[] };
 };
+const REVIEW_BELOW = 0.85;
+const lowLines = (page?: Page) => page?.lines.filter((line) => line.confidence < REVIEW_BELOW).length || 0;
 type Status = { enabled: boolean; ready: boolean; model: string; max_pdf_pages: number; models: { file: string; installed: boolean }[] };
+
+/** 上传口插图：一页纸，几行字带着状态色。 */
+function PaperArt() {
+  const lines: [number, string?][] = [[62], [88], [94, "ok"], [71], [0], [90], [84, "near"], [95], [53], [0], [92], [78, "miss"], [86], [40]];
+  return <span className="ocr-paper">{lines.map(([width, tone], index) => <i key={index} data-tone={tone} style={{ width: `${width}%` }} />)}</span>;
+}
 
 export function OCRStudio() {
   const [status, setStatus] = useState<Status | null>(null);
@@ -31,12 +41,21 @@ export function OCRStudio() {
   const [loadingSample, setLoadingSample] = useState(false);
   const [showBoxes, setShowBoxes] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [selectedLine, setSelectedLine] = useState(-1);
   const controller = useRef<AbortController | null>(null);
   const generation = useRef(0);
   const input = useRef<HTMLInputElement>(null);
   const lightbox = useRef<HTMLDialogElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
   const currentPage = result?.parsed_json.pages[selectedPage];
   const installed = status?.enabled && status.models.every((model) => model.installed);
+  const pages = result?.parsed_json.pages || [];
+  const lineTotal = pages.reduce((sum, page) => sum + page.lines.length, 0);
+  const doubtful = pages.reduce((sum, page) => sum + lowLines(page), 0);
+  // 置信分低的排在前面，先核对这些
+  const lines = (currentPage?.lines || []).map((line, index) => ({ line, index }))
+    .sort((a, b) => Number(a.line.confidence >= REVIEW_BELOW) - Number(b.line.confidence >= REVIEW_BELOW) || a.index - b.index);
+  const pdf = Boolean(file?.name.toLowerCase().endsWith(".pdf"));
   const drop = useFileDrop(choose, busy);
 
   useEffect(() => {
@@ -62,7 +81,7 @@ export function OCRStudio() {
     if (!/\.(pdf|jpe?g|png|webp)$/i.test(next.name)) { setError("请选择 PDF、JPEG、PNG 或 WebP 文件。"); return; }
     if (next.size > MAX_UPLOAD_SIZE_BYTES) { setError(`文件超过 ${MAX_UPLOAD_SIZE_LABEL} 上限。`); return; }
     generation.current++; controller.current?.abort();
-    setFile(next); setSample(null); setResult(null); setText(""); setError(""); setBusy(false); setLoadingSample(false); setSelectedPage(0); setCopied(false);
+    setFile(next); setSample(null); setResult(null); setText(""); setError(""); setBusy(false); setLoadingSample(false); setSelectedPage(0); setSelectedLine(-1); setCopied(false);
   }
 
   async function performRecognition(target: File, id: number, abort: AbortController) {
@@ -78,7 +97,7 @@ export function OCRStudio() {
       if (!response.ok) throw new Error(body.detail || "文字识别失败");
       if (id !== generation.current) return;
       if (body.source_sha256 !== sha256) throw new Error("识别原件校验失败");
-      setResult(body); setText(body.raw_text); setSelectedPage(0);
+      setResult(body); setText(body.raw_text); setSelectedPage(0); setSelectedLine(-1);
     } catch (cause) {
       if (id === generation.current && !abort.signal.aborted) setError(cause instanceof Error ? cause.message : "文字识别失败");
     } finally { if (id === generation.current) { setBusy(false); setLoadingSample(false); } }
@@ -114,6 +133,16 @@ export function OCRStudio() {
     } finally { if (id === generation.current) { setBusy(false); setLoadingSample(false); } }
   }
 
+  function openPage(index: number) { setSelectedPage(index); setSelectedLine(-1); }
+  function openLine(index: number) {
+    setSelectedLine(index); setShowBoxes(true);
+    const box = currentPage?.lines[index]?.box;
+    const pane = viewport.current;
+    const image = pane?.querySelector("img");
+    if (!box || !pane || !image) return;
+    pane.scrollTo({ top: box[0][1] * image.offsetHeight - pane.clientHeight / 2.4, behavior: "smooth" });
+  }
+
   async function copyText() {
     try { await navigator.clipboard.writeText(text); setCopied(true); }
     catch { setError("剪贴板不可用，请导出文字"); }
@@ -125,80 +154,85 @@ export function OCRStudio() {
     downloadBlob(new Blob([JSON.stringify({ ...result, reviewed_text: text, text_modified: text !== result.raw_text }, null, 2)], { type: "application/json" }), "LexFlow-OCR.json");
   }
 
-  return <div className="ocr-studio">
-    <EvidencePageHeader  title="文字识别"  icon={ScanText}
-      ready={Boolean(installed)} status={installed ? "模型就绪" : status ? status.enabled ? "模型权重未安装" : "本地文字识别未启用" : "正在检查识别引擎"} />
-    <EvidenceSteps state={busy ? "running" : result ? "result" : "source"} hasSource={Boolean(file)} />
-    <OCRSampleLibrary active={sample?.id} disabled={busy || !installed} onRecognize={(next) => void recognizeSample(next)} />
-    <ProcessingStatus active={busy} kind="ocr" label={loadingSample ? "读取公开材料" : "PP-OCRv4 正在识别"} />
+  return <div className="ev ocr" data-state={busy ? "running" : result ? "result" : file ? "ready" : "idle"}>
+    <EvidencePageHeader title="文字识别" ready={Boolean(installed)}
+      status={installed ? "模型就绪" : status ? status.enabled ? "模型权重未安装" : "本地文字识别未启用" : "正在检查识别引擎"}
+      action={(file || busy) && <button type="button" className="button-secondary" disabled={busy} onClick={() => input.current?.click()}><Upload />换一份</button>}>
+      <EvidenceSteps state={busy ? "running" : result ? "result" : "source"} hasSource={Boolean(file)} />
+    </EvidencePageHeader>
+    <input ref={input} type="file" disabled={busy} className="sr-only" aria-label="上传文字识别材料" accept=".pdf,.jpg,.jpeg,.png,.webp" onChange={(event) => { choose(event.target.files?.[0]); event.target.value = ""; }} />
+    {error && <ErrorState message={error} />}
 
-    {error && <div role="alert" className="rounded-lg border border-miss bg-miss-1 p-3 text-sm text-miss-2">{error}</div>}
-
-    <div className="ocr-workspace">
-      <section className="ocr-material-panel" {...drop.handlers} data-dragging={drop.dragging}>
-        <FileDropOverlay visible={drop.dragging} />
-        <header className="evidence-panel-heading">
-          <h2><FileText size={17} />原始材料</h2>
-          <button className="button-secondary" disabled={busy} onClick={() => input.current?.click()}><Upload size={15} />选择文件</button>
-          <input ref={input} type="file" disabled={busy} className="sr-only" aria-label="上传文字识别材料" accept=".pdf,.jpg,.jpeg,.png,.webp" onChange={(event) => { choose(event.target.files?.[0]); event.target.value = ""; }} />
-        </header>
-        {file && <div className="ocr-view-toolbar"><span>{sample ? `${sample.input_kind} · 第 ${sample.page} 页` : file.name.toLowerCase().endsWith(".pdf") ? "PDF 原件" : "图片原件"}</span><div>
-          {!file.name.toLowerCase().endsWith(".pdf") && <button disabled={busy || !preview} aria-label="放大原件" onClick={() => lightbox.current?.showModal()}><Maximize2 size={14} />放大</button>}
-          <button disabled={!currentPage?.lines.length} aria-pressed={showBoxes} onClick={() => setShowBoxes(!showBoxes)}><ScanText size={14} />检测框</button>
-        </div></div>}
-        <div className="ocr-preview" data-processing={busy}>
-          {busy && <div className="media-scan-overlay" aria-hidden="true"><i /><span><LoaderCircle size={16} className="animate-spin" />正在识别原件文字</span></div>}
-          {!file ? <button disabled={busy} onClick={() => input.current?.click()} className="ocr-dropzone">
-            <span className="ocr-dropzone-icon"><ScanText size={32} /></span>
-            <strong>上传合同扫描件、截图或 PDF</strong>
-            <small>PDF / JPEG / PNG / WebP · 最大 {MAX_UPLOAD_SIZE_LABEL}<br />扫描 PDF 最多 50 页</small>
-          </button> : file.name.toLowerCase().endsWith(".pdf") ?
-            <iframe className="h-[560px] w-full rounded-lg border border-line bg-card" title="PDF 原件预览" src={`${preview}#page=${selectedPage + 1}`} /> :
-            <div className="relative w-full" style={currentPage?.width && currentPage.height ? { maxWidth: `${560 * currentPage.width / currentPage.height}px` } : undefined}>
-              {/* Local object URL; preserve the source dimensions for box alignment. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={preview} alt="待识别原图" className="block max-h-[560px] w-full object-contain" style={currentPage?.width && currentPage.height ? { aspectRatio: `${currentPage.width}/${currentPage.height}` } : undefined} />
-              {showBoxes && currentPage?.width && <svg aria-label="文字检测框" viewBox="0 0 1 1" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
-                {currentPage.lines.map((line, index) => <polygon key={index} points={line.box.map(([x, y]) => `${x},${y}`).join(" ")} fill="rgba(16,185,129,0.06)" stroke={line.confidence < 0.85 ? "#d97706" : "#059669"} strokeWidth="0.0015" />)}
-              </svg>}
-            </div>}
+    <div className="ev-board">
+      {!file && !busy ? <>
+        <div className="grid" {...drop.handlers}>
+          <EvidenceDrop title="上传合同扫描件、截图或 PDF" dragging={drop.dragging} onPick={() => input.current?.click()} art={<PaperArt />}
+            hint={<>PDF / JPEG / PNG / WebP，最大 {MAX_UPLOAD_SIZE_LABEL}，扫描 PDF 最多 {status?.max_pdf_pages || 50} 页</>} />
         </div>
-        <footer className="ocr-material-footer">
-          <span className="max-w-[60%] truncate text-xs text-ink-3" title={file?.name}>{file?.name || "待选择材料"}</span>
-          {busy ? <button className="button-secondary" onClick={cancel}><LoaderCircle size={15} className="animate-spin" />识别中 · 取消</button> :
-            <button className="button-primary" disabled={!file || !installed} onClick={() => void recognize()}><ScanText size={16} />开始文字识别</button>}
-        </footer>
-      </section>
+        <OCRSampleLibrary active={sample?.id} disabled={busy || !installed} onRecognize={(next) => void recognizeSample(next)} />
+      </> : <>
+        {busy ? <ProcessingStatus active kind="ocr" label={loadingSample ? "读取公开材料" : "PP-OCRv4 正在识别"}>
+          <button type="button" className="btn" onClick={cancel}><Square />识别中 · 取消</button>
+        </ProcessingStatus> : result ? <aside className="ev-side" data-tone={doubtful ? "near" : "ok"} aria-label="识别结论">
+          <p className="ev-count"><b><Count value={doubtful || lineTotal || pages.length} /></b>{doubtful ? "行要核对" : lineTotal ? "行已识别" : "页已提取"}</p>
+          <p>{pages.length} 页 · {lineTotal > 0 && `${lineTotal} 行 · `}{(result.processing_ms / 1000).toFixed(2)} 秒 · {result.parsed_json.extraction_method === "native" ? "原生文本提取" : "PP-OCRv4"}</p>
+          <div className="ocr-pages" role="group" aria-label="识别页面">{pages.map((page, index) =>
+            <button type="button" key={page.page} onClick={() => openPage(index)} aria-pressed={selectedPage === index} aria-label={`第 ${page.page} 页 · ${page.method === "ocr" ? "OCR" : "文本"}`} title={`第 ${page.page} 页 · ${page.method === "ocr" ? "OCR" : "文本"}`}
+              data-tone={lowLines(page) ? "near" : "ok"}>{page.page}</button>)}</div>
+          {lines.length > 0 ? <ol className="ocr-lines" aria-label={`当前页识别行与置信分数（${lines.length} 行）`}>{lines.map(({ line, index }) => <li key={index}>
+            <button type="button" aria-pressed={selectedLine === index} onClick={() => openLine(index)}><Pip tone={line.confidence < REVIEW_BELOW ? "near" : "ok"} /><span>{line.text}</span><b>{line.confidence.toFixed(3)}</b></button>
+          </li>)}</ol> : <p>这一页是原生文本，没有逐行分数</p>}
+          <details className="ev-more push"><summary>文件与识别记录</summary><dl className="ev-dl"><dt>SHA-256</dt><dd><code>{result.source_sha256}</code></dd>
+            {sample && <><dt>{sample.publisher}</dt><dd className="flex gap-4"><a className="underline" href={sample.original} download>原始 PDF</a><a className="underline" href={sample.source} target="_blank" rel="noreferrer">官方来源 <ExternalLink size={12} className="inline" /></a></dd></>}</dl></details>
+        </aside> : <aside className="ev-side" aria-label="待识别材料">
+          <h2>{file?.name}</h2>
+          <p>{pdf ? "PDF 原件" : "图片原件"} · {((file?.size || 0) / 1024 / 1024).toFixed(2)} MB</p>
+          <button type="button" className="button-primary push" disabled={!file || !installed} onClick={() => void recognize()}><ScanText />开始文字识别</button>
+        </aside>}
 
-      <section className="ocr-result-panel" data-result-ready={Boolean(result)} aria-busy={busy}>
-        <header className="evidence-panel-heading">
-          <h2><ScanText size={17} />识别结果</h2>
-          <div className="ocr-export-actions">
-            <button className="button-ghost text-xs" disabled={!result} onClick={() => void copyText()}>{copied ? <Check size={14} /> : <Clipboard size={14} />}{copied ? "已复制" : "复制"}</button>
-            <button className="button-ghost text-xs" disabled={!result} onClick={() => downloadBlob(new Blob([text], { type: "text/plain;charset=utf-8" }), "LexFlow-OCR.txt")}><Download size={14} />文字</button>
-            <button className="button-ghost text-xs" disabled={!result} onClick={exportJSON}><Download size={14} />JSON</button>
+        <section className="ev-stage ocr-source" {...drop.handlers} data-dragging={drop.dragging}>
+          <FileDropOverlay visible={drop.dragging} />
+          <header className="ev-head">
+            <div><h2>原始材料</h2><p title={file?.name}>{sample ? `${sample.input_kind} · 第 ${sample.page} 页` : file?.name || "正在读取"}</p></div>
+            <div className="ev-tools">
+              {Boolean(currentPage?.lines.length) && <button type="button" className="btn sm ev-tog" aria-pressed={showBoxes} onClick={() => setShowBoxes(!showBoxes)}>检测框</button>}
+              {!pdf && <button type="button" className="icon-button" disabled={busy || !preview} aria-label="放大原件" title="放大" onClick={() => lightbox.current?.showModal()}><Maximize2 /></button>}
+            </div>
+          </header>
+          <div className="ocr-view" ref={viewport} data-processing={busy}>
+            {file && pdf ? <iframe title="PDF 原件预览" src={`${preview}#page=${selectedPage + 1}`} /> :
+              file && preview ? <div className="ocr-image">
+                {/* Local object URL; preserve the source dimensions for box alignment. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={preview} alt="待识别原图" style={currentPage?.width && currentPage.height ? { aspectRatio: `${currentPage.width}/${currentPage.height}` } : undefined} />
+                {showBoxes && currentPage?.width && <svg aria-label="文字检测框" viewBox="0 0 1 1" preserveAspectRatio="none">
+                  {currentPage.lines.map((line, index) => <polygon key={index} data-tone={line.confidence < REVIEW_BELOW ? "near" : "ok"} data-on={selectedLine === index} onClick={() => setSelectedLine(index)}
+                    points={line.box.map(([x, y]) => `${x},${y}`).join(" ")}><title>{`${line.confidence.toFixed(3)} ${line.text}`}</title></polygon>)}
+                </svg>}
+              </div> : null}
+            {busy && <i className="ev-beam" aria-hidden="true" />}
           </div>
-        </header>
-        <div className="ocr-result-body">
-          {result ? <>
-            <div className="flex flex-wrap gap-2 text-xs text-ink-3"><span>{result.parsed_json.pages.length} 页</span><span>·</span><span>{(result.processing_ms / 1000).toFixed(2)} 秒</span><span>·</span><span>{result.parsed_json.extraction_method === "native" ? "原生文本提取" : "PP-OCRv4"}</span></div>
-            <div className="flex flex-wrap gap-2" aria-label="识别页面">{result.parsed_json.pages.map((page, index) =>
-              <button key={page.page} onClick={() => setSelectedPage(index)} aria-pressed={selectedPage === index} className={`rounded-md border px-3 py-1.5 text-xs ${selectedPage === index ? "border-ok bg-ok-1 text-ok-2" : "border-line text-ink-3"}`}>第 {page.page} 页 · {page.method === "ocr" ? "OCR" : "文本"}</button>)}</div>
-            <details className="rounded-lg border border-line p-3 text-xs"><summary className="cursor-pointer font-medium text-ink-2">当前页识别行与置信分数（{currentPage?.lines.length || 0} 行）</summary>
-              <div className="mt-3 max-h-48 space-y-2 overflow-auto">{currentPage?.lines.map((line, index) => <div key={index} className="flex justify-between gap-3"><span>{line.text}</span><span className={`shrink-0 tabular-nums ${line.confidence < 0.85 ? "text-near-2" : "text-ok-2"}`}>{line.confidence.toFixed(3)}</span></div>)}{!currentPage?.lines.length && <p className="text-ink-3">原生文本</p>}</div>
-            </details>
-          </> : <div className="ocr-result-placeholder"><span><ScanText size={20} /></span><p>{busy ? "正在识别原件中的文字…" : "待识别"}</p>{busy && <div className="processing-text-lines" aria-hidden="true"><i /><i /><i /></div>}</div>}
-          <label className="block text-xs font-medium text-ink-2" htmlFor="ocr-text">全文</label>
-          <textarea id="ocr-text" className="min-h-[330px] w-full resize-y rounded-lg border border-line bg-sunk p-4 text-sm leading-7 text-ink focus:border-ok focus:outline-none" value={text} onChange={(event) => { setText(event.target.value); setCopied(false); }} disabled={!result} placeholder="识别文字将在这里显示" />
-          {result && <details className="ocr-source-details"><summary>文件与识别记录</summary><code>SHA-256: {result.source_sha256}</code>{sample && <div><a href={sample.original} download><Download size={13} />原始 PDF</a><a href={sample.source} target="_blank" rel="noreferrer"><ExternalLink size={13} />官方来源</a><span>{sample.publisher}</span></div>}</details>}
-          
-        </div>
-      </section>
+        </section>
+
+        <section className="ev-stage ocr-text" data-result-ready={Boolean(result)} aria-busy={busy}>
+          <header className="ev-head">
+            <div><h2><label htmlFor="ocr-text">全文</label></h2></div>
+            {result && <div className="ev-tools">
+              <button type="button" className="btn sm" onClick={() => void copyText()}>{copied ? <Check /> : <Clipboard />}{copied ? "已复制" : "复制"}</button>
+              <button type="button" className="btn sm" onClick={() => downloadBlob(new Blob([text], { type: "text/plain;charset=utf-8" }), "LexFlow-OCR.txt")}><Download />文字</button>
+              <button type="button" className="btn sm" onClick={exportJSON}><Download />JSON</button>
+            </div>}
+          </header>
+          {result ? <textarea id="ocr-text" value={text} onChange={(event) => { setText(event.target.value); setCopied(false); }} spellCheck={false} />
+            : <div className="ocr-blank" data-busy={busy} aria-hidden="true">{[92, 78, 96, 64, 0, 88, 95, 71, 90, 0, 84, 47].map((width, index) => <i key={index} style={{ width: `${width}%`, "--i": index } as React.CSSProperties} />)}</div>}
+          {result && <OCRCaseArchive key={file ? `${file.name}-${result.source_sha256}` : "empty"} file={file} text={text} sha256={result.source_sha256} disabled={busy} />}
+        </section>
+      </>}
     </div>
-    <dialog ref={lightbox} className="ocr-lightbox" aria-label="原件放大预览" onClick={event => { if (event.target === event.currentTarget) lightbox.current?.close(); }}><header><strong>{file?.name}</strong><button className="icon-button" aria-label="关闭原件预览" onClick={() => lightbox.current?.close()}><X size={20} /></button></header><div>
+    {(file || busy) && <OCRSampleLibrary active={sample?.id} disabled={busy || !installed} onRecognize={(next) => void recognizeSample(next)} />}
+    <dialog ref={lightbox} className="ocr-lightbox" aria-label="原件放大预览" onClick={event => { if (event.target === event.currentTarget) lightbox.current?.close(); }}><header><strong>{file?.name}</strong><button type="button" className="x" aria-label="关闭原件预览" onClick={() => lightbox.current?.close()}><X /></button></header><div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {preview && <img src={preview} alt="放大后的原始材料" />}
     </div></dialog>
-    <OCRCaseArchive key={file ? `${file.name}-${result?.source_sha256 || "pending"}` : "empty"} file={file} text={text} sha256={result?.source_sha256} disabled={busy || !result} />
   </div>;
 }

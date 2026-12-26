@@ -6,7 +6,7 @@ import { preferredMatterId } from "@/lib/content-matters";
 import Link from "next/link";
 import { Archive, Check, LoaderCircle } from "lucide-react";
 import { useState } from "react";
-import { api, type CaseOverview, type DocumentItem } from "@/lib/api";
+import { plainError, api, type CaseOverview, type DocumentItem } from "@/lib/api";
 
 export function OCRCaseArchive({ file, text, sha256, disabled }: { file: File | null; text: string; sha256?: string; disabled: boolean }) {
   const [open, setOpen] = useState(false);
@@ -37,14 +37,14 @@ export function OCRCaseArchive({ file, text, sha256, disabled }: { file: File | 
     catch (cause) { setError(cause instanceof Error ? cause.message : "归档失败"); }
     finally { setBusy(false); }
   }
-  return <section className="ocr-case-link ocr-archive">
-    <div><strong>案件材料</strong>{savedCase && <span className="ocr-archive-saved" role="status"><Check size={14} />{text === savedText ? "已归档原件与核对文字" : "归档后有新修改"}</span>}</div>
-    {savedCase ? <Link href={`/cases/${savedCase}`} className="button-primary">查看案件</Link> : <button disabled={disabled || !file || !sha256 || !text.trim()} className="button-secondary" onClick={() => void start()}><Archive size={15} />归档到案件</button>}
+  return <section className="ev-foot ocr-archive" aria-label="案件材料">
+    {savedCase ? <Link href={`/cases/${savedCase}`} className="button-primary">查看案件</Link> : <button type="button" disabled={disabled || !file || !sha256 || !text.trim()} className="button-primary" onClick={() => void start()}><Archive />归档到案件</button>}
     <Link href="/cases/new" className="button-ghost">新建案件</Link>
-    {open && !savedCase && <div className="ocr-archive-fields">
-      {cases?.length ? <><label>目标案件<select aria-label="目标案件" value={caseId ?? ""} disabled={busy} onChange={event => setCaseId(Number(event.target.value))}>{cases.map(item => <option key={item.case.id} value={item.case.id}>{item.case.case_no || `#${item.case.id}`} · {item.case.title}</option>)}</select></label><button className="button-primary" disabled={busy || !caseId || disabled} onClick={() => void archive()}>{busy ? <LoaderCircle size={15} className="animate-spin" /> : <Archive size={15} />}{busy ? "正在归档" : "确认归档"}</button></> : busy ? <span role="status">正在加载案件…</span> : cases ? <span>暂无案件</span> : <button className="button-secondary" onClick={() => void start()}>重试</button>}
-      <button className="button-ghost" disabled={busy} onClick={() => setOpen(false)}>收起</button>
-      {error && <p role="alert">{error}</p>}
+    {savedCase && <span className={`chip ${text === savedText ? "ok" : "near"}`} role="status">{text === savedText ? "已归档原件与核对文字" : "归档后有新修改"}</span>}
+    {open && !savedCase && <div className="ev-inline w-full">
+      {cases?.length ? <><label className="field"><span>目标案件</span><select aria-label="目标案件" value={caseId ?? ""} disabled={busy} onChange={event => setCaseId(Number(event.target.value))}>{cases.map(item => <option key={item.case.id} value={item.case.id}>{item.case.case_no || `#${item.case.id}`} · {item.case.title}</option>)}</select></label><button type="button" className="button-primary" disabled={busy || !caseId || disabled} onClick={() => void archive()}>{busy ? <LoaderCircle className="animate-spin" /> : <Check />}{busy ? "正在归档" : "确认归档"}</button></> : busy ? <span role="status">正在加载案件…</span> : cases ? <span>暂无案件</span> : <button type="button" className="button-secondary" onClick={() => void start()}>重试</button>}
+      <button type="button" className="button-ghost" disabled={busy} onClick={() => setOpen(false)}>收起</button>
+      {error && <p className="w-full text-miss-2" role="alert">{plainError(error)}</p>}
     </div>}
   </section>;
 }
