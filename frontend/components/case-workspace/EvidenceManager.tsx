@@ -1,26 +1,31 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ArrowRight, Check, ClipboardList, Gavel, Link2, Plus, RefreshCw, Search, X } from "lucide-react";
-import { api, type Evidence, type CaseWorkspace } from "@/lib/api";
+import { useEffect, useState } from "react";
+import { RefreshCw } from "lucide-react";
+import { api, apiErrorMessage, type Evidence } from "@/lib/api";
+import type { Tone } from "@/lib/tone";
+import { Nil, Pip } from "@/components/ui/Display";
+import { Seg } from "@/components/ui/Slide";
 
 interface EvidenceGap { issue_id: number; issue_title: string; relevant_evidence_count: number; strong_count: number; medium_count: number; weak_evidence: string[]; missing_evidence: string[]; suggestion: string; }
 interface ProofChainItem { fact_id: number; fact_category: string; fact_text: string; supporting_evidence: Array<{ evidence_id: number; evidence_name: string; strength: string; fact_to_prove: string }>; evidence_count: number; strong_evidence_count: number; linked_issues: Array<{ issue_id: number; issue_title: string }>; }
 
-const strengthMeta: Record<string, { label: string; color: string; bg: string }> = {
-  high: { label: "强", color: "text-[var(--ok2)]", bg: "bg-[var(--ok1)]" },
-  medium: { label: "中", color: "text-[var(--near2)]", bg: "bg-[var(--near1)]" },
-  low: { label: "弱", color: "text-[var(--miss2)]", bg: "bg-[var(--miss1)]" },
-  weak: { label: "弱", color: "text-[var(--miss2)]", bg: "bg-[var(--miss1)]" },
+const strengthMeta: Record<string, { label: string; tone: Tone }> = {
+  high: { label: "强", tone: "ok" },
+  medium: { label: "中", tone: "near" },
+  low: { label: "弱", tone: "miss" },
+  weak: { label: "弱", tone: "miss" },
 };
+const LEVELS = [{ value: "high", label: "强" }, { value: "medium", label: "中" }, { value: "low", label: "弱" }] as const;
 
-export function EvidenceManager({ caseId, workspace }: { caseId: number; workspace: CaseWorkspace }) {
+export function EvidenceManager({ caseId }: { caseId: number }) {
   const [evidences, setEvidences] = useState<Evidence[]>([]);
   const [gaps, setGaps] = useState<EvidenceGap[]>([]);
   const [chain, setChain] = useState<ProofChainItem[]>([]);
   const [view, setView] = useState<"list" | "chain">("list");
   const [busy, setBusy] = useState("");
   const [notice, setNotice] = useState("");
+  const [problem, setProblem] = useState("");
 
   async function load() {
     try {
@@ -35,14 +40,15 @@ export function EvidenceManager({ caseId, workspace }: { caseId: number; workspa
   useEffect(() => { void load(); }, [caseId]);
 
   async function generate() {
-    setBusy("generate"); setNotice("");
+    setBusy("generate"); setNotice(""); setProblem("");
     try { await api(`/cases/${caseId}/workflow/run-evidence`, { method: "POST" }); await load(); setNotice("证据清单已更新。"); }
-    catch { setNotice("生成失败"); }
+    catch (error) { setProblem(apiErrorMessage(error, "证据清单未能更新，请重试。")); }
     finally { setBusy(""); }
   }
   async function updateEvidence(item: Evidence, changes: Record<string, unknown>) {
+    setProblem("");
     try { await api(`/evidences/${item.id}`, { method: "PATCH", body: JSON.stringify(changes) }); await load(); }
-    catch { /*silent*/ }
+    catch (error) { setProblem(apiErrorMessage(error, "证据强弱未能保存，请重试。")); }
   }
 
   const strongCount = evidences.filter((e) => e.strength === "high").length;
@@ -51,134 +57,39 @@ export function EvidenceManager({ caseId, workspace }: { caseId: number; workspa
   const chainWeakFacts = chain.filter((f) => f.strong_evidence_count === 0);
   const chainStrongFacts = chain.filter((f) => f.strong_evidence_count >= 2);
 
-  return (
-    <section className="rounded-lg border border-line bg-card">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3">
-        <div className="flex items-center gap-2">
-          <ClipboardList size={16} className="text-[var(--ok)]" />
-          <h2 className="text-sm font-semibold text-ink">证据管理</h2>
-          <span className="text-xs text-ink-3">{evidences.length} 项</span>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button className={`px-2 py-1 text-xs rounded ${view === "list" ? "bg-[var(--ok1)] text-[var(--ok)]" : "text-ink-3"}`} onClick={() => setView("list")}>清单</button>
-          <button className={`px-2 py-1 text-xs rounded ${view === "chain" ? "bg-[var(--ok1)] text-[var(--ok)]" : "text-ink-3"}`} onClick={() => setView("chain")}>证明链</button>
-          <button className="button-secondary" type="button" disabled={Boolean(busy)} onClick={() => void generate()}><RefreshCw size={13} className={busy === "generate" ? "animate-spin" : ""} /></button>
-        </div>
-      </div>
+  const figures: Array<[string, number, Tone]> = [["证据总数", evidences.length, "none"], ["强证明力", strongCount, "ok"], ["需补强", weakCount, "near"], ["证据缺口", totalMissing, "miss"]];
 
-      {notice && <div className="mx-5 mt-3 rounded-md border border-[var(--ok2)] bg-[var(--ok1)] px-3 py-2 text-xs text-[var(--ok2)]">{notice}</div>}
+  return <>
+    <dl className="dossier-figs">{figures.map(([label, value, tone]) => <div key={label} data-tone={value ? tone : "none"}><dd>{value}</dd><dt>{label}</dt></div>)}</dl>
+    <div className="dossier-bar">
+      <Seg small label="查看方式" value={view} onChange={setView} options={[{ value: "list", label: "清单" }, { value: "chain", label: "证明链" }]} />
+      <button className="btn sm" type="button" disabled={Boolean(busy)} onClick={() => void generate()}><RefreshCw className={busy === "generate" ? "animate-spin" : ""} />{busy === "generate" ? "正在整理" : "更新证据清单"}</button>
+    </div>
+    {notice && <div role="status" className="ban ok">{notice}</div>}
+    {problem && <div role="alert" className="ban bad">{problem}</div>}
 
-      <div className="border-t border-line px-5 py-4">
-        {/* Stats */}
-        <div className="mb-4 grid grid-cols-4 gap-3">
-          <StatBox value={evidences.length} label="证据总数" />
-          <StatBox value={strongCount} label="强证明力" tone="mint" />
-          <StatBox value={weakCount} label="需补强" tone="warning" />
-          <StatBox value={totalMissing} label="证据缺口" tone="danger" />
-        </div>
+    {view === "chain" && (!chain.length ? <Nil title="暂无证明链" /> : <>
+      <p>{chainStrongFacts.length} 项事实证明链完整，{chainWeakFacts.length} 项证据不足。</p>
+      <ul className="dossier-grid">{chain.map((item) => <li key={item.fact_id} className={`dossier-tile ${item.strong_evidence_count === 0 ? "s-near" : ""}`}>
+        <small>{item.fact_category}</small>
+        <p>{item.fact_text}</p>
+        {item.supporting_evidence.length ? <ul>{item.supporting_evidence.map((evidence) => { const meta = strengthMeta[evidence.strength] || strengthMeta.medium; return <li key={evidence.evidence_id}><Pip tone={meta.tone} label={`证明力${meta.label}`} /> {evidence.evidence_name}</li>; })}</ul> : <p className="text-miss-2">没有直接证据支持</p>}
+        {item.linked_issues.length > 0 && <small>对应争点：{item.linked_issues.map((issue) => issue.issue_title).join("、")}</small>}
+      </li>)}</ul>
+    </>)}
 
-        {/* Proof chain view */}
-        {view === "chain" && (
-          <div className="space-y-3 max-h-[600px] overflow-y-auto">
-            {!chain.length ? (
-              <p className="text-sm text-ink-3 text-center py-4">暂无证明链</p>
-            ) : (
-              <>
-                <div className="flex gap-4 text-xs text-ink-3 mb-2">
-                  <span className="flex items-center gap-1"><Check size={11} className="text-[var(--ok2)]"/>证明链完整: {chainStrongFacts.length} 项</span>
-                  <span className="flex items-center gap-1"><AlertTriangle size={11} className="text-[var(--near2)]"/>证据不足: {chainWeakFacts.length} 项</span>
-                </div>
-                {chain.map((item) => (
-                  <div key={item.fact_id} className={`rounded-md border p-3 ${item.strong_evidence_count === 0 ? "border-[var(--near)] bg-[var(--near1)]" : "border-line"}`}>
-                    <div className="text-xs font-semibold text-ink-3">{item.fact_category}</div>
-                    <p className="mt-1 text-sm text-ink">{item.fact_text}</p>
-
-                    {/* Supporting evidence */}
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {item.supporting_evidence.map((e) => {
-                        const s = strengthMeta[e.strength] || strengthMeta.medium;
-                        return <span key={e.evidence_id} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] ${s.bg} ${s.color}`}>
-                          <Link2 size={9} />{e.evidence_name}
-                        </span>;
-                      })}
-                      {item.supporting_evidence.length === 0 && <span className="text-[10px] text-[var(--miss2)]">⚠ 无直接证据支持</span>}
-                    </div>
-
-                    {/* Linked issues */}
-                    {item.linked_issues.length > 0 && (
-                      <div className="mt-1.5 flex items-center gap-1 text-[10px] text-ink-3">
-                        <ArrowRight size={10} />
-                        {item.linked_issues.map((iss) => (
-                          <span key={iss.issue_id} className="rounded bg-[var(--ok1)] px-1.5 py-0.5 text-[var(--ok)]">{iss.issue_title}</span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </>
-            )}
-          </div>
-        )}
-
-        {/* List view */}
-        {view === "list" && (
-          <>
-            {/* Gaps */}
-            {gaps.length > 0 && (
-              <div className="mb-4 rounded-md border border-[var(--near)] bg-[var(--near1)] p-3">
-                <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-[var(--near2)]"><AlertTriangle size={13} />证据缺口分析</div>
-                {gaps.map((gap) => (
-                  <div key={gap.issue_id} className="mt-2 rounded border border-[var(--near)] bg-card p-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-ink">{gap.issue_title}</span>
-                      <span className="text-[11px] text-ink-3">{gap.strong_count}强 · {gap.medium_count}中</span>
-                    </div>
-                    {gap.missing_evidence.map((item, i) => (
-                      <span key={i} className="mr-1 inline-block rounded-full bg-[var(--miss1)] px-2 py-0.5 text-[11px] text-[var(--miss2)] mt-1"><X size={9} className="inline mr-0.5" />{item}</span>
-                    ))}
-                    <p className="mt-1 text-[11px] text-ink-3">{gap.suggestion}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Evidence list */}
-            <div className="max-h-[400px] overflow-y-auto space-y-2">
-              {evidences.map((item) => {
-                const s = strengthMeta[item.strength] || strengthMeta.medium;
-                return (
-                  <div key={item.id} className="rounded-md border border-line p-3">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-medium text-ink">{item.name}</span>
-                          <span className="text-[11px] text-ink-3">{item.category}</span>
-                          <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${s.bg} ${s.color}`}>{s.label}</span>
-                        </div>
-                        <p className="mt-1 text-xs text-ink-2">{item.fact_to_prove}</p>
-                        <span className="text-[11px] text-ink-3">来源：{item.source_document}</span>
-                      </div>
-                      <div className="flex shrink-0 gap-1">
-                        {(["high", "medium", "low"] as const).map((level) => (
-                          <button key={level} type="button" disabled={Boolean(busy)}
-                            className={`rounded px-2 py-1 text-[10px] ${item.strength === level ? (strengthMeta[level]?.bg + " font-medium " + strengthMeta[level]?.color) : "text-ink-3 hover:bg-fill"}`}
-                            onClick={() => void updateEvidence(item, { strength: level })}>{strengthMeta[level]?.label}</button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-              {!evidences.length && <p className="py-6 text-center text-sm text-ink-3">暂无证据，点击刷新</p>}
-            </div>
-          </>
-        )}
-      </div>
-    </section>
-  );
-}
-
-function StatBox({ value, label, tone }: { value: number; label: string; tone?: "mint" | "warning" | "danger" }) {
-  const c = tone === "mint" ? "text-[var(--ok2)]" : tone === "warning" ? "text-[var(--near2)]" : tone === "danger" ? "text-[var(--miss2)]" : "text-ink";
-  return <div className="rounded-md bg-[var(--sunk)] p-2 text-center"><div className={`text-lg font-bold ${c}`}>{value}</div><div className="text-[11px] text-ink-3">{label}</div></div>;
+    {view === "list" && <>
+      {gaps.length > 0 && <section className="stage-sec"><h3>证据缺口</h3><ul className="dossier-grid">{gaps.map((gap) => <li key={gap.issue_id} className="dossier-tile s-near">
+        <header><strong>{gap.issue_title}</strong><small>{gap.strong_count} 强 {gap.medium_count} 中</small></header>
+        {gap.missing_evidence.length > 0 && <ul>{gap.missing_evidence.map((item, index) => <li key={index}><Pip tone="miss" /> {item}</li>)}</ul>}
+        <p className="sub">{gap.suggestion}</p>
+      </li>)}</ul></section>}
+      {evidences.length ? <ul className="dossier-grid">{evidences.map((item) => { const meta = strengthMeta[item.strength] || strengthMeta.medium; return <li key={item.id} className="dossier-tile">
+        <header><strong><Pip tone={meta.tone} /> {item.name}</strong><small>{item.category}</small></header>
+        <p>{item.fact_to_prove}</p>
+        <small>来源：{item.source_document}</small>
+        <Seg small label={`${item.name}的证明力`} value={item.strength === "weak" ? "low" : item.strength} onChange={(strength) => void updateEvidence(item, { strength })} options={LEVELS.map((level) => ({ ...level, disabled: Boolean(busy) }))} />
+      </li>; })}</ul> : <Nil title="暂无证据，可点「更新证据清单」" />}
+    </>}
+  </>;
 }

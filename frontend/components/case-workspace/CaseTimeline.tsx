@@ -1,16 +1,15 @@
 "use client";
 
 import { useMemo } from "react";
-import { CalendarClock, Check, Clock3, FileText, Gavel, ShieldCheck } from "lucide-react";
-import type { CaseWorkspace, WorkflowEvent, CaseFact } from "@/lib/api";
+import type { CaseWorkspace, CaseFact } from "@/lib/api";
+import { Nil, Pip } from "@/components/ui/Display";
 import { isReviewedIssueStatus } from "@/lib/workflow-config";
 
 interface TimelineEntry {
   date: string;
-  type: "fact" | "event" | "version";
+  type: "fact" | "version";
   title: string;
   description: string;
-  icon: React.ReactNode;
 }
 
 function extractDateFromFact(fact: CaseFact): string | null {
@@ -45,7 +44,6 @@ export function CaseTimeline({ workspace }: { workspace: CaseWorkspace }) {
         type: "fact" as const,
         title: fact.category || "关键事实",
         description: fact.human_fact || fact.ai_fact,
-        icon: <FileText size={14} />,
       });
     }
 
@@ -56,7 +54,6 @@ export function CaseTimeline({ workspace }: { workspace: CaseWorkspace }) {
         type: "version",
         title: "事实版本发布",
         description: `事实 V${workspace.case.fact_version} 已确认发布`,
-        icon: <Check size={14} />,
       });
     }
     if (workspace.case.issue_version > 0) {
@@ -65,7 +62,6 @@ export function CaseTimeline({ workspace }: { workspace: CaseWorkspace }) {
         type: "version",
         title: "争点版本发布",
         description: `争点 V${workspace.case.issue_version} 已确认发布`,
-        icon: <Gavel size={14} />,
       });
     }
     if (workspace.case.report_version > 0) {
@@ -74,7 +70,6 @@ export function CaseTimeline({ workspace }: { workspace: CaseWorkspace }) {
         type: "version",
         title: "法律报告发布",
         description: `报告 V${workspace.case.report_version} 已发布`,
-        icon: <ShieldCheck size={14} />,
       });
     }
 
@@ -90,41 +85,11 @@ export function CaseTimeline({ workspace }: { workspace: CaseWorkspace }) {
     return deduped.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
   }, [workspace]);
 
-  if (!entries.length) {
-    return (
-      <section className="rounded-lg border border-line bg-card p-5">
-        <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <CalendarClock size={16} className="text-[var(--ok)]" />
-          案件时间线
-        </div>
-        <p className="mt-3 text-sm text-ink-3">暂无时间线</p>
-      </section>
-    );
-  }
-
-  return (
-    <section className="rounded-lg border border-line bg-card">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3">
-        <div className="flex items-center gap-2">
-          <CalendarClock size={16} className="text-[var(--ok)]" />
-          <h2 className="text-sm font-semibold text-ink">案件时间线</h2>
-        </div>
-        <span className="text-xs text-ink-3">{entries.length} 个节点</span>
-      </div>
-      <div className="px-5 py-4">
-        <div className="relative border-l-2 border-[var(--ok)] pl-5">
-          {entries.map((entry, idx) => (
-            <div key={idx} className="relative pb-4 last:pb-0">
-              <span className="absolute -left-[26px] top-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-[var(--ok)] bg-card text-[var(--ok)]">
-                {entry.icon}
-              </span>
-              <span className="text-[11px] font-medium text-ink-3">{entry.date}</span>
-              <h4 className="mt-0.5 text-sm font-semibold text-ink">{entry.title}</h4>
-              <p className="mt-0.5 text-xs leading-5 text-ink-2 line-clamp-2">{entry.description}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+  if (!entries.length) return <Nil title="暂无时间线" />;
+  return <ol className="line">{entries.map((entry, index) => <li key={index}>
+    <Pip tone={entry.type === "version" ? "ok" : "draft"} />
+    {entry.date && <time>{entry.date.length > 10 ? new Date(entry.date).toLocaleString("zh-CN") : entry.date}</time>}
+    <h4>{entry.title}</h4>
+    <p>{entry.description}</p>
+  </li>)}</ol>;
 }

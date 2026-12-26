@@ -9,14 +9,8 @@ import { PageHeading } from "@/components/ui/ReasoningUI";
 export default function TracesPage() {
   const params = useParams<{ id: string }>();
   const caseId = Number(params.id);
-  return (
-    <div className="space-y-5">
-      <Link href={`/cases/${caseId}`} className="button-secondary">
-        <ArrowLeft size={16} />
-        返回案件
-      </Link>
-      <PageHeading  title="分析与决策记录"  />
-      <DecisionTracePanel caseId={caseId} />
-    </div>
-  );
+  return <>
+    <PageHeading title="分析与决策记录" action={<Link href={`/cases/${caseId}`} className="btn"><ArrowLeft />返回案件</Link>} />
+    <DecisionTracePanel caseId={caseId} />
+  </>;
 }

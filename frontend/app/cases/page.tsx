@@ -311,6 +311,7 @@ function RowActionsMenu({ item, onArchive, disabled }: { item: CaseItem; onArchi
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState({ top: 0, left: 0 });
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const openedAt = useRef(0);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const close = useCallback((returnFocus: boolean) => {
@@ -321,6 +322,7 @@ function RowActionsMenu({ item, onArchive, disabled }: { item: CaseItem; onArchi
   const openMenu = useCallback(() => {
     const rect = triggerRef.current?.getBoundingClientRect();
     if (rect) {
+      openedAt.current = rect.top;
       const menuWidth = 184;
       const top = window.innerHeight - rect.bottom > 108 ? rect.bottom + 6 : Math.max(8, rect.top - 106);
       setCoords({ top, left: Math.max(8, rect.right - menuWidth) });
@@ -336,9 +338,14 @@ function RowActionsMenu({ item, onArchive, disabled }: { item: CaseItem; onArchi
       close(false);
     }
     function dismiss() { close(false); }
+    // 打开前的滚动事件可能晚一拍才到，按钮真的移开了才收起
+    function onScroll() {
+      const top = triggerRef.current?.getBoundingClientRect().top ?? 0;
+      if (Math.abs(top - openedAt.current) > 4) close(false);
+    }
     document.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("resize", dismiss);
-    window.addEventListener("scroll", dismiss, true);
+    window.addEventListener("scroll", onScroll, true);
     // Move keyboard focus into the menu when it opens.
     const timer = window.setTimeout(() => {
       menuRef.current?.querySelector<HTMLElement>("[role='menuitem']")?.focus();
@@ -346,7 +353,7 @@ function RowActionsMenu({ item, onArchive, disabled }: { item: CaseItem; onArchi
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("resize", dismiss);
-      window.removeEventListener("scroll", dismiss, true);
+      window.removeEventListener("scroll", onScroll, true);
       window.clearTimeout(timer);
     };
   }, [close, open]);

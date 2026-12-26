@@ -1,15 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookOpen } from "lucide-react";
 import { api, type ReasoningTraceEntry, type ReasoningTracePage } from "@/lib/api";
-import { EmptyState, PanelHeading } from "./shared";
+import { Nil, Pip } from "@/components/ui/Display";
+import { ErrorState, LoadingState } from "@/components/ui/ReasoningUI";
+import "./step-board.css";
+import "./workspace.css";
 
 function versionSummary(value: Record<string, number> | null) {
   if (!value) return "";
-  const labels: Record<string, string> = { material_version: "材料", fact_version: "事实", issue_version: "争点", analysis_version: "分析", report_version: "报告" };
+  const labels: Record<string, string> = { material_version: "材料", fact_version: "事实", issue_version: "争点", legal_research_version: "法律依据", case_retrieval_version: "类案参考", analysis_version: "分析", report_version: "报告" };
   return Object.entries(value).map(([key, version]) => `${labels[key] || key} ${version > 0 ? `V${version}` : "未发布"}`).join(" · ");
 }
+
+// 版本事件存的是英文代号，人工记录存的是中文
+const NAMES: Record<string, string> = {
+  publish: "发布正式版本", invalidate: "版本失效", regenerate: "重新形成",
+  material: "材料", fact: "事实", issue: "争点", legal_research: "法律依据", case_retrieval: "类案参考", analysis: "分析意见", report: "意见书", workflow: "工作流", WorkUnit: "工作任务", LegalMemory: "法律记忆",
+};
+const named = (value: string) => NAMES[value] || value;
 
 export function DecisionTracePanel({ caseId, refreshKey = "" }: { caseId: number; refreshKey?: string }) {
   const [entries, setEntries] = useState<ReasoningTraceEntry[]>([]);
@@ -26,43 +35,20 @@ export function DecisionTracePanel({ caseId, refreshKey = "" }: { caseId: number
     return () => { active = false; };
   }, [caseId, refreshKey]);
 
-  return (
-    <section className="space-y-5">
-      <div className="flex items-start gap-3 border-b border-line pb-4">
-        <BookOpen size={20} className="mt-0.5 text-ok-2" />
-        <div className="flex-1"><PanelHeading title="分析与决策记录"  /></div>
-      </div>
-      {loading ? <p className="text-sm text-ink-3">正在读取分析记录...</p> : error ? (
-        <div className="feedback-state border-[var(--miss)] bg-[var(--miss1)] text-[var(--miss2)]">{error}</div>
-      ) : !entries.length ? <EmptyState title="暂无分析与决策记录"  /> : (
-        <ol className="relative space-y-4 border-l border-line pl-6">
-          {entries.map((entry) => <li key={entry.event_id} className="relative">
-            <span className="absolute -left-[27px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--ok)] bg-card" />
-            <article className="workspace-card">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-medium text-ink">{entry.action || entry.event_type}</span>
-                <span className="badge bg-[var(--sunk)] text-ink-2">{entry.object_type || "工作流"}</span>
-                <span className="badge-compact bg-[var(--none1)] text-[var(--ink2)]">{entry.event_source === "decision_trace" ? "人工决策" : "版本事件"}</span>
-                <span className="text-xs text-ink-3">{new Date(entry.created_at).toLocaleString("zh-CN")}</span>
-                {entry.tags?.map((tag) => <span key={tag} className="badge-compact bg-[var(--none1)] text-[var(--ink2)]">{tag}</span>)}
-              </div>
-              {entry.revision_reason && <p className="mt-2 text-sm leading-6 text-ink-2">原因：{entry.revision_reason}</p>}
-              {(entry.before_versions || entry.after_versions || entry.input_versions) && <div className="mt-3 grid gap-2 text-xs text-ink-2 lg:grid-cols-3">
-                {entry.before_versions && <div className="neutral-surface p-2"><span className="font-medium">发布前</span><div className="mt-1">{versionSummary(entry.before_versions)}</div></div>}
-                {entry.after_versions && <div className="human-surface p-2"><span className="font-medium">发布后</span><div className="mt-1">{versionSummary(entry.after_versions)}</div></div>}
-                {entry.input_versions && <div className="ai-surface p-2"><span className="font-medium">输入版本</span><div className="mt-1">{versionSummary(entry.input_versions)}</div></div>}
-              </div>}
-              {(entry.ai_suggestion || entry.human_revision) && <details className="mt-2 text-sm text-ink-2">
-                <summary className="cursor-pointer text-ink-3">查看版本差异</summary>
-                <div className="mt-2 grid gap-2 lg:grid-cols-2">
-                  <div><div className="mb-1 text-[11px] font-medium text-[var(--ink2)]">系统建议原文</div><pre className="trace-diff-ai">{entry.ai_suggestion || "（无系统建议原文记录）"}</pre></div>
-                  <div><div className="mb-1 text-[11px] font-medium text-[var(--ok2)]">人工修订</div><pre className="trace-diff-human">{entry.human_revision || "（未作人工修订）"}</pre></div>
-                </div>
-              </details>}
-            </article>
-          </li>)}
-        </ol>
-      )}
-    </section>
-  );
+  if (loading) return <LoadingState label="正在读取分析记录" />;
+  if (error) return <ErrorState message={error} />;
+  if (!entries.length) return <section className="card"><Nil title="暂无分析与决策记录" /></section>;
+  return <ol className="line trace">{entries.map((entry) => {
+    const human = entry.event_source === "decision_trace";
+    const versions = [["发布前", entry.before_versions], ["发布后", entry.after_versions], ["输入版本", entry.input_versions]] as const;
+    return <li key={entry.event_id}>
+      <Pip tone={human ? "ok" : "draft"} />
+      <div className="diff-head"><h3>{named(entry.action || entry.event_type)}</h3><span className="chip">{named(entry.object_type || "工作流")}</span><span className={`chip ${human ? "ok" : ""}`}>{human ? "人工决策" : "版本事件"}</span>{entry.tags?.map((tag) => <span key={tag} className="chip">{tag}</span>)}<time>{new Date(entry.created_at).toLocaleString("zh-CN")}</time></div>
+      {entry.revision_reason && <p>原因：{entry.revision_reason}</p>}
+      {versions.some(([, value]) => value) && <dl className="trace-versions">{versions.map(([label, value]) => value && <div key={label}><dt>{label}</dt><dd>{versionSummary(value)}</dd></div>)}</dl>}
+      {(entry.ai_suggestion || entry.human_revision) && <details className="fold"><summary>查看版本差异</summary>
+        <div className="diff-pair"><div><small>系统建议原文</small>{entry.ai_suggestion || "（无系统建议原文记录）"}</div><div className="mine"><small>人工修订</small>{entry.human_revision || "（未作人工修订）"}</div></div>
+      </details>}
+    </li>;
+  })}</ol>;
 }

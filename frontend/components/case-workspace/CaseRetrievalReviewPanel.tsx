@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Check, ChevronDown, ExternalLink, RefreshCw, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, Check, ExternalLink, Plus, RefreshCw, X } from "lucide-react";
 import {
-  api,
   apiErrorMessage,
   idempotentMutation,
   isNetworkError,
@@ -13,9 +12,15 @@ import {
   type CaseWorkspace,
 } from "@/lib/api";
 import { CaseComparisonPanel } from "./CaseComparisonPanel";
-import { EmptyState, PanelHeading, useTransientNotice } from "./shared";
+import type { Tone } from "@/lib/tone";
+import { Nil } from "@/components/ui/Display";
+import { PanelNotes, useTransientNotice } from "./shared";
+import { Cells, StageFoot, StageHead, StepBoard } from "./StepBoard";
+import "./research-review.css";
 
 type LegalTreatment = CaseCitationDecision["legal_treatment"];
+
+const treatmentTone: Record<LegalTreatment, Tone> = { supporting: "ok", adverse: "miss", distinguished: "near", neutral: "none", mixed: "near", unknown: "none" };
 
 const treatmentLabels: Record<LegalTreatment, string> = {
   supporting: "支持本案观点",
@@ -74,6 +79,7 @@ export function CaseRetrievalReviewPanel({
   const [reason, setReason] = useState("律师已集中审阅类案比较因素、来源状态和适用限制，同意发布当前类案研究版本。");
   const initializedDraft = useRef("");
   const autoPrepared = useRef(false);
+  const [activeQueryId, setActiveQueryId] = useState<number | null>(null);
   const currentQueries = useMemo(() => run?.queries.filter((item) => item.status !== "stale") || [], [run]);
   const issueById = useMemo(() => new Map(workspace.issues.map((issue) => [issue.id, issue])), [workspace.issues]);
   const published = Boolean(retrieval?.current_published_run?.status === "published" && retrieval.current_published_run.id === run?.id);
@@ -161,45 +167,69 @@ export function CaseRetrievalReviewPanel({
     }
   }
 
-  return (
-    <section className="space-y-4">
-      <PanelHeading
-        title="类案参考"
+  const query = currentQueries.find((item) => item.id === activeQueryId) || currentQueries[0];
+  const at = currentQueries.indexOf(query);
+  const ranked = query ? [...query.citations].sort((left, right) => (left.provider_rank || 10_000) - (right.provider_rank || 10_000)) : [];
+  const chosen = ranked.filter((item) => selected.has(item.id));
+  const others = ranked.filter((item) => !selected.has(item.id));
+  const settled = (item: CaseRetrievalRun["queries"][number]) => item.result_status === "no_results" || item.citations.some((citation) => selected.has(citation.id));
+  const preparing = busy === "prepare";
+  const done = published || justPublished;
+  const card = (citation: CaseCitationDecision) => <CaseCard key={citation.id} citation={citation} selected={selected.has(citation.id)} treatment={treatments[citation.id] || "unknown"}
+    onTreatment={(value) => setTreatments((current) => ({ ...current, [citation.id]: value }))} onToggle={() => toggle(citation)} />;
 
-        action={<button className="button-secondary" type="button" disabled={Boolean(busy) || !legalResearchReady} onClick={() => void prepare(true)}><RefreshCw size={16} className={busy === "prepare" ? "animate-spin" : ""} />重新准备推荐</button>}
-      />
-
-      {!legalResearchReady && <div className="feedback-state border-[var(--near)] bg-[var(--near1)] text-[var(--near2)]"><AlertTriangle size={17} />请先集中确认并发布法律研究，系统随后自动准备类案推荐。</div>}
-      {problem && <div role="alert" className="feedback-state border-[var(--miss)] bg-[var(--miss1)] text-[var(--miss2)]"><AlertTriangle size={17} />{problem}</div>}
-      {notice && <div role="status" className="feedback-state border-[var(--ok)] bg-[var(--ok1)] text-[var(--ok2)]"><ShieldCheck size={17} />{notice}</div>}
-      {busy === "prepare" && <div className="workspace-card flex items-center gap-3 border-[var(--line2)] bg-[var(--sunk)]"><RefreshCw className="animate-spin text-[var(--ink2)]" size={19} /><div><div className="font-medium text-ink">正在准备类案参考建议</div></div></div>}
-      {!run && busy !== "prepare" ? <EmptyState title="正在等待类案研究输入"  /> : run && (
-        <>
-          {citations.some((item) => item.source.provider.includes("FAKE")) && <div className="feedback-state border-[var(--ok)] bg-[var(--ok1)] text-[var(--ok)]"><ShieldCheck size={17} />当前候选来自内置类案资料库。可用于因素比较与流程复核，正式引用前应回查裁判文书原文。</div>}
-          {citations.some((item) => item.source.provider === "PKULAW_CASE_MCP") && <div className="feedback-state border-[var(--ok)] bg-[var(--ok1)] text-[var(--ok)]"><ShieldCheck size={17} />候选案例来自北大法宝类案 MCP。系统只在该候选集合内做因素排序，仍需律师核验原文并确认是否采用。</div>}
-          <div className="verification-metrics"><div><span>争点检索</span><strong>{currentQueries.filter((item) => item.status === "executed").length}/{currentQueries.length}</strong><small>已执行查询</small></div><div><span>正式版本候选</span><strong>{selectedCitations.length}</strong><small>个类案</small></div><div data-tone={unresolvedQueries.length ? "warning" : "success"}><span>待补充选择</span><strong>{unresolvedQueries.length}</strong><small>未覆盖争点</small></div></div>
-          <div className="space-y-4">{currentQueries.map((query) => {
-            const issue = issueById.get(query.issue_id);
-            const ranked = [...query.citations].sort((left, right) => (left.provider_rank || 10_000) - (right.provider_rank || 10_000));
-            const chosen = ranked.filter((item) => selected.has(item.id));
-            return <article key={query.id} className="verification-issue"><header className="border-b border-line bg-[var(--sunk)] px-4 py-3"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-medium text-[var(--ok)]">{issue?.title || "当前争点"}</p><h3 className="mt-1 font-semibold text-ink">候选类案</h3></div><span className={`status-badge ${query.result_status === "no_results" || chosen.length ? "status-confirmed" : "status-pending"}`}>{query.result_status === "no_results" ? "未检出候选" : `建议采用 ${chosen.length} 个`}</span></div></header><div className="space-y-3 p-4">{query.result_status === "no_results" ? <p className="rounded-md border border-dashed border-line px-4 py-5 text-sm text-ink-3">暂无候选案例</p> : chosen.length ? chosen.map((citation) => <RecommendedCaseCard key={citation.id} citation={citation} selected treatment={treatments[citation.id] || "unknown"} onTreatment={(value) => setTreatments((current) => ({ ...current, [citation.id]: value }))} onToggle={() => toggle(citation)} />) : <p className="rounded-md border border-dashed border-line px-4 py-5 text-sm text-ink-3">暂无保留案例</p>}<details className="rounded-md border border-line bg-[var(--sunk)]"><summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2 text-sm font-medium text-[var(--ok)]">其他候选 <ChevronDown size={15} /></summary><div className="space-y-2 border-t border-line p-3">{ranked.filter((item) => !selected.has(item.id)).map((citation) => <RecommendedCaseCard key={citation.id} citation={citation} selected={false} treatment={treatments[citation.id] || "unknown"} onTreatment={(value) => setTreatments((current) => ({ ...current, [citation.id]: value }))} onToggle={() => toggle(citation)} />)}<details className="text-xs text-ink-3"><summary className="cursor-pointer">检索记录</summary><div className="mt-2 grid gap-1 rounded-md bg-card p-3"><span>检索词：{query.confirmed_terms.join("、") || "未记录"}</span><span>Query ID：{query.id} · Revision {query.revision}</span><span>结果数：{query.result_count}</span></div></details></div></details></div></article>;
-          })}</div>
-          {!justPublished && <section className="publication-gate"><div className="flex flex-wrap items-center justify-between gap-4"><div className="min-w-0"><h3 className="font-semibold text-ink">律师集中确认</h3></div><button className="button-primary" type="button" disabled={Boolean(busy) || !canPublish} onClick={() => void confirmAndPublish()}><Check size={16} />确认并发布类案参考</button></div><details className="mt-3"><summary className="cursor-pointer text-xs text-[var(--ok)]">修改确认说明</summary><textarea className="mt-2 min-h-20 w-full rounded-md border border-line px-3 py-2 text-sm" value={reason} onChange={(event) => setReason(event.target.value)} /></details></section>}
-          {justPublished && <CaseComparisonPanel caseId={caseId} workspace={workspace} retrievalReady onWorkspaceReload={() => onWorkspaceReload()} onAdvance={onAdvance} />}
-        </>
-      )}
-    </section>
-  );
+  return <>
+    <StepBoard
+      tone={problem && !run ? "miss" : done ? "ok" : run ? "near" : "none"}
+      count={run ? selectedCitations.length : undefined}
+      unit={done ? "个类案已发布" : run ? "个类案待确认" : preparing ? "正在准备类案" : "尚无类案参考"}
+      listLabel="按争点查看类案"
+      items={currentQueries.map((item) => ({ key: item.id, tone: settled(item) ? "ok" : "near", title: issueById.get(item.issue_id)?.title || "当前争点", value: item.result_status === "no_results" ? "未检出" : `${item.citations.filter((citation) => selected.has(citation.id)).length}/${item.citations.length}` }))}
+      activeKey={query?.id}
+      onSelect={(key) => setActiveQueryId(Number(key))}
+      top={run ? <><Cells label="争点已有类案" done={currentQueries.length - unresolvedQueries.length} total={currentQueries.length} />
+        <p className="step-say">已检索 {currentQueries.filter((item) => item.status === "executed").length}/{currentQueries.length} 个争点{unresolvedQueries.length ? `，${unresolvedQueries.length} 个还没选类案` : ""}</p></> : undefined}
+      foot={<>
+        {run && !done && <button className="btn step-go" type="button" disabled={Boolean(busy) || !canPublish} onClick={() => void confirmAndPublish()}><Check />确认并发布类案参考</button>}
+        {done && <button className="btn step-go" type="button" onClick={() => document.getElementById("case-comparison")?.scrollIntoView({ behavior: "smooth", block: "start" })}>去看类案对照<ArrowRight /></button>}
+        <button className={run ? "btn glass" : "btn"} type="button" disabled={Boolean(busy) || !legalResearchReady} onClick={() => void prepare(true)}><RefreshCw className={preparing ? "animate-spin" : ""} />{preparing ? "正在准备类案" : run ? "重新准备推荐" : "开始准备类案"}</button>
+      </>}
+    >
+      <PanelNotes problem={problem} notice={notice} />
+      {!run ? <Nil title={preparing ? "正在检索并比对类案" : legalResearchReady ? "尚未准备类案参考" : "先发布法律依据，再自动准备类案"} /> : !query ? <Nil title="当前研究版本没有检索" /> : <div className="turn" key={query.id}>
+        <StageHead kicker={<>候选类案<span>{query.result_count} 个结果</span></>} title={issueById.get(query.issue_id)?.title || "当前争点"} side={<span className={`chip ${settled(query) ? "ok" : "near"}`}>{query.result_status === "no_results" ? "未检出候选" : `建议采用 ${chosen.length} 个`}</span>} />
+        {chosen.length ? <ul className="sources">{chosen.map(card)}</ul> : <p className="sources-none">{query.result_status === "no_results" ? "这个争点没有检出候选案例。" : "这个争点还没有选入类案。"}</p>}
+        {others.length > 0 && <details className="fold"><summary>其他候选 {others.length} 个</summary><ul className="sources">{others.map(card)}</ul></details>}
+        <details className="fold"><summary>检索记录</summary><p>检索词：{query.confirmed_terms.join("、") || "未记录"}</p><p className="text-ink-3">Query {query.id} · R{query.revision} · {query.result_count} 个结果</p></details>
+        {!done && <details className="fold"><summary>修改确认说明</summary><label className="field"><span className="sr-only">确认说明</span><textarea value={reason} onChange={(event) => setReason(event.target.value)} /></label></details>}
+        {citations.some((item) => item.source.provider.includes("FAKE")) && <p className="source-origin">候选来自内置类案资料库，正式引用前应回查裁判文书原文。</p>}
+        {citations.some((item) => item.source.provider === "PKULAW_CASE_MCP") && <p className="source-origin">候选来自北大法宝类案 MCP，系统只在候选范围内排序，仍需律师核验原文并决定是否采用。</p>}
+        <StageFoot index={at} total={currentQueries.length} onTurn={(index) => setActiveQueryId(currentQueries[index].id)} />
+      </div>}
+    </StepBoard>
+    {done && <CaseComparisonPanel caseId={caseId} workspace={workspace} retrievalReady onWorkspaceReload={() => onWorkspaceReload()} onAdvance={onAdvance} />}
+  </>;
 }
 
-function RecommendedCaseCard({ citation, selected, treatment, onTreatment, onToggle }: { citation: CaseCitationDecision; selected: boolean; treatment: LegalTreatment; onTreatment: (value: LegalTreatment) => void; onToggle: () => void }) {
-  const similar = listValue(citation.ranking_features.similar_facts);
-  const differences = listValue(citation.ranking_features.differences);
-  const risks = listValue(citation.ranking_features.risks);
-  const invalid = citation.source.validation_status === "INVALID";
-  return <section className="case-position-card" data-selected={selected} data-treatment={treatment}><div className="case-position-label">{treatmentLabels[treatment]}</div><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="entity-code">{citation.provider_rank || "–"}</span><h4 className="font-semibold text-ink">{citation.source.case_name || "未命名案例"}</h4><span className="badge bg-[var(--none1)] text-[var(--ink)]">因素比较</span></div><p className="mt-1 text-xs text-ink-3">{citation.source.case_number || "案号未提供"} · {citation.source.court_name || "法院未提供"} · {citation.source.judgment_date || "裁判日期未提供"}</p><div className="mt-3 grid gap-2 text-xs sm:grid-cols-2"><Factor title="相似事实" values={similar} /><Factor title="关键差异" values={differences} /><Factor title="裁判关键因素" values={listValue(citation.ranking_features.deciding_reason ? [citation.ranking_features.deciding_reason] : [])} /><Factor title="风险与限制" values={risks} /></div></div><button className={selected ? "button-secondary" : "button-primary"} type="button" disabled={invalid} onClick={onToggle}>{selected ? <><X size={14} />移除</> : <><Check size={14} />加入正式版本</>}</button></div>{selected && <label className="mt-3 block text-xs text-ink-3">本案处理方式<select className="mt-1 w-full rounded-md border border-line bg-card px-3 py-2 text-sm text-ink" value={treatment} onChange={(event) => onTreatment(event.target.value as LegalTreatment)}>{Object.entries(treatmentLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>}<details className="mt-2 text-xs text-ink-3"><summary className="cursor-pointer">查看案例摘要与来源</summary><p className="mt-2 rounded-md bg-card p-3 leading-6">{citation.source.provider_summary || citation.source.source_excerpt || "数据源未返回摘要。"}</p>{citation.source.source_url && !citation.source.source_url.includes("example.invalid") && <a className="mt-2 inline-flex items-center gap-1" href={citation.source.source_url} target="_blank" rel="noreferrer">打开案例来源<ExternalLink size={12} /></a>}</details></section>;
-}
-
-function Factor({ title, values }: { title: string; values: string[] }) {
-  return <div className="rounded-md bg-card p-2"><strong className="text-ink">{title}</strong>{values.length ? <ul className="mt-1 space-y-1 text-ink-2">{values.map((value) => <li key={value}>• {value}</li>)}</ul> : <p className="mt-1 text-ink-3">来源未提供可核验信息</p>}</div>;
+function CaseCard({ citation, selected, treatment, onTreatment, onToggle }: { citation: CaseCitationDecision; selected: boolean; treatment: LegalTreatment; onTreatment: (value: LegalTreatment) => void; onToggle: () => void }) {
+  const { source, ranking_features: features } = citation;
+  const invalid = source.validation_status === "INVALID";
+  const factors: Array<[string, string[]]> = [
+    ["相似事实", listValue(features.similar_facts)],
+    ["关键差异", listValue(features.differences)],
+    ["裁判关键因素", listValue(features.deciding_reason ? [features.deciding_reason] : [])],
+    ["风险与限制", listValue(features.risks)],
+  ];
+  return <li className="source" data-selected={selected}>
+    <span className={`mark s-${invalid ? "miss" : treatmentTone[treatment]}`}><i>{citation.provider_rank || "–"}</i></span>
+    <div className="source-main">
+      <h4>{source.case_name || "未命名案例"}</h4>
+      <p className="text-ink-3">{source.case_number || "案号未提供"} · {source.court_name || "法院未提供"} · {source.judgment_date || "裁判日期未提供"}</p>
+      <dl className="factors">{factors.map(([title, values]) => <div key={title}><dt>{title}</dt>{values.length ? values.map((value) => <dd key={value}>{value}</dd>) : <dd className="text-ink-3">来源未提供可核验信息</dd>}</div>)}</dl>
+      {selected && <label className="source-use">本案处理方式<select className="pick" value={treatment} onChange={(event) => onTreatment(event.target.value as LegalTreatment)}>{Object.entries(treatmentLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>}
+      <details className="fold"><summary>案例摘要与来源</summary><div className="stage-sec"><p className="quote">{source.provider_summary || source.source_excerpt || "数据源未返回摘要。"}</p>
+        {source.source_url && !source.source_url.includes("example.invalid") && <a className="lk" href={source.source_url} target="_blank" rel="noreferrer">打开案例来源 <ExternalLink className="inline" size={13} /></a>}</div></details>
+    </div>
+    <button className={`btn sm ${selected ? "" : "main"}`} type="button" disabled={invalid} onClick={onToggle}>{selected ? <><X />移除</> : <><Plus />选入</>}</button>
+  </li>;
 }

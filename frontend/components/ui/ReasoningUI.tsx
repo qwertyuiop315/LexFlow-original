@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { CircleAlert } from "lucide-react";
 import { Title, Trio } from "@/components/ui/Display";
+import { plainError } from "@/lib/api";
 import {
   formatEntityCode,
   normalizeProductStatus,
@@ -33,7 +34,7 @@ export function LoadingState({ label = "正在读取案件数据" }: { label?: s
 }
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
-  return <div className="feedback-state is-error" role="alert"><CircleAlert /><span className="flex-1">{message}</span>
+  return <div className="feedback-state is-error" role="alert"><CircleAlert /><span className="flex-1">{plainError(message)}</span>
     {onRetry && <button type="button" className="btn sm" onClick={onRetry}>重新加载</button>}
   </div>;
 }

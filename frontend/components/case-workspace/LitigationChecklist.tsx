@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { Check, CheckCircle2, Clock3, FileText, Gavel, ListChecks } from "lucide-react";
 import type { CaseWorkspace } from "@/lib/api";
+import { Pip } from "@/components/ui/Display";
 import { isReviewedIssueStatus } from "@/lib/workflow-config";
 
 interface ChecklistItem { id: string; category: string; label: string; done: boolean; detail: string; }
@@ -35,41 +35,13 @@ function generateChecklist(workspace: CaseWorkspace): ChecklistItem[] {
 export function LitigationChecklist({ workspace }: { workspace: CaseWorkspace }) {
   const items = useMemo(() => generateChecklist(workspace), [workspace]);
   const doneCount = items.filter((i) => i.done).length;
-  const percent = Math.round((doneCount / items.length) * 100);
-
-  return (
-    <section className="rounded-lg border border-line bg-card">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3">
-        <div className="flex items-center gap-2">
-          <ListChecks size={16} className="text-[var(--ok)]" />
-          <h2 className="text-sm font-semibold text-ink">诉讼准备清单</h2>
-        </div>
-        <span className="text-xs text-ink-3">{doneCount}/{items.length} 项 · {percent}%</span>
-      </div>
-      <div className="px-5 py-4 max-h-[400px] overflow-y-auto">
-        {/* Category groups */}
-        {Array.from(new Set(items.map((i) => i.category))).map((cat) => {
-          const catItems = items.filter((i) => i.category === cat);
-          const catDone = catItems.filter((i) => i.done).length;
-          return (
-            <div key={cat} className="mb-4 last:mb-0">
-              <div className="mb-2 flex items-center justify-between text-xs">
-                <span className="font-semibold text-ink-3">{cat}</span>
-                <span className="text-ink-3">{catDone}/{catItems.length}</span>
-              </div>
-              {catItems.map((item) => (
-                <div key={item.id} className={`flex items-start gap-3 rounded-md p-2.5 ${item.done ? "bg-[var(--ok1)]" : "bg-[var(--sunk)]"}`}>
-                  {item.done ? <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[var(--ok2)]" /> : <Clock3 size={16} className="mt-0.5 shrink-0 text-ink-3" />}
-                  <div className="min-w-0">
-                    <p className={`text-sm ${item.done ? "text-ink-2" : "text-ink"}`}>{item.label}</p>
-                    <p className="mt-0.5 text-xs text-ink-3">{item.detail}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          );
-        })}
-      </div>
-    </section>
-  );
+  return <>
+    <div><p className="big"><b>{doneCount}</b><span>/{items.length} 项已备齐</span></p><span className="mixbar" aria-hidden="true">{items.map((item) => <i key={item.id} className={item.done ? "ok" : ""} />)}</span></div>
+    <div className="dossier-grid">{Array.from(new Set(items.map((item) => item.category))).map((category) => {
+      const group = items.filter((item) => item.category === category);
+      return <section key={category} className="dossier-tile"><header><strong>{category}</strong><small>{group.filter((item) => item.done).length}/{group.length}</small></header>
+        {group.map((item) => <div key={item.id}><p><Pip tone={item.done ? "ok" : "near"} label={item.done ? "已完成" : "未完成"} /> {item.label}</p><small>{item.detail}</small></div>)}
+      </section>;
+    })}</div>
+  </>;
 }

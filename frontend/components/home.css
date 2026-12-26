@@ -3,6 +3,7 @@
 .ov-l { display: grid; justify-items: start; gap: clamp(1rem, 3.2svh, 2.1rem); min-width: 0; padding: 1rem 0; }
 .ov-l > * { max-width: 100%; }
 .ov-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; font: 600 var(--t-lg)/1.5 var(--sans); letter-spacing: 0; }
+.ov-name h1 { font: inherit; letter-spacing: 0; }
 .ov-name time { color: var(--ink3); font-size: var(--t-md); font-weight: 400; }
 .huge { display: flex; align-items: center; gap: 1.8rem; font: 900 clamp(30px, 3.9rem, 78px)/1.16 var(--serif); white-space: nowrap; }
 .huge .n { font: 700 clamp(118px, 15rem, 300px)/.84 var(--serif); letter-spacing: -.055em; margin-left: -.03em; padding-right: .06em; color: var(--ok); }

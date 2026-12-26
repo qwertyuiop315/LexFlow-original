@@ -4,7 +4,7 @@ import { useLayoutEffect, useState, type ReactNode } from "react";
 
 const CURRENT = '[aria-current]:not([aria-current="false"]),[aria-pressed="true"],[aria-selected="true"],[aria-checked="true"]';
 
-/** 让容器里的滑块跟到当前项：写入 --sx（左边距）、--sw（宽）、--so（是否显示）。 */
+/** 让容器里的滑块跟到当前项：写入 --sx / --sy（位置）、--sw / --sl（宽、高）、--so（是否显示）。 */
 export function useSlide<T extends HTMLElement>() {
   // 用回调 ref：容器晚于组件出现时（底部轨道走 portal）也能接上
   const [root, setRoot] = useState<T | null>(null);
@@ -16,10 +16,13 @@ export function useSlide<T extends HTMLElement>() {
       if (!on) return;
       root.style.setProperty("--sx", `${on.offsetLeft}px`);
       root.style.setProperty("--sw", `${on.offsetWidth}px`);
+      root.style.setProperty("--sy", `${on.offsetTop}px`);
+      root.style.setProperty("--sl", `${on.offsetHeight}px`);
     };
     place();
     const resize = new ResizeObserver(place);
     resize.observe(root);
+    if (root.firstElementChild) resize.observe(root.firstElementChild);
     const change = new MutationObserver(place);
     change.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["aria-current", "aria-pressed", "aria-selected", "aria-checked"] });
     void document.fonts?.ready.then(place);

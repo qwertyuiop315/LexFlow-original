@@ -1,0 +1,15 @@
+/* 材料脱敏：脱敏后文本、原文、逐项审阅。 */
+.masked { padding: 0 .3rem; border: 0; border-radius: .4rem; background: var(--ok); color: #fff; font-weight: 500; line-height: 1.6; transition: background .2s; }
+.masked:hover { background: var(--ink); color: var(--card); }
+.masks { display: grid; }
+.masks > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .5rem .9rem; padding: .7rem .2rem; border-top: 1px solid var(--line); line-height: 1.5; transition: background .3s; }
+.masks > li:first-child { border-top: 0; }
+.masks > li[data-focused="true"] { background: var(--ok1); box-shadow: 0 0 0 .5rem var(--ok1); border-radius: .4rem; border-color: transparent; }
+.masks p { overflow-wrap: anywhere; } .masks p strong { margin-right: .7rem; } .masks small { color: var(--ink3); font-size: var(--t-sm); }
+.masks .acts { gap: .2rem; flex-wrap: nowrap; }
+.masks-add { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; justify-items: start; gap: .8rem 1rem; padding: 1rem 1.2rem; border-radius: var(--r-sm); background: var(--sunk); }
+.masks-add > .field { width: 100%; } .masks-add > .wide { grid-column: 1 / -1; }
+.masks-sum { display: grid; gap: .9rem; }
+.masks-sum ul { display: grid; gap: .35rem; } .masks-sum li { display: flex; align-items: center; gap: .6rem; } .masks-sum li b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.masks-sum .big > span { color: inherit; font-size: 1.1rem; }
+@container stage (max-width: 34rem) { .masks > li { grid-template-columns: auto minmax(0, 1fr); } .masks > li > .acts { grid-column: 2; } .masks-add { grid-template-columns: minmax(0, 1fr); } }

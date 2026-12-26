@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  AlertTriangle, Check, Gavel, History, LoaderCircle, Play, RefreshCw, Scale, Sparkles,
-} from "lucide-react";
+import { ArrowRight, Check, Pencil, Play, RefreshCw, Save, Sparkles, X } from "lucide-react";
 import { api, apiErrorMessage, operationId, type AIOutput, type CaseWorkspace, type WorkUnit, type MemoryItem } from "@/lib/api";
-import { EntityCode } from "@/components/ui/ReasoningUI";
 import { analysisLegalCitations, legalSourceProviderLabel } from "@/lib/legal-research";
-import { EmptyState, StatusBadge } from "./shared";
+import type { Tone } from "@/lib/tone";
+import { Nil, Pip } from "@/components/ui/Display";
+import { EntityCode } from "@/components/ui/ReasoningUI";
+import { recordTone, StatusBadge } from "./shared";
+import { Cells, StageFoot, StageHead, StepBoard } from "./StepBoard";
 import { ModificationComparison } from "./ModificationComparison";
 
 type Request = (path: string, method?: string, body?: unknown) => Promise<boolean>;
@@ -16,28 +17,48 @@ function analysisNeedsGeneration(output: AIOutput | undefined) {
   return !output || output.review_status === "已驳回";
 }
 
-function StructuredAnalysis({ output }: { output: AIOutput }) {
+function asText(value: unknown) {
+  if (Array.isArray(value)) return value.map((item) => String(item)).filter((item) => item.trim());
+  return value ? [String(value)] : [];
+}
+
+/** 把结构化分析拆成：结论（大字）、下一步（便签）、其余各节。没有内容的节不占位置。 */
+function StructuredAnalysis({ output, citations, original }: { output: AIOutput; citations: ReturnType<typeof analysisLegalCitations>; original?: boolean }) {
   const structured = ((output.meta_json as { structured?: Record<string, unknown> })?.structured || {}) as Record<string, unknown>;
-  const fields: Array<[string, unknown, string]> = [
-    ["暂定结论", structured.core_conclusion, "border-[var(--ok)] bg-[var(--ok1)]"],
-    ["风险等级", structured.risk_level, "border-[var(--near)] bg-[var(--near1)]"],
-    ["主要理由", structured.main_reasons, "border-line bg-card"],
-    ["法律方向", structured.applicable_laws || structured.legal_directions || structured.supporting_basis, "border-line bg-card"],
-    ["反方观点", structured.counter_arguments, "border-line bg-card"],
-    ["不确定事项", structured.uncertainties, "border-line bg-card"],
-    ["证据需求", structured.evidence_needs || structured.next_evidence, "border-line bg-card"],
-    ["下一步", structured.next_actions, "border-line bg-card"],
-  ];
-  return (
-    <div className="space-y-2">
-      {fields.map(([label, value, border]) => (
-        <section key={label} className={`rounded-md border p-3 ${border}`}>
-          <div className="text-xs font-semibold text-ink-3">{label}</div>
-          <div className="mt-1 whitespace-pre-wrap text-sm leading-7 text-ink-2">{value ? (Array.isArray(value) ? value.map((v: unknown) => `• ${String(v)}`).join("\n") : String(value)) : "待生成"}</div>
-        </section>
-      ))}
+  const conclusion = asText(structured.core_conclusion);
+  const next = asText(structured.next_actions);
+  const evidence = asText(structured.evidence_needs || structured.next_evidence);
+  const sections: Array<[string, string[]]> = ([
+    ["主要理由", asText(structured.main_reasons)],
+    ["法律方向", asText(structured.applicable_laws || structured.legal_directions || structured.supporting_basis)],
+    ["反方观点", asText(structured.counter_arguments)],
+    ["不确定事项", asText(structured.uncertainties)],
+  ] as Array<[string, string[]]>).filter(([, lines]) => lines.length > 0);
+  // 同一条法律可能支撑几个问题，列一次就够
+  const laws = citations.filter((citation, index) => citations.findIndex((item) => item.title === citation.title && item.article_number === citation.article_number) === index);
+  const lines = (items: string[]) => items.length > 1 ? <ul className="stage-lines">{items.map((item, index) => <li key={index}><Pip tone="none" /><span>{item}</span></li>)}</ul> : <p>{items[0]}</p>;
+  if (!original && output.reviewed_content && output.review_status === "已修改") return <>
+    <p className="stage-text">{output.reviewed_content}</p>
+    <details className="fold"><summary>查看系统原分析</summary><StructuredAnalysis output={output} citations={citations} original /></details>
+  </>;
+  if (!conclusion.length && !sections.length && !next.length && !evidence.length) return output.content.replace(/[{}\[\]\s]/g, "") ? <p className="stage-text">{output.content}</p> : <Nil title="这份草稿没有内容，请重新形成" />;
+  return <div className="stage-cols">
+    <div className="stage-sec">
+      <p className="stage-lead">{conclusion.join("\n") || "暂定结论待生成。"}</p>
+      {sections.map(([label, items]) => <section className="stage-sec" key={label}><h4>{label}</h4>{lines(items)}</section>)}
+      {laws.length > 0 && <section className="stage-sec"><h4>引用的法律依据</h4><ul className="stage-lines">{laws.map((citation) => <li key={citation.citation_id}>
+        <Pip tone={citation.validation_status === "VALID" ? "ok" : "near"} label={citation.validation_status} />
+        <span><strong>{citation.title}</strong> {citation.article_number}<br /><small className="text-ink-3">{legalSourceProviderLabel(citation.provider)}</small></span>
+      </li>)}</ul></section>}
     </div>
-  );
+    <div className="stage-sec">
+      {structured.risk_level ? <p className={`ban ${String(structured.risk_level).includes("低") ? "ok" : String(structured.risk_level).includes("高") ? "bad" : ""}`}><strong>风险等级：{String(structured.risk_level)}</strong></p> : null}
+      {(next.length > 0 || evidence.length > 0) && <aside className="note stage-sec">
+        {next.length > 0 && <div><h3>下一步</h3>{lines(next)}</div>}
+        {evidence.length > 0 && <div><h3>证据需求</h3>{lines(evidence)}</div>}
+      </aside>}
+    </div>
+  </div>;
 }
 
 export function IssueWorkbench({ caseId, workspace, busy, request, onAdvance, onWorkspaceReload }: { caseId: number; workspace: CaseWorkspace; busy: string; request: Request; onAdvance?: () => void; onWorkspaceReload: () => Promise<boolean> }) {
@@ -46,7 +67,6 @@ export function IssueWorkbench({ caseId, workspace, busy, request, onAdvance, on
   const [batchProgress, setBatchProgress] = useState({ completed: 0, total: 0 });
   const [batchError, setBatchError] = useState("");
   const [delivering, setDelivering] = useState(false);
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const autoStartedKey = useRef("");
   const batchRunningRef = useRef(false);
   const reloadRef = useRef(onWorkspaceReload);
@@ -101,7 +121,6 @@ export function IssueWorkbench({ caseId, workspace, busy, request, onAdvance, on
   useEffect(() => {
     if (allAnalysesGenerated) {
       setBatchState((current) => current === "running" ? "complete" : current);
-      setDetailsOpen(true);
     }
   }, [allAnalysesGenerated]);
 
@@ -189,269 +208,139 @@ export function IssueWorkbench({ caseId, workspace, busy, request, onAdvance, on
     }
   }
 
+  const rows = issues.map((issue, index) => ({ issue, output: currentAnalysisOutputs[index] }));
+  const at = issues.findIndex((issue) => issue.id === selectedIssue?.id);
+  const reviewedCount = currentAnalysisOutputs.filter((output) => output && ["已接受", "已修改"].includes(output.review_status)).length;
+  const running = batchState === "running";
+  const delivered = allAnalysesGenerated && workspace.case.analysis_version > 0 && reviewedCount === issues.length;
+  const tone: Tone = batchState === "failed" ? "miss" : delivered ? "ok" : generatedCount ? "near" : "none";
+
   return (
-    <section className="space-y-5">
-      {/* Header */}
-      <div className="section-header">
-        <div className="min-w-0">
-          <h2>分析意见</h2>
-
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {ready && !allAnalysesGenerated && batchState !== "running" && (
-            <button className="button-primary" disabled={Boolean(busy) || !issues.length} onClick={() => void formAllDrafts()}>
-              <Play size={16} />{batchState === "failed" ? "继续形成剩余草稿" : batchState === "complete" ? "重新形成待处理项" : "形成全部分析草稿"}
-            </button>
-          )}
-          {allAnalysesGenerated && (
-            <button className="button-primary" disabled={delivering} onClick={() => void confirmPublishAndAdvance()}>
-              {delivering ? <LoaderCircle size={16} className="animate-spin" /> : <Check size={16} />}确认并起草意见书
-            </button>
-          )}
-        </div>
-      </div>
-
-      {!ready && <div className="feedback-state border-[var(--near)] bg-[var(--near1)] text-[var(--near2)]"><AlertTriangle size={17} />需要先确认事实、争点并完成法律研究。</div>}
-
-      {ready && !allAnalysesGenerated && (
-        <div className={`rounded-lg border px-4 py-4 ${batchState === "failed" ? "border-[var(--near)] bg-[var(--near1)]" : "border-[var(--ok)] bg-[var(--ok1)]"}`} role="status" aria-live="polite">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex min-w-0 items-start gap-3">
-              {batchState === "running" ? <LoaderCircle size={20} className="mt-0.5 shrink-0 animate-spin text-[var(--ok)]" /> : <Scale size={20} className="mt-0.5 shrink-0 text-[var(--ok)]" />}
-              <div>
-                <h3 className="text-sm font-semibold text-ink">{batchState === "failed" ? "部分分析草稿未能形成" : batchState === "running" ? "正在生成分析草稿" : "准备分析"}</h3>
-                <p className="mt-1 text-xs leading-6 text-ink-2">
-                  {batchState === "failed"
-                    ? `已完成 ${generatedCount} 个草稿，可继续剩余争点。`
-                    : `已完成 ${generatedCount}/${issues.length} 个争点。`}
-                </p>
-                {batchError && <p className="mt-2 text-xs leading-5 text-[var(--miss2)]">{batchError}</p>}
-              </div>
-            </div>
-            {batchState === "running" && <span className="version-chip version-chip-court">本次进度 {batchProgress.completed}/{batchProgress.total || issues.length}</span>}
-          </div>
-        </div>
-      )}
-
-      <details className="rounded-lg border border-line bg-card" open={detailsOpen} onToggle={(event) => setDetailsOpen(event.currentTarget.open)}>
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
-          <div>
-            <h3 className="text-sm font-semibold text-ink">逐争点分析明细</h3>
-          </div>
-          <span className="version-chip version-chip-court">已形成 {generatedCount}/{issues.length}</span>
-        </summary>
-        <div className="space-y-4 border-t border-line p-4">
-      <div className="flex flex-wrap gap-2">
-        {issues.map((issue) => {
-          const unit = workspace.work_units.find((u) => u.code.startsWith("legal_analysis:") && u.parent_issue_id === issue.id);
-          const output = unit ? workspace.ai_outputs.find((o) => o.work_unit_id === unit.id && o.output_type === "legal_analysis" && o.fact_version === workspace.case.fact_version && o.issue_version === workspace.case.issue_version) : undefined;
-          return (
-            <button key={issue.id} type="button" onClick={() => setSelectedIssueId(issue.id)}
-              className={`rounded-lg border px-4 py-3 text-left transition ${selectedIssue?.id === issue.id ? "border-[var(--ok)] bg-[var(--ok1)]" : "border-line hover:bg-[var(--sunk)]"}`}>
-              <div className="flex items-center gap-2">
-                <Gavel size={14} className={selectedIssue?.id === issue.id ? "text-[var(--ok)]" : "text-ink-3"} />
-                <span className="text-sm font-medium text-ink">{issue.title}</span>
-              </div>
-              <div className="mt-1 flex flex-wrap gap-1.5 text-[11px]">
-                <span className={`badge-compact ${output?.review_status === "已接受" || output?.review_status === "已修改" ? "bg-[var(--ok1)] text-[var(--ok2)]" : "bg-[var(--near1)] text-[var(--near2)]"}`}>
-                  {output?.review_status || issue.status}
-                </span>
-                {output?.execution_mode === "llm" && <span className="badge-compact bg-[var(--none1)] text-[var(--ink2)]">大模型</span>}
-                {!output && batchState === "running" && <span className="badge-compact bg-fill text-ink-3">排队处理中</span>}
-              </div>
-            </button>
-          );
-        })}
-        {!issues.length && <EmptyState title="尚未识别争点"  />}
-      </div>
-
-      {/* Selected issue detail */}
-      {selectedIssue && (
-        <>
-          {/* Citations */}
-          {citations.length > 0 && (
-            <section className="rounded-lg border border-line bg-card p-4">
-              <h3 className="mb-3 text-sm font-semibold text-ink">引用的法律依据</h3>
-              <div className="space-y-2">
-                {citations.map((c) => (
-                  <div key={c.citation_id} className="flex items-start gap-3 rounded-md border border-line p-2.5">
-                    <Scale size={14} className="mt-0.5 shrink-0 text-[var(--ok)]" />
-                    <div className="min-w-0">
-                      <p className="text-xs font-medium text-ink">{c.title}</p>
-                      <p className="text-xs text-ink-3">{c.article_number} · {legalSourceProviderLabel(c.provider)}</p>
-                    </div>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] ${c.validation_status === "VALID" ? "bg-[var(--ok1)] text-[var(--ok2)]" : "bg-[var(--near1)] text-[var(--near2)]"}`}>{c.validation_status}</span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Analysis content */}
-          {currentOutput ? (
-            <section className="rounded-lg border border-line bg-card p-5">
-              <div className="mb-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Scale size={16} className="text-[var(--ok)]" />
-                  <h3 className="font-semibold text-ink">法律分析草稿</h3>
-                  <span className="text-xs text-ink-3">V{currentOutput.version}</span>
-                </div>
-                <span className={`badge-compact ${currentOutput.execution_mode === "llm" ? "bg-[var(--none1)] text-[var(--ink2)]" : "bg-fill text-ink-3"}`}>
-                  {currentOutput.execution_mode === "fallback" ? "备用模式" : "系统辅助形成"}
-                </span>
-              </div>
-              <div className="mb-4 flex justify-end">
-                <button className="button-secondary" disabled={Boolean(busy) || batchState === "running" || !issueUnit} onClick={() => issueUnit && request(`/cases/${caseId}/work-units/${issueUnit.id}/run`)}>
-                  <RefreshCw size={15} />重新形成此项
-                </button>
-              </div>
-              <StructuredAnalysis output={currentOutput} />
-
-              {/* Lawyer review section */}
-              <div className="mt-5 border-t border-line pt-5">
-                <div className="mb-3 flex items-center gap-2">
-                  <Check size={14} className="text-[var(--ok)]" />
-                  <h4 className="text-sm font-semibold text-ink">律师复核</h4>
-                  <span className="text-xs text-ink-3">系统辅助整理，律师审核判断</span>
-                </div>
-                <ReviewActions output={currentOutput} busy={busy} request={request} />
-              </div>
-
-              {/* Modification history */}
-              {relatedTraces.length > 0 && (
-                <div className="mt-5 border-t border-line pt-5">
-                  <div className="mb-3 flex items-center gap-2">
-                    <History size={14} className="text-ink-3" />
-                    <h4 className="text-sm font-semibold text-ink-2">修改记录</h4>
-                  </div>
-                  <ModificationComparison traces={relatedTraces} emptyLabel="暂无修改记录。" />
-                </div>
-              )}
-            </section>
-          ) : ready ? (
-            <EmptyState title={batchState === "running" ? "正在形成该争点的分析草稿" : "该争点尚未形成分析草稿"}  />
-          ) : null}
-        </>
-      )}
-        </div>
-      </details>
-    </section>
+    <StepBoard
+      tone={tone}
+      count={issues.length ? <>{generatedCount}<small>/{issues.length}</small></> : undefined}
+      unit={!issues.length ? "尚未识别争点" : running ? "个争点，正在分析" : batchState === "failed" ? "个争点已分析，部分失败" : "个争点已分析"}
+      listLabel="按争点查看分析"
+      items={rows.map(({ issue, output }) => ({ key: issue.id, tone: output ? recordTone(output.review_status) : "none", title: issue.title, value: output ? output.review_status : running ? "排队中" : "未形成" }))}
+      activeKey={selectedIssue?.id}
+      onSelect={(key) => setSelectedIssueId(Number(key))}
+      top={issues.length ? <><Cells label="已复核" done={reviewedCount} total={issues.length} /><p className="step-say">{running ? `本次进度 ${batchProgress.completed}/${batchProgress.total || issues.length}` : `已复核 ${reviewedCount} 个`}</p></> : undefined}
+      foot={<>
+        {allAnalysesGenerated && <button className="btn step-go" type="button" disabled={delivering} onClick={() => void confirmPublishAndAdvance()}>{delivering ? <RefreshCw className="animate-spin" /> : <Check />}确认并起草意见书<ArrowRight /></button>}
+        {ready && !allAnalysesGenerated && !running && <button className="btn step-go" type="button" disabled={Boolean(busy) || !issues.length} onClick={() => void formAllDrafts()}>
+          <Play />{batchState === "failed" ? "继续形成剩余草稿" : batchState === "complete" ? "重新形成待处理项" : "形成全部分析草稿"}
+        </button>}
+      </>}
+    >
+      {!ready && !allAnalysesGenerated && <div className="ban">需要先确认事实、争点并完成法律研究。</div>}
+      {batchError && <div role="alert" className="ban bad"><span className="flex-1">{batchError}</span></div>}
+      <div className="sr-only" role="status" aria-live="polite">{running ? `正在生成分析草稿，已完成 ${batchProgress.completed} 个` : ""}</div>
+      {!selectedIssue ? <Nil title="先确认争点，再逐项分析" /> : <div className="turn" key={selectedIssue.id}>
+        <StageHead
+          kicker={<><EntityCode kind="issue" id={selectedIssue.id} />{currentOutput && <><span>分析草稿 V{currentOutput.version}</span><span>{currentOutput.execution_mode === "fallback" ? "备用模式" : "系统辅助形成"}</span></>}</>}
+          title={selectedIssue.title}
+          side={currentOutput && <StatusBadge status={currentOutput.review_status} />}
+        />
+        {currentOutput ? <>
+          <StructuredAnalysis output={currentOutput} citations={citations} />
+          <MemorySink key={currentOutput.id} workspace={workspace} issueUnit={issueUnit || null} output={currentOutput} busy={busy} request={request} />
+          {relatedTraces.length > 0 && <details className="fold"><summary>修改记录 {relatedTraces.length} 条</summary><ModificationComparison traces={relatedTraces} /></details>}
+        </> : <Nil title={running ? "正在形成这个争点的分析草稿" : "这个争点还没有分析草稿"} />}
+        {currentOutput
+          ? <ReviewActions key={currentOutput.id} output={currentOutput} busy={busy} request={request} index={at} total={issues.length} onTurn={(index) => setSelectedIssueId(issues[index].id)}
+              onRerun={issueUnit && !running ? () => void request(`/cases/${caseId}/work-units/${issueUnit.id}/run`) : undefined} />
+          : <StageFoot index={at} total={issues.length} onTurn={(index) => setSelectedIssueId(issues[index].id)} />}
+      </div>}
+    </StepBoard>
   );
 }
 
-function ReviewActions({ output, busy, request }: { output: AIOutput; busy: string; request: Request }) {
+function ReviewActions({ output, busy, request, index, total, onTurn, onRerun }: { output: AIOutput; busy: string; request: Request; index: number; total: number; onTurn: (index: number) => void; onRerun?: () => void }) {
   const [revision, setRevision] = useState(output.reviewed_content || output.content);
   const [reason, setReason] = useState("人工复核后确认。");
   const [showEdit, setShowEdit] = useState(false);
-  useEffect(() => setRevision(output.reviewed_content || output.content), [output.id]);
+  const disabled = Boolean(busy);
 
-  const submit = (action: string, body: Record<string, unknown> = {}) =>
-    request(`/ai-outputs/${output.id}/review`, "POST", { action, ...body, reason });
+  const submit = async (action: string, body: Record<string, unknown> = {}) => {
+    const ok = await request(`/ai-outputs/${output.id}/review`, "POST", { action, ...body, reason });
+    if (!ok) return;
+    setShowEdit(false);
+    if (action !== "驳回" && index < total - 1) onTurn(index + 1);
+  };
 
-  return (
-    <div>
-      {output.review_status === "已接受" || output.review_status === "已修改" ? (
-        <div className="rounded-md bg-[var(--ok1)] px-4 py-3">
-          <div className="flex items-center gap-2 text-sm text-[var(--ok2)]"><Check size={16} />已复核</div>
-
-          <button className="button-secondary mt-2" disabled={Boolean(busy)} onClick={() => submit("驳回")}>驳回重新分析</button>
-        </div>
-      ) : (
-        <div>
-          {!showEdit ? (
-            <div className="flex flex-wrap gap-2">
-              <button className="button-primary" disabled={Boolean(busy)} onClick={() => submit("接受", { human_revision: output.content })}><Check size={15} />接受</button>
-              <button className="button-secondary" disabled={Boolean(busy)} onClick={() => setShowEdit(true)}>✎ 修改后确认</button>
-              <button className="button-secondary" disabled={Boolean(busy)} onClick={() => submit("驳回")}>驳回</button>
-            </div>
-          ) : (
-            <div className="space-y-3 rounded-md border border-line bg-[var(--sunk)] p-4">
-              <textarea className="min-h-32 w-full rounded-md border border-line px-3 py-2 text-sm" value={revision} onChange={(e) => setRevision(e.target.value)} placeholder="修改分析结论" />
-              <input className="w-full rounded-md border border-line px-3 py-2 text-sm" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="修改原因" />
-              <div className="flex gap-2">
-                <button className="button-primary" disabled={Boolean(busy)} onClick={() => submit("修改", { human_revision: revision })}>保存修改</button>
-                <button className="button-secondary" disabled={Boolean(busy)} onClick={() => setShowEdit(false)}>取消</button>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+  if (showEdit) return <>
+    <div className="stage-form">
+      <label className="field"><span>分析结论</span><textarea autoFocus className="min-h-48" value={revision} onChange={(event) => setRevision(event.target.value)} /></label>
+      <label className="field"><span>修改原因</span><input value={reason} onChange={(event) => setReason(event.target.value)} /></label>
     </div>
-  );
+    <StageFoot>
+      <button className="button-primary" type="button" disabled={disabled || !revision.trim()} onClick={() => void submit("修改", { human_revision: revision })}><Save />保存修改</button>
+      <button className="btn quiet" type="button" onClick={() => setShowEdit(false)}>取消</button>
+    </StageFoot>
+  </>;
+
+  const reviewed = output.review_status === "已接受" || output.review_status === "已修改";
+  return <StageFoot index={index} total={total} onTurn={onTurn}>
+    {reviewed ? <button className="btn" type="button" disabled={disabled} onClick={() => void submit("驳回")}><X />驳回重新分析</button> : <>
+      <button className="button-primary" type="button" disabled={disabled} onClick={() => void submit("接受", { human_revision: output.content })}><Check />接受</button>
+      <button className="btn" type="button" disabled={disabled} onClick={() => setShowEdit(true)}><Pencil />修改后确认</button>
+      <button className="btn quiet" type="button" disabled={disabled} onClick={() => void submit("驳回")}><X />驳回</button>
+    </>}
+    {onRerun && <button className="btn quiet" type="button" disabled={disabled} onClick={onRerun}><RefreshCw />重新形成此项</button>}
+  </StageFoot>;
 }
 
-
-/** 法律记忆沉淀：将已完成复核的分析作为可复用经验沉淀为法律记忆。
- * 这是既有能力（AnalysisPanel 曾提供）在重构后的恢复，非新增功能。 */
-function MemorySink({ caseId, workspace, issueUnit, output, busy, request }: {
-  caseId: number; issueUnit: WorkUnit | null; output: AIOutput; busy: string; request: Request;
-  workspace: CaseWorkspace;
-}) {
+/** 法律记忆沉淀：把复核过的分析整理成可复用的经验。 */
+function MemorySink({ workspace, issueUnit, output, busy, request }: { workspace: CaseWorkspace; issueUnit: WorkUnit | null; output: AIOutput; busy: string; request: Request }) {
   const flowUnit = issueUnit || workspace.work_units.find((u) => u.ai_output_id === output.id);
-  const [candidate, setCandidate] = useState<MemoryItem | null>(
-    workspace.memory_candidates?.find((m) => m.source_work_unit_id === flowUnit?.id) || null
-  );
+  const stored = workspace.memory_candidates?.find((item) => item.source_work_unit_id === flowUnit?.id);
+  const [created, setCreated] = useState<MemoryItem | null>(null);
+  const candidate = stored || created;
   const [generating, setGenerating] = useState(false);
+  const [problem, setProblem] = useState("");
   const [memoryEdit, setMemoryEdit] = useState<MemoryItem | null>(null);
 
-  if (!flowUnit) return null;
-  const reviewed = ["已接受", "已修改"].includes(output.review_status);
+  if (!flowUnit || !["已接受", "已修改"].includes(output.review_status)) return null;
 
   async function generateCandidate() {
     if (!flowUnit) return;
-    setGenerating(true);
+    setGenerating(true); setProblem("");
     try {
-      const created = await api<MemoryItem>(`/work-units/${flowUnit.id}/memory-candidate`, {
+      setCreated(await api<MemoryItem>(`/work-units/${flowUnit.id}/memory-candidate`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-      });
-      setCandidate(created);
-    } catch { /* 静默：依赖 WorkspaceAssistant 的审计端展示错误 */ }
+      }));
+    } catch (error) { setProblem(apiErrorMessage(error, "候选记录未能整理，请重试。")); }
     finally { setGenerating(false); }
   }
 
   async function decideCandidate(action: string, body: Record<string, unknown> = {}) {
     if (!candidate) return;
-    await request(`/memory/${candidate.id}/decision`, "POST", {
+    const ok = await request(`/memory/${candidate.id}/decision`, "POST", {
       action, reason: "人工核验法律分析后的经验沉淀决策。",
       title: candidate.title, rule_summary: candidate.rule_summary,
       decision_pattern: candidate.decision_pattern, category: candidate.category,
       ...body,
     });
+    if (ok) setMemoryEdit(null);
   }
 
-  return (
-    <div className="mt-5 border-t border-line pt-5">
-      <div className="mb-3 flex items-center gap-2">
-        <Sparkles size={14} className="text-[var(--ok)]" />
-        <h4 className="text-sm font-semibold text-ink">保存到法律记忆</h4>
-      </div>
-      {!reviewed ? <span className="text-xs text-ink-3">待律师复核</span> : !candidate ? (
-        <button className="button-secondary" type="button" disabled={Boolean(busy) || generating} onClick={() => void generateCandidate()}>
-          <Sparkles size={15} />{generating ? "整理中…" : "整理候选记录"}
-        </button>
-      ) : (
-        <div className="rounded-md border border-[var(--line2)] bg-[var(--none1)] p-4">
-          <div className="flex items-center gap-2">
-            <h5 className="font-medium text-ink">{candidate.title}</h5>
-            <StatusBadge status={candidate.status} />
-          </div>
-          <p className="mt-2 text-xs text-ink-2">{candidate.rule_summary}</p>
-          {candidate.status === "候选" && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button className="button-primary" type="button" disabled={Boolean(busy)} onClick={() => void decideCandidate("批准沉淀")}>确认保存</button>
-              <button className="button-secondary" type="button" disabled={Boolean(busy)} onClick={() => setMemoryEdit(candidate)}>编辑</button>
-              <button className="button-secondary" type="button" disabled={Boolean(busy)} onClick={() => void decideCandidate("忽略")}>忽略</button>
-            </div>
-          )}
-          {memoryEdit?.id === candidate.id && (
-            <div className="mt-3 space-y-2">
-              <input className="w-full rounded-md border border-line px-3 py-2 text-sm" value={memoryEdit.title} onChange={(e) => setMemoryEdit({ ...memoryEdit, title: e.target.value })} />
-              <textarea className="min-h-20 w-full rounded-md border border-line px-3 py-2 text-sm" value={memoryEdit.rule_summary} onChange={(e) => setMemoryEdit({ ...memoryEdit, rule_summary: e.target.value })} />
-              <button className="button-primary" type="button" disabled={Boolean(busy)} onClick={() => void decideCandidate("修改后沉淀", { title: memoryEdit.title, rule_summary: memoryEdit.rule_summary, decision_pattern: memoryEdit.decision_pattern, category: memoryEdit.category })}>保存修改</button>
-            </div>
-          )}
-        </div>
-      )}
+  const disabled = Boolean(busy);
+  return <details className="fold"><summary>保存到法律记忆</summary>
+    <div className="stage-sec">
+      {problem && <div role="alert" className="ban bad">{problem}</div>}
+      {!candidate ? <div><button className="btn" type="button" disabled={disabled || generating} onClick={() => void generateCandidate()}><Sparkles />{generating ? "整理中" : "整理候选记录"}</button></div> : <>
+        <p className="diff-head"><strong>{candidate.title}</strong><StatusBadge status={candidate.status} /></p>
+        <p>{candidate.rule_summary}</p>
+        {memoryEdit ? <div className="stage-form">
+          <label className="field"><span>标题</span><input value={memoryEdit.title} onChange={(event) => setMemoryEdit({ ...memoryEdit, title: event.target.value })} /></label>
+          <label className="field"><span>经验要点</span><textarea value={memoryEdit.rule_summary} onChange={(event) => setMemoryEdit({ ...memoryEdit, rule_summary: event.target.value })} /></label>
+          <div className="acts"><button className="button-primary" type="button" disabled={disabled} onClick={() => void decideCandidate("修改后沉淀", { title: memoryEdit.title, rule_summary: memoryEdit.rule_summary, decision_pattern: memoryEdit.decision_pattern, category: memoryEdit.category })}><Save />保存修改</button><button className="btn quiet" type="button" onClick={() => setMemoryEdit(null)}>取消</button></div>
+        </div> : candidate.status === "候选" && <div className="acts">
+          <button className="button-primary" type="button" disabled={disabled} onClick={() => void decideCandidate("批准沉淀")}><Check />确认保存</button>
+          <button className="btn" type="button" disabled={disabled} onClick={() => setMemoryEdit(candidate)}><Pencil />编辑</button>
+          <button className="btn quiet" type="button" disabled={disabled} onClick={() => void decideCandidate("忽略")}>忽略</button>
+        </div>}
+      </>}
     </div>
-  );
+  </details>;
 }

@@ -87,7 +87,7 @@ export function WorkspaceHome({ mode }: { mode?: WorkspaceMode }) {
   return <div className="desk">
     <section className="ov" aria-label="案件概况">
       <div className="ov-l">
-        <h1 className="ov-name">{corporate ? "企业法务工作台" : role === "lawyer" ? "执业律师工作台" : "工作台"}<time suppressHydrationWarning>{today}</time></h1>
+        <div className="ov-name"><h1>{corporate ? "企业法务工作台" : role === "lawyer" ? "执业律师工作台" : "工作台"}</h1><time suppressHydrationWarning>{today}</time></div>
         {loading ? <div className="huge is-wait" role="status"><Trio /><span>正在读取案件</span></div>
           : failed ? <div className="huge is-wait" role="alert"><Trio quiet /><span>案件读取失败</span></div>
           : headline ? <p className={`huge s-${headline.tone}`}><b className="n plate"><Count value={headline.count} /></b><span>{headline.lines[0]}<br />{headline.lines[1]}</span></p>

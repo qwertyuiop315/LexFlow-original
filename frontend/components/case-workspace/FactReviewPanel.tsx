@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Check, History, Save, X } from "lucide-react";
+import { Check, CircleAlert, Pencil, Save, X } from "lucide-react";
 import { operationId, type AIOutput, type CaseFact, type CaseWorkspace, type WorkUnit } from "@/lib/api";
-import { getWorkflowStepConfig, isRedactionPrerequisiteWorkUnit, isWorkUnitCurrentForMaterial } from "@/lib/workflow-config";
+import { isRedactionPrerequisiteWorkUnit, isWorkUnitCurrentForMaterial } from "@/lib/workflow-config";
+import { Nil } from "@/components/ui/Display";
 import { EntityCode } from "@/components/ui/ReasoningUI";
-import { EmptyState, PanelHeading, StatusBadge, WorkflowStageActions } from "./shared";
-import { SourceTag, VersionChip, WorkspaceCard } from "./primitives";
+import { Seg } from "@/components/ui/Slide";
+import { nextPending, recordTone, StatusBadge } from "./shared";
+import { Cells, Facts, StageFoot, StageHead, StepActions, StepBoard } from "./StepBoard";
 
 type Request = (path: string, method?: string, body?: unknown) => Promise<boolean>;
 
@@ -37,92 +39,24 @@ function factUnitFailure(unit?: WorkUnit) {
   };
 }
 
-function FactCard({
-  confirmed,
-  fact,
-  busy,
-  onReview,
-  onEdit,
-}: {
-  confirmed?: boolean;
-  fact: CaseFact;
-  busy: boolean;
-  onReview: (fact: CaseFact, action: string, humanFact?: string, reason?: string) => void;
-  onEdit: (fact: CaseFact) => void;
-}) {
-  return (
-    <article className={`workspace-card ${confirmed ? "border-[var(--ok)]" : ""}`}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <EntityCode kind="fact" id={fact.id} />
-          <span className="text-xs font-medium text-ink-3">{fact.category || "关键事实"}</span>
-          {confirmed && <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ok1)] px-2 py-0.5 text-[10px] text-[var(--ok2)]">已确认</span>}
-        </div>
-        <StatusBadge status={fact.status} />
-      </div>
-
-      <p className="mt-3 text-sm leading-7 text-ink-2">{fact.human_fact || fact.ai_fact}</p>
-
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs leading-5 text-ink-3">
-        <SourceTag>来源：{fact.source_document || "案件输入"}</SourceTag>
-        <span>置信度：{fact.confidence || "未标注"}</span>
-        <VersionChip label="事实" value={`V${fact.fact_version}`} />
-      </div>
-
-      {fact.status === "待确认" && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button className="button-primary" disabled={busy} onClick={() => onReview(fact, "接受", fact.ai_fact, "人工核验材料后确认该项事实。")}>
-            <Check size={15} />确认
-          </button>
-          <button className="button-secondary" disabled={busy} onClick={() => onEdit(fact)}>修改</button>
-          <button className="button-secondary" disabled={busy} onClick={() => onReview(fact, "驳回", "", "现有材料不足以支持该事实。")}>驳回</button>
-        </div>
-      )}
-    </article>
-  );
-}
-
+/** 每次整理都留底，可以翻回去看当时的草稿。 */
 function FactExtractionHistory({ outputs }: { outputs: AIOutput[] }) {
-  const [open, setOpen] = useState(false);
-  const [activeVersion, setActiveVersion] = useState<number | null>(null);
+  const [activeVersion, setActiveVersion] = useState<string | null>(null);
   if (outputs.length <= 1) return null;
-  const active = outputs.find((item) => item.version === activeVersion) || outputs[0];
-  return (
-    <div className="rounded-md border border-line bg-card">
-      <button type="button" className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left" onClick={() => setOpen((value) => !value)}>
-        <span className="flex items-center gap-2 text-sm font-medium text-ink">
-          <History size={15} className="text-ink-3" />
-          事实整理历史
-        </span>
-        <span className="text-xs text-ink-3">{outputs.length} 次生成 · 最新 G{outputs[0].version}</span>
-      </button>
-      {open && (
-        <div className="border-t border-line px-4 py-4">
-          <div className="flex flex-wrap gap-2">
-            {outputs.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveVersion(item.version)}
-                className={`version-chip ${item.version === active.version ? "version-chip-court" : ""}`}
-              >
-                <span className="text-ink-3">生成 G</span>
-                <span className="font-semibold">{item.version}</span>
-                {item.review_status && <span className="ml-1 text-[10px] text-ink-3">{item.review_status}</span>}
-              </button>
-            ))}
-          </div>
-          <pre className="ai-surface mt-3 max-h-64 overflow-auto whitespace-pre-wrap text-sm leading-6 text-ink-2">{active.reviewed_content || active.content}</pre>
-          <p className="mt-2 text-xs text-ink-3">生成于 {new Date(active.created_at).toLocaleString("zh-CN")} · 执行方式 {active.execution_mode === "llm" ? "大模型" : active.execution_mode === "fallback" ? "备用模式" : "未标注"}</p>
-        </div>
-      )}
+  const active = outputs.find((item) => String(item.version) === activeVersion) || outputs[0];
+  return <details className="fold">
+    <summary>事实整理历史，共 {outputs.length} 次</summary>
+    <div className="stage-sec">
+      <Seg small label="选择一次整理" value={String(active.version)} onChange={setActiveVersion} options={outputs.map((item) => ({ value: String(item.version), label: `G${item.version}` }))} />
+      <pre className="quote tall">{active.reviewed_content || active.content}</pre>
+      <p>{active.review_status ? `${active.review_status}，` : ""}生成于 {new Date(active.created_at).toLocaleString("zh-CN")}，执行方式：{active.execution_mode === "llm" ? "大模型" : active.execution_mode === "fallback" ? "备用模式" : "未标注"}</p>
     </div>
-  );
+  </details>;
 }
 
 export function FactReviewPanel({ caseId, workspace, busy, request, onAdvance }: { caseId: number; workspace: CaseWorkspace; busy: string; request: Request; onAdvance: () => void }) {
-  const step = getWorkflowStepConfig("fact_review");
-  const [editing, setEditing] = useState<CaseFact | null>(null);
+  const [activeId, setActiveId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [revision, setRevision] = useState("");
   const [reason, setReason] = useState("根据原始材料修订事实表述。");
   const factUnit = workspace.work_units.find((unit) => unit.code === "fact_extraction") as WorkUnit | undefined;
@@ -151,8 +85,21 @@ export function FactReviewPanel({ caseId, workspace, busy, request, onAdvance }:
     void request(`/cases/${caseId}/work-units/${factUnit.id}/run`).catch(() => undefined);
   }, [caseId, factUnit?.id, factUnit?.status, needsRun, redactionReady]);
 
-  const review = (fact: CaseFact, action: string, human_fact = "", revision_reason = "人工核验案件材料后作出判断。") => request(`/facts/${fact.id}/review`, "POST", { action, human_fact, reason: revision_reason });
-  const openEdit = (fact: CaseFact) => { setEditing(fact); setRevision(fact.human_fact || fact.ai_fact); setReason("根据原始材料修订事实表述。"); };
+  const orderedFacts = [...pending, ...confirmed, ...rejected];
+  const fact = orderedFacts.find((item) => item.id === activeId) || orderedFacts[0];
+  const at = orderedFacts.indexOf(fact);
+  const editing = Boolean(fact && editingId === fact.id);
+
+  function show(id: number) { setActiveId(id); setEditingId(null); }
+  async function review(item: CaseFact, action: string, human_fact = "", revision_reason = "人工核验案件材料后作出判断。") {
+    const next = nextPending(orderedFacts, item.id, (candidate) => candidate.status === "待确认");
+    // 确认后这条会换到「已确认」一组，先记住它，再翻到下一条待确认的
+    setActiveId(item.id);
+    const ok = await request(`/facts/${item.id}/review`, "POST", { action, human_fact, reason: revision_reason });
+    if (ok) { setEditingId(null); if (next) setActiveId(next); }
+    return ok;
+  }
+  function openEdit(item: CaseFact) { setActiveId(item.id); setEditingId(item.id); setRevision(item.human_fact || item.ai_fact); setReason("根据原始材料修订事实表述。"); }
 
   async function adoptAndAdvance() {
     const ok = await request(`/cases/${caseId}/facts/adopt`, "POST", {
@@ -162,75 +109,59 @@ export function FactReviewPanel({ caseId, workspace, busy, request, onAdvance }:
     if (ok) onAdvance();
   }
 
-  const orderedFacts = [...pending, ...confirmed, ...rejected];
+  const run = factUnit ? () => { void request(`/cases/${caseId}/work-units/${factUnit.id}/run`); } : undefined;
+  const tone = failure ? "miss" : workspace.facts_adopted ? "ok" : orderedFacts.length ? "near" : "none";
 
   return (
-    <section className="space-y-5">
-      <PanelHeading
-        title={step.title}
+    <StepBoard
+      tone={tone}
+      count={orderedFacts.length ? (pending.length || confirmed.length) : undefined}
+      unit={failure ? "事实整理失败" : !orderedFacts.length ? (isRunning ? "正在整理事实" : "尚无事实草稿") : pending.length ? "条事实待确认" : "条事实已确认"}
+      listLabel="事实清单"
+      items={orderedFacts.map((item) => ({ key: item.id, tone: recordTone(item.status), kicker: item.category || "关键事实", title: item.human_fact || item.ai_fact }))}
+      activeKey={fact?.id}
+      onSelect={(key) => show(Number(key))}
+      top={orderedFacts.length ? <Cells label="已确认事实" done={confirmed.length} total={confirmed.length + pending.length} /> : undefined}
+      foot={<StepActions
+        busy={Boolean(busy)}
+        runLabel={isRunning ? "正在整理事实" : workspace.facts_adopted ? "重新形成新草稿" : (factUnit?.status === "失败" || workspace.facts.length ? "重新整理事实" : "开始事实整理")}
+        runDisabled={!factUnit || isRunning || Boolean(failure && !failure.retryable)}
+        onRun={run}
+        confirmLabel="确认事实并进入争点梳理"
+        confirmedLabel={`已确认事实 V${workspace.case.fact_version}`}
+        confirmDisabled={!pending.length && !confirmed.length}
+        confirmed={workspace.facts_adopted}
+        onConfirm={() => { void adoptAndAdvance(); }}
+      />}
+    >
+      {failure && <div role="alert" className="ban bad"><CircleAlert /><span className="flex-1">{failure.message}</span>
+        {failure.retryable && run && <button className="btn sm" type="button" disabled={Boolean(busy)} onClick={run}>重试</button>}
+      </div>}
 
-        action={<WorkflowStageActions
-          busy={Boolean(busy)}
-          runLabel={isRunning ? "正在整理事实" : workspace.facts_adopted ? "重新形成新草稿" : (factUnit?.status === "失败" ? "重新整理事实" : "开始事实整理")}
-          runDisabled={!factUnit || isRunning || Boolean(failure && !failure.retryable)}
-          onRun={factUnit ? () => { void request(`/cases/${caseId}/work-units/${factUnit.id}/run`); } : undefined}
-          confirmLabel="确认事实并进入争点梳理"
-          confirmedLabel={`已确认事实 V${workspace.case.fact_version}`}
-          confirmDisabled={!pending.length && !confirmed.length}
-          confirmed={workspace.facts_adopted}
-          onConfirm={() => { void adoptAndAdvance(); }}
-        />}
-      />
-
-      <div className="flex flex-wrap gap-2 text-sm">
-        <VersionChip label="正式事实" value={workspace.case.fact_version > 0 ? `V${workspace.case.fact_version}` : "未发布"} tone="court" />
-        <VersionChip label="输入材料" value={workspace.case.material_version > 0 ? `V${workspace.case.material_version}` : "未发布"} />
-        <span className="status-badge status-pending">待人工确认 {pending.length}</span>
-        <span className="status-badge status-confirmed">已人工确认 {confirmed.length}</span>
-        <span className="status-badge status-expired">已驳回 {rejected.length}</span>
-      </div>
-
-      {failure && (
-        <div role="alert" className="flex flex-wrap items-start justify-between gap-3 rounded-md border-l-2 border-[var(--miss2)] bg-[var(--miss1)] px-4 py-3 text-sm text-[var(--miss2)]">
-          <span className="flex min-w-0 items-start gap-2">
-            <AlertTriangle className="mt-0.5 shrink-0" size={16} />
-            <span>
-              <strong className="block">事实整理失败</strong>
-              <span className="mt-0.5 block leading-6">{failure.message}</span>
-            </span>
-          </span>
-          {failure.retryable && factUnit && (
-            <button className="button-secondary shrink-0" type="button" disabled={Boolean(busy)} onClick={() => { void request(`/cases/${caseId}/work-units/${factUnit.id}/run`); }}>
-              重新整理事实
-            </button>
-          )}
+      {!fact ? <Nil title={failure ? "事实草稿尚未形成" : isRunning ? "正在从材料里整理事实" : redactionReady ? "尚未形成事实草稿" : "先确认材料脱敏，再整理事实"} /> : <div className="turn" key={fact.id}>
+        <StageHead kicker={<><EntityCode kind="fact" id={fact.id} />{fact.category || "关键事实"}</>} side={<StatusBadge status={fact.status} />} />
+        <div className="stage-cols">
+          {editing ? <div className="stage-form">
+            <label className="field"><span>事实表述</span><textarea autoFocus value={revision} onChange={(event) => setRevision(event.target.value)} /></label>
+            <label className="field"><span>修改原因</span><input value={reason} onChange={(event) => setReason(event.target.value)} /></label>
+          </div> : <div className="stage-sec">
+            <p className="stage-lead">{fact.human_fact || fact.ai_fact}</p>
+            {fact.human_fact && fact.human_fact !== fact.ai_fact && <details className="fold"><summary>查看系统原表述</summary><p className="quote">{fact.ai_fact}</p></details>}
+          </div>}
+          <aside className="note"><Facts items={[["来源", fact.source_document || "案件输入"], ["置信度", fact.confidence || "未标注"], ["事实版本", fact.fact_version > 0 ? `V${fact.fact_version}` : "未发布"], ["输入材料", workspace.case.material_version > 0 ? `V${workspace.case.material_version}` : "未发布"]]} /></aside>
         </div>
-      )}
-
+        <StageFoot index={at} total={orderedFacts.length} onTurn={(index) => show(orderedFacts[index].id)}>
+          {editing ? <>
+            <button className="button-primary" type="button" disabled={Boolean(busy) || !revision.trim()} onClick={() => void review(fact, "修改", revision, reason)}><Save />保存人工版本</button>
+            <button className="btn quiet" type="button" onClick={() => setEditingId(null)}>取消</button>
+          </> : fact.status === "待确认" && <>
+            <button className="button-primary" type="button" disabled={Boolean(busy)} onClick={() => void review(fact, "接受", fact.ai_fact, "人工核验材料后确认该项事实。")}><Check />确认</button>
+            <button className="btn" type="button" disabled={Boolean(busy)} onClick={() => openEdit(fact)}><Pencil />修改</button>
+            <button className="btn quiet" type="button" disabled={Boolean(busy)} onClick={() => void review(fact, "驳回", "", "现有材料不足以支持该事实。")}><X />驳回</button>
+          </>}
+        </StageFoot>
+      </div>}
       {latestOutput && <FactExtractionHistory outputs={factOutputs} />}
-
-      {!workspace.facts.length ? (
-        <EmptyState
-          title={failure ? "事实草稿尚未形成" : "尚未形成事实草稿"}
-
-        />
-      ) : (
-        <div className="space-y-3">{orderedFacts.map((fact) => <FactCard key={fact.id} fact={fact} confirmed={fact.status === "已确认"} busy={Boolean(busy)} onReview={review} onEdit={openEdit} />)}</div>
-      )}
-
-      {editing && (
-        <section className="workspace-card">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2"><EntityCode kind="fact" id={editing.id} /><h3 className="font-semibold text-ink">修改事实</h3></div>
-            <button title="关闭" onClick={() => setEditing(null)}><X size={18} /></button>
-          </div>
-          <textarea className="mt-4 min-h-28 w-full rounded-md border border-line px-3 py-2 text-sm leading-6 focus:border-ok" value={revision} onChange={(event) => setRevision(event.target.value)} />
-          <input className="mt-3 w-full rounded-md border border-line px-3 py-2 text-sm focus:border-ok" value={reason} onChange={(event) => setReason(event.target.value)} placeholder="填写修改原因" />
-          <button className="button-primary mt-3" onClick={() => void review(editing, "修改", revision, reason).then((ok) => ok && setEditing(null))}>
-            <Save size={16} />保存人工版本
-          </button>
-        </section>
-      )}
-    </section>
+    </StepBoard>
   );
 }

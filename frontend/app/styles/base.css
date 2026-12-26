@@ -75,6 +75,6 @@ main:focus-visible, h1:focus-visible, [role="dialog"]:focus-visible { outline: n
 }
 
 @media print {
-  .top, .rail, .app-shell::before { display: none !important; }
+  .top, .rail, .skip-to-content, .app-shell::before { display: none !important; }
   .app-content { padding: 0 !important; }
 }

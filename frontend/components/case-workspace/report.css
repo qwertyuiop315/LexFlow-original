@@ -1,0 +1,24 @@
+/* 法律意见书：正文是一张纸，便签放质检和版本；打印时只留正文。 */
+.opinion { max-width: 50rem; font-size: max(1.05rem, 15px); line-height: 1.95; overflow-wrap: anywhere; }
+.opinion > header { display: grid; gap: .5rem; padding-bottom: 1.5rem; border-bottom: 2px solid var(--ink); }
+.opinion > header h3 { font: 900 max(3.1rem, 32px)/1.1 var(--serif); letter-spacing: -.01em; }
+.opinion > header p { font-size: var(--t-lg); font-weight: 500; }
+.opinion > header ul { display: flex; flex-wrap: wrap; gap: .1rem 1.4rem; color: var(--ink2); font-size: var(--t-md); }
+.opinion section { padding-top: 1.9rem; scroll-margin-top: calc(var(--top) + .5rem); }
+.opinion section > h3 { margin-bottom: .7rem; font: 900 max(1.5rem, 19px)/1.35 var(--serif); }
+.opinion section > h4 { margin: 1rem 0 .2rem; font-size: max(1.1rem, 16px); line-height: 1.7; }
+.opinion section > p + p { margin-top: .55rem; }
+.opinion section > ul, .opinion section > ol { display: grid; gap: .35rem; padding-left: 1.7rem; list-style: disc; } .opinion section > ol { list-style: decimal; } .opinion section li::marker { color: var(--ok); font-weight: 600; }
+.opinion > footer { margin-top: 2.4rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--ink3); font-size: var(--t-sm); }
+.opinion-tools { min-height: 2.6rem; }
+.opinion-side { position: sticky; top: calc(var(--top) + 1rem); display: grid; gap: 1.2rem; }
+.opinion-side ul { display: grid; gap: .3rem; } .opinion-side li { display: flex; align-items: center; gap: .6rem; }
+.opinion-edit textarea { min-height: 32rem; max-height: none; line-height: 1.9; }
+
+@page { margin: 18mm 16mm; }
+@media print {
+  body:has(.opinion) :is(.case-head, .case-detail, .step-block, .opinion-tools, .opinion-side, .case-extra, .dossier, .context, .ban, .fold, .case-toast, .stage-foot) { display: none !important; }
+  body:has(.opinion) :is(.case-room, .case-room-body, .case-room-step, .step-board, .step-deck, .step-stage, .stage-cols, .turn) { display: block !important; padding: 0 !important; box-shadow: none !important; animation: none !important; container: none !important; }
+  .step-deck::before, .step-deck::after { display: none !important; }
+  .opinion { max-width: none; font-size: 11pt; } .opinion section { break-inside: auto; } .opinion h3, .opinion h4 { break-after: avoid; }
+}

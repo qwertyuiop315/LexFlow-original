@@ -1,12 +1,14 @@
 "use client";
 
-import { type ChangeEvent, useEffect, useMemo, useState } from "react";
-import { Download, Eye, FileText, FileUp, RefreshCw, Trash2 } from "lucide-react";
-import { api, type CaseFact, type DocumentItem, type RedactionRecord } from "@/lib/api";
-import { MAX_UPLOAD_SIZE_LABEL } from "@/lib/upload-policy";
+import { type ChangeEvent, useMemo, useState } from "react";
 import Link from "next/link";
-import { RedactionWorkspace } from "./RedactionWorkspace";
-import { EmptyState, PanelHeading } from "./shared";
+import { Check, ChevronRight, Download, Eye, FileUp, ShieldCheck, Trash2 } from "lucide-react";
+import type { CaseFact, DocumentItem, RedactionRecord } from "@/lib/api";
+import type { Tone } from "@/lib/tone";
+import { Nil } from "@/components/ui/Display";
+import { RedactionStage, useRedaction } from "./RedactionWorkspace";
+import { PanelNotes } from "./shared";
+import { Cells, StageHead, StepBoard } from "./StepBoard";
 
 const documentStatusLabel: Record<string, string> = {
   uploaded: "已上传",
@@ -27,26 +29,21 @@ function latestRecordByDocument(records: RedactionRecord[]) {
   return result;
 }
 
-function redactionLabel(record: RedactionRecord | undefined) {
-  if (!record) return "未检测";
-  if (record.status === "confirmed" && record.source_current) return "已确认";
-  if (record.status === "failed") return "失败";
-  if (!record.source_current || ["stale", "superseded", "cancelled"].includes(record.status)) return "已失效";
-  return "待审阅";
+const isDone = (record?: RedactionRecord) => Boolean(record && record.status === "confirmed" && record.source_current);
+
+function materialState(item: DocumentItem, record?: RedactionRecord): { label: string; tone: Tone } {
+  if (["parse_failed", "analysis_failed"].includes(item.processing_status)) return { label: documentStatusLabel[item.processing_status], tone: "miss" };
+  if (!record) return { label: "未检测", tone: "none" };
+  if (isDone(record)) return { label: "已确认", tone: "ok" };
+  if (record.status === "failed") return { label: "识别失败", tone: "miss" };
+  if (record.status === "cancelled") return { label: "已取消", tone: "near" };
+  if (!record.source_current || ["stale", "superseded"].includes(record.status)) return { label: "已失效", tone: "miss" };
+  return { label: "待审阅", tone: "near" };
 }
 
-export function MaterialsPanel({
-  caseId,
-  rawFacts,
-  documents,
-  facts,
-  busy,
-  onUpload,
-  onDownload,
-  onDelete,
-  onWorkspaceReload,
-  onContinue,
-}: {
+const CHIP: Record<Tone, string> = { ok: "ok", near: "near", miss: "miss", draft: "", none: "" };
+
+export function MaterialsPanel({ caseId, rawFacts, documents, facts, busy, onUpload, onDownload, onDelete, onWorkspaceReload, onContinue }: {
   caseId: number;
   rawFacts: string;
   documents: DocumentItem[];
@@ -58,90 +55,74 @@ export function MaterialsPanel({
   onWorkspaceReload: () => Promise<boolean>;
   onContinue: () => void;
 }) {
-  const derivedDocuments = useMemo(() => documents.filter(item => item.processing_status === "derived" || item.parsed_json.source_type === "verified_legal_document"), [documents]);
-  const sourceDocuments = useMemo(() => documents.filter(item => !derivedDocuments.includes(item)), [documents, derivedDocuments]);
-  const firstReadableId = sourceDocuments.find((item) => Boolean(item.raw_text?.trim()))?.id ?? sourceDocuments[0]?.id ?? null;
-  const [selectedDocumentId, setSelectedDocumentId] = useState<number | null>(firstReadableId);
-  const [records, setRecords] = useState<RedactionRecord[]>([]);
-  const [redactionRefreshKey, setRedactionRefreshKey] = useState(0);
-  const [redetectingId, setRedetectingId] = useState<number | null>(null);
-  const [listError, setListError] = useState("");
-  const latestRecords = useMemo(() => latestRecordByDocument(records), [records]);
+  const derived = useMemo(() => documents.filter((item) => item.processing_status === "derived" || item.parsed_json.source_type === "verified_legal_document"), [documents]);
+  const sources = useMemo(() => documents.filter((item) => !derived.includes(item)), [documents, derived]);
+  const [activeId, setActiveId] = useState<number | null>(null);
+  const active = sources.find((item) => item.id === activeId) || sources.find((item) => Boolean(item.raw_text?.trim())) || sources[0];
+  const redaction = useRedaction({ caseId, rawFacts, documents: sources, document: active, onWorkspaceReload });
+  const latest = useMemo(() => latestRecordByDocument(redaction.records), [redaction.records]);
 
-  useEffect(() => {
-    if (!sourceDocuments.some((item) => item.id === selectedDocumentId)) setSelectedDocumentId(firstReadableId);
-  }, [sourceDocuments, firstReadableId, selectedDocumentId]);
+  const states = sources.map((item) => ({ item, state: materialState(item, latest.get(item.id)) }));
+  const waiting = states.filter(({ state }) => state.tone !== "ok");
+  const others = waiting.filter(({ item }) => item.id !== active?.id && Boolean(item.raw_text?.trim()));
+  const working = Boolean(busy) || Boolean(redaction.busy);
 
-  function selectDocument(id: number) {
-    setSelectedDocumentId(id);
-    window.requestAnimationFrame(() => document.getElementById("redaction-review")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  async function confirm() {
+    if (redaction.confirmed) { if (others[0]) setActiveId(others[0].item.id); else onContinue(); return; }
+    if (!await redaction.confirm()) return;
+    // 还有别的材料没确认就先看下一份，全部确认了再进入事实整理
+    if (others[0]) setActiveId(others[0].item.id); else onContinue();
   }
 
-  async function redetect(item: DocumentItem) {
-    if (!item.raw_text?.trim()) return;
-    setSelectedDocumentId(item.id);
-    setRedetectingId(item.id);
-    setListError("");
-    try {
-      await api(`/cases/${caseId}/redactions/detect`, { method: "POST", body: JSON.stringify({ document_id: item.id, force: true }) });
-      await onWorkspaceReload();
-      setRedactionRefreshKey((value) => value + 1);
-    } catch (error) {
-      setListError(error instanceof Error ? error.message : "重新检测未完成，请重试。");
-    } finally {
-      setRedetectingId(null);
-    }
-  }
+  const name = active ? active.original_filename || active.filename : "";
+  const legacy = active ? ["legacy_local", "inline_text", "case_raw_facts"].includes(active.storage_provider) : false;
+  const record = active ? latest.get(active.id) : undefined;
+  const state = active ? materialState(active, record) : null;
+  const cited = active ? facts.filter((fact) => fact.source_document === name || fact.source_document === active.filename).length : 0;
+  const tone: Tone = !sources.length ? "none" : states.some(({ state: { tone: current } }) => current === "miss") ? "miss" : waiting.length ? "near" : "ok";
 
-  return (
-    <section className="space-y-4">
-      <PanelHeading
-        title="材料与脱敏"
-
-        action={<label className="button-secondary cursor-pointer"><FileUp size={16} />{busy === "upload" ? "正在上传" : "上传材料"}<input className="hidden" type="file" accept=".txt,.pdf,.docx,.jpg,.jpeg,.png,.webp" onChange={onUpload} /></label>}
-      />
-
-      {listError && <div className="feedback-state border-[var(--miss)] bg-[var(--miss1)] text-[var(--miss2)]">{listError}</div>}
-
-      <div className="materials-review-layout">
-        <aside className="min-w-0 overflow-hidden rounded-lg border border-line bg-card shadow-sm">
-          <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
-            <h2 className="text-sm font-semibold text-ink">案件材料</h2>
-            <span className="text-xs text-ink-3">{sourceDocuments.length} 份</span>
-          </div>
-          {!sourceDocuments.length ? <div className="p-3"><EmptyState title="暂无案件材料"  /></div> : <div className="material-list-scroll">
-            {sourceDocuments.map((item) => {
-              const legacy = ["legacy_local", "inline_text", "case_raw_facts"].includes(item.storage_provider);
-              const sourceName = item.original_filename || item.filename;
-              const record = latestRecords.get(item.id);
-              const selected = selectedDocumentId === item.id;
-              const citations = facts.filter((fact) => fact.source_document === sourceName || fact.source_document === item.filename).length;
-              return <div key={item.id} className={`border-b border-line last:border-b-0 ${selected ? "bg-[var(--ok1)]" : "hover:bg-[var(--sunk)]"}`}>
-                <button type="button" className="flex w-full min-w-0 items-start gap-2 px-3 py-3 text-left" onClick={() => selectDocument(item.id)}>
-                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[var(--ok1)] text-[var(--ok)]"><FileText size={16} /></span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-ink">{sourceName}</span>
-                    <span className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-[11px] text-ink-3"><span>{item.file_type?.toUpperCase() || "文件"}</span><span>{documentStatusLabel[item.processing_status] || (item.raw_text ? "已解析" : "待解析")}</span><span>{record ? `R${record.version}` : "R0"}</span></span>
-                    {item.parsed_json.requires_review === true && <span className="mt-1 block text-[11px] text-near-2">OCR 已识别 · 请核对文字</span>}
-                    <span className="mt-1 flex items-center gap-2"><span className={`badge-compact ${record?.status === "confirmed" && record.source_current ? "bg-[var(--ok1)] text-[var(--ok2)]" : "bg-[var(--near1)] text-[var(--near2)]"}`}>{redactionLabel(record)}</span><span className="text-[11px] text-ink-3">事实引用 {citations}</span></span>
-                  </span>
-                </button>
-                <div className="flex items-center gap-1 border-t border-line px-3 py-2">
-                  <button className="button-ghost h-8 w-8 p-0" type="button" title="查看并审阅" aria-label={`查看 ${sourceName}`} onClick={() => selectDocument(item.id)}><Eye size={14} /></button>
-                  <button className="button-ghost h-8 w-8 p-0" type="button" title="重新检测" aria-label={`重新检测 ${sourceName}`} disabled={Boolean(busy) || redetectingId !== null || !item.raw_text?.trim()} onClick={() => void redetect(item)}><RefreshCw size={14} className={redetectingId === item.id ? "animate-spin" : ""} /></button>
-                  {!legacy && <button className="button-ghost h-8 w-8 p-0" type="button" title="下载材料" aria-label={`下载 ${sourceName}`} disabled={Boolean(busy)} onClick={() => onDownload(item)}><Download size={14} /></button>}
-                  <button className="button-ghost ml-auto h-8 w-8 p-0 text-[var(--miss2)]" type="button" title="删除材料" aria-label={`删除 ${sourceName}`} disabled={Boolean(busy)} onClick={() => onDelete(item)}><Trash2 size={14} /></button>
-                </div>
-              </div>;
-            })}
-          </div>}
-        </aside>
-
-        <div id="redaction-review" className="min-w-0">
-          <RedactionWorkspace caseId={caseId} rawFacts={rawFacts} documents={sourceDocuments} selectedDocumentId={selectedDocumentId} onSelectedDocumentChange={setSelectedDocumentId} refreshKey={redactionRefreshKey} onRecordsChange={setRecords} onWorkspaceReload={onWorkspaceReload} onContinue={onContinue} />
+  return <>
+    <StepBoard
+      tone={tone}
+      count={sources.length ? (waiting.length || sources.length) : undefined}
+      unit={!sources.length ? "尚无案件材料" : waiting.length ? "份材料待脱敏" : "份材料已脱敏"}
+      listLabel="案件材料"
+      items={states.map(({ item, state: { label, tone: current } }) => ({ key: item.id, tone: current, title: item.original_filename || item.filename, value: label }))}
+      activeKey={active?.id}
+      onSelect={(key) => setActiveId(Number(key))}
+      top={sources.length ? <Cells label="已确认脱敏" done={sources.length - waiting.length} total={sources.length} /> : undefined}
+      foot={<>
+        {active && <button className="btn step-go" type="button" disabled={working || (!redaction.confirmed && !redaction.canConfirm)} onClick={() => void confirm()}>
+          <Check />{redaction.confirmed ? (others.length ? "看下一份待确认的材料" : "已确认，进入事实确认") : (others.length ? "确认脱敏，看下一份" : "确认脱敏并进入事实确认")}<ChevronRight />
+        </button>}
+        <div className="row">
+          <label className="btn glass cursor-pointer" aria-disabled={working}><FileUp />{busy === "upload" ? "正在上传" : "上传材料"}<input className="sr-only" type="file" disabled={working} accept=".txt,.pdf,.docx,.jpg,.jpeg,.png,.webp" onChange={onUpload} /></label>
+          {redaction.canAddCaseFacts && <button className="btn glass" type="button" disabled={working} onClick={() => void redaction.addCaseFactsSource()}><ShieldCheck />纳入原始事实</button>}
         </div>
-      </div>
-      {derivedDocuments.length > 0 && <section className="workspace-card" aria-label="案件文书归档"><h2 className="mb-3 text-sm font-semibold">文书归档 · {derivedDocuments.length} 份</h2><div className="grid gap-3">{derivedDocuments.map(item => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-3"><span className="min-w-0 break-all text-sm">{item.original_filename || item.filename}</span><div className="flex flex-wrap gap-2">{typeof item.parsed_json.report_id === "string" && <Link className="button-secondary" href={`/legal-docs?report=${item.parsed_json.report_id}&matter=${caseId}`}><Eye size={14} />查看文书</Link>}<button className="button-secondary" disabled={Boolean(busy)} onClick={() => onDownload(item)}><Download size={14} />下载</button></div></div>)}</div></section>}
-    </section>
-  );
+      </>}
+    >
+      {!active || !state ? <><PanelNotes problem={redaction.error} notice={redaction.notice} /><Nil title="上传 TXT、PDF、DOCX 或图片，先脱敏再整理事实" /></> : <div className="turn" key={active.id}>
+        <StageHead
+          kicker={<>{active.file_type?.toUpperCase() || "文件"}<span>{documentStatusLabel[active.processing_status] || (active.raw_text ? "已解析" : "待解析")}</span>{record && <span>脱敏 R{record.version}</span>}<span>事实引用 {cited} 处</span></>}
+          title={name}
+          side={<>
+            <span className={`chip ${CHIP[state.tone]}`}>{state.label}</span>
+            {!legacy && <button className="icon-button" type="button" title="下载材料" aria-label={`下载 ${name}`} disabled={Boolean(busy)} onClick={() => onDownload(active)}><Download /></button>}
+            <button className="icon-button" type="button" title="删除材料" aria-label={`删除 ${name}`} disabled={working} onClick={() => onDelete(active)}><Trash2 /></button>
+          </>}
+        />
+        {active.parsed_json.requires_review === true && <div className="ban">OCR 已识别，请核对文字。</div>}
+        <RedactionStage document={active} redaction={redaction} />
+      </div>}
+    </StepBoard>
+
+    {derived.length > 0 && <section className="dossier" data-open="true" aria-label="案件文书归档">
+      <header><h2>已归档 {derived.length} 份文书</h2></header>
+      <ul className="stage-lines">{derived.map((item) => <li key={item.id}>
+        <span className="flex-1 min-w-0 break-all">{item.original_filename || item.filename}</span>
+        {typeof item.parsed_json.report_id === "string" && <Link className="btn sm" href={`/legal-docs?report=${item.parsed_json.report_id}&matter=${caseId}`}><Eye />查看文书</Link>}
+        <button type="button" className="btn sm" disabled={Boolean(busy)} onClick={() => onDownload(item)}><Download />下载</button>
+      </li>)}</ul>
+    </section>}
+  </>;
 }

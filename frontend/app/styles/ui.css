@@ -30,6 +30,8 @@
 .btn.glass { background: rgba(255, 255, 255, .17); box-shadow: none; color: #fff; }
 .btn.glass:hover:not(:disabled) { background: #fff; color: var(--ink); }
 .button-primary:disabled, .button-secondary:disabled, .button-ghost:disabled, .button-danger:disabled, .btn:disabled { opacity: .42; }
+.btn[aria-disabled="true"] { opacity: .42; pointer-events: none; }
+.btn:has(input:focus-visible) { outline: 2px solid var(--ok); outline-offset: 2px; }
 .button-primary svg, .button-secondary svg, .button-ghost svg, .button-danger svg, .btn svg { flex: none; width: 1.15rem; height: 1.15rem; transition: transform .4s var(--back); }
 .button-primary:hover:not(:disabled) svg:last-child:not(:first-child), .btn:hover:not(:disabled) svg:last-child:not(:first-child) { transform: translateX(.25rem); }
 .icon-button, .row-menu-trigger, .x {

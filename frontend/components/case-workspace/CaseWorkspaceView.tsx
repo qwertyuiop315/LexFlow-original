@@ -1,15 +1,15 @@
 "use client";
 
-import { type ChangeEvent, useEffect, useRef, useState } from "react";
-import { AlertTriangle, X } from "lucide-react";
+import { type ChangeEvent, type CSSProperties, useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { api, apiErrorMessage, downloadApiFile, idempotentMutation, isNetworkError, type CaseWorkspace, type DocumentItem } from "@/lib/api";
-import { getNextWorkflowStep, getWorkflowStepConfig, getWorkflowStepState, type WorkflowStepCode } from "@/lib/workflow-config";
+import { WORKFLOW_STEPS, getNextWorkflowStep, getWorkflowStepConfig, getWorkflowStepState, type WorkflowStepCode } from "@/lib/workflow-config";
 import { uploadValidationError } from "@/lib/upload-policy";
-import {
-  CaseInfoDrawer, ContextRail, ReasoningRail, ReasoningWorkbenchLayout,
-} from "@/components/reasoning-workbench";
+import { CaseInfoDrawer, ContextRail } from "@/components/reasoning-workbench";
 import { useConfirmation } from "@/components/ConfirmationProvider";
-import { CaseStatusBar } from "./CaseStatusBar";
+import { Pip } from "@/components/ui/Display";
+import { Rail } from "@/components/shell/Rail";
+import { CaseStatusBar, useStageInfo } from "./CaseStatusBar";
 import { WorkspaceAssistant } from "./WorkspaceAssistant";
 import { CaseHeader } from "./CaseHeader";
 import { CaseOverviewPanel } from "./CaseOverviewPanel";
@@ -22,7 +22,10 @@ import { IssueWorkbench } from "./IssueWorkbench";
 import { ReportPanel } from "./ReportPanel";
 import { ControlledReasoningPanel } from "./ControlledReasoningPanel";
 import { VersionHistoryPanel } from "./VersionHistoryPanel";
-import { useTransientNotice, WorkspaceFeedback } from "./shared";
+import { useTransientNotice, visualStateMeta, WorkspaceFeedback } from "./shared";
+import "./workspace.css";
+
+const CONTEXT_KEY = "lexflow:context-rail-collapsed";
 
 function requestErrorMessage(error: unknown) {
   if (!(error instanceof Error)) return "操作未完成，请重试。";
@@ -30,26 +33,44 @@ function requestErrorMessage(error: unknown) {
   return apiErrorMessage(error, "操作未完成，请重试。");
 }
 
-const staleReasonLabels: Record<string, string> = {
-  material_version_changed: "材料正式版本已变化",
-  fact_version_changed: "事实正式版本已变化",
-  issue_version_changed: "争点正式版本已变化",
-};
-
 export function CaseWorkspaceView({ caseId, workspace, activeStep, supplementalLoaded, onStepChange, onReload }: {
   caseId: number; workspace: CaseWorkspace; activeStep: WorkflowStepCode; supplementalLoaded: boolean; onStepChange: (step: WorkflowStepCode) => void; onReload: (options?: { silent?: boolean }) => Promise<boolean>;
 }) {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
-  const [notice, setNotice] = useTransientNotice();
+  const [notice, setNotice] = useTransientNotice(5000);
   const [caseInfoOpen, setCaseInfoOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
+  const [contextOpen, setContextOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const stage = useStageInfo(caseId, workspace);
   const requestLock = useRef(false);
   const reloadRef = useRef(onReload);
+  // 面板等接口返回后才翻页，那时手里的 workspace 已经是旧的，判断一律读最新的
+  const latest = useRef(workspace);
+  latest.current = workspace;
   const [transition, setTransition] = useState<{ target: WorkflowStepCode; reasons: string[] } | null>(null);
   const confirmAction = useConfirmation();
 
   useEffect(() => { reloadRef.current = onReload; }, [onReload]);
+
+  // 换步骤后从头看起
+  const firstStep = useRef(true);
+  useEffect(() => {
+    if (firstStep.current) { firstStep.current = false; return; }
+    window.scrollTo({ top: 0 });
+  }, [activeStep]);
+
+  // 宽屏记住「案件依据」是否展开；窄屏它是盖在页面上的抽屉，不自动弹出。
+  useEffect(() => {
+    if (window.innerWidth >= 1280 && window.localStorage.getItem(CONTEXT_KEY) === "false") setContextOpen(true);
+  }, []);
+
+  function toggleContext() {
+    const next = !contextOpen;
+    setContextOpen(next);
+    if (window.innerWidth >= 1280) window.localStorage.setItem(CONTEXT_KEY, String(!next));
+  }
 
   // A mutation can commit before the full workspace projection is available.
   // Render's cold-start latency must not turn a committed review into a
@@ -182,6 +203,7 @@ export function CaseWorkspaceView({ caseId, workspace, activeStep, supplementalL
 
   function transitionReasons(target: WorkflowStepCode) {
     const reasons: string[] = [];
+    const workspace = latest.current;
     const state = getWorkflowStepState(workspace, target);
     if (state === "failed") reasons.push("该阶段最近一次处理失败，需要重新运行或检查服务状态。");
     if (target === "fact_review" && workspace.workflow_state?.blockers.some((item) => item.code === "REDACTION_REQUIRED")) {
@@ -207,51 +229,57 @@ export function CaseWorkspaceView({ caseId, workspace, activeStep, supplementalL
 
   const historyRefreshKey = `${workspace.case.material_version}:${workspace.case.fact_version}:${workspace.case.issue_version}:${workspace.case.analysis_version}:${workspace.case.report_version}`;
 
+  const steps = WORKFLOW_STEPS.filter((step) => workspace.case.workflow_mode === "ai_case" || !["legal_research", "case_retrieval"].includes(step.code));
+  const at = steps.findIndex((step) => step.code === activeStep);
+  const previous = steps[at - 1];
+  const following = steps[at + 1];
+  const progress = stage?.progress_percent;
+
   return (
     <>
-      <ReasoningWorkbenchLayout
-        header={<CaseHeader workspace={workspace} activeStep={activeStep} busy={Boolean(busy)} focusMode={focusMode} onToggleFocus={() => setFocusMode((v) => !v)} onOpenCaseInfo={() => setCaseInfoOpen(true)} onRefreshFacts={undefined} />}
-        reasoningRail={({ collapsed, onToggle }) => <ReasoningRail workspace={workspace} activeStep={activeStep} onChange={(step) => goToStep(step)} collapsed={collapsed} onToggle={onToggle} />}
-        contextRail={({ collapsed, onToggle }) => <ContextRail workspace={workspace} activeStep={activeStep} collapsed={collapsed} onToggle={onToggle} />}
-        compactRails={false}
-        focusMode={focusMode}
-      >
+      <div className="case-room" data-context={contextOpen}>
+        <CaseHeader workspace={workspace} activeStep={activeStep} steps={steps} stage={stage} detailOpen={detailOpen} onToggleDetail={() => setDetailOpen((value) => !value)}
+          contextOpen={contextOpen} onToggleContext={toggleContext} focusMode={focusMode} onToggleFocus={() => setFocusMode((value) => !value)}
+          onOpenCaseInfo={() => setCaseInfoOpen(true)} onStepChange={(step) => goToStep(step)} />
+        {detailOpen && <CaseStatusBar workspace={workspace} stage={stage} activeStep={activeStep} onStepChange={(step) => goToStep(step)} />}
         <WorkspaceFeedback loading={Boolean(busy) && busy !== "reload"} error={error} notice={notice} onRetry={() => void reloadWorkspace()} />
 
-        {/* Layer 1: Default Work Layer — case status bar + main step content */}
-        <CaseStatusBar caseId={caseId} workspace={workspace} activeStep={activeStep} onStepChange={(step) => goToStep(step)} />
+        <div className="case-room-body">
+          <div className="case-room-step" key={activeStep}>
+            {activeStep === "case_input" && <CaseOverviewPanel workspace={workspace} onNext={(step) => goToStep(step)} />}
+            {activeStep === "materials" && <MaterialsPanel caseId={caseId} rawFacts={workspace.case.raw_facts} documents={workspace.documents} facts={workspace.facts} busy={busy} onUpload={upload} onDownload={(item) => void download(item)} onDelete={(item) => void remove(item)} onWorkspaceReload={onReload} onContinue={() => window.setTimeout(() => goToStep("fact_review"))} />}
+            {activeStep === "fact_review" && <FactReviewPanel caseId={caseId} workspace={workspace} busy={busy} request={request} onAdvance={() => goToStep(nextStep || "issue_review", false)} />}
+            {activeStep === "issue_review" && <IssueReviewPanel caseId={caseId} workspace={workspace} busy={busy} request={request} onAdvance={() => goToStep(nextStep || "legal_research", false)} />}
+            {activeStep === "legal_research" && workspace.case.workflow_mode === "ai_case" && <LegalResearchReviewPanel caseId={caseId} workspace={workspace} onWorkspaceReload={onReload} onReturnToIssues={() => goToStep("issue_review", false)} onAdvance={() => goToStep(nextStep || "case_retrieval", false)} />}
+            {activeStep === "case_retrieval" && workspace.case.workflow_mode === "ai_case" && <CaseRetrievalReviewPanel caseId={caseId} workspace={workspace} autoPrepareAllowed={supplementalLoaded} onWorkspaceReload={onReload} onAdvance={() => goToStep(nextStep || "legal_analysis", false)} />}
+            {activeStep === "legal_analysis" && <IssueWorkbench caseId={caseId} workspace={workspace} busy={busy} request={request} onWorkspaceReload={onReload} onAdvance={() => goToStep("report", false)} />}
+            {activeStep === "report" && <><ReportPanel caseId={caseId} workspace={workspace} busy={busy} request={request} onBackToAnalysis={() => goToStep("legal_analysis", false)} /><div className="case-extra"><ControlledReasoningPanel caseId={caseId} workspace={workspace} onWorkspaceReload={onReload} /><VersionHistoryPanel caseId={caseId} refreshKey={historyRefreshKey} /></div></>}
+          </div>
+          {contextOpen && <ContextRail workspace={workspace} activeStep={activeStep} onClose={toggleContext} />}
+        </div>
 
-        {workspace.workflow_state?.stale_outputs?.length ? (
-          <details className="rounded-md border border-[var(--near)] bg-[var(--near1)] px-3 py-2 text-xs text-[var(--near2)]">
-            <summary className="cursor-pointer font-medium">{workspace.workflow_state.stale_outputs.length} 项产物需更新</summary>
-          </details>
-        ) : null}
-
-        {/* Main step content */}
-        {activeStep === "case_input" && <CaseOverviewPanel workspace={workspace} onNext={(step) => goToStep(step)} />}
-        {activeStep === "materials" && <MaterialsPanel caseId={caseId} rawFacts={workspace.case.raw_facts} documents={workspace.documents} facts={workspace.facts} busy={busy} onUpload={upload} onDownload={(item) => void download(item)} onDelete={(item) => void remove(item)} onWorkspaceReload={onReload} onContinue={() => goToStep("fact_review")} />}
-        {activeStep === "fact_review" && <FactReviewPanel caseId={caseId} workspace={workspace} busy={busy} request={request} onAdvance={() => goToStep(nextStep || "issue_review", false)} />}
-        {activeStep === "issue_review" && <IssueReviewPanel caseId={caseId} workspace={workspace} busy={busy} request={request} onAdvance={() => goToStep(nextStep || "legal_research", false)} />}
-        {activeStep === "legal_research" && workspace.case.workflow_mode === "ai_case" && <LegalResearchReviewPanel caseId={caseId} workspace={workspace} onWorkspaceReload={onReload} onReturnToIssues={() => goToStep("issue_review", false)} onAdvance={() => goToStep(nextStep || "case_retrieval", false)} />}
-        {activeStep === "case_retrieval" && workspace.case.workflow_mode === "ai_case" && <CaseRetrievalReviewPanel caseId={caseId} workspace={workspace} autoPrepareAllowed={supplementalLoaded} onWorkspaceReload={onReload} onAdvance={() => goToStep(nextStep || "legal_analysis", false)} />}
-        {activeStep === "legal_analysis" && <IssueWorkbench caseId={caseId} workspace={workspace} busy={busy} request={request} onWorkspaceReload={onReload} onAdvance={() => goToStep("report", false)} />}
-        {activeStep === "report" && <><ReportPanel caseId={caseId} workspace={workspace} busy={busy} request={request} onBackToAnalysis={() => goToStep("legal_analysis", false)} /><ControlledReasoningPanel caseId={caseId} workspace={workspace} onWorkspaceReload={onReload} /><VersionHistoryPanel caseId={caseId} refreshKey={historyRefreshKey} /></>}
-
-        {/* Workspace assistant — evidence/timeline/risk/AI trail/versions */}
         <WorkspaceAssistant caseId={caseId} workspace={workspace} />
-      </ReasoningWorkbenchLayout>
+      </div>
+
+      <Rail label="案件办理流程"
+        lead={<span className="case-ring" role="img" aria-label={progress === undefined ? "正在读取办理进度" : `办理进度 ${progress}%`} style={{ "--p": progress ?? 0 } as CSSProperties}><b>{progress ?? "—"}</b></span>}
+        items={steps.map((step) => {
+          const meta = visualStateMeta[getWorkflowStepState(workspace, step.code)];
+          return { key: step.code, label: step.title, title: `${step.title}：${meta.label}`, tone: meta.tone, current: step.code === activeStep, onSelect: () => goToStep(step.code) };
+        })}
+        prev={previous ? { label: `上一步：${previous.title}`, onSelect: () => goToStep(previous.code) } : null}
+        next={following ? { label: following.title, ariaLabel: `下一步：${following.title}`, onSelect: () => goToStep(following.code) } : null} />
 
       {transition && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/30 p-4" role="dialog" aria-modal="true" aria-labelledby="transition-title">
-          <div className="w-full max-w-lg rounded-lg border border-line bg-card p-5 shadow-xl">
-            <div className="flex items-start justify-between gap-4">
-              <div><h2 id="transition-title" className="text-lg font-semibold text-ink">当前步骤还有待处理项</h2></div>
-              <button type="button" className="button-ghost h-8 w-8 p-0" aria-label="关闭提示" onClick={() => setTransition(null)}><X size={16} /></button>
-            </div>
-            <div className="mt-4 space-y-2 rounded-md bg-[var(--near1)] p-3 text-sm text-[var(--near2)]">{transition.reasons.map((reason) => <div className="flex items-start gap-2" key={reason}><AlertTriangle size={14} className="mt-1 shrink-0" /><span>{reason}</span></div>)}</div>
-            <div className="mt-5 flex flex-wrap justify-end gap-2">
+        <div className="confirmation-layer" role="dialog" aria-modal="true" aria-labelledby="transition-title">
+          <button type="button" className="confirmation-backdrop" aria-label="关闭提示" tabIndex={-1} onClick={() => setTransition(null)} />
+          <div className="confirmation-dialog">
+            <button type="button" className="x" aria-label="关闭提示" onClick={() => setTransition(null)}><X /></button>
+            <div className="confirmation-copy"><h2 id="transition-title"><Pip tone="near" />当前步骤还有待处理项</h2></div>
+            <ul className="case-reasons">{transition.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
+            <div className="confirmation-actions">
               <button type="button" className="button-secondary" onClick={() => setTransition(null)}>返回修改</button>
-              <button type="button" className="button-primary" onClick={() => { const target = transition.target; setTransition(null); onStepChange(target); }}>先查看{getWorkflowStepConfig(transition.target).title}</button>
+              <button type="button" className="button-primary" autoFocus onClick={() => { const target = transition.target; setTransition(null); onStepChange(target); }}>先查看{getWorkflowStepConfig(transition.target).title}</button>
             </div>
           </div>
         </div>
