@@ -1,0 +1,30 @@
+/* 案件管理：放在抽屉里，也能放进整页，宽窄只看自己的容器。 */
+.case-manage { container: manage / inline-size; display: grid; gap: var(--gap); }
+.case-manage > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem 1rem; }
+.case-manage > header h2 { font-size: max(1.75rem, 21px); }
+.manage-top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(13rem, 1fr); gap: var(--gap); }
+.manage-top .note { display: flex; flex-direction: column; align-items: flex-start; font-size: var(--t-lg); } .manage-top .note .chip { margin-top: auto; } .manage-top .note p { padding-bottom: 1rem; }
+/* 两根柱子对比：黄是待办，蓝是已完成 */
+.manage-bars { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; min-height: 13rem; padding: 1rem 1.2rem .9rem; }
+.manage-bars > span { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .3rem; color: var(--ink3); font-size: var(--t-sm); }
+.manage-bars b { color: var(--ink); font-size: 1.7rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.manage-bars i { width: 100%; height: calc(.7rem + 6.2rem * var(--h)); border-radius: .9rem; background: var(--near); transform-origin: 50% 100%; animation: growy .8s var(--io) backwards; transition: height .7s var(--out); }
+.manage-bars i.s-ok { background: var(--ok); }
+.manage-panel { display: grid; gap: 1.2rem; padding: 1.3rem 1.4rem; }
+.manage-panel .nil { min-height: 8rem; padding: 1rem; }
+.manage-todos { margin: -.5rem -.6rem 0; }
+.manage-todos label { display: flex; align-items: center; gap: .9rem; padding: .7rem .6rem; border-radius: var(--r-sm); cursor: pointer; transition: background .2s; } .manage-todos label:hover { background: var(--fill); }
+.manage-todos li + li { border-top: 1px solid var(--line); }
+.manage-todos span { flex: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; } .manage-todos small { color: var(--ink3); font-size: var(--t-sm); white-space: nowrap; } .manage-todos em { font-style: normal; }
+.manage-todos [data-done="true"] span { color: var(--ink3); font-weight: 400; text-decoration: line-through; } .manage-todos [data-done="true"] em { opacity: .5; }
+.manage-add { display: grid; grid-template-columns: minmax(0, 1fr) 9.5rem 6.2rem auto; gap: .6rem; } .manage-add .in { box-shadow: none; background-color: var(--sunk); } .manage-add .in:focus { background-color: var(--card); box-shadow: var(--focus); }
+.manage-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.1rem; } .manage-form .wide { grid-column: 1 / -1; } .manage-form > button { grid-column: 1 / -1; justify-self: end; }
+.manage-line { position: relative; display: grid; gap: 1.1rem; padding: 1.1rem 0 .2rem 1.6rem; border-top: 1px solid var(--line); }
+.manage-line li { position: relative; } .manage-line li::before { content: ""; position: absolute; left: -1.55rem; top: .42rem; width: .75rem; height: .75rem; border-radius: 50%; background: var(--ok); }
+.manage-line li:not(:last-child)::after { content: ""; position: absolute; left: -1.24rem; top: 1.45rem; bottom: -1.2rem; width: 2px; background: var(--line2); }
+.manage-line p { line-height: 1.6; overflow-wrap: anywhere; } .manage-line small { color: var(--ink3); font-size: var(--t-sm); }
+@container manage (max-width: 34rem) {
+  .manage-top, .manage-form { grid-template-columns: minmax(0, 1fr); } 
+  .manage-add { grid-template-columns: 1fr 1fr; } .manage-add > :first-child, .manage-add > button { grid-column: 1 / -1; }
+  .manage-todos label { flex-wrap: wrap; gap: .3rem .8rem; } .manage-todos span { flex-basis: calc(100% - 2.6rem); } .manage-todos small { margin-left: 2rem; }
+}
