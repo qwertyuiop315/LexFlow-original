@@ -54,8 +54,10 @@
 .r-cat text { font: 700 16px var(--sans); fill: var(--ink); animation: fade .8s 700ms backwards; }
 .r-cat .r-n { font-weight: 400; fill: var(--ink3); }
 .r-lab text { font: 400 13px var(--sans); fill: var(--ink2); paint-order: stroke; stroke: var(--card); stroke-width: 6px; stroke-linejoin: round; }
-.sweep { position: absolute; left: 8.95%; top: 8.95%; width: 82.1%; height: 82.1%; border-radius: 50%; pointer-events: none; background: conic-gradient(from 0deg, transparent 0 300deg, rgba(33, 64, 255, 0) 300deg, rgba(33, 64, 255, .24) 359.5deg, rgba(33, 64, 255, .7) 360deg); animation: turn 18s linear infinite; }
-.target[data-hover="true"] .sweep { animation-play-state: paused; }
+/* 转的是里面那层，方角转出去的部分裁掉，不撑宽页面 */
+.sweep { position: absolute; left: 8.95%; top: 8.95%; width: 82.1%; height: 82.1%; border-radius: 50%; pointer-events: none; overflow: hidden; }
+.sweep::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 300deg, rgba(33, 64, 255, 0) 300deg, rgba(33, 64, 255, .24) 359.5deg, rgba(33, 64, 255, .7) 360deg); animation: turn 18s linear infinite; }
+.target[data-hover="true"] .sweep::before { animation-play-state: paused; }
 .rd { cursor: pointer; transition: opacity .3s; } .rd[data-dim="true"] { opacity: .16; }
 .rd-in { transition: transform .4s var(--back); animation: zoom .6s calc(500ms + var(--i) * 40ms) var(--back) backwards; }
 .rd circle, .rd rect { stroke: #fff; stroke-width: 2.6; fill: var(--ok); }
