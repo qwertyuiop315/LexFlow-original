@@ -2,8 +2,9 @@
 /**
  * 合成聊天截图，并写出标准答案，用来测文字识别和版面还原。
  *
- * 用法：node evaluation/screens/render.mjs --out 输出目录 [--count 120] [--seed 2027] [--script 剧本.json] [--fonts node_modules 所在目录]
+ * 用法：node evaluation/screens/render.mjs --out 输出目录 [--count 120] [--seed 2027] [--private 1] [--script 剧本.json] [--fonts node_modules 所在目录]
  * 不给剧本就按种子随机生成；给了剧本就照着画，流程测试和演示用的截图都是这样来的。
+ * 加上 --private 1，会在消息里混入编造的号码和地址，并在标准答案里标出来，用来测打码。
  * 依赖：playwright、@fontsource/noto-sans-sc（缺少时退回系统字体）。
  * 界面样式只模仿常见布局和配色，不含任何应用的图标或素材。
  */
@@ -63,6 +64,43 @@ const sentence = () => {
   else if (roll < 0.52) text = text.slice(0, between(2, 6));
   return text.replace(/[，、；]$/, "");
 };
+
+// 号码都是编的：手机号和座机中段固定为 0，身份证用不存在的地区码，卡号中段补零，邮箱用保留域名。
+const digits = (length) => Array.from({ length }, () => between(0, 9)).join("");
+const idCard = () => {
+  const body = `990101${between(1960, 2006)}${String(between(1, 12)).padStart(2, "0")}${String(between(1, 28)).padStart(2, "0")}${digits(3)}`;
+  const sum = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2].reduce((total, weight, i) => total + weight * Number(body[i]), 0);
+  return body + "10X98765432"[sum % 11];
+};
+const bankCard = () => {
+  const body = `6222020000${digits(8)}`;
+  const sum = [...body].reverse().reduce((total, digit, i) => total + (i % 2 ? Number(digit) : [0, 2, 4, 6, 8, 1, 3, 5, 7, 9][digit]), 0);
+  return body + ((10 - (sum % 10)) % 10);
+};
+const SECRETS = {
+  手机号: () => {
+    const [head, tail] = [pick(["130", "135", "138", "150", "159", "177", "186", "199"]), digits(4)];
+    return pick([`${head}0000${tail}`, `${head} 0000 ${tail}`, `${head}-0000-${tail}`]);
+  },
+  固定电话: () => `${pick(["010", "0755", "0571"])}-6000${digits(4)}`,
+  身份证号: idCard,
+  银行卡: () => (chance(0.5) ? bankCard() : bankCard().replace(/(\d{4})(?=\d)/g, "$1 ")),
+  邮箱: () => `${pick(["lin", "zhou", "demo", "home"])}${pick([".", "_", ""])}${digits(3)}@example.com`,
+  微信号: () => `${pick(["lin", "zhou", "demo", "home"])}_${digits(5)}`,
+  地址: () =>
+    `${pick(["东湖区", "南山区", "江北区", ""])}${pick(["和平路", "新华街", "学府路", "建设大道"])}${between(1, 300)}号${pick(["", "幸福小区"])}${between(1, 20)}栋${between(1, 4)}单元${between(1, 9)}0${between(1, 6)}室`,
+};
+const LEADS = {
+  手机号: ["打我电话", "联系", "换号了，新号码"], 固定电话: ["前台电话", "打座机"], 身份证号: ["身份证", "证件号填"], 银行卡: ["打到卡上，卡号", "收款卡号"],
+  邮箱: ["发到", "发票寄邮箱"], 微信号: ["微信号：", "加微信"], 地址: ["寄到", "我住"],
+};
+/** 在一条消息里混入一处不该给别人看的内容。 */
+const withSecret = () => {
+  const kind = pick(Object.keys(SECRETS));
+  const value = SECRETS[kind]();
+  return { text: `${pick(LEADS[kind])}${value}${pick(["", "，谢谢", "，别弄错了", "，晚上都在"])}`, secrets: [{ kind, value }] };
+};
+
 const separator = (day) =>
   pick([
     { text: clock(), kind: "today" },
@@ -85,7 +123,9 @@ function scenario(index) {
     if (i === 0 || chance(0.16)) items.push({ type: "time", ...separator(day) });
     if (chance(0.03)) items.push({ type: "notice", text: pick(["对方撤回了一条消息", "你撤回了一条消息", "以上是打招呼的内容"]) });
     const speaker = chance(0.5) ? "me" : "other";
-    items.push({ type: "message", speaker, name: group && speaker === "other" ? pick(members) : null, text: sentence() });
+    const name = group && speaker === "other" ? pick(members) : null;
+    const content = options.private && chance(0.4) ? withSecret() : { text: sentence() };
+    items.push({ type: "message", speaker, name, ...content });
   }
   return {
     index, skinName, skin: SKINS[skinName], group, long, title, items,

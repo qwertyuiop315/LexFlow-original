@@ -65,10 +65,34 @@ python backend/scripts/install_ocr_models.py
 bash scripts/phone_check.sh build/phone
 ```
 
-测评截图识别和法条检索：
+测评和应用用同一份 `core`。先编译一次测评工具：
 
 ```bash
-./gradlew :tools:evaluate:run --args="laws ../../../evaluation/laws/questions.json --knowledge ../../../backend/app/data/everyday"
+./gradlew :tools:evaluate:installDist
+```
+
+在仓库根目录下生成一批合成的聊天截图，种子不同，截图就不同。`--private 1` 会混入编造的号码和地址，用来测打码：
+
+```bash
+node evaluation/screens/render.mjs --out /tmp/screens --count 60 --seed 4096 --private 1
+```
+
+测文字识别和版面还原：
+
+```bash
+android/tools/evaluate/build/install/evaluate/bin/evaluate screens /tmp/screens
+```
+
+测截图打码后号码还读不读得出来：
+
+```bash
+android/tools/evaluate/build/install/evaluate/bin/evaluate privacy /tmp/screens
+```
+
+测用大白话找法条：
+
+```bash
+android/tools/evaluate/build/install/evaluate/bin/evaluate laws evaluation/laws/questions.json
 ```
 
 ## 约定

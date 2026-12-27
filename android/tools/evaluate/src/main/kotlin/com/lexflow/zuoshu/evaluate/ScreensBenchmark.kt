@@ -19,7 +19,16 @@ data class ScreenTruth(
     val title: String? = null,
     val jpeg: Int? = null,
     val items: List<TruthItem>,
-)
+) {
+    companion object {
+        private val JSON = Json { ignoreUnknownKeys = true }
+
+        fun all(directory: File): List<ScreenTruth> =
+            directory.listFiles { file -> file.extension == "json" }.orEmpty().sorted()
+                .also { require(it.isNotEmpty()) { "$directory 里没有截图标准答案" } }
+                .map { JSON.decodeFromString(it.readText()) }
+    }
+}
 
 @Serializable
 data class TruthItem(
@@ -31,6 +40,8 @@ data class TruthItem(
     val box: List<Int> = emptyList(),
     /** 滚动时被切掉一部分的消息不计分。 */
     val complete: Boolean = true,
+    /** 混在这条消息里、该遮住的内容。 */
+    val secrets: List<Secret> = emptyList(),
 )
 
 /** 可以相加的计数，最后再换算成比例。 */
@@ -67,15 +78,11 @@ data class ScreenScore(
 
 /** 用合成截图检验「字认得对不对、消息分得对不对、是谁说的」。 */
 class ScreensBenchmark(private val reader: TextReader, private val verbose: Boolean) {
-    private val json = Json { ignoreUnknownKeys = true }
     private val layout = ChatLayoutReader()
 
     fun run(directory: File): Map<String, ScreenScore> {
-        val files = directory.listFiles { file -> file.extension == "json" }.orEmpty().sorted()
-        require(files.isNotEmpty()) { "$directory 里没有截图标准答案" }
         val scores = sortedMapOf<String, ScreenScore>()
-        files.forEach { file ->
-            val truth = json.decodeFromString<ScreenTruth>(file.readText())
+        ScreenTruth.all(directory).forEach { truth ->
             val score = score(truth, directory)
             val labels = listOfNotNull("全部", "样式 ${truth.skin}", "长截图".takeIf { truth.long }, "群聊".takeIf { truth.group }, "有压缩".takeIf { truth.jpeg != null })
             labels.forEach { scores.merge(it, score, ScreenScore::plus) }
