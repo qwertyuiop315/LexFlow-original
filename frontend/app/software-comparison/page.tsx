@@ -257,7 +257,7 @@ function Findings({ result, caseId, refresh }: { result: Result; caseId: string;
   return <div className={sheet.report}>
     <aside className="ev-side" data-tone={tone} aria-label="比较结论">
       <h2>{metrics.remaining > 0 ? "有共同结构要复核" : "没有剩余对应"}</h2>
-      <p className="ev-score"><b>{metrics.similarity === null ? "—" : (metrics.similarity * 100).toFixed(1)}{metrics.similarity !== null && <small>%</small>}</b><span>词元相似度，已扣除上游</span></p>
+      <p className="ev-score"><b>{metrics.similarity === null ? "—" : (metrics.similarity * 100).toFixed(1)}{metrics.similarity !== null && <small>%</small>}</b><span>词元相似度，{profiles.length === 3 ? "已扣除上游" : "未提供上游"}</span></p>
       <dl className="ev-facts">{[["剩余指纹", metrics.remaining], ["相同文件", metrics.identical_files], ["同名函数", metrics.shared_functions], ["逻辑候选", findings?.matched ?? (logic ? "未完成" : "未启用")]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{typeof value === "number" ? value : <small>{value}</small>}</dd></div>)}</dl>
       <ul className={sheet.sources}>{profiles.map((profile, index) => <li key={index}><b>{["A", "B", "上游"][index]}</b><span>{profile.name}<small>{profile.files} 个文件，{profile.lines} 行</small></span></li>)}</ul>
       <p className="push">{artifact_id ? `已归档为证据 #${artifact_id}` : "未归档"}</p>
