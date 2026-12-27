@@ -3,23 +3,24 @@ from __future__ import annotations
 from typing import Any
 
 from ..outbound_guard import exposed_identifiers, walk_strings
-from .errors import LegalResearchError, PRIVACY_BOUNDARY_VIOLATION
+from .errors import PRIVACY_BOUNDARY_VIOLATION, LegalResearchError
 from .schemas import LegalSearchRequest
 
-
-ALLOWED_SENT_FIELDS = frozenset({
-    "jurisdiction",
-    "case_type",
-    "issue_title",
-    "abstract_facts",
-    "legal_relationships",
-    "key_dates",
-    "necessary_amounts",
-    "confirmed_terms",
-    "document_types",
-    "effective_at",
-    "max_results",
-})
+ALLOWED_SENT_FIELDS = frozenset(
+    {
+        "jurisdiction",
+        "case_type",
+        "issue_title",
+        "abstract_facts",
+        "legal_relationships",
+        "key_dates",
+        "necessary_amounts",
+        "confirmed_terms",
+        "document_types",
+        "effective_at",
+        "max_results",
+    }
+)
 FORBIDDEN_SENTINELS = (
     "SENTINEL_PERSON_NAME",
     "SENTINEL_ID_CARD",

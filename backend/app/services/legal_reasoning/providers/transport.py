@@ -5,9 +5,10 @@ import logging
 import socket
 import ssl
 import time
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from email.message import Message
-from typing import Any, Callable, Mapping, Protocol
+from typing import Any, Protocol
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -20,7 +21,6 @@ from ..errors import (
     PROVIDER_UNAVAILABLE,
     LegalReasoningRuntimeError,
 )
-
 
 logger = logging.getLogger(__name__)
 
@@ -66,10 +66,14 @@ def _default_sender(request: Request, timeout: float, context: ssl.SSLContext) -
 class ReasoningHttpTransport:
     """Bounded JSON transport that never logs credentials, prompts, or responses."""
 
-    def __init__(self, config: ReasoningTransportConfig, *, sender: HttpSender | None = None) -> None:
+    def __init__(
+        self, config: ReasoningTransportConfig, *, sender: HttpSender | None = None
+    ) -> None:
         self.config = config
         self._sender = sender or _default_sender
-        self._ssl_context = ssl.create_default_context() if config.verify_tls else ssl._create_unverified_context()
+        self._ssl_context = (
+            ssl.create_default_context() if config.verify_tls else ssl._create_unverified_context()
+        )
 
     def post_json(
         self,
@@ -123,13 +127,17 @@ class ReasoningHttpTransport:
                 raise
             finally:
                 error.close()
-        except (socket.timeout, TimeoutError) as error:
+        except TimeoutError as error:
             error_type = PROVIDER_TIMEOUT
-            raise LegalReasoningRuntimeError(PROVIDER_TIMEOUT, "Reasoning provider request timed out.") from error
+            raise LegalReasoningRuntimeError(
+                PROVIDER_TIMEOUT, "Reasoning provider request timed out."
+            ) from error
         except URLError as error:
             if isinstance(error.reason, (socket.timeout, TimeoutError)):
                 error_type = PROVIDER_TIMEOUT
-                raise LegalReasoningRuntimeError(PROVIDER_TIMEOUT, "Reasoning provider request timed out.") from error
+                raise LegalReasoningRuntimeError(
+                    PROVIDER_TIMEOUT, "Reasoning provider request timed out."
+                ) from error
             error_type = PROVIDER_UNAVAILABLE
             raise LegalReasoningRuntimeError(
                 PROVIDER_UNAVAILABLE,
@@ -171,9 +179,19 @@ class ReasoningHttpTransport:
         try:
             from .... import models
             from ....database import SessionLocal
+
             db = SessionLocal()
             try:
-                db.add(models.AIExecutionLog(task_type="legal_reasoning", provider=self.config.provider_name, model=self.config.model_name, latency_ms=latency_ms, success=success, error_code=error_code))
+                db.add(
+                    models.AIExecutionLog(
+                        task_type="legal_reasoning",
+                        provider=self.config.provider_name,
+                        model=self.config.model_name,
+                        latency_ms=latency_ms,
+                        success=success,
+                        error_code=error_code,
+                    )
+                )
                 db.commit()
             finally:
                 db.close()

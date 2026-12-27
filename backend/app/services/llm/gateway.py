@@ -4,7 +4,8 @@ import json
 import logging
 import os
 import time
-from typing import Any, Callable, Mapping, Type
+from collections.abc import Callable, Mapping
+from typing import Any
 
 from pydantic import BaseModel, ValidationError
 from sqlalchemy.orm import Session
@@ -137,7 +138,17 @@ class LLMGateway:
     ) -> tuple[str, dict[str, Any]]:
         config = get_active_provider(db=self.db) if self.db is not None else get_runtime_provider()
         if not config.api_key:
-            self._audit(config, task_type, 0, False, None, None, prompt_version, "missing_api_key", skill_name=skill_name)
+            self._audit(
+                config,
+                task_type,
+                0,
+                False,
+                None,
+                None,
+                prompt_version,
+                "missing_api_key",
+                skill_name=skill_name,
+            )
             raise LLMGatewayError(
                 f"未配置 {config.label} API Key，请管理员完成服务端配置。",
                 code="llm_not_configured",
@@ -150,14 +161,39 @@ class LLMGateway:
             else:
                 content, usage = self._openai_compatible(config, messages, json_schema)
             latency = int((time.monotonic() - started) * 1000)
-            self._audit(config, task_type, latency, True, usage.get("prompt_tokens"), usage.get("completion_tokens"), prompt_version, None, skill_name=skill_name)
-            return content, {"provider": config.name, "model": config.model, "latency_ms": latency, "usage": usage}
+            self._audit(
+                config,
+                task_type,
+                latency,
+                True,
+                usage.get("prompt_tokens"),
+                usage.get("completion_tokens"),
+                prompt_version,
+                None,
+                skill_name=skill_name,
+            )
+            return content, {
+                "provider": config.name,
+                "model": config.model,
+                "latency_ms": latency,
+                "usage": usage,
+            }
         except LLMGatewayError:
             raise
         except Exception as exc:
             latency = int((time.monotonic() - started) * 1000)
             code, message, retryable = classify_provider_error(exc, config.label)
-            self._audit(config, task_type, latency, False, None, None, prompt_version, code, skill_name=skill_name)
+            self._audit(
+                config,
+                task_type,
+                latency,
+                False,
+                None,
+                None,
+                prompt_version,
+                code,
+                skill_name=skill_name,
+            )
             logger.warning(
                 "LLM gateway failure provider=%s model=%s task=%s category=%s error=%s",
                 config.name,
@@ -174,7 +210,9 @@ class LLMGateway:
             ) from exc
 
     @staticmethod
-    def _openai_compatible(config: ProviderConfig, messages: list[dict[str, str]], schema: dict[str, Any] | None) -> tuple[str, dict[str, int | None]]:
+    def _openai_compatible(
+        config: ProviderConfig, messages: list[dict[str, str]], schema: dict[str, Any] | None
+    ) -> tuple[str, dict[str, int | None]]:
         from openai import OpenAI
 
         client = OpenAI(
@@ -189,7 +227,14 @@ class LLMGateway:
         request_messages = [dict(message) for message in messages]
         response_format: dict[str, Any] | None = None
         if schema:
-            response_format = ({"type": "json_schema", "json_schema": {"name": "lexflow_output", "strict": True, "schema": schema}} if config.supports_json_schema else {"type": "json_object"})
+            response_format = (
+                {
+                    "type": "json_schema",
+                    "json_schema": {"name": "lexflow_output", "strict": True, "schema": schema},
+                }
+                if config.supports_json_schema
+                else {"type": "json_object"}
+            )
             if not config.supports_json_schema:
                 # Providers such as DeepSeek implement JSON mode but not the
                 # OpenAI strict json_schema response format. JSON mode alone
@@ -206,10 +251,19 @@ class LLMGateway:
                     None,
                 )
                 if system_message is None:
-                    request_messages.insert(0, {"role": "system", "content": schema_instruction.strip()})
+                    request_messages.insert(
+                        0, {"role": "system", "content": schema_instruction.strip()}
+                    )
                 else:
-                    system_message["content"] = system_message.get("content", "") + schema_instruction
-        response = client.chat.completions.create(model=config.model, messages=request_messages, response_format=response_format, temperature=0)
+                    system_message["content"] = (
+                        system_message.get("content", "") + schema_instruction
+                    )
+        response = client.chat.completions.create(
+            model=config.model,
+            messages=request_messages,
+            response_format=response_format,
+            temperature=0,
+        )
         usage = getattr(response, "usage", None)
         return response.choices[0].message.content or "", {
             "prompt_tokens": getattr(usage, "prompt_tokens", None),
@@ -217,17 +271,33 @@ class LLMGateway:
         }
 
     @staticmethod
-    def _anthropic(config: ProviderConfig, messages: list[dict[str, str]], schema: dict[str, Any] | None) -> tuple[str, dict[str, int | None]]:
+    def _anthropic(
+        config: ProviderConfig, messages: list[dict[str, str]], schema: dict[str, Any] | None
+    ) -> tuple[str, dict[str, int | None]]:
         import httpx
 
-        system = "\n".join(message["content"] for message in messages if message["role"] == "system")
+        system = "\n".join(
+            message["content"] for message in messages if message["role"] == "system"
+        )
         conversation = [message for message in messages if message["role"] != "system"]
         if schema:
-            system += "\n只返回符合以下 JSON Schema 的 JSON 对象：" + json.dumps(schema, ensure_ascii=False)
+            system += "\n只返回符合以下 JSON Schema 的 JSON 对象：" + json.dumps(
+                schema, ensure_ascii=False
+            )
         response = httpx.post(
             f"{config.base_url}/messages",
-            headers={"x-api-key": config.api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-            json={"model": config.model, "max_tokens": 8192, "temperature": 0, "system": system, "messages": conversation},
+            headers={
+                "x-api-key": config.api_key,
+                "anthropic-version": "2023-06-01",
+                "content-type": "application/json",
+            },
+            json={
+                "model": config.model,
+                "max_tokens": 8192,
+                "temperature": 0,
+                "system": system,
+                "messages": conversation,
+            },
             timeout=llm_timeout_seconds(),
         )
         response.raise_for_status()
@@ -235,18 +305,42 @@ class LLMGateway:
         blocks = payload.get("content") or []
         content = "".join(block.get("text", "") for block in blocks if block.get("type") == "text")
         usage = payload.get("usage") or {}
-        return content, {"prompt_tokens": usage.get("input_tokens"), "completion_tokens": usage.get("output_tokens")}
+        return content, {
+            "prompt_tokens": usage.get("input_tokens"),
+            "completion_tokens": usage.get("output_tokens"),
+        }
 
-    def _audit(self, config: ProviderConfig, task: str, latency: int, success: bool, prompt_tokens: int | None, completion_tokens: int | None, prompt_version: str | None, error_code: str | None, *, skill_name: str | None = None) -> None:
+    def _audit(
+        self,
+        config: ProviderConfig,
+        task: str,
+        latency: int,
+        success: bool,
+        prompt_tokens: int | None,
+        completion_tokens: int | None,
+        prompt_version: str | None,
+        error_code: str | None,
+        *,
+        skill_name: str | None = None,
+    ) -> None:
         owns_session = self.db is None
         db = self.db or SessionLocal()
         try:
-            db.add(models.AIExecutionLog(
-                task_type=task, provider=config.name, model=config.model,
-                latency_ms=latency, success=success, prompt_tokens=prompt_tokens,
-                completion_tokens=completion_tokens, prompt_version=prompt_version,
-                error_code=error_code, skill_name=skill_name, execution_mode="llm",
-            ))
+            db.add(
+                models.AIExecutionLog(
+                    task_type=task,
+                    provider=config.name,
+                    model=config.model,
+                    latency_ms=latency,
+                    success=success,
+                    prompt_tokens=prompt_tokens,
+                    completion_tokens=completion_tokens,
+                    prompt_version=prompt_version,
+                    error_code=error_code,
+                    skill_name=skill_name,
+                    execution_mode="llm",
+                )
+            )
             if owns_session:
                 # Owned session: we may commit the audit record alone.
                 db.commit()
@@ -263,44 +357,89 @@ class LLMGateway:
                 db.close()
 
 
-def generate_structured(*, task: str, instructions: str, context: str, schema: dict[str, Any], fallback: Callable[[], dict[str, Any]], output_model: Type[BaseModel], prompt_version: str | None = None) -> dict[str, Any]:
+def generate_structured(
+    *,
+    task: str,
+    instructions: str,
+    context: str,
+    schema: dict[str, Any],
+    fallback: Callable[[], dict[str, Any]],
+    output_model: type[BaseModel],
+    prompt_version: str | None = None,
+) -> dict[str, Any]:
     validation_error = ""
     for attempt in range(1, 3):
         messages = [
-            {"role": "system", "content": "你是法律案件分析助理。只根据给出的案件材料工作，不编造事实；不确定时应明确标注。" + instructions + (f"\n上一次输出未通过校验：{validation_error}" if validation_error else "")},
+            {
+                "role": "system",
+                "content": "你是法律案件分析助理。只根据给出的案件材料工作，不编造事实；不确定时应明确标注。"
+                + instructions
+                + (f"\n上一次输出未通过校验：{validation_error}" if validation_error else ""),
+            },
             {"role": "user", "content": context},
         ]
         try:
             skill_arg = {"skill_name": _skill_name_from_task(task)}
-            content, meta = LLMGateway().generate(messages=messages, task_type=task, json_schema=schema, prompt_version=prompt_version, **skill_arg)
+            content, meta = LLMGateway().generate(
+                messages=messages,
+                task_type=task,
+                json_schema=schema,
+                prompt_version=prompt_version,
+                **skill_arg,
+            )
             payload = output_model.model_validate(json.loads(content)).model_dump()
-            payload["_llm"] = {**meta, "execution_mode": "llm", "provider_mode": "REAL_LLM", "mode": "AI 实时生成", "attempts": attempt, "prompt_version": prompt_version}
+            payload["_llm"] = {
+                **meta,
+                "execution_mode": "llm",
+                "provider_mode": "REAL_LLM",
+                "mode": "AI 实时生成",
+                "attempts": attempt,
+                "prompt_version": prompt_version,
+            }
             return payload
         except (json.JSONDecodeError, ValidationError, KeyError, TypeError, ValueError) as exc:
             validation_error = str(exc)[:360]
             if attempt == 2:
-                raise LLMGatewayError("模型输出未通过结构化校验。", code="schema_validation_failed", attempts=attempt) from exc
+                raise LLMGatewayError(
+                    "模型输出未通过结构化校验。", code="schema_validation_failed", attempts=attempt
+                ) from exc
         except LLMGatewayError as exc:
             if _fallback_allowed():
                 payload = output_model.model_validate(fallback()).model_dump()
-                payload["_llm"] = {"provider": "local-fallback", "model": None, "execution_mode": "fallback", "provider_mode": "LOCAL_FALLBACK", "mode": "本地备用解析", "error": str(exc), "attempts": attempt}
+                payload["_llm"] = {
+                    "provider": "local-fallback",
+                    "model": None,
+                    "execution_mode": "fallback",
+                    "provider_mode": "LOCAL_FALLBACK",
+                    "mode": "本地备用解析",
+                    "error": str(exc),
+                    "attempts": attempt,
+                }
                 # Explicitly audit the fallback so it is never silent: execution_mode=fallback.
                 try:
                     from ...database import SessionLocal
+
                     # Non-empty model identifier (AIExecutionLog.model is NOT NULL).
                     fb_model = "deterministic-local"
                     fdb = SessionLocal()
                     try:
-                        fdb.add(models.AIExecutionLog(
-                            task_type=task, provider="local-fallback", model=fb_model,
-                            latency_ms=0, success=False, prompt_version=prompt_version,
-                            error_code="local_fallback", skill_name=_skill_name_from_task(task),
-                            execution_mode="fallback",
-                        ))
+                        fdb.add(
+                            models.AIExecutionLog(
+                                task_type=task,
+                                provider="local-fallback",
+                                model=fb_model,
+                                latency_ms=0,
+                                success=False,
+                                prompt_version=prompt_version,
+                                error_code="local_fallback",
+                                skill_name=_skill_name_from_task(task),
+                                execution_mode="fallback",
+                            )
+                        )
                         fdb.commit()
                     finally:
                         fdb.close()
-                except Exception as audit_error:
+                except Exception:
                     logger.exception("Unable to audit fallback execution")
                 return payload
             raise
@@ -309,7 +448,13 @@ def generate_structured(*, task: str, instructions: str, context: str, schema: d
 
 def _fallback_allowed() -> bool:
     import os
-    return os.getenv("ALLOW_LOCAL_AI_FALLBACK", "true").strip().lower() in {"1", "true", "yes", "on"}
+
+    return os.getenv("ALLOW_LOCAL_AI_FALLBACK", "true").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
 
 
 def _skill_name_from_task(task: str) -> str:

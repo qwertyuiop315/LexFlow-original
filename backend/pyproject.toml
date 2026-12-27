@@ -31,4 +31,29 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest==8.3.4",
+    "pytest-xdist==3.9.0",
+    "ruff==0.17.8",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["network: 需要连接真实外部服务，默认不运行"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "C4", "PIE", "SIM"]
+# B008：FastAPI 用 Depends() 作参数默认值；E501：换行交给格式化器，中文长句不强拆。
+# UP042：StrEnum 会改变枚举转成文字的结果，接口返回值不能变。
+ignore = ["B008", "E501", "UP042"]
+
+[tool.ruff.lint.per-file-ignores]
+# 脚本要先把后端目录加进导入路径，测试要先设好环境，导入语句只能在其后。
+"scripts/*" = ["E402"]
+"tests/*" = ["E402"]
+# 这里返回打开着的文件流，由调用方负责关闭。
+"app/services/storage.py" = ["SIM115"]
+"app/services/document_files.py" = ["SIM115"]

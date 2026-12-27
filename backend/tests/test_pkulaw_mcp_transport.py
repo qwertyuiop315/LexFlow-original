@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import logging
-import socket
 import ssl
 from collections.abc import Callable
 
@@ -33,9 +32,7 @@ class MockResponse:
         headers: dict[str, str] | None = None,
     ) -> None:
         self.body = (
-            json.dumps(body, ensure_ascii=False).encode("utf-8")
-            if isinstance(body, dict)
-            else body
+            json.dumps(body, ensure_ascii=False).encode("utf-8") if isinstance(body, dict) else body
         )
         self.status = status
         self.headers = headers or {}
@@ -105,10 +102,10 @@ def test_transport_sends_bearer_jsonrpc_and_returns_result() -> None:
 
 def test_transport_accepts_streamable_http_sse_response() -> None:
     body = (
-        'event: message\n'
-        'data: {"jsonrpc":"2.0","id":1,"result":{"content":'
-        '[{"type":"text","text":"[]"}]}}\n\n'
-    ).encode("utf-8")
+        b"event: message\n"
+        b'data: {"jsonrpc":"2.0","id":1,"result":{"content":'
+        b'[{"type":"text","text":"[]"}]}}\n\n'
+    )
     captured = {}
 
     def sender(request, *_args):
@@ -190,7 +187,7 @@ def test_transport_timeout_is_explicit_and_not_retried() -> None:
     def sender(*_args):
         nonlocal calls
         calls += 1
-        raise socket.timeout("timed out")
+        raise TimeoutError("timed out")
 
     with pytest.raises(LegalResearchError) as caught:
         transport(sender).call_tool("verified.search", {})
@@ -231,9 +228,7 @@ def test_transport_stops_after_second_connection_error() -> None:
 @pytest.mark.parametrize("status", [500, 502, 503])
 def test_transport_maps_5xx_without_fake_fallback(status: int) -> None:
     with pytest.raises(LegalResearchError) as caught:
-        transport(lambda *_args: MockResponse(b"", status=status)).call_tool(
-            "verified.search", {}
-        )
+        transport(lambda *_args: MockResponse(b"", status=status)).call_tool("verified.search", {})
     assert caught.value.code == MCP_UNAVAILABLE
 
 

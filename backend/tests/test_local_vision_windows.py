@@ -1,5 +1,5 @@
-from io import BytesIO
 import shutil
+from io import BytesIO
 
 from PIL import Image
 
@@ -19,7 +19,9 @@ def test_real_detectors_load_from_unicode_directory(tmp_path, monkeypatch):
     assert session["ready"] is True
     buffer = BytesIO()
     Image.new("RGB", (320, 320), "white").save(buffer, format="JPEG")
-    result = engine.frame(session["session_id"], buffer.getvalue(), 0, 0, "combined", 0.4, 0.75, 0.4)
+    result = engine.frame(
+        session["session_id"], buffer.getvalue(), 0, 0, "combined", 0.4, 0.75, 0.4
+    )
     assert result["width"] == 320
     assert result["sequence"] == 0
     engine.close_session(session["session_id"])

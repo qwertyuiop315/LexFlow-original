@@ -24,7 +24,9 @@ from app.services.legal_reasoning.service import AI_OUTPUT_TYPE, LegalReasoningS
 
 @pytest.fixture()
 def db() -> Session:
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
     models.Base.metadata.create_all(engine)
     session = sessionmaker(bind=engine)()
     try:
@@ -93,7 +95,9 @@ def test_input_boundary_contains_only_allowed_case_and_confirmed_fact_fields(db:
         "fact_version",
         "redaction_digest",
     }
-    assert [fact["id"] for fact in payload["facts"]] == sorted(fact["id"] for fact in payload["facts"])
+    assert [fact["id"] for fact in payload["facts"]] == sorted(
+        fact["id"] for fact in payload["facts"]
+    )
     assert "RAW_FACTS_SENTINEL" not in encoded
     assert "不应进入引擎的当事人甲" not in encoded
     assert "raw_facts" not in encoded
@@ -233,7 +237,9 @@ def test_repeat_generation_increments_version_and_supersedes_pending_snapshot(db
     assert superseded.ai_output.review_status == "已失效"
 
 
-def test_persistence_failure_rolls_back_ai_output_and_snapshot(db: Session, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_persistence_failure_rolls_back_ai_output_and_snapshot(
+    db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
     case_id = add_ready_case(db)
     service = LegalReasoningService(db, provider=FakeReasoningProvider())
 
@@ -245,4 +251,7 @@ def test_persistence_failure_rolls_back_ai_output_and_snapshot(db: Session, monk
         service.generate_reasoning_snapshot(case_id)
 
     assert db.query(models.LegalReasoningSnapshot).filter_by(case_id=case_id).count() == 0
-    assert db.query(models.AIOutput).filter_by(case_id=case_id, output_type=AI_OUTPUT_TYPE).count() == 0
+    assert (
+        db.query(models.AIOutput).filter_by(case_id=case_id, output_type=AI_OUTPUT_TYPE).count()
+        == 0
+    )

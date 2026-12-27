@@ -3,18 +3,19 @@ from __future__ import annotations
 from typing import Any
 
 from ..outbound_guard import exposed_identifiers, walk_strings
-from .errors import CaseRetrievalError, PRIVACY_BOUNDARY_VIOLATION
+from .errors import PRIVACY_BOUNDARY_VIOLATION, CaseRetrievalError
 from .schemas import CaseSearchRequest
 
-
-FORBIDDEN_FIELDS = frozenset({
-    "raw_facts",
-    "raw_text",
-    "document_text",
-    "full_contract",
-    "identity_information",
-    "redaction_text",
-})
+FORBIDDEN_FIELDS = frozenset(
+    {
+        "raw_facts",
+        "raw_text",
+        "document_text",
+        "full_contract",
+        "identity_information",
+        "redaction_text",
+    }
+)
 FORBIDDEN_SENTINELS = (
     "SENTINEL_PERSON_NAME",
     "SENTINEL_ID_CARD",

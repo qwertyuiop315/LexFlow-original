@@ -14,14 +14,18 @@ from app.services import integration_status as service
 def test_official_local_status_survives_actual_api_response_validation(db, monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
+
     from app import main, schemas
     from app.database import get_db
 
     monkeypatch.setenv("LEGAL_RESEARCH_PROVIDER", "verified_catalog")
     monkeypatch.setenv("CASE_RETRIEVAL_PROVIDER", "verified_catalog")
     app = FastAPI()
-    app.add_api_route("/admin/integrations", main.list_integrations,
-                      response_model=list[schemas.IntegrationStatusOut])
+    app.add_api_route(
+        "/admin/integrations",
+        main.list_integrations,
+        response_model=list[schemas.IntegrationStatusOut],
+    )
     app.dependency_overrides[get_db] = lambda: db
     with TestClient(app) as client:
         response = client.get("/admin/integrations")

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime
 
 import pytest
 from sqlalchemy import create_engine
@@ -10,22 +9,24 @@ from sqlalchemy.pool import StaticPool
 
 from app import models
 from app.services.case_retrieval.errors import (
-    CaseRetrievalError,
     NO_ADOPTED_CASE,
     PRIVACY_BOUNDARY_VIOLATION,
     PROVIDER_CONFIGURATION_ERROR,
     RETRIEVAL_STALE,
+    CaseRetrievalError,
 )
 from app.services.case_retrieval.privacy import guarded_payload
+from app.services.case_retrieval.providers.fake import FakeCaseRetrievalProvider
 from app.services.case_retrieval.schemas import CaseSearchRequest
 from app.services.case_retrieval.service import CaseRetrievalService
-from app.services.case_retrieval.providers.fake import FakeCaseRetrievalProvider
 from tests.legal_research_helpers import add_published_research, add_research_case
 
 
 @pytest.fixture()
 def db() -> Session:
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
     models.Base.metadata.create_all(engine)
     session = sessionmaker(bind=engine)()
     try:
@@ -45,7 +46,9 @@ def _ready_case(db: Session, title: str = "虚构类案案件") -> tuple[models.
 
 def test_privacy_guard_rejects_raw_text_and_identifiers() -> None:
     with pytest.raises(CaseRetrievalError) as error:
-        guarded_payload(CaseSearchRequest(abstract_facts=["raw_facts: 原始材料", "身份证号 310101199001011234"]))
+        guarded_payload(
+            CaseSearchRequest(abstract_facts=["raw_facts: 原始材料", "身份证号 310101199001011234"])
+        )
     assert error.value.code == PRIVACY_BOUNDARY_VIOLATION
 
 
@@ -57,7 +60,10 @@ def test_fake_provider_query_revision_and_citation_review_closure(db: Session) -
     revised = service.revise_query(
         case,
         query.id,
-        changes={"confirmed_terms": ["工程价款", "结算"], "cause_of_action": "建设工程施工合同纠纷"},
+        changes={
+            "confirmed_terms": ["工程价款", "结算"],
+            "cause_of_action": "建设工程施工合同纠纷",
+        },
         reason="补充人工确认术语",
         operation_id="retrieval:revise",
     )
@@ -66,18 +72,22 @@ def test_fake_provider_query_revision_and_citation_review_closure(db: Session) -
     revised_again = service.revise_query(
         case,
         revised.id,
-        changes={"confirmed_terms": ["工程价款", "结算", "证据" ]},
+        changes={"confirmed_terms": ["工程价款", "结算", "证据"]},
         reason="补充证据术语",
         operation_id="retrieval:revise:confirmed",
     )
     assert revised.status == "stale"
     assert revised_again.revision == 2
     assert revised_again.parent_query_id == revised.id
-    service.confirm_query(case, revised_again.id, reason="确认修订", operation_id="retrieval:confirm:revised")
+    service.confirm_query(
+        case, revised_again.id, reason="确认修订", operation_id="retrieval:confirm:revised"
+    )
     service.run_query(case, revised_again.id, operation_id="retrieval:run")
     assert revised_again.status == "executed"
     assert revised_again.result_count == 2
-    assert {citation.source.provider for citation in revised_again.citations} == {"FAKE_CASE_PROVIDER"}
+    assert {citation.source.provider for citation in revised_again.citations} == {
+        "FAKE_CASE_PROVIDER"
+    }
 
     first = revised_again.citations[0]
     service.decide_citation(
@@ -99,7 +109,9 @@ def test_fake_provider_query_revision_and_citation_review_closure(db: Session) -
         reason="事实差异过大",
         operation_id="retrieval:reject",
     )
-    published, replayed = service.publish_run(case, run.id, reason="发布类案检索", operation_id="retrieval:publish")
+    published, replayed = service.publish_run(
+        case, run.id, reason="发布类案检索", operation_id="retrieval:publish"
+    )
     assert published.status == "published"
     assert published.published_version == 1
     assert replayed is False
@@ -141,7 +153,14 @@ def test_case_retrieval_is_case_scoped_and_stales_on_input_change(db: Session) -
     service.run_query(case_a, query_a.id, operation_id="isolation:a:run")
     assert all(c.case_id == case_a.id for c in query_a.citations)
     with pytest.raises(CaseRetrievalError):
-        service.decide_citation(case_b, query_a.citations[0].id, selection_status="adopted", legal_treatment="supporting", reason="越权", operation_id="isolation:b:adopt")
+        service.decide_citation(
+            case_b,
+            query_a.citations[0].id,
+            selection_status="adopted",
+            legal_treatment="supporting",
+            reason="越权",
+            operation_id="isolation:b:adopt",
+        )
 
     run_b = service.generate_queries(case_b, reason="生成", operation_id="isolation:b:generate")
     case_a.fact_version += 1
@@ -162,9 +181,17 @@ def test_fake_case_results_are_only_deterministically_labeled(db: Session) -> No
 
     ranked = service.rank_query_cases(case, query.id, operation_id="rank-demo:rank")
 
-    assert all(item.ranking_model_version == "deterministic-demo-order.v1" for item in ranked.citations)
-    assert all(json.loads(item.ranking_features_json)["execution_mode"] == "deterministic" for item in ranked.citations)
-    assert all("内置类案资料" in json.loads(item.ranking_features_json)["deciding_reason"] for item in ranked.citations)
+    assert all(
+        item.ranking_model_version == "deterministic-demo-order.v1" for item in ranked.citations
+    )
+    assert all(
+        json.loads(item.ranking_features_json)["execution_mode"] == "deterministic"
+        for item in ranked.citations
+    )
+    assert all(
+        "内置类案资料" in json.loads(item.ranking_features_json)["deciding_reason"]
+        for item in ranked.citations
+    )
     assert all(item.selection_status == "pending" for item in ranked.citations)
 
 
@@ -199,7 +226,9 @@ def test_fake_case_citations_cannot_be_published_when_demo_cases_are_forbidden(
     assert run.status != "published"
 
 
-def test_case_recommendation_draft_runs_mcp_and_ranking_before_one_lawyer_confirmation(db: Session) -> None:
+def test_case_recommendation_draft_runs_mcp_and_ranking_before_one_lawyer_confirmation(
+    db: Session,
+) -> None:
     case, _ = _ready_case(db)
     service = CaseRetrievalService(db)
 
@@ -213,21 +242,28 @@ def test_case_recommendation_draft_runs_mcp_and_ranking_before_one_lawyer_confir
     assert queries
     assert all(query.status == "executed" for query in queries)
     assert all(citation.ranking_model_version for query in queries for citation in query.citations)
-    assert all(citation.selection_status == "pending" for query in queries for citation in query.citations)
+    assert all(
+        citation.selection_status == "pending" for query in queries for citation in query.citations
+    )
 
     selected_ids = [query.citations[0].id for query in queries]
     published, replayed = service.confirm_recommendation_draft(
         case,
         run.id,
         adopted_citation_ids=selected_ids,
-        legal_treatments={citation_id: "supporting" for citation_id in selected_ids},
+        legal_treatments=dict.fromkeys(selected_ids, "supporting"),
         reason="律师集中确认 AI 类案推荐草稿",
         operation_id="case-recommendation:confirm",
     )
 
     assert replayed is False
     assert published.status == "published"
-    assert {item.id for query in queries for item in query.citations if item.selection_status == "adopted"} == set(selected_ids)
+    assert {
+        item.id
+        for query in queries
+        for item in query.citations
+        if item.selection_status == "adopted"
+    } == set(selected_ids)
 
 
 class _NonFakeCaseClient:
@@ -246,25 +282,30 @@ class _CaseRankingGateway:
         assert prompt_version == "case-factor-ranking.v1"
         assert skill_name == "Case Comparison Skill"
         raw = messages[-1]["content"]
-        payload = json.loads(raw[raw.index("{"):])
-        return json.dumps({
-            "recommendations": [
-                {
-                    "citation_id": item["citation_id"],
-                    "rank": index + 1,
-                    "similar_facts": ["仅引用候选摘要中的合同关系"],
-                    "differences": ["候选摘要未说明通知事实"],
-                    "deciding_reason": "裁判理由需阅读来源原文核验",
-                    "usable_points": "可用于核对争点因素，不自动作为法律结论",
-                    "risks": ["摘要信息有限"],
-                    "support_value": "unassessed",
-                }
-                for index, item in enumerate(payload["candidates"])
-            ],
-        }, ensure_ascii=False), {"provider": "test", "model": "test", "latency_ms": 1}
+        payload = json.loads(raw[raw.index("{") :])
+        return json.dumps(
+            {
+                "recommendations": [
+                    {
+                        "citation_id": item["citation_id"],
+                        "rank": index + 1,
+                        "similar_facts": ["仅引用候选摘要中的合同关系"],
+                        "differences": ["候选摘要未说明通知事实"],
+                        "deciding_reason": "裁判理由需阅读来源原文核验",
+                        "usable_points": "可用于核对争点因素，不自动作为法律结论",
+                        "risks": ["摘要信息有限"],
+                        "support_value": "unassessed",
+                    }
+                    for index, item in enumerate(payload["candidates"])
+                ],
+            },
+            ensure_ascii=False,
+        ), {"provider": "test", "model": "test", "latency_ms": 1}
 
 
-def test_real_candidate_ranking_is_query_scoped_and_does_not_adopt(monkeypatch, db: Session) -> None:
+def test_real_candidate_ranking_is_query_scoped_and_does_not_adopt(
+    monkeypatch, db: Session
+) -> None:
     case, _ = _ready_case(db)
     service = CaseRetrievalService(db, client=_NonFakeCaseClient())
     run = service.generate_queries(case, reason="生成", operation_id="rank-real:generate")
@@ -275,7 +316,12 @@ def test_real_candidate_ranking_is_query_scoped_and_does_not_adopt(monkeypatch, 
 
     ranked = service.rank_query_cases(case, query.id, operation_id="rank-real:rank")
 
-    assert {item.provider_rank for item in ranked.citations} == set(range(1, len(ranked.citations) + 1))
+    assert {item.provider_rank for item in ranked.citations} == set(
+        range(1, len(ranked.citations) + 1)
+    )
     assert all(item.ranking_model_version == "case-factor-ranking.v1" for item in ranked.citations)
-    assert all(json.loads(item.ranking_features_json)["execution_mode"] == "llm" for item in ranked.citations)
+    assert all(
+        json.loads(item.ranking_features_json)["execution_mode"] == "llm"
+        for item in ranked.citations
+    )
     assert all(item.selection_status == "pending" for item in ranked.citations)

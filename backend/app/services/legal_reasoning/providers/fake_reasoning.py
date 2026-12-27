@@ -1,11 +1,5 @@
 from __future__ import annotations
 
-from ..frameworks.contract_breach_v1 import TEMPLATE_VERSION
-from .base import (
-    ReasoningProviderRequest,
-    ReasoningProviderResponse,
-    provider_payload_hash,
-)
 from ..schemas import (
     CaseClassificationCandidate,
     ContractReasoningCandidate,
@@ -13,6 +7,11 @@ from ..schemas import (
     ReasoningElementCandidate,
     ReasoningFactLinkCandidate,
     ReasoningIssueNodeCandidate,
+)
+from .base import (
+    ReasoningProviderRequest,
+    ReasoningProviderResponse,
+    provider_payload_hash,
 )
 
 

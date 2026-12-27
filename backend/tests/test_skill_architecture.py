@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import pytest
 
-
 # ============ Skill Registry ============
+
 
 def test_registry_lists_registered_skills() -> None:
     from app.skills.registry import get_default_registry
@@ -51,11 +51,15 @@ def test_registry_rejects_category_mismatch() -> None:
 
     class _FakeSkill(BaseSkill[int, int]):
         metadata = SkillMetadata(
-            name="fake", category="litigation", version="v1",
+            name="fake",
+            category="litigation",
+            version="v1",
             description="test",
         )
+
         def validate_input(self, context: int) -> None:  # type: ignore[override]
             pass
+
         def run(self, context: int, *, provider=None) -> int:  # type: ignore[override]
             return context
 
@@ -65,6 +69,7 @@ def test_registry_rejects_category_mismatch() -> None:
 
 
 # ============ Skill Router ============
+
 
 def test_router_selects_skills_for_contract() -> None:
     from app.skills.router import CaseContext, SkillRouter
@@ -100,6 +105,7 @@ def test_router_filters_by_category() -> None:
 
 # ============ Claim Analysis Skill ============
 
+
 def test_claim_skill_analyzes_six_claims_no_default_damages() -> None:
     from app.skills.litigation.claim_analysis_v1 import (
         ClaimAnalysisContext,
@@ -125,8 +131,12 @@ def test_claim_skill_analyzes_six_claims_no_default_damages() -> None:
     # All six claim types present
     types = {c.claim_type for c in result.claims}
     assert types == {
-        "performance", "termination", "breach_damages", "restitution",
-        "confirm_legal_relationship", "fees_labor",
+        "performance",
+        "termination",
+        "breach_damages",
+        "restitution",
+        "confirm_legal_relationship",
+        "fees_labor",
     }
 
     # Termination + restitution + breach damages should be applicable
@@ -175,15 +185,17 @@ def test_claim_skill_fail_closed_on_missing_type() -> None:
     """If a claim_type is absent in LLM output, validate_output appends as inapplicable."""
     from app.skills.litigation.claim_analysis_v1 import (
         CLAIM_DEFINITIONS,
-        ClaimAnalysisContext,
+        ClaimAnalysisResult,
         ClaimAnalysisSkillV1,
+        ClaimDecision,
     )
-    from app.skills.litigation.claim_analysis_v1 import ClaimAnalysisResult, ClaimDecision
 
     skill = ClaimAnalysisSkillV1()
-    result = ClaimAnalysisResult(claims=[
-        ClaimDecision(claim_type="termination", label="解除", applicable=True),
-    ])
+    result = ClaimAnalysisResult(
+        claims=[
+            ClaimDecision(claim_type="termination", label="解除", applicable=True),
+        ]
+    )
     skill.validate_output(result)
     types = {c.claim_type for c in result.claims}
     assert set(types) == set(CLAIM_DEFINITIONS)
@@ -193,6 +205,7 @@ def test_claim_skill_fail_closed_on_missing_type() -> None:
 
 
 # ============ Evidence Analysis Skill ============
+
 
 def test_evidence_skill_generates_matrix() -> None:
     from app.skills.litigation.evidence_analysis_v1 import (
@@ -241,22 +254,25 @@ def test_evidence_skill_marks_gap_when_no_evidence() -> None:
 
 # ============ Legal Support Planning Skill ============
 
+
 def test_legal_support_planning_skill_builds_multiple_reviewable_slots() -> None:
     from app.skills.legal_research import LegalSupportPlanContext, LegalSupportPlanningSkillV1
 
     skill = LegalSupportPlanningSkillV1()
-    execution = skill.execute(LegalSupportPlanContext(
-        case_id=8,
-        case_type="劳动争议",
-        issue_id=18,
-        issue_title="用人单位解除劳动合同是否合法",
-        issue_description="审查解除事由、通知程序和赔偿责任。",
-        issue_type="解除合法性争点",
-        elements=["解除事由", "通知程序"],
-        burden_of_proof=["用人单位证明解除事由"],
-        confirmed_facts=["公司向劳动者发出解除通知"],
-        claim_types=["确认劳动关系", "违法解除赔偿"],
-    ))
+    execution = skill.execute(
+        LegalSupportPlanContext(
+            case_id=8,
+            case_type="劳动争议",
+            issue_id=18,
+            issue_title="用人单位解除劳动合同是否合法",
+            issue_description="审查解除事由、通知程序和赔偿责任。",
+            issue_type="解除合法性争点",
+            elements=["解除事由", "通知程序"],
+            burden_of_proof=["用人单位证明解除事由"],
+            confirmed_facts=["公司向劳动者发出解除通知"],
+            claim_types=["确认劳动关系", "违法解除赔偿"],
+        )
+    )
 
     assert execution.success is True
     result = execution.output
@@ -269,19 +285,22 @@ def test_legal_support_planning_skill_builds_multiple_reviewable_slots() -> None
 
 def test_legal_support_planning_skill_rejects_required_plan_without_required_slot() -> None:
     from app.skills.base import SkillOutputError
-    from app.skills.legal_research import LegalSupportPlanResult, LegalSupportPlanningSkillV1
+    from app.skills.legal_research import LegalSupportPlanningSkillV1, LegalSupportPlanResult
 
     skill = LegalSupportPlanningSkillV1()
     with pytest.raises(SkillOutputError):
-        skill.validate_output(LegalSupportPlanResult(
-            issue_id=1,
-            support_requirement="required",
-            support_slots=[],
-            reason="需要规范依据",
-        ))
+        skill.validate_output(
+            LegalSupportPlanResult(
+                issue_id=1,
+                support_requirement="required",
+                support_slots=[],
+                reason="需要规范依据",
+            )
+        )
 
 
 # ============ Case Comparison Skill ============
+
 
 def test_case_comparison_skill_produces_factor_analysis() -> None:
     from app.skills.litigation.case_comparison_v1 import (

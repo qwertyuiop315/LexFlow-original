@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 INPUT_NOT_READY = "legal_reasoning_input_not_ready"
 UNSUPPORTED_CASE_CLASSIFICATION = "legal_reasoning_unsupported_case_classification"
 FRAMEWORK_NOT_AVAILABLE = "legal_reasoning_framework_not_available"

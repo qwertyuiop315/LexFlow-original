@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-from datetime import date, datetime
-from typing import Any, Literal, Optional
+from datetime import date
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-
 
 CaseQueryStatus = Literal["draft", "confirmed", "executed", "stale", "failed", "cancelled"]
 CaseQueryResultStatus = Literal["pending", "results_available", "no_results", "failed"]
@@ -19,12 +18,12 @@ class StrictModel(BaseModel):
 
 
 class CaseSearchRequest(StrictModel):
-    jurisdiction: Optional[str] = Field(default=None, max_length=80)
-    case_type: Optional[str] = Field(default=None, max_length=120)
-    cause_of_action: Optional[str] = Field(default=None, max_length=255)
+    jurisdiction: str | None = Field(default=None, max_length=80)
+    case_type: str | None = Field(default=None, max_length=120)
+    cause_of_action: str | None = Field(default=None, max_length=255)
     abstract_facts: list[str] = Field(default_factory=list, max_length=20)
     legal_relationships: list[str] = Field(default_factory=list, max_length=20)
-    procedural_posture: Optional[str] = Field(default=None, max_length=255)
+    procedural_posture: str | None = Field(default=None, max_length=255)
     court_levels: list[str] = Field(default_factory=list, max_length=10)
     date_range: dict[str, str] = Field(default_factory=dict)
     legal_anchor_citation_ids: list[int] = Field(default_factory=list, max_length=20)
@@ -34,7 +33,7 @@ class CaseSearchRequest(StrictModel):
     max_results: int = Field(default=10, ge=1, le=50)
 
     @model_validator(mode="after")
-    def normalize_values(self) -> "CaseSearchRequest":
+    def normalize_values(self) -> CaseSearchRequest:
         for field in (
             "abstract_facts",
             "legal_relationships",
@@ -43,7 +42,13 @@ class CaseSearchRequest(StrictModel):
             "ai_suggested_terms",
             "confirmed_terms",
         ):
-            values = list(dict.fromkeys(" ".join(value.split()).strip() for value in getattr(self, field) if value.strip()))
+            values = list(
+                dict.fromkeys(
+                    " ".join(value.split()).strip()
+                    for value in getattr(self, field)
+                    if value.strip()
+                )
+            )
             setattr(self, field, values)
         self.date_range = {str(key): str(value) for key, value in self.date_range.items()}
         return self
@@ -55,39 +60,39 @@ class ProviderCaseRecord(StrictModel):
     # be introduced without changing the database contract again.
     provider: str = Field(min_length=1, max_length=80)
     provider_record_id: str = Field(min_length=1, max_length=180)
-    case_name: Optional[str] = Field(default=None, max_length=500)
-    case_number: Optional[str] = Field(default=None, max_length=180)
-    court_name: Optional[str] = Field(default=None, max_length=255)
-    court_level: Optional[str] = Field(default=None, max_length=80)
-    jurisdiction: Optional[str] = Field(default=None, max_length=80)
-    document_type: Optional[str] = Field(default=None, max_length=80)
-    cause_of_action: Optional[str] = Field(default=None, max_length=255)
-    procedure: Optional[str] = Field(default=None, max_length=120)
-    judgment_date: Optional[str] = None
-    outcome: Optional[str] = Field(default=None, max_length=255)
-    facts_summary: Optional[str] = Field(default=None, max_length=4000)
-    issue: Optional[str] = Field(default=None, max_length=1000)
-    reasoning_excerpt: Optional[str] = Field(default=None, max_length=10000)
-    source_url: Optional[str] = Field(default=None, max_length=1000)
+    case_name: str | None = Field(default=None, max_length=500)
+    case_number: str | None = Field(default=None, max_length=180)
+    court_name: str | None = Field(default=None, max_length=255)
+    court_level: str | None = Field(default=None, max_length=80)
+    jurisdiction: str | None = Field(default=None, max_length=80)
+    document_type: str | None = Field(default=None, max_length=80)
+    cause_of_action: str | None = Field(default=None, max_length=255)
+    procedure: str | None = Field(default=None, max_length=120)
+    judgment_date: str | None = None
+    outcome: str | None = Field(default=None, max_length=255)
+    facts_summary: str | None = Field(default=None, max_length=4000)
+    issue: str | None = Field(default=None, max_length=1000)
+    reasoning_excerpt: str | None = Field(default=None, max_length=10000)
+    source_url: str | None = Field(default=None, max_length=1000)
 
 
 class NormalizedCaseRecord(StrictModel):
     provider: str
     provider_record_id: str
-    case_name: Optional[str] = None
-    case_number: Optional[str] = None
-    court_name: Optional[str] = None
-    court_level: Optional[str] = None
-    jurisdiction: Optional[str] = None
-    document_type: Optional[str] = None
-    cause_of_action: Optional[str] = None
-    procedure: Optional[str] = None
-    judgment_date: Optional[date] = None
-    outcome: Optional[str] = None
-    provider_summary: Optional[str] = None
-    source_excerpt: Optional[str] = None
+    case_name: str | None = None
+    case_number: str | None = None
+    court_name: str | None = None
+    court_level: str | None = None
+    jurisdiction: str | None = None
+    document_type: str | None = None
+    cause_of_action: str | None = None
+    procedure: str | None = None
+    judgment_date: date | None = None
+    outcome: str | None = None
+    provider_summary: str | None = None
+    source_excerpt: str | None = None
     content_kind: Literal["FULL_TEXT", "EXCERPT", "SUMMARY_ONLY", "UNKNOWN"] = "UNKNOWN"
-    source_url: Optional[str] = None
+    source_url: str | None = None
     validation_status: Literal["VALID", "VALID_WITH_WARNING", "INVALID", "UNKNOWN"] = "UNKNOWN"
     validation_messages: list[str] = Field(default_factory=list)
     source_identity_hash: str

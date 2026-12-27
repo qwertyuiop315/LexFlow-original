@@ -17,7 +17,6 @@ from .base import ReasoningProviderRequest, ReasoningProviderResponse, provider_
 from .external_base import ExternalReasoningProvider
 from .transport import JsonTransport
 
-
 CONTROLLED_REASONING_DRAFT_JSON_SCHEMA = ControlledReasoningDraft.model_json_schema()
 
 
@@ -93,7 +92,10 @@ def validate_controlled_draft(value: str | bytes | dict[str, Any]) -> Controlled
         raise LegalReasoningRuntimeError(
             PROVIDER_INVALID_RESPONSE,
             "Controlled reasoning provider returned non-JSON content.",
-            details={"validation_stage": "controlled_json_decode", "error_type": type(error).__name__},
+            details={
+                "validation_stage": "controlled_json_decode",
+                "error_type": type(error).__name__,
+            },
         ) from error
     try:
         return ControlledReasoningDraft.model_validate(payload)

@@ -41,7 +41,6 @@ from .steps import (
     check_report,
 )
 
-
 StepChecker = Callable[[Session, models.Case], list[BlockerSchema]]
 
 STEP_CHECKERS: dict[WorkflowStepCode, StepChecker] = {
@@ -76,7 +75,8 @@ def _coverage(db: Session, case: models.Case) -> CoverageSchema:
     with db.no_autoflush:
         documents = db.query(models.Document).filter(models.Document.case_id == case.id).all()
     from ..material_scope import source_documents
-    documents=source_documents(documents)
+
+    documents = source_documents(documents)
     return CoverageSchema(
         case_input={
             "complete": bool((case.raw_facts or "").strip() or (case.summary or "").strip()),
@@ -122,10 +122,7 @@ def _coverage(db: Session, case: models.Case) -> CoverageSchema:
 def compute_workflow_state(db: Session, case: models.Case) -> WorkflowStateSchema:
     """Compute a deterministic workflow snapshot without mutating ORM state."""
     with db.no_autoflush:
-        blockers_by_step = {
-            step: STEP_CHECKERS[step](db, case)
-            for step in WORKFLOW_STEP_ORDER
-        }
+        blockers_by_step = {step: STEP_CHECKERS[step](db, case) for step in WORKFLOW_STEP_ORDER}
         blocking_step = next(
             (
                 step
@@ -142,13 +139,9 @@ def compute_workflow_state(db: Session, case: models.Case) -> WorkflowStateSchem
             current_index = WORKFLOW_STEP_ORDER.index(blocking_step)
             current_step = blocking_step
             completed_steps = list(WORKFLOW_STEP_ORDER[:current_index])
-            available_steps = list(WORKFLOW_STEP_ORDER[:current_index + 1])
+            available_steps = list(WORKFLOW_STEP_ORDER[: current_index + 1])
 
-        blockers = [
-            blocker
-            for step in WORKFLOW_STEP_ORDER
-            for blocker in blockers_by_step[step]
-        ]
+        blockers = [blocker for step in WORKFLOW_STEP_ORDER for blocker in blockers_by_step[step]]
         first_blocker = next(
             (blocker for blocker in blockers if blocker.severity == "blocking"),
             None,
@@ -164,10 +157,14 @@ def compute_workflow_state(db: Session, case: models.Case) -> WorkflowStateSchem
 
         facts = current_facts(db, case)
         issues = current_issues(db, case)
-        facts_confirmed = bool(facts) and all(
-            fact.status in FACT_REVIEWED_STATUSES and not fact_is_stale(fact, case)
-            for fact in facts
-        ) and any(fact.status == "已确认" for fact in facts)
+        facts_confirmed = (
+            bool(facts)
+            and all(
+                fact.status in FACT_REVIEWED_STATUSES and not fact_is_stale(fact, case)
+                for fact in facts
+            )
+            and any(fact.status == "已确认" for fact in facts)
+        )
         issues_confirmed = bool(issues) and all(
             issue.status in ISSUE_REVIEWED_STATUSES and not issue_is_stale(issue, case, db)
             for issue in issues

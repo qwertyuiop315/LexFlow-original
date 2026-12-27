@@ -21,7 +21,6 @@ from app.services.workflow import (
 )
 from tests.legal_research_helpers import add_published_research, bind_analysis_to_current_research
 
-
 LEGACY_FIELDS = {
     "facts_confirmed",
     "issues_confirmed",
@@ -72,16 +71,18 @@ def add_case(db: Session) -> models.Case:
     )
     db.add(document)
     db.flush()
-    db.add(models.RedactionRecord(
-        case_id=case.id,
-        document_id=document.id,
-        source_checksum=hashlib.sha256(case.raw_facts.encode("utf-8")).hexdigest(),
-        version=1,
-        status="confirmed",
-        redacted_text=case.raw_facts,
-        analysis_mode="redacted",
-        source_material_version=case.material_version,
-    ))
+    db.add(
+        models.RedactionRecord(
+            case_id=case.id,
+            document_id=document.id,
+            source_checksum=hashlib.sha256(case.raw_facts.encode("utf-8")).hexdigest(),
+            version=1,
+            status="confirmed",
+            redacted_text=case.raw_facts,
+            analysis_mode="redacted",
+            source_material_version=case.material_version,
+        )
+    )
     db.commit()
     db.refresh(case)
     return case
@@ -181,11 +182,13 @@ def add_complete_workflow(
             issue_version=case.issue_version,
             analysis_version=case.analysis_version,
             report_version=1,
-            input_snapshot_json=json.dumps({
-                "analysis_ids": [analysis.id],
-                "analysis_version": case.analysis_version,
-                "analysis_digest": analysis_digest,
-            }),
+            input_snapshot_json=json.dumps(
+                {
+                    "analysis_ids": [analysis.id],
+                    "analysis_version": case.analysis_version,
+                    "analysis_digest": analysis_digest,
+                }
+            ),
         )
         db.add(report)
         case.report_version = 1
@@ -236,7 +239,11 @@ def test_workspace_returns_workflow_state(db: Session) -> None:
         "stale": 0,
     }
     schemas.WorkspaceSchema.model_validate(response.json())
-    route = next(route for route in main.app.routes if getattr(route, "path", None) == "/cases/{case_id}/workspace")
+    route = next(
+        route
+        for route in main.app.routes
+        if getattr(route, "path", None) == "/cases/{case_id}/workspace"
+    )
     assert route.response_model is schemas.WorkspaceSchema
 
 
@@ -280,7 +287,7 @@ def test_workspace_preserves_legacy_fields(db: Session) -> None:
 
     state = main.get_workspace(case.id, db).workflow_state
 
-    assert LEGACY_FIELDS <= state.model_dump().keys()
+    assert state.model_dump().keys() >= LEGACY_FIELDS
     assert state.facts_confirmed is True
     assert state.issues_confirmed is True
     assert state.analysis_count == 1

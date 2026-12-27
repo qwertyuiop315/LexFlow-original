@@ -3,12 +3,13 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Iterable
 from datetime import date
-from typing import Any, Iterable
+from typing import Any
 
 from pydantic import ValidationError
 
-from .errors import CaseRetrievalError, INVALID_PROVIDER_RESULT
+from .errors import INVALID_PROVIDER_RESULT, CaseRetrievalError
 from .schemas import NormalizedCaseRecord, ProviderCaseRecord
 
 
@@ -17,7 +18,11 @@ def normalize_records(values: Iterable[Any]) -> list[NormalizedCaseRecord]:
     seen: set[tuple[str, str]] = set()
     try:
         for value in values:
-            record = value if isinstance(value, ProviderCaseRecord) else ProviderCaseRecord.model_validate(value)
+            record = (
+                value
+                if isinstance(value, ProviderCaseRecord)
+                else ProviderCaseRecord.model_validate(value)
+            )
             normalized = normalize_record(record)
             key = (normalized.source_identity_hash, normalized.content_hash)
             if key not in seen:
@@ -59,7 +64,9 @@ def normalize_record(record: ProviderCaseRecord) -> NormalizedCaseRecord:
         outcome=_compact_optional(record.outcome),
         provider_summary=_compact_optional(record.facts_summary, 4000),
         source_excerpt=_compact_optional(record.reasoning_excerpt, 10000),
-        content_kind="FULL_TEXT" if record.reasoning_excerpt else ("SUMMARY_ONLY" if record.facts_summary else "UNKNOWN"),
+        content_kind="FULL_TEXT"
+        if record.reasoning_excerpt
+        else ("SUMMARY_ONLY" if record.facts_summary else "UNKNOWN"),
         source_url=_compact_optional(record.source_url, 1000),
         source_identity_hash=_hash(identity),
         content_hash=_hash(content),
@@ -85,4 +92,6 @@ def _parse_date(value: str | None) -> date | None:
 
 
 def _hash(value: dict[str, Any]) -> str:
-    return hashlib.sha256(json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    return hashlib.sha256(
+        json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()

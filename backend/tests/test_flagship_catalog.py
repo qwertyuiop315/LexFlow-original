@@ -11,18 +11,21 @@ def test_case_map_catalog_has_complete_graph_contract() -> None:
 
     assert catalog["summary"]["case_count"] == len(catalog["cases"])
     assert catalog["summary"]["topic_count"] == len(catalog["topics"])
-    assert catalog["summary"]["jurisdiction_count"] == len({
-        (item["region"], item["admin_code"])
-        for item in catalog["cases"]
-    })
+    assert catalog["summary"]["jurisdiction_count"] == len(
+        {(item["region"], item["admin_code"]) for item in catalog["cases"]}
+    )
     assert catalog["summary"]["case_count"] >= 50
     case_ids = {item["id"] for item in catalog["cases"]}
     assert len(case_ids) == len(catalog["cases"])
-    assert all(edge["source"] in case_ids and edge["target"] in case_ids for edge in catalog["relations"])
+    assert all(
+        edge["source"] in case_ids and edge["target"] in case_ids for edge in catalog["relations"]
+    )
     assert all(update["case_id"] in case_ids for update in catalog["updates"])
     assert all(item["source_url"].startswith("https://") for item in catalog["cases"])
     assert all(len(item["coordinates"]) == 2 for item in catalog["cases"])
-    assert all(item["admin_code"] and item["admin_name"] and item["city"] for item in catalog["cases"])
+    assert all(
+        item["admin_code"] and item["admin_name"] and item["city"] for item in catalog["cases"]
+    )
 
 
 def test_case_map_endpoint_returns_research_catalog() -> None:

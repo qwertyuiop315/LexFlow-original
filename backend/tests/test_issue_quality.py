@@ -2,7 +2,11 @@ from __future__ import annotations
 
 import pytest
 
-from app.services.issue_quality import IssueQualityError, normalize_issue_candidates, policy_for_case_type
+from app.services.issue_quality import (
+    IssueQualityError,
+    normalize_issue_candidates,
+    policy_for_case_type,
+)
 
 
 def candidate(**overrides: object) -> dict[str, object]:
@@ -67,7 +71,9 @@ def test_required_quality_fields_are_rejected(field: str) -> None:
 
 def test_unknown_fact_reference_is_rejected_instead_of_filtered() -> None:
     with pytest.raises(IssueQualityError):
-        normalize_issue_candidates([candidate(related_fact_ids=["999"])], fact_ids={"1"}, case_type="其他")
+        normalize_issue_candidates(
+            [candidate(related_fact_ids=["999"])], fact_ids={"1"}, case_type="其他"
+        )
 
 
 def test_invalid_case_type_issue_is_rejected() -> None:
@@ -80,6 +86,8 @@ def test_invalid_case_type_issue_is_rejected() -> None:
 
 
 def test_issue_count_is_limited_to_six() -> None:
-    candidates = [candidate(title=f"是否应承担第{i}项责任", issue_type="责任成立") for i in range(8)]
+    candidates = [
+        candidate(title=f"是否应承担第{i}项责任", issue_type="责任成立") for i in range(8)
+    ]
     result = normalize_issue_candidates(candidates, fact_ids={"1"}, case_type="其他")
     assert len(result) == 6

@@ -13,8 +13,8 @@ from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
 
-from ..services.local_vision import VisionError, enabled, local_vision
 from ..services.aigc_detector import detector
+from ..services.local_vision import VisionError, enabled, local_vision
 
 
 def require_local(request: Request):
@@ -91,8 +91,13 @@ def aigc_external_status(provider: Literal["illuminarty"] = "illuminarty"):
     except ModuleNotFoundError as exc:
         if exc.name != "app.services.illuminarty_client":
             raise
-        return {"provider": provider, "configured": False, "mode": "unavailable", "endpoint": "",
-                "message": "当前仓库未包含此外部引擎连接器，本地模型仍可正常使用。"}
+        return {
+            "provider": provider,
+            "configured": False,
+            "mode": "unavailable",
+            "endpoint": "",
+            "message": "当前仓库未包含此外部引擎连接器，本地模型仍可正常使用。",
+        }
     return illuminarty_client().check_availability()
 
 
@@ -110,11 +115,12 @@ async def aigc_external(request: Request, provider: Literal["illuminarty"] = "il
 
     if "application/json" in content_type:
         import json as _json
+
         body = await request.body()
         try:
             payload = _json.loads(body)
         except Exception:
-            raise HTTPException(422, "JSON 解析失败。")
+            raise HTTPException(422, "JSON 解析失败。") from None
         url = payload.get("url")
         if not url or not isinstance(url, str):
             raise HTTPException(422, "请提供 url 字段。")
@@ -133,6 +139,7 @@ async def aigc_external(request: Request, provider: Literal["illuminarty"] = "il
 @router.post("/aigc/sample-video")
 async def aigc_sample_video(request: Request, frames: int = Query(default=6, ge=1, le=24)):
     from ..services.aigc_sampling import sample_original
+
     if frames not in {6, 12, 24}:
         raise HTTPException(422, "采样帧数必须为 6、12 或 24。")
     data = await bounded_body(request, 200 * 1024 * 1024)
@@ -144,7 +151,8 @@ async def aigc_sample_video(request: Request, frames: int = Query(default=6, ge=
 
 @router.post("/sessions/{session_id}/frames")
 async def frame(
-    session_id: str, request: Request,
+    session_id: str,
+    request: Request,
     timestamp: float = Query(ge=0, le=86_400, allow_inf_nan=False),
     sequence: int = Query(ge=0),
     mode: Literal["combined", "faces", "objects"] = "combined",
@@ -154,14 +162,25 @@ async def frame(
 ):
     data = await bounded_body(request, 1_500_000)
     try:
-        return await run_in_threadpool(local_vision.frame, session_id, data, timestamp,
-                                      sequence, mode, confidence, face_confidence, nms)
+        return await run_in_threadpool(
+            local_vision.frame,
+            session_id,
+            data,
+            timestamp,
+            sequence,
+            mode,
+            confidence,
+            face_confidence,
+            nms,
+        )
     except VisionError as exc:
         raise HTTPException(exc.status, str(exc)) from exc
 
 
 @router.post("/transcode")
-async def transcode(request: Request, extension: Literal["mp4", "mov", "m4v", "webm", "mkv", "avi"]):
+async def transcode(
+    request: Request, extension: Literal["mp4", "mov", "m4v", "webm", "mkv", "avi"]
+):
     binary = os.getenv("LEXFLOW_FFMPEG", "")
     if not binary or not Path(binary).is_file():
         raise HTTPException(503, "本地转码工具未配置。")
@@ -180,18 +199,48 @@ async def transcode(request: Request, extension: Literal["mp4", "mov", "m4v", "w
         target = directory / "preview.webm"
         result = await run_in_threadpool(
             subprocess.run,
-            [binary, "-nostdin", "-hide_banner", "-loglevel", "error",
-             "-protocol_whitelist", "file,pipe", "-format_whitelist", "mov,matroska,webm,avi",
-             "-i", str(source), "-t", "180",
-             "-map", "0:v:0", "-an", "-vf", "scale=960:540:force_original_aspect_ratio=decrease",
-             "-c:v", "libvpx", "-deadline", "realtime", "-cpu-used", "8", "-threads", "2",
-             "-b:v", "1800k", "-y", str(target)],
-            capture_output=True, timeout=90,
+            [
+                binary,
+                "-nostdin",
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-protocol_whitelist",
+                "file,pipe",
+                "-format_whitelist",
+                "mov,matroska,webm,avi",
+                "-i",
+                str(source),
+                "-t",
+                "180",
+                "-map",
+                "0:v:0",
+                "-an",
+                "-vf",
+                "scale=960:540:force_original_aspect_ratio=decrease",
+                "-c:v",
+                "libvpx",
+                "-deadline",
+                "realtime",
+                "-cpu-used",
+                "8",
+                "-threads",
+                "2",
+                "-b:v",
+                "1800k",
+                "-y",
+                str(target),
+            ],
+            capture_output=True,
+            timeout=90,
         )
         if result.returncode or not target.exists():
             raise HTTPException(422, "无法转码此视频，请检查文件编码或更换文件。")
-        return FileResponse(target, media_type="video/webm",
-                            background=BackgroundTask(shutil.rmtree, directory, ignore_errors=True))
+        return FileResponse(
+            target,
+            media_type="video/webm",
+            background=BackgroundTask(shutil.rmtree, directory, ignore_errors=True),
+        )
     except BaseException as exc:
         shutil.rmtree(directory, ignore_errors=True)
         if isinstance(exc, subprocess.TimeoutExpired):

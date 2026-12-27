@@ -3,13 +3,14 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Iterable
 from datetime import date
-from typing import Any, Iterable
+from typing import Any
 
 from pydantic import ValidationError
 
 from ...clock import utc_now
-from .errors import LegalResearchError, MCP_INVALID_RESPONSE
+from .errors import MCP_INVALID_RESPONSE, LegalResearchError
 from .schemas import NormalizedLegalSource, ProviderSource
 
 

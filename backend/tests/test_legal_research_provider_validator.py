@@ -4,7 +4,12 @@ from datetime import date
 
 import pytest
 
-from app.services.legal_research.errors import MCP_INVALID_RESPONSE, MCP_TIMEOUT, MCP_UNAVAILABLE, LegalResearchError
+from app.services.legal_research.errors import (
+    MCP_INVALID_RESPONSE,
+    MCP_TIMEOUT,
+    MCP_UNAVAILABLE,
+    LegalResearchError,
+)
 from app.services.legal_research.normalizer import normalize_sources
 from app.services.legal_research.providers.fake import FakeLegalResearchProvider
 from app.services.legal_research.schemas import LegalSearchRequest

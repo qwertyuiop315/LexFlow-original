@@ -25,7 +25,6 @@ from ..runtime.policy import SkillExecutionPolicy
 from .claim_frameworks import (
     CONTRACT_CLAIMS,
     DEFAULT_CLAIM_FRAMEWORK_REGISTRY,
-    ClaimFramework,
 )
 
 # The six canonical request categories analyzed by this skill.
@@ -99,14 +98,19 @@ class ClaimAnalysisSkillV1(BaseSkill[ClaimAnalysisContext, ClaimAnalysisResult])
     def _build_prompt(self, context: ClaimAnalysisContext) -> list[dict]:
         framework = DEFAULT_CLAIM_FRAMEWORK_REGISTRY.resolve(context.case_type)
         claims_block = "\n".join(
-            f'- {key}: {definition.label} — {definition.description}'
+            f"- {key}: {definition.label} — {definition.description}"
             for key, definition in framework.definitions.items()
         )
         facts_text = "\n".join(f"- {fact}" for fact in context.facts) or "无已确认事实"
         issues_text = "\n".join(f"- {issue}" for issue in context.issues) or "无已确认争点"
         return [
-            {"role": "system", "content": f"你是请求权分析助手。当前采用 {framework.key} 领域请求权框架。逐项分析框架内请求是否可主张；其他一律 false。不得切换到其他领域框架，不得默认选择损害赔偿。"},
-            {"role": "user", "content": f"""案件类型：{context.case_type}
+            {
+                "role": "system",
+                "content": f"你是请求权分析助手。当前采用 {framework.key} 领域请求权框架。逐项分析框架内请求是否可主张；其他一律 false。不得切换到其他领域框架，不得默认选择损害赔偿。",
+            },
+            {
+                "role": "user",
+                "content": f"""案件类型：{context.case_type}
 请求目标：{context.request_goal}
 
 已确认事实：
@@ -120,7 +124,8 @@ class ClaimAnalysisSkillV1(BaseSkill[ClaimAnalysisContext, ClaimAnalysisResult])
 
 请对每一类请求权输出 {{"applicable": true/false, "reason": "", "supporting_facts": [..], "excluded_reason": ""}}。格式：
 {{"claims":[{{"claim_type":"performance","applicable":false,"reason":"","supporting_facts":[],"excluded_reason":""}}],"summary":"整体请求权分析"}}
-只返回JSON。"""},
+只返回JSON。""",
+            },
         ]
 
     def run(self, context: ClaimAnalysisContext, *, provider=None) -> ClaimAnalysisResult:
@@ -174,28 +179,40 @@ class ClaimAnalysisSkillV1(BaseSkill[ClaimAnalysisContext, ClaimAnalysisResult])
         # Ensure all six claim types are present (fail-closed: missing = inapplicable)
         for key, definition in framework.definitions.items():
             if key not in seen:
-                result.claims.append(ClaimDecision(claim_type=key, label=definition.label, applicable=False, excluded_reason="模型未返回该请求权，视为不适用", framework_key=framework.key))
+                result.claims.append(
+                    ClaimDecision(
+                        claim_type=key,
+                        label=definition.label,
+                        applicable=False,
+                        excluded_reason="模型未返回该请求权，视为不适用",
+                        framework_key=framework.key,
+                    )
+                )
 
     def _from_llm_output(self, raw: Any, context: ClaimAnalysisContext) -> ClaimAnalysisResult:
         framework = DEFAULT_CLAIM_FRAMEWORK_REGISTRY.resolve(context.case_type)
         claims_data = getattr(raw, "claims", None) or (raw if isinstance(raw, dict) else {})
         if isinstance(claims_data, dict):
             claims_data = claims_data.get("claims", [])
-        summary = getattr(raw, "summary", "") if not isinstance(raw, dict) else raw.get("summary", "")
+        summary = (
+            getattr(raw, "summary", "") if not isinstance(raw, dict) else raw.get("summary", "")
+        )
         decisions = []
         for item in claims_data or []:
             ct = item.get("claim_type")
             if not ct or ct not in framework.definitions:
                 continue
-            decisions.append(ClaimDecision(
-                claim_type=ct,
-                label=framework.definitions[ct].label,
-                applicable=bool(item.get("applicable", False)),
-                reason=item.get("reason", ""),
-                supporting_facts=item.get("supporting_facts", []) or [],
-                excluded_reason=item.get("excluded_reason", ""),
-                framework_key=framework.key,
-            ))
+            decisions.append(
+                ClaimDecision(
+                    claim_type=ct,
+                    label=framework.definitions[ct].label,
+                    applicable=bool(item.get("applicable", False)),
+                    reason=item.get("reason", ""),
+                    supporting_facts=item.get("supporting_facts", []) or [],
+                    excluded_reason=item.get("excluded_reason", ""),
+                    framework_key=framework.key,
+                )
+            )
         return ClaimAnalysisResult(
             claims=decisions,
             summary=summary,
@@ -290,19 +307,24 @@ def _fallback_claims_dict(context: ClaimAnalysisContext) -> dict:
     # not both reinstatement and the generic labor_relationship claim. A
     # separately stated “确认劳动关系” remains an independent match.
     claims = []
-    for key, definition in framework.definitions.items():
+    for key in framework.definitions:
         matched = trigger_matches[key]
         applicable = matched is not None
         reason = f"请求目标包含“{matched[0]}”" if matched else ""
         excluded_reason = "未在请求目标中明确主张"
-        claims.append({
-            "claim_type": key,
-            "applicable": applicable,
-            "reason": reason,
-            "supporting_facts": [],
-            "excluded_reason": "" if applicable else excluded_reason,
-        })
-    return {"claims": claims, "summary": f"{framework.key} 领域本地启发式请求权分析（LLM 不可用时）"}
+        claims.append(
+            {
+                "claim_type": key,
+                "applicable": applicable,
+                "reason": reason,
+                "supporting_facts": [],
+                "excluded_reason": "" if applicable else excluded_reason,
+            }
+        )
+    return {
+        "claims": claims,
+        "summary": f"{framework.key} 领域本地启发式请求权分析（LLM 不可用时）",
+    }
 
 
 def _fallback_claims(context: ClaimAnalysisContext) -> ClaimAnalysisResult:

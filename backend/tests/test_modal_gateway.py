@@ -1,9 +1,10 @@
 """Deployment boundary tests: no application import, database or model required."""
+
 from __future__ import annotations
 
 import asyncio
-from contextlib import asynccontextmanager
 import json
+from contextlib import asynccontextmanager
 
 import httpx
 import pytest
@@ -13,15 +14,23 @@ from app.deployment.modal_gateway import create_gateway
 
 def reply(status=200, payload=None, *, body=None, headers=None):
     content = body if body is not None else json.dumps(payload).encode()
-    return httpx.Response(status, stream=httpx.ByteStream(content), headers={"content-type": "application/json", **(headers or {})})
+    return httpx.Response(
+        status,
+        stream=httpx.ByteStream(content),
+        headers={"content-type": "application/json", **(headers or {})},
+    )
 
 
 @asynccontextmanager
 async def running(handler, **kwargs):
     app = create_gateway(transport=httpx.MockTransport(handler), **kwargs)
-    async with app.router.lifespan_context(app):
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="https://public.test") as client:
-            yield app, client
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="https://public.test"
+        ) as client,
+    ):
+        yield app, client
 
 
 def test_forwarding_keeps_paths_queries_credentials_and_disables_caches():
@@ -35,19 +44,45 @@ def test_forwarding_keeps_paths_queries_credentials_and_disables_caches():
             assert request.headers["x-lexflow-access"] == "user-secret"
             assert request.headers["x-admin-token"] == "admin-secret"
             assert request.headers["authorization"] == "Bearer user-value"
-            for name in ["forwarded", "x-forwarded-for", "x-forwarded-host", "x-real-ip", "via", "x-remove-me", "if-none-match"]:
+            for name in [
+                "forwarded",
+                "x-forwarded-for",
+                "x-forwarded-host",
+                "x-real-ip",
+                "via",
+                "x-remove-me",
+                "if-none-match",
+            ]:
                 assert name not in request.headers
             assert request.headers["cache-control"] == "no-store"
             assert await request.aread() == b""
-            return reply(payload={"ok": True}, headers={"etag": "private", "connection": "x-remove-response", "x-remove-response": "secret"})
+            return reply(
+                payload={"ok": True},
+                headers={
+                    "etag": "private",
+                    "connection": "x-remove-response",
+                    "x-remove-response": "secret",
+                },
+            )
 
         async with running(handler) as (_, client):
-            result = await client.get("/api/files/a%20b?name=x%2Fy&n=1&n=2", headers={
-                "Host": "attacker.test", "X-LexFlow-Access": "user-secret", "X-Admin-Token": "admin-secret",
-                "Authorization": "Bearer user-value", "Forwarded": "for=127.0.0.1", "X-Forwarded-For": "127.0.0.1",
-                "X-Forwarded-Host": "attacker.test", "X-Real-IP": "127.0.0.1", "Via": "anything",
-                "Connection": "x-remove-me", "X-Remove-Me": "secret", "If-None-Match": "old",
-            })
+            result = await client.get(
+                "/api/files/a%20b?name=x%2Fy&n=1&n=2",
+                headers={
+                    "Host": "attacker.test",
+                    "X-LexFlow-Access": "user-secret",
+                    "X-Admin-Token": "admin-secret",
+                    "Authorization": "Bearer user-value",
+                    "Forwarded": "for=127.0.0.1",
+                    "X-Forwarded-For": "127.0.0.1",
+                    "X-Forwarded-Host": "attacker.test",
+                    "X-Real-IP": "127.0.0.1",
+                    "Via": "anything",
+                    "Connection": "x-remove-me",
+                    "X-Remove-Me": "secret",
+                    "If-None-Match": "old",
+                },
+            )
             assert result.status_code == 200
             assert result.json() == {"ok": True}
             assert "no-store" in result.headers["cache-control"]
@@ -77,7 +112,9 @@ def test_non_api_paths_are_rejected_and_anonymous_requests_are_not_granted_acces
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("status,expected_commits", [(201, 1), (204, 1), (400, 0), (403, 0), (500, 0)])
+@pytest.mark.parametrize(
+    "status,expected_commits", [(201, 1), (204, 1), (400, 0), (403, 0), (500, 0)]
+)
 def test_only_successful_mutations_are_persisted(status, expected_commits):
     async def scenario():
         committed = []
@@ -112,14 +149,20 @@ def test_failed_persistence_does_not_report_success(caplog):
 
 
 @pytest.mark.parametrize("fail_on,expected_status", [(1, 503), (2, 202)])
-def test_accepted_task_persistence_errors_are_visible_and_background_still_runs(fail_on, expected_status, caplog):
+def test_accepted_task_persistence_errors_are_visible_and_background_still_runs(
+    fail_on, expected_status, caplog
+):
     async def scenario():
         saves = []
 
         async def handler(request):
-            return reply(202 if request.method == "POST" else 200, {
-                "id": "run-123", "state": "running" if request.method == "POST" else "complete",
-            })
+            return reply(
+                202 if request.method == "POST" else 200,
+                {
+                    "id": "run-123",
+                    "state": "running" if request.method == "POST" else "complete",
+                },
+            )
 
         async def commit():
             saves.append(True)
@@ -176,10 +219,18 @@ def test_202_is_committed_before_send_and_keeps_asgi_input_alive_until_terminal(
                     sent.set()
 
             scope = {
-                "type": "http", "asgi": {"version": "3.0", "spec_version": "2.4"}, "http_version": "1.1",
-                "method": "POST", "scheme": "https", "path": "/api" + base,
-                "raw_path": ("/api" + base).encode(), "query_string": b"", "root_path": "",
-                "headers": [(b"x-lexflow-access", b"provided-token")], "client": ("203.0.113.2", 1234), "server": ("public.test", 443),
+                "type": "http",
+                "asgi": {"version": "3.0", "spec_version": "2.4"},
+                "http_version": "1.1",
+                "method": "POST",
+                "scheme": "https",
+                "path": "/api" + base,
+                "raw_path": ("/api" + base).encode(),
+                "query_string": b"",
+                "root_path": "",
+                "headers": [(b"x-lexflow-access", b"provided-token")],
+                "client": ("203.0.113.2", 1234),
+                "server": ("public.test", 443),
             }
             invocation = asyncio.create_task(app(scope, receive, send))
             await asyncio.wait_for(sent.wait(), timeout=2)
@@ -195,7 +246,9 @@ def test_202_is_committed_before_send_and_keeps_asgi_input_alive_until_terminal(
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("state,commits", [("running", 0), ("complete", 1), ("failed", 1), ("cancelled", 1)])
+@pytest.mark.parametrize(
+    "state,commits", [("running", 0), ("complete", 1), ("failed", 1), ("cancelled", 1)]
+)
 def test_terminal_gets_are_persisted_before_return(state, commits):
     async def scenario():
         saved = []

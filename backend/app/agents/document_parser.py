@@ -14,19 +14,29 @@ def parse_document(path: Path) -> dict:
         reader = PdfReader(str(path))
         native_pages = [page.extract_text() or "" for page in reader.pages]
         from ..services.local_ocr import enabled, local_ocr
+
         if enabled() and any(not text.strip() for text in native_pages):
             pages = local_ocr.pdf(path, native_pages)
             extraction_method = "mixed" if any(text.strip() for text in native_pages) else "ocr"
         else:
-            pages = [{"page": i + 1, "method": "native", "text": text, "lines": []}
-                     for i, text in enumerate(native_pages)]
+            pages = [
+                {"page": i + 1, "method": "native", "text": text, "lines": []}
+                for i, text in enumerate(native_pages)
+            ]
         raw_text = "\n\n".join(page["text"] for page in pages)
     elif suffix == ".docx":
         doc = DocxDocument(str(path))
-        raw_text = "\n".join([paragraph.text for paragraph in doc.paragraphs] +
-                             ["\t".join(cell.text for cell in row.cells) for table in doc.tables for row in table.rows])
+        raw_text = "\n".join(
+            [paragraph.text for paragraph in doc.paragraphs]
+            + [
+                "\t".join(cell.text for cell in row.cells)
+                for table in doc.tables
+                for row in table.rows
+            ]
+        )
     elif suffix in {".jpg", ".jpeg", ".png", ".webp"}:
         from ..services.local_ocr import local_ocr
+
         pages = [local_ocr.image(path)]
         raw_text = pages[0]["text"]
         extraction_method = "ocr"
@@ -49,6 +59,7 @@ def parse_document(path: Path) -> dict:
     }
     if extraction_method != "native":
         from ..services.local_ocr import local_ocr
+
         parsed_json["ocr_models"] = local_ocr.status()["models"]
     return {"raw_text": raw_text, "parsed_json": parsed_json}
 

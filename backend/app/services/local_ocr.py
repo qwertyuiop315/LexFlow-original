@@ -1,4 +1,5 @@
 """Offline PP-OCR text detection, orientation classification and recognition."""
+
 from __future__ import annotations
 
 import hashlib
@@ -33,11 +34,17 @@ class LocalOCR:
     def status(self):
         manifest = self._manifest()
         return {
-            "enabled": enabled(), "ready": self.engine is not None,
-            "execution": "local_onnx_cpu", "model": manifest["name"],
-            "models": [{**m, "installed": (MODEL_DIR / m["file"]).is_file()} for m in manifest["models"]],
-            "max_pdf_pages": MAX_PDF_PAGES, "max_pixels": MAX_PIXELS,
-            "languages": ["zh", "en"], "requires_review": True,
+            "enabled": enabled(),
+            "ready": self.engine is not None,
+            "execution": "local_onnx_cpu",
+            "model": manifest["name"],
+            "models": [
+                {**m, "installed": (MODEL_DIR / m["file"]).is_file()} for m in manifest["models"]
+            ],
+            "max_pdf_pages": MAX_PDF_PAGES,
+            "max_pixels": MAX_PIXELS,
+            "languages": ["zh", "en"],
+            "requires_review": True,
         }
 
     def _load(self):
@@ -51,14 +58,20 @@ class LocalOCR:
             raise VisionError("文字识别依赖未安装，请安装 requirements-ocr.txt。", 503) from exc
         for model in self._manifest()["models"]:
             path = MODEL_DIR / model["file"]
-            if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != model["sha256"]:
+            if (
+                not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != model["sha256"]
+            ):
                 raise VisionError(f"OCR 模型缺失或校验失败：{model['file']}", 503)
         self.engine = RapidOCR(
             det_model_path=str(MODEL_DIR / "ch_PP-OCRv4_det_infer.onnx"),
             cls_model_path=str(MODEL_DIR / "ch_ppocr_mobile_v2.0_cls_infer.onnx"),
             rec_model_path=str(MODEL_DIR / "ch_PP-OCRv4_rec_infer.onnx"),
-            intra_op_num_threads=2, inter_op_num_threads=1,
-            det_limit_type="max", det_limit_side_len=1600, text_score=0.5,
+            intra_op_num_threads=2,
+            inter_op_num_threads=1,
+            det_limit_type="max",
+            det_limit_side_len=1600,
+            text_score=0.5,
         )
         return self.engine
 
@@ -73,11 +86,22 @@ class LocalOCR:
         # RapidOCR ndarray input follows OpenCV's BGR convention.
         pixels = np.ascontiguousarray(np.asarray(image)[:, :, ::-1])
         rows, _ = self._load()(pixels)
-        lines = [{"text": str(text), "confidence": round(float(score), 6),
-                  "box": [[round(float(x) / width, 6), round(float(y) / height, 6)] for x, y in box]}
-                 for box, text, score in (rows or [])]
-        return {"page": number, "method": "ocr", "width": width, "height": height,
-                "text": "\n".join(line["text"] for line in lines), "lines": lines}
+        lines = [
+            {
+                "text": str(text),
+                "confidence": round(float(score), 6),
+                "box": [[round(float(x) / width, 6), round(float(y) / height, 6)] for x, y in box],
+            }
+            for box, text, score in (rows or [])
+        ]
+        return {
+            "page": number,
+            "method": "ocr",
+            "width": width,
+            "height": height,
+            "text": "\n".join(line["text"] for line in lines),
+            "lines": lines,
+        }
 
     def image(self, path: Path):
         from PIL import Image, UnidentifiedImageError
@@ -107,7 +131,9 @@ class LocalOCR:
             try:
                 for index, text in enumerate(native_pages):
                     if text.strip():
-                        pages.append({"page": index + 1, "method": "native", "text": text, "lines": []})
+                        pages.append(
+                            {"page": index + 1, "method": "native", "text": text, "lines": []}
+                        )
                         continue
                     page = document[index]
                     try:
@@ -131,8 +157,11 @@ class LocalOCR:
 
         started = time.perf_counter()
         result = parse_document(path)
-        return {**result, "source_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-                "processing_ms": round((time.perf_counter() - started) * 1000, 2)}
+        return {
+            **result,
+            "source_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "processing_ms": round((time.perf_counter() - started) * 1000, 2),
+        }
 
 
 local_ocr = LocalOCR()

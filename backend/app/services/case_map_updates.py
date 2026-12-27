@@ -10,7 +10,6 @@ import httpx
 
 from .flagship_catalog import get_ai_case_map
 
-
 REGION_GROUPS = {
     "CN": {"CN"},
     "US": {"US"},
@@ -102,23 +101,27 @@ class CaseMapUpdateAggregator:
                         if (item := normalize_update(raw, known_case_ids)) is not None
                     ]
                     updates.extend(normalized)
-                    statuses.append({
-                        "code": f"feed_{index + 1}",
-                        "url": url,
-                        "status": "online",
-                        "item_count": len(normalized),
-                        "latency_ms": round((time.perf_counter() - started) * 1000),
-                        "message": "结构化更新源同步成功",
-                    })
+                    statuses.append(
+                        {
+                            "code": f"feed_{index + 1}",
+                            "url": url,
+                            "status": "online",
+                            "item_count": len(normalized),
+                            "latency_ms": round((time.perf_counter() - started) * 1000),
+                            "message": "结构化更新源同步成功",
+                        }
+                    )
                 except (httpx.HTTPError, ValueError, TypeError) as exc:
-                    statuses.append({
-                        "code": f"feed_{index + 1}",
-                        "url": url,
-                        "status": "degraded",
-                        "item_count": 0,
-                        "latency_ms": round((time.perf_counter() - started) * 1000),
-                        "message": f"更新源暂不可用：{type(exc).__name__}",
-                    })
+                    statuses.append(
+                        {
+                            "code": f"feed_{index + 1}",
+                            "url": url,
+                            "status": "degraded",
+                            "item_count": 0,
+                            "latency_ms": round((time.perf_counter() - started) * 1000),
+                            "message": f"更新源暂不可用：{type(exc).__name__}",
+                        }
+                    )
             self._external_updates = updates
             self._source_status = statuses
             self._last_checked_at = utc_iso()
@@ -141,7 +144,13 @@ class CaseMapUpdateAggregator:
         catalog = get_ai_case_map()
         cases_by_id = {item["id"]: item for item in catalog["cases"]}
         local_updates = [
-            {**item, "source": "lexflow_verified_catalog" if item["verified"] else "lexflow_research_catalog", "source_url": item.get("source_url","")}
+            {
+                **item,
+                "source": "lexflow_verified_catalog"
+                if item["verified"]
+                else "lexflow_research_catalog",
+                "source_url": item.get("source_url", ""),
+            }
             for item in catalog["updates"]
         ]
         merged: dict[str, dict[str, Any]] = {item["id"]: item for item in local_updates}
@@ -160,23 +169,28 @@ class CaseMapUpdateAggregator:
             items = [item for item in items if update_cursor(item) > after]
 
         feed_urls = configured_feed_urls()
-        source_status = [{
-            "code": "verified_catalog",
-            "url": "",
-            "status": "online",
-            "item_count": len(local_updates),
-            "latency_ms": 0,
-            "message": "本地已核研究目录",
-        }, *self._source_status]
-        if not feed_urls:
-            source_status.append({
-                "code": "external_feeds",
+        source_status = [
+            {
+                "code": "verified_catalog",
                 "url": "",
-                "status": "unconfigured",
-                "item_count": 0,
+                "status": "online",
+                "item_count": len(local_updates),
                 "latency_ms": 0,
-                "message": "可通过 AI_CASE_MAP_UPDATE_FEEDS 接入结构化实时源",
-            })
+                "message": "本地已核研究目录",
+            },
+            *self._source_status,
+        ]
+        if not feed_urls:
+            source_status.append(
+                {
+                    "code": "external_feeds",
+                    "url": "",
+                    "status": "unconfigured",
+                    "item_count": 0,
+                    "latency_ms": 0,
+                    "message": "可通过 AI_CASE_MAP_UPDATE_FEEDS 接入结构化实时源",
+                }
+            )
         return {
             "server_time": utc_iso(),
             "checked_at": self._last_checked_at or utc_iso(),

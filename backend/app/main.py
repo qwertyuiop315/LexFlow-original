@@ -1,59 +1,82 @@
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import logging
 import os
 import re
-import hashlib
-import hmac
-from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager, suppress
 from io import BytesIO
 from pathlib import Path
-from typing import Annotated, Literal, Optional
+from typing import Annotated, Literal
 from urllib.parse import quote
 
-from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
+from fastapi import (
+    Body,
+    Depends,
+    FastAPI,
+    File,
+    Form,
+    Header,
+    HTTPException,
+    Query,
+    Request,
+    UploadFile,
+)
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
 
 from . import models, schemas
-from .api import case_comparison_router, case_retrieval_router, evidence_router, flagship_router
-from .api.local_vision import router as local_vision_router
-from .api.local_ocr import router as local_ocr_router
-from .api.local_forensics import router as local_forensics_router
-from .api.ai_legal_workbench import router as ai_legal_workbench_router
-from .api.video_comparison import router as video_comparison_router
 from .agents.decision_trace import create_trace
 from .agents.document_parser import parse_document
 from .agents.draft_agent import generate_draft
-from .agents.evidence_agent import generate_evidences, generate_evidences_with_llm
+from .agents.evidence_agent import generate_evidences_with_llm
 from .agents.legal_memory import memory_from_trace
-from .agents.p0_workflow import STANDARD_WORKFLOW, analysis_content, mock_facts, mock_issues, structured_analysis
-from .agents.p1_workflow import P1_INITIAL_WORKFLOW, fact_extraction, issue_identification, legal_analysis, render_analysis
 from .agents.llm_provider import StructuredOutputError
+from .agents.p0_workflow import (
+    STANDARD_WORKFLOW,
+    analysis_content,
+    mock_facts,
+    mock_issues,
+    structured_analysis,
+)
+from .agents.p1_workflow import (
+    P1_INITIAL_WORKFLOW,
+    fact_extraction,
+    issue_identification,
+    legal_analysis,
+    render_analysis,
+)
 from .agents.research_agent import generate_analysis
 from .agents.risk_agent import generate_risk
 from .agents.similarity_search import recommend_memories
+from .api import case_comparison_router, case_retrieval_router, evidence_router, flagship_router
+from .api.ai_legal_workbench import router as ai_legal_workbench_router
+from .api.content_matters import router as content_matters_router
+from .api.local_forensics import router as local_forensics_router
+from .api.local_ocr import router as local_ocr_router
+from .api.local_vision import router as local_vision_router
+from .api.video_comparison import router as video_comparison_router
 from .clock import utc_now
 from .database import SessionLocal, engine, get_db
-from .services.document_files import PreparedUpload, prepare_upload
-from .services.material_scope import source_documents, is_derived_document
 from .services.case_overview import build_case_overviews
 from .services.case_retrieval import CaseRetrievalService
 from .services.case_retrieval.errors import CaseRetrievalError
-from .services.legal_research import LegalResearchError, LegalResearchService
-from .services.legal_research.service import analysis_research_is_stale
+from .services.document_files import PreparedUpload, prepare_upload
 from .services.legal_opinion import build_formal_legal_opinion, inspect_legal_opinion
-from .services.report_docx import render_legal_opinion_docx
 from .services.legal_reasoning.context_builder import (
     LegalReasoningContextBuilder,
     analysis_reasoning_is_stale,
     reasoning_context_for_external,
 )
 from .services.legal_reasoning.errors import LegalReasoningRuntimeError
+from .services.legal_research import LegalResearchError, LegalResearchService
+from .services.legal_research.service import analysis_research_is_stale
+from .services.material_scope import is_derived_document, source_documents
 from .services.redaction import RedactionCandidate, RedactionService, entity_policy
 from .services.redaction_gateway import (
     RedactionInputRequiredError,
@@ -62,6 +85,7 @@ from .services.redaction_gateway import (
     redacted_facts_for_external_llm,
     redacted_issue_for_external_llm,
 )
+from .services.report_docx import render_legal_opinion_docx
 from .services.storage import (
     StorageError,
     StorageService,
@@ -69,12 +93,6 @@ from .services.storage import (
     get_storage_service,
 )
 from .services.version_history import get_reasoning_trace, get_version_history
-from .services.workflow import (
-    compare_and_log_workflow_states,
-    compute_legacy_workflow_state,
-    compute_workflow_state,
-)
-from .services.workflow.stale import current_analysis_lineage
 from .services.versioning import (
     CaseNotFoundError,
     ConcurrentVersionUpdateError,
@@ -86,8 +104,13 @@ from .services.versioning import (
     publish_report_version,
 )
 from .services.versioning.common import lock_case
+from .services.workflow import (
+    compare_and_log_workflow_states,
+    compute_legacy_workflow_state,
+    compute_workflow_state,
+)
+from .services.workflow.stale import current_analysis_lineage
 from .utils import from_json, join_tags, log_event, split_tags, to_json
-
 
 APP_DIR = Path(__file__).resolve().parent
 MOCK_DIR = APP_DIR / "mock"
@@ -100,8 +123,10 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     verify_database_revision()
     if os.getenv("LEXFLOW_LOCAL_VISION", "false").lower() == "true":
         from .services.forensic_runs import recover_interrupted_runs
+
         recover_interrupted_runs()
         from .services.video_comparison import recover_interrupted
+
         recover_interrupted()
     # Demo fixtures are opt-in so a freshly migrated database remains empty.
     if os.getenv("LEXFLOW_SEED_DEMO", "false").strip().lower() in {"1", "true", "yes", "on"}:
@@ -119,7 +144,6 @@ app.include_router(local_forensics_router)
 app.include_router(ai_legal_workbench_router)
 app.include_router(video_comparison_router)
 app.include_router(evidence_router)
-from .api.content_matters import router as content_matters_router
 app.include_router(content_matters_router)
 
 cors_origins = [
@@ -165,15 +189,21 @@ def verify_runtime_configuration(environment: dict[str, str] | None = None) -> N
     if weak:
         raise RuntimeError(f"生产环境安全口令长度不足：{', '.join(weak)}")
     from .services.secret_store import SecretStoreError, validate_encryption_secret
+
     try:
         validate_encryption_secret(values)
     except SecretStoreError as exc:
         raise RuntimeError("生产环境 API_KEY_ENCRYPTION_SECRET 无效") from exc
     storage_provider = values.get("STORAGE_PROVIDER", "local").strip().lower()
     ephemeral_allowed = values.get("ALLOW_EPHEMERAL_STORAGE", "false").strip().lower() in {
-        "1", "true", "yes", "on",
+        "1",
+        "true",
+        "yes",
+        "on",
     }
-    persistent_local = values.get("ALLOW_PERSISTENT_LOCAL_STORAGE", "false").strip().lower() == "true"
+    persistent_local = (
+        values.get("ALLOW_PERSISTENT_LOCAL_STORAGE", "false").strip().lower() == "true"
+    )
     if persistent_local:
         upload_path = Path(values.get("UPLOAD_DIR", ""))
         if not values.get("UPLOAD_DIR", "").strip() or not upload_path.is_absolute():
@@ -219,9 +249,15 @@ async def enforce_workspace_access(request: Request, call_next):
     if not access_token_matches(request.headers.get("X-LexFlow-Access")):
         return JSONResponse(
             status_code=401,
-            content={"detail": {"code": "WORKSPACE_ACCESS_REQUIRED", "message": "需要有效的 LexFlow 访问口令。"}},
+            content={
+                "detail": {
+                    "code": "WORKSPACE_ACCESS_REQUIRED",
+                    "message": "需要有效的 LexFlow 访问口令。",
+                }
+            },
         )
     return await call_next(request)
+
 
 EXPECTED_ALEMBIC_REVISION = "0017_evidence_artifacts"
 
@@ -240,7 +276,7 @@ def verify_database_revision(bind=engine) -> None:
         )
 
 
-def require_admin_token(x_admin_token: Annotated[Optional[str], Header()] = None) -> None:
+def require_admin_token(x_admin_token: Annotated[str | None, Header()] = None) -> None:
     expected = os.getenv("ADMIN_SETTINGS_TOKEN", "").strip()
     runtime = os.getenv("LEXFLOW_ENV", "development").strip().lower()
     if not expected:
@@ -254,6 +290,7 @@ def require_admin_token(x_admin_token: Annotated[Optional[str], Header()] = None
 def serialize_llm_settings(db: Session) -> schemas.LLMSettingsOut:
     from .services.llm.config import LLM_PROVIDERS, get_active_provider
     from .services.secret_store import resolve_provider_secret
+
     active = get_active_provider(db=db)
     providers = []
     for definition in LLM_PROVIDERS.values():
@@ -281,14 +318,23 @@ def serialize_llm_settings(db: Session) -> schemas.LLMSettingsOut:
     )
 
 
-@app.get("/admin/llm-settings", response_model=schemas.LLMSettingsOut, dependencies=[Depends(require_admin_token)])
+@app.get(
+    "/admin/llm-settings",
+    response_model=schemas.LLMSettingsOut,
+    dependencies=[Depends(require_admin_token)],
+)
 def read_llm_settings(db: Session = Depends(get_db)):
     return serialize_llm_settings(db)
 
 
-@app.put("/admin/llm-settings", response_model=schemas.LLMSettingsOut, dependencies=[Depends(require_admin_token)])
+@app.put(
+    "/admin/llm-settings",
+    response_model=schemas.LLMSettingsOut,
+    dependencies=[Depends(require_admin_token)],
+)
 def update_llm_settings(payload: schemas.LLMSettingsUpdate, db: Session = Depends(get_db)):
     from .services.llm.config import save_active_provider
+
     try:
         save_active_provider(db, provider=payload.provider, model=payload.model)
     except ValueError as exc:
@@ -357,13 +403,14 @@ def remove_llm_api_key(
     )
 
 
-@app.get("/admin/ai-executions", response_model=list[schemas.AIExecutionLogOut], dependencies=[Depends(require_admin_token)])
+@app.get(
+    "/admin/ai-executions",
+    response_model=list[schemas.AIExecutionLogOut],
+    dependencies=[Depends(require_admin_token)],
+)
 def list_ai_executions(limit: int = Query(default=50, ge=1, le=200), db: Session = Depends(get_db)):
     return (
-        db.query(models.AIExecutionLog)
-        .order_by(models.AIExecutionLog.id.desc())
-        .limit(limit)
-        .all()
+        db.query(models.AIExecutionLog).order_by(models.AIExecutionLog.id.desc()).limit(limit).all()
     )
 
 
@@ -383,7 +430,9 @@ def list_integrations(db: Session = Depends(get_db)):
     response_model=schemas.IntegrationTestOut,
     dependencies=[Depends(require_admin_token)],
 )
-def test_integration(code: Literal["llm", "legal_research", "case_retrieval"], db: Session = Depends(get_db)):
+def test_integration(
+    code: Literal["llm", "legal_research", "case_retrieval"], db: Session = Depends(get_db)
+):
     from .services.integration_status import test_integration_connection
 
     result = test_integration_connection(code, db)
@@ -396,12 +445,13 @@ def generate_reasoning_snapshot(
     case_id: int,
     payload: dict = Body(...),
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     """Generate a controlled legal reasoning snapshot for this case."""
-    from .services.legal_reasoning.service import LegalReasoningService
-    from .services.legal_reasoning.review_service import LegalReasoningReviewService
     from .services.legal_reasoning.errors import LegalReasoningRuntimeError
+    from .services.legal_reasoning.review_service import LegalReasoningReviewService
+    from .services.legal_reasoning.service import LegalReasoningService
+
     require_case(db, case_id)
     try:
         service = LegalReasoningService(db)
@@ -411,20 +461,31 @@ def generate_reasoning_snapshot(
         return workspace
     except LegalReasoningRuntimeError as error:
         db.rollback()
-        raise HTTPException(status_code=422, detail={"code": error.code, "message": str(error), "details": error.details})
+        raise HTTPException(
+            status_code=422,
+            detail={"code": error.code, "message": str(error), "details": error.details},
+        ) from error
 
 
 @app.get("/cases/{case_id}/reasoning-snapshots/latest", response_model=dict)
 def get_latest_reasoning_snapshot(case_id: int, db: Session = Depends(get_db)):
     from .services.legal_reasoning.review_service import LegalReasoningReviewService
+
     require_case(db, case_id)
     review_service = LegalReasoningReviewService(db)
     try:
         return review_service.get_workspace(case_id)
-    except Exception as exc:
+    except Exception:
         # no snapshot yet → return empty workspace shape
         db.rollback()
-        return {"case_id": case_id, "active_snapshot": None, "snapshots": [], "claims": [], "elements": [], "issue_nodes": []}
+        return {
+            "case_id": case_id,
+            "active_snapshot": None,
+            "snapshots": [],
+            "claims": [],
+            "elements": [],
+            "issue_nodes": [],
+        }
 
 
 def seed_demo_data() -> None:
@@ -433,9 +494,11 @@ def seed_demo_data() -> None:
         case_title = "李某诉刘某AI生成图片著作权侵权案"
         sample_text = (MOCK_DIR / "ai_generated_image_case.txt").read_text(encoding="utf-8")
         case = db.query(models.Case).filter(models.Case.title == case_title).first()
-        legacy_case = db.query(models.Case).filter(
-            models.Case.title == "王某诉上海某科技公司劳动仲裁案"
-        ).first()
+        legacy_case = (
+            db.query(models.Case)
+            .filter(models.Case.title == "王某诉上海某科技公司劳动仲裁案")
+            .first()
+        )
         migrated = False
         if case is None and legacy_case is not None:
             case = legacy_case
@@ -477,9 +540,12 @@ def seed_demo_data() -> None:
             db.add(case)
             db.flush()
 
-        document = db.query(models.Document).filter(
-            models.Document.case_id == case.id
-        ).order_by(models.Document.id.asc()).first()
+        document = (
+            db.query(models.Document)
+            .filter(models.Document.case_id == case.id)
+            .order_by(models.Document.id.asc())
+            .first()
+        )
         if document is None:
             document = models.Document(
                 case_id=case.id,
@@ -489,12 +555,20 @@ def seed_demo_data() -> None:
                 mime_type="text/plain",
                 raw_text=sample_text,
                 processing_status="ready",
-                parsed_json=to_json({
-                    "file_name": "ai_generated_image_case.txt",
-                    "file_type": "txt",
-                    "keywords": ["生成式人工智能", "著作权", "独创性", "署名权", "信息网络传播权"],
-                    "preview": sample_text[:500],
-                }),
+                parsed_json=to_json(
+                    {
+                        "file_name": "ai_generated_image_case.txt",
+                        "file_type": "txt",
+                        "keywords": [
+                            "生成式人工智能",
+                            "著作权",
+                            "独创性",
+                            "署名权",
+                            "信息网络传播权",
+                        ],
+                        "preview": sample_text[:500],
+                    }
+                ),
             )
             db.add(document)
         elif migrated:
@@ -504,30 +578,39 @@ def seed_demo_data() -> None:
             document.mime_type = "text/plain"
             document.raw_text = sample_text
             document.processing_status = "ready"
-            document.parsed_json = to_json({
-                "file_name": "ai_generated_image_case.txt",
-                "file_type": "txt",
-                "keywords": ["生成式人工智能", "著作权", "独创性", "署名权", "信息网络传播权"],
-                "preview": sample_text[:500],
-            })
-        if migrated or not db.query(models.WorkflowEvent).filter(
-            models.WorkflowEvent.case_id == case.id,
-            models.WorkflowEvent.event_type == "demo_seeded",
-        ).first():
+            document.parsed_json = to_json(
+                {
+                    "file_name": "ai_generated_image_case.txt",
+                    "file_type": "txt",
+                    "keywords": ["生成式人工智能", "著作权", "独创性", "署名权", "信息网络传播权"],
+                    "preview": sample_text[:500],
+                }
+            )
+        if (
+            migrated
+            or not db.query(models.WorkflowEvent)
+            .filter(
+                models.WorkflowEvent.case_id == case.id,
+                models.WorkflowEvent.event_type == "demo_seeded",
+            )
+            .first()
+        ):
             log_event(db, case.id, "demo_seeded", "已内置AI生成图片著作权案件材料")
         db.commit()
 
         if not db.query(models.LegalMemory).first():
             memories = json.loads((MOCK_DIR / "sample_memory.json").read_text(encoding="utf-8"))
             for item in memories:
-                db.add(models.LegalMemory(
-                    title=item["title"],
-                    scenario=item["scenario"],
-                    legal_issue=item["legal_issue"],
-                    rule_summary=item["rule_summary"],
-                    decision_pattern=item["decision_pattern"],
-                    tags=join_tags(item.get("tags", [])),
-                ))
+                db.add(
+                    models.LegalMemory(
+                        title=item["title"],
+                        scenario=item["scenario"],
+                        legal_issue=item["legal_issue"],
+                        rule_summary=item["rule_summary"],
+                        decision_pattern=item["decision_pattern"],
+                        tags=join_tags(item.get("tags", [])),
+                    )
+                )
             db.commit()
 
         case = db.query(models.Case).filter(models.Case.title == case_title).first()
@@ -540,23 +623,39 @@ def seed_demo_data() -> None:
             case.next_action = "核验提示词、参数、生成过程及首次发布页面的完整证据链。"
 
             if not case.todos:
-                db.add_all([
-                    models.CaseTodo(case_id=case.id, title="核验提示词与生成过程记录", due_date="2026-07-15", priority="高"),
-                    models.CaseTodo(case_id=case.id, title="整理首次发布与被诉传播页面", due_date="2026-07-18", priority="普通"),
-                ])
+                db.add_all(
+                    [
+                        models.CaseTodo(
+                            case_id=case.id,
+                            title="核验提示词与生成过程记录",
+                            due_date="2026-07-15",
+                            priority="高",
+                        ),
+                        models.CaseTodo(
+                            case_id=case.id,
+                            title="整理首次发布与被诉传播页面",
+                            due_date="2026-07-18",
+                            priority="普通",
+                        ),
+                    ]
+                )
             if not case.work_records:
-                db.add(models.CaseWorkRecord(
-                    case_id=case.id,
-                    content="已完成判决、生成记录、首次发布页面和被诉传播页面的基础材料梳理。",
-                ))
+                db.add(
+                    models.CaseWorkRecord(
+                        case_id=case.id,
+                        content="已完成判决、生成记录、首次发布页面和被诉传播页面的基础材料梳理。",
+                    )
+                )
             if not case.follow_ups:
-                db.add(models.CaseFollowUp(
-                    case_id=case.id,
-                    progress="已核对案号与裁判要点，等待补充完整提示词和参数迭代记录。",
-                    next_action=case.next_action,
-                    follow_up_at=case.next_follow_up_at,
-                    stage=case.stage,
-                ))
+                db.add(
+                    models.CaseFollowUp(
+                        case_id=case.id,
+                        progress="已核对案号与裁判要点，等待补充完整提示词和参数迭代记录。",
+                        next_action=case.next_action,
+                        follow_up_at=case.next_follow_up_at,
+                        stage=case.stage,
+                    )
+                )
             ensure_standard_work_units(db, case)
             db.commit()
     finally:
@@ -564,10 +663,14 @@ def seed_demo_data() -> None:
 
 
 def require_case(db: Session, case_id: int) -> models.Case:
-    case = db.query(models.Case).filter(
-        models.Case.id == case_id,
-        models.Case.deleted_at.is_(None),
-    ).first()
+    case = (
+        db.query(models.Case)
+        .filter(
+            models.Case.id == case_id,
+            models.Case.deleted_at.is_(None),
+        )
+        .first()
+    )
     if not case:
         raise HTTPException(status_code=404, detail="未找到案件")
     return case
@@ -658,12 +761,17 @@ def serialize_redaction(record: models.RedactionRecord) -> dict:
         "created_at": record.created_at,
         "updated_at": record.updated_at,
         "source_current": source_current,
-        "items": [serialize_redaction_item(item) for item in sorted(record.items, key=lambda value: (value.start_offset, value.id))],
+        "items": [
+            serialize_redaction_item(item)
+            for item in sorted(record.items, key=lambda value: (value.start_offset, value.id))
+        ],
     }
 
 
 def require_redaction(db: Session, redaction_id: int) -> models.RedactionRecord:
-    record = db.query(models.RedactionRecord).filter(models.RedactionRecord.id == redaction_id).first()
+    record = (
+        db.query(models.RedactionRecord).filter(models.RedactionRecord.id == redaction_id).first()
+    )
     if not record:
         raise HTTPException(status_code=404, detail="未找到脱敏版本")
     require_case(db, record.case_id)
@@ -733,17 +841,21 @@ def fork_confirmed_redaction(
         source=source,
     )
     revision.source_material_version = version_result.new_version
-    db.add(models.WorkflowEvent(
-        case_id=record.case_id,
-        event_type="redaction_revision_created",
-        message="已从确认版本创建新的脱敏修订版本",
-        payload_json=to_json({
-            "parent_redaction_id": record.id,
-            "redaction_id": revision.id,
-            "version": revision.version,
-            "source": source,
-        }),
-    ))
+    db.add(
+        models.WorkflowEvent(
+            case_id=record.case_id,
+            event_type="redaction_revision_created",
+            message="已从确认版本创建新的脱敏修订版本",
+            payload_json=to_json(
+                {
+                    "parent_redaction_id": record.id,
+                    "redaction_id": revision.id,
+                    "version": revision.version,
+                    "source": source,
+                }
+            ),
+        )
+    )
     return revision, item_ids
 
 
@@ -770,7 +882,9 @@ def redaction_candidates(items: list[models.RedactionItem]) -> list[RedactionCan
 def refresh_redaction_preview(record: models.RedactionRecord) -> None:
     service = RedactionService()
     try:
-        record.redacted_text = service.build_preview(record.document.raw_text or "", redaction_candidates(record.items))
+        record.redacted_text = service.build_preview(
+            record.document.raw_text or "", redaction_candidates(record.items)
+        )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     record.updated_at = utc_now()
@@ -778,9 +892,13 @@ def refresh_redaction_preview(record: models.RedactionRecord) -> None:
 
 def case_subject_aliases(db: Session, case_id: int) -> dict[str, str]:
     """Reuse case-scoped aliases without reading or duplicating plaintext."""
-    current_material_version = db.query(models.Case.material_version).filter(
-        models.Case.id == case_id,
-    ).scalar()
+    current_material_version = (
+        db.query(models.Case.material_version)
+        .filter(
+            models.Case.id == case_id,
+        )
+        .scalar()
+    )
     items = (
         db.query(models.RedactionItem)
         .join(models.RedactionRecord)
@@ -822,7 +940,10 @@ def create_redaction_record(
     source_checksum = document_text_checksum(document)
     records = (
         db.query(models.RedactionRecord)
-        .filter(models.RedactionRecord.case_id == case.id, models.RedactionRecord.document_id == document.id)
+        .filter(
+            models.RedactionRecord.case_id == case.id,
+            models.RedactionRecord.document_id == document.id,
+        )
         .order_by(models.RedactionRecord.version.desc())
         .all()
     )
@@ -830,7 +951,14 @@ def create_redaction_record(
         if previous.source_checksum != source_checksum and previous.status != "superseded":
             previous.status = "superseded"
             previous.updated_at = utc_now()
-    current = next((item for item in records if item.source_checksum == source_checksum and item.status != "superseded"), None)
+    current = next(
+        (
+            item
+            for item in records
+            if item.source_checksum == source_checksum and item.status != "superseded"
+        ),
+        None,
+    )
     if current and not force:
         return current
     if current:
@@ -851,8 +979,9 @@ def create_redaction_record(
     # external-model boundary.  Failure never discards the local result.
     if use_llm:
         try:
-            from .services.llm.gateway import LLMGateway
             import json as _json
+
+            from .services.llm.gateway import LLMGateway
 
             doc_text = (document.raw_text or "")[:20000]
             llm_messages = [
@@ -863,7 +992,9 @@ def create_redaction_record(
                         "不得把角色词、法院名称、政府机关或普通名词当作企业。输出严格 JSON。"
                     ),
                 },
-                {"role": "user", "content": f"""识别以下法律文本中的实体并标注角色：
+                {
+                    "role": "user",
+                    "content": f"""识别以下法律文本中的实体并标注角色：
 
 {doc_text}
 
@@ -872,7 +1003,8 @@ def create_redaction_record(
   {{"text":"张三","type":"自然人姓名","role":"原告","confidence":0.9}},
   {{"text":"某科技公司","type":"企业名称","role":"被告","confidence":0.9}}
 ]}}
-只返回JSON。"""},
+只返回JSON。""",
+                },
             ]
             gateway = LLMGateway(db=db)
             llm_content, _ = gateway.generate(
@@ -982,16 +1114,20 @@ def persist_prepared_document(
     db: Session,
     case_id: int,
     prepared: PreparedUpload,
-    storage: Optional[StorageService] = None,
-    operation_id: Optional[str] = None,
-    reviewed_text: Optional[str] = None,
+    storage: StorageService | None = None,
+    operation_id: str | None = None,
+    reviewed_text: str | None = None,
 ) -> models.Document:
     storage = storage or get_storage_service()
-    duplicate = db.query(models.Document).filter(
-        models.Document.case_id == case_id,
-        models.Document.checksum == prepared.checksum,
-        models.Document.processing_status != "upload_failed",
-    ).first()
+    duplicate = (
+        db.query(models.Document)
+        .filter(
+            models.Document.case_id == case_id,
+            models.Document.checksum == prepared.checksum,
+            models.Document.processing_status != "upload_failed",
+        )
+        .first()
+    )
     if duplicate:
         prepared.close()
         raise HTTPException(
@@ -1028,20 +1164,20 @@ def persist_prepared_document(
         # A provider may finish writing and then fail while acknowledging the
         # upload. Deleting an absent key is safe for supported backends, so
         # always attempt compensation instead of relying on the local flag.
-        try:
+        with suppress(StorageError):
             storage.delete(key)
-        except StorageError:
-            pass
         db.rollback()
         _save_upload_failure_document(db, case_id, prepared, storage.provider_name, str(exc))
         prepared.close()
-        raise HTTPException(status_code=502, detail="原始文件上传失败，材料记录已保留以便重试") from exc
+        raise HTTPException(
+            status_code=502, detail="原始文件上传失败，材料记录已保留以便重试"
+        ) from exc
 
     document.storage_key = key
     document.processing_status = "parsing"
     document.extraction_error = ""
     document.updated_at = utc_now()
-    temporary: Optional[Path] = None
+    temporary: Path | None = None
     try:
         temporary = storage.download_to_temp(key, suffix=f".{prepared.file_type}")
         parsed = parse_document(temporary)
@@ -1081,11 +1217,11 @@ def persist_prepared_document(
         db.refresh(document)
     except Exception as exc:
         db.rollback()
-        try:
+        with suppress(StorageError):
             storage.delete(key)
-        except StorageError:
-            pass
-        raise HTTPException(status_code=500, detail="材料事务保存失败，已回滚数据库并清理上传对象") from exc
+        raise HTTPException(
+            status_code=500, detail="材料事务保存失败，已回滚数据库并清理上传对象"
+        ) from exc
     finally:
         prepared.close()
         if temporary:
@@ -1097,8 +1233,8 @@ def persist_upload(
     db: Session,
     case_id: int,
     upload: UploadFile,
-    storage: Optional[StorageService] = None,
-    operation_id: Optional[str] = None,
+    storage: StorageService | None = None,
+    operation_id: str | None = None,
 ) -> models.Document:
     return persist_prepared_document(
         db,
@@ -1109,18 +1245,23 @@ def persist_upload(
     )
 
 
-def serialize_output(output: models.AIOutput, db: Optional[Session] = None) -> dict:
+def serialize_output(output: models.AIOutput, db: Session | None = None) -> dict:
     meta = from_json(output.meta_json, {})
     llm = meta.get("llm") or (meta.get("structured") or {}).get("_llm", {})
     reviewed_content = output.content
     if db is not None:
-        trace = db.query(models.DecisionTrace).filter(
-            models.DecisionTrace.ai_output_id == output.id,
-            models.DecisionTrace.action == "修改",
-        ).order_by(
-            models.DecisionTrace.created_at.desc(),
-            models.DecisionTrace.id.desc(),
-        ).first()
+        trace = (
+            db.query(models.DecisionTrace)
+            .filter(
+                models.DecisionTrace.ai_output_id == output.id,
+                models.DecisionTrace.action == "修改",
+            )
+            .order_by(
+                models.DecisionTrace.created_at.desc(),
+                models.DecisionTrace.id.desc(),
+            )
+            .first()
+        )
         if trace and trace.human_revision:
             reviewed_content = trace.human_revision
     return {
@@ -1131,7 +1272,9 @@ def serialize_output(output: models.AIOutput, db: Optional[Session] = None) -> d
         "content": output.content,
         "reviewed_content": reviewed_content,
         "meta_json": meta,
-        "execution_mode": llm.get("execution_mode", "fallback" if llm.get("provider") == "local-fallback" else "llm"),
+        "execution_mode": llm.get(
+            "execution_mode", "fallback" if llm.get("provider") == "local-fallback" else "llm"
+        ),
         "work_unit_id": output.work_unit_id,
         "review_status": output.review_status,
         "version": output.version,
@@ -1246,32 +1389,46 @@ def ensure_standard_work_units(db: Session, case: models.Case) -> list[models.Wo
     existing = {item.code for item in case.work_units}
     for sequence, (code, title, description) in enumerate(STANDARD_WORKFLOW, start=1):
         if code not in existing:
-            db.add(models.WorkUnit(
-                case_id=case.id,
-                code=code,
-                title=title,
-                description=description,
-                sequence=sequence,
-                status="待处理",
-            ))
+            db.add(
+                models.WorkUnit(
+                    case_id=case.id,
+                    code=code,
+                    title=title,
+                    description=description,
+                    sequence=sequence,
+                    status="待处理",
+                )
+            )
     db.flush()
-    return db.query(models.WorkUnit).filter(models.WorkUnit.case_id == case.id).order_by(models.WorkUnit.sequence).all()
+    return (
+        db.query(models.WorkUnit)
+        .filter(models.WorkUnit.case_id == case.id)
+        .order_by(models.WorkUnit.sequence)
+        .all()
+    )
 
 
 def ensure_ai_case_workflow(db: Session, case: models.Case) -> list[models.WorkUnit]:
     existing = {item.code for item in case.work_units}
     for sequence, (code, title, description) in enumerate(P1_INITIAL_WORKFLOW, start=1):
         if code not in existing:
-            db.add(models.WorkUnit(
-                case_id=case.id,
-                code=code,
-                title=title,
-                description=description,
-                sequence=sequence,
-                status="待处理",
-            ))
+            db.add(
+                models.WorkUnit(
+                    case_id=case.id,
+                    code=code,
+                    title=title,
+                    description=description,
+                    sequence=sequence,
+                    status="待处理",
+                )
+            )
     db.flush()
-    return db.query(models.WorkUnit).filter(models.WorkUnit.case_id == case.id).order_by(models.WorkUnit.sequence).all()
+    return (
+        db.query(models.WorkUnit)
+        .filter(models.WorkUnit.case_id == case.id)
+        .order_by(models.WorkUnit.sequence)
+        .all()
+    )
 
 
 def ensure_case_workflow(db: Session, case: models.Case) -> list[models.WorkUnit]:
@@ -1296,7 +1453,7 @@ def current_issues(db: Session, case: models.Case) -> list[models.CaseIssue]:
 
 def case_material_text(db: Session, case: models.Case) -> str:
     documents = db.query(models.Document).filter(models.Document.case_id == case.id).all()
-    documents=source_documents(documents)
+    documents = source_documents(documents)
     parts = [f"[{item.filename}]\n{item.raw_text}" for item in documents if item.raw_text]
     if case.raw_facts and case.raw_facts not in "\n".join(parts):
         parts.insert(0, f"[用户原始事实]\n{case.raw_facts}")
@@ -1306,9 +1463,12 @@ def case_material_text(db: Session, case: models.Case) -> str:
 
 
 def next_output_version(db: Session, unit: models.WorkUnit) -> int:
-    latest = db.query(models.AIOutput.version).filter(
-        models.AIOutput.work_unit_id == unit.id
-    ).order_by(models.AIOutput.version.desc()).first()
+    latest = (
+        db.query(models.AIOutput.version)
+        .filter(models.AIOutput.work_unit_id == unit.id)
+        .order_by(models.AIOutput.version.desc())
+        .first()
+    )
     return (latest[0] if latest else 0) + 1
 
 
@@ -1317,7 +1477,9 @@ def validate_related_fact_ids(case: models.Case, values: list[str], db: Session)
     normalized = [str(value).strip() for value in values if str(value).strip()]
     invalid = [value for value in normalized if value not in available]
     if invalid:
-        raise HTTPException(status_code=400, detail=f"关联事实 ID 不存在或已驳回：{', '.join(invalid)}")
+        raise HTTPException(
+            status_code=400, detail=f"关联事实 ID 不存在或已驳回：{', '.join(invalid)}"
+        )
     return list(dict.fromkeys(normalized))
 
 
@@ -1327,7 +1489,7 @@ def mark_work_unit_failed(
     unit: models.WorkUnit,
     error: StructuredOutputError,
     *,
-    input_snapshot: Optional[dict] = None,
+    input_snapshot: dict | None = None,
 ) -> models.WorkUnit:
     unit.status = "失败"
     snapshot = dict(input_snapshot or {})
@@ -1340,7 +1502,13 @@ def mark_work_unit_failed(
         "input_snapshot": snapshot,
     }
     unit.output_json = to_json(payload)
-    log_event(db, case.id, "structured_ai_failed", f"{unit.title} 执行失败，可重新运行", {"work_unit_id": unit.id, "code": error.code})
+    log_event(
+        db,
+        case.id,
+        "structured_ai_failed",
+        f"{unit.title} 执行失败，可重新运行",
+        {"work_unit_id": unit.id, "code": error.code},
+    )
     return unit
 
 
@@ -1374,15 +1542,17 @@ def mark_redaction_input_blocked(
     # version. The blocked payload remains auditable and the run endpoint still
     # returns an actionable 409 response to premature callers.
     unit.status = "待处理"
-    unit.output_json = to_json({
-        "blocked": {"code": error.code, "message": str(error), "attempts": 0},
-        "retryable": True,
-        "input_snapshot": {
-            "material_version": case.material_version,
-            "fact_version": case.fact_version,
-            "issue_version": case.issue_version,
-        },
-    })
+    unit.output_json = to_json(
+        {
+            "blocked": {"code": error.code, "message": str(error), "attempts": 0},
+            "retryable": True,
+            "input_snapshot": {
+                "material_version": case.material_version,
+                "fact_version": case.fact_version,
+                "issue_version": case.issue_version,
+            },
+        }
+    )
     log_event(
         db,
         case.id,
@@ -1412,10 +1582,14 @@ def work_unit_redaction_prerequisite_code(unit: models.WorkUnit) -> str:
 
 def recover_fact_unit_after_redaction(db: Session, case: models.Case) -> bool:
     """Make a historically blocked fact task runnable once redaction is safe."""
-    unit = db.query(models.WorkUnit).filter(
-        models.WorkUnit.case_id == case.id,
-        models.WorkUnit.code == "fact_extraction",
-    ).first()
+    unit = (
+        db.query(models.WorkUnit)
+        .filter(
+            models.WorkUnit.case_id == case.id,
+            models.WorkUnit.code == "fact_extraction",
+        )
+        .first()
+    )
     if not unit or not work_unit_redaction_prerequisite_code(unit):
         return False
     try:
@@ -1424,16 +1598,18 @@ def recover_fact_unit_after_redaction(db: Session, case: models.Case) -> bool:
         return False
     previous = from_json(unit.output_json, {})
     unit.status = "需重新生成"
-    unit.output_json = to_json({
-        "ready": True,
-        "reason": "redaction_confirmed",
-        "input_snapshot": {
-            "material_version": case.material_version,
-            "fact_version": case.fact_version,
-            "issue_version": case.issue_version,
-        },
-        "previous_block": previous.get("blocked") or previous.get("error"),
-    })
+    unit.output_json = to_json(
+        {
+            "ready": True,
+            "reason": "redaction_confirmed",
+            "input_snapshot": {
+                "material_version": case.material_version,
+                "fact_version": case.fact_version,
+                "issue_version": case.issue_version,
+            },
+            "previous_block": previous.get("blocked") or previous.get("error"),
+        }
+    )
     log_event(
         db,
         case.id,
@@ -1446,16 +1622,20 @@ def recover_fact_unit_after_redaction(db: Session, case: models.Case) -> bool:
 
 def facts_are_confirmed(db: Session, case: models.Case) -> bool:
     facts = current_facts(db, case)
-    return bool(facts) and all(item.status in {"已确认", "已驳回"} for item in facts) and any(
-        item.status == "已确认" for item in facts
+    return (
+        bool(facts)
+        and all(item.status in {"已确认", "已驳回"} for item in facts)
+        and any(item.status == "已确认" for item in facts)
     )
 
 
 def issues_are_confirmed(db: Session, case: models.Case) -> bool:
     issues = current_issues(db, case)
     reviewed_statuses = {"人工确认", "分析中", "已完成"}
-    return bool(issues) and all(item.status in reviewed_statuses for item in issues) and any(
-        item.status in reviewed_statuses for item in issues
+    return (
+        bool(issues)
+        and all(item.status in reviewed_statuses for item in issues)
+        and any(item.status in reviewed_statuses for item in issues)
     )
 
 
@@ -1463,19 +1643,24 @@ def current_analysis_outputs(
     db: Session,
     case: models.Case,
     *,
-    analysis_version: Optional[int] = None,
+    analysis_version: int | None = None,
 ) -> list[models.AIOutput]:
     """Return the latest current-version legal analysis for each confirmed issue."""
     issue_ids = {
-        item.id for item in current_issues(db, case)
+        item.id
+        for item in current_issues(db, case)
         if item.status in {"人工确认", "分析中", "已完成"}
     }
     if not issue_ids:
         return []
-    units = db.query(models.WorkUnit).filter(
-        models.WorkUnit.case_id == case.id,
-        models.WorkUnit.code.like("legal_analysis:%"),
-    ).all()
+    units = (
+        db.query(models.WorkUnit)
+        .filter(
+            models.WorkUnit.case_id == case.id,
+            models.WorkUnit.code.like("legal_analysis:%"),
+        )
+        .all()
+    )
     outputs: list[models.AIOutput] = []
     for unit in units:
         if unit.parent_issue_id not in issue_ids:
@@ -1513,27 +1698,50 @@ def require_current_analysis_output(
     case: models.Case,
     output: models.AIOutput,
 ) -> models.WorkUnit:
-    unit = db.query(models.WorkUnit).filter(
-        models.WorkUnit.id == output.work_unit_id,
-        models.WorkUnit.case_id == case.id,
-    ).first()
+    unit = (
+        db.query(models.WorkUnit)
+        .filter(
+            models.WorkUnit.id == output.work_unit_id,
+            models.WorkUnit.case_id == case.id,
+        )
+        .first()
+    )
     if not unit or not unit.code.startswith("legal_analysis:"):
         raise HTTPException(status_code=400, detail="该输出未关联逐项法律分析任务")
     latest = latest_unit_output(db, unit, "legal_analysis")
     if not latest or latest.id != output.id:
-        raise HTTPException(status_code=409, detail="该分析已成为历史版本，请切换到最新版本后再复核")
+        raise HTTPException(
+            status_code=409, detail="该分析已成为历史版本，请切换到最新版本后再复核"
+        )
     if output.fact_version != case.fact_version or output.issue_version != case.issue_version:
-        raise HTTPException(status_code=409, detail="事实或争点已更新，请重新运行该项法律分析后再复核")
+        raise HTTPException(
+            status_code=409, detail="事实或争点已更新，请重新运行该项法律分析后再复核"
+        )
     if analysis_research_is_stale(db, output, case):
-        raise HTTPException(status_code=409, detail={"code": "LEGAL_RESEARCH_RUN_STALE", "message": "法律研究版本或 adopted citations 已变化，请重新运行分析"})
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": "LEGAL_RESEARCH_RUN_STALE",
+                "message": "法律研究版本或 adopted citations 已变化，请重新运行分析",
+            },
+        )
     if analysis_reasoning_is_stale(db, output, case):
-        raise HTTPException(status_code=409, detail={"code": "LEGAL_REASONING_CONTEXT_STALE", "message": "法律推理版本或律师修订内容已变化，请重新运行分析"})
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": "LEGAL_REASONING_CONTEXT_STALE",
+                "message": "法律推理版本或律师修订内容已变化，请重新运行分析",
+            },
+        )
     current_issue_ids = {
-        item.id for item in current_issues(db, case)
+        item.id
+        for item in current_issues(db, case)
         if item.status in {"人工确认", "分析中", "已完成"}
     }
     if unit.parent_issue_id not in current_issue_ids:
-        raise HTTPException(status_code=409, detail="关联争点已更新，请重新加载案件并运行当前争点分析")
+        raise HTTPException(
+            status_code=409, detail="关联争点已更新，请重新加载案件并运行当前争点分析"
+        )
     return unit
 
 
@@ -1586,13 +1794,22 @@ def reconcile_ai_case_workflow(db: Session, case: models.Case) -> dict:
 
     approved_count = sum(item.review_status in approved_statuses for item in outputs)
     approved_ids = {item.id for item in outputs if item.review_status in approved_statuses}
-    latest_report = db.query(models.AIOutput).filter(
-        models.AIOutput.case_id == case.id,
-        models.AIOutput.output_type == "legal_report",
-        models.AIOutput.fact_version == case.fact_version,
-        models.AIOutput.issue_version == case.issue_version,
-    ).order_by(models.AIOutput.version.desc(), models.AIOutput.id.desc()).first()
-    report_analysis_ids = set(from_json(latest_report.input_snapshot_json, {}).get("analysis_ids", [])) if latest_report else set()
+    latest_report = (
+        db.query(models.AIOutput)
+        .filter(
+            models.AIOutput.case_id == case.id,
+            models.AIOutput.output_type == "legal_report",
+            models.AIOutput.fact_version == case.fact_version,
+            models.AIOutput.issue_version == case.issue_version,
+        )
+        .order_by(models.AIOutput.version.desc(), models.AIOutput.id.desc())
+        .first()
+    )
+    report_analysis_ids = (
+        set(from_json(latest_report.input_snapshot_json, {}).get("analysis_ids", []))
+        if latest_report
+        else set()
+    )
     report_current = bool(
         approved_ids
         and latest_report
@@ -1618,40 +1835,55 @@ def reconcile_ai_case_workflow(db: Session, case: models.Case) -> dict:
 
 
 def discard_unreviewed_fact_drafts(db: Session, case: models.Case, unit: models.WorkUnit) -> None:
-    stale_drafts = db.query(models.CaseFact).filter(
-        models.CaseFact.case_id == case.id,
-        models.CaseFact.work_unit_id == unit.id,
-        models.CaseFact.fact_version == case.fact_version,
-        models.CaseFact.status == "待确认",
-    ).all()
+    stale_drafts = (
+        db.query(models.CaseFact)
+        .filter(
+            models.CaseFact.case_id == case.id,
+            models.CaseFact.work_unit_id == unit.id,
+            models.CaseFact.fact_version == case.fact_version,
+            models.CaseFact.status == "待确认",
+        )
+        .all()
+    )
     for draft in stale_drafts:
         if not draft.human_fact:
             db.delete(draft)
     db.flush()
 
 
-def discard_unreviewed_issue_suggestions(db: Session, case: models.Case, unit: models.WorkUnit) -> None:
+def discard_unreviewed_issue_suggestions(
+    db: Session, case: models.Case, unit: models.WorkUnit
+) -> None:
     reviewed_issue_ids = {
-        item[0] for item in db.query(models.DecisionTrace.object_id).filter(
+        item[0]
+        for item in db.query(models.DecisionTrace.object_id)
+        .filter(
             models.DecisionTrace.case_id == case.id,
             models.DecisionTrace.object_type == "争点",
             models.DecisionTrace.action.in_(["修改", "确认"]),
             models.DecisionTrace.object_id.is_not(None),
-        ).all()
+        )
+        .all()
     }
-    stale_suggestions = db.query(models.CaseIssue).filter(
-        models.CaseIssue.case_id == case.id,
-        models.CaseIssue.work_unit_id == unit.id,
-        models.CaseIssue.issue_version == case.issue_version,
-        models.CaseIssue.status == "AI建议",
-    ).all()
+    stale_suggestions = (
+        db.query(models.CaseIssue)
+        .filter(
+            models.CaseIssue.case_id == case.id,
+            models.CaseIssue.work_unit_id == unit.id,
+            models.CaseIssue.issue_version == case.issue_version,
+            models.CaseIssue.status == "AI建议",
+        )
+        .all()
+    )
     for suggestion in stale_suggestions:
         if suggestion.id not in reviewed_issue_ids:
             db.delete(suggestion)
     db.flush()
 
 
-def run_ai_fact_extraction(db: Session, case: models.Case, unit: models.WorkUnit) -> models.WorkUnit:
+def run_ai_fact_extraction(
+    db: Session, case: models.Case, unit: models.WorkUnit
+) -> models.WorkUnit:
     try:
         redacted_input = confirmed_redacted_material(db, case)
         result = fact_extraction(case, redacted_input.text)
@@ -1666,7 +1898,9 @@ def run_ai_fact_extraction(db: Session, case: models.Case, unit: models.WorkUnit
             input_snapshot={
                 "material_version": case.material_version,
                 "redaction_versions": redacted_input.references,
-                "input_text_sha256": hashlib.sha256(redacted_input.text.encode("utf-8")).hexdigest(),
+                "input_text_sha256": hashlib.sha256(
+                    redacted_input.text.encode("utf-8")
+                ).hexdigest(),
                 "input_hash": hashlib.sha256(redacted_input.text.encode("utf-8")).hexdigest(),
                 "provider_mode": None,
             },
@@ -1683,27 +1917,31 @@ def run_ai_fact_extraction(db: Session, case: models.Case, unit: models.WorkUnit
         case.employer = parties.get("employer") or case.employer
     source_name = "现场输入或上传材料"
     for item in result.get("key_facts", []):
-        db.add(models.CaseFact(
-            case_id=case.id,
-            work_unit_id=unit.id,
-            category=item.get("category") or "一般事实",
-            ai_fact=item.get("content") or "",
-            source_document=item.get("source") or source_name,
-            confidence=item.get("confidence") or result.get("fact_confidence") or "中",
-            material_version=case.material_version,
-            fact_version=case.fact_version,
-        ))
+        db.add(
+            models.CaseFact(
+                case_id=case.id,
+                work_unit_id=unit.id,
+                category=item.get("category") or "一般事实",
+                ai_fact=item.get("content") or "",
+                source_document=item.get("source") or source_name,
+                confidence=item.get("confidence") or result.get("fact_confidence") or "中",
+                material_version=case.material_version,
+                fact_version=case.fact_version,
+            )
+        )
     for item in result.get("pending_facts", []):
-        db.add(models.CaseFact(
-            case_id=case.id,
-            work_unit_id=unit.id,
-            category="待确认事项",
-            ai_fact=item,
-            source_document=source_name,
-            confidence="待核验",
-            material_version=case.material_version,
-            fact_version=case.fact_version,
-        ))
+        db.add(
+            models.CaseFact(
+                case_id=case.id,
+                work_unit_id=unit.id,
+                category="待确认事项",
+                ai_fact=item,
+                source_document=source_name,
+                confidence="待核验",
+                material_version=case.material_version,
+                fact_version=case.fact_version,
+            )
+        )
     db.flush()
     output = models.AIOutput(
         case_id=case.id,
@@ -1717,34 +1955,46 @@ def run_ai_fact_extraction(db: Session, case: models.Case, unit: models.WorkUnit
         material_version=case.material_version,
         fact_version=case.fact_version,
         issue_version=case.issue_version,
-        input_snapshot_json=to_json({
-            "material_version": case.material_version,
-            "redaction_versions": redacted_input.references,
-            "input_text_sha256": hashlib.sha256(redacted_input.text.encode("utf-8")).hexdigest(),
-            "input_hash": hashlib.sha256(redacted_input.text.encode("utf-8")).hexdigest(),
-            "provider_mode": result.get("_llm", {}).get("provider_mode"),
-            "provider": result.get("_llm", {}).get("provider"),
-        }),
+        input_snapshot_json=to_json(
+            {
+                "material_version": case.material_version,
+                "redaction_versions": redacted_input.references,
+                "input_text_sha256": hashlib.sha256(
+                    redacted_input.text.encode("utf-8")
+                ).hexdigest(),
+                "input_hash": hashlib.sha256(redacted_input.text.encode("utf-8")).hexdigest(),
+                "provider_mode": result.get("_llm", {}).get("provider_mode"),
+                "provider": result.get("_llm", {}).get("provider"),
+            }
+        ),
     )
     db.add(output)
     db.flush()
     unit.ai_output_id = output.id
     unit.version += 1
-    unit.output_json = to_json({"structured": result, "output_id": output.id, "fact_version": case.fact_version})
+    unit.output_json = to_json(
+        {"structured": result, "output_id": output.id, "fact_version": case.fact_version}
+    )
     unit.status = "待人工复核"
-    log_event(db, case.id, "fact_extraction_generated", "AI 已生成结构化事实，等待人工确认", {"fact_version": case.fact_version})
+    log_event(
+        db,
+        case.id,
+        "fact_extraction_generated",
+        "AI 已生成结构化事实，等待人工确认",
+        {"fact_version": case.fact_version},
+    )
     return unit
 
 
-def run_ai_issue_identification(db: Session, case: models.Case, unit: models.WorkUnit) -> models.WorkUnit:
+def run_ai_issue_identification(
+    db: Session, case: models.Case, unit: models.WorkUnit
+) -> models.WorkUnit:
     if not facts_are_confirmed(db, case):
         raise HTTPException(status_code=400, detail="请先确认或驳回全部事实，再进入争点识别")
     facts = current_facts(db, case)
     try:
         redacted_input = confirmed_redacted_material(db, case)
-        safe_facts = redacted_facts_for_external_llm(
-            db, case, facts, redacted_input=redacted_input
-        )
+        safe_facts = redacted_facts_for_external_llm(db, case, facts, redacted_input=redacted_input)
         safe_claims = redact_derived_text_for_external_llm(
             db, case, case.claims or "", redacted_input=redacted_input
         )
@@ -1758,9 +2008,7 @@ def run_ai_issue_identification(db: Session, case: models.Case, unit: models.Wor
             "defenses": safe_defenses,
             "procedural_posture": safe_procedural_posture,
         }
-        issue_input_hash = hashlib.sha256(
-            to_json(issue_input_payload).encode("utf-8")
-        ).hexdigest()
+        issue_input_hash = hashlib.sha256(to_json(issue_input_payload).encode("utf-8")).hexdigest()
         try:
             result = issue_identification(
                 case,
@@ -1795,31 +2043,38 @@ def run_ai_issue_identification(db: Session, case: models.Case, unit: models.Wor
         )
     try:
         for item in result.get("issues", []):
-            item["related_fact_ids"] = validate_related_fact_ids(case, item.get("related_fact_ids") or [], db)
+            item["related_fact_ids"] = validate_related_fact_ids(
+                case, item.get("related_fact_ids") or [], db
+            )
     except HTTPException as error:
         return mark_work_unit_failed(
-            db, case, unit,
+            db,
+            case,
+            unit,
             StructuredOutputError(error.detail, code="invalid_related_fact_ids", attempts=1),
         )
     discard_unreviewed_issue_suggestions(db, case, unit)
     for item in result.get("issues", []):
-        db.add(models.CaseIssue(
-            case_id=case.id,
-            work_unit_id=unit.id,
-            title=item.get("title") or "待确认争点",
-            description=item.get("description") or "",
-            analysis_hint=item.get("analysis_hint") or "围绕请求权基础、构成要件、举证责任和抗辩逐项核验。",
-            source="AI建议",
-            status="AI建议",
-            importance=item.get("importance") or "中",
-            issue_type=item.get("issue_type") or "一般法律争点",
-            elements_json=to_json(item.get("elements") or []),
-            burden_of_proof_json=to_json(item.get("burden_of_proof") or []),
-            related_facts=to_json([]),
-            related_fact_ids=to_json(item.get("related_fact_ids") or []),
-            fact_version=case.fact_version,
-            issue_version=case.issue_version,
-        ))
+        db.add(
+            models.CaseIssue(
+                case_id=case.id,
+                work_unit_id=unit.id,
+                title=item.get("title") or "待确认争点",
+                description=item.get("description") or "",
+                analysis_hint=item.get("analysis_hint")
+                or "围绕请求权基础、构成要件、举证责任和抗辩逐项核验。",
+                source="AI建议",
+                status="AI建议",
+                importance=item.get("importance") or "中",
+                issue_type=item.get("issue_type") or "一般法律争点",
+                elements_json=to_json(item.get("elements") or []),
+                burden_of_proof_json=to_json(item.get("burden_of_proof") or []),
+                related_facts=to_json([]),
+                related_fact_ids=to_json(item.get("related_fact_ids") or []),
+                fact_version=case.fact_version,
+                issue_version=case.issue_version,
+            )
+        )
     db.flush()
     output = models.AIOutput(
         case_id=case.id,
@@ -1833,37 +2088,51 @@ def run_ai_issue_identification(db: Session, case: models.Case, unit: models.Wor
         material_version=case.material_version,
         fact_version=case.fact_version,
         issue_version=case.issue_version,
-        input_snapshot_json=to_json({
-            "fact_version": case.fact_version,
-            "facts": [serialize_fact(item) for item in safe_facts],
-            "claims": safe_claims,
-            "defenses": safe_defenses,
-            "procedural_posture": safe_procedural_posture,
-            "redaction_versions": redacted_input.references,
-            "input_hash": issue_input_hash,
-            "provider_mode": result.get("_llm", {}).get("provider_mode"),
-            "provider": result.get("_llm", {}).get("provider"),
-        }),
+        input_snapshot_json=to_json(
+            {
+                "fact_version": case.fact_version,
+                "facts": [serialize_fact(item) for item in safe_facts],
+                "claims": safe_claims,
+                "defenses": safe_defenses,
+                "procedural_posture": safe_procedural_posture,
+                "redaction_versions": redacted_input.references,
+                "input_hash": issue_input_hash,
+                "provider_mode": result.get("_llm", {}).get("provider_mode"),
+                "provider": result.get("_llm", {}).get("provider"),
+            }
+        ),
     )
     db.add(output)
     db.flush()
     unit.ai_output_id = output.id
     unit.version += 1
-    unit.output_json = to_json({"structured": result, "output_id": output.id, "issue_version": case.issue_version})
+    unit.output_json = to_json(
+        {"structured": result, "output_id": output.id, "issue_version": case.issue_version}
+    )
     unit.status = "待人工复核"
-    log_event(db, case.id, "issue_identification_generated", "AI 已生成争点建议，等待人工确认", {"issue_version": case.issue_version})
+    log_event(
+        db,
+        case.id,
+        "issue_identification_generated",
+        "AI 已生成争点建议，等待人工确认",
+        {"issue_version": case.issue_version},
+    )
     return unit
 
 
 def sync_analysis_units(db: Session, case: models.Case) -> list[models.WorkUnit]:
     confirmed = [
-        item for item in current_issues(db, case)
-        if item.status in {"人工确认", "分析中", "已完成"}
+        item for item in current_issues(db, case) if item.status in {"人工确认", "分析中", "已完成"}
     ]
-    existing = {item.parent_issue_id: item for item in db.query(models.WorkUnit).filter(
-        models.WorkUnit.case_id == case.id,
-        models.WorkUnit.code.like("legal_analysis:%"),
-    ).all()}
+    existing = {
+        item.parent_issue_id: item
+        for item in db.query(models.WorkUnit)
+        .filter(
+            models.WorkUnit.case_id == case.id,
+            models.WorkUnit.code.like("legal_analysis:%"),
+        )
+        .all()
+    }
     sequence = db.query(models.WorkUnit).filter(models.WorkUnit.case_id == case.id).count() + 1
     units = []
     for issue in confirmed:
@@ -1894,12 +2163,18 @@ def sync_analysis_units(db: Session, case: models.Case) -> list[models.WorkUnit]
     return units
 
 
-def run_ai_legal_analysis(db: Session, case: models.Case, unit: models.WorkUnit, supplementary_material: str = "") -> models.WorkUnit:
-    issue = db.query(models.CaseIssue).filter(
-        models.CaseIssue.id == unit.parent_issue_id,
-        models.CaseIssue.case_id == case.id,
-        models.CaseIssue.issue_version == case.issue_version,
-    ).first()
+def run_ai_legal_analysis(
+    db: Session, case: models.Case, unit: models.WorkUnit, supplementary_material: str = ""
+) -> models.WorkUnit:
+    issue = (
+        db.query(models.CaseIssue)
+        .filter(
+            models.CaseIssue.id == unit.parent_issue_id,
+            models.CaseIssue.case_id == case.id,
+            models.CaseIssue.issue_version == case.issue_version,
+        )
+        .first()
+    )
     if not issue or issue.status not in {"人工确认", "分析中", "已完成"}:
         raise HTTPException(status_code=400, detail="请先确认该争点，再运行法律分析")
     facts = [item for item in current_facts(db, case) if item.status == "已确认"]
@@ -1913,12 +2188,8 @@ def run_ai_legal_analysis(db: Session, case: models.Case, unit: models.WorkUnit,
         )
     try:
         redacted_input = confirmed_redacted_material(db, case)
-        safe_facts = redacted_facts_for_external_llm(
-            db, case, facts, redacted_input=redacted_input
-        )
-        safe_issue = redacted_issue_for_external_llm(
-            db, case, issue, redacted_input=redacted_input
-        )
+        safe_facts = redacted_facts_for_external_llm(db, case, facts, redacted_input=redacted_input)
+        safe_issue = redacted_issue_for_external_llm(db, case, issue, redacted_input=redacted_input)
         reasoning_context = None
         reasoning_lineage = None
         if issue.source == "legal_reasoning":
@@ -1939,14 +2210,18 @@ def run_ai_legal_analysis(db: Session, case: models.Case, unit: models.WorkUnit,
                 "legal_reasoning_context_digest": adopted_reasoning.context_digest,
             }
         research_run, citation_contexts = LegalResearchService(db).analysis_context(case, issue.id)
-        analysis_input_hash = hashlib.sha256(to_json({
-            "facts": [serialize_fact(item) for item in safe_facts],
-            "issue": serialize_issue(safe_issue),
-            "reasoning_context": reasoning_context,
-            "legal_research_run_id": research_run.id,
-            "legal_research_digest": research_run.query_set_digest,
-            "citations": [item.model_dump(mode="json") for item in citation_contexts],
-        }).encode("utf-8")).hexdigest()
+        analysis_input_hash = hashlib.sha256(
+            to_json(
+                {
+                    "facts": [serialize_fact(item) for item in safe_facts],
+                    "issue": serialize_issue(safe_issue),
+                    "reasoning_context": reasoning_context,
+                    "legal_research_run_id": research_run.id,
+                    "legal_research_digest": research_run.query_set_digest,
+                    "citations": [item.model_dump(mode="json") for item in citation_contexts],
+                }
+            ).encode("utf-8")
+        ).hexdigest()
         result = legal_analysis(
             case,
             safe_issue,
@@ -2013,13 +2288,15 @@ def run_ai_legal_analysis(db: Session, case: models.Case, unit: models.WorkUnit,
         output_type="legal_analysis",
         title=f"法律分析：{issue.title}",
         content=render_analysis(result),
-        meta_json=to_json({
-            "structured": result,
-            "llm": result.get("_llm", {}),
-            "legal_memory_matches": memory_context,
-            "legal_citations": [item.model_dump(mode="json") for item in citation_contexts],
-            "legal_reasoning_context": reasoning_context,
-        }),
+        meta_json=to_json(
+            {
+                "structured": result,
+                "llm": result.get("_llm", {}),
+                "legal_memory_matches": memory_context,
+                "legal_citations": [item.model_dump(mode="json") for item in citation_contexts],
+                "legal_reasoning_context": reasoning_context,
+            }
+        ),
         review_status="待复核",
         version=next_output_version(db, unit),
         material_version=case.material_version,
@@ -2030,17 +2307,34 @@ def run_ai_legal_analysis(db: Session, case: models.Case, unit: models.WorkUnit,
     db.add(output)
     db.flush()
     unit.ai_output_id = output.id
-    unit.output_json = to_json({"structured": result, "output_id": output.id, "input_versions": {"facts": case.fact_version, "issues": case.issue_version}})
+    unit.output_json = to_json(
+        {
+            "structured": result,
+            "output_id": output.id,
+            "input_versions": {"facts": case.fact_version, "issues": case.issue_version},
+        }
+    )
     unit.status = "待人工复核"
-    log_event(db, case.id, "legal_analysis_generated", f"已生成争点法律分析：{issue.title}", {"work_unit_id": unit.id, "version": output.version})
+    log_event(
+        db,
+        case.id,
+        "legal_analysis_generated",
+        f"已生成争点法律分析：{issue.title}",
+        {"work_unit_id": unit.id, "version": output.version},
+    )
     return unit
 
 
 def reviewed_output_content(db: Session, output: models.AIOutput) -> str:
-    trace = db.query(models.DecisionTrace).filter(
-        models.DecisionTrace.ai_output_id == output.id,
-        models.DecisionTrace.action == "修改",
-    ).order_by(models.DecisionTrace.created_at.desc(), models.DecisionTrace.id.desc()).first()
+    trace = (
+        db.query(models.DecisionTrace)
+        .filter(
+            models.DecisionTrace.ai_output_id == output.id,
+            models.DecisionTrace.action == "修改",
+        )
+        .order_by(models.DecisionTrace.created_at.desc(), models.DecisionTrace.id.desc())
+        .first()
+    )
     return trace.human_revision if trace else output.content
 
 
@@ -2050,11 +2344,11 @@ def generate_legal_report(db: Session, case: models.Case) -> models.AIOutput:
         raise HTTPException(status_code=409, detail="请先正式发布当前法律分析集")
     facts = [item for item in current_facts(db, case) if item.status == "已确认"]
     issues = [
-        item for item in current_issues(db, case)
-        if item.status in {"人工确认", "分析中", "已完成"}
+        item for item in current_issues(db, case) if item.status in {"人工确认", "分析中", "已完成"}
     ]
     analyses = [
-        item for item in current_analysis_outputs(
+        item
+        for item in current_analysis_outputs(
             db,
             case,
             analysis_version=case.analysis_version,
@@ -2064,14 +2358,22 @@ def generate_legal_report(db: Session, case: models.Case) -> models.AIOutput:
         and not analysis_reasoning_is_stale(db, item, case)
     ]
     if not facts or not issues or not analyses:
-        raise HTTPException(status_code=400, detail="请先确认事实和争点，并至少批准一份当前版本的法律分析")
+        raise HTTPException(
+            status_code=400, detail="请先确认事实和争点，并至少批准一份当前版本的法律分析"
+        )
     analyses_by_issue = {item.work_unit_id: item for item in analyses}
     sections = []
     for issue in issues:
         unit = db.query(models.WorkUnit).filter(models.WorkUnit.parent_issue_id == issue.id).first()
         output = analyses_by_issue.get(unit.id if unit else None)
         if output:
-            sections.append({"issue": serialize_issue(issue), "analysis": reviewed_output_content(db, output), "analysis_version": output.version})
+            sections.append(
+                {
+                    "issue": serialize_issue(issue),
+                    "analysis": reviewed_output_content(db, output),
+                    "analysis_version": output.version,
+                }
+            )
     if not sections:
         raise HTTPException(status_code=400, detail="尚无与当前确认争点对应的已批准分析")
     from .skills.litigation.quality_review_v1 import (
@@ -2111,10 +2413,10 @@ def generate_legal_report(db: Session, case: models.Case) -> models.AIOutput:
         "issues": [serialize_issue(item) for item in issues],
         "issue_analyses": sections,
         "risk_summary": "请结合每项分析中的风险等级、反方观点和不确定事项综合判断。",
-        "evidence_recommendations": list(dict.fromkeys(analysis_evidence_needs))[:8] or [
-            "优先固定原始载体、完整沟通上下文、权利凭证、履行记录和金额计算资料。"
-        ],
-        "next_actions": list(dict.fromkeys(analysis_next_actions))[:8] or [
+        "evidence_recommendations": list(dict.fromkeys(analysis_evidence_needs))[:8]
+        or ["优先固定原始载体、完整沟通上下文、权利凭证、履行记录和金额计算资料。"],
+        "next_actions": list(dict.fromkeys(analysis_next_actions))[:8]
+        or [
             "核对各项证据的真实性、完整性与关联性。",
             "根据已批准分析整理请求、抗辩及证据目录。",
         ],
@@ -2146,16 +2448,27 @@ def generate_legal_report(db: Session, case: models.Case) -> models.AIOutput:
     # Legal-basis section: derive from the current published research run's adopted sources.
     basis_lines: list[str] = []
     try:
-        research_run = db.query(models.LegalResearchRun).filter(
-            models.LegalResearchRun.case_id == case.id,
-            models.LegalResearchRun.status == "published",
-        ).order_by(models.LegalResearchRun.id.desc()).first()
+        research_run = (
+            db.query(models.LegalResearchRun)
+            .filter(
+                models.LegalResearchRun.case_id == case.id,
+                models.LegalResearchRun.status == "published",
+            )
+            .order_by(models.LegalResearchRun.id.desc())
+            .first()
+        )
         if research_run:
             # Adopted citations belong to queries of this published run.
             adopted = (
                 db.query(models.IssueLegalCitation)
-                .join(models.LegalSearchQuery, models.IssueLegalCitation.query_id == models.LegalSearchQuery.id)
-                .join(models.LegalSourceRecord, models.IssueLegalCitation.source_record_id == models.LegalSourceRecord.id)
+                .join(
+                    models.LegalSearchQuery,
+                    models.IssueLegalCitation.query_id == models.LegalSearchQuery.id,
+                )
+                .join(
+                    models.LegalSourceRecord,
+                    models.IssueLegalCitation.source_record_id == models.LegalSourceRecord.id,
+                )
                 .filter(
                     models.LegalSearchQuery.run_id == research_run.id,
                     models.IssueLegalCitation.selection_status == "adopted",
@@ -2169,7 +2482,9 @@ def generate_legal_report(db: Session, case: models.Case) -> models.AIOutput:
                 if key in seen_citation:
                     continue
                 seen_citation.add(key)
-                basis_lines.append(f"- {src.title}" + (f"（{src.article_number}）" if src.article_number else ""))
+                basis_lines.append(
+                    f"- {src.title}" + (f"（{src.article_number}）" if src.article_number else "")
+                )
     except Exception:
         basis_lines = []
 
@@ -2179,10 +2494,7 @@ def generate_legal_report(db: Session, case: models.Case) -> models.AIOutput:
         respondent=case.employer,
         case_summary=report["case_summary"],
         facts=report["fact_framework"],
-        issues=[
-            {"title": issue.title, "description": issue.description}
-            for issue in issues
-        ],
+        issues=[{"title": issue.title, "description": issue.description} for issue in issues],
         legal_basis=basis_lines,
         analyses=[
             {
@@ -2198,17 +2510,22 @@ def generate_legal_report(db: Session, case: models.Case) -> models.AIOutput:
         ],
     )
     document_quality = inspect_legal_opinion(content)
-    report_unit = db.query(models.WorkUnit).filter(
-        models.WorkUnit.case_id == case.id,
-        models.WorkUnit.code == "legal_analysis_report",
-    ).first()
+    report_unit = (
+        db.query(models.WorkUnit)
+        .filter(
+            models.WorkUnit.case_id == case.id,
+            models.WorkUnit.code == "legal_analysis_report",
+        )
+        .first()
+    )
     if not report_unit:
         report_unit = models.WorkUnit(
             case_id=case.id,
             code="legal_analysis_report",
             title="法律分析报告",
             description="汇总已确认事实、争点和已批准法律分析。",
-            sequence=db.query(models.WorkUnit).filter(models.WorkUnit.case_id == case.id).count() + 1,
+            sequence=db.query(models.WorkUnit).filter(models.WorkUnit.case_id == case.id).count()
+            + 1,
             status="分析中",
         )
         db.add(report_unit)
@@ -2219,26 +2536,32 @@ def generate_legal_report(db: Session, case: models.Case) -> models.AIOutput:
         output_type="legal_report",
         title="法律分析报告",
         content=content,
-        meta_json=to_json({
-            "structured": report,
-            "document_quality": {
-                "score": document_quality.score,
-                "issues": list(document_quality.issues),
-                "checks": dict(document_quality.checks),
-            },
-            "quality_review": (
-                {
-                    "source_coverage": quality_review.source_coverage,
-                    "element_coverage": quality_review.element_coverage,
-                    "strongest_counterarguments": quality_review.strongest_counterarguments,
-                    "weak_points": quality_review.weak_points,
-                    "next_actions": quality_review.next_actions,
-                    "publish_ready": quality_review.publish_ready,
-                    "assessment": quality_review.assessment,
-                }
-                if quality_review else {"status": "blocked", "error_code": quality_execution.invocation.error_code}
-            ),
-        }),
+        meta_json=to_json(
+            {
+                "structured": report,
+                "document_quality": {
+                    "score": document_quality.score,
+                    "issues": list(document_quality.issues),
+                    "checks": dict(document_quality.checks),
+                },
+                "quality_review": (
+                    {
+                        "source_coverage": quality_review.source_coverage,
+                        "element_coverage": quality_review.element_coverage,
+                        "strongest_counterarguments": quality_review.strongest_counterarguments,
+                        "weak_points": quality_review.weak_points,
+                        "next_actions": quality_review.next_actions,
+                        "publish_ready": quality_review.publish_ready,
+                        "assessment": quality_review.assessment,
+                    }
+                    if quality_review
+                    else {
+                        "status": "blocked",
+                        "error_code": quality_execution.invocation.error_code,
+                    }
+                ),
+            }
+        ),
         review_status="待复核",
         version=next_output_version(db, report_unit),
         material_version=case.material_version,
@@ -2246,31 +2569,45 @@ def generate_legal_report(db: Session, case: models.Case) -> models.AIOutput:
         issue_version=case.issue_version,
         analysis_version=case.analysis_version,
         report_version=0,
-        input_snapshot_json=to_json({
-            "fact_version": case.fact_version,
-            "issue_version": case.issue_version,
-            "analysis_version": case.analysis_version,
-            "analysis_digest": analysis_digest,
-            "analysis_ids": analysis_ids,
-            "redaction_versions": redaction_references,
-            "input_hash": hashlib.sha256(to_json({
-                "analysis_ids": analysis_ids,
+        input_snapshot_json=to_json(
+            {
+                "fact_version": case.fact_version,
+                "issue_version": case.issue_version,
+                "analysis_version": case.analysis_version,
                 "analysis_digest": analysis_digest,
+                "analysis_ids": analysis_ids,
                 "redaction_versions": redaction_references,
-            }).encode("utf-8")).hexdigest(),
-            "provider_mode": "LOCAL_DETERMINISTIC",
-        }),
+                "input_hash": hashlib.sha256(
+                    to_json(
+                        {
+                            "analysis_ids": analysis_ids,
+                            "analysis_digest": analysis_digest,
+                            "redaction_versions": redaction_references,
+                        }
+                    ).encode("utf-8")
+                ).hexdigest(),
+                "provider_mode": "LOCAL_DETERMINISTIC",
+            }
+        ),
     )
     db.add(output)
     db.flush()
     report_unit.ai_output_id = output.id
     report_unit.status = "已完成"
     report_unit.output_json = to_json({"structured": report, "output_id": output.id})
-    log_event(db, case.id, "legal_report_generated", "已根据已批准分析生成法律分析报告", {"output_id": output.id})
+    log_event(
+        db,
+        case.id,
+        "legal_report_generated",
+        "已根据已批准分析生成法律分析报告",
+        {"output_id": output.id},
+    )
     return output
 
 
-def execute_ai_case_work_unit(db: Session, case: models.Case, unit: models.WorkUnit) -> models.WorkUnit:
+def execute_ai_case_work_unit(
+    db: Session, case: models.Case, unit: models.WorkUnit
+) -> models.WorkUnit:
     if unit.code == "fact_extraction":
         return run_ai_fact_extraction(db, case, unit)
     if unit.code == "issue_identification":
@@ -2295,22 +2632,33 @@ def prepare_issue_identification_after_fact_review(db: Session, case: models.Cas
     existing = current_issues(db, case)
     if existing:
         return
-    unit = db.query(models.WorkUnit).filter(
-        models.WorkUnit.case_id == case.id,
-        models.WorkUnit.code == "issue_identification",
-    ).first()
+    unit = (
+        db.query(models.WorkUnit)
+        .filter(
+            models.WorkUnit.case_id == case.id,
+            models.WorkUnit.code == "issue_identification",
+        )
+        .first()
+    )
     if not unit:
         unit = models.WorkUnit(
             case_id=case.id,
             code="issue_identification",
             title="争点识别",
             description="基于已确认事实识别需要人工确认的争点。",
-            sequence=db.query(models.WorkUnit).filter(models.WorkUnit.case_id == case.id).count() + 1,
+            sequence=db.query(models.WorkUnit).filter(models.WorkUnit.case_id == case.id).count()
+            + 1,
             status="待处理",
         )
         db.add(unit)
         db.flush()
-    log_event(db, case.id, "issue_identification_ready", "事实已确认，可手动运行争点识别", {"work_unit_id": unit.id})
+    log_event(
+        db,
+        case.id,
+        "issue_identification_ready",
+        "事实已确认，可手动运行争点识别",
+        {"work_unit_id": unit.id},
+    )
 
 
 def record_human_trace(
@@ -2361,9 +2709,11 @@ def access_status() -> dict[str, bool]:
 
 
 @app.post("/access/verify")
-def verify_access(x_lexflow_access: Annotated[Optional[str], Header()] = None) -> dict[str, bool]:
+def verify_access(x_lexflow_access: Annotated[str | None, Header()] = None) -> dict[str, bool]:
     if not access_token_matches(x_lexflow_access):
-        raise HTTPException(status_code=401, detail={"code": "WORKSPACE_ACCESS_DENIED", "message": "访问口令无效。"})
+        raise HTTPException(
+            status_code=401, detail={"code": "WORKSPACE_ACCESS_DENIED", "message": "访问口令无效。"}
+        )
     return {"verified": True}
 
 
@@ -2438,7 +2788,7 @@ def create_ai_case(
     except StorageError:
         for prepared in prepared_files:
             prepared.close()
-        raise HTTPException(status_code=503, detail="文件存储服务配置不完整")
+        raise HTTPException(status_code=503, detail="文件存储服务配置不完整") from None
 
     case = models.Case(
         title=title.strip(),
@@ -2518,14 +2868,16 @@ def create_ai_case(
     # explicitly confirmed redacted version. The fact panel starts this unit
     # after redaction confirmation, where running state and retries are visible.
     unit.status = "待处理"
-    unit.output_json = to_json({
-        "waiting_for": "redaction_confirmation",
-        "input_snapshot": {
-            "material_version": case.material_version,
-            "fact_version": case.fact_version,
-            "issue_version": case.issue_version,
-        },
-    })
+    unit.output_json = to_json(
+        {
+            "waiting_for": "redaction_confirmation",
+            "input_snapshot": {
+                "material_version": case.material_version,
+                "fact_version": case.fact_version,
+                "issue_version": case.issue_version,
+            },
+        }
+    )
     db.commit()
     db.refresh(case)
     log_event(
@@ -2540,7 +2892,12 @@ def create_ai_case(
 
 @app.get("/cases", response_model=list[schemas.CaseOut])
 def list_cases(db: Session = Depends(get_db)):
-    return db.query(models.Case).filter(models.Case.deleted_at.is_(None)).order_by(models.Case.created_at.desc()).all()
+    return (
+        db.query(models.Case)
+        .filter(models.Case.deleted_at.is_(None))
+        .order_by(models.Case.created_at.desc())
+        .all()
+    )
 
 
 @app.get("/cases/overview", response_model=list[schemas.CaseOverviewOut])
@@ -2549,15 +2906,25 @@ def list_case_overviews(
     limit: Annotated[int, Query(ge=1, le=200)] = 100,
     offset: Annotated[int, Query(ge=0)] = 0,
 ):
-    cases = db.query(models.Case).filter(
-        models.Case.deleted_at.is_(None)
-    ).order_by(models.Case.created_at.desc(), models.Case.id.desc()).offset(offset).limit(limit).all()
+    cases = (
+        db.query(models.Case)
+        .filter(models.Case.deleted_at.is_(None))
+        .order_by(models.Case.created_at.desc(), models.Case.id.desc())
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
     return build_case_overviews(db, cases)
 
 
 @app.get("/cases/trash", response_model=list[schemas.CaseOut])
 def list_deleted_cases(db: Session = Depends(get_db)):
-    return db.query(models.Case).filter(models.Case.deleted_at.is_not(None)).order_by(models.Case.deleted_at.desc()).all()
+    return (
+        db.query(models.Case)
+        .filter(models.Case.deleted_at.is_not(None))
+        .order_by(models.Case.deleted_at.desc())
+        .all()
+    )
 
 
 @app.delete("/cases/{case_id}", response_model=schemas.CaseLifecycleOut)
@@ -2575,7 +2942,9 @@ def delete_case(case_id: int, db: Session = Depends(get_db)):
 def restore_case(case_id: int, db: Session = Depends(get_db)):
     case = require_case_including_deleted(db, case_id)
     if case.deleted_at is None:
-        return schemas.CaseLifecycleOut(case_id=case.id, status=case.status, deleted_at=None, replayed=True)
+        return schemas.CaseLifecycleOut(
+            case_id=case.id, status=case.status, deleted_at=None, replayed=True
+        )
     case.status = case.deleted_from_status or "created"
     case.deleted_from_status = None
     case.deleted_at = None
@@ -2601,14 +2970,20 @@ def permanently_delete_case(
     try:
         seen_objects: set[tuple[str, str]] = set()
         for document in documents:
-            if not document.storage_key or document.storage_provider in {"legacy_local", "inline_text", "case_raw_facts"}:
+            if not document.storage_key or document.storage_provider in {
+                "legacy_local",
+                "inline_text",
+                "case_raw_facts",
+            }:
                 continue
             identity = (document.storage_provider, document.storage_key)
             if identity in seen_objects:
                 continue
             seen_objects.add(identity)
             storage = document_storage(document)
-            backup_path = storage.download_to_temp(document.storage_key, suffix=f".{document.file_type}")
+            backup_path = storage.download_to_temp(
+                document.storage_key, suffix=f".{document.file_type}"
+            )
             backups.append((storage, document.storage_key, backup_path, document.mime_type))
             storage.delete(document.storage_key)
 
@@ -2642,7 +3017,12 @@ def permanently_delete_case(
 @app.get("/cases/{case_id}")
 def get_case(case_id: int, db: Session = Depends(get_db)):
     case = require_case(db, case_id)
-    outputs = db.query(models.AIOutput).filter(models.AIOutput.case_id == case_id).order_by(models.AIOutput.created_at.desc()).all()
+    outputs = (
+        db.query(models.AIOutput)
+        .filter(models.AIOutput.case_id == case_id)
+        .order_by(models.AIOutput.created_at.desc())
+        .all()
+    )
     return {
         **schemas.CaseOut.model_validate(case).model_dump(mode="json"),
         "documents": [serialize_document(item) for item in case.documents],
@@ -2658,25 +3038,45 @@ def get_workspace(case_id: int, db: Session = Depends(get_db)):
         workflow_state = compute_workflow_state(db, case)
         old_state = compute_legacy_workflow_state(db, case)
         compare_and_log_workflow_states(case.id, old_state, workflow_state)
-        outputs = db.query(models.AIOutput).filter(
-            models.AIOutput.case_id == case_id
-        ).order_by(models.AIOutput.created_at.desc()).all()
-        work_units = db.query(models.WorkUnit).filter(
-            models.WorkUnit.case_id == case_id
-        ).order_by(models.WorkUnit.sequence).all()
+        outputs = (
+            db.query(models.AIOutput)
+            .filter(models.AIOutput.case_id == case_id)
+            .order_by(models.AIOutput.created_at.desc())
+            .all()
+        )
+        work_units = (
+            db.query(models.WorkUnit)
+            .filter(models.WorkUnit.case_id == case_id)
+            .order_by(models.WorkUnit.sequence)
+            .all()
+        )
         facts = current_facts(db, case)
         issues = current_issues(db, case)
-        traces = db.query(models.DecisionTrace).filter(
-            models.DecisionTrace.case_id == case_id
-        ).order_by(models.DecisionTrace.created_at.desc()).all()
+        traces = (
+            db.query(models.DecisionTrace)
+            .filter(models.DecisionTrace.case_id == case_id)
+            .order_by(models.DecisionTrace.created_at.desc())
+            .all()
+        )
         candidates = []
         if work_units:
-            candidates = db.query(models.LegalMemory).filter(
-                models.LegalMemory.source_work_unit_id.in_([item.id for item in work_units])
-            ).order_by(models.LegalMemory.created_at.desc()).all()
-        audit_events = db.query(models.WorkflowEvent).filter(
-            models.WorkflowEvent.case_id == case_id,
-        ).order_by(models.WorkflowEvent.id.desc()).limit(200).all()
+            candidates = (
+                db.query(models.LegalMemory)
+                .filter(
+                    models.LegalMemory.source_work_unit_id.in_([item.id for item in work_units])
+                )
+                .order_by(models.LegalMemory.created_at.desc())
+                .all()
+            )
+        audit_events = (
+            db.query(models.WorkflowEvent)
+            .filter(
+                models.WorkflowEvent.case_id == case_id,
+            )
+            .order_by(models.WorkflowEvent.id.desc())
+            .limit(200)
+            .all()
+        )
         operation_ids: list[str] = []
         stale_reasons: list[str] = []
         for event in audit_events:
@@ -2693,14 +3093,20 @@ def get_workspace(case_id: int, db: Session = Depends(get_db)):
             if item.stale_reason and item.stale_reason not in stale_reasons
         )
         _, current_analysis_digest = current_analysis_lineage(db, case)
-        digests: dict[str, Optional[str]] = {
+        digests: dict[str, str | None] = {
             "material_digest": case.material_digest,
             "analysis_digest": current_analysis_digest,
             "report_digest": case.report_digest,
         }
         for output in outputs:
             snapshot = from_json(output.input_snapshot_json, {})
-            for key in ("input_hash", "query_set_digest", "retrieval_digest", "analysis_digest", "report_digest"):
+            for key in (
+                "input_hash",
+                "query_set_digest",
+                "retrieval_digest",
+                "analysis_digest",
+                "report_digest",
+            ):
                 value = snapshot.get(key)
                 if isinstance(value, str) and value and not digests.get(key):
                     digests[key] = value
@@ -2714,7 +3120,9 @@ def get_workspace(case_id: int, db: Session = Depends(get_db)):
             ai_outputs=[serialize_output(item, db) for item in outputs],
             traces=[serialize_trace(item) for item in traces],
             memory_candidates=[serialize_memory(item) for item in candidates],
-            legal_research=LegalResearchService(db).get_workspace(case) if case.workflow_mode == "ai_case" else None,
+            legal_research=LegalResearchService(db).get_workspace(case)
+            if case.workflow_mode == "ai_case"
+            else None,
             facts_adopted=current_fact_publish_event(db, case, facts) is not None,
             issues_adopted=current_issue_publish_event(db, case, issues) is not None,
             workflow_state=workflow_state,
@@ -2728,10 +3136,14 @@ def get_workspace(case_id: int, db: Session = Depends(get_db)):
 
 
 def require_work_unit(db: Session, case_id: int, work_unit_id: int) -> models.WorkUnit:
-    unit = db.query(models.WorkUnit).filter(
-        models.WorkUnit.id == work_unit_id,
-        models.WorkUnit.case_id == case_id,
-    ).first()
+    unit = (
+        db.query(models.WorkUnit)
+        .filter(
+            models.WorkUnit.id == work_unit_id,
+            models.WorkUnit.case_id == case_id,
+        )
+        .first()
+    )
     if not unit:
         raise HTTPException(status_code=404, detail="未找到工作单元")
     return unit
@@ -2811,15 +3223,24 @@ def execute_work_unit(db: Session, case: models.Case, unit: models.WorkUnit) -> 
             issues = db.query(models.CaseIssue).filter(models.CaseIssue.case_id == case.id).all()
         payload = {"issues": [serialize_issue(item) for item in issues]}
     elif unit.code in {"legal_research", "similar_case_analysis", "integrated_argument"}:
-        title = {"legal_research": "AI 法律检索", "similar_case_analysis": "AI 类案分析", "integrated_argument": "AI 综合论证"}[unit.code]
+        title = {
+            "legal_research": "AI 法律检索",
+            "similar_case_analysis": "AI 类案分析",
+            "integrated_argument": "AI 综合论证",
+        }[unit.code]
         output = create_structured_output(db, case, unit, title)
         unit.ai_output_id = output.id
         payload = from_json(output.meta_json, {})
     elif unit.code == "document_generation":
-        analysis = db.query(models.AIOutput).filter(
-            models.AIOutput.case_id == case.id,
-            models.AIOutput.output_type == "analysis",
-        ).order_by(models.AIOutput.created_at.desc()).first()
+        analysis = (
+            db.query(models.AIOutput)
+            .filter(
+                models.AIOutput.case_id == case.id,
+                models.AIOutput.output_type == "analysis",
+            )
+            .order_by(models.AIOutput.created_at.desc())
+            .first()
+        )
         draft = generate_draft(case, analysis.content if analysis else None, case.evidences)
         output = models.AIOutput(
             case_id=case.id,
@@ -2827,7 +3248,9 @@ def execute_work_unit(db: Session, case: models.Case, unit: models.WorkUnit) -> 
             output_type="draft",
             title=draft["title"],
             content=draft["content"],
-            meta_json=to_json({"structured": {"核心结论": "劳动仲裁申请书初稿", "AI 置信度": "0.72"}}),
+            meta_json=to_json(
+                {"structured": {"核心结论": "劳动仲裁申请书初稿", "AI 置信度": "0.72"}}
+            ),
             review_status="待复核",
         )
         db.add(output)
@@ -2840,9 +3263,17 @@ def execute_work_unit(db: Session, case: models.Case, unit: models.WorkUnit) -> 
         payload = {"instruction": "批准工作单元后，可生成候选 Legal Memory。"}
 
     unit.output_json = to_json(payload)
-    unit.status = "待人工复核" if unit.code not in {"human_review", "knowledge_deposition"} else "待处理"
+    unit.status = (
+        "待人工复核" if unit.code not in {"human_review", "knowledge_deposition"} else "待处理"
+    )
     db.flush()
-    log_event(db, case.id, "work_unit_completed", f"工作单元已生成：{unit.title}", {"work_unit_id": unit.id})
+    log_event(
+        db,
+        case.id,
+        "work_unit_completed",
+        f"工作单元已生成：{unit.title}",
+        {"work_unit_id": unit.id},
+    )
     return unit
 
 
@@ -2850,9 +3281,12 @@ def execute_work_unit(db: Session, case: models.Case, unit: models.WorkUnit) -> 
 def list_work_units(case_id: int, db: Session = Depends(get_db)):
     with db.no_autoflush:
         require_case(db, case_id)
-        items = db.query(models.WorkUnit).filter(
-            models.WorkUnit.case_id == case_id
-        ).order_by(models.WorkUnit.sequence).all()
+        items = (
+            db.query(models.WorkUnit)
+            .filter(models.WorkUnit.case_id == case_id)
+            .order_by(models.WorkUnit.sequence)
+            .all()
+        )
         return [serialize_work_unit(item) for item in items]
 
 
@@ -2977,7 +3411,9 @@ def run_work_unit(case_id: int, work_unit_id: int, db: Session = Depends(get_db)
         code = str(error.get("code") or "work_unit_failed")
         message = str(error.get("message") or f"{unit.title}未能完成，请重试。")
         retryable = bool(failure.get("retryable", True))
-        status_code = 409 if code.startswith("REDACTION_") or code == "NO_CONFIRMED_REDACTION" else 502
+        status_code = (
+            409 if code.startswith("REDACTION_") or code == "NO_CONFIRMED_REDACTION" else 502
+        )
         raise HTTPException(
             status_code=status_code,
             detail={
@@ -2995,7 +3431,9 @@ def run_work_unit(case_id: int, work_unit_id: int, db: Session = Depends(get_db)
 def run_standard_workflow(case_id: int, db: Session = Depends(get_db)):
     case = require_case(db, case_id)
     if case.workflow_mode == "ai_case":
-        raise HTTPException(status_code=400, detail="AI 案件请按事实确认、争点确认和逐项分析顺序运行")
+        raise HTTPException(
+            status_code=400, detail="AI 案件请按事实确认、争点确认和逐项分析顺序运行"
+        )
     require_legacy_labor_template(case)
     units = ensure_standard_work_units(db, case)
     for unit in units:
@@ -3003,11 +3441,16 @@ def run_standard_workflow(case_id: int, db: Session = Depends(get_db)):
             execute_work_unit(db, case, unit)
     case.status = "review_ready"
     db.commit()
-    return {"message": "P0 标准工作流已生成，等待人工复核", "work_units": [serialize_work_unit(item) for item in units]}
+    return {
+        "message": "P0 标准工作流已生成，等待人工复核",
+        "work_units": [serialize_work_unit(item) for item in units],
+    }
 
 
 @app.post("/cases/{case_id}/work-units/{work_unit_id}/review", response_model=schemas.WorkUnitOut)
-def review_work_unit(case_id: int, work_unit_id: int, payload: schemas.WorkUnitReview, db: Session = Depends(get_db)):
+def review_work_unit(
+    case_id: int, work_unit_id: int, payload: schemas.WorkUnitReview, db: Session = Depends(get_db)
+):
     case = require_case(db, case_id)
     unit = require_work_unit(db, case_id, work_unit_id)
     ai_output = None
@@ -3028,7 +3471,9 @@ def review_work_unit(case_id: int, work_unit_id: int, payload: schemas.WorkUnitR
         object_type="WorkUnit",
         object_id=unit.id,
         ai_output_id=ai_output.id if ai_output else None,
-        ai_suggestion=ai_output.content if ai_output else from_json(unit.output_json, {}).get("summary", unit.title),
+        ai_suggestion=ai_output.content
+        if ai_output
+        else from_json(unit.output_json, {}).get("summary", unit.title),
         human_revision=unit.status,
         reason=payload.reason,
         tags=["工作单元", payload.action],
@@ -3114,7 +3559,9 @@ def confirm_all_facts(case_id: int, payload: schemas.BatchReview, db: Session = 
             reason=payload.reason,
             tags=["事实结构化", "批量确认"],
         )
-    log_event(db, case.id, "facts_confirmed_in_batch", "已批量确认待确认事实", {"count": len(facts)})
+    log_event(
+        db, case.id, "facts_confirmed_in_batch", "已批量确认待确认事实", {"count": len(facts)}
+    )
     prepare_issue_identification_after_fact_review(db, case)
     reconcile_ai_case_workflow(db, case)
     db.commit()
@@ -3129,10 +3576,15 @@ def find_fact_publish_event(
     case_id: int,
     operation_id: str,
 ) -> tuple[models.WorkflowEvent, dict] | None:
-    events = db.query(models.WorkflowEvent).filter(
-        models.WorkflowEvent.case_id == case_id,
-        models.WorkflowEvent.event_type == FACT_VERSION_PUBLISHED_EVENT,
-    ).order_by(models.WorkflowEvent.id.desc()).all()
+    events = (
+        db.query(models.WorkflowEvent)
+        .filter(
+            models.WorkflowEvent.case_id == case_id,
+            models.WorkflowEvent.event_type == FACT_VERSION_PUBLISHED_EVENT,
+        )
+        .order_by(models.WorkflowEvent.id.desc())
+        .all()
+    )
     for event in events:
         payload = from_json(event.payload_json, {})
         if payload.get("operation_id") == operation_id:
@@ -3143,20 +3595,26 @@ def find_fact_publish_event(
 def current_fact_publish_event(
     db: Session,
     case: models.Case,
-    facts: Optional[list[models.CaseFact]] = None,
+    facts: list[models.CaseFact] | None = None,
 ) -> tuple[models.WorkflowEvent, dict] | None:
     current_ids = {item.id for item in (facts if facts is not None else current_facts(db, case))}
     if not current_ids:
         return None
-    events = db.query(models.WorkflowEvent).filter(
-        models.WorkflowEvent.case_id == case.id,
-        models.WorkflowEvent.event_type == FACT_VERSION_PUBLISHED_EVENT,
-    ).order_by(models.WorkflowEvent.id.desc()).all()
+    events = (
+        db.query(models.WorkflowEvent)
+        .filter(
+            models.WorkflowEvent.case_id == case.id,
+            models.WorkflowEvent.event_type == FACT_VERSION_PUBLISHED_EVENT,
+        )
+        .order_by(models.WorkflowEvent.id.desc())
+        .all()
+    )
     for event in events:
         payload = from_json(event.payload_json, {})
-        if int(payload.get("new_version") or -1) == case.fact_version and {
-            int(item) for item in payload.get("fact_ids", [])
-        } == current_ids:
+        if (
+            int(payload.get("new_version") or -1) == case.fact_version
+            and {int(item) for item in payload.get("fact_ids", [])} == current_ids
+        ):
             return event, payload
     return None
 
@@ -3182,7 +3640,7 @@ def adopt_facts(
     case_id: int,
     payload: schemas.FactPublishRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     """Atomically adopt the reviewed fact draft and advance its formal version."""
     operation_id = payload.operation_id.strip()
@@ -3197,10 +3655,15 @@ def adopt_facts(
         if replay:
             _, event_payload = replay
             return fact_publish_response(case.id, event_payload, replayed=True)
-        facts = db.query(models.CaseFact).filter(
-            models.CaseFact.case_id == case.id,
-            models.CaseFact.fact_version == case.fact_version,
-        ).order_by(models.CaseFact.id).all()
+        facts = (
+            db.query(models.CaseFact)
+            .filter(
+                models.CaseFact.case_id == case.id,
+                models.CaseFact.fact_version == case.fact_version,
+            )
+            .order_by(models.CaseFact.id)
+            .all()
+        )
         if not facts:
             raise HTTPException(status_code=400, detail="当前事实集为空，无法采用")
         current_publish = current_fact_publish_event(db, case, facts)
@@ -3240,12 +3703,14 @@ def adopt_facts(
             "source": "facts_adopt",
             "operation_id": operation_id,
         }
-        db.add(models.WorkflowEvent(
-            case_id=case.id,
-            event_type=FACT_VERSION_PUBLISHED_EVENT,
-            message=f"事实版本已从 V{result.old_version} 采用至 V{result.new_version}",
-            payload_json=to_json(event_payload),
-        ))
+        db.add(
+            models.WorkflowEvent(
+                case_id=case.id,
+                event_type=FACT_VERSION_PUBLISHED_EVENT,
+                message=f"事实版本已从 V{result.old_version} 采用至 V{result.new_version}",
+                payload_json=to_json(event_payload),
+            )
+        )
         db.flush()
         prepare_issue_identification_after_fact_review(db, case)
         reconcile_ai_case_workflow(db, case)
@@ -3271,7 +3736,7 @@ def publish_facts(
     payload: schemas.FactPublishRequest,
     db: Session = Depends(get_db),
     idempotency_key: Annotated[
-        Optional[str],
+        str | None,
         Header(alias="Idempotency-Key"),
     ] = None,
 ):
@@ -3289,10 +3754,15 @@ def publish_facts(
             _, event_payload = replay
             return fact_publish_response(case.id, event_payload, replayed=True)
 
-        facts = db.query(models.CaseFact).filter(
-            models.CaseFact.case_id == case.id,
-            models.CaseFact.fact_version == case.fact_version,
-        ).order_by(models.CaseFact.id).all()
+        facts = (
+            db.query(models.CaseFact)
+            .filter(
+                models.CaseFact.case_id == case.id,
+                models.CaseFact.fact_version == case.fact_version,
+            )
+            .order_by(models.CaseFact.id)
+            .all()
+        )
         if not facts:
             raise HTTPException(status_code=400, detail="当前事实集为空，无法发布")
         pending_ids = [fact.id for fact in facts if fact.status not in {"已确认", "已驳回"}]
@@ -3321,12 +3791,14 @@ def publish_facts(
             "source": "facts_publish",
             "operation_id": operation_id,
         }
-        db.add(models.WorkflowEvent(
-            case_id=case.id,
-            event_type=FACT_VERSION_PUBLISHED_EVENT,
-            message=f"事实版本已从 V{result.old_version} 发布至 V{result.new_version}",
-            payload_json=to_json(event_payload),
-        ))
+        db.add(
+            models.WorkflowEvent(
+                case_id=case.id,
+                event_type=FACT_VERSION_PUBLISHED_EVENT,
+                message=f"事实版本已从 V{result.old_version} 发布至 V{result.new_version}",
+                payload_json=to_json(event_payload),
+            )
+        )
         reconcile_ai_case_workflow(db, case)
         db.flush()
         db.commit()
@@ -3357,10 +3829,14 @@ def add_issue(case_id: int, payload: schemas.IssueCreate, db: Session = Depends(
     case = require_case(db, case_id)
     if case.workflow_mode == "ai_case" and not facts_are_confirmed(db, case):
         raise HTTPException(status_code=400, detail="请先确认事实，再新增争点")
-    unit = db.query(models.WorkUnit).filter(
-        models.WorkUnit.case_id == case_id,
-        models.WorkUnit.code == "issue_identification",
-    ).first()
+    unit = (
+        db.query(models.WorkUnit)
+        .filter(
+            models.WorkUnit.case_id == case_id,
+            models.WorkUnit.code == "issue_identification",
+        )
+        .first()
+    )
     issue = models.CaseIssue(
         case_id=case_id,
         work_unit_id=unit.id if unit else None,
@@ -3513,7 +3989,9 @@ def confirm_all_issues(case_id: int, payload: schemas.BatchReview, db: Session =
     if case.workflow_mode == "ai_case":
         sync_analysis_units(db, case)
         reconcile_ai_case_workflow(db, case)
-    log_event(db, case.id, "issues_confirmed_in_batch", "已批量确认 AI 争点", {"count": len(issues)})
+    log_event(
+        db, case.id, "issues_confirmed_in_batch", "已批量确认 AI 争点", {"count": len(issues)}
+    )
     db.commit()
     return [serialize_issue(item) for item in current_issues(db, case)]
 
@@ -3556,10 +4034,15 @@ def find_issue_publish_event(
     case_id: int,
     operation_id: str,
 ) -> tuple[models.WorkflowEvent, dict] | None:
-    events = db.query(models.WorkflowEvent).filter(
-        models.WorkflowEvent.case_id == case_id,
-        models.WorkflowEvent.event_type == ISSUE_VERSION_PUBLISHED_EVENT,
-    ).order_by(models.WorkflowEvent.id.desc()).all()
+    events = (
+        db.query(models.WorkflowEvent)
+        .filter(
+            models.WorkflowEvent.case_id == case_id,
+            models.WorkflowEvent.event_type == ISSUE_VERSION_PUBLISHED_EVENT,
+        )
+        .order_by(models.WorkflowEvent.id.desc())
+        .all()
+    )
     for event in events:
         payload = from_json(event.payload_json, {})
         if payload.get("operation_id") == operation_id:
@@ -3570,20 +4053,26 @@ def find_issue_publish_event(
 def current_issue_publish_event(
     db: Session,
     case: models.Case,
-    issues: Optional[list[models.CaseIssue]] = None,
+    issues: list[models.CaseIssue] | None = None,
 ) -> tuple[models.WorkflowEvent, dict] | None:
     current_ids = {item.id for item in (issues if issues is not None else current_issues(db, case))}
     if not current_ids:
         return None
-    events = db.query(models.WorkflowEvent).filter(
-        models.WorkflowEvent.case_id == case.id,
-        models.WorkflowEvent.event_type == ISSUE_VERSION_PUBLISHED_EVENT,
-    ).order_by(models.WorkflowEvent.id.desc()).all()
+    events = (
+        db.query(models.WorkflowEvent)
+        .filter(
+            models.WorkflowEvent.case_id == case.id,
+            models.WorkflowEvent.event_type == ISSUE_VERSION_PUBLISHED_EVENT,
+        )
+        .order_by(models.WorkflowEvent.id.desc())
+        .all()
+    )
     for event in events:
         payload = from_json(event.payload_json, {})
-        if int(payload.get("new_version") or -1) == case.issue_version and {
-            int(item) for item in payload.get("issue_ids", [])
-        } == current_ids:
+        if (
+            int(payload.get("new_version") or -1) == case.issue_version
+            and {int(item) for item in payload.get("issue_ids", [])} == current_ids
+        ):
             return event, payload
     return None
 
@@ -3609,7 +4098,7 @@ def adopt_issues(
     case_id: int,
     payload: schemas.IssuePublishRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     """Atomically adopt the reviewed issue draft and advance its formal version."""
     operation_id = payload.operation_id.strip()
@@ -3626,10 +4115,15 @@ def adopt_issues(
             return issue_publish_response(case.id, event_payload, replayed=True)
         if case.fact_version <= 0:
             raise HTTPException(status_code=409, detail="当前案件尚无已采用事实版本")
-        issues = db.query(models.CaseIssue).filter(
-            models.CaseIssue.case_id == case.id,
-            models.CaseIssue.issue_version == case.issue_version,
-        ).order_by(models.CaseIssue.id).all()
+        issues = (
+            db.query(models.CaseIssue)
+            .filter(
+                models.CaseIssue.case_id == case.id,
+                models.CaseIssue.issue_version == case.issue_version,
+            )
+            .order_by(models.CaseIssue.id)
+            .all()
+        )
         if not issues:
             raise HTTPException(status_code=400, detail="当前争点集为空，无法采用")
         current_publish = current_issue_publish_event(db, case, issues)
@@ -3651,9 +4145,14 @@ def adopt_issues(
                     reason=reason,
                     tags=["争点识别", "采用版本"],
                 )
-        pending_ids = [issue.id for issue in issues if issue.status not in {"人工确认", "分析中", "已完成"}]
+        pending_ids = [
+            issue.id for issue in issues if issue.status not in {"人工确认", "分析中", "已完成"}
+        ]
         if pending_ids:
-            raise HTTPException(status_code=409, detail={"message": "争点仍有待复核项，无法采用", "issue_ids": pending_ids})
+            raise HTTPException(
+                status_code=409,
+                detail={"message": "争点仍有待复核项，无法采用", "issue_ids": pending_ids},
+            )
         result = publish_issue_version(db, case.id)
         issue_ids = [issue.id for issue in issues]
         for issue in issues:
@@ -3676,12 +4175,14 @@ def adopt_issues(
             "source": "issues_adopt",
             "operation_id": operation_id,
         }
-        db.add(models.WorkflowEvent(
-            case_id=case.id,
-            event_type=ISSUE_VERSION_PUBLISHED_EVENT,
-            message=f"争点版本已从 V{result.old_version} 采用至 V{result.new_version}",
-            payload_json=to_json(event_payload),
-        ))
+        db.add(
+            models.WorkflowEvent(
+                case_id=case.id,
+                event_type=ISSUE_VERSION_PUBLISHED_EVENT,
+                message=f"争点版本已从 V{result.old_version} 采用至 V{result.new_version}",
+                payload_json=to_json(event_payload),
+            )
+        )
         db.flush()
         db.commit()
         return issue_publish_response(case.id, event_payload, replayed=False)
@@ -3705,7 +4206,7 @@ def publish_issues(
     payload: schemas.IssuePublishRequest,
     db: Session = Depends(get_db),
     idempotency_key: Annotated[
-        Optional[str],
+        str | None,
         Header(alias="Idempotency-Key"),
     ] = None,
 ):
@@ -3725,16 +4226,19 @@ def publish_issues(
         if case.fact_version <= 0:
             raise HTTPException(status_code=409, detail="当前案件尚无已发布事实版本")
 
-        issues = db.query(models.CaseIssue).filter(
-            models.CaseIssue.case_id == case.id,
-            models.CaseIssue.issue_version == case.issue_version,
-        ).order_by(models.CaseIssue.id).all()
+        issues = (
+            db.query(models.CaseIssue)
+            .filter(
+                models.CaseIssue.case_id == case.id,
+                models.CaseIssue.issue_version == case.issue_version,
+            )
+            .order_by(models.CaseIssue.id)
+            .all()
+        )
         if not issues:
             raise HTTPException(status_code=400, detail="当前争点集为空，无法发布")
         pending_ids = [
-            issue.id
-            for issue in issues
-            if issue.status not in {"人工确认", "分析中", "已完成"}
+            issue.id for issue in issues if issue.status not in {"人工确认", "分析中", "已完成"}
         ]
         if pending_ids:
             raise HTTPException(
@@ -3760,12 +4264,14 @@ def publish_issues(
             "source": "issues_publish",
             "operation_id": operation_id,
         }
-        db.add(models.WorkflowEvent(
-            case_id=case.id,
-            event_type=ISSUE_VERSION_PUBLISHED_EVENT,
-            message=f"争点版本已从 V{result.old_version} 发布至 V{result.new_version}",
-            payload_json=to_json(event_payload),
-        ))
+        db.add(
+            models.WorkflowEvent(
+                case_id=case.id,
+                event_type=ISSUE_VERSION_PUBLISHED_EVENT,
+                message=f"争点版本已从 V{result.old_version} 发布至 V{result.new_version}",
+                payload_json=to_json(event_payload),
+            )
+        )
         db.flush()
         db.commit()
         return issue_publish_response(case.id, event_payload, replayed=False)
@@ -3789,7 +4295,7 @@ def publish_analyses(
     payload: schemas.AnalysisPublishRequest,
     db: Session = Depends(get_db),
     idempotency_key: Annotated[
-        Optional[str],
+        str | None,
         Header(alias="Idempotency-Key"),
     ] = None,
 ):
@@ -3811,9 +4317,12 @@ def publish_analyses(
         if case.issue_version <= 0:
             raise HTTPException(status_code=409, detail="当前案件尚无已发布争点版本")
 
-        outputs = db.query(models.AIOutput).filter(
-            models.AIOutput.id.in_(analysis_ids)
-        ).order_by(models.AIOutput.id).all()
+        outputs = (
+            db.query(models.AIOutput)
+            .filter(models.AIOutput.id.in_(analysis_ids))
+            .order_by(models.AIOutput.id)
+            .all()
+        )
         found_ids = {output.id for output in outputs}
         missing_ids = sorted(set(analysis_ids) - found_ids)
         if missing_ids:
@@ -3827,9 +4336,7 @@ def publish_analyses(
                 status_code=409,
                 detail={"message": "部分分析不属于当前案件", "analysis_ids": wrong_case_ids},
             )
-        wrong_type_ids = [
-            output.id for output in outputs if output.output_type != "legal_analysis"
-        ]
+        wrong_type_ids = [output.id for output in outputs if output.output_type != "legal_analysis"]
         if wrong_type_ids:
             raise HTTPException(
                 status_code=409,
@@ -3850,9 +4357,7 @@ def publish_analyses(
                 detail={"message": "部分分析的输入版本已过期", "analysis_ids": stale_ids},
             )
         unreviewed_ids = [
-            output.id
-            for output in outputs
-            if output.review_status not in {"已接受", "已修改"}
+            output.id for output in outputs if output.review_status not in {"已接受", "已修改"}
         ]
         if unreviewed_ids:
             raise HTTPException(
@@ -3904,7 +4409,7 @@ def publish_report(
     payload: schemas.ReportPublishRequest,
     db: Session = Depends(get_db),
     idempotency_key: Annotated[
-        Optional[str],
+        str | None,
         Header(alias="Idempotency-Key"),
     ] = None,
 ):
@@ -3917,9 +4422,7 @@ def publish_report(
 
     try:
         case = lock_case(db, case_id)
-        report = db.query(models.AIOutput).filter(
-            models.AIOutput.id == report_id
-        ).first()
+        report = db.query(models.AIOutput).filter(models.AIOutput.id == report_id).first()
         if not report:
             raise HTTPException(status_code=404, detail="未找到报告")
         if report.case_id != case.id or report.output_type != "legal_report":
@@ -3936,14 +4439,23 @@ def publish_report(
         except (TypeError, ValueError) as error:
             raise HTTPException(status_code=409, detail="报告分析谱系快照无效") from error
         analysis_digest = str(snapshot.get("analysis_digest") or "")
-        if snapshot_analysis_version != case.analysis_version or not analysis_ids or not analysis_digest:
+        if (
+            snapshot_analysis_version != case.analysis_version
+            or not analysis_ids
+            or not analysis_digest
+        ):
             raise HTTPException(status_code=409, detail="报告分析谱系快照不完整")
-        analyses = db.query(models.AIOutput).filter(
-            models.AIOutput.case_id == case.id,
-            models.AIOutput.id.in_(analysis_ids),
-            models.AIOutput.output_type == "legal_analysis",
-            models.AIOutput.analysis_version == case.analysis_version,
-        ).order_by(models.AIOutput.id).all()
+        analyses = (
+            db.query(models.AIOutput)
+            .filter(
+                models.AIOutput.case_id == case.id,
+                models.AIOutput.id.in_(analysis_ids),
+                models.AIOutput.output_type == "legal_analysis",
+                models.AIOutput.analysis_version == case.analysis_version,
+            )
+            .order_by(models.AIOutput.id)
+            .all()
+        )
         if [output.id for output in analyses] != analysis_ids:
             raise HTTPException(status_code=409, detail="报告引用的分析不属于当前正式版本")
         current_analysis_digest = compute_analysis_digest(db, case.id, analysis_ids)
@@ -4055,7 +4567,10 @@ def review_ai_output(output_id: int, payload: schemas.AIReview, db: Session = De
         output.review_status = "已驳回"
         human_revision = "已驳回该 AI 输出"
     elif payload.action == "补充材料后重新分析":
-        unit = unit or db.query(models.WorkUnit).filter(models.WorkUnit.id == output.work_unit_id).first()
+        unit = (
+            unit
+            or db.query(models.WorkUnit).filter(models.WorkUnit.id == output.work_unit_id).first()
+        )
         if not unit:
             raise HTTPException(status_code=400, detail="该输出未关联工作单元，无法重新分析")
         output.review_status = "待补充材料"
@@ -4074,12 +4589,18 @@ def review_ai_output(output_id: int, payload: schemas.AIReview, db: Session = De
         )
         if case.workflow_mode == "ai_case" and unit.code.startswith("legal_analysis:"):
             run_ai_legal_analysis(db, case, unit, payload.supplementary_material)
-            new_output = db.query(models.AIOutput).filter(models.AIOutput.id == unit.ai_output_id).first()
+            new_output = (
+                db.query(models.AIOutput).filter(models.AIOutput.id == unit.ai_output_id).first()
+            )
         elif output.output_type == "draft":
             execute_work_unit(db, case, unit)
-            new_output = db.query(models.AIOutput).filter(models.AIOutput.id == unit.ai_output_id).first()
+            new_output = (
+                db.query(models.AIOutput).filter(models.AIOutput.id == unit.ai_output_id).first()
+            )
         else:
-            new_output = create_structured_output(db, case, unit, "AI 补充材料后重新分析", payload.supplementary_material)
+            new_output = create_structured_output(
+                db, case, unit, "AI 补充材料后重新分析", payload.supplementary_material
+            )
             unit.ai_output_id = new_output.id
         unit.status = "待人工复核"
         log_event(db, case.id, "analysis_regenerated", "已根据补充材料重新生成结构化分析")
@@ -4104,11 +4625,15 @@ def review_ai_output(output_id: int, payload: schemas.AIReview, db: Session = De
         reason=payload.reason,
         tags=["AI复核", payload.action],
     )
-    unit = unit or db.query(models.WorkUnit).filter(models.WorkUnit.id == output.work_unit_id).first()
+    unit = (
+        unit or db.query(models.WorkUnit).filter(models.WorkUnit.id == output.work_unit_id).first()
+    )
     if unit and case.workflow_mode == "ai_case" and unit.code.startswith("legal_analysis:"):
         unit.status = "已批准" if payload.action in {"接受", "修改"} else "需修改"
     reconcile_ai_case_workflow(db, case)
-    log_event(db, case.id, "ai_output_reviewed", f"AI 输出已{payload.action}", {"output_id": output.id})
+    log_event(
+        db, case.id, "ai_output_reviewed", f"AI 输出已{payload.action}", {"output_id": output.id}
+    )
     db.commit()
     db.refresh(output)
     return serialize_output(output, db)
@@ -4117,10 +4642,14 @@ def review_ai_output(output_id: int, payload: schemas.AIReview, db: Session = De
 @app.post("/cases/{case_id}/analyses/confirm-all", response_model=list[schemas.AIOutputOut])
 def confirm_all_analyses(case_id: int, payload: schemas.BatchReview, db: Session = Depends(get_db)):
     case = require_case(db, case_id)
-    units = db.query(models.WorkUnit).filter(
-        models.WorkUnit.case_id == case.id,
-        models.WorkUnit.code.like("legal_analysis:%"),
-    ).all()
+    units = (
+        db.query(models.WorkUnit)
+        .filter(
+            models.WorkUnit.case_id == case.id,
+            models.WorkUnit.code.like("legal_analysis:%"),
+        )
+        .all()
+    )
     current_outputs = current_analysis_outputs(db, case)
 
     pending = [output for output in current_outputs if output.review_status == "待复核"]
@@ -4143,7 +4672,13 @@ def confirm_all_analyses(case_id: int, payload: schemas.BatchReview, db: Session
             tags=["AI复核", "批量确认"],
         )
     if pending:
-        log_event(db, case.id, "analyses_confirmed_in_batch", "已批量接受当前版本法律分析", {"count": len(pending)})
+        log_event(
+            db,
+            case.id,
+            "analyses_confirmed_in_batch",
+            "已批量接受当前版本法律分析",
+            {"count": len(pending)},
+        )
     reconcile_ai_case_workflow(db, case)
     db.commit()
     return [serialize_output(output, db) for output in current_outputs]
@@ -4155,7 +4690,7 @@ def deliver_analysis_and_report(
     payload: schemas.AnalysisDeliveryRequest,
     db: Session = Depends(get_db),
     idempotency_key: Annotated[
-        Optional[str],
+        str | None,
         Header(alias="Idempotency-Key"),
     ] = None,
 ):
@@ -4180,9 +4715,7 @@ def deliver_analysis_and_report(
         current_outputs = current_analysis_outputs(db, case)
         outputs_by_unit = {output.work_unit_id: output for output in current_outputs}
         missing_issue_ids = [
-            unit.parent_issue_id
-            for unit in units
-            if unit.id not in outputs_by_unit
+            unit.parent_issue_id for unit in units if unit.id not in outputs_by_unit
         ]
         if missing_issue_ids:
             raise HTTPException(
@@ -4241,13 +4774,18 @@ def deliver_analysis_and_report(
         db.commit()
 
         if publish_result.replayed:
-            existing_report = db.query(models.AIOutput).filter(
-                models.AIOutput.case_id == case.id,
-                models.AIOutput.output_type == "legal_report",
-                models.AIOutput.analysis_version == case.analysis_version,
-                models.AIOutput.fact_version == case.fact_version,
-                models.AIOutput.issue_version == case.issue_version,
-            ).order_by(models.AIOutput.version.desc(), models.AIOutput.id.desc()).first()
+            existing_report = (
+                db.query(models.AIOutput)
+                .filter(
+                    models.AIOutput.case_id == case.id,
+                    models.AIOutput.output_type == "legal_report",
+                    models.AIOutput.analysis_version == case.analysis_version,
+                    models.AIOutput.fact_version == case.fact_version,
+                    models.AIOutput.issue_version == case.issue_version,
+                )
+                .order_by(models.AIOutput.version.desc(), models.AIOutput.id.desc())
+                .first()
+            )
             if existing_report:
                 return serialize_output(existing_report, db)
 
@@ -4295,7 +4833,11 @@ def create_memory_candidate(work_unit_id: int, db: Session = Depends(get_db)):
             raise HTTPException(status_code=400, detail="请先批准当前版本法律分析，再生成候选知识")
     if unit.status != "已批准":
         raise HTTPException(status_code=400, detail="仅已批准的工作单元可以生成候选知识")
-    existing = db.query(models.LegalMemory).filter(models.LegalMemory.source_work_unit_id == unit.id).first()
+    existing = (
+        db.query(models.LegalMemory)
+        .filter(models.LegalMemory.source_work_unit_id == unit.id)
+        .first()
+    )
     if existing:
         return serialize_memory(existing)
     output = from_json(unit.output_json, {})
@@ -4303,7 +4845,9 @@ def create_memory_candidate(work_unit_id: int, db: Session = Depends(get_db)):
         title=f"{unit.title}：{case.title}",
         scenario=case.summary[:500] or f"{case.claimant} 与 {case.employer} 的劳动争议",
         legal_issue=unit.title,
-        rule_summary=str(output.get("summary") or output.get("instruction") or "人工批准的工作单元结论"),
+        rule_summary=str(
+            output.get("summary") or output.get("instruction") or "人工批准的工作单元结论"
+        ),
         decision_pattern=json.dumps(output, ensure_ascii=False)[:1200],
         tags=join_tags(["候选知识", unit.title, "劳动仲裁"]),
         source_work_unit_id=unit.id,
@@ -4335,7 +4879,9 @@ def decide_memory(memory_id: int, payload: schemas.MemoryDecision, db: Session =
     memory = db.query(models.LegalMemory).filter(models.LegalMemory.id == memory_id).first()
     if not memory:
         raise HTTPException(status_code=404, detail="未找到 Legal Memory")
-    unit = db.query(models.WorkUnit).filter(models.WorkUnit.id == memory.source_work_unit_id).first()
+    unit = (
+        db.query(models.WorkUnit).filter(models.WorkUnit.id == memory.source_work_unit_id).first()
+    )
     if payload.action == "批准沉淀":
         memory.status = "已沉淀"
     elif payload.action == "修改后沉淀":
@@ -4369,19 +4915,32 @@ def decide_memory(memory_id: int, payload: schemas.MemoryDecision, db: Session =
 
 
 @app.patch("/cases/{case_id}/management", response_model=schemas.CaseOut)
-def update_case_management(case_id: int, payload: schemas.CaseManagementUpdate, db: Session = Depends(get_db)):
+def update_case_management(
+    case_id: int, payload: schemas.CaseManagementUpdate, db: Session = Depends(get_db)
+):
     case = require_case(db, case_id)
     changes = payload.model_dump(exclude_unset=True)
-    raw_facts_changed = "raw_facts" in changes and (changes["raw_facts"] or "").strip() != (case.raw_facts or "").strip()
-    case_type_changed = "case_type" in changes and (changes["case_type"] or "").strip() != (case.case_type or "").strip()
+    raw_facts_changed = (
+        "raw_facts" in changes
+        and (changes["raw_facts"] or "").strip() != (case.raw_facts or "").strip()
+    )
+    case_type_changed = (
+        "case_type" in changes
+        and (changes["case_type"] or "").strip() != (case.case_type or "").strip()
+    )
     for field, value in changes.items():
         setattr(case, field, value)
     if raw_facts_changed:
         source_text = (case.raw_facts or "").strip()
-        document = db.query(models.Document).filter(
-            models.Document.case_id == case.id,
-            models.Document.storage_provider.in_(["case_raw_facts", "inline_text"]),
-        ).order_by(models.Document.id.asc()).first()
+        document = (
+            db.query(models.Document)
+            .filter(
+                models.Document.case_id == case.id,
+                models.Document.storage_provider.in_(["case_raw_facts", "inline_text"]),
+            )
+            .order_by(models.Document.id.asc())
+            .first()
+        )
         if not document:
             document = models.Document(
                 case_id=case.id,
@@ -4414,12 +4973,14 @@ def update_case_management(case_id: int, payload: schemas.CaseManagementUpdate, 
         )
         if source_text:
             create_redaction_record(db, case, document, force=True)
-        db.add(models.WorkflowEvent(
-            case_id=case.id,
-            event_type="case_raw_facts_updated",
-            message="案件原始事实已更新，旧脱敏版本和下游结果已失效",
-            payload_json=to_json({"document_id": document.id}),
-        ))
+        db.add(
+            models.WorkflowEvent(
+                case_id=case.id,
+                event_type="case_raw_facts_updated",
+                message="案件原始事实已更新，旧脱敏版本和下游结果已失效",
+                payload_json=to_json({"document_id": document.id}),
+            )
+        )
     elif case_type_changed:
         LegalResearchService(db).mark_stale(case.id, "case_type_changed")
     db.commit()
@@ -4431,9 +4992,12 @@ def update_case_management(case_id: int, payload: schemas.CaseManagementUpdate, 
 @app.get("/cases/{case_id}/work-records", response_model=list[schemas.WorkRecordOut])
 def list_work_records(case_id: int, db: Session = Depends(get_db)):
     require_case(db, case_id)
-    return db.query(models.CaseWorkRecord).filter(
-        models.CaseWorkRecord.case_id == case_id
-    ).order_by(models.CaseWorkRecord.created_at.desc()).all()
+    return (
+        db.query(models.CaseWorkRecord)
+        .filter(models.CaseWorkRecord.case_id == case_id)
+        .order_by(models.CaseWorkRecord.created_at.desc())
+        .all()
+    )
 
 
 @app.post("/cases/{case_id}/work-records", response_model=schemas.WorkRecordOut)
@@ -4450,9 +5014,12 @@ def add_work_record(case_id: int, payload: schemas.WorkRecordCreate, db: Session
 @app.get("/cases/{case_id}/todos", response_model=list[schemas.TodoOut])
 def list_todos(case_id: int, db: Session = Depends(get_db)):
     require_case(db, case_id)
-    return db.query(models.CaseTodo).filter(
-        models.CaseTodo.case_id == case_id
-    ).order_by(models.CaseTodo.completed.asc(), models.CaseTodo.due_date.asc()).all()
+    return (
+        db.query(models.CaseTodo)
+        .filter(models.CaseTodo.case_id == case_id)
+        .order_by(models.CaseTodo.completed.asc(), models.CaseTodo.due_date.asc())
+        .all()
+    )
 
 
 @app.post("/cases/{case_id}/todos", response_model=schemas.TodoOut)
@@ -4483,9 +5050,12 @@ def update_todo(todo_id: int, payload: schemas.TodoUpdate, db: Session = Depends
 @app.get("/cases/{case_id}/follow-ups", response_model=list[schemas.FollowUpOut])
 def list_follow_ups(case_id: int, db: Session = Depends(get_db)):
     require_case(db, case_id)
-    return db.query(models.CaseFollowUp).filter(
-        models.CaseFollowUp.case_id == case_id
-    ).order_by(models.CaseFollowUp.created_at.desc()).all()
+    return (
+        db.query(models.CaseFollowUp)
+        .filter(models.CaseFollowUp.case_id == case_id)
+        .order_by(models.CaseFollowUp.created_at.desc())
+        .all()
+    )
 
 
 @app.post("/cases/{case_id}/follow-ups", response_model=schemas.FollowUpOut)
@@ -4510,9 +5080,9 @@ def upload_document(
     case_id: int,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
-    operation_id: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
-    reviewed_text: Annotated[Optional[str], Form(max_length=500000)] = None,
-    source_sha256: Annotated[Optional[str], Form(pattern=r"^[a-f0-9]{64}$")] = None,
+    operation_id: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+    reviewed_text: Annotated[str | None, Form(max_length=500000)] = None,
+    source_sha256: Annotated[str | None, Form(pattern=r"^[a-f0-9]{64}$")] = None,
 ):
     require_case(db, case_id)
     if source_sha256 is not None and reviewed_text is None:
@@ -4527,7 +5097,9 @@ def upload_document(
         if prepared.checksum != source_sha256:
             prepared.close()
             raise HTTPException(409, "归档原件与识别原件不一致")
-        document = persist_prepared_document(db, case_id, prepared, operation_id=operation_id, reviewed_text=reviewed_text)
+        document = persist_prepared_document(
+            db, case_id, prepared, operation_id=operation_id, reviewed_text=reviewed_text
+        )
     else:
         document = persist_upload(db, case_id, file, operation_id=operation_id)
     log_event(
@@ -4543,7 +5115,9 @@ def upload_document(
         action="核对并归档 OCR 材料" if reviewed_text is not None else "补充材料",
         object_type="材料",
         object_id=document.id,
-        ai_suggestion=from_json(document.parsed_json, {}).get("ocr_review", {}).get("original_recognized_text", "无 AI 原始建议"),
+        ai_suggestion=from_json(document.parsed_json, {})
+        .get("ocr_review", {})
+        .get("original_recognized_text", "无 AI 原始建议"),
         human_revision=reviewed_text if reviewed_text is not None else document.original_filename,
         reason="人工核对文字并归档原件" if reviewed_text is not None else "人工上传案件材料",
         tags=["材料", "OCR", "核对"] if reviewed_text is not None else ["材料", "上传"],
@@ -4568,7 +5142,10 @@ def require_document(db: Session, document_id: int) -> models.Document:
 
 
 def document_storage(document: models.Document) -> StorageService:
-    if document.storage_provider in {"legacy_local", "inline_text", "case_raw_facts"} or not document.storage_key:
+    if (
+        document.storage_provider in {"legacy_local", "inline_text", "case_raw_facts"}
+        or not document.storage_key
+    ):
         raise HTTPException(status_code=410, detail="旧材料或现场输入未保留可下载的原始文件")
     try:
         return get_storage_service(document.storage_provider)
@@ -4629,19 +5206,23 @@ def delete_document(
     case_id: int,
     document_id: int,
     db: Session = Depends(get_db),
-    operation_id: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    operation_id: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     require_case(db, case_id)
-    document = db.query(models.Document).filter(
-        models.Document.id == document_id,
-        models.Document.case_id == case_id,
-    ).first()
+    document = (
+        db.query(models.Document)
+        .filter(
+            models.Document.id == document_id,
+            models.Document.case_id == case_id,
+        )
+        .first()
+    )
     if not document:
         raise HTTPException(status_code=404, detail="未找到材料")
     filename = document.original_filename or document.filename
-    derived=is_derived_document(document)
+    derived = is_derived_document(document)
     storage = None
-    backup_path: Optional[Path] = None
+    backup_path: Path | None = None
     if document.storage_key and document.storage_provider not in {"legacy_local", "inline_text"}:
         storage = document_storage(document)
         try:
@@ -4675,7 +5256,11 @@ def delete_document(
         db.flush()
         if not derived:
             advance_material_version(
-                db,case_id,reason="删除案件材料",source="document_delete",operation_id=operation_id,
+                db,
+                case_id,
+                reason="删除案件材料",
+                source="document_delete",
+                operation_id=operation_id,
             )
         db.commit()
     except Exception:
@@ -4707,10 +5292,15 @@ def materialize_case_facts_for_redaction(case_id: int, db: Session = Depends(get
     if not source_text:
         raise HTTPException(status_code=422, detail="案件尚无可纳入脱敏的原始事实文本")
     checksum = hashlib.sha256(source_text.encode("utf-8")).hexdigest()
-    document = db.query(models.Document).filter(
-        models.Document.case_id == case.id,
-        models.Document.storage_provider == "case_raw_facts",
-    ).order_by(models.Document.id.desc()).first()
+    document = (
+        db.query(models.Document)
+        .filter(
+            models.Document.case_id == case.id,
+            models.Document.storage_provider == "case_raw_facts",
+        )
+        .order_by(models.Document.id.desc())
+        .first()
+    )
     changed = document is None or document.raw_text != source_text
     if not changed:
         return serialize_document(document)
@@ -4762,12 +5352,14 @@ def materialize_case_facts_for_redaction(case_id: int, db: Session = Depends(get
             reason="原始事实不会被脱敏副本覆盖",
             tags=["脱敏", "原始事实"],
         )
-        db.add(models.WorkflowEvent(
-            case_id=case.id,
-            event_type="case_facts_materialized_for_redaction",
-            message="案件原始事实已纳入脱敏材料",
-            payload_json=to_json({"document_id": document.id}),
-        ))
+        db.add(
+            models.WorkflowEvent(
+                case_id=case.id,
+                event_type="case_facts_materialized_for_redaction",
+                message="案件原始事实已纳入脱敏材料",
+                payload_json=to_json({"document_id": document.id}),
+            )
+        )
         db.commit()
         db.refresh(document)
     except Exception:
@@ -4783,10 +5375,14 @@ def detect_redaction(
     db: Session = Depends(get_db),
 ):
     case = require_case(db, case_id)
-    document = db.query(models.Document).filter(
-        models.Document.id == payload.document_id,
-        models.Document.case_id == case_id,
-    ).first()
+    document = (
+        db.query(models.Document)
+        .filter(
+            models.Document.id == payload.document_id,
+            models.Document.case_id == case_id,
+        )
+        .first()
+    )
     if not document:
         raise HTTPException(status_code=404, detail="未找到案件材料")
     previous_current = (
@@ -4823,7 +5419,12 @@ def detect_redaction(
         case_id,
         "redaction_detected",
         "已生成材料脱敏检测版本",
-        {"redaction_id": record.id, "document_id": document.id, "version": record.version, "item_count": len(record.items)},
+        {
+            "redaction_id": record.id,
+            "document_id": document.id,
+            "version": record.version,
+            "item_count": len(record.items),
+        },
     )
     db.commit()
     return serialize_redaction(record)
@@ -4832,9 +5433,14 @@ def detect_redaction(
 @app.get("/cases/{case_id}/redactions", response_model=list[schemas.RedactionRecordOut])
 def list_redactions(case_id: int, db: Session = Depends(get_db)):
     require_case(db, case_id)
-    records = db.query(models.RedactionRecord).filter(
-        models.RedactionRecord.case_id == case_id,
-    ).order_by(models.RedactionRecord.document_id.asc(), models.RedactionRecord.version.desc()).all()
+    records = (
+        db.query(models.RedactionRecord)
+        .filter(
+            models.RedactionRecord.case_id == case_id,
+        )
+        .order_by(models.RedactionRecord.document_id.asc(), models.RedactionRecord.version.desc())
+        .all()
+    )
     return [serialize_redaction(record) for record in records]
 
 
@@ -4845,11 +5451,18 @@ def get_redaction(redaction_id: int, db: Session = Depends(get_db)):
 
 def ensure_current_redaction(record: models.RedactionRecord) -> None:
     if record.status == "failed":
-        raise HTTPException(status_code=409, detail=record.error_message or "脱敏识别失败，请重新检测")
-    if record.status in {"stale", "superseded", "cancelled"} or document_text_checksum(record.document) != record.source_checksum:
+        raise HTTPException(
+            status_code=409, detail=record.error_message or "脱敏识别失败，请重新检测"
+        )
+    if (
+        record.status in {"stale", "superseded", "cancelled"}
+        or document_text_checksum(record.document) != record.source_checksum
+    ):
         raise HTTPException(status_code=409, detail="原始材料已变化，请重新检测并确认新的脱敏版本")
     if record.source_material_version != record.case.material_version:
-        raise HTTPException(status_code=409, detail="案件材料版本已经变化，请基于当前材料重新检测脱敏")
+        raise HTTPException(
+            status_code=409, detail="案件材料版本已经变化，请基于当前材料重新检测脱敏"
+        )
 
 
 def add_redaction_trace(
@@ -4876,12 +5489,13 @@ def add_redaction_trace(
 REVIEWED_REDACTION_STATUSES = {"已确认", "已接受", "人工新增", "已保留", "已驳回"}
 
 
-def unconfirmed_required_redaction_items(record: models.RedactionRecord) -> list[models.RedactionItem]:
+def unconfirmed_required_redaction_items(
+    record: models.RedactionRecord,
+) -> list[models.RedactionItem]:
     return [
         item
         for item in record.items
-        if item.requires_confirmation
-        and item.review_status not in REVIEWED_REDACTION_STATUSES
+        if item.requires_confirmation and item.review_status not in REVIEWED_REDACTION_STATUSES
     ]
 
 
@@ -4904,12 +5518,16 @@ def invalidate_confirmed_redaction(
         reason=reason,
         source=source,
     )
-    db.add(models.WorkflowEvent(
-        case_id=record.case_id,
-        event_type="redaction_invalidated",
-        message="已确认脱敏版本发生变更，后续产物需要重新生成",
-        payload_json=to_json({"redaction_id": record.id, "version": record.version, "source": source}),
-    ))
+    db.add(
+        models.WorkflowEvent(
+            case_id=record.case_id,
+            event_type="redaction_invalidated",
+            message="已确认脱敏版本发生变更，后续产物需要重新生成",
+            payload_json=to_json(
+                {"redaction_id": record.id, "version": record.version, "source": source}
+            ),
+        )
+    )
 
 
 @app.post("/redactions/{redaction_id}/items", response_model=schemas.RedactionRecordOut)
@@ -4941,7 +5559,9 @@ def add_redaction_item(
         )
         if candidate.action == "consistent_alias":
             aliases = case_subject_aliases(db, record.case_id)
-            existing_alias = aliases.get(candidate.canonical_entity_id or "") or aliases.get(candidate.original_fingerprint)
+            existing_alias = aliases.get(candidate.canonical_entity_id or "") or aliases.get(
+                candidate.original_fingerprint
+            )
             if existing_alias and payload.replacement and payload.replacement != existing_alias:
                 raise ValueError("同一案件内相同实体必须使用既有占位符")
             if existing_alias:
@@ -4975,7 +5595,9 @@ def add_redaction_item(
                     detection_method=candidate.detection_method,
                     requires_confirmation=candidate.requires_confirmation,
                 )
-        service.validate(record.document.raw_text or "", [*redaction_candidates(record.items), candidate])
+        service.validate(
+            record.document.raw_text or "", [*redaction_candidates(record.items), candidate]
+        )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     item = models.RedactionItem(
@@ -5005,7 +5627,9 @@ def add_redaction_item(
     )
     if record.status != "draft":
         record.status = "draft"
-    add_redaction_trace(db, record, action="新增脱敏项", reason="人工新增或补充敏感项", item_id=item.id)
+    add_redaction_trace(
+        db, record, action="新增脱敏项", reason="人工新增或补充敏感项", item_id=item.id
+    )
     db.commit()
     db.refresh(record)
     return serialize_redaction(record)
@@ -5027,10 +5651,14 @@ def update_redaction_item(
         source="redaction_item_updated",
     )
     current_item_id = item_ids.get(item_id, item_id)
-    item = db.query(models.RedactionItem).filter(
-        models.RedactionItem.id == current_item_id,
-        models.RedactionItem.redaction_id == record.id,
-    ).first()
+    item = (
+        db.query(models.RedactionItem)
+        .filter(
+            models.RedactionItem.id == current_item_id,
+            models.RedactionItem.redaction_id == record.id,
+        )
+        .first()
+    )
     if not item:
         raise HTTPException(status_code=404, detail="未找到脱敏项")
     changes = payload.model_dump(exclude_unset=True)
@@ -5050,7 +5678,7 @@ def update_redaction_item(
     if not replacement:
         replacement = RedactionService().create_alias(target_type, aliases.values())
         changes["replacement"] = replacement
-    if replacement == (record.document.raw_text or "")[item.start_offset:item.end_offset]:
+    if replacement == (record.document.raw_text or "")[item.start_offset : item.end_offset]:
         raise HTTPException(status_code=422, detail="替换占位符不得与原文相同")
     for field, value in changes.items():
         setattr(item, field, value)
@@ -5068,10 +5696,7 @@ def update_redaction_item(
             )
             .all()
         )
-        peer_records = {
-            peer.redaction for peer in peer_items
-            if peer.redaction_id != record.id
-        }
+        peer_records = {peer.redaction for peer in peer_items if peer.redaction_id != record.id}
         for peer_record in peer_records:
             editable_peer, peer_item_ids = fork_confirmed_redaction(
                 db,
@@ -5089,7 +5714,9 @@ def update_redaction_item(
             refresh_redaction_preview(editable_peer)
             revised_peer_records.append(editable_peer)
     try:
-        RedactionService().validate(record.document.raw_text or "", redaction_candidates(record.items))
+        RedactionService().validate(
+            record.document.raw_text or "", redaction_candidates(record.items)
+        )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     refresh_redaction_preview(record)
@@ -5106,7 +5733,9 @@ def update_redaction_item(
     )
     if record.status != "draft":
         record.status = "draft"
-    add_redaction_trace(db, record, action="修改脱敏项", reason="人工复核后调整脱敏规则或保留状态", item_id=item.id)
+    add_redaction_trace(
+        db, record, action="修改脱敏项", reason="人工复核后调整脱敏规则或保留状态", item_id=item.id
+    )
     db.commit()
     db.refresh(record)
     return serialize_redaction(record)
@@ -5123,10 +5752,14 @@ def delete_redaction_item(redaction_id: int, item_id: int, db: Session = Depends
         source="redaction_item_deleted",
     )
     current_item_id = item_ids.get(item_id, item_id)
-    item = db.query(models.RedactionItem).filter(
-        models.RedactionItem.id == current_item_id,
-        models.RedactionItem.redaction_id == record.id,
-    ).first()
+    item = (
+        db.query(models.RedactionItem)
+        .filter(
+            models.RedactionItem.id == current_item_id,
+            models.RedactionItem.redaction_id == record.id,
+        )
+        .first()
+    )
     if not item:
         raise HTTPException(status_code=404, detail="未找到脱敏项")
     record.items.remove(item)
@@ -5141,13 +5774,17 @@ def delete_redaction_item(redaction_id: int, item_id: int, db: Session = Depends
     )
     if record.status != "draft":
         record.status = "draft"
-    add_redaction_trace(db, record, action="删除脱敏项", reason="人工确认该识别项不需要脱敏", item_id=item_id)
+    add_redaction_trace(
+        db, record, action="删除脱敏项", reason="人工确认该识别项不需要脱敏", item_id=item_id
+    )
     db.commit()
     db.refresh(record)
     return serialize_redaction(record)
 
 
-@app.post("/redactions/{redaction_id}/items/batch-accept", response_model=schemas.RedactionRecordOut)
+@app.post(
+    "/redactions/{redaction_id}/items/batch-accept", response_model=schemas.RedactionRecordOut
+)
 def batch_accept_redaction_items(
     redaction_id: int,
     payload: schemas.RedactionBatchAccept,
@@ -5175,7 +5812,9 @@ def batch_accept_redaction_items(
     )
     if record.status != "draft":
         record.status = "draft"
-    add_redaction_trace(db, record, action="批量接受脱敏项", reason=f"人工批量接受 {accepted} 条高置信度规则")
+    add_redaction_trace(
+        db, record, action="批量接受脱敏项", reason=f"人工批量接受 {accepted} 条高置信度规则"
+    )
     db.commit()
     db.refresh(record)
     return serialize_redaction(record)
@@ -5200,7 +5839,9 @@ def confirm_redaction_record(
         pending_items = unconfirmed_required_redaction_items(record)
         if pending_items:
             labels = "、".join(sorted({item.entity_type for item in pending_items}))
-            raise HTTPException(status_code=422, detail=f"请先明确处理所有需要人工确认的敏感项：{labels}")
+            raise HTTPException(
+                status_code=422, detail=f"请先明确处理所有需要人工确认的敏感项：{labels}"
+            )
         source_text = record.document.raw_text or ""
         for item in record.items:
             if not 0 <= item.start_offset < item.end_offset <= len(source_text):
@@ -5224,16 +5865,20 @@ def confirm_redaction_record(
         # Repair both current and historical prerequisite failures now that the
         # newly advanced material version has a confirmed safe model input.
         recover_fact_unit_after_redaction(db, db.get(models.Case, record.case_id))
-        db.add(models.WorkflowEvent(
-            case_id=record.case_id,
-            event_type="redaction_confirmed",
-            message="已确认材料脱敏版本",
-            payload_json=to_json({
-                "redaction_id": record.id,
-                "version": record.version,
-                "analysis_mode": record.analysis_mode,
-            }),
-        ))
+        db.add(
+            models.WorkflowEvent(
+                case_id=record.case_id,
+                event_type="redaction_confirmed",
+                message="已确认材料脱敏版本",
+                payload_json=to_json(
+                    {
+                        "redaction_id": record.id,
+                        "version": record.version,
+                        "analysis_mode": record.analysis_mode,
+                    }
+                ),
+            )
+        )
         db.commit()
         db.refresh(record)
     except Exception:
@@ -5247,7 +5892,7 @@ def confirm_redaction(
     redaction_id: int,
     payload: schemas.RedactionConfirm,
     db: Session = Depends(get_db),
-    operation_id: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    operation_id: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     record = require_redaction(db, redaction_id)
     ensure_current_redaction(record)
@@ -5263,7 +5908,7 @@ def confirm_redaction(
 def quick_apply_redaction(
     redaction_id: int,
     db: Session = Depends(get_db),
-    operation_id: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    operation_id: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     """Accept the current generated substitutions and confirm their revision."""
     record = require_redaction(db, redaction_id)
@@ -5302,7 +5947,12 @@ def cancel_redaction(redaction_id: int, db: Session = Depends(get_db)):
     record.status = "cancelled"
     record.confirmed_at = None
     record.updated_at = utc_now()
-    add_redaction_trace(db, record, action="取消脱敏版本", reason="人工取消当前脱敏版本，不允许其继续作为外部模型输入")
+    add_redaction_trace(
+        db,
+        record,
+        action="取消脱敏版本",
+        reason="人工取消当前脱敏版本，不允许其继续作为外部模型输入",
+    )
     try:
         if was_confirmed:
             advance_material_version(
@@ -5311,12 +5961,14 @@ def cancel_redaction(redaction_id: int, db: Session = Depends(get_db)):
                 reason="已取消确认的脱敏版本",
                 source="redaction_cancelled",
             )
-        db.add(models.WorkflowEvent(
-            case_id=record.case_id,
-            event_type="redaction_cancelled",
-            message="已取消脱敏版本",
-            payload_json=to_json({"redaction_id": record.id, "version": record.version}),
-        ))
+        db.add(
+            models.WorkflowEvent(
+                case_id=record.case_id,
+                event_type="redaction_cancelled",
+                message="已取消脱敏版本",
+                payload_json=to_json({"redaction_id": record.id, "version": record.version}),
+            )
+        )
         db.commit()
         db.refresh(record)
     except Exception:
@@ -5335,7 +5987,9 @@ def retry_redaction(redaction_id: int, db: Session = Depends(get_db)):
         next_record = create_redaction_record(db, record.case, record.document, force=True)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    add_redaction_trace(db, next_record, action="重新检测脱敏", reason="人工要求基于当前原文重新执行敏感项检测")
+    add_redaction_trace(
+        db, next_record, action="重新检测脱敏", reason="人工要求基于当前原文重新执行敏感项检测"
+    )
     if was_confirmed:
         advance_material_version(
             db,
@@ -5352,7 +6006,7 @@ def retry_redaction(redaction_id: int, db: Session = Depends(get_db)):
 def run_evidence(case_id: int, db: Session = Depends(get_db)):
     case = require_case(db, case_id)
     documents = db.query(models.Document).filter(models.Document.case_id == case_id).all()
-    documents=source_documents(documents)
+    documents = source_documents(documents)
     db.query(models.Evidence).filter(models.Evidence.case_id == case_id).delete()
     # Run the Evidence Analysis Skill (LLM-backed, versioned, audited).
     generated = generate_evidences_with_llm(db, case, documents)
@@ -5361,7 +6015,13 @@ def run_evidence(case_id: int, db: Session = Depends(get_db)):
     case.status = "evidence_ready"
     db.commit()
     evidences = db.query(models.Evidence).filter(models.Evidence.case_id == case_id).all()
-    log_event(db, case_id, "evidence_generated", "证据表已生成", {"count": len(evidences), "skill": "evidence_analysis_skill_v1"})
+    log_event(
+        db,
+        case_id,
+        "evidence_generated",
+        "证据表已生成",
+        {"count": len(evidences), "skill": "evidence_analysis_skill_v1"},
+    )
     return evidences
 
 
@@ -5372,7 +6032,9 @@ def get_evidences(case_id: int, db: Session = Depends(get_db)):
 
 
 @app.patch("/evidences/{evidence_id}", response_model=schemas.EvidenceOut)
-def update_evidence(evidence_id: int, payload: schemas.EvidenceUpdate, db: Session = Depends(get_db)):
+def update_evidence(
+    evidence_id: int, payload: schemas.EvidenceUpdate, db: Session = Depends(get_db)
+):
     evidence = db.query(models.Evidence).filter(models.Evidence.id == evidence_id).first()
     if not evidence:
         raise HTTPException(status_code=404, detail="未找到证据记录")
@@ -5380,7 +6042,9 @@ def update_evidence(evidence_id: int, payload: schemas.EvidenceUpdate, db: Sessi
         setattr(evidence, key, val)
     db.commit()
     db.refresh(evidence)
-    log_event(db, evidence.case_id, "evidence_updated", "律师更新证据信息", {"evidence_id": evidence.id})
+    log_event(
+        db, evidence.case_id, "evidence_updated", "律师更新证据信息", {"evidence_id": evidence.id}
+    )
     return evidence
 
 
@@ -5388,15 +6052,21 @@ def update_evidence(evidence_id: int, payload: schemas.EvidenceUpdate, db: Sessi
 def get_evidence_proof_chain(case_id: int, db: Session = Depends(get_db)):
     """Build the three-layer chain: Evidence → Facts → Issues."""
     require_case(db, case_id)
-    facts = db.query(models.CaseFact).filter(
-        models.CaseFact.case_id == case_id, models.CaseFact.status == "已确认"
-    ).all()
+    facts = (
+        db.query(models.CaseFact)
+        .filter(models.CaseFact.case_id == case_id, models.CaseFact.status == "已确认")
+        .all()
+    )
     evidences = db.query(models.Evidence).filter(models.Evidence.case_id == case_id).all()
-    issues = db.query(models.CaseIssue).filter(
-        models.CaseIssue.case_id == case_id, models.CaseIssue.status == "人工确认"
-    ).all()
+    issues = (
+        db.query(models.CaseIssue)
+        .filter(models.CaseIssue.case_id == case_id, models.CaseIssue.status == "人工确认")
+        .all()
+    )
 
-    def _evidence_matches(name: str, fact_to_prove: str, fact_text: str, fact_keywords: set[str]) -> bool:
+    def _evidence_matches(
+        name: str, fact_to_prove: str, fact_text: str, fact_keywords: set[str]
+    ) -> bool:
         # Direct containment either way.
         if name and name in fact_text:
             return True
@@ -5407,34 +6077,44 @@ def get_evidence_proof_chain(case_id: int, db: Session = Depends(get_db)):
         if fact_keywords & ev_terms:
             return True
         # fall back to any 2+ char substring shared between fact and evidence labels
-        for kw in fact_keywords:
-            if kw in (name + fact_to_prove):
-                return True
-        return False
+        return any(kw in name + fact_to_prove for kw in fact_keywords)
 
     chain = []
     for fact in facts:
         fact_text = fact.human_fact or fact.ai_fact
-        fact_keywords = {t for t in fact_text.replace("，", " ").replace("。", " ").split() if len(t) >= 2}
+        fact_keywords = {
+            t for t in fact_text.replace("，", " ").replace("。", " ").split() if len(t) >= 2
+        }
         supporting = []
         for ev in evidences:
             ev_text = f"{ev.name} {ev.fact_to_prove} {ev.notes or ''}"
-            if _evidence_matches(ev.name, ev.fact_to_prove, fact_text, fact_keywords) or any(kw in ev_text for kw in fact_keywords):
-                supporting.append({
-                    "evidence_id": ev.id, "evidence_name": ev.name,
-                    "strength": ev.strength, "fact_to_prove": ev.fact_to_prove,
-                })
+            if _evidence_matches(ev.name, ev.fact_to_prove, fact_text, fact_keywords) or any(
+                kw in ev_text for kw in fact_keywords
+            ):
+                supporting.append(
+                    {
+                        "evidence_id": ev.id,
+                        "evidence_name": ev.name,
+                        "strength": ev.strength,
+                        "fact_to_prove": ev.fact_to_prove,
+                    }
+                )
         linked = []
         for issue in issues:
             related = issue.related_facts or []
             if fact_text in related or fact.category in issue.title:
                 linked.append({"issue_id": issue.id, "issue_title": issue.title})
-        chain.append({
-            "fact_id": fact.id, "fact_category": fact.category, "fact_text": fact_text,
-            "supporting_evidence": supporting, "evidence_count": len(supporting),
-            "strong_evidence_count": sum(1 for e in supporting if e["strength"] == "high"),
-            "linked_issues": linked,
-        })
+        chain.append(
+            {
+                "fact_id": fact.id,
+                "fact_category": fact.category,
+                "fact_text": fact_text,
+                "supporting_evidence": supporting,
+                "evidence_count": len(supporting),
+                "strong_evidence_count": sum(1 for e in supporting if e["strength"] == "high"),
+                "linked_issues": linked,
+            }
+        )
     return chain
 
 
@@ -5442,14 +6122,20 @@ def get_evidence_proof_chain(case_id: int, db: Session = Depends(get_db)):
 def get_evidence_gaps(case_id: int, db: Session = Depends(get_db)):
     """Analyze evidence gaps by confirmed issue."""
     require_case(db, case_id)
-    issues = db.query(models.CaseIssue).filter(
-        models.CaseIssue.case_id == case_id, models.CaseIssue.status == "人工确认"
-    ).all()
+    issues = (
+        db.query(models.CaseIssue)
+        .filter(models.CaseIssue.case_id == case_id, models.CaseIssue.status == "人工确认")
+        .all()
+    )
     evidences = db.query(models.Evidence).filter(models.Evidence.case_id == case_id).all()
     gaps = []
     for issue in issues:
         issue_text = f"{issue.title} {issue.description or ''} {issue.analysis_hint or ''}"
-        relevant = [e for e in evidences if any(kw in e.name + e.fact_to_prove for kw in issue.title.split("对")[-1].split())]
+        relevant = [
+            e
+            for e in evidences
+            if any(kw in e.name + e.fact_to_prove for kw in issue.title.split("对")[-1].split())
+        ]
         if not relevant:
             relevant = evidences
         strong = sum(1 for e in relevant if e.strength == "high")
@@ -5458,13 +6144,18 @@ def get_evidence_gaps(case_id: int, db: Session = Depends(get_db)):
         missing = []
         if "合同" in issue_text and not any("合同" in e.name for e in evidences):
             missing.append("书面合同原件")
-        if ("解除" in issue_text or "通知" in issue_text) and not any("解除" in e.name or "通知" in e.name for e in evidences):
+        if ("解除" in issue_text or "通知" in issue_text) and not any(
+            "解除" in e.name or "通知" in e.name for e in evidences
+        ):
             missing.append("解除通知或沟通记录")
-        if "工资" in issue_text and not any("工资" in e.name or "流水" in e.name for e in evidences):
+        if "工资" in issue_text and not any(
+            "工资" in e.name or "流水" in e.name for e in evidences
+        ):
             missing.append("工资发放记录")
-        if "赔偿" in issue_text or "损失" in issue_text:
-            if not any("损失" in e.name or "金额" in e.name for e in evidences):
-                missing.append("损失计算依据")
+        if ("赔偿" in issue_text or "损失" in issue_text) and not any(
+            "损失" in e.name or "金额" in e.name for e in evidences
+        ):
+            missing.append("损失计算依据")
         suggestion = ""
         if missing:
             suggestion = f"建议补充：{'、'.join(missing[:3])}"
@@ -5474,12 +6165,18 @@ def get_evidence_gaps(case_id: int, db: Session = Depends(get_db)):
             suggestion = "当前证据链基本完整"
         else:
             suggestion = "建议继续收集相关证据材料"
-        gaps.append({
-            "issue_id": issue.id, "issue_title": issue.title,
-            "relevant_evidence_count": len(relevant), "strong_count": strong,
-            "medium_count": medium, "weak_evidence": weak[:3],
-            "missing_evidence": missing[:3], "suggestion": suggestion,
-        })
+        gaps.append(
+            {
+                "issue_id": issue.id,
+                "issue_title": issue.title,
+                "relevant_evidence_count": len(relevant),
+                "strong_count": strong,
+                "medium_count": medium,
+                "weak_evidence": weak[:3],
+                "missing_evidence": missing[:3],
+                "suggestion": suggestion,
+            }
+        )
     return gaps
 
 
@@ -5487,24 +6184,36 @@ def get_evidence_gaps(case_id: int, db: Session = Depends(get_db)):
 def get_case_stage(case_id: int, db: Session = Depends(get_db)):
     """Return actionable workflow stage for the CaseStatusBar contract."""
     from .services.workflow.constants import WORKFLOW_STEP_ORDER
+
     case = require_case(db, case_id)
     ws = compute_workflow_state(db, case)
 
     step_labels = {
-        "case_input": "案件输入", "materials": "材料与脱敏", "fact_review": "事实确认",
-        "issue_review": "争点确认", "legal_analysis": "法律分析", "report": "报告生成",
+        "case_input": "案件输入",
+        "materials": "材料与脱敏",
+        "fact_review": "事实确认",
+        "issue_review": "争点确认",
+        "legal_analysis": "法律分析",
+        "report": "报告生成",
     }
     current = ws.current_step
     completed = list(ws.completed_steps)
     order = list(WORKFLOW_STEP_ORDER)
     # remaining steps after current
-    rem = order[order.index(current):] if current in order else [current]
+    rem = order[order.index(current) :] if current in order else [current]
     progress = round(len(completed) / max(len(order), 1) * 100) if order else 0
 
     next_steps = []
     if ws.next_action:
         next_steps.append({"action": ws.next_action.code, "label": ws.next_action.label})
-    blocker_list = [{"code": b.code.value if hasattr(b.code, "value") else str(b.code), "message": b.message, "severity": b.severity.value if hasattr(b.severity, "value") else str(b.severity)} for b in ws.blockers]
+    blocker_list = [
+        {
+            "code": b.code.value if hasattr(b.code, "value") else str(b.code),
+            "message": b.message,
+            "severity": b.severity.value if hasattr(b.severity, "value") else str(b.severity),
+        }
+        for b in ws.blockers
+    ]
 
     return {
         "case_id": case.id,
@@ -5520,7 +6229,6 @@ def get_case_stage(case_id: int, db: Session = Depends(get_db)):
         "blockers": blocker_list,
         "next_steps": next_steps,
     }
-
 
 
 @app.post("/cases/{case_id}/workflow/run-analysis", response_model=schemas.AIOutputOut)
@@ -5549,10 +6257,15 @@ def run_draft(case_id: int, db: Session = Depends(get_db)):
     case = require_case(db, case_id)
     require_legacy_labor_template(case)
     evidences = db.query(models.Evidence).filter(models.Evidence.case_id == case_id).all()
-    analysis = db.query(models.AIOutput).filter(
-        models.AIOutput.case_id == case_id,
-        models.AIOutput.output_type == "analysis",
-    ).order_by(models.AIOutput.created_at.desc()).first()
+    analysis = (
+        db.query(models.AIOutput)
+        .filter(
+            models.AIOutput.case_id == case_id,
+            models.AIOutput.output_type == "analysis",
+        )
+        .order_by(models.AIOutput.created_at.desc())
+        .first()
+    )
     result = generate_draft(case, analysis.content if analysis else None, evidences)
     output = models.AIOutput(
         case_id=case_id,
@@ -5609,14 +6322,21 @@ def add_trace(case_id: int, payload: schemas.TraceCreate, db: Session = Depends(
         revision_reason=payload.revision_reason,
         tags=payload.tags,
     )
-    log_event(db, case_id, "decision_trace_created", "已记录人工修改与决策原因", {"trace_id": trace.id})
+    log_event(
+        db, case_id, "decision_trace_created", "已记录人工修改与决策原因", {"trace_id": trace.id}
+    )
     return serialize_trace(trace)
 
 
 @app.get("/cases/{case_id}/traces", response_model=list[schemas.TraceOut])
 def list_traces(case_id: int, db: Session = Depends(get_db)):
     require_case(db, case_id)
-    traces = db.query(models.DecisionTrace).filter(models.DecisionTrace.case_id == case_id).order_by(models.DecisionTrace.created_at.desc()).all()
+    traces = (
+        db.query(models.DecisionTrace)
+        .filter(models.DecisionTrace.case_id == case_id)
+        .order_by(models.DecisionTrace.created_at.desc())
+        .all()
+    )
     return [serialize_trace(item) for item in traces]
 
 
@@ -5637,9 +6357,12 @@ def create_memory_from_trace(trace_id: int, db: Session = Depends(get_db)):
 
 @app.get("/memory", response_model=list[schemas.MemoryOut])
 def list_memory(db: Session = Depends(get_db)):
-    memories = db.query(models.LegalMemory).filter(
-        models.LegalMemory.status == "已沉淀"
-    ).order_by(models.LegalMemory.created_at.desc()).all()
+    memories = (
+        db.query(models.LegalMemory)
+        .filter(models.LegalMemory.status == "已沉淀")
+        .order_by(models.LegalMemory.created_at.desc())
+        .all()
+    )
     return [serialize_memory(item) for item in memories]
 
 
@@ -5650,12 +6373,24 @@ def memory_recommendations(case_id: int, db: Session = Depends(get_db)):
     return recommend_memories(case, memories)
 
 
-def validate_legal_research_operation(operation_id: str, idempotency_key: Optional[str]) -> str:
+def validate_legal_research_operation(operation_id: str, idempotency_key: str | None) -> str:
     normalized = operation_id.strip()
     if not normalized:
-        raise HTTPException(status_code=422, detail={"code": "LEGAL_RESEARCH_OPERATION_ID_REQUIRED", "message": "operation_id 不能为空"})
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "LEGAL_RESEARCH_OPERATION_ID_REQUIRED",
+                "message": "operation_id 不能为空",
+            },
+        )
     if idempotency_key is not None and idempotency_key.strip() != normalized:
-        raise HTTPException(status_code=409, detail={"code": "LEGAL_RESEARCH_IDEMPOTENCY_CONFLICT", "message": "Idempotency-Key 与 operation_id 不一致"})
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": "LEGAL_RESEARCH_IDEMPOTENCY_CONFLICT",
+                "message": "Idempotency-Key 与 operation_id 不一致",
+            },
+        )
     return normalized
 
 
@@ -5663,12 +6398,14 @@ def raise_legal_research_http(error: LegalResearchError) -> None:
     raise HTTPException(status_code=error.status_code, detail=error.as_detail()) from error
 
 
-@app.post("/cases/{case_id}/legal-research/generate-queries", response_model=schemas.LegalResearchRunOut)
+@app.post(
+    "/cases/{case_id}/legal-research/generate-queries", response_model=schemas.LegalResearchRunOut
+)
 def generate_legal_research_queries(
     case_id: int,
     payload: schemas.LegalResearchGenerateRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     operation_id = validate_legal_research_operation(payload.operation_id, idempotency_key)
     try:
@@ -5687,12 +6424,14 @@ def generate_legal_research_queries(
         raise_legal_research_http(error)
 
 
-@app.post("/cases/{case_id}/legal-research/prepare-draft", response_model=schemas.LegalResearchRunOut)
+@app.post(
+    "/cases/{case_id}/legal-research/prepare-draft", response_model=schemas.LegalResearchRunOut
+)
 def prepare_legal_research_draft(
     case_id: int,
     payload: schemas.LegalResearchPrepareDraftRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     operation_id = validate_legal_research_operation(payload.operation_id, idempotency_key)
     try:
@@ -5727,13 +6466,16 @@ def get_legal_research_workspace(case_id: int, db: Session = Depends(get_db)):
     return LegalResearchService(db).get_workspace(case)
 
 
-@app.patch("/cases/{case_id}/legal-research/support-plans/{plan_id}", response_model=schemas.LegalSupportPlanOut)
+@app.patch(
+    "/cases/{case_id}/legal-research/support-plans/{plan_id}",
+    response_model=schemas.LegalSupportPlanOut,
+)
 def review_legal_support_plan(
     case_id: int,
     plan_id: int,
     payload: schemas.LegalSupportPlanReviewRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     operation_id = validate_legal_research_operation(payload.operation_id, idempotency_key)
     try:
@@ -5743,7 +6485,9 @@ def review_legal_support_plan(
             plan_id,
             support_requirement=payload.support_requirement,
             reason=payload.reason,
-            slots=[item.model_dump() for item in payload.slots] if payload.slots is not None else None,
+            slots=[item.model_dump() for item in payload.slots]
+            if payload.slots is not None
+            else None,
             review_reason=payload.review_reason,
             reviewer=payload.reviewer,
             operation_id=operation_id,
@@ -5755,20 +6499,24 @@ def review_legal_support_plan(
         raise_legal_research_http(error)
 
 
-@app.patch("/cases/{case_id}/legal-research/queries/{query_id}", response_model=schemas.LegalSearchQueryOut)
+@app.patch(
+    "/cases/{case_id}/legal-research/queries/{query_id}", response_model=schemas.LegalSearchQueryOut
+)
 def revise_legal_research_query(
     case_id: int,
     query_id: int,
     payload: schemas.LegalResearchQueryUpdate,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     operation_id = validate_legal_research_operation(payload.operation_id, idempotency_key)
     try:
         case = require_case(db, case_id)
         service = LegalResearchService(db)
         changes = payload.model_dump(exclude={"operation_id", "reason"}, exclude_unset=True)
-        query = service.revise_query(case, query_id, changes=changes, reason=payload.reason, operation_id=operation_id)
+        query = service.revise_query(
+            case, query_id, changes=changes, reason=payload.reason, operation_id=operation_id
+        )
         db.commit()
         return service.serialize_query(query)
     except LegalResearchError as error:
@@ -5776,19 +6524,24 @@ def revise_legal_research_query(
         raise_legal_research_http(error)
 
 
-@app.post("/cases/{case_id}/legal-research/queries/{query_id}/confirm", response_model=schemas.LegalSearchQueryOut)
+@app.post(
+    "/cases/{case_id}/legal-research/queries/{query_id}/confirm",
+    response_model=schemas.LegalSearchQueryOut,
+)
 def confirm_legal_research_query(
     case_id: int,
     query_id: int,
     payload: schemas.LegalResearchOperationRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     operation_id = validate_legal_research_operation(payload.operation_id, idempotency_key)
     try:
         case = require_case(db, case_id)
         service = LegalResearchService(db)
-        query = service.confirm_query(case, query_id, reason=payload.reason, operation_id=operation_id)
+        query = service.confirm_query(
+            case, query_id, reason=payload.reason, operation_id=operation_id
+        )
         db.commit()
         return service.serialize_query(query)
     except LegalResearchError as error:
@@ -5796,13 +6549,16 @@ def confirm_legal_research_query(
         raise_legal_research_http(error)
 
 
-@app.post("/cases/{case_id}/legal-research/queries/{query_id}/run", response_model=schemas.LegalSearchQueryOut)
+@app.post(
+    "/cases/{case_id}/legal-research/queries/{query_id}/run",
+    response_model=schemas.LegalSearchQueryOut,
+)
 def run_legal_research_query(
     case_id: int,
     query_id: int,
     payload: schemas.LegalResearchOperationRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     del payload.reason
     operation_id = validate_legal_research_operation(payload.operation_id, idempotency_key)
@@ -5817,14 +6573,15 @@ def run_legal_research_query(
         raise_legal_research_http(error)
 
 
-
-
-@app.post("/cases/{case_id}/case-retrieval/recommend-cases", response_model=schemas.CaseSearchQueryDetailOut)
+@app.post(
+    "/cases/{case_id}/case-retrieval/recommend-cases",
+    response_model=schemas.CaseSearchQueryDetailOut,
+)
 def recommend_case_retrieval_results(
     case_id: int,
     payload: schemas.CaseRetrievalRankRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     """Rank only cases returned by the current query; never create a case."""
     operation_id = validate_legal_research_operation(payload.operation_id, idempotency_key)
@@ -5836,15 +6593,20 @@ def recommend_case_retrieval_results(
         return service.serialize_query(query)
     except CaseRetrievalError as error:
         db.rollback()
-        raise HTTPException(status_code=error.status_code, detail={"code": error.code, "message": str(error), "details": error.details}) from error
+        raise HTTPException(
+            status_code=error.status_code,
+            detail={"code": error.code, "message": str(error), "details": error.details},
+        ) from error
 
 
-@app.post("/cases/{case_id}/legal-research/recommend-sources", response_model=schemas.LegalSearchQueryOut)
+@app.post(
+    "/cases/{case_id}/legal-research/recommend-sources", response_model=schemas.LegalSearchQueryOut
+)
 def recommend_legal_sources(
     case_id: int,
     payload: schemas.LegalResearchRankRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     """Rank only citations produced by the current query; never create law."""
     operation_id = validate_legal_research_operation(payload.operation_id, idempotency_key)
@@ -5868,16 +6630,22 @@ def list_legal_research_sources(
 ):
     require_case(db, case_id)
     service = LegalResearchService(db)
-    return [service.serialize_source(source) for source in service.list_sources(case_id, offset=offset, limit=limit)]
+    return [
+        service.serialize_source(source)
+        for source in service.list_sources(case_id, offset=offset, limit=limit)
+    ]
 
 
-@app.patch("/cases/{case_id}/legal-research/citations/{citation_id}", response_model=schemas.IssueLegalCitationOut)
+@app.patch(
+    "/cases/{case_id}/legal-research/citations/{citation_id}",
+    response_model=schemas.IssueLegalCitationOut,
+)
 def decide_legal_research_citation(
     case_id: int,
     citation_id: int,
     payload: schemas.LegalResearchCitationDecision,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     operation_id = validate_legal_research_operation(payload.operation_id, idempotency_key)
     try:
@@ -5899,13 +6667,16 @@ def decide_legal_research_citation(
         raise_legal_research_http(error)
 
 
-@app.post("/cases/{case_id}/legal-research/sources/{source_id}/revalidate", response_model=schemas.LegalSourceOut)
+@app.post(
+    "/cases/{case_id}/legal-research/sources/{source_id}/revalidate",
+    response_model=schemas.LegalSourceOut,
+)
 def revalidate_legal_research_source(
     case_id: int,
     source_id: int,
     payload: schemas.LegalResearchOperationRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     del payload.reason
     operation_id = validate_legal_research_operation(payload.operation_id, idempotency_key)
@@ -5925,13 +6696,15 @@ def publish_legal_research(
     case_id: int,
     payload: schemas.LegalResearchPublishRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     operation_id = validate_legal_research_operation(payload.operation_id, idempotency_key)
     try:
         case = require_case(db, case_id)
         service = LegalResearchService(db)
-        run, replayed = service.publish_run(case, payload.run_id, reason=payload.reason, operation_id=operation_id)
+        run, replayed = service.publish_run(
+            case, payload.run_id, reason=payload.reason, operation_id=operation_id
+        )
         db.commit()
         return schemas.LegalResearchPublishOut(
             case_id=case.id,
@@ -5945,12 +6718,14 @@ def publish_legal_research(
         raise_legal_research_http(error)
 
 
-@app.post("/cases/{case_id}/legal-research/confirm-draft", response_model=schemas.LegalResearchPublishOut)
+@app.post(
+    "/cases/{case_id}/legal-research/confirm-draft", response_model=schemas.LegalResearchPublishOut
+)
 def confirm_legal_research_draft(
     case_id: int,
     payload: schemas.LegalResearchConfirmDraftRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     operation_id = validate_legal_research_operation(payload.operation_id, idempotency_key)
     try:
@@ -5980,7 +6755,12 @@ def confirm_legal_research_draft(
 @app.get("/cases/{case_id}/workflow/events", response_model=list[schemas.WorkflowEventOut])
 def workflow_events(case_id: int, db: Session = Depends(get_db)):
     require_case(db, case_id)
-    events = db.query(models.WorkflowEvent).filter(models.WorkflowEvent.case_id == case_id).order_by(models.WorkflowEvent.created_at.asc()).all()
+    events = (
+        db.query(models.WorkflowEvent)
+        .filter(models.WorkflowEvent.case_id == case_id)
+        .order_by(models.WorkflowEvent.created_at.asc())
+        .all()
+    )
     return [
         {
             "id": item.id,

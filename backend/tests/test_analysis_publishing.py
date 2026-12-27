@@ -56,25 +56,29 @@ def add_case(db: Session, *, analysis_version: int = 0) -> models.Case:
     )
     db.add(document)
     db.flush()
-    db.add(models.RedactionRecord(
-        case_id=case.id,
-        document_id=document.id,
-        source_checksum=hashlib.sha256(case.raw_facts.encode("utf-8")).hexdigest(),
-        status="confirmed",
-        redacted_text=case.raw_facts,
-        analysis_mode="redacted",
-        source_material_version=case.material_version,
-    ))
+    db.add(
+        models.RedactionRecord(
+            case_id=case.id,
+            document_id=document.id,
+            source_checksum=hashlib.sha256(case.raw_facts.encode("utf-8")).hexdigest(),
+            status="confirmed",
+            redacted_text=case.raw_facts,
+            analysis_mode="redacted",
+            source_material_version=case.material_version,
+        )
+    )
     db.commit()
     db.refresh(case)
-    db.add(models.CaseFact(
-        case_id=case.id,
-        ai_fact="已发布事实",
-        human_fact="已发布事实",
-        status="已确认",
-        material_version=case.material_version,
-        fact_version=case.fact_version,
-    ))
+    db.add(
+        models.CaseFact(
+            case_id=case.id,
+            ai_fact="已发布事实",
+            human_fact="已发布事实",
+            status="已确认",
+            material_version=case.material_version,
+            fact_version=case.fact_version,
+        )
+    )
     issue = models.CaseIssue(
         case_id=case.id,
         title="已发布争点",
@@ -125,9 +129,7 @@ def add_analysis(
         content=f"分析正文 V{output_version}",
         review_status=review_status,
         version=output_version,
-        material_version=(
-            case.material_version if material_version is None else material_version
-        ),
+        material_version=(case.material_version if material_version is None else material_version),
         fact_version=case.fact_version if fact_version is None else fact_version,
         issue_version=case.issue_version if issue_version is None else issue_version,
         analysis_version=analysis_version,
@@ -200,10 +202,14 @@ def test_analysis_publish_api_advances_version_and_records_event(db: Session) ->
     assert case.analysis_version == 1
     assert output.analysis_version == 1
 
-    event = db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="ANALYSIS_VERSION_PUBLISHED",
-    ).one()
+    event = (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="ANALYSIS_VERSION_PUBLISHED",
+        )
+        .one()
+    )
     event_payload = json.loads(event.payload_json)
     assert event_payload["analysis_ids"] == [output.id]
     assert event_payload["analysis_digest"] == payload["analysis_digest"]
@@ -265,10 +271,15 @@ def test_analysis_delivery_confirms_complete_set_publishes_and_forms_report(db: 
         idempotency_key=request.operation_id,
     )
     assert repeated["id"] == delivered["id"]
-    assert db.query(models.AIOutput).filter_by(
-        case_id=case.id,
-        output_type="legal_report",
-    ).count() == 1
+    assert (
+        db.query(models.AIOutput)
+        .filter_by(
+            case_id=case.id,
+            output_type="legal_report",
+        )
+        .count()
+        == 1
+    )
 
 
 def test_analysis_delivery_refuses_to_invent_missing_issue_analysis(db: Session) -> None:
@@ -288,10 +299,15 @@ def test_analysis_delivery_refuses_to_invent_missing_issue_analysis(db: Session)
 
     assert exc_info.value.status_code == 409
     assert exc_info.value.detail["code"] == "ANALYSIS_SET_INCOMPLETE"
-    assert db.query(models.AIOutput).filter_by(
-        case_id=case.id,
-        output_type="legal_report",
-    ).count() == 0
+    assert (
+        db.query(models.AIOutput)
+        .filter_by(
+            case_id=case.id,
+            output_type="legal_report",
+        )
+        .count()
+        == 0
+    )
 
 
 def test_repeated_analysis_publish_is_idempotent(db: Session) -> None:
@@ -305,10 +321,15 @@ def test_repeated_analysis_publish_is_idempotent(db: Session) -> None:
     assert first.replayed is False
     assert repeated == first.model_copy(update={"replayed": True})
     assert case.analysis_version == 1
-    assert db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="ANALYSIS_VERSION_PUBLISHED",
-    ).count() == 1
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="ANALYSIS_VERSION_PUBLISHED",
+        )
+        .count()
+        == 1
+    )
 
 
 def test_stale_analysis_is_rejected(db: Session) -> None:
@@ -397,10 +418,15 @@ def test_analysis_publish_rolls_back_version_output_and_event(
     stored_output = db.get(models.AIOutput, output.id)
     assert stored_case is not None and stored_case.analysis_version == 0
     assert stored_output is not None and stored_output.analysis_version == 0
-    assert db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="ANALYSIS_VERSION_PUBLISHED",
-    ).count() == 0
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="ANALYSIS_VERSION_PUBLISHED",
+        )
+        .count()
+        == 0
+    )
 
 
 def test_workflow_state_switches_to_new_published_analysis_version(db: Session) -> None:

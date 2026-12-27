@@ -1,6 +1,6 @@
-from io import BytesIO
-import json
 import base64
+import json
+from io import BytesIO
 from pathlib import Path
 
 import pytest
@@ -8,12 +8,12 @@ import pytest
 np = pytest.importorskip("numpy")
 Image = pytest.importorskip("PIL.Image")
 pytest.importorskip("onnxruntime")
-from app.services.aigc_detector import AIGCDetector, MODEL_DIR
+from app.services.aigc_detector import MODEL_DIR, AIGCDetector
 from app.services.aigc_preprocessing import prepare_pixels, synthetic_score
 from app.services.local_vision import VisionError
 
 
-@pytest.mark.parametrize("logit,expected", [(-1000, 0.0), (0, .5), (1000, 1.0)])
+@pytest.mark.parametrize("logit,expected", [(-1000, 0.0), (0, 0.5), (1000, 1.0)])
 def test_sigmoid_is_finite_native_float(logit, expected):
     score = synthetic_score(np.asarray([logit], dtype=np.float32), "sigmoid")
     assert type(score) is float
@@ -23,8 +23,8 @@ def test_sigmoid_is_finite_native_float(logit, expected):
 
 def test_softmax_keeps_explicit_label_mapping():
     logits = np.asarray([-1, 1], dtype=np.float32)
-    assert synthetic_score(logits, "softmax", 0) == pytest.approx(.1192029)
-    assert synthetic_score(logits, "softmax", 1) == pytest.approx(.8807971)
+    assert synthetic_score(logits, "softmax", 0) == pytest.approx(0.1192029)
+    assert synthetic_score(logits, "softmax", 1) == pytest.approx(0.8807971)
     with pytest.raises(ValueError):
         synthetic_score(logits, "sigmoid")
     with pytest.raises(ValueError):
@@ -45,8 +45,12 @@ def test_community_processor_color_shape_and_center_crop(size):
     np.testing.assert_allclose(pixels[0, :, 50, 50], expected, atol=1e-6)
     border = Image.new("RGB", size, (0, 0, 0))
     from PIL import ImageDraw
+
     draw = ImageDraw.Draw(border)
-    draw.rectangle((size[0] // 2 - 20, size[1] // 2 - 20, size[0] // 2 + 20, size[1] // 2 + 20), fill=(255, 255, 255))
+    draw.rectangle(
+        (size[0] // 2 - 20, size[1] // 2 - 20, size[0] // 2 + 20, size[1] // 2 + 20),
+        fill=(255, 255, 255),
+    )
     transformed = prepare_pixels(border, config)
     assert transformed[0, 0, 192, 192] > transformed[0, 0, 0, 0]
 
@@ -94,6 +98,7 @@ def test_busy_bad_image_and_weight_tamper_fail_closed(detector):
 
 def test_original_sampler_matches_frozen_scores(detector):
     from app.services.aigc_sampling import sample_original
+
     root = Path(__file__).resolve().parents[2]
     if not (root / "artifacts/aigc-revision/split.json").is_file():
         pytest.skip("Upstream frozen benchmark artifacts are not distributed in this repository")
@@ -104,10 +109,14 @@ def test_original_sampler_matches_frozen_scores(detector):
     assert sampled["original_sha256"] == row["sha256"]
     assert sampled["decoder"] == "opencv-original-v1"
     assert len(sampled["frames"]) == 6
-    reference = json.loads((root / f"artifacts/aigc-revision/siglip-{row['split']}-original.json").read_text())
+    reference = json.loads(
+        (root / f"artifacts/aigc-revision/siglip-{row['split']}-original.json").read_text()
+    )
     expected = next(r for r in reference["results"] if r["id"] == row["id"])
-    scores = [detector.score("general", base64.b64decode(f["jpeg"].split(",")[1]))["synthetic_score"]
-              for f in sampled["frames"]]
+    scores = [
+        detector.score("general", base64.b64decode(f["jpeg"].split(",")[1]))["synthetic_score"]
+        for f in sampled["frames"]
+    ]
     np.testing.assert_allclose(scores, expected["scores"], atol=1e-6, rtol=0)
     with pytest.raises(VisionError):
         sample_original(b"#EXTM3U\nhttps://invalid.example/video.mp4", 6)
@@ -116,23 +125,35 @@ def test_original_sampler_matches_frozen_scores(detector):
 def test_sampling_api_guards_and_query_parsing(monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
+
     from app.api.local_vision import router
+
     monkeypatch.setenv("LEXFLOW_LOCAL_VISION", "true")
     application = FastAPI()
     application.include_router(router)
     with TestClient(application) as client:
-        assert client.post("/vision/aigc/sample-video?frames=5", content=b"invalid").status_code == 422
+        assert (
+            client.post("/vision/aigc/sample-video?frames=5", content=b"invalid").status_code == 422
+        )
         valid_query = client.post("/vision/aigc/sample-video?frames=6", content=b"invalid")
         assert valid_query.status_code == 422
         assert "detail" in valid_query.json() and isinstance(valid_query.json()["detail"], str)
-        assert client.post("/vision/aigc/sample-video?frames=6", content=b"x",
-                           headers={"Origin": "https://untrusted.example"}).status_code == 403
+        assert (
+            client.post(
+                "/vision/aigc/sample-video?frames=6",
+                content=b"x",
+                headers={"Origin": "https://untrusted.example"},
+            ).status_code
+            == 403
+        )
 
 
 def test_current_catalog_original_video_runs_both_engines(detector):
     """Exercise shipped media without depending on unpublished benchmark records."""
     import hashlib
+
     from app.services.aigc_sampling import sample_original
+
     root = Path(__file__).resolve().parents[2]
     catalog = json.loads((root / "frontend/lib/aigc-frontier.json").read_text(encoding="utf-8"))
     row = next(item for item in catalog if item["id"] == "gb-veo3-1-01")

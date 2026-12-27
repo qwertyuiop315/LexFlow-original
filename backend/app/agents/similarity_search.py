@@ -3,11 +3,27 @@ import re
 from .. import models
 
 
-def recommend_memories(case: models.Case, memories: list[models.LegalMemory], limit: int = 5) -> list[dict]:
-    query_terms = _terms(" ".join(filter(None, (case.title, case.case_type, case.summary, case.claimant, case.employer))))
+def recommend_memories(
+    case: models.Case, memories: list[models.LegalMemory], limit: int = 5
+) -> list[dict]:
+    query_terms = _terms(
+        " ".join(
+            filter(None, (case.title, case.case_type, case.summary, case.claimant, case.employer))
+        )
+    )
     scored = []
     for memory in memories:
-        memory_terms = _terms(" ".join([memory.title, memory.scenario, memory.legal_issue, memory.rule_summary, memory.tags or ""]))
+        memory_terms = _terms(
+            " ".join(
+                [
+                    memory.title,
+                    memory.scenario,
+                    memory.legal_issue,
+                    memory.rule_summary,
+                    memory.tags or "",
+                ]
+            )
+        )
         overlap = query_terms & memory_terms
         score = len(overlap) / max(len(query_terms), 1)
         if score > 0:

@@ -8,11 +8,12 @@ from pydantic import ValidationError
 from ..errors import PROVIDER_INVALID_RESPONSE, LegalReasoningRuntimeError
 from ..schemas import ContractReasoningCandidate
 
-
 CONTRACT_REASONING_JSON_SCHEMA = ContractReasoningCandidate.model_json_schema()
 
 
-def validate_structured_candidate(value: str | bytes | dict[str, Any]) -> ContractReasoningCandidate:
+def validate_structured_candidate(
+    value: str | bytes | dict[str, Any],
+) -> ContractReasoningCandidate:
     """Apply JSON decoding, JSON Schema, then Pydantic in that order."""
 
     try:
@@ -30,7 +31,9 @@ def validate_structured_candidate(value: str | bytes | dict[str, Any]) -> Contra
         ) from error
 
     try:
-        _validate_json_schema(payload, CONTRACT_REASONING_JSON_SCHEMA, CONTRACT_REASONING_JSON_SCHEMA, path="$")
+        _validate_json_schema(
+            payload, CONTRACT_REASONING_JSON_SCHEMA, CONTRACT_REASONING_JSON_SCHEMA, path="$"
+        )
     except _JsonSchemaError as error:
         raise LegalReasoningRuntimeError(
             PROVIDER_INVALID_RESPONSE,
@@ -62,7 +65,9 @@ class _JsonSchemaError(ValueError):
         self.rule = rule
 
 
-def _validate_json_schema(value: Any, schema: dict[str, Any], root: dict[str, Any], *, path: str) -> None:
+def _validate_json_schema(
+    value: Any, schema: dict[str, Any], root: dict[str, Any], *, path: str
+) -> None:
     """Validate the JSON Schema subset emitted by this Pydantic model.
 
     The validator deliberately fails closed on unsupported composition keywords

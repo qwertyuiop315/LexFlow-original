@@ -38,9 +38,17 @@ def score_candidate(
     completeness_scores: list[float] = []
     completeness_by_claim: dict[str, float] = {}
     for claim_type in case.expected_claim_types:
-        expected_elements = CONTRACT_BREACH_FRAMEWORK_V1.claim_definitions[claim_type].required_element_keys
-        matching_claim = next((claim for claim in candidate.claims if claim.claim_type == claim_type), None)
-        actual_elements = {element.element_key for element in matching_claim.elements} if matching_claim else set()
+        expected_elements = CONTRACT_BREACH_FRAMEWORK_V1.claim_definitions[
+            claim_type
+        ].required_element_keys
+        matching_claim = next(
+            (claim for claim in candidate.claims if claim.claim_type == claim_type), None
+        )
+        actual_elements = (
+            {element.element_key for element in matching_claim.elements}
+            if matching_claim
+            else set()
+        )
         claim_completeness = len(expected_elements & actual_elements) / len(expected_elements)
         completeness_scores.append(claim_completeness)
         completeness_by_claim[claim_type] = claim_completeness
@@ -68,7 +76,9 @@ def score_candidate(
         f"{node.title} {node.description or ''}" for node in candidate.issue_nodes
     ).lower()
     issue_hits = sum(1 for concept in case.expected_issue_concepts if concept.lower() in issue_text)
-    issue_quality = issue_hits / len(case.expected_issue_concepts) if case.expected_issue_concepts else 1.0
+    issue_quality = (
+        issue_hits / len(case.expected_issue_concepts) if case.expected_issue_concepts else 1.0
+    )
     modification_proxy = 1 - fmean((claim_f1, element_completeness, fact_f1, issue_quality))
 
     return BenchmarkScore(
@@ -82,7 +92,9 @@ def score_candidate(
         predicted_claim_types=tuple(sorted(actual_claims)),
         element_completeness_by_claim=completeness_by_claim,
         fact_match_f1_by_claim=fact_f1_by_claim,
-        classification_accuracy=float(candidate.classification.classification_code == case.expected_classification),
+        classification_accuracy=float(
+            candidate.classification.classification_code == case.expected_classification
+        ),
         claim_precision=claim_precision,
         claim_recall=claim_recall,
         claim_f1=claim_f1,
@@ -172,12 +184,17 @@ def aggregate_claim_types(scores: tuple[BenchmarkScore, ...]) -> dict[str, Bench
             recall=recall,
             f1=f1,
             element_completeness=(
-                fmean(score.element_completeness_by_claim.get(claim_type, 0.0) for score in expected_scores)
+                fmean(
+                    score.element_completeness_by_claim.get(claim_type, 0.0)
+                    for score in expected_scores
+                )
                 if expected_scores
                 else 0.0
             ),
             fact_match_f1=(
-                fmean(score.fact_match_f1_by_claim.get(claim_type, 0.0) for score in expected_scores)
+                fmean(
+                    score.fact_match_f1_by_claim.get(claim_type, 0.0) for score in expected_scores
+                )
                 if expected_scores
                 else 0.0
             ),

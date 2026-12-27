@@ -29,7 +29,10 @@ def _matches(path: Path, expected: dict[str, object]) -> bool:
 def install(model_dir: Path = MODEL_DIR) -> int:
     package = importlib.util.find_spec("rapidocr_onnxruntime")
     if package is None or not package.submodule_search_locations:
-        print("没有安装 rapidocr-onnxruntime，请先执行：pip install -r requirements-ocr.txt", file=sys.stderr)
+        print(
+            "没有安装 rapidocr-onnxruntime，请先执行：pip install -r requirements-ocr.txt",
+            file=sys.stderr,
+        )
         return 1
     source_dir = Path(next(iter(package.submodule_search_locations))) / "models"
     manifest = json.loads((MODEL_DIR / "manifest.json").read_text(encoding="utf-8"))

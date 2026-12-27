@@ -24,7 +24,9 @@ from tests.test_legal_reasoning_service import add_ready_case
 
 @pytest.fixture()
 def db() -> Session:
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
     models.Base.metadata.create_all(engine)
     session = sessionmaker(bind=engine)()
     try:
@@ -133,10 +135,14 @@ def test_human_revisions_preserve_ai_original_and_append_decision_history(db: Se
     assert len(traces) == 4
     assert sum(trace.object_type == "reasoning_claim" for trace in traces) == 2
     assert all(trace.ai_output_id == snapshot.ai_output_id for trace in traces)
-    assert json.loads(traces[1].human_revision)["requested_relief"] == "请求赔偿经核验的替代采购差价"
+    assert (
+        json.loads(traces[1].human_revision)["requested_relief"] == "请求赔偿经核验的替代采购差价"
+    )
 
 
-def test_adoption_projects_only_critical_and_major_nodes_and_advances_issue_version(db: Session) -> None:
+def test_adoption_projects_only_critical_and_major_nodes_and_advances_issue_version(
+    db: Session,
+) -> None:
     case_id, snapshot = generated_snapshot(db)
     service = LegalReasoningReviewService(db)
     nodes = service.get_issue_nodes(case_id, snapshot.id)
@@ -170,7 +176,10 @@ def test_adoption_projects_only_critical_and_major_nodes_and_advances_issue_vers
     adopted = db.get(models.LegalReasoningSnapshot, snapshot.id)
     issues = (
         db.query(models.CaseIssue)
-        .filter(models.CaseIssue.case_id == case_id, models.CaseIssue.issue_version == case.issue_version)
+        .filter(
+            models.CaseIssue.case_id == case_id,
+            models.CaseIssue.issue_version == case.issue_version,
+        )
         .order_by(models.CaseIssue.id.asc())
         .all()
     )
@@ -194,16 +203,24 @@ def test_adoption_projects_only_critical_and_major_nodes_and_advances_issue_vers
     assert excluded.projected_case_issue_id is None
     assert revised.projected_case_issue_id is not None
     assert any(issue.title == "违约行为与损失之间是否存在法律上的因果关系" for issue in issues)
-    event = db.query(models.WorkflowEvent).filter_by(case_id=case_id, event_type=REASONING_ADOPTED_EVENT).one()
+    event = (
+        db.query(models.WorkflowEvent)
+        .filter_by(case_id=case_id, event_type=REASONING_ADOPTED_EVENT)
+        .one()
+    )
     event_payload = json.loads(event.payload_json)
     assert event_payload["new_issue_version"] == 1
     assert len(event_payload["case_issue_ids"]) == 6
-    trace = db.query(models.DecisionTrace).filter_by(
-        case_id=case_id,
-        action="采用法律推理",
-        object_type="legal_reasoning_snapshot",
-        object_id=snapshot.id,
-    ).one()
+    trace = (
+        db.query(models.DecisionTrace)
+        .filter_by(
+            case_id=case_id,
+            action="采用法律推理",
+            object_type="legal_reasoning_snapshot",
+            object_id=snapshot.id,
+        )
+        .one()
+    )
     assert trace.revision_reason == "律师完成请求权与构成要件审查"
 
 
@@ -255,5 +272,13 @@ def test_adoption_failure_rolls_back_version_projection_event_and_trace(
     assert rolled_back.adopted_version is None
     assert rolled_back.projection_digest is None
     assert db.query(models.CaseIssue).filter_by(case_id=case_id).count() == 0
-    assert db.query(models.WorkflowEvent).filter_by(case_id=case_id, event_type=REASONING_ADOPTED_EVENT).count() == 0
-    assert db.query(models.DecisionTrace).filter_by(case_id=case_id, action="采用法律推理").count() == 0
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(case_id=case_id, event_type=REASONING_ADOPTED_EVENT)
+        .count()
+        == 0
+    )
+    assert (
+        db.query(models.DecisionTrace).filter_by(case_id=case_id, action="采用法律推理").count()
+        == 0
+    )

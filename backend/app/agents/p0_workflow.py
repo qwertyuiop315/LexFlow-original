@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from .. import models
 
-
 STANDARD_WORKFLOW = [
     ("material_understanding", "材料理解", "读取材料并形成案件材料摘要。"),
     ("fact_structuring", "事实结构化", "提取、分类并等待人工确认案件事实。"),
@@ -47,16 +46,18 @@ def structured_analysis(case: models.Case, issues: list[models.CaseIssue]) -> di
 
 
 def analysis_content(result: dict) -> str:
-    return "\n".join([
-        f"核心结论：{result['core_conclusion']}",
-        f"风险等级：{result['risk_level']}",
-        "主要理由：" + "；".join(result["main_reasons"]),
-        "支持依据：" + "；".join(result["supporting_basis"]),
-        "反方观点：" + "；".join(result["counter_arguments"]),
-        "不确定事项：" + "；".join(result["uncertainties"]),
-        "下一步证据：" + "；".join(result["next_evidence"]),
-        f"AI 置信度：{result['confidence']}",
-    ])
+    return "\n".join(
+        [
+            f"核心结论：{result['core_conclusion']}",
+            f"风险等级：{result['risk_level']}",
+            "主要理由：" + "；".join(result["main_reasons"]),
+            "支持依据：" + "；".join(result["supporting_basis"]),
+            "反方观点：" + "；".join(result["counter_arguments"]),
+            "不确定事项：" + "；".join(result["uncertainties"]),
+            "下一步证据：" + "；".join(result["next_evidence"]),
+            f"AI 置信度：{result['confidence']}",
+        ]
+    )
 
 
 def mock_facts(case: models.Case, source_document: str) -> list[dict]:

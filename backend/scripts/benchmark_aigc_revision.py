@@ -1,17 +1,19 @@
 """Frozen, grouped model comparison. Never uses source labels in inference."""
+
 import argparse
-from collections import defaultdict
-from datetime import datetime, timezone
 import hashlib
 import json
-from pathlib import Path
 import statistics
 import time
+from collections import defaultdict
+from datetime import UTC, datetime
+from pathlib import Path
 
 import cv2
 import numpy as np
 import onnxruntime as ort
 from PIL import Image
+
 from app.services.aigc_preprocessing import prepare_pixels, synthetic_score
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,8 +38,10 @@ def freeze():
     for row in rows:
         group = "fake:" + row["family"] if row["label"] == "fake" else "real:" + row["family"]
         groups[group].append(row)
-    fake_groups = sorted((g for g in groups if g.startswith("fake:")),
-                         key=lambda g: hashlib.sha256(("lexflow-v2:" + g).encode()).hexdigest())
+    fake_groups = sorted(
+        (g for g in groups if g.startswith("fake:")),
+        key=lambda g: hashlib.sha256(("lexflow-v2:" + g).encode()).hexdigest(),
+    )
     for i, group in enumerate(fake_groups):
         for row in groups[group]:
             row["split"] = SPLITS[i % 5]
@@ -50,40 +54,67 @@ def freeze():
         if digest(ROOT / "frontend/public" / row["original"].lstrip("/")) != row["sha256"]:
             raise RuntimeError(f"Source integrity mismatch: {row['id']}")
     payload = {
-        "created": datetime.now(timezone.utc).isoformat(), "seed": "lexflow-v2",
+        "created": datetime.now(UTC).isoformat(),
+        "seed": "lexflow-v2",
         "strategy": "Generated families are disjoint across splits; real files stratified within source family.",
         "limitations": "Previously exposed public demo set. Holdout means unseen by candidate selection, not independently collected or guaranteed absent from upstream training.",
-        "pipeline": {"frames": 6, "aggregation": "median", "threshold": .5, "low": .2, "high": .8,
-                     "resize": "1280 maximum side", "frame_encoding": "JPEG quality 92"},
+        "pipeline": {
+            "frames": 6,
+            "aggregation": "median",
+            "threshold": 0.5,
+            "low": 0.2,
+            "high": 0.8,
+            "resize": "1280 maximum side",
+            "frame_encoding": "JPEG quality 92",
+        },
         "rows": rows,
     }
     target.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
-    print(json.dumps({"split_sha256": digest(target), "counts": {
-        split: {label: sum(r["split"] == split and r["label"] == label for r in rows)
-                for label in ["real", "fake"]} for split in set(SPLITS)}}, indent=2))
+    print(
+        json.dumps(
+            {
+                "split_sha256": digest(target),
+                "counts": {
+                    split: {
+                        label: sum(r["split"] == split and r["label"] == label for r in rows)
+                        for label in ["real", "fake"]
+                    }
+                    for split in set(SPLITS)
+                },
+            },
+            indent=2,
+        )
+    )
 
 
 def metrics(rows):
     if not rows:
         return None
-    tp = sum(r["median"] >= .5 and r["label"] == "fake" for r in rows)
-    tn = sum(r["median"] < .5 and r["label"] == "real" for r in rows)
-    fp = sum(r["median"] >= .5 and r["label"] == "real" for r in rows)
-    fn = sum(r["median"] < .5 and r["label"] == "fake" for r in rows)
+    tp = sum(r["median"] >= 0.5 and r["label"] == "fake" for r in rows)
+    tn = sum(r["median"] < 0.5 and r["label"] == "real" for r in rows)
+    fp = sum(r["median"] >= 0.5 and r["label"] == "real" for r in rows)
+    fn = sum(r["median"] < 0.5 and r["label"] == "fake" for r in rows)
     pos = [r["median"] for r in rows if r["label"] == "fake"]
     neg = [r["median"] for r in rows if r["label"] == "real"]
     return {
-        "count": len(rows), "correct": tp + tn, "tp": tp, "tn": tn, "fp": fp, "fn": fn,
+        "count": len(rows),
+        "correct": tp + tn,
+        "tp": tp,
+        "tn": tn,
+        "fp": fp,
+        "fn": fn,
         "accuracy": (tp + tn) / len(rows),
         "fake_recall": tp / len(pos) if pos else None,
         "real_specificity": tn / len(neg) if neg else None,
         "balanced_accuracy": (tp / len(pos) + tn / len(neg)) / 2 if pos and neg else None,
         "precision": tp / (tp + fp) if tp + fp else None,
         "f1": 2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else None,
-        "auc": sum((p > n) + .5 * (p == n) for p in pos for n in neg) / (len(pos) * len(neg)) if pos and neg else None,
-        "high": sum(r["median"] >= .8 for r in rows),
-        "low": sum(r["median"] <= .2 for r in rows),
-        "uncertain": sum(.2 < r["median"] < .8 for r in rows),
+        "auc": sum((p > n) + 0.5 * (p == n) for p in pos for n in neg) / (len(pos) * len(neg))
+        if pos and neg
+        else None,
+        "high": sum(r["median"] >= 0.8 for r in rows),
+        "low": sum(r["median"] <= 0.2 for r in rows),
+        "uncertain": sum(0.2 < r["median"] < 0.8 for r in rows),
         "mean_frame_ms": statistics.mean(r["mean_ms"] for r in rows),
     }
 
@@ -97,7 +128,7 @@ def frames(path, config, count=6):
         if not length:
             raise RuntimeError(f"Empty video: {path}")
         cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
-        indices = {min(length - 1, int((i + .5) * length / count)) for i in range(count)}
+        indices = {min(length - 1, int((i + 0.5) * length / count)) for i in range(count)}
         for index in range(length):
             ok, frame = cap.read()
             if not ok:
@@ -105,9 +136,12 @@ def frames(path, config, count=6):
             if index not in indices:
                 continue
             ratio = min(1, 1280 / max(frame.shape[:2]))
-            frame = cv2.resize(frame, (max(32, int(frame.shape[1] * ratio)), max(32, int(frame.shape[0] * ratio))))
+            frame = cv2.resize(
+                frame, (max(32, int(frame.shape[1] * ratio)), max(32, int(frame.shape[0] * ratio)))
+            )
             encoded = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 92])[1]
             from io import BytesIO
+
             with Image.open(BytesIO(encoded.tobytes())) as image:
                 yield prepare_pixels(image, config)
     finally:
@@ -117,8 +151,15 @@ def frames(path, config, count=6):
 def evaluate(args):
     split_file = OUT / "split.json"
     split = json.loads(split_file.read_text())
-    model_file = MODELS / {"baseline": "general_uint8.onnx", "baseline_fp32": "general_fp32.onnx",
-                           "siglip": "siglip/model.onnx", "community": "community/model.onnx"}[args.model]
+    model_file = (
+        MODELS
+        / {
+            "baseline": "general_uint8.onnx",
+            "baseline_fp32": "general_fp32.onnx",
+            "siglip": "siglip/model.onnx",
+            "community": "community/model.onnx",
+        }[args.model]
+    )
     config_path = model_file.parent / "preprocessor_config.json"
     config = json.loads(config_path.read_text())
     model_hash = digest(model_file)
@@ -126,7 +167,9 @@ def evaluate(args):
     options.intra_op_num_threads = 2
     options.inter_op_num_threads = 1
     options.add_session_config_entry("session.intra_op.allow_spinning", "0")
-    session = ort.InferenceSession(str(model_file), sess_options=options, providers=["CPUExecutionProvider"])
+    session = ort.InferenceSession(
+        str(model_file), sess_options=options, providers=["CPUExecutionProvider"]
+    )
     input_name = session.get_inputs()[0].name
     size = 384 if args.model == "community" else 224
     session.run(None, {input_name: np.zeros((1, 3, size, size), dtype=np.float32)})
@@ -146,17 +189,35 @@ def evaluate(args):
         for tensor in frames(path, config):
             start = time.perf_counter()
             logits = session.run(None, {input_name: tensor})[0][0]
-            scores.append(synthetic_score(logits, "sigmoid" if args.model == "community" else "softmax"))
+            scores.append(
+                synthetic_score(logits, "sigmoid" if args.model == "community" else "softmax")
+            )
             latency.append((time.perf_counter() - start) * 1000)
-        record = {"id": row["id"], "label": row["label"], "family": row["family"], "split": row["split"],
-                  "median": statistics.median(scores), "scores": scores, "mean_ms": statistics.mean(latency)}
+        record = {
+            "id": row["id"],
+            "label": row["label"],
+            "family": row["family"],
+            "split": row["split"],
+            "median": statistics.median(scores),
+            "scores": scores,
+            "mean_ms": statistics.mean(latency),
+        }
         results.append(record)
         print(json.dumps(record), flush=True)
     report = {
-        "model": args.model, "model_sha256": model_hash, "split_sha256": digest(split_file),
-        "preview": args.preview, "pipeline": split["pipeline"], "preprocessor": config, "limitations": split["limitations"],
-        "metrics": metrics(results), "splits": {s: metrics([r for r in results if r["split"] == s]) for s in set(SPLITS)},
-        "families": {f: metrics([r for r in results if r["family"] == f]) for f in sorted({r["family"] for r in results})},
+        "model": args.model,
+        "model_sha256": model_hash,
+        "split_sha256": digest(split_file),
+        "preview": args.preview,
+        "pipeline": split["pipeline"],
+        "preprocessor": config,
+        "limitations": split["limitations"],
+        "metrics": metrics(results),
+        "splits": {s: metrics([r for r in results if r["split"] == s]) for s in set(SPLITS)},
+        "families": {
+            f: metrics([r for r in results if r["family"] == f])
+            for f in sorted({r["family"] for r in results})
+        },
         "results": results,
     }
     dest = OUT / f"{args.model}-{args.split}-{args.preview}.json"
@@ -170,7 +231,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--freeze", action="store_true")
     parser.add_argument("--model", choices=["baseline", "baseline_fp32", "siglip", "community"])
-    parser.add_argument("--split", choices=["development", "validation", "holdout", "all"], default="development")
+    parser.add_argument(
+        "--split", choices=["development", "validation", "holdout", "all"], default="development"
+    )
     parser.add_argument("--preview", choices=["original", "h264"], default="original")
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)

@@ -19,7 +19,10 @@ class FakeCaseRetrievalProvider:
             return []
         if self.mode == "malformed":
             return [{"provider": "FAKE_CASE_PROVIDER"}]  # type: ignore[return-value]
-        return [ProviderCaseRecord.model_validate(item) for item in deepcopy(_FAKE_CASES[: request.max_results])]
+        return [
+            ProviderCaseRecord.model_validate(item)
+            for item in deepcopy(_FAKE_CASES[: request.max_results])
+        ]
 
 
 _FAKE_CASES = [

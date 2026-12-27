@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import io
 import json
 import os
@@ -21,7 +22,6 @@ from app.main import delete_document, persist_prepared_document
 from app.models import Case, Document
 from app.services.document_files import ALLOWED_FILE_TYPES, prepare_upload
 from app.services.storage import get_storage_service
-
 
 REQUIRED_ENV = (
     "STORAGE_PROVIDER",
@@ -138,7 +138,9 @@ def run() -> dict:
                 if stored != content:
                     raise AssertionError(f"对象内容不正确：{filename}")
 
-                signed_url = storage.create_presigned_download_url(document.storage_key, expires_in=300)
+                signed_url = storage.create_presigned_download_url(
+                    document.storage_key, expires_in=300
+                )
                 if not signed_url:
                     raise AssertionError(f"未生成签名地址：{filename}")
                 verify_presigned_download(signed_url, content)
@@ -170,10 +172,8 @@ def run() -> dict:
                 )
         finally:
             for key in created_keys:
-                try:
+                with contextlib.suppress(Exception):
                     storage.delete(key)
-                except Exception:
-                    pass
             session.close()
             engine.dispose()
 

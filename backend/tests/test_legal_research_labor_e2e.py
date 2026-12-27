@@ -10,7 +10,9 @@ from tests.legal_research_helpers import add_research_case, publish_research
 
 
 def test_labor_issue_support_plan_to_published_analysis_context() -> None:
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
     models.Base.metadata.create_all(engine)
     db: Session = sessionmaker(bind=engine)()
     try:

@@ -19,6 +19,7 @@ def provider_config() -> ProviderConfig:
 
 def local_fallback_allowed() -> bool:
     from ..services.llm.gateway import _fallback_allowed
+
     return _fallback_allowed()
 
 

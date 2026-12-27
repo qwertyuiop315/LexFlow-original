@@ -1,6 +1,6 @@
 import json
 from datetime import date, datetime
-from typing import Any, Optional, Union
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -19,7 +19,7 @@ def _json_default(value: Any) -> Any:
     raise TypeError(f"Object of type {value.__class__.__name__} is not JSON serializable")
 
 
-def from_json(value: Optional[str], default: Any = None) -> Any:
+def from_json(value: str | None, default: Any = None) -> Any:
     if not value:
         return default
     try:
@@ -28,19 +28,21 @@ def from_json(value: Optional[str], default: Any = None) -> Any:
         return default
 
 
-def split_tags(value: Optional[str]) -> list[str]:
+def split_tags(value: str | None) -> list[str]:
     if not value:
         return []
     return [item.strip() for item in value.split(",") if item.strip()]
 
 
-def join_tags(tags: Optional[Union[list[str], str]]) -> str:
+def join_tags(tags: list[str] | str | None) -> str:
     if isinstance(tags, str):
         return tags
     return ",".join(tags or [])
 
 
-def log_event(db: Session, case_id: int, event_type: str, message: str, payload: Any = None) -> models.WorkflowEvent:
+def log_event(
+    db: Session, case_id: int, event_type: str, message: str, payload: Any = None
+) -> models.WorkflowEvent:
     event = models.WorkflowEvent(
         case_id=case_id,
         event_type=event_type,

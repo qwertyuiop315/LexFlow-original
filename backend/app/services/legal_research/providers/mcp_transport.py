@@ -6,9 +6,10 @@ import logging
 import socket
 import ssl
 import time
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from email.message import Message
-from typing import Any, Callable, Mapping, Protocol
+from typing import Any, Protocol
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -22,7 +23,6 @@ from ..errors import (
     MCP_UNAVAILABLE,
     LegalResearchError,
 )
-
 
 logger = logging.getLogger(__name__)
 
@@ -72,9 +72,7 @@ class McpHttpTransport:
         self._sleeper = sleeper
         self._request_sequence = 0
         self._ssl_context = (
-            ssl.create_default_context()
-            if config.verify_tls
-            else ssl._create_unverified_context()
+            ssl.create_default_context() if config.verify_tls else ssl._create_unverified_context()
         )
 
     def call_tool(
@@ -233,8 +231,8 @@ class McpHttpTransport:
                 self._raise_http_status(error.code, error.headers)
             finally:
                 error.close()
-            raise AssertionError("unreachable")
-        except (socket.timeout, TimeoutError) as error:
+            raise AssertionError("unreachable") from error
+        except TimeoutError as error:
             raise LegalResearchError(
                 MCP_TIMEOUT,
                 "法律研究 MCP 请求超时。",
@@ -242,7 +240,9 @@ class McpHttpTransport:
                 retryable=True,
             ) from error
         except (URLError, ConnectionError, OSError) as error:
-            if isinstance(error, URLError) and isinstance(error.reason, (socket.timeout, TimeoutError)):
+            if isinstance(error, URLError) and isinstance(
+                error.reason, (socket.timeout, TimeoutError)
+            ):
                 raise LegalResearchError(
                     MCP_TIMEOUT,
                     "法律研究 MCP 请求超时。",

@@ -1,14 +1,15 @@
 from __future__ import annotations
 
+import asyncio
 import io
 import json
-import asyncio
 
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from app import main as main_module, models
+from app import main as main_module
+from app import models
 from app.main import (
     delete_document,
     download_document,
@@ -50,10 +51,15 @@ def prepared_upload(content: bytes = b"material input") -> PreparedUpload:
 
 
 def material_events(db: Session, case_id: int) -> list[models.WorkflowEvent]:
-    return db.query(models.WorkflowEvent).filter_by(
-        case_id=case_id,
-        event_type="MATERIAL_VERSION_ADVANCED",
-    ).order_by(models.WorkflowEvent.id).all()
+    return (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case_id,
+            event_type="MATERIAL_VERSION_ADVANCED",
+        )
+        .order_by(models.WorkflowEvent.id)
+        .all()
+    )
 
 
 def test_document_create_advances_material_version_once(db: Session, tmp_path) -> None:
@@ -140,7 +146,9 @@ def test_private_vercel_blob_download_is_proxied_as_safe_attachment(
     provider: str,
 ) -> None:
     storage = LocalStorageService(tmp_path / "blob-objects")
-    document = persist_prepared_document(db, db.test_case.id, prepared_upload(b"private blob"), storage)
+    document = persist_prepared_document(
+        db, db.test_case.id, prepared_upload(b"private blob"), storage
+    )
     document.storage_provider = provider
     db.commit()
     monkeypatch.setattr(main_module, "get_storage_service", lambda provider=None: storage)

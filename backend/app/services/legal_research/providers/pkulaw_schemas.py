@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
-from typing import Any, Callable, Optional
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -14,7 +15,6 @@ from ..errors import (
     LegalResearchError,
 )
 from ..schemas import DocumentType, ProviderSource, SourceStatus
-
 
 SEARCH_TOOL = "search_article"
 ARTICLE_TOOL = "get_article"
@@ -46,24 +46,24 @@ class PkulawCanonicalSource(BaseModel):
     provider_record_id: str = Field(min_length=1, max_length=180)
     title: str = Field(min_length=1, max_length=500)
     document_type: DocumentType
-    issuing_authority: Optional[str] = Field(default=None, max_length=255)
+    issuing_authority: str | None = Field(default=None, max_length=255)
     jurisdiction: str = Field(default="CN_MAINLAND", min_length=1, max_length=40)
-    article_number: Optional[str] = Field(default=None, max_length=120)
-    article_text: Optional[str] = Field(default=None, max_length=20000)
-    provider_summary: Optional[str] = Field(default=None, max_length=4000)
-    promulgation_date: Optional[str] = None
-    effective_date: Optional[str] = None
-    expiry_date: Optional[str] = None
-    status: Optional[SourceStatus] = None
-    version_label: Optional[str] = Field(default=None, max_length=160)
-    source_url: Optional[str] = Field(default=None, max_length=1000)
-    raw_response_reference: Optional[str] = Field(default=None, max_length=500)
+    article_number: str | None = Field(default=None, max_length=120)
+    article_text: str | None = Field(default=None, max_length=20000)
+    provider_summary: str | None = Field(default=None, max_length=4000)
+    promulgation_date: str | None = None
+    effective_date: str | None = None
+    expiry_date: str | None = None
+    status: SourceStatus | None = None
+    version_label: str | None = Field(default=None, max_length=160)
+    source_url: str | None = Field(default=None, max_length=1000)
+    raw_response_reference: str | None = Field(default=None, max_length=500)
 
 
 SearchArgumentsBuilder = Callable[[dict[str, Any]], dict[str, Any]]
-RecordArgumentsBuilder = Callable[[str, Optional[ProviderSource]], dict[str, Any]]
+RecordArgumentsBuilder = Callable[[str, ProviderSource | None], dict[str, Any]]
 SearchResultParser = Callable[[dict[str, Any]], list[dict[str, Any]]]
-RecordResultParser = Callable[[dict[str, Any], Optional[ProviderSource]], dict[str, Any]]
+RecordResultParser = Callable[[dict[str, Any], ProviderSource | None], dict[str, Any]]
 
 
 @dataclass(frozen=True)
@@ -241,7 +241,7 @@ def _split_article(value: str) -> tuple[str | None, str | None]:
     if not match:
         return None, normalized
     number = match.group(1)
-    body = normalized[match.end():].lstrip(" \t\u3000：:")
+    body = normalized[match.end() :].lstrip(" \t\u3000：:")
     return number, body or None
 
 

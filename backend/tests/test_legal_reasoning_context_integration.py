@@ -32,7 +32,9 @@ from tests.test_legal_reasoning_service import add_ready_case
 
 @pytest.fixture()
 def db() -> Session:
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
     models.Base.metadata.create_all(engine)
     session = sessionmaker(bind=engine)()
     try:
@@ -73,7 +75,9 @@ def add_confirmed_redaction(db: Session, case: models.Case) -> None:
     db.commit()
 
 
-def adopt_single_issue_reasoning(db: Session) -> tuple[models.Case, models.LegalReasoningSnapshot, models.CaseIssue]:
+def adopt_single_issue_reasoning(
+    db: Session,
+) -> tuple[models.Case, models.LegalReasoningSnapshot, models.CaseIssue]:
     case_id = add_ready_case(db)
     case = db.get(models.Case, case_id)
     add_confirmed_redaction(db, case)
@@ -81,8 +85,14 @@ def adopt_single_issue_reasoning(db: Session) -> tuple[models.Case, models.Legal
     review = LegalReasoningReviewService(db)
     workspace = review.get_workspace(case_id, snapshot.id)
     claim = workspace["claims"][0]
-    breach_element = next(item for item in workspace["elements"] if item["effective"]["element_key"] == "breach")
-    foreseeability = next(item for item in workspace["elements"] if item["effective"]["element_key"] == "foreseeability")
+    breach_element = next(
+        item for item in workspace["elements"] if item["effective"]["element_key"] == "breach"
+    )
+    foreseeability = next(
+        item
+        for item in workspace["elements"]
+        if item["effective"]["element_key"] == "foreseeability"
+    )
     review.revise_claim(
         case_id,
         snapshot.id,
@@ -121,7 +131,9 @@ def adopt_single_issue_reasoning(db: Session) -> tuple[models.Case, models.Legal
                 case_id,
                 snapshot.id,
                 node["id"],
-                ReasoningIssueNodeReviewPatch(title="被告是否应承担违约损害赔偿责任", importance="critical"),
+                ReasoningIssueNodeReviewPatch(
+                    title="被告是否应承担违约损害赔偿责任", importance="critical"
+                ),
                 reason="律师确认核心争点",
             )
         else:
@@ -136,7 +148,11 @@ def adopt_single_issue_reasoning(db: Session) -> tuple[models.Case, models.Legal
     db.expire_all()
     case = db.get(models.Case, case_id)
     adopted = db.get(models.LegalReasoningSnapshot, snapshot.id)
-    issue = db.query(models.CaseIssue).filter_by(case_id=case_id, issue_version=case.issue_version).one()
+    issue = (
+        db.query(models.CaseIssue)
+        .filter_by(case_id=case_id, issue_version=case.issue_version)
+        .one()
+    )
     return case, adopted, issue
 
 
@@ -206,7 +222,9 @@ def test_legal_research_query_uses_claim_elements_defense_and_burden(db: Session
     queries = service._latest_queries_by_issue(run.id)[issue.id]
     serialized_queries = [service.serialize_query(query) for query in queries]
     base_terms = [term for query in serialized_queries for term in query["base_terms"]]
-    legal_relationships = [value for query in serialized_queries for value in query["legal_relationships"]]
+    legal_relationships = [
+        value for query in serialized_queries for value in query["legal_relationships"]
+    ]
 
     assert len(queries) >= 2
     assert "BREACH_DAMAGES" in base_terms
@@ -227,7 +245,10 @@ def test_analysis_receives_adopted_human_context_and_binds_lineage(
     lineage = json.loads(output.input_snapshot_json)
 
     assert reasoning["claim"]["requested_relief"] == "律师确认：请求赔偿替代采购差价"
-    assert next(item for item in reasoning["elements"] if item["element_key"] == "breach")["reasoning"] == "律师确认延期交付事实支持违约行为要件。"
+    assert (
+        next(item for item in reasoning["elements"] if item["element_key"] == "breach")["reasoning"]
+        == "律师确认延期交付事实支持违约行为要件。"
+    )
     assert "foreseeability" not in {item["element_key"] for item in reasoning["elements"]}
     assert lineage["issue_id"] == issue.id
     assert lineage["legal_reasoning_snapshot_id"] == snapshot.id

@@ -12,7 +12,9 @@ from tests.legal_research_helpers import add_published_research, add_research_ca
 
 @pytest.fixture()
 def db() -> Session:
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
     models.Base.metadata.create_all(engine)
     session = sessionmaker(bind=engine)()
     try:
@@ -87,12 +89,15 @@ def test_retrieval_and_comparison_api_closure_with_revision_and_idempotency(
     assert revised_query["revision"] == 2
     assert revised_query["parent_query_id"] == query["id"]
 
-    assert _write(
-        client,
-        "POST",
-        f"/cases/{case.id}/case-retrieval/queries/{revised_query['id']}/confirm",
-        "api:retrieval:confirm:2",
-    ).status_code == 200
+    assert (
+        _write(
+            client,
+            "POST",
+            f"/cases/{case.id}/case-retrieval/queries/{revised_query['id']}/confirm",
+            "api:retrieval:confirm:2",
+        ).status_code
+        == 200
+    )
     executed = _write(
         client,
         "POST",
@@ -137,7 +142,10 @@ def test_retrieval_and_comparison_api_closure_with_revision_and_idempotency(
     assert workspace.json()["published"] is True
     assert workspace.json()["stale"] is False
     assert len(workspace.json()["candidates"]) == 2
-    assert {item["selection_status"] for item in workspace.json()["citation_decisions"]} == {"adopted", "rejected"}
+    assert {item["selection_status"] for item in workspace.json()["citation_decisions"]} == {
+        "adopted",
+        "rejected",
+    }
 
     comparison = _write(
         client,
@@ -170,7 +178,9 @@ def test_retrieval_and_comparison_api_closure_with_revision_and_idempotency(
     assert status.json()["current_output"]["id"] == output["id"]
 
 
-def test_api_blocks_rejected_only_stale_and_cross_case_access(db: Session, client: TestClient) -> None:
+def test_api_blocks_rejected_only_stale_and_cross_case_access(
+    db: Session, client: TestClient
+) -> None:
     case, _ = _ready_case(db, "虚构 API 阻断案件")
     other_case, _ = _ready_case(db, "虚构 API 其他案件")
     generated = _write(
@@ -181,12 +191,15 @@ def test_api_blocks_rejected_only_stale_and_cross_case_access(db: Session, clien
     )
     run_id = generated.json()["id"]
     query_id = generated.json()["queries"][0]["id"]
-    assert _write(
-        client,
-        "POST",
-        f"/cases/{case.id}/case-retrieval/queries/{query_id}/confirm",
-        "api:block:confirm",
-    ).status_code == 200
+    assert (
+        _write(
+            client,
+            "POST",
+            f"/cases/{case.id}/case-retrieval/queries/{query_id}/confirm",
+            "api:block:confirm",
+        ).status_code
+        == 200
+    )
     executed = _write(
         client,
         "POST",
@@ -222,13 +235,16 @@ def test_api_blocks_rejected_only_stale_and_cross_case_access(db: Session, clien
         {"selection_status": "adopted", "legal_treatment": "supporting"},
     )
     assert adopted_after_review.status_code == 200
-    assert _write(
-        client,
-        "POST",
-        f"/cases/{case.id}/case-retrieval/publish",
-        "api:block:publish-valid",
-        {"run_id": run_id},
-    ).status_code == 200
+    assert (
+        _write(
+            client,
+            "POST",
+            f"/cases/{case.id}/case-retrieval/publish",
+            "api:block:publish-valid",
+            {"run_id": run_id},
+        ).status_code
+        == 200
+    )
 
     cross_query = _write(
         client,

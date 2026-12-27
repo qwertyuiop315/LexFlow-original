@@ -15,9 +15,7 @@ def build_environment_fingerprint(
     prompt_version: str | None,
     cases: tuple[BenchmarkCase, ...],
 ) -> ExecutionEnvironmentFingerprint:
-    case_set_sha256 = canonical_hash(
-        [case.model_dump(mode="json") for case in cases]
-    )
+    case_set_sha256 = canonical_hash([case.model_dump(mode="json") for case in cases])
     payload = {
         "fingerprint_version": "contract-reasoning-environment.v1",
         "python_implementation": platform.python_implementation(),

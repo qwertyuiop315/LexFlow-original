@@ -59,25 +59,29 @@ def build_report_draft(db: Session) -> tuple[models.Case, models.AIOutput, model
     )
     db.add(document)
     db.flush()
-    db.add(models.RedactionRecord(
-        case_id=case.id,
-        document_id=document.id,
-        source_checksum=hashlib.sha256(case.raw_facts.encode("utf-8")).hexdigest(),
-        status="confirmed",
-        redacted_text=case.raw_facts,
-        analysis_mode="redacted",
-        source_material_version=case.material_version,
-    ))
+    db.add(
+        models.RedactionRecord(
+            case_id=case.id,
+            document_id=document.id,
+            source_checksum=hashlib.sha256(case.raw_facts.encode("utf-8")).hexdigest(),
+            status="confirmed",
+            redacted_text=case.raw_facts,
+            analysis_mode="redacted",
+            source_material_version=case.material_version,
+        )
+    )
     db.commit()
     db.refresh(case)
-    db.add(models.CaseFact(
-        case_id=case.id,
-        ai_fact="已审核事实",
-        human_fact="已审核事实",
-        status="已确认",
-        material_version=case.material_version,
-        fact_version=case.fact_version,
-    ))
+    db.add(
+        models.CaseFact(
+            case_id=case.id,
+            ai_fact="已审核事实",
+            human_fact="已审核事实",
+            status="已确认",
+            material_version=case.material_version,
+            fact_version=case.fact_version,
+        )
+    )
     db.commit()
     main.publish_facts(
         case.id,
@@ -279,10 +283,15 @@ def test_report_publish_api_is_idempotent(db: Session) -> None:
     assert first.replayed is False
     assert repeated == first.model_copy(update={"replayed": True})
     assert case.report_version == 1
-    assert db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="REPORT_VERSION_PUBLISHED",
-    ).count() == 1
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="REPORT_VERSION_PUBLISHED",
+        )
+        .count()
+        == 1
+    )
 
 
 def test_report_publish_api_rejects_stale_analysis_digest(db: Session) -> None:
@@ -321,10 +330,15 @@ def test_report_publish_api_rolls_back_all_lineage_changes(
     assert stored_case is not None and stored_case.report_version == 0
     assert stored_case.report_digest is None
     assert stored_report is not None and stored_report.report_version == 0
-    assert db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="REPORT_VERSION_PUBLISHED",
-    ).count() == 0
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="REPORT_VERSION_PUBLISHED",
+        )
+        .count()
+        == 0
+    )
 
 
 def test_analysis_update_makes_published_report_stale(db: Session) -> None:

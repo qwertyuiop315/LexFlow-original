@@ -29,7 +29,7 @@ class EvidenceContext:
     evidences: list[str]
     claims: list[str] = field(default_factory=list)
     elements: list[str] = field(default_factory=list)
-    evidence_requirements: list["EvidenceRequirement"] = field(default_factory=list)
+    evidence_requirements: list[EvidenceRequirement] = field(default_factory=list)
     support_slots: list[Any] = field(default_factory=list)
 
 
@@ -132,9 +132,12 @@ class EvidenceAnalysisSkillV1(BaseSkill[EvidenceContext, EvidenceMatrixResult]):
                 output_model=output_model,
             )
             result = self._from_llm_output(raw, context)
-            result.execution_metadata = (raw.get("_llm", {}) if isinstance(raw, dict) else {})
+            result.execution_metadata = raw.get("_llm", {}) if isinstance(raw, dict) else {}
             if not result.execution_metadata:
-                result.execution_metadata = {"execution_mode": "deterministic", "review_status": "pending_review"}
+                result.execution_metadata = {
+                    "execution_mode": "deterministic",
+                    "review_status": "pending_review",
+                }
             return result
         except Exception:
             result = _fallback_evidence(context)
@@ -146,21 +149,23 @@ class EvidenceAnalysisSkillV1(BaseSkill[EvidenceContext, EvidenceMatrixResult]):
             return result
 
     def _build_prompt(self, context: EvidenceContext) -> str:
-        return "\n".join([
-            f"案件ID: {context.case_id}",
-            "已确认事实:",
-            *[f"- {f}" for f in context.facts],
-            "争点:",
-            *[f"- {i}" for i in context.issues],
-            "请求权:",
-            *[f"- {i}" for i in context.claims],
-            "构成要件:",
-            *[f"- {i}" for i in context.elements],
-            "证明要求:",
-            *[f"- {item}" for item in _requirement_prompt_items(context)],
-            "已有证据:",
-            *[f"- {e}" for e in context.evidences],
-        ])
+        return "\n".join(
+            [
+                f"案件ID: {context.case_id}",
+                "已确认事实:",
+                *[f"- {f}" for f in context.facts],
+                "争点:",
+                *[f"- {i}" for i in context.issues],
+                "请求权:",
+                *[f"- {i}" for i in context.claims],
+                "构成要件:",
+                *[f"- {i}" for i in context.elements],
+                "证明要求:",
+                *[f"- {item}" for item in _requirement_prompt_items(context)],
+                "已有证据:",
+                *[f"- {e}" for e in context.evidences],
+            ]
+        )
 
     def validate_output(self, result: EvidenceMatrixResult) -> None:
         seen_rows = set()
@@ -172,7 +177,9 @@ class EvidenceAnalysisSkillV1(BaseSkill[EvidenceContext, EvidenceMatrixResult]):
             row_key = (row.requirement_id or row.fact_text, row.element)
             if row_key in seen_rows:
                 raise Exception(f"duplicate evidence row: {row_key}")
-            unknown = set(row.supporting_evidence) - set(getattr(result, "allowed_evidence_refs", []) or [])
+            unknown = set(row.supporting_evidence) - set(
+                getattr(result, "allowed_evidence_refs", []) or []
+            )
             if unknown:
                 raise Exception(f"evidence row references unknown evidence: {sorted(unknown)}")
             if any(link.evidence_ref not in row.supporting_evidence for link in row.evidence_links):
@@ -180,40 +187,61 @@ class EvidenceAnalysisSkillV1(BaseSkill[EvidenceContext, EvidenceMatrixResult]):
             seen_rows.add(row_key)
 
     def _from_llm_output(self, raw: Any, context: EvidenceContext) -> EvidenceMatrixResult:
-        rows_data = getattr(raw, "rows", None) or (raw if isinstance(raw, dict) else {}).get("rows", []) or []
+        rows_data = (
+            getattr(raw, "rows", None)
+            or (raw if isinstance(raw, dict) else {}).get("rows", [])
+            or []
+        )
         rows = []
         for item in rows_data or []:
-            links = [EvidenceReference(
-                evidence_ref=str(link.get("evidence_ref") or ""),
-                direction=str(link.get("direction") or "uncertain"),
-                state=str(link.get("state") or "copy"),
-                probative_value=str(link.get("probative_value") or "unknown"),
-                authenticity_risk=str(link.get("authenticity_risk") or "待核验"),
-                legality_risk=str(link.get("legality_risk") or "待核验"),
-                relevance_risk=str(link.get("relevance_risk") or "待核验"),
-            ) for link in item.get("evidence_links", []) or [] if link.get("evidence_ref")]
-            supporting = item.get("supporting_evidence", []) or [link.evidence_ref for link in links]
-            rows.append(EvidenceRow(
-                fact_text=item.get("fact_text", ""),
-                proof_purpose=item.get("proof_purpose", ""),
-                supporting_evidence=supporting,
-                strength=item.get("strength", "unknown"),
-                gap=item.get("gap", ""),
-                claim=item.get("claim", ""),
-                element=item.get("element", ""),
-                burden=item.get("burden", "待律师确认"),
-                evidence_requirement=item.get("evidence_requirement", "") or item.get("proof_purpose", "") or item.get("fact_text", ""),
-                burden_party=item.get("burden_party", "") or item.get("burden", "") or "待律师确认",
-                proof_standard=item.get("proof_standard", "") or "高度盖然性（具体标准待律师结合程序确认）",
-                missing_reason=item.get("missing_reason", "") or item.get("gap", ""),
-                strengthening_action=item.get("strengthening_action", "") or item.get("action", ""),
-                requirement_id=item.get("requirement_id", ""),
-                support_slot_key=item.get("support_slot_key", ""),
-                evidence_links=links,
-                action=item.get("action", ""),
-                assessment=item.get("assessment", "初步证明风险，需律师复核。"),
-            ))
-        result = EvidenceMatrixResult(rows=rows, methodology_note="请求权→构成要件→待证事实→举证责任→证据→三性风险→缺口→补强行动")
+            links = [
+                EvidenceReference(
+                    evidence_ref=str(link.get("evidence_ref") or ""),
+                    direction=str(link.get("direction") or "uncertain"),
+                    state=str(link.get("state") or "copy"),
+                    probative_value=str(link.get("probative_value") or "unknown"),
+                    authenticity_risk=str(link.get("authenticity_risk") or "待核验"),
+                    legality_risk=str(link.get("legality_risk") or "待核验"),
+                    relevance_risk=str(link.get("relevance_risk") or "待核验"),
+                )
+                for link in item.get("evidence_links", []) or []
+                if link.get("evidence_ref")
+            ]
+            supporting = item.get("supporting_evidence", []) or [
+                link.evidence_ref for link in links
+            ]
+            rows.append(
+                EvidenceRow(
+                    fact_text=item.get("fact_text", ""),
+                    proof_purpose=item.get("proof_purpose", ""),
+                    supporting_evidence=supporting,
+                    strength=item.get("strength", "unknown"),
+                    gap=item.get("gap", ""),
+                    claim=item.get("claim", ""),
+                    element=item.get("element", ""),
+                    burden=item.get("burden", "待律师确认"),
+                    evidence_requirement=item.get("evidence_requirement", "")
+                    or item.get("proof_purpose", "")
+                    or item.get("fact_text", ""),
+                    burden_party=item.get("burden_party", "")
+                    or item.get("burden", "")
+                    or "待律师确认",
+                    proof_standard=item.get("proof_standard", "")
+                    or "高度盖然性（具体标准待律师结合程序确认）",
+                    missing_reason=item.get("missing_reason", "") or item.get("gap", ""),
+                    strengthening_action=item.get("strengthening_action", "")
+                    or item.get("action", ""),
+                    requirement_id=item.get("requirement_id", ""),
+                    support_slot_key=item.get("support_slot_key", ""),
+                    evidence_links=links,
+                    action=item.get("action", ""),
+                    assessment=item.get("assessment", "初步证明风险，需律师复核。"),
+                )
+            )
+        result = EvidenceMatrixResult(
+            rows=rows,
+            methodology_note="请求权→构成要件→待证事实→举证责任→证据→三性风险→缺口→补强行动",
+        )
         result.allowed_evidence_refs = list(context.evidences)
         return result
 
@@ -279,20 +307,47 @@ def _evidence_schema() -> dict:
                                 "additionalProperties": False,
                                 "properties": {
                                     "evidence_ref": {"type": "string"},
-                                    "direction": {"type": "string", "enum": ["supporting", "opposing", "neutral", "uncertain"]},
-                                    "state": {"type": "string", "enum": ["original", "copy", "screenshot", "to_collect", "preservation_needed"]},
+                                    "direction": {
+                                        "type": "string",
+                                        "enum": ["supporting", "opposing", "neutral", "uncertain"],
+                                    },
+                                    "state": {
+                                        "type": "string",
+                                        "enum": [
+                                            "original",
+                                            "copy",
+                                            "screenshot",
+                                            "to_collect",
+                                            "preservation_needed",
+                                        ],
+                                    },
                                     "probative_value": {"type": "string"},
                                     "authenticity_risk": {"type": "string"},
                                     "legality_risk": {"type": "string"},
                                     "relevance_risk": {"type": "string"},
                                 },
-                                "required": ["evidence_ref", "direction", "state", "probative_value", "authenticity_risk", "legality_risk", "relevance_risk"],
+                                "required": [
+                                    "evidence_ref",
+                                    "direction",
+                                    "state",
+                                    "probative_value",
+                                    "authenticity_risk",
+                                    "legality_risk",
+                                    "relevance_risk",
+                                ],
                             },
                         },
                         "action": {"type": "string"},
                         "assessment": {"type": "string"},
                     },
-                    "required": ["fact_text", "evidence_requirement", "burden_party", "proof_standard", "missing_reason", "strengthening_action"],
+                    "required": [
+                        "fact_text",
+                        "evidence_requirement",
+                        "burden_party",
+                        "proof_standard",
+                        "missing_reason",
+                        "strengthening_action",
+                    ],
                 },
             },
             "summary": {"type": "string"},
@@ -366,28 +421,37 @@ def _fallback_evidence(context: EvidenceContext) -> EvidenceMatrixResult:
     for fact in context.facts:
         matched = _match_evidence(fact, context.evidences)
         gap = "" if matched else "缺少直接支持证据"
-        rows.append(EvidenceRow(
-            fact_text=fact,
-            proof_purpose=fact,
-            supporting_evidence=matched,
-            strength="中" if matched else "弱",
-            gap=gap,
-            claim=_first_related(context.claims, fact),
-            element=_first_related(context.elements, fact),
-            burden="待律师确认",
-            evidence_requirement=f"证明：{fact}",
-            burden_party="主张该事实的一方（待律师确认）",
-            proof_standard="高度盖然性（具体标准待律师结合程序确认）",
-            missing_reason=gap,
-            strengthening_action="核验原件、取得方式及完整上下文" if matched else "补充能够直接证明该待证事实的材料",
-            evidence_links=[EvidenceReference(
-                evidence_ref=item,
-                direction="supporting",
-                state="copy",
-                probative_value="待复核",
-            ) for item in matched],
-            action="核验原件、取得方式及完整上下文" if matched else "补充能够直接证明该待证事实的材料",
-        ))
+        rows.append(
+            EvidenceRow(
+                fact_text=fact,
+                proof_purpose=fact,
+                supporting_evidence=matched,
+                strength="中" if matched else "弱",
+                gap=gap,
+                claim=_first_related(context.claims, fact),
+                element=_first_related(context.elements, fact),
+                burden="待律师确认",
+                evidence_requirement=f"证明：{fact}",
+                burden_party="主张该事实的一方（待律师确认）",
+                proof_standard="高度盖然性（具体标准待律师结合程序确认）",
+                missing_reason=gap,
+                strengthening_action="核验原件、取得方式及完整上下文"
+                if matched
+                else "补充能够直接证明该待证事实的材料",
+                evidence_links=[
+                    EvidenceReference(
+                        evidence_ref=item,
+                        direction="supporting",
+                        state="copy",
+                        probative_value="待复核",
+                    )
+                    for item in matched
+                ],
+                action="核验原件、取得方式及完整上下文"
+                if matched
+                else "补充能够直接证明该待证事实的材料",
+            )
+        )
     result = EvidenceMatrixResult(
         rows=rows,
         methodology_note="确定性初步证据整理（非法律结论，必须律师复核）",
@@ -411,21 +475,33 @@ def _first_related(values: list[str], fact: str) -> str:
 def _collect_requirements(context: EvidenceContext) -> list[EvidenceRequirement]:
     result = list(context.evidence_requirements)
     for index, slot in enumerate(context.support_slots, start=1):
-        getter = slot.get if isinstance(slot, dict) else lambda name, default=None: getattr(slot, name, default)
+        getter = (
+            slot.get
+            if isinstance(slot, dict)
+            else lambda name, default=None, slot=slot: getattr(slot, name, default)
+        )
         requirement = str(getter("evidence_requirement", "") or "").strip()
         if not requirement:
             continue
-        result.append(EvidenceRequirement(
-            requirement_id=str(getter("requirement_id", "") or f"support-slot-{index}"),
-            claim=str(getter("claim", "") or ""),
-            element=str(getter("title", "") or getter("element", "") or ""),
-            evidence_requirement=requirement,
-            burden_party=str(getter("burden_party", "") or "待律师确认"),
-            proof_standard=str(getter("proof_standard", "") or "高度盖然性（具体标准待律师结合程序确认）"),
-            expected_evidence_terms=[str(item) for item in getter("expected_evidence_terms", []) or []],
-            issue_id=getter("issue_id", None),
-            support_slot_key=str(getter("slot_key", "") or getter("support_slot_key", "") or ""),
-        ))
+        result.append(
+            EvidenceRequirement(
+                requirement_id=str(getter("requirement_id", "") or f"support-slot-{index}"),
+                claim=str(getter("claim", "") or ""),
+                element=str(getter("title", "") or getter("element", "") or ""),
+                evidence_requirement=requirement,
+                burden_party=str(getter("burden_party", "") or "待律师确认"),
+                proof_standard=str(
+                    getter("proof_standard", "") or "高度盖然性（具体标准待律师结合程序确认）"
+                ),
+                expected_evidence_terms=[
+                    str(item) for item in getter("expected_evidence_terms", []) or []
+                ],
+                issue_id=getter("issue_id", None),
+                support_slot_key=str(
+                    getter("slot_key", "") or getter("support_slot_key", "") or ""
+                ),
+            )
+        )
     deduplicated: list[EvidenceRequirement] = []
     seen: set[tuple[str, str]] = set()
     for item in result:
@@ -444,16 +520,18 @@ def _row_for_requirement(requirement: EvidenceRequirement, context: EvidenceCont
         if any(_evidence_matches_term(evidence, term) for term in expected_terms)
     ]
     missing_terms = [
-        term for term in expected_terms
+        term
+        for term in expected_terms
         if not any(_evidence_matches_term(evidence, term) for evidence in context.evidences)
     ]
     state_gaps: list[str] = []
     for term in expected_terms:
         matched_for_term = [
-            evidence for evidence in context.evidences
-            if _evidence_matches_term(evidence, term)
+            evidence for evidence in context.evidences if _evidence_matches_term(evidence, term)
         ]
-        if matched_for_term and all(_infer_evidence_state(item) in {"copy", "screenshot"} for item in matched_for_term):
+        if matched_for_term and all(
+            _infer_evidence_state(item) in {"copy", "screenshot"} for item in matched_for_term
+        ):
             state_gaps.append(f"{term}已有复制件或截图，原件或原始载体尚待核验")
 
     missing_parts: list[str] = []
@@ -468,9 +546,15 @@ def _row_for_requirement(requirement: EvidenceRequirement, context: EvidenceCont
         missing_parts.append("尚未识别到与该证明要求直接对应的材料")
         strengthening_parts.append("按证明要求补充直接证据，并记录无法取得的原因")
     missing_reason = "；".join(missing_parts)
-    strengthening_action = "；".join(strengthening_parts) or "核验已有材料的原件、完整性、取得方式和关联事实"
+    strengthening_action = (
+        "；".join(strengthening_parts) or "核验已有材料的原件、完整性、取得方式和关联事实"
+    )
     related_fact = next(
-        (fact for fact in context.facts if _text_related(fact, requirement.evidence_requirement, expected_terms)),
+        (
+            fact
+            for fact in context.facts
+            if _text_related(fact, requirement.evidence_requirement, expected_terms)
+        ),
         requirement.evidence_requirement,
     )
     return EvidenceRow(
@@ -489,12 +573,15 @@ def _row_for_requirement(requirement: EvidenceRequirement, context: EvidenceCont
         strengthening_action=strengthening_action,
         requirement_id=requirement.requirement_id,
         support_slot_key=requirement.support_slot_key,
-        evidence_links=[EvidenceReference(
-            evidence_ref=item,
-            direction="supporting",
-            state=_infer_evidence_state(item),
-            probative_value="待复核",
-        ) for item in matched],
+        evidence_links=[
+            EvidenceReference(
+                evidence_ref=item,
+                direction="supporting",
+                state=_infer_evidence_state(item),
+                probative_value="待复核",
+            )
+            for item in matched
+        ],
         action=strengthening_action,
     )
 
@@ -534,7 +621,10 @@ def _evidence_matches_term(evidence: str, term: str) -> bool:
         "保管关系记录": (("保管", "记录"), ("保管", "协议")),
     }
     if normalized_term in strict_groups:
-        return any(all(token in normalized_evidence for token in group) for group in strict_groups[normalized_term])
+        return any(
+            all(token in normalized_evidence for token in group)
+            for group in strict_groups[normalized_term]
+        )
     if normalized_term in normalized_evidence or normalized_evidence in normalized_term:
         return True
     return any(

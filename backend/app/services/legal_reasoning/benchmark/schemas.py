@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-from typing import Any, Literal, Optional
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
-
 
 BenchmarkCategory = Literal["sale", "construction", "technical_service", "termination"]
 MeasurementStatus = Literal["measured", "not_measured", "infrastructure_failed"]
@@ -31,7 +30,9 @@ ProviderFailureCategory = Literal[
 class ExecutionEnvironmentFingerprint(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    fingerprint_version: Literal["contract-reasoning-environment.v1"] = "contract-reasoning-environment.v1"
+    fingerprint_version: Literal["contract-reasoning-environment.v1"] = (
+        "contract-reasoning-environment.v1"
+    )
     fingerprint_sha256: str = Field(min_length=64, max_length=64)
     python_implementation: str
     python_version: str
@@ -40,8 +41,8 @@ class ExecutionEnvironmentFingerprint(BaseModel):
     machine: str
     pydantic_version: str
     provider: str
-    model: Optional[str]
-    prompt_version: Optional[str]
+    model: str | None
+    prompt_version: str | None
     case_count: int = Field(ge=0)
     case_set_sha256: str = Field(min_length=64, max_length=64)
 
@@ -77,11 +78,11 @@ class BenchmarkScore(BaseModel):
     case_key: str
     category: BenchmarkCategory
     provider: str
-    model: Optional[str]
-    prompt_version: Optional[str]
+    model: str | None
+    prompt_version: str | None
     valid: bool
-    error_code: Optional[str] = None
-    failure_category: Optional[ProviderFailureCategory] = None
+    error_code: str | None = None
+    failure_category: ProviderFailureCategory | None = None
     error_details: dict[str, Any] = Field(default_factory=dict)
     expected_claim_types: tuple[str, ...] = ()
     predicted_claim_types: tuple[str, ...] = ()
@@ -129,10 +130,12 @@ class BenchmarkClaimAggregate(BaseModel):
 class BenchmarkReport(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    benchmark_version: Literal["contract-reasoning-benchmark.v1"] = "contract-reasoning-benchmark.v1"
+    benchmark_version: Literal["contract-reasoning-benchmark.v1"] = (
+        "contract-reasoning-benchmark.v1"
+    )
     provider: str
-    model: Optional[str]
-    prompt_version: Optional[str]
+    model: str | None
+    prompt_version: str | None
     execution_mode: Literal["real_provider", "mock_transport", "reference_validation"]
     measurement_status: MeasurementStatus
     structural_validity_status: MeasurementStatus

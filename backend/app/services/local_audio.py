@@ -1,4 +1,5 @@
 """Offline speech anti-spoofing with verified AASIST and Silero weights."""
+
 from __future__ import annotations
 
 import hashlib
@@ -20,7 +21,9 @@ from .local_vision import VisionError
 MODEL_DIR = Path(__file__).resolve().parents[2] / "models/audio"
 MAX_SECONDS = 300
 SILERO = {
-    "name": "Silero VAD", "file": "silero_vad.onnx", "license": "MIT",
+    "name": "Silero VAD",
+    "file": "silero_vad.onnx",
+    "license": "MIT",
     "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
     "source": "https://github.com/snakers4/silero-vad",
     "revision": "1e261b036686cd0017d500ee96acd1c4ba572a9d",
@@ -29,7 +32,11 @@ SILERO = {
 
 def ffmpeg_path() -> str:
     bundled = Path(__file__).resolve().parents[3] / "frontend/node_modules/ffmpeg-static/ffmpeg.exe"
-    path = os.getenv("LEXFLOW_FFMPEG") or shutil.which("ffmpeg") or (str(bundled) if bundled.is_file() else "")
+    path = (
+        os.getenv("LEXFLOW_FFMPEG")
+        or shutil.which("ffmpeg")
+        or (str(bundled) if bundled.is_file() else "")
+    )
     if not path:
         raise VisionError("本地音频解码器尚未安装。", 503)
     return path
@@ -54,12 +61,37 @@ def decode_audio(data: bytes) -> tuple[np.ndarray, str]:
         source.write_bytes(data)
         # Decode to a bounded local file. Never follow URL/playlist protocols.
         try:
-            completed = subprocess.run([
-                executable, "-hide_banner", "-loglevel", "error", "-nostdin",
-                "-protocol_whitelist", "file,pipe", "-i", str(source), "-map", "0:a:0",
-                "-vn", "-sn", "-dn", "-ac", "1", "-ar", "16000",
-                "-t", str(MAX_SECONDS + 1), "-f", "f32le", "-y", str(target),
-            ], capture_output=True, timeout=45, check=False)
+            completed = subprocess.run(
+                [
+                    executable,
+                    "-hide_banner",
+                    "-loglevel",
+                    "error",
+                    "-nostdin",
+                    "-protocol_whitelist",
+                    "file,pipe",
+                    "-i",
+                    str(source),
+                    "-map",
+                    "0:a:0",
+                    "-vn",
+                    "-sn",
+                    "-dn",
+                    "-ac",
+                    "1",
+                    "-ar",
+                    "16000",
+                    "-t",
+                    str(MAX_SECONDS + 1),
+                    "-f",
+                    "f32le",
+                    "-y",
+                    str(target),
+                ],
+                capture_output=True,
+                timeout=45,
+                check=False,
+            )
         except (subprocess.TimeoutExpired, OSError) as exc:
             raise VisionError("音频解码失败或超过 45 秒。请提供更短的原件。", 422) from exc
         if completed.returncode or not target.is_file():
@@ -87,7 +119,9 @@ def model_input(waveform: np.ndarray, size: int = 64600) -> np.ndarray:
     if not len(waveform):
         raise ValueError("Empty waveform")
     # Exact upstream ASVspoof evaluation contract: raw PCM, repeated if short.
-    return np.ascontiguousarray(np.tile(waveform, math.ceil(size / len(waveform)))[:size][None], dtype=np.float32)
+    return np.ascontiguousarray(
+        np.tile(waveform, math.ceil(size / len(waveform)))[:size][None], dtype=np.float32
+    )
 
 
 class AudioDetector:
@@ -99,17 +133,25 @@ class AudioDetector:
 
     def status(self):
         models = [self.manifest, SILERO]
-        return {"models": [{**m, "installed": (MODEL_DIR / m["file"]).is_file()} for m in models],
-                "ready": self.session is not None, "execution": "local_onnx_cpu", "max_seconds": MAX_SECONDS,
-                "scope": "语音合成 / 转换线索；不识别说话者身份或音乐版权。"}
+        return {
+            "models": [{**m, "installed": (MODEL_DIR / m["file"]).is_file()} for m in models],
+            "ready": self.session is not None,
+            "execution": "local_onnx_cpu",
+            "max_seconds": MAX_SECONDS,
+            "scope": "语音合成 / 转换线索；不识别说话者身份或音乐版权。",
+        }
 
     def _load(self):
         if self.session is not None:
             return
         import onnxruntime as ort
+
         for item in [self.manifest, SILERO]:
             path = MODEL_DIR / item["file"]
-            if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != item["sha256"]:
+            if (
+                not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != item["sha256"]
+            ):
                 raise VisionError("本地音频模型权重缺失或完整性校验失败。", 503)
         if self.manifest["labels"] != ["spoof", "bonafide"] or self.manifest["fake_index"] != 0:
             raise VisionError("音频模型标签映射不一致。", 503)
@@ -118,21 +160,39 @@ class AudioDetector:
         options.inter_op_num_threads = 1
         options.add_session_config_entry("session.intra_op.allow_spinning", "0")
         options.add_session_config_entry("session.inter_op.allow_spinning", "0")
-        self.session = ort.InferenceSession(str(MODEL_DIR / self.manifest["file"]), sess_options=options, providers=["CPUExecutionProvider"])
-        self.vad = ort.InferenceSession(str(MODEL_DIR / SILERO["file"]), sess_options=options, providers=["CPUExecutionProvider"])
+        self.session = ort.InferenceSession(
+            str(MODEL_DIR / self.manifest["file"]),
+            sess_options=options,
+            providers=["CPUExecutionProvider"],
+        )
+        self.vad = ort.InferenceSession(
+            str(MODEL_DIR / SILERO["file"]),
+            sess_options=options,
+            providers=["CPUExecutionProvider"],
+        )
 
     def speech_mask(self, waveform, progress=None):
         state = np.zeros((2, 1, 128), dtype=np.float32)
         context = np.zeros((1, 64), dtype=np.float32)
         probabilities = []
         for index in range(0, len(waveform), 512):
-            piece = np.pad(waveform[index:index + 512], (0, max(0, index + 512 - len(waveform))))[None]
+            piece = np.pad(waveform[index : index + 512], (0, max(0, index + 512 - len(waveform))))[
+                None
+            ]
             inputs = np.concatenate([context, piece], axis=1).astype(np.float32)
-            output, state = self.vad.run(None, {"input": inputs, "state": state, "sr": np.asarray(16000, dtype=np.int64)})
+            output, state = self.vad.run(
+                None, {"input": inputs, "state": state, "sr": np.asarray(16000, dtype=np.int64)}
+            )
             probabilities.append(float(output[0, 0]))
             context = inputs[:, -64:]
             if progress and (len(probabilities) % 32 == 0 or index + 512 >= len(waveform)):
-                progress(stage="speech", label="筛选有效语音", completed=len(probabilities), total=math.ceil(len(waveform) / 512), unit="窗口")
+                progress(
+                    stage="speech",
+                    label="筛选有效语音",
+                    completed=len(probabilities),
+                    total=math.ceil(len(waveform) / 512),
+                    unit="窗口",
+                )
         return np.asarray(probabilities)
 
     def analyze(self, data: bytes, progress=None):
@@ -151,12 +211,28 @@ class AudioDetector:
             covered = np.zeros(len(waveform), dtype=bool)
             starts = window_starts(len(waveform))
             for window_index, index in enumerate(starts):
-                notify(stage="inference", label="逐段检测语音线索", completed=window_index, total=len(starts), unit="片段")
-                piece = waveform[index:index + 64600]
+                notify(
+                    stage="inference",
+                    label="逐段检测语音线索",
+                    completed=window_index,
+                    total=len(starts),
+                    unit="片段",
+                )
+                piece = waveform[index : index + 64600]
                 rms = float(np.sqrt(np.mean(piece.astype(np.float64) ** 2)))
-                clipping = float(np.mean(np.abs(piece) >= .999))
-                speech_fraction = float(np.mean(speech[index // 512:math.ceil((index + len(piece)) / 512)] >= .5))
-                reason = "音量过低" if rms < .001 else "削波严重" if clipping > .05 else "可识别语音不足" if speech_fraction < .2 else ""
+                clipping = float(np.mean(np.abs(piece) >= 0.999))
+                speech_fraction = float(
+                    np.mean(speech[index // 512 : math.ceil((index + len(piece)) / 512)] >= 0.5)
+                )
+                reason = (
+                    "音量过低"
+                    if rms < 0.001
+                    else "削波严重"
+                    if clipping > 0.05
+                    else "可识别语音不足"
+                    if speech_fraction < 0.2
+                    else ""
+                )
                 score = None
                 if not reason:
                     tensor = model_input(piece)
@@ -165,35 +241,92 @@ class AudioDetector:
                         score = round(synthetic_score(logits, "softmax", 0), 6)
                     except ValueError as exc:
                         raise VisionError("音频模型输出异常，未生成结论。", 503) from exc
-                    covered[index:index + len(piece)] = True
-                segments.append({
-                    "start": round(index / 16000, 4), "end": round((index + len(piece)) / 16000, 4),
-                    "score": score, "band": "excluded" if score is None else "high" if score >= .8 else "low" if score <= .2 else "uncertain",
-                    "rms_dbfs": round(20 * math.log10(max(rms, 1e-12)), 2),
-                    "clipping_fraction": round(clipping, 6), "speech_fraction": round(speech_fraction, 4),
-                    "excluded_reason": reason, "repeated_padding": len(piece) < 64600,
-                    "pcm_sha256": hashlib.sha256(piece.tobytes()).hexdigest(),
-                    "model_input_sha256": hashlib.sha256(model_input(piece).tobytes()).hexdigest(),
-                })
-                notify(stage="inference", label="逐段检测语音线索", completed=window_index + 1, total=len(starts), unit="片段")
+                    covered[index : index + len(piece)] = True
+                segments.append(
+                    {
+                        "start": round(index / 16000, 4),
+                        "end": round((index + len(piece)) / 16000, 4),
+                        "score": score,
+                        "band": "excluded"
+                        if score is None
+                        else "high"
+                        if score >= 0.8
+                        else "low"
+                        if score <= 0.2
+                        else "uncertain",
+                        "rms_dbfs": round(20 * math.log10(max(rms, 1e-12)), 2),
+                        "clipping_fraction": round(clipping, 6),
+                        "speech_fraction": round(speech_fraction, 4),
+                        "excluded_reason": reason,
+                        "repeated_padding": len(piece) < 64600,
+                        "pcm_sha256": hashlib.sha256(piece.tobytes()).hexdigest(),
+                        "model_input_sha256": hashlib.sha256(
+                            model_input(piece).tobytes()
+                        ).hexdigest(),
+                    }
+                )
+                notify(
+                    stage="inference",
+                    label="逐段检测语音线索",
+                    completed=window_index + 1,
+                    total=len(starts),
+                    unit="片段",
+                )
             scores = [item["score"] for item in segments if item["score"] is not None]
-            high = sum(s >= .8 for s in scores)
-            low = sum(s <= .2 for s in scores)
+            high = sum(s >= 0.8 for s in scores)
+            low = sum(s <= 0.2 for s in scores)
             median = float(np.median(scores)) if scores else None
             coverage = float(np.mean(covered))
             mixed = bool(high and low)
-            band = "insufficient" if not scores or coverage < .5 else "uncertain" if mixed else "high" if median >= .8 else "low" if median <= .2 else "uncertain"
-            title = {"insufficient": "有效语音不足，无法形成检测结论", "uncertain": "音频信号存在分歧或证据不足",
-                     "high": "检出语音合成或转换线索", "low": "未检出稳定的语音合成信号"}[band]
+            band = (
+                "insufficient"
+                if not scores or coverage < 0.5
+                else "uncertain"
+                if mixed
+                else "high"
+                if median >= 0.8
+                else "low"
+                if median <= 0.2
+                else "uncertain"
+            )
+            title = {
+                "insufficient": "有效语音不足，无法形成检测结论",
+                "uncertain": "音频信号存在分歧或证据不足",
+                "high": "检出语音合成或转换线索",
+                "low": "未检出稳定的语音合成信号",
+            }[band]
             return {
-                "kind": "audio", "duration": round(len(waveform) / 16000, 4), "sample_rate": 16000,
-                "pcm_sha256": pcm_hash, "decoder": "ffmpeg-mono-16k-f32-v1", "model": self.manifest, "vad_model": SILERO,
-                "segments": segments, "complete": True, "processing_ms": round((time.perf_counter() - started) * 1000, 2),
-                "summary": {"title": title, "band": band, "median": median, "high": high, "low": low,
-                            "uncertain": len(scores) - high - low, "excluded": len(segments) - len(scores),
-                            "coverage": round(coverage, 4), "mixed": mixed},
-                "method": {"window_samples": 64600, "stride_samples": 32300, "padding": "repeat", "normalization": "none",
-                           "speech_threshold": .5, "min_speech_fraction": .2, "min_rms": .001, "max_clipping_fraction": .05},
+                "kind": "audio",
+                "duration": round(len(waveform) / 16000, 4),
+                "sample_rate": 16000,
+                "pcm_sha256": pcm_hash,
+                "decoder": "ffmpeg-mono-16k-f32-v1",
+                "model": self.manifest,
+                "vad_model": SILERO,
+                "segments": segments,
+                "complete": True,
+                "processing_ms": round((time.perf_counter() - started) * 1000, 2),
+                "summary": {
+                    "title": title,
+                    "band": band,
+                    "median": median,
+                    "high": high,
+                    "low": low,
+                    "uncertain": len(scores) - high - low,
+                    "excluded": len(segments) - len(scores),
+                    "coverage": round(coverage, 4),
+                    "mixed": mixed,
+                },
+                "method": {
+                    "window_samples": 64600,
+                    "stride_samples": 32300,
+                    "padding": "repeat",
+                    "normalization": "none",
+                    "speech_threshold": 0.5,
+                    "min_speech_fraction": 0.2,
+                    "min_rms": 0.001,
+                    "max_clipping_fraction": 0.05,
+                },
                 "limitations": [
                     "AASIST 训练于 ASVspoof 2019 LA；中文、电话转码及当前生成器尚无独立业务验证。",
                     "分数未经校准，不代表 AI 含量或真实性概率；低分不能排除仿声。",

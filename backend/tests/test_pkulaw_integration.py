@@ -15,7 +15,6 @@ from app.services.legal_research.providers.factory import create_legal_research_
 from app.services.legal_research.schemas import LegalSearchRequest
 from tests.legal_research_helpers import add_research_case
 
-
 INTEGRATION_ENABLED = (
     os.getenv("RUN_PKULAW_INTEGRATION_TESTS") == "1"
     and bool(os.getenv("PKULAW_MCP_URL"))
@@ -32,15 +31,17 @@ def test_real_pkulaw_public_keyword_search_is_read_only() -> None:
     environment["LEGAL_RESEARCH_PROVIDER"] = "pkulaw"
     provider = create_legal_research_provider(environment=environment)
     try:
-        sources = provider.search_laws(LegalSearchRequest(
-            case_type="合同纠纷",
-            issue_title="合同违约责任",
-            abstract_facts=["当事人不履行合同义务时的违约责任。"],
-            legal_relationships=["合同关系"],
-            confirmed_terms=["中华人民共和国民法典", "合同", "违约责任"],
-            document_types=["LAW"],
-            max_results=3,
-        ))
+        sources = provider.search_laws(
+            LegalSearchRequest(
+                case_type="合同纠纷",
+                issue_title="合同违约责任",
+                abstract_facts=["当事人不履行合同义务时的违约责任。"],
+                legal_relationships=["合同关系"],
+                confirmed_terms=["中华人民共和国民法典", "合同", "违约责任"],
+                document_types=["LAW"],
+                max_results=3,
+            )
+        )
     except LegalResearchError as error:
         pytest.fail(
             f"stage=search_article code={error.code} "
@@ -52,9 +53,7 @@ def test_real_pkulaw_public_keyword_search_is_read_only() -> None:
         None,
     )
     assert source is not None, f"source_count={len(sources)} civil_code_found=False"
-    article_reference = source.model_copy(
-        update={"article_number": "第五百七十七条"}
-    )
+    article_reference = source.model_copy(update={"article_number": "第五百七十七条"})
 
     try:
         article = provider.get_law_article(
@@ -83,7 +82,11 @@ def test_real_pkulaw_public_keyword_search_is_read_only() -> None:
     assert article.article_text
     assert version_status.provider_record_id == article_reference.provider_record_id
     assert version_status.status in {
-        "effective", "amended", "repealed", "not_yet_effective", "unknown"
+        "effective",
+        "amended",
+        "repealed",
+        "not_yet_effective",
+        "unknown",
     }
 
 
@@ -142,18 +145,22 @@ def test_real_pkulaw_case_closure_uses_explicit_adoption(
         "create_legal_research_provider",
         lambda: CountingProvider(),
     )
-    monkeypatch.setattr(main, "legal_analysis", lambda *_args: {
-        "core_conclusion": "虚构测试结论",
-        "risk_level": "中",
-        "main_reasons": ["仅依据已采用法规来源形成虚构分析。"],
-        "legal_directions": ["模型分析方向，不作为法律依据。"],
-        "counter_arguments": [],
-        "uncertainties": [],
-        "evidence_needs": [],
-        "next_actions": [],
-        "confidence": "中",
-        "_llm": {"provider": "TEST_STUB", "provider_mode": "ISOLATED_FIXTURE"},
-    })
+    monkeypatch.setattr(
+        main,
+        "legal_analysis",
+        lambda *_args: {
+            "core_conclusion": "虚构测试结论",
+            "risk_level": "中",
+            "main_reasons": ["仅依据已采用法规来源形成虚构分析。"],
+            "legal_directions": ["模型分析方向，不作为法律依据。"],
+            "counter_arguments": [],
+            "uncertainties": [],
+            "evidence_needs": [],
+            "next_actions": [],
+            "confidence": "中",
+            "_llm": {"provider": "TEST_STUB", "provider_mode": "ISOLATED_FIXTURE"},
+        },
+    )
 
     def override_db():
         yield db
@@ -179,10 +186,7 @@ def test_real_pkulaw_case_closure_uses_explicit_adoption(
         else:
             code = None
             message = detail
-        pytest.fail(
-            f"stage={stage} status={response.status_code} "
-            f"code={code} message={message}"
-        )
+        pytest.fail(f"stage={stage} status={response.status_code} code={code} message={message}")
 
     main.app.dependency_overrides[main.get_db] = override_db
     try:
@@ -232,17 +236,15 @@ def test_real_pkulaw_case_closure_uses_explicit_adoption(
         query = executed.json()
         assert query["status"] == "executed"
         assert query["citations"]
-        assert all(
-            item["selection_status"] == "pending"
-            for item in query["citations"]
-        ), "provider results must never be adopted automatically"
-        assert {
-            item["source"]["provider"] for item in query["citations"]
-        } == {"PKULAW_MCP"}
+        assert all(item["selection_status"] == "pending" for item in query["citations"]), (
+            "provider results must never be adopted automatically"
+        )
+        assert {item["source"]["provider"] for item in query["citations"]} == {"PKULAW_MCP"}
 
         eligible = next(
             (
-                item for item in query["citations"]
+                item
+                for item in query["citations"]
                 if item["source"]["status"] == "effective"
                 and item["source"]["article_text"]
                 and item["source"]["validation_status"]
@@ -251,8 +253,7 @@ def test_real_pkulaw_case_closure_uses_explicit_adoption(
             None,
         )
         assert eligible is not None, (
-            f"citation_count={len(query['citations'])} "
-            "effective_article_candidate=False"
+            f"citation_count={len(query['citations'])} effective_article_candidate=False"
         )
         for item in query["citations"]:
             if item["source"]["validation_status"] != "INVALID":
@@ -271,9 +272,7 @@ def test_real_pkulaw_case_closure_uses_explicit_adoption(
             )
             assert_status(rejected, 200, f"reject_citation:{item['id']}")
 
-        needs_ack = eligible["source"]["validation_status"] in {
-            "VALID_WITH_WARNING", "UNKNOWN"
-        }
+        needs_ack = eligible["source"]["validation_status"] in {"VALID_WITH_WARNING", "UNKNOWN"}
         adopted = operation(
             client,
             "PATCH",
@@ -299,9 +298,7 @@ def test_real_pkulaw_case_closure_uses_explicit_adoption(
         assert_status(published, 200, "publish_research")
         assert published.json()["published_version"] == 1
 
-        analysis = client.post(
-            f"/cases/{case.id}/work-units/{analysis_unit.id}/run"
-        )
+        analysis = client.post(f"/cases/{case.id}/work-units/{analysis_unit.id}/run")
         assert_status(analysis, 200, "run_analysis")
         output = db.get(models.AIOutput, analysis.json()["ai_output_id"])
         assert output is not None

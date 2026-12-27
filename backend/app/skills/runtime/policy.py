@@ -35,7 +35,11 @@ class SkillExecutionPolicy:
     def __post_init__(self) -> None:
         if self.fallback_mode not in {"none", "deterministic_review_only"}:
             raise ValueError(f"Unsupported fallback mode: {self.fallback_mode}")
-        if self.failure_behavior not in {"fail_closed", "return_pending_review", "deterministic_assist"}:
+        if self.failure_behavior not in {
+            "fail_closed",
+            "return_pending_review",
+            "deterministic_assist",
+        }:
             raise ValueError(f"Unsupported failure behavior: {self.failure_behavior}")
         if self.fallback_mode == "none" and self.allow_fallback:
             raise ValueError("allow_fallback requires an explicit fallback_mode")
@@ -43,11 +47,16 @@ class SkillExecutionPolicy:
             raise ValueError("require_llm Skills cannot allow fallback")
 
     @classmethod
-    def strict_llm(cls) -> "SkillExecutionPolicy":
-        return cls(require_llm=True, allow_fallback=False, fallback_mode="none", failure_behavior="fail_closed")
+    def strict_llm(cls) -> SkillExecutionPolicy:
+        return cls(
+            require_llm=True,
+            allow_fallback=False,
+            fallback_mode="none",
+            failure_behavior="fail_closed",
+        )
 
     @classmethod
-    def review_only(cls) -> "SkillExecutionPolicy":
+    def review_only(cls) -> SkillExecutionPolicy:
         return cls(
             require_llm=False,
             allow_fallback=True,

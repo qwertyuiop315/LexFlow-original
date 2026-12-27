@@ -16,7 +16,7 @@ flows.
 """
 
 from .base import BaseSkill, SkillExecutionResult, SkillInputError, SkillMetadata, SkillOutputError
-from .registry import SkillRegistry, SkillRegistration, get_default_registry
+from .registry import SkillRegistration, SkillRegistry, get_default_registry
 from .router import SkillRouter
 
 __all__ = [

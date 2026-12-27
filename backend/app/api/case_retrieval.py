@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Annotated, Optional
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy.orm import Session
@@ -10,34 +10,49 @@ from ..database import get_db
 from ..services.case_retrieval import CaseRetrievalService
 from ..services.case_retrieval.errors import CaseRetrievalError
 
-
 router = APIRouter(prefix="/cases/{case_id}/case-retrieval", tags=["case-retrieval"])
 
 
 def _require_case(db: Session, case_id: int) -> models.Case:
-    case = db.query(models.Case).filter(
-        models.Case.id == case_id,
-        models.Case.deleted_at.is_(None),
-    ).first()
+    case = (
+        db.query(models.Case)
+        .filter(
+            models.Case.id == case_id,
+            models.Case.deleted_at.is_(None),
+        )
+        .first()
+    )
     if not case:
         raise HTTPException(
             status_code=404,
-            detail={"code": "CASE_NOT_FOUND", "message": "未找到案件", "details": {"case_id": case_id}},
+            detail={
+                "code": "CASE_NOT_FOUND",
+                "message": "未找到案件",
+                "details": {"case_id": case_id},
+            },
         )
     return case
 
 
-def _operation_id(operation_id: str, idempotency_key: Optional[str]) -> str:
+def _operation_id(operation_id: str, idempotency_key: str | None) -> str:
     normalized = operation_id.strip()
     if not normalized:
         raise HTTPException(
             status_code=422,
-            detail={"code": "CASE_RETRIEVAL_OPERATION_ID_REQUIRED", "message": "operation_id 不能为空", "details": {}},
+            detail={
+                "code": "CASE_RETRIEVAL_OPERATION_ID_REQUIRED",
+                "message": "operation_id 不能为空",
+                "details": {},
+            },
         )
     if idempotency_key is not None and idempotency_key.strip() != normalized:
         raise HTTPException(
             status_code=409,
-            detail={"code": "CASE_RETRIEVAL_IDEMPOTENCY_CONFLICT", "message": "Idempotency-Key 与 operation_id 不一致", "details": {}},
+            detail={
+                "code": "CASE_RETRIEVAL_IDEMPOTENCY_CONFLICT",
+                "message": "Idempotency-Key 与 operation_id 不一致",
+                "details": {},
+            },
         )
     return normalized
 
@@ -60,7 +75,7 @@ def generate_queries(
     case_id: int,
     payload: schemas.CaseRetrievalGenerateRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     operation_id = _operation_id(payload.operation_id, idempotency_key)
     try:
@@ -84,7 +99,7 @@ def prepare_draft(
     case_id: int,
     payload: schemas.CaseRetrievalPrepareDraftRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     operation_id = _operation_id(payload.operation_id, idempotency_key)
     try:
@@ -110,7 +125,7 @@ def revise_query(
     query_id: int,
     payload: schemas.CaseRetrievalQueryUpdate,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     operation_id = _operation_id(payload.operation_id, idempotency_key)
     try:
@@ -137,13 +152,15 @@ def confirm_query(
     query_id: int,
     payload: schemas.CaseRetrievalOperationRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     operation_id = _operation_id(payload.operation_id, idempotency_key)
     try:
         case = _require_case(db, case_id)
         service = CaseRetrievalService(db)
-        query = service.confirm_query(case, query_id, reason=payload.reason, operation_id=operation_id)
+        query = service.confirm_query(
+            case, query_id, reason=payload.reason, operation_id=operation_id
+        )
         db.commit()
         return service.serialize_query(query)
     except CaseRetrievalError as error:
@@ -157,7 +174,7 @@ def execute_query(
     query_id: int,
     payload: schemas.CaseRetrievalOperationRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     operation_id = _operation_id(payload.operation_id, idempotency_key)
     try:
@@ -172,13 +189,15 @@ def execute_query(
         _raise_service_error(error)
 
 
-@router.post("/queries/{query_id}/confirm-no-results", response_model=schemas.CaseSearchQueryDetailOut)
+@router.post(
+    "/queries/{query_id}/confirm-no-results", response_model=schemas.CaseSearchQueryDetailOut
+)
 def confirm_no_results(
     case_id: int,
     query_id: int,
     payload: schemas.CaseRetrievalOperationRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     operation_id = _operation_id(payload.operation_id, idempotency_key)
     try:
@@ -203,7 +222,7 @@ def decide_citation(
     citation_id: int,
     payload: schemas.CaseCitationDecisionRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     operation_id = _operation_id(payload.operation_id, idempotency_key)
     try:
@@ -233,7 +252,7 @@ def publish_run(
     case_id: int,
     payload: schemas.CaseRetrievalPublishRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     operation_id = _operation_id(payload.operation_id, idempotency_key)
     try:
@@ -263,7 +282,7 @@ def confirm_draft(
     case_id: int,
     payload: schemas.CaseRetrievalConfirmDraftRequest,
     db: Session = Depends(get_db),
-    idempotency_key: Annotated[Optional[str], Header(alias="Idempotency-Key")] = None,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ):
     operation_id = _operation_id(payload.operation_id, idempotency_key)
     try:

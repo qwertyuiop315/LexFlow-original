@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
@@ -11,7 +11,6 @@ from .. import models, schemas
 from ..clock import utc_now
 from ..database import get_db
 from ..utils import from_json, to_json
-
 
 router = APIRouter(tags=["evidence"])
 
@@ -71,7 +70,7 @@ def _require_artifact(db: Session, artifact_id: int) -> models.EvidenceArtifact:
     return artifact
 
 
-def _decode(value: Optional[str]) -> Any:
+def _decode(value: str | None) -> Any:
     if not value:
         return None
     return from_json(value, None)
@@ -168,10 +167,15 @@ def create_evidence_artifact(
             if body.source_sha256 is None:
                 dedup_query = dedup_query.filter(models.EvidenceArtifact.source_sha256.is_(None))
             else:
-                dedup_query = dedup_query.filter(models.EvidenceArtifact.source_sha256 == body.source_sha256)
+                dedup_query = dedup_query.filter(
+                    models.EvidenceArtifact.source_sha256 == body.source_sha256
+                )
             for existing in dedup_query.all():
                 existing_payload = from_json(existing.payload, None)
-                if isinstance(existing_payload, dict) and existing_payload.get("operation_id") == body.operation_id:
+                if (
+                    isinstance(existing_payload, dict)
+                    and existing_payload.get("operation_id") == body.operation_id
+                ):
                     return _artifact_out(existing)
 
         artifact = models.EvidenceArtifact(

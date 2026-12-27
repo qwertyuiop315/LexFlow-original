@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import Any, Literal, Optional
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
@@ -35,16 +35,16 @@ class AICaseCreate(BaseModel):
 
 
 class CaseManagementUpdate(BaseModel):
-    case_no: Optional[str] = None
-    case_type: Optional[str] = None
-    stage: Optional[str] = None
-    handler: Optional[str] = None
-    next_follow_up_at: Optional[str] = None
-    next_action: Optional[str] = None
-    raw_facts: Optional[str] = None
-    claims: Optional[str] = None
-    defenses: Optional[str] = None
-    procedural_posture: Optional[str] = None
+    case_no: str | None = None
+    case_type: str | None = None
+    stage: str | None = None
+    handler: str | None = None
+    next_follow_up_at: str | None = None
+    next_action: str | None = None
+    raw_facts: str | None = None
+    claims: str | None = None
+    defenses: str | None = None
+    procedural_posture: str | None = None
 
 
 class WorkRecordCreate(BaseModel):
@@ -70,7 +70,7 @@ class FollowUpCreate(BaseModel):
 
 
 class TraceCreate(BaseModel):
-    ai_output_id: Optional[int] = None
+    ai_output_id: int | None = None
     ai_suggestion: str
     human_revision: str
     revision_reason: str
@@ -155,7 +155,7 @@ class CasePermanentDeleteRequest(BaseModel):
 class CaseLifecycleOut(BaseModel):
     case_id: int
     status: str
-    deleted_at: Optional[datetime] = None
+    deleted_at: datetime | None = None
     replayed: bool = False
 
 
@@ -199,7 +199,7 @@ class ReportPublishOut(BaseModel):
 class LegalResearchGenerateRequest(BaseModel):
     operation_id: str = Field(min_length=1)
     reason: str = Field(default="生成争点级法律检索条件。", min_length=1)
-    effective_at: Optional[date] = None
+    effective_at: date | None = None
 
 
 class LegalResearchOperationRequest(BaseModel):
@@ -209,45 +209,60 @@ class LegalResearchOperationRequest(BaseModel):
 
 class LegalSupportSlotInput(BaseModel):
     slot_key: str = Field(min_length=3, max_length=80, pattern=r"^[a-z][a-z0-9_]+$")
-    type: Literal["claim_basis", "element", "exception_defense", "procedure", "burden_of_proof", "remedy", "calculation"]
+    type: Literal[
+        "claim_basis",
+        "element",
+        "exception_defense",
+        "procedure",
+        "burden_of_proof",
+        "remedy",
+        "calculation",
+    ]
     title: str = Field(min_length=1, max_length=255)
     required: bool
     question: str = Field(min_length=1, max_length=1000)
     suggested_terms: list[str] = Field(default_factory=list, max_length=8)
     rationale: str = Field(default="", max_length=1000)
     waived: bool = False
-    waiver_reason: Optional[str] = Field(default=None, max_length=1000)
+    waiver_reason: str | None = Field(default=None, max_length=1000)
 
 
 class LegalSupportPlanReviewRequest(BaseModel):
     operation_id: str = Field(min_length=1)
     review_reason: str = Field(min_length=1, max_length=1000)
     reviewer: str = Field(default="承办律师", min_length=1, max_length=120)
-    support_requirement: Optional[Literal["required", "contextual", "not_required"]] = None
-    reason: Optional[str] = Field(default=None, min_length=1, max_length=2000)
-    slots: Optional[list[LegalSupportSlotInput]] = Field(default=None, max_length=8)
+    support_requirement: Literal["required", "contextual", "not_required"] | None = None
+    reason: str | None = Field(default=None, min_length=1, max_length=2000)
+    slots: list[LegalSupportSlotInput] | None = Field(default=None, max_length=8)
 
 
 class LegalResearchQueryUpdate(BaseModel):
     operation_id: str = Field(min_length=1)
     reason: str = Field(min_length=1)
-    jurisdiction: Optional[Literal["CN_MAINLAND"]] = None
-    case_type: Optional[str] = Field(default=None, min_length=1, max_length=120)
-    issue_title: Optional[str] = Field(default=None, min_length=1, max_length=255)
-    abstract_facts: Optional[list[str]] = Field(default=None, max_length=20)
-    key_dates: Optional[list[str]] = Field(default=None, max_length=20)
-    necessary_amounts: Optional[list[str]] = Field(default=None, max_length=10)
-    legal_relationships: Optional[list[str]] = Field(default=None, max_length=10)
-    confirmed_terms: Optional[list[str]] = Field(default=None, max_length=12)
-    document_types: Optional[list[Literal["LAW", "ADMINISTRATIVE_REGULATION", "JUDICIAL_INTERPRETATION", "LOCAL_REGULATION"]]] = Field(default=None, max_length=4)
-    effective_at: Optional[date] = None
+    jurisdiction: Literal["CN_MAINLAND"] | None = None
+    case_type: str | None = Field(default=None, min_length=1, max_length=120)
+    issue_title: str | None = Field(default=None, min_length=1, max_length=255)
+    abstract_facts: list[str] | None = Field(default=None, max_length=20)
+    key_dates: list[str] | None = Field(default=None, max_length=20)
+    necessary_amounts: list[str] | None = Field(default=None, max_length=10)
+    legal_relationships: list[str] | None = Field(default=None, max_length=10)
+    confirmed_terms: list[str] | None = Field(default=None, max_length=12)
+    document_types: (
+        list[
+            Literal[
+                "LAW", "ADMINISTRATIVE_REGULATION", "JUDICIAL_INTERPRETATION", "LOCAL_REGULATION"
+            ]
+        ]
+        | None
+    ) = Field(default=None, max_length=4)
+    effective_at: date | None = None
 
 
 class LegalResearchCitationDecision(BaseModel):
     operation_id: str = Field(min_length=1)
     reason: str = Field(min_length=1)
     selection_status: Literal["adopted", "rejected"]
-    selected_excerpt: Optional[str] = Field(default=None, max_length=4000)
+    selected_excerpt: str | None = Field(default=None, max_length=4000)
     acknowledge_warning: bool = False
 
 
@@ -283,24 +298,24 @@ class LegalSourceOut(BaseModel):
     provider_record_id: str
     title: str
     document_type: str
-    issuing_authority: Optional[str] = None
+    issuing_authority: str | None = None
     jurisdiction: str
-    article_number: Optional[str] = None
-    article_text: Optional[str] = None
-    provider_summary: Optional[str] = None
-    promulgation_date: Optional[date] = None
-    effective_date: Optional[date] = None
-    expiry_date: Optional[date] = None
+    article_number: str | None = None
+    article_text: str | None = None
+    provider_summary: str | None = None
+    promulgation_date: date | None = None
+    effective_date: date | None = None
+    expiry_date: date | None = None
     status: str
-    version_label: Optional[str] = None
-    source_url: Optional[str] = None
+    version_label: str | None = None
+    source_url: str | None = None
     retrieved_at: datetime
     source_identity_hash: str
     content_hash: str
-    raw_response_reference: Optional[str] = None
+    raw_response_reference: str | None = None
     validation_status: str
     validation_messages: list[str] = Field(default_factory=list)
-    validated_at: Optional[datetime] = None
+    validated_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -309,23 +324,23 @@ class IssueLegalCitationOut(BaseModel):
     id: int
     case_id: int
     query_id: int
-    issue_id: Optional[int] = None
+    issue_id: int | None = None
     source_record_id: int
     selection_status: str
-    decision_reason: Optional[str] = None
-    warning_acknowledged_at: Optional[datetime] = None
-    citation_label: Optional[str] = None
-    selected_excerpt: Optional[str] = None
+    decision_reason: str | None = None
+    warning_acknowledged_at: datetime | None = None
+    citation_label: str | None = None
+    selected_excerpt: str | None = None
     source_content_hash_snapshot: str
     validation_status_snapshot: str
-    ai_rank: Optional[int] = None
-    ai_relevance: Optional[str] = None
-    ai_reasoning: Optional[str] = None
-    ai_support_direction: Optional[str] = None
-    ai_limitations: Optional[str] = None
+    ai_rank: int | None = None
+    ai_relevance: str | None = None
+    ai_reasoning: str | None = None
+    ai_support_direction: str | None = None
+    ai_limitations: str | None = None
     ai_related_fact_ids: list[int] = Field(default_factory=list)
-    ai_recommendation_version: Optional[int] = None
-    ai_recommendation_digest: Optional[str] = None
+    ai_recommendation_version: int | None = None
+    ai_recommendation_digest: str | None = None
     created_at: datetime
     updated_at: datetime
     source: LegalSourceOut
@@ -335,16 +350,16 @@ class LegalSupportSlotOut(BaseModel):
     id: int
     plan_id: int
     case_id: int
-    issue_id: Optional[int] = None
+    issue_id: int | None = None
     slot_key: str
     type: str
     title: str
     question: str
     required: bool
     suggested_terms: list[str] = Field(default_factory=list)
-    rationale: Optional[str] = None
+    rationale: str | None = None
     waived: bool = False
-    waiver_reason: Optional[str] = None
+    waiver_reason: str | None = None
     sort_order: int
     coverage_status: str = "uncovered"
     adopted_citation_count: int = 0
@@ -357,20 +372,20 @@ class LegalSupportPlanOut(BaseModel):
     id: int
     run_id: int
     case_id: int
-    issue_id: Optional[int] = None
+    issue_id: int | None = None
     version: int
     support_requirement: str
     reason: str
     review_status: str
-    review_reason: Optional[str] = None
-    reviewed_by: Optional[str] = None
+    review_reason: str | None = None
+    reviewed_by: str | None = None
     skill_name: str
     skill_version: str
     prompt_version: str
     generation_mode: str
     input_digest: str
     output_digest: str
-    confirmed_at: Optional[datetime] = None
+    confirmed_at: datetime | None = None
     slots: list[LegalSupportSlotOut] = Field(default_factory=list)
     coverage_complete: bool = False
     coverage_summary: str = ""
@@ -382,14 +397,14 @@ class LegalSearchQueryOut(BaseModel):
     id: int
     run_id: int
     case_id: int
-    issue_id: Optional[int] = None
+    issue_id: int | None = None
     issue_title_snapshot: str
     issue_version: int
     revision: int
-    parent_query_id: Optional[int] = None
-    support_slot_id: Optional[int] = None
-    support_slot_key: Optional[str] = None
-    support_slot_title: Optional[str] = None
+    parent_query_id: int | None = None
+    support_slot_id: int | None = None
+    support_slot_key: str | None = None
+    support_slot_title: str | None = None
     jurisdiction: str
     case_type: str
     issue_title: str
@@ -401,16 +416,16 @@ class LegalSearchQueryOut(BaseModel):
     llm_suggested_terms: list[str] = Field(default_factory=list)
     confirmed_terms: list[str] = Field(default_factory=list)
     document_types: list[str] = Field(default_factory=list)
-    effective_at: Optional[date] = None
+    effective_at: date | None = None
     query_hash: str
     status: str
     phase: str
     ranking_status: str = "not_run"
-    ranking_prompt_version: Optional[str] = None
-    ranking_input_digest: Optional[str] = None
-    ranking_output_digest: Optional[str] = None
-    confirmed_at: Optional[datetime] = None
-    executed_at: Optional[datetime] = None
+    ranking_prompt_version: str | None = None
+    ranking_input_digest: str | None = None
+    ranking_output_digest: str | None = None
+    confirmed_at: datetime | None = None
+    executed_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
     citations: list[IssueLegalCitationOut] = Field(default_factory=list)
@@ -419,21 +434,21 @@ class LegalSearchQueryOut(BaseModel):
 class LegalResearchRunOut(BaseModel):
     id: int
     case_id: int
-    work_unit_id: Optional[int] = None
+    work_unit_id: int | None = None
     generation_version: int
-    published_version: Optional[int] = None
+    published_version: int | None = None
     status: str
     phase: str
     material_version: int
     fact_version: int
     issue_version: int
-    effective_at: Optional[date] = None
+    effective_at: date | None = None
     input_hash: str
-    query_set_digest: Optional[str] = None
-    stale_reason: Optional[str] = None
-    error_code: Optional[str] = None
-    error_message: Optional[str] = None
-    published_at: Optional[datetime] = None
+    query_set_digest: str | None = None
+    stale_reason: str | None = None
+    error_code: str | None = None
+    error_message: str | None = None
+    published_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
     support_plans: list[LegalSupportPlanOut] = Field(default_factory=list)
@@ -442,13 +457,13 @@ class LegalResearchRunOut(BaseModel):
 
 class LegalResearchWorkspaceOut(BaseModel):
     case_id: int
-    active_run: Optional[LegalResearchRunOut] = None
-    current_published_run: Optional[LegalResearchRunOut] = None
+    active_run: LegalResearchRunOut | None = None
+    current_published_run: LegalResearchRunOut | None = None
     runs: list[LegalResearchRunOut] = Field(default_factory=list)
     source_count: int = 0
     warning_count: int = 0
     stale: bool = False
-    stale_reason: Optional[str] = None
+    stale_reason: str | None = None
 
 
 class LegalResearchPublishOut(BaseModel):
@@ -510,7 +525,9 @@ class CaseRetrievalRankRequest(BaseModel):
 
 class CaseRetrievalPrepareDraftRequest(BaseModel):
     operation_id: str = Field(min_length=1)
-    reason: str = Field(default="自动生成类案检索条件、执行 MCP 检索并形成 AI 推荐草稿。", min_length=1)
+    reason: str = Field(
+        default="自动生成类案检索条件、执行 MCP 检索并形成 AI 推荐草稿。", min_length=1
+    )
     max_results: int = Field(default=10, ge=1, le=50)
     force: bool = False
 
@@ -526,18 +543,18 @@ class CaseRetrievalConfirmDraftRequest(BaseModel):
 class CaseRetrievalQueryUpdate(BaseModel):
     operation_id: str = Field(min_length=1)
     reason: str = Field(min_length=1)
-    jurisdiction: Optional[str] = Field(default=None, max_length=80)
-    case_type: Optional[str] = Field(default=None, max_length=120)
-    cause_of_action: Optional[str] = Field(default=None, max_length=255)
-    abstract_facts: Optional[list[str]] = Field(default=None, max_length=20)
-    legal_relationships: Optional[list[str]] = Field(default=None, max_length=20)
-    procedural_posture: Optional[str] = Field(default=None, max_length=255)
-    court_levels: Optional[list[str]] = Field(default=None, max_length=10)
-    date_range: Optional[dict[str, Any]] = None
-    legal_anchor_citation_ids: Optional[list[int]] = Field(default=None, max_length=50)
-    base_terms: Optional[list[str]] = Field(default=None, max_length=20)
-    ai_suggested_terms: Optional[list[str]] = Field(default=None, max_length=20)
-    confirmed_terms: Optional[list[str]] = Field(default=None, max_length=20)
+    jurisdiction: str | None = Field(default=None, max_length=80)
+    case_type: str | None = Field(default=None, max_length=120)
+    cause_of_action: str | None = Field(default=None, max_length=255)
+    abstract_facts: list[str] | None = Field(default=None, max_length=20)
+    legal_relationships: list[str] | None = Field(default=None, max_length=20)
+    procedural_posture: str | None = Field(default=None, max_length=255)
+    court_levels: list[str] | None = Field(default=None, max_length=10)
+    date_range: dict[str, Any] | None = None
+    legal_anchor_citation_ids: list[int] | None = Field(default=None, max_length=50)
+    base_terms: list[str] | None = Field(default=None, max_length=20)
+    ai_suggested_terms: list[str] | None = Field(default=None, max_length=20)
+    confirmed_terms: list[str] | None = Field(default=None, max_length=20)
 
 
 class CaseCitationDecisionRequest(BaseModel):
@@ -545,10 +562,10 @@ class CaseCitationDecisionRequest(BaseModel):
     reason: str = Field(min_length=1, max_length=500)
     selection_status: Literal["adopted", "rejected"]
     legal_treatment: CaseLegalTreatment
-    selected_excerpt: Optional[str] = Field(default=None, max_length=4000)
-    similarity_notes: Optional[str] = Field(default=None, max_length=4000)
-    difference_notes: Optional[str] = Field(default=None, max_length=4000)
-    applicability_limits: Optional[str] = Field(default=None, max_length=4000)
+    selected_excerpt: str | None = Field(default=None, max_length=4000)
+    similarity_notes: str | None = Field(default=None, max_length=4000)
+    difference_notes: str | None = Field(default=None, max_length=4000)
+    applicability_limits: str | None = Field(default=None, max_length=4000)
 
 
 class CaseRetrievalPublishRequest(BaseModel):
@@ -560,7 +577,7 @@ class CaseRetrievalPublishRequest(BaseModel):
 class CaseComparisonGenerateRequest(BaseModel):
     operation_id: str = Field(min_length=1)
     reason: str = Field(default="生成可审查类案比较。", min_length=1)
-    issue_ids: Optional[list[int]] = Field(default=None, max_length=100)
+    issue_ids: list[int] | None = Field(default=None, max_length=100)
 
 
 class CaseRetrievalRunOut(BaseModel):
@@ -568,28 +585,29 @@ class CaseRetrievalRunOut(BaseModel):
 
     id: int
     case_id: int
-    work_unit_id: Optional[int] = None
+    work_unit_id: int | None = None
     generation_version: int
-    published_version: Optional[int] = None
+    published_version: int | None = None
     status: CaseRetrievalStatus
     phase: CaseRetrievalPhase
     material_version: int
     fact_version: int
     issue_version: int
-    redaction_digest: Optional[str] = None
+    redaction_digest: str | None = None
     redaction_references: Any = Field(default_factory=list)
-    legal_research_run_id: Optional[int] = None
-    legal_research_published_version: Optional[int] = None
-    legal_research_digest: Optional[str] = None
+    legal_research_run_id: int | None = None
+    legal_research_published_version: int | None = None
+    legal_research_digest: str | None = None
     input_hash: str
-    query_set_digest: Optional[str] = None
-    retrieval_digest: Optional[str] = None
-    stale_reason: Optional[str] = None
-    error_code: Optional[str] = None
-    error_message: Optional[str] = None
+    query_set_digest: str | None = None
+    retrieval_digest: str | None = None
+    stale_reason: str | None = None
+    error_code: str | None = None
+    error_message: str | None = None
     created_at: datetime
     updated_at: datetime
-    published_at: Optional[datetime] = None
+    published_at: datetime | None = None
+
 
 class CaseSearchQueryOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -599,13 +617,13 @@ class CaseSearchQueryOut(BaseModel):
     case_id: int
     issue_id: int
     revision: int
-    parent_query_id: Optional[int] = None
-    jurisdiction: Optional[str] = None
-    case_type: Optional[str] = None
-    cause_of_action: Optional[str] = None
+    parent_query_id: int | None = None
+    jurisdiction: str | None = None
+    case_type: str | None = None
+    cause_of_action: str | None = None
     abstract_facts: Any = Field(default_factory=list)
     legal_relationships: Any = Field(default_factory=list)
-    procedural_posture: Optional[str] = None
+    procedural_posture: str | None = None
     court_levels: Any = Field(default_factory=list)
     date_range: Any = Field(default_factory=dict)
     legal_anchor_citation_ids: Any = Field(default_factory=list)
@@ -616,9 +634,10 @@ class CaseSearchQueryOut(BaseModel):
     status: CaseQueryStatus
     result_status: CaseQueryResultStatus
     result_count: int
-    no_results_confirmed_at: Optional[datetime] = None
+    no_results_confirmed_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
+
 
 class JudicialCaseRecordOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -627,20 +646,20 @@ class JudicialCaseRecordOut(BaseModel):
     case_id: int
     provider: str
     provider_record_id: str
-    case_name: Optional[str] = None
-    case_number: Optional[str] = None
-    court_name: Optional[str] = None
-    court_level: Optional[str] = None
-    jurisdiction: Optional[str] = None
-    document_type: Optional[str] = None
-    cause_of_action: Optional[str] = None
-    procedure: Optional[str] = None
-    judgment_date: Optional[date] = None
-    outcome: Optional[str] = None
-    provider_summary: Optional[str] = None
-    source_excerpt: Optional[str] = None
+    case_name: str | None = None
+    case_number: str | None = None
+    court_name: str | None = None
+    court_level: str | None = None
+    jurisdiction: str | None = None
+    document_type: str | None = None
+    cause_of_action: str | None = None
+    procedure: str | None = None
+    judgment_date: date | None = None
+    outcome: str | None = None
+    provider_summary: str | None = None
+    source_excerpt: str | None = None
     content_kind: Literal["FULL_TEXT", "EXCERPT", "SUMMARY_ONLY", "UNKNOWN"]
-    source_url: Optional[str] = None
+    source_url: str | None = None
     validation_status: Literal["VALID", "VALID_WITH_WARNING", "INVALID", "UNKNOWN"]
     validation_messages: Any = Field(default_factory=list)
     source_identity_hash: str
@@ -648,6 +667,7 @@ class JudicialCaseRecordOut(BaseModel):
     created_at: datetime
     updated_at: datetime
     retrieved_at: datetime
+
 
 class IssueCaseCitationOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -657,20 +677,21 @@ class IssueCaseCitationOut(BaseModel):
     query_id: int
     issue_id: int
     source_record_id: int
-    provider_rank: Optional[int] = None
-    ranking_model_version: Optional[str] = None
+    provider_rank: int | None = None
+    ranking_model_version: str | None = None
     ranking_features: Any = Field(default_factory=dict)
-    ranking_digest: Optional[str] = None
+    ranking_digest: str | None = None
     selection_status: CaseSelectionStatus
     legal_treatment: CaseLegalTreatment
-    decision_reason: Optional[str] = None
-    selected_excerpt: Optional[str] = None
-    similarity_notes: Optional[str] = None
-    difference_notes: Optional[str] = None
-    applicability_limits: Optional[str] = None
+    decision_reason: str | None = None
+    selected_excerpt: str | None = None
+    similarity_notes: str | None = None
+    difference_notes: str | None = None
+    applicability_limits: str | None = None
     created_at: datetime
     updated_at: datetime
-    source: Optional[JudicialCaseRecordOut] = None
+    source: JudicialCaseRecordOut | None = None
+
 
 class CaseSearchQueryDetailOut(CaseSearchQueryOut):
     citations: list[IssueCaseCitationOut] = Field(default_factory=list)
@@ -682,15 +703,15 @@ class CaseRetrievalRunDetailOut(CaseRetrievalRunOut):
 
 class CaseRetrievalWorkspaceOut(BaseModel):
     case_id: int
-    active_run: Optional[CaseRetrievalRunDetailOut] = None
-    current_published_run: Optional[CaseRetrievalRunDetailOut] = None
+    active_run: CaseRetrievalRunDetailOut | None = None
+    current_published_run: CaseRetrievalRunDetailOut | None = None
     runs: list[CaseRetrievalRunDetailOut] = Field(default_factory=list)
     queries: list[CaseSearchQueryDetailOut] = Field(default_factory=list)
     candidates: list[JudicialCaseRecordOut] = Field(default_factory=list)
     citation_decisions: list[IssueCaseCitationOut] = Field(default_factory=list)
     published: bool = False
     stale: bool = False
-    stale_reason: Optional[str] = None
+    stale_reason: str | None = None
 
 
 class CaseRetrievalPublishOut(BaseModel):
@@ -709,16 +730,16 @@ class CaseComparisonOutputOut(BaseModel):
     content: dict[str, Any]
     input_snapshot: dict[str, Any]
     stale: bool
-    stale_reason: Optional[str] = None
+    stale_reason: str | None = None
     created_at: datetime
 
 
 class CaseComparisonWorkspaceOut(BaseModel):
     case_id: int
     outputs: list[CaseComparisonOutputOut] = Field(default_factory=list)
-    current_output: Optional[CaseComparisonOutputOut] = None
+    current_output: CaseComparisonOutputOut | None = None
     stale: bool = False
-    stale_reason: Optional[str] = None
+    stale_reason: str | None = None
 
 
 class AIReview(BaseModel):
@@ -770,12 +791,13 @@ class CaseOut(BaseModel):
     analysis_version: int = 0
     report_version: int = 0
     created_at: datetime
-    deleted_at: Optional[datetime] = None
+    deleted_at: datetime | None = None
+
 
 class ArchivedDocumentRef(BaseModel):
     report_id: str
     filename: str
-    uploaded_at: Optional[datetime] = None
+    uploaded_at: datetime | None = None
 
 
 class CaseOverviewOut(BaseModel):
@@ -792,7 +814,7 @@ class CaseOverviewOut(BaseModel):
     pending_count: int = 0
     blocker_count: int = 0
     latest_action: str = ""
-    latest_action_at: Optional[datetime] = None
+    latest_action_at: datetime | None = None
     legal_document_count: int = 0
     legal_documents: list[ArchivedDocumentRef] = Field(default_factory=list)
 
@@ -807,10 +829,10 @@ class DocumentOut(BaseModel):
     uploaded_at: datetime
     original_filename: str = ""
     mime_type: str = "application/octet-stream"
-    file_size: Optional[int] = None
-    checksum: Optional[str] = None
+    file_size: int | None = None
+    checksum: str | None = None
     storage_provider: str = "legacy_local"
-    storage_key: Optional[str] = None
+    storage_key: str | None = None
     processing_status: str = "uploaded"
     extraction_error: str = ""
     updated_at: datetime
@@ -836,7 +858,7 @@ RedactionSemanticType = Literal[
 class RedactionSemanticEntity(BaseModel):
     text: str = Field(min_length=1, max_length=120)
     type: RedactionSemanticType
-    reason: Optional[str] = Field(default=None, max_length=300)
+    reason: str | None = Field(default=None, max_length=300)
     confidence: float = Field(ge=0, le=1)
 
 
@@ -853,15 +875,15 @@ class RedactionItemCreate(BaseModel):
     confidence: float = 1.0
     rule_code: str = "manual"
     review_status: str = "人工新增"
-    canonical_entity_id: Optional[str] = None
+    canonical_entity_id: str | None = None
 
 
 class RedactionItemUpdate(BaseModel):
-    entity_type: Optional[str] = None
-    replacement: Optional[str] = None
-    action: Optional[str] = None
-    review_status: Optional[str] = None
-    canonical_entity_id: Optional[str] = None
+    entity_type: str | None = None
+    replacement: str | None = None
+    action: str | None = None
+    review_status: str | None = None
+    canonical_entity_id: str | None = None
 
 
 class RedactionConfirm(BaseModel):
@@ -880,7 +902,7 @@ class LLMProviderOption(BaseModel):
     default_model: str
     configured: bool
     key_source: Literal["database", "environment", "none", "unavailable"] = "none"
-    key_hint: Optional[str] = None
+    key_hint: str | None = None
 
 
 class LLMSettingsOut(BaseModel):
@@ -892,7 +914,7 @@ class LLMSettingsOut(BaseModel):
 
 class LLMSettingsUpdate(BaseModel):
     provider: Literal["openai", "claude", "glm", "deepseek", "kimi", "qwen", "doubao", "gemini"]
-    model: Optional[str] = Field(default=None, min_length=1, max_length=160)
+    model: str | None = Field(default=None, min_length=1, max_length=160)
 
 
 class LLMApiKeyUpdate(BaseModel):
@@ -905,7 +927,7 @@ class LLMApiKeyStatus(BaseModel):
     provider: Literal["openai", "claude", "glm", "deepseek", "kimi", "qwen", "doubao", "gemini"]
     configured: bool
     key_source: Literal["database", "environment", "none", "unavailable"]
-    key_hint: Optional[str] = None
+    key_hint: str | None = None
 
 
 class AIExecutionLogOut(BaseModel):
@@ -917,17 +939,18 @@ class AIExecutionLogOut(BaseModel):
     model: str
     latency_ms: int
     success: bool
-    prompt_tokens: Optional[int] = None
-    completion_tokens: Optional[int] = None
-    prompt_version: Optional[str] = None
-    error_code: Optional[str] = None
-    skill_name: Optional[str] = None
-    skill_version: Optional[str] = None
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+    prompt_version: str | None = None
+    error_code: str | None = None
+    skill_name: str | None = None
+    skill_version: str | None = None
     execution_mode: str = "llm"
-    input_digest: Optional[str] = None
-    output_digest: Optional[str] = None
+    input_digest: str | None = None
+    output_digest: str | None = None
     review_status: str = "pending_review"
     created_at: datetime
+
 
 class IntegrationStatusOut(BaseModel):
     code: Literal["llm", "legal_research", "case_retrieval"]
@@ -949,15 +972,15 @@ class IntegrationTestOut(BaseModel):
     provider: str
     latency_ms: int
     message: str
-    error_code: Optional[str] = None
-    advertised_tools: Optional[list[str]] = None
+    error_code: str | None = None
+    advertised_tools: list[str] | None = None
 
 
 class RedactionItemOut(BaseModel):
     id: int
     redaction_id: int
     entity_type: str
-    canonical_entity_id: Optional[str] = None
+    canonical_entity_id: str | None = None
     risk_level: str
     default_action: str
     detection_method: str
@@ -985,10 +1008,10 @@ class RedactionRecordOut(BaseModel):
     analysis_mode: str
     detection_mode: str
     policy: str
-    error_code: Optional[str] = None
-    error_message: Optional[str] = None
+    error_code: str | None = None
+    error_message: str | None = None
     source_material_version: int
-    confirmed_at: Optional[datetime] = None
+    confirmed_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
     source_current: bool = True
@@ -1010,9 +1033,9 @@ class BlockerSchema(BaseModel):
     step: WorkflowStepCode
     severity: Literal["blocking", "warning", "info"]
     message: str
-    entity_type: Optional[str] = None
+    entity_type: str | None = None
     entity_ids: list[int] = Field(default_factory=list)
-    resolution: Optional[str] = None
+    resolution: str | None = None
     details: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -1023,7 +1046,7 @@ class StaleOutputSchema(BaseModel):
     review_status: str
     is_stale: bool
     stale_reason: str
-    stale_at: Optional[datetime] = None
+    stale_at: datetime | None = None
     input_versions: dict[str, int] = Field(default_factory=dict)
     current_versions: dict[str, int] = Field(default_factory=dict)
     required_action: str
@@ -1076,7 +1099,7 @@ class CoverageSchema(BaseModel):
 class NextActionSchema(BaseModel):
     code: str
     label: str
-    entity_type: Optional[str] = None
+    entity_type: str | None = None
     entity_ids: list[int] = Field(default_factory=list)
 
 
@@ -1102,9 +1125,9 @@ class WorkflowStateSchema(BaseModel):
     blockers: list[BlockerSchema] = Field(default_factory=list)
     stale_outputs: list[StaleOutputSchema] = Field(default_factory=list)
     coverage: CoverageSchema
-    next_action: Optional[NextActionSchema] = None
+    next_action: NextActionSchema | None = None
     versions: WorkflowVersionsSchema
-    report_status: Optional[ReportLifecycleStatus] = None
+    report_status: ReportLifecycleStatus | None = None
 
     facts_confirmed: bool = False
     issues_confirmed: bool = False
@@ -1118,7 +1141,7 @@ class WorkspaceAuditSchema(BaseModel):
     """Read-only audit projection for advanced users; no workflow mutation lives here."""
 
     versions: WorkflowVersionsSchema
-    digests: dict[str, Optional[str]] = Field(default_factory=dict)
+    digests: dict[str, str | None] = Field(default_factory=dict)
     operation_ids: list[str] = Field(default_factory=list)
     stale_reasons: list[str] = Field(default_factory=list)
 
@@ -1130,21 +1153,22 @@ class FactSourceOut(BaseModel):
     fact_id: int
     document_id: int
     source_text: str
-    page_number: Optional[int] = None
-    paragraph_index: Optional[int] = None
-    start_offset: Optional[int] = None
-    end_offset: Optional[int] = None
+    page_number: int | None = None
+    paragraph_index: int | None = None
+    start_offset: int | None = None
+    end_offset: int | None = None
     relation_type: str = "support"
     created_at: datetime
     updated_at: datetime
 
+
 class EvidenceUpdate(BaseModel):
-    name: Optional[str] = Field(default=None, min_length=1, max_length=255)
-    category: Optional[str] = Field(default=None, min_length=1, max_length=80)
-    fact_to_prove: Optional[str] = Field(default=None, min_length=1)
-    source_document: Optional[str] = Field(default=None, max_length=255)
-    strength: Optional[str] = Field(default=None, max_length=40)
-    notes: Optional[str] = Field(default=None)
+    name: str | None = Field(default=None, min_length=1, max_length=255)
+    category: str | None = Field(default=None, min_length=1, max_length=80)
+    fact_to_prove: str | None = Field(default=None, min_length=1)
+    source_document: str | None = Field(default=None, max_length=255)
+    strength: str | None = Field(default=None, max_length=40)
+    notes: str | None = Field(default=None)
 
 
 class EvidenceOut(BaseModel):
@@ -1158,6 +1182,7 @@ class EvidenceOut(BaseModel):
     strength: str
     notes: str
 
+
 class AIOutputOut(BaseModel):
     id: int
     case_id: int
@@ -1166,7 +1191,7 @@ class AIOutputOut(BaseModel):
     content: str
     reviewed_content: str = ""
     meta_json: Any
-    work_unit_id: Optional[int] = None
+    work_unit_id: int | None = None
     review_status: str = "待复核"
     version: int = 1
     material_version: int = 0
@@ -1182,15 +1207,15 @@ class AIOutputOut(BaseModel):
 class TraceOut(BaseModel):
     id: int
     case_id: int
-    ai_output_id: Optional[int]
+    ai_output_id: int | None
     ai_suggestion: str
     human_revision: str
     revision_reason: str
     tags: list[str]
-    work_unit_id: Optional[int] = None
+    work_unit_id: int | None = None
     action: str = "人工修改"
     object_type: str = "AI输出"
-    object_id: Optional[int] = None
+    object_id: int | None = None
     created_at: datetime
 
 
@@ -1202,8 +1227,8 @@ class MemoryOut(BaseModel):
     rule_summary: str
     decision_pattern: str
     tags: list[str]
-    source_trace_id: Optional[int]
-    source_work_unit_id: Optional[int] = None
+    source_trace_id: int | None
+    source_work_unit_id: int | None = None
     category: str = "案件经验"
     status: str = "已沉淀"
     review_reason: str = ""
@@ -1223,19 +1248,19 @@ class VersionHistoryEntry(BaseModel):
     entry_type: Literal["generation", "publication"]
     event_type: str
     object_type: str
-    object_id: Optional[int] = None
-    ai_output_id: Optional[int] = None
-    work_unit_id: Optional[int] = None
-    generation_version: Optional[int] = None
-    published_version: Optional[int] = None
-    before_versions: Optional[dict[str, int]] = None
-    after_versions: Optional[dict[str, int]] = None
-    input_versions: Optional[dict[str, int]] = None
-    digest: Optional[str] = None
-    reason: Optional[str] = None
+    object_id: int | None = None
+    ai_output_id: int | None = None
+    work_unit_id: int | None = None
+    generation_version: int | None = None
+    published_version: int | None = None
+    before_versions: dict[str, int] | None = None
+    after_versions: dict[str, int] | None = None
+    input_versions: dict[str, int] | None = None
+    digest: str | None = None
+    reason: str | None = None
     is_current: bool
     is_stale: bool
-    stale_reason: Optional[str] = None
+    stale_reason: str | None = None
     created_at: datetime
 
 
@@ -1251,18 +1276,18 @@ class ReasoningTraceEntry(BaseModel):
     event_id: str
     event_source: Literal["decision_trace", "workflow_event"]
     event_type: str
-    action: Optional[str] = None
-    object_type: Optional[str] = None
-    object_id: Optional[int] = None
-    ai_output_id: Optional[int] = None
-    work_unit_id: Optional[int] = None
-    ai_suggestion: Optional[str] = None
-    human_revision: Optional[str] = None
-    revision_reason: Optional[str] = None
-    tags: Optional[list[str]] = None
-    before_versions: Optional[dict[str, int]] = None
-    after_versions: Optional[dict[str, int]] = None
-    input_versions: Optional[dict[str, int]] = None
+    action: str | None = None
+    object_type: str | None = None
+    object_id: int | None = None
+    ai_output_id: int | None = None
+    work_unit_id: int | None = None
+    ai_suggestion: str | None = None
+    human_revision: str | None = None
+    revision_reason: str | None = None
+    tags: list[str] | None = None
+    before_versions: dict[str, int] | None = None
+    after_versions: dict[str, int] | None = None
+    input_versions: dict[str, int] | None = None
     created_at: datetime
 
 
@@ -1282,6 +1307,7 @@ class WorkRecordOut(BaseModel):
     record_type: str
     created_at: datetime
 
+
 class TodoOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -1292,6 +1318,7 @@ class TodoOut(BaseModel):
     priority: str
     completed: bool
     created_at: datetime
+
 
 class FollowUpOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -1304,6 +1331,7 @@ class FollowUpOut(BaseModel):
     stage: str
     created_at: datetime
 
+
 class WorkUnitOut(BaseModel):
     id: int
     case_id: int
@@ -1314,11 +1342,11 @@ class WorkUnitOut(BaseModel):
     description: str
     input_json: Any
     output_json: Any
-    ai_output_id: Optional[int]
-    parent_issue_id: Optional[int] = None
+    ai_output_id: int | None
+    parent_issue_id: int | None = None
     version: int = 1
     reviewer: str
-    reviewed_at: Optional[datetime]
+    reviewed_at: datetime | None
     created_at: datetime
     updated_at: datetime
 
@@ -1326,7 +1354,7 @@ class WorkUnitOut(BaseModel):
 class FactOut(BaseModel):
     id: int
     case_id: int
-    work_unit_id: Optional[int]
+    work_unit_id: int | None
     category: str
     ai_fact: str
     human_fact: str
@@ -1342,7 +1370,7 @@ class FactOut(BaseModel):
 class IssueOut(BaseModel):
     id: int
     case_id: int
-    work_unit_id: Optional[int]
+    work_unit_id: int | None
     title: str
     description: str
     analysis_hint: str
@@ -1370,7 +1398,7 @@ class WorkspaceSchema(BaseModel):
     ai_outputs: list[AIOutputOut] = Field(default_factory=list)
     traces: list[TraceOut] = Field(default_factory=list)
     memory_candidates: list[MemoryOut] = Field(default_factory=list)
-    legal_research: Optional[LegalResearchWorkspaceOut] = None
+    legal_research: LegalResearchWorkspaceOut | None = None
     facts_adopted: bool = False
     issues_adopted: bool = False
     workflow_state: WorkflowStateSchema
@@ -1409,50 +1437,50 @@ class EvidenceArtifactCreate(BaseModel):
     artifact_type: EvidenceArtifactType
     title: str = Field(default="", max_length=255)
     source_type: EvidenceSourceType = "upload"
-    original_filename: Optional[str] = Field(default=None, max_length=255)
-    mime_type: Optional[str] = Field(default=None, max_length=150)
-    size: Optional[int] = Field(default=None, ge=0)
-    duration: Optional[float] = Field(default=None, ge=0)
-    dimensions: Optional[str] = Field(default=None, max_length=40)
-    source_sha256: Optional[str] = Field(default=None, max_length=64)
-    derived_sha256: Optional[str] = Field(default=None, max_length=64)
+    original_filename: str | None = Field(default=None, max_length=255)
+    mime_type: str | None = Field(default=None, max_length=150)
+    size: int | None = Field(default=None, ge=0)
+    duration: float | None = Field(default=None, ge=0)
+    dimensions: str | None = Field(default=None, max_length=40)
+    source_sha256: str | None = Field(default=None, max_length=64)
+    derived_sha256: str | None = Field(default=None, max_length=64)
     storage_policy: EvidenceStoragePolicy = "browser_only"
     confidentiality_level: str = Field(default="standard", max_length=40)
     status: EvidenceStatus = "pending_review"
-    model_hash: Optional[str] = Field(default=None, max_length=64)
-    engine: Optional[str] = Field(default=None, max_length=120)
+    model_hash: str | None = Field(default=None, max_length=64)
+    engine: str | None = Field(default=None, max_length=120)
     # JSON-serializable engine response / metrics (provider, mode, range, ...). NOT raw media.
-    payload: Optional[Any] = None
+    payload: Any | None = None
     created_by: str = Field(default="system", max_length=120)
     # Optional idempotency handle: when provided and an artifact with the same
     # (case_id, source_sha256, payload.operation_id) already exists, it is returned.
-    operation_id: Optional[str] = Field(default=None, max_length=120)
+    operation_id: str | None = Field(default=None, max_length=120)
 
 
 class EvidenceArtifactOut(BaseModel):
     schema_version: str = EVIDENCE_SCHEMA_VERSION
     id: int
-    case_id: Optional[int] = None
+    case_id: int | None = None
     artifact_type: str
     title: str
     source_type: str
-    original_filename: Optional[str] = None
-    mime_type: Optional[str] = None
-    size: Optional[int] = None
-    duration: Optional[float] = None
-    dimensions: Optional[str] = None
-    source_sha256: Optional[str] = None
-    derived_sha256: Optional[str] = None
+    original_filename: str | None = None
+    mime_type: str | None = None
+    size: int | None = None
+    duration: float | None = None
+    dimensions: str | None = None
+    source_sha256: str | None = None
+    derived_sha256: str | None = None
     storage_policy: str
     confidentiality_level: str
     status: str
-    model_hash: Optional[str] = None
-    engine: Optional[str] = None
-    payload: Optional[Any] = None
+    model_hash: str | None = None
+    engine: str | None = None
+    payload: Any | None = None
     created_by: str
     created_at: datetime
     updated_at: datetime
-    deleted_at: Optional[datetime] = None
+    deleted_at: datetime | None = None
 
 
 class EvidenceReviewCreate(BaseModel):
@@ -1492,12 +1520,12 @@ class EvidenceDerivationOut(BaseModel):
     parent_artifact_id: int
     child_artifact_id: int
     operation: str
-    tool_name: Optional[str] = None
-    tool_version: Optional[str] = None
-    model_hash: Optional[str] = None
-    parameters: Optional[Any] = None
+    tool_name: str | None = None
+    tool_version: str | None = None
+    model_hash: str | None = None
+    parameters: Any | None = None
     started_at: datetime
-    completed_at: Optional[datetime] = None
+    completed_at: datetime | None = None
 
 
 class EvidenceLineageOut(BaseModel):

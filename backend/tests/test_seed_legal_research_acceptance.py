@@ -130,17 +130,21 @@ def test_seed_is_idempotent_covers_every_issue_and_unlocks_analysis(
     )
     db.add(unit)
     db.commit()
-    monkeypatch.setattr(main, "legal_analysis", lambda *_args: {
-        "core_conclusion": "虚构结论",
-        "risk_level": "中",
-        "main_reasons": ["虚构理由"],
-        "legal_directions": ["模型分析方向"],
-        "counter_arguments": [],
-        "uncertainties": [],
-        "evidence_needs": [],
-        "next_actions": [],
-        "confidence": "中",
-    })
+    monkeypatch.setattr(
+        main,
+        "legal_analysis",
+        lambda *_args: {
+            "core_conclusion": "虚构结论",
+            "risk_level": "中",
+            "main_reasons": ["虚构理由"],
+            "legal_directions": ["模型分析方向"],
+            "counter_arguments": [],
+            "uncertainties": [],
+            "evidence_needs": [],
+            "next_actions": [],
+            "confidence": "中",
+        },
+    )
     main.run_ai_legal_analysis(db, case, unit)
     analysis = db.get(models.AIOutput, unit.ai_output_id)
     assert analysis is not None

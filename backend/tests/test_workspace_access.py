@@ -7,7 +7,6 @@ from fastapi.testclient import TestClient
 
 from app import main
 
-
 PRODUCTION_SECURITY = {
     "LEXFLOW_ENV": "production",
     "LEXFLOW_ACCESS_TOKEN": "workspace-secret-at-least-24",

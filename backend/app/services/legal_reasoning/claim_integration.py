@@ -17,16 +17,15 @@ Design:
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Iterable
 
 from ...skills.litigation.claim_analysis_v1 import (
     ClaimAnalysisContext,
-    ClaimAnalysisSkillV1,
     ClaimAnalysisResult,
+    ClaimAnalysisSkillV1,
 )
 from ...skills.litigation.claim_frameworks import DEFAULT_CLAIM_FRAMEWORK_REGISTRY
-from .frameworks.base import LegalFrameworkDefinition
 from .schemas import ContractReasoningCandidate
 
 # Map CG contract ClaimType → broad request category used by Claim Skill.
@@ -164,9 +163,7 @@ def filter_candidate_by_claims(
 
     kept_claim_key_set = {claim.claim_key for claim in filtered_claims}
 
-    filtered_links = [
-        link for link in candidate.fact_links if link.claim_key in kept_claim_key_set
-    ]
+    filtered_links = [link for link in candidate.fact_links if link.claim_key in kept_claim_key_set]
     filtered_nodes = [
         node for node in candidate.issue_nodes if node.claim_key in kept_claim_key_set
     ]

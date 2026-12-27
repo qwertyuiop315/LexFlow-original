@@ -8,9 +8,8 @@ from sqlalchemy.orm import Session
 
 from .. import models, schemas
 from ..utils import from_json, split_tags
+from .legal_research.service import RESEARCH_PUBLISHED_EVENT, LegalResearchService
 from .workflow.stale import collect_stale_outputs
-from .legal_research.service import LegalResearchService, RESEARCH_PUBLISHED_EVENT
-
 
 VERSION_EVENTS = {
     "MATERIAL_VERSION_ADVANCED": ("material", "material_version"),
@@ -97,13 +96,10 @@ def get_version_history(
         report_version=case.report_version,
     )
     stale_by_key = {
-        (item.entity_type, item.entity_id): item
-        for item in collect_stale_outputs(db, case)
+        (item.entity_type, item.entity_id): item for item in collect_stale_outputs(db, case)
     }
     entries: list[_SortableEntry] = []
-    outputs = db.query(models.AIOutput).filter(
-        models.AIOutput.case_id == case.id
-    ).all()
+    outputs = db.query(models.AIOutput).filter(models.AIOutput.case_id == case.id).all()
     latest_output_ids: dict[tuple[int | None, str], int] = {}
     for output in sorted(outputs, key=lambda item: (item.version or 0, item.id or 0)):
         latest_output_ids[(output.work_unit_id, output.output_type)] = output.id
@@ -138,19 +134,16 @@ def get_version_history(
                 "report_version",
             ),
         }.get(object_type, ("material_version", "fact_version", "issue_version"))
-        changed_axes = [
-            key for key in compared_axes
-            if input_versions[key] != getattr(case, key)
-        ]
-        latest_generation = latest_output_ids[(output.work_unit_id, output.output_type)] == output.id
+        changed_axes = [key for key in compared_axes if input_versions[key] != getattr(case, key)]
+        latest_generation = (
+            latest_output_ids[(output.work_unit_id, output.output_type)] == output.id
+        )
         stale_reason = stale.stale_reason if stale else None
         if not latest_generation:
             stale_reason = "generation_superseded"
         elif changed_axes and not stale_reason:
             stale_reason = (
-                f"{changed_axes[0]}_changed"
-                if len(changed_axes) == 1
-                else "input_versions_changed"
+                f"{changed_axes[0]}_changed" if len(changed_axes) == 1 else "input_versions_changed"
             )
         is_current = latest_generation and not changed_axes and stale is None
         value = schemas.VersionHistoryEntry(
@@ -162,7 +155,9 @@ def get_version_history(
             ai_output_id=output.id,
             work_unit_id=output.work_unit_id,
             generation_version=output.version,
-            published_version=published_version if published_version and published_version > 0 else None,
+            published_version=published_version
+            if published_version and published_version > 0
+            else None,
             input_versions=input_versions,
             is_current=is_current,
             is_stale=not is_current,
@@ -171,18 +166,28 @@ def get_version_history(
         )
         entries.append(_SortableEntry(output.created_at, 0, output.id, value))
 
-    events = db.query(models.WorkflowEvent).filter(
-        models.WorkflowEvent.case_id == case.id,
-        models.WorkflowEvent.event_type.in_({*VERSION_EVENTS, RESEARCH_PUBLISHED_EVENT}),
-    ).all()
+    events = (
+        db.query(models.WorkflowEvent)
+        .filter(
+            models.WorkflowEvent.case_id == case.id,
+            models.WorkflowEvent.event_type.in_({*VERSION_EVENTS, RESEARCH_PUBLISHED_EVENT}),
+        )
+        .all()
+    )
     for event in events:
         if event.event_type == RESEARCH_PUBLISHED_EVENT:
             payload = from_json(event.payload_json, {})
             run_id = _int(payload.get("run_id"))
-            run = db.query(models.LegalResearchRun).filter(
-                models.LegalResearchRun.id == run_id,
-                models.LegalResearchRun.case_id == case.id,
-            ).first() if run_id else None
+            run = (
+                db.query(models.LegalResearchRun)
+                .filter(
+                    models.LegalResearchRun.id == run_id,
+                    models.LegalResearchRun.case_id == case.id,
+                )
+                .first()
+                if run_id
+                else None
+            )
             published_version = _int(payload.get("new_version"))
             current_run = LegalResearchService(db).get_current_published_run(case)
             is_current = bool(run and current_run and run.id == current_run.id)
@@ -200,7 +205,9 @@ def get_version_history(
                 reason=str(payload.get("reason") or "") or None,
                 is_current=is_current,
                 is_stale=not is_current,
-                stale_reason=None if is_current else (run.stale_reason if run else "legal_research_version_superseded"),
+                stale_reason=None
+                if is_current
+                else (run.stale_reason if run else "legal_research_version_superseded"),
                 created_at=event.created_at,
             )
             entries.append(_SortableEntry(event.created_at, 1, event.id, value))
@@ -219,7 +226,9 @@ def get_version_history(
             object_id=object_id,
             ai_output_id=_int(payload.get("report_id")) if object_type == "report" else None,
             generation_version=None,
-            published_version=published_version if published_version and published_version > 0 else None,
+            published_version=published_version
+            if published_version and published_version > 0
+            else None,
             before_versions=before,
             after_versions=after,
             input_versions=_versions(payload),
@@ -242,7 +251,7 @@ def get_version_history(
         page=page,
         page_size=page_size,
         total=len(entries),
-        items=[item.value for item in entries[start:start + page_size]],
+        items=[item.value for item in entries[start : start + page_size]],
     )
 
 
@@ -254,9 +263,7 @@ def get_reasoning_trace(
     page_size: int,
 ) -> schemas.ReasoningTracePage:
     entries: list[_SortableEntry] = []
-    traces = db.query(models.DecisionTrace).filter(
-        models.DecisionTrace.case_id == case.id
-    ).all()
+    traces = db.query(models.DecisionTrace).filter(models.DecisionTrace.case_id == case.id).all()
     for trace in traces:
         value = schemas.ReasoningTraceEntry(
             event_id=f"decision_trace:{trace.id}",
@@ -275,10 +282,14 @@ def get_reasoning_trace(
         )
         entries.append(_SortableEntry(trace.created_at, 1, trace.id, value))
 
-    events = db.query(models.WorkflowEvent).filter(
-        models.WorkflowEvent.case_id == case.id,
-        models.WorkflowEvent.event_type.in_({*VERSION_EVENTS, RESEARCH_PUBLISHED_EVENT}),
-    ).all()
+    events = (
+        db.query(models.WorkflowEvent)
+        .filter(
+            models.WorkflowEvent.case_id == case.id,
+            models.WorkflowEvent.event_type.in_({*VERSION_EVENTS, RESEARCH_PUBLISHED_EVENT}),
+        )
+        .all()
+    )
     for event in events:
         if event.event_type == RESEARCH_PUBLISHED_EVENT:
             payload = from_json(event.payload_json, {})
@@ -330,5 +341,5 @@ def get_reasoning_trace(
         page=page,
         page_size=page_size,
         total=len(entries),
-        items=[item.value for item in entries[start:start + page_size]],
+        items=[item.value for item in entries[start : start + page_size]],
     )

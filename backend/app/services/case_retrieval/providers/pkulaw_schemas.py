@@ -2,13 +2,12 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Iterable
+from typing import Any
 
 from pydantic import ValidationError
 
 from ..errors import INVALID_PROVIDER_RESULT, CaseRetrievalError
 from ..schemas import CaseSearchRequest, ProviderCaseRecord
-
 
 # The official case services are MCP servers.  Their concrete tool names are
 # server metadata, not a LexFlow-owned contract, so production uses discovery
@@ -24,7 +23,8 @@ def resolve_case_search_tool(tools: list[dict[str, Any]]) -> tuple[str, dict[str
         if not isinstance(name, str) or not name.strip():
             continue
         text = " ".join(
-            value for value in (name, tool.get("title"), tool.get("description"))
+            value
+            for value in (name, tool.get("title"), tool.get("description"))
             if isinstance(value, str)
         ).lower()
         score = 0
@@ -34,7 +34,10 @@ def resolve_case_search_tool(tools: list[dict[str, Any]]) -> tuple[str, dict[str
             score += 20
         if any(token in text for token in ("search", "检索", "查询")):
             score += 10
-        if any(token in text for token in ("detail", "详情", "全文", "by_id", "get_case")) and score < 100:
+        if (
+            any(token in text for token in ("detail", "详情", "全文", "by_id", "get_case"))
+            and score < 100
+        ):
             score -= 15
         if score > 0:
             candidates.append((score, name.strip(), tool))
@@ -58,12 +61,16 @@ def build_search_arguments(
     # Legacy get_case_list accepted title/fulltext and case filters.  Modern
     # PKULaw MCP services expose their input schema through tools/list; use it
     # to choose an exact query field without guessing unsupported parameters.
-    terms = list(dict.fromkeys([
-        *request.base_terms,
-        *request.ai_suggested_terms,
-        *request.confirmed_terms,
-        *request.legal_relationships,
-    ]))
+    terms = list(
+        dict.fromkeys(
+            [
+                *request.base_terms,
+                *request.ai_suggested_terms,
+                *request.confirmed_terms,
+                *request.legal_relationships,
+            ]
+        )
+    )
     # ``get_case_list`` treats ``title`` as a relatively strict title/案由
     # condition.  An issue title (for example “公司以不能胜任工作为由解除劳动
     # 合同是否违法”) is not an official case title and using it here regularly
@@ -143,7 +150,11 @@ def _search_title(request: CaseSearchRequest, terms: list[str]) -> str:
     if case_type:
         return case_type
     cause = (request.cause_of_action or "").strip()
-    if cause and len(cause) <= 32 and not any(marker in cause for marker in ("是否", "？", "?", "。")):
+    if (
+        cause
+        and len(cause) <= 32
+        and not any(marker in cause for marker in ("是否", "？", "?", "。"))
+    ):
         return cause
     return next((term for term in terms if len(term) <= 32), "")
 
@@ -192,8 +203,10 @@ def _search_fulltext(request: CaseSearchRequest, terms: list[str]) -> str:
     # A short explicit term can be useful when the workflow has already
     # distilled one.  Do not pass long issue questions or raw fact paragraphs.
     candidates.extend(
-        term for term in terms
-        if 2 <= len(term) <= 32 and not any(marker in term for marker in ("是否", "？", "?", "。", "；"))
+        term
+        for term in terms
+        if 2 <= len(term) <= 32
+        and not any(marker in term for marker in ("是否", "？", "?", "。", "；"))
     )
     deduplicated = list(dict.fromkeys(item.strip() for item in candidates if item and item.strip()))
     return " ".join(deduplicated[:8])
@@ -264,7 +277,17 @@ def _to_record(row: dict[str, Any], *, provider_name: str) -> ProviderCaseRecord
                 return row[name]
         return None
 
-    provider_record_id = value("provider_record_id", "record_id", "case_id", "doc_id", "gid", "id", "CaseFlag", "唯一标识", "文书ID")
+    provider_record_id = value(
+        "provider_record_id",
+        "record_id",
+        "case_id",
+        "doc_id",
+        "gid",
+        "id",
+        "CaseFlag",
+        "唯一标识",
+        "文书ID",
+    )
     if provider_record_id is None:
         raise ValueError("案例缺少 provider record id。")
     return ProviderCaseRecord(
@@ -272,18 +295,43 @@ def _to_record(row: dict[str, Any], *, provider_name: str) -> ProviderCaseRecord
         provider_record_id=str(provider_record_id),
         case_name=_string(value("case_name", "Title", "title", "name", "案件名称", "文书名称")),
         case_number=_string(value("case_number", "CaseFlag", "case_no", "doc_no", "案号")),
-        court_name=_string(value("court_name", "LastInstanceCourt", "Court", "court", "courthouse_name", "法院", "审理法院")),
+        court_name=_string(
+            value(
+                "court_name",
+                "LastInstanceCourt",
+                "Court",
+                "court",
+                "courthouse_name",
+                "法院",
+                "审理法院",
+            )
+        ),
         court_level=_string(value("court_level", "法院层级")),
         jurisdiction=_string(value("jurisdiction", "地区", "地域")),
-        document_type=_join(value("document_type", "DocumentAttr", "doc_type", "文书类型", "案件类型")),
+        document_type=_join(
+            value("document_type", "DocumentAttr", "doc_type", "文书类型", "案件类型")
+        ),
         cause_of_action=_join(value("cause_of_action", "Category", "cause", "案由")),
-        procedure=_join(value("procedure", "TrialStep", "审级", "审理程序")) or _string(value("CaseClassName")),
-        judgment_date=_string(value("judgment_date", "LastInstanceDate", "judgmentDate", "decision_date", "裁判日期", "日期")),
+        procedure=_join(value("procedure", "TrialStep", "审级", "审理程序"))
+        or _string(value("CaseClassName")),
+        judgment_date=_string(
+            value(
+                "judgment_date",
+                "LastInstanceDate",
+                "judgmentDate",
+                "decision_date",
+                "裁判日期",
+                "日期",
+            )
+        ),
         # The provider's ``RefereeResult`` is often a full judgment excerpt,
         # while the normalized persistence field is a short outcome label.
         # Preserve the original text verbatim in the source excerpt below and
         # keep this display field within the established database contract.
-        outcome=_short_text(value("outcome", "RefereeResult", "referee_result", "result", "裁判结果", "判决结果"), 255),
+        outcome=_short_text(
+            value("outcome", "RefereeResult", "referee_result", "result", "裁判结果", "判决结果"),
+            255,
+        ),
         facts_summary=_case_summary(row),
         issue=_string(value("issue", "ControversialFocus", "issues", "争点", "争议焦点")),
         reasoning_excerpt=_case_reasoning(row),
@@ -309,7 +357,11 @@ def _short_text(value: Any, maximum: int) -> str | None:
 
 def _join(value: Any) -> str | None:
     if isinstance(value, list):
-        values = [str(item).strip() for item in value if item not in (None, "") and not isinstance(item, (dict, list))]
+        values = [
+            str(item).strip()
+            for item in value
+            if item not in (None, "") and not isinstance(item, (dict, list))
+        ]
         return "；".join(values) if values else None
     return _string(value)
 
@@ -318,10 +370,40 @@ def _case_reasoning(row: dict[str, Any]) -> str | None:
     # Preserve generic provider fields verbatim.  The official PKULaw case
     # response gets labeled sections so the audit/source view can distinguish
     # fact finding, focus, reasoning, basis, and result.
-    if not any(name in row for name in ("Identified", "identified", "RefereeBasis", "referee_basis", "ControversialFocus", "controversial_focus", "RefereeResult", "referee_result")):
-        return _string(next((row.get(name) for name in ("reasoning_excerpt", "reasoning", "裁判理由", "裁判说理") if row.get(name) not in (None, "")), None))
+    if not any(
+        name in row
+        for name in (
+            "Identified",
+            "identified",
+            "RefereeBasis",
+            "referee_basis",
+            "ControversialFocus",
+            "controversial_focus",
+            "RefereeResult",
+            "referee_result",
+        )
+    ):
+        return _string(
+            next(
+                (
+                    row.get(name)
+                    for name in ("reasoning_excerpt", "reasoning", "裁判理由", "裁判说理")
+                    if row.get(name) not in (None, "")
+                ),
+                None,
+            )
+        )
     parts = []
-    focus = _string(next((row.get(name) for name in ("ControversialFocus", "controversial_focus") if row.get(name) not in (None, "")), None))
+    focus = _string(
+        next(
+            (
+                row.get(name)
+                for name in ("ControversialFocus", "controversial_focus")
+                if row.get(name) not in (None, "")
+            ),
+            None,
+        )
+    )
     if focus:
         parts.append(f"争议焦点：{focus}")
     for label, names in (
@@ -337,8 +419,28 @@ def _case_reasoning(row: dict[str, Any]) -> str | None:
 
 
 def _case_summary(row: dict[str, Any]) -> str | None:
-    if not any(name in row for name in ("Ascertain", "ascertain", "CaseGrade", "case_grade", "Category", "category", "Core")):
-        return _string(next((row.get(name) for name in ("facts_summary", "fact_summary", "facts", "事实摘要", "案情摘要") if row.get(name) not in (None, "")), None))
+    if not any(
+        name in row
+        for name in (
+            "Ascertain",
+            "ascertain",
+            "CaseGrade",
+            "case_grade",
+            "Category",
+            "category",
+            "Core",
+        )
+    ):
+        return _string(
+            next(
+                (
+                    row.get(name)
+                    for name in ("facts_summary", "fact_summary", "facts", "事实摘要", "案情摘要")
+                    if row.get(name) not in (None, "")
+                ),
+                None,
+            )
+        )
     parts = []
     for label, names in (
         ("参照级别", ("CaseGrade", "case_grade")),

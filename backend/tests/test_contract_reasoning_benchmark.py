@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from app.services.legal_reasoning.benchmark import (
     CONTRACT_REASONING_BENCHMARK_CASES,
-    ContractReasoningBenchmarkRunner,
     V3_FAILED_CASE_KEYS,
+    ContractReasoningBenchmarkRunner,
     benchmark_suite,
 )
 from app.services.legal_reasoning.benchmark.environment import build_environment_fingerprint
@@ -13,7 +13,11 @@ from app.services.legal_reasoning.errors import PROVIDER_UNAVAILABLE, LegalReaso
 from app.services.legal_reasoning.providers.fake_reasoning import FakeReasoningProvider
 from app.services.legal_reasoning.providers.glm_reasoning import GLMReasoningProvider
 from scripts.run_contract_reasoning_benchmark import _provider_environment
-from tests.test_legal_reasoning_real_providers import StubTransport, controlled_draft_payload, external_request
+from tests.test_legal_reasoning_real_providers import (
+    StubTransport,
+    controlled_draft_payload,
+    external_request,
+)
 
 
 def test_benchmark_has_twenty_fictional_cases_with_balanced_categories() -> None:
@@ -35,7 +39,9 @@ def test_benchmark_has_twenty_fictional_cases_with_balanced_categories() -> None
 
 
 def test_benchmark_runner_scores_all_cases_without_database_or_network() -> None:
-    report = ContractReasoningBenchmarkRunner(FakeReasoningProvider()).run(execution_mode="reference_validation")
+    report = ContractReasoningBenchmarkRunner(FakeReasoningProvider()).run(
+        execution_mode="reference_validation"
+    )
 
     assert report.overall.case_count == 20
     assert report.overall.valid_case_count == 20
@@ -139,7 +145,9 @@ def test_environment_fingerprint_is_stable_and_case_set_sensitive() -> None:
     }
     first = build_environment_fingerprint(cases=CONTRACT_REASONING_BENCHMARK_CASES[:1], **kwargs)
     second = build_environment_fingerprint(cases=CONTRACT_REASONING_BENCHMARK_CASES[:1], **kwargs)
-    different = build_environment_fingerprint(cases=CONTRACT_REASONING_BENCHMARK_CASES[:2], **kwargs)
+    different = build_environment_fingerprint(
+        cases=CONTRACT_REASONING_BENCHMARK_CASES[:2], **kwargs
+    )
 
     assert first == second
     assert first.fingerprint_sha256 != different.fingerprint_sha256
@@ -156,7 +164,9 @@ def test_failed_cases_and_full_suites_are_fixed_and_ordered() -> None:
     assert full == CONTRACT_REASONING_BENCHMARK_CASES
 
 
-def test_benchmark_cli_loads_provider_env_without_overriding_explicit_values(tmp_path, monkeypatch) -> None:
+def test_benchmark_cli_loads_provider_env_without_overriding_explicit_values(
+    tmp_path, monkeypatch
+) -> None:
     env_file = tmp_path / ".env"
     env_file.write_text(
         "ZHIPU_API_KEY=from-file\nZHIPU_MODEL=from-file-model\n",
@@ -172,24 +182,40 @@ def test_benchmark_cli_loads_provider_env_without_overriding_explicit_values(tmp
 
 
 def test_provider_failure_taxonomy_distinguishes_infrastructure_and_output_failures() -> None:
-    assert classify_provider_failure(
-        "legal_reasoning_provider_unavailable", {"error_type": "gaierror"}
-    ) == "dns_resolution"
-    assert classify_provider_failure(
-        "legal_reasoning_provider_authentication_failed", {"remote_status": 401}
-    ) == "authentication"
-    assert classify_provider_failure(
-        "legal_reasoning_provider_authentication_failed", {"remote_status": 403}
-    ) == "authorization"
-    assert classify_provider_failure(
-        "legal_reasoning_provider_unavailable", {"remote_status": 503}
-    ) == "provider_5xx"
-    assert classify_provider_failure(
-        "legal_reasoning_provider_invalid_response", {"validation_stage": "json_schema"}
-    ) == "response_schema"
-    assert classify_provider_failure(
-        "legal_reasoning_provider_invalid_response", {"validation_stage": "provider_reference"}
-    ) == "response_reference"
+    assert (
+        classify_provider_failure(
+            "legal_reasoning_provider_unavailable", {"error_type": "gaierror"}
+        )
+        == "dns_resolution"
+    )
+    assert (
+        classify_provider_failure(
+            "legal_reasoning_provider_authentication_failed", {"remote_status": 401}
+        )
+        == "authentication"
+    )
+    assert (
+        classify_provider_failure(
+            "legal_reasoning_provider_authentication_failed", {"remote_status": 403}
+        )
+        == "authorization"
+    )
+    assert (
+        classify_provider_failure("legal_reasoning_provider_unavailable", {"remote_status": 503})
+        == "provider_5xx"
+    )
+    assert (
+        classify_provider_failure(
+            "legal_reasoning_provider_invalid_response", {"validation_stage": "json_schema"}
+        )
+        == "response_schema"
+    )
+    assert (
+        classify_provider_failure(
+            "legal_reasoning_provider_invalid_response", {"validation_stage": "provider_reference"}
+        )
+        == "response_reference"
+    )
 
 
 def test_benchmark_report_includes_controlled_builder_diagnostics() -> None:
@@ -198,7 +224,11 @@ def test_benchmark_report_includes_controlled_builder_diagnostics() -> None:
     payload["claims"][0]["element_assessments"].pop()
     provider = GLMReasoningProvider(
         StubTransport(
-            {"choices": [{"message": {"content": __import__("json").dumps(payload, ensure_ascii=False)}}]}
+            {
+                "choices": [
+                    {"message": {"content": __import__("json").dumps(payload, ensure_ascii=False)}}
+                ]
+            }
         ),
         model_name="mock-model",
     )
@@ -218,4 +248,7 @@ def test_benchmark_report_includes_controlled_builder_diagnostics() -> None:
     }
     assert "rule=element_assessment_count_mismatch" in markdown
     assert "path=claims[0].element_assessments" in markdown
-    assert 'builder_details={"actual_count":5,"claim_type":"BREACH_DAMAGES","expected_count":6}' in markdown
+    assert (
+        'builder_details={"actual_count":5,"claim_type":"BREACH_DAMAGES","expected_count":6}'
+        in markdown
+    )

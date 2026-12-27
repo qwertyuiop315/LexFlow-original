@@ -13,7 +13,6 @@ from app.services.legal_research.schemas import LegalSearchRequest
 from app.services.outbound_guard import exposed_identifiers
 from app.services.redaction import ENTITY_POLICIES, RedactionService
 
-
 SAFE_TEXTS = [
     "联系电话【手机号_001】",
     "身份证号：【身份证号_001】，银行卡号 【银行卡_002】",
@@ -45,7 +44,10 @@ def test_redacted_text_is_not_mistaken_for_a_real_identifier(text: str) -> None:
     guard_case_search(CaseSearchRequest(abstract_facts=[text]))
     guard_law_search(
         LegalSearchRequest(
-            case_type="合同纠纷", issue_title="退款义务", abstract_facts=[text], confirmed_terms=["退款"]
+            case_type="合同纠纷",
+            issue_title="退款义务",
+            abstract_facts=[text],
+            confirmed_terms=["退款"],
         )
     )
 
@@ -58,7 +60,10 @@ def test_real_identifiers_are_blocked_in_both_searches(text: str, kind: str) -> 
     with pytest.raises(LegalResearchError) as law_error:
         guard_law_search(
             LegalSearchRequest(
-                case_type="合同纠纷", issue_title="退款义务", abstract_facts=[text], confirmed_terms=["退款"]
+                case_type="合同纠纷",
+                issue_title="退款义务",
+                abstract_facts=[text],
+                confirmed_terms=["退款"],
             )
         )
     for error in (case_error.value, law_error.value):

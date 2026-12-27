@@ -148,7 +148,10 @@ def test_factory_uses_server_tool_discovery_by_default():
 def test_provider_explains_case_mcp_authentication_failure_without_exposing_token():
     class AuthenticationFailingTransport:
         def list_tools(self):
-            from app.services.legal_research.errors import LegalResearchError, MCP_AUTHENTICATION_FAILED
+            from app.services.legal_research.errors import (
+                MCP_AUTHENTICATION_FAILED,
+                LegalResearchError,
+            )
 
             raise LegalResearchError(
                 MCP_AUTHENTICATION_FAILED,
@@ -173,13 +176,26 @@ def test_provider_explains_case_mcp_authentication_failure_without_exposing_toke
 def test_provider_retries_real_case_search_with_distinct_shared_token_after_authentication_failure():
     class PrimaryTransport:
         def list_tools(self):
-            from app.services.legal_research.errors import LegalResearchError, MCP_AUTHENTICATION_FAILED
+            from app.services.legal_research.errors import (
+                MCP_AUTHENTICATION_FAILED,
+                LegalResearchError,
+            )
 
-            raise LegalResearchError(MCP_AUTHENTICATION_FAILED, "authentication failed", status_code=401)
+            raise LegalResearchError(
+                MCP_AUTHENTICATION_FAILED, "authentication failed", status_code=401
+            )
 
     class SharedTransport:
         def list_tools(self):
-            return [{"name": "search_case", "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}, "size": {"type": "integer"}}}}]
+            return [
+                {
+                    "name": "search_case",
+                    "inputSchema": {
+                        "type": "object",
+                        "properties": {"text": {"type": "string"}, "size": {"type": "integer"}},
+                    },
+                }
+            ]
 
         def call_tool(self, tool_name, arguments, *, timeout_seconds=None):
             assert tool_name == "search_case"
@@ -213,7 +229,9 @@ def test_factory_rejects_fake_provider_when_environment_forbids_demo_cases():
 
 def test_parser_accepts_structured_mcp_text_and_maps_only_returned_fields():
     result = {
-        "content": [{"type": "text", "text": json.dumps({"records": [case_row()]}, ensure_ascii=False)}]
+        "content": [
+            {"type": "text", "text": json.dumps({"records": [case_row()]}, ensure_ascii=False)}
+        ]
     }
     records = parse_search_result(result, provider_name="PKULAW_CASE_MCP")
     assert len(records) == 1
@@ -240,7 +258,11 @@ def test_parser_accepts_official_pkulaw_structured_content_contract():
 
 def test_parser_accepts_official_semantic_case_lowercase_fields():
     records = parse_search_result(
-        {"content": [{"type": "text", "text": json.dumps([semantic_case_row()], ensure_ascii=False)}]},
+        {
+            "content": [
+                {"type": "text", "text": json.dumps([semantic_case_row()], ensure_ascii=False)}
+            ]
+        },
         provider_name="PKULAW_CASE_MCP",
     )
 
@@ -268,11 +290,16 @@ def test_parser_keeps_long_provider_outcome_as_excerpt_without_breaking_record_c
 
 def test_parser_rejects_unstructured_prose_and_missing_record_id():
     with pytest.raises(CaseRetrievalError) as caught:
-        parse_search_result({"content": [{"type": "text", "text": "这不是结构化案例结果"}]}, provider_name="PKULAW_CASE_MCP")
+        parse_search_result(
+            {"content": [{"type": "text", "text": "这不是结构化案例结果"}]},
+            provider_name="PKULAW_CASE_MCP",
+        )
     assert caught.value.code == INVALID_PROVIDER_RESULT
 
     with pytest.raises(CaseRetrievalError) as caught:
-        parse_search_result({"records": [case_row(gid=None, id=None)]}, provider_name="PKULAW_CASE_MCP")
+        parse_search_result(
+            {"records": [case_row(gid=None, id=None)]}, provider_name="PKULAW_CASE_MCP"
+        )
     assert caught.value.code == INVALID_PROVIDER_RESULT
 
 
@@ -340,7 +367,10 @@ def test_schema_driven_arguments_do_not_send_legacy_case_list_fields():
     arguments = build_search_arguments(
         request(),
         max_results=3,
-        input_schema={"type": "object", "properties": {"keyword": {"type": "string"}, "pageSize": {"type": "integer"}}},
+        input_schema={
+            "type": "object",
+            "properties": {"keyword": {"type": "string"}, "pageSize": {"type": "integer"}},
+        },
     )
 
     assert arguments == {"keyword": "合同纠纷；结算 建设工程", "pageSize": 3}

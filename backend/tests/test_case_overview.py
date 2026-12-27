@@ -9,20 +9,40 @@ from app import main, models
 
 def test_source_bound_legal_documents_count_without_publishing_formal_report():
     import json
+
     db, engine = make_db()
     try:
-        case = models.Case(title="AI 声音工作区", claimant="申请人", employer="相对方",
-                           case_type="声音人格权", raw_facts="核对合成声音与授权。")
+        case = models.Case(
+            title="AI 声音工作区",
+            claimant="申请人",
+            employer="相对方",
+            case_type="声音人格权",
+            raw_facts="核对合成声音与授权。",
+        )
         db.add(case)
         db.flush()
-        db.add_all([
-            models.Document(case_id=case.id, filename="取证方案.md", file_type="txt",
-                            processing_status="derived", parsed_json=json.dumps({
-                                "source_type": "verified_legal_document", "report_id": "saved-report"})),
-            models.Document(case_id=case.id, filename="录音合同.pdf", file_type="pdf", parsed_json="{}"),
-            models.Document(case_id=case.id, filename="OCR识别.txt", file_type="txt",
-                            parsed_json=json.dumps({"source_type": "ocr_case_archive"})),
-        ])
+        db.add_all(
+            [
+                models.Document(
+                    case_id=case.id,
+                    filename="取证方案.md",
+                    file_type="txt",
+                    processing_status="derived",
+                    parsed_json=json.dumps(
+                        {"source_type": "verified_legal_document", "report_id": "saved-report"}
+                    ),
+                ),
+                models.Document(
+                    case_id=case.id, filename="录音合同.pdf", file_type="pdf", parsed_json="{}"
+                ),
+                models.Document(
+                    case_id=case.id,
+                    filename="OCR识别.txt",
+                    file_type="txt",
+                    parsed_json=json.dumps({"source_type": "ocr_case_archive"}),
+                ),
+            ]
+        )
         db.commit()
         overview = main.list_case_overviews(db)[0]
         assert overview.legal_document_count == 1
@@ -57,11 +77,21 @@ def test_case_overview_empty_database() -> None:
 def test_memory_recommendations_match_reviewed_media_rules_only() -> None:
     db, engine = make_db()
     try:
-        case = models.Case(title="短片争议", case_type="AI换脸肖像核验", claimant="甲", employer="乙")
+        case = models.Case(
+            title="短片争议", case_type="AI换脸肖像核验", claimant="甲", employer="乙"
+        )
         db.add(case)
         for status in ("待审核", "已沉淀"):
-            db.add(models.LegalMemory(title=status, scenario="模板换脸", legal_issue="肖像使用",
-                                      rule_summary="授权范围", decision_pattern="查验授权", status=status))
+            db.add(
+                models.LegalMemory(
+                    title=status,
+                    scenario="模板换脸",
+                    legal_issue="肖像使用",
+                    rule_summary="授权范围",
+                    decision_pattern="查验授权",
+                    status=status,
+                )
+            )
         db.commit()
         results = main.memory_recommendations(case.id, db)
         assert [item["title"] for item in results] == ["已沉淀"]
@@ -113,15 +143,17 @@ def test_case_overview_projects_actionable_case_state() -> None:
 def test_case_overview_query_count_is_constant_for_many_cases() -> None:
     db, engine = make_db()
     try:
-        db.add_all([
-            models.Case(
-                title=f"批量案件 {index}",
-                claimant="申请人",
-                employer="被申请人",
-                summary="案件摘要",
-            )
-            for index in range(25)
-        ])
+        db.add_all(
+            [
+                models.Case(
+                    title=f"批量案件 {index}",
+                    claimant="申请人",
+                    employer="被申请人",
+                    summary="案件摘要",
+                )
+                for index in range(25)
+            ]
+        )
         db.commit()
         statements: list[str] = []
 
@@ -164,15 +196,17 @@ def test_overview_includes_newer_work_without_disclosing_notes() -> None:
 def test_case_overview_honors_limit_and_offset() -> None:
     db, engine = make_db()
     try:
-        db.add_all([
-            models.Case(
-                title=f"分页案件 {index}",
-                claimant="申请人",
-                employer="被申请人",
-                summary="案件摘要",
-            )
-            for index in range(5)
-        ])
+        db.add_all(
+            [
+                models.Case(
+                    title=f"分页案件 {index}",
+                    claimant="申请人",
+                    employer="被申请人",
+                    summary="案件摘要",
+                )
+                for index in range(5)
+            ]
+        )
         db.commit()
 
         first_page = main.list_case_overviews(db, limit=2, offset=0)

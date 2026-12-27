@@ -144,14 +144,16 @@ def test_material_digest_is_stable_and_tracks_structural_inputs(db: Session) -> 
     case = add_case(db)
     first = add_document(db, case, filename="B.txt", checksum="b" * 64)
     second = add_document(db, case, filename="A.txt", checksum="a" * 64)
-    db.add(models.RedactionRecord(
-        case_id=case.id,
-        document_id=second.id,
-        source_checksum=second.checksum,
-        version=2,
-        status="confirmed",
-        analysis_mode="redacted",
-    ))
+    db.add(
+        models.RedactionRecord(
+            case_id=case.id,
+            document_id=second.id,
+            source_checksum=second.checksum,
+            version=2,
+            status="confirmed",
+            analysis_mode="redacted",
+        )
+    )
     db.commit()
 
     initial = compute_material_digest(db, case.id)
@@ -163,14 +165,16 @@ def test_material_digest_is_stable_and_tracks_structural_inputs(db: Session) -> 
     status_changed = compute_material_digest(db, case.id)
     assert status_changed != initial
 
-    db.add(models.RedactionRecord(
-        case_id=case.id,
-        document_id=second.id,
-        source_checksum=second.checksum,
-        version=3,
-        status="original_confirmed",
-        analysis_mode="original",
-    ))
+    db.add(
+        models.RedactionRecord(
+            case_id=case.id,
+            document_id=second.id,
+            source_checksum=second.checksum,
+            version=3,
+            status="original_confirmed",
+            analysis_mode="original",
+        )
+    )
     db.commit()
     assert compute_material_digest(db, case.id) != status_changed
 
@@ -195,10 +199,14 @@ def test_material_advance_records_workflow_event(db: Session) -> None:
         reason="脱敏版本确认",
         source="redaction_confirm",
     )
-    event = db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="MATERIAL_VERSION_ADVANCED",
-    ).one()
+    event = (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="MATERIAL_VERSION_ADVANCED",
+        )
+        .one()
+    )
     payload = json.loads(event.payload_json)
 
     assert payload == {
@@ -218,10 +226,12 @@ def test_material_advance_marks_previous_fact_failure_for_regeneration(db: Sessi
         title="事实提取",
         sequence=1,
         status="失败",
-        output_json=json.dumps({
-            "error": {"code": "llm_timeout"},
-            "input_snapshot": {"material_version": case.material_version},
-        }),
+        output_json=json.dumps(
+            {
+                "error": {"code": "llm_timeout"},
+                "input_snapshot": {"material_version": case.material_version},
+            }
+        ),
     )
     db.add(unit)
     db.commit()
@@ -279,7 +289,12 @@ def test_material_operation_id_is_idempotent(db: Session) -> None:
 
     assert repeated == first
     assert case.material_version == 2
-    assert db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="MATERIAL_VERSION_ADVANCED",
-    ).count() == 1
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="MATERIAL_VERSION_ADVANCED",
+        )
+        .count()
+        == 1
+    )

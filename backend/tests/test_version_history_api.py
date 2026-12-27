@@ -69,31 +69,37 @@ def seed_history(db: Session) -> models.Case:
         created_at=now,
     )
     db.add(output)
-    db.add(models.WorkflowEvent(
-        case_id=case.id,
-        event_type="FACT_VERSION_PUBLISHED",
-        message="事实已发布",
-        payload_json=json.dumps({
-            "old_version": 0,
-            "new_version": 1,
-            "material_version": 1,
-            "fact_ids": [11, 12],
-            "reason": "人工确认后发布",
-        }),
-        created_at=now + timedelta(seconds=1),
-    ))
-    db.add(models.DecisionTrace(
-        case_id=case.id,
-        ai_output_id=output.id,
-        ai_suggestion="AI 事实",
-        human_revision="律师事实",
-        revision_reason="核对证据",
-        tags="事实,修改",
-        action="修改",
-        object_type="事实",
-        object_id=11,
-        created_at=now + timedelta(seconds=2),
-    ))
+    db.add(
+        models.WorkflowEvent(
+            case_id=case.id,
+            event_type="FACT_VERSION_PUBLISHED",
+            message="事实已发布",
+            payload_json=json.dumps(
+                {
+                    "old_version": 0,
+                    "new_version": 1,
+                    "material_version": 1,
+                    "fact_ids": [11, 12],
+                    "reason": "人工确认后发布",
+                }
+            ),
+            created_at=now + timedelta(seconds=1),
+        )
+    )
+    db.add(
+        models.DecisionTrace(
+            case_id=case.id,
+            ai_output_id=output.id,
+            ai_suggestion="AI 事实",
+            human_revision="律师事实",
+            revision_reason="核对证据",
+            tags="事实,修改",
+            action="修改",
+            object_type="事实",
+            object_id=11,
+            created_at=now + timedelta(seconds=2),
+        )
+    )
     db.commit()
     db.refresh(case)
     return case
@@ -126,9 +132,9 @@ def test_version_history_contract_distinguishes_generation_and_publication(
     assert published["before_versions"]["fact_version"] == 0
     assert published["after_versions"]["fact_version"] == 1
 
-    generated = client.get(
-        f"/cases/{case.id}/version-history?page=2&page_size=1"
-    ).json()["items"][0]
+    generated = client.get(f"/cases/{case.id}/version-history?page=2&page_size=1").json()["items"][
+        0
+    ]
     assert generated["entry_type"] == "generation"
     assert generated["generation_version"] == 3
     assert generated["published_version"] is None
@@ -171,18 +177,20 @@ def test_version_zero_remains_unpublished(db: Session, client: TestClient) -> No
         report_version=0,
     )
     db.add(case)
-    db.add(models.AIOutput(
-        case=case,
-        output_type="legal_analysis",
-        title="旧分析",
-        content="旧内容",
-        version=1,
-        material_version=1,
-        fact_version=0,
-        issue_version=0,
-        analysis_version=0,
-        report_version=0,
-    ))
+    db.add(
+        models.AIOutput(
+            case=case,
+            output_type="legal_analysis",
+            title="旧分析",
+            content="旧内容",
+            version=1,
+            material_version=1,
+            fact_version=0,
+            issue_version=0,
+            analysis_version=0,
+            report_version=0,
+        )
+    )
     db.commit()
 
     payload = client.get(f"/cases/{case.id}/version-history").json()

@@ -1,56 +1,70 @@
 from __future__ import annotations
 
 import json
-from typing import Iterable, Optional
+from collections.abc import Iterable
 
 from sqlalchemy.orm import Session
 
 from ... import models
 from ...schemas import StaleOutputSchema
 from ...utils import from_json
-from ..versioning import compute_analysis_digest, compute_report_digest
-from ..legal_research.service import analysis_research_is_stale
 from ..legal_reasoning.context_builder import analysis_reasoning_is_stale
+from ..legal_research.service import analysis_research_is_stale
+from ..versioning import compute_analysis_digest, compute_report_digest
 from .constants import ANALYSIS_APPROVED_STATUSES, ISSUE_REVIEWED_STATUSES
 
 
 def current_facts(db: Session, case: models.Case) -> list[models.CaseFact]:
     with db.no_autoflush:
-        return db.query(models.CaseFact).filter(
-            models.CaseFact.case_id == case.id,
-            models.CaseFact.fact_version == case.fact_version,
-        ).order_by(models.CaseFact.id).all()
+        return (
+            db.query(models.CaseFact)
+            .filter(
+                models.CaseFact.case_id == case.id,
+                models.CaseFact.fact_version == case.fact_version,
+            )
+            .order_by(models.CaseFact.id)
+            .all()
+        )
 
 
 def current_issues(db: Session, case: models.Case) -> list[models.CaseIssue]:
     with db.no_autoflush:
-        return db.query(models.CaseIssue).filter(
-            models.CaseIssue.case_id == case.id,
-            models.CaseIssue.issue_version == case.issue_version,
-        ).order_by(models.CaseIssue.id).all()
+        return (
+            db.query(models.CaseIssue)
+            .filter(
+                models.CaseIssue.case_id == case.id,
+                models.CaseIssue.issue_version == case.issue_version,
+            )
+            .order_by(models.CaseIssue.id)
+            .all()
+        )
 
 
 def latest_analysis_outputs(
     db: Session,
     case: models.Case,
-    issue_ids: Optional[Iterable[int]] = None,
+    issue_ids: Iterable[int] | None = None,
 ) -> dict[int, models.AIOutput]:
-    selected_issue_ids = set(issue_ids) if issue_ids is not None else {
-        issue.id for issue in current_issues(db, case)
-    }
+    selected_issue_ids = (
+        set(issue_ids)
+        if issue_ids is not None
+        else {issue.id for issue in current_issues(db, case)}
+    )
     if not selected_issue_ids:
         return {}
 
     with db.no_autoflush:
-        units = db.query(models.WorkUnit).filter(
-            models.WorkUnit.case_id == case.id,
-            models.WorkUnit.code.like("legal_analysis:%"),
-            models.WorkUnit.parent_issue_id.in_(selected_issue_ids),
-        ).all()
+        units = (
+            db.query(models.WorkUnit)
+            .filter(
+                models.WorkUnit.case_id == case.id,
+                models.WorkUnit.code.like("legal_analysis:%"),
+                models.WorkUnit.parent_issue_id.in_(selected_issue_ids),
+            )
+            .all()
+        )
         unit_to_issue = {
-            unit.id: unit.parent_issue_id
-            for unit in units
-            if unit.parent_issue_id is not None
+            unit.id: unit.parent_issue_id for unit in units if unit.parent_issue_id is not None
         }
         if not unit_to_issue:
             return {}
@@ -78,7 +92,7 @@ def latest_analysis_outputs(
     return latest
 
 
-def latest_report(db: Session, case: models.Case) -> Optional[models.AIOutput]:
+def latest_report(db: Session, case: models.Case) -> models.AIOutput | None:
     with db.no_autoflush:
         # A newly formed report is an unpublished draft with report_version=0.
         # Do not filter by Case.report_version here: after a report has been
@@ -86,13 +100,18 @@ def latest_report(db: Session, case: models.Case) -> Optional[models.AIOutput]:
         # continue to describe the older published report. If no current-input
         # report exists, retain the newest historical report so the workflow
         # can expose it as stale rather than silently reporting "missing".
-        reports = db.query(models.AIOutput).filter(
-            models.AIOutput.case_id == case.id,
-            models.AIOutput.output_type == "legal_report",
-        ).order_by(
-            models.AIOutput.version.desc(),
-            models.AIOutput.id.desc(),
-        ).all()
+        reports = (
+            db.query(models.AIOutput)
+            .filter(
+                models.AIOutput.case_id == case.id,
+                models.AIOutput.output_type == "legal_report",
+            )
+            .order_by(
+                models.AIOutput.version.desc(),
+                models.AIOutput.id.desc(),
+            )
+            .all()
+        )
     if not reports:
         return None
     return next(
@@ -106,15 +125,20 @@ def latest_report(db: Session, case: models.Case) -> Optional[models.AIOutput]:
     )
 
 
-def latest_report_candidate(db: Session, case: models.Case) -> Optional[models.AIOutput]:
+def latest_report_candidate(db: Session, case: models.Case) -> models.AIOutput | None:
     with db.no_autoflush:
-        return db.query(models.AIOutput).filter(
-            models.AIOutput.case_id == case.id,
-            models.AIOutput.output_type == "legal_report",
-        ).order_by(
-            models.AIOutput.version.desc(),
-            models.AIOutput.id.desc(),
-        ).first()
+        return (
+            db.query(models.AIOutput)
+            .filter(
+                models.AIOutput.case_id == case.id,
+                models.AIOutput.output_type == "legal_report",
+            )
+            .order_by(
+                models.AIOutput.version.desc(),
+                models.AIOutput.id.desc(),
+            )
+            .first()
+        )
 
 
 def fact_is_stale(fact: models.CaseFact, case: models.Case) -> bool:
@@ -124,23 +148,28 @@ def fact_is_stale(fact: models.CaseFact, case: models.Case) -> bool:
 def issue_is_stale(
     issue: models.CaseIssue,
     case: models.Case,
-    db: Optional[Session] = None,
+    db: Session | None = None,
 ) -> bool:
     if issue.fact_version != case.fact_version:
         return True
     if db is None:
         return False
-    return db.query(models.CaseFact.id).filter(
-        models.CaseFact.case_id == case.id,
-        models.CaseFact.fact_version == issue.fact_version,
-        models.CaseFact.material_version != case.material_version,
-    ).first() is not None
+    return (
+        db.query(models.CaseFact.id)
+        .filter(
+            models.CaseFact.case_id == case.id,
+            models.CaseFact.fact_version == issue.fact_version,
+            models.CaseFact.material_version != case.material_version,
+        )
+        .first()
+        is not None
+    )
 
 
 def analysis_is_stale(
     output: models.AIOutput,
     case: models.Case,
-    db: Optional[Session] = None,
+    db: Session | None = None,
 ) -> bool:
     versions_stale = (
         output.material_version != case.material_version
@@ -180,9 +209,11 @@ def _snapshot_analysis_ids(output: models.AIOutput) -> set[int]:
 
 
 def _report_lineage_snapshot(report: models.AIOutput) -> tuple[int, str, set[int]]:
-    value = from_json(report.input_snapshot_json, {}) if isinstance(
-        report.input_snapshot_json, str
-    ) else report.input_snapshot_json
+    value = (
+        from_json(report.input_snapshot_json, {})
+        if isinstance(report.input_snapshot_json, str)
+        else report.input_snapshot_json
+    )
     if not isinstance(value, dict):
         return 0, "", set()
     try:
@@ -200,11 +231,11 @@ def report_is_stale(
     report: models.AIOutput,
     case: models.Case,
     current_analysis_ids: set[int],
-    current_analysis_digest: Optional[str] = None,
+    current_analysis_digest: str | None = None,
 ) -> bool:
     versions_stale = analysis_is_stale(report, case)
-    snapshot_analysis_version, snapshot_analysis_digest, snapshot_ids = (
-        _report_lineage_snapshot(report)
+    snapshot_analysis_version, snapshot_analysis_digest, snapshot_ids = _report_lineage_snapshot(
+        report
     )
     analysis_set_stale = snapshot_ids != current_analysis_ids
     has_report_lineage = bool(
@@ -263,10 +294,8 @@ def current_valid_analyses(db: Session, case: models.Case) -> dict[int, models.A
 def current_analysis_lineage(
     db: Session,
     case: models.Case,
-) -> tuple[set[int], Optional[str]]:
-    analysis_ids = {
-        output.id for output in current_valid_analyses(db, case).values()
-    }
+) -> tuple[set[int], str | None]:
+    analysis_ids = {output.id for output in current_valid_analyses(db, case).values()}
     if not analysis_ids:
         return analysis_ids, None
     try:
@@ -276,11 +305,13 @@ def current_analysis_lineage(
 
 
 def _version_reason(input_versions: dict[str, int], current_versions: dict[str, int]) -> str:
-    changed = [name for name, version in input_versions.items() if version != current_versions[name]]
+    changed = [
+        name for name, version in input_versions.items() if version != current_versions[name]
+    ]
     return f"{changed[0]}_changed" if len(changed) == 1 else "input_versions_changed"
 
 
-def stale_fact_output(fact: models.CaseFact, case: models.Case) -> Optional[StaleOutputSchema]:
+def stale_fact_output(fact: models.CaseFact, case: models.Case) -> StaleOutputSchema | None:
     if not fact_is_stale(fact, case):
         return None
     return StaleOutputSchema(
@@ -300,17 +331,19 @@ def stale_fact_output(fact: models.CaseFact, case: models.Case) -> Optional[Stal
 def stale_issue_output(
     issue: models.CaseIssue,
     case: models.Case,
-    db: Optional[Session] = None,
-) -> Optional[StaleOutputSchema]:
+    db: Session | None = None,
+) -> StaleOutputSchema | None:
     if not issue_is_stale(issue, case, db):
         return None
     material_stale = bool(
         db is not None
-        and db.query(models.CaseFact.id).filter(
+        and db.query(models.CaseFact.id)
+        .filter(
             models.CaseFact.case_id == case.id,
             models.CaseFact.fact_version == issue.fact_version,
             models.CaseFact.material_version != case.material_version,
-        ).first()
+        )
+        .first()
     )
     return StaleOutputSchema(
         entity_type="issue",
@@ -324,13 +357,17 @@ def stale_issue_output(
             "material_version": min(
                 (
                     fact.material_version
-                    for fact in db.query(models.CaseFact).filter(
+                    for fact in db.query(models.CaseFact)
+                    .filter(
                         models.CaseFact.case_id == case.id,
                         models.CaseFact.fact_version == issue.fact_version,
-                    ).all()
+                    )
+                    .all()
                 ),
                 default=case.material_version,
-            ) if db is not None else case.material_version,
+            )
+            if db is not None
+            else case.material_version,
             "fact_version": issue.fact_version,
         },
         current_versions={
@@ -344,8 +381,8 @@ def stale_issue_output(
 def stale_analysis_output(
     output: models.AIOutput,
     case: models.Case,
-    db: Optional[Session] = None,
-) -> Optional[StaleOutputSchema]:
+    db: Session | None = None,
+) -> StaleOutputSchema | None:
     if not analysis_is_stale(output, case, db):
         return None
     input_versions = {
@@ -384,11 +421,11 @@ def stale_report_output(
     report: models.AIOutput,
     case: models.Case,
     current_analysis_ids: set[int],
-    current_analysis_digest: Optional[str] = None,
-) -> Optional[StaleOutputSchema]:
+    current_analysis_digest: str | None = None,
+) -> StaleOutputSchema | None:
     versions_stale = analysis_is_stale(report, case)
-    snapshot_analysis_version, snapshot_analysis_digest, snapshot_ids = (
-        _report_lineage_snapshot(report)
+    snapshot_analysis_version, snapshot_analysis_digest, snapshot_ids = _report_lineage_snapshot(
+        report
     )
     analysis_set_stale = snapshot_ids != current_analysis_ids
     analysis_version_stale = bool(
@@ -399,15 +436,18 @@ def stale_report_output(
         )
     )
     analysis_digest_stale = bool(
-        snapshot_analysis_digest
-        and snapshot_analysis_digest != current_analysis_digest
+        snapshot_analysis_digest and snapshot_analysis_digest != current_analysis_digest
     )
     report_version_stale = bool(
-        report.report_version > 0
-        and report.report_version != case.report_version
+        report.report_version > 0 and report.report_version != case.report_version
     )
     report_digest_stale = False
-    if report.report_version > 0 and snapshot_analysis_version > 0 and snapshot_analysis_digest and snapshot_ids:
+    if (
+        report.report_version > 0
+        and snapshot_analysis_version > 0
+        and snapshot_analysis_digest
+        and snapshot_ids
+    ):
         expected_digest = compute_report_digest(
             report.content,
             analysis_version=snapshot_analysis_version,

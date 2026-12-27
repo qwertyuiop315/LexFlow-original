@@ -30,7 +30,9 @@ def db() -> Session:
         engine.dispose()
 
 
-def add_ai_case(db: Session, text: str, *, title: str = "脱敏集成案件") -> tuple[models.Case, models.Document]:
+def add_ai_case(
+    db: Session, text: str, *, title: str = "脱敏集成案件"
+) -> tuple[models.Case, models.Document]:
     case = models.Case(
         title=title,
         claimant="张三",
@@ -55,7 +57,9 @@ def add_ai_case(db: Session, text: str, *, title: str = "脱敏集成案件") ->
     return case, document
 
 
-def confirm_record(db: Session, case: models.Case, document: models.Document) -> models.RedactionRecord:
+def confirm_record(
+    db: Session, case: models.Case, document: models.Document
+) -> models.RedactionRecord:
     record = main.create_redaction_record(db, case, document)
     for item in record.items:
         item.review_status = "已接受"
@@ -98,7 +102,7 @@ def test_confirmation_rejects_invalid_or_failed_records(db: Session, invalid_kin
     if invalid_kind == "star":
         target.replacement = "张**"
     elif invalid_kind == "plaintext":
-        target.replacement = document.raw_text[target.start_offset:target.end_offset]
+        target.replacement = document.raw_text[target.start_offset : target.end_offset]
     elif invalid_kind == "offset":
         target.end_offset = len(document.raw_text) + 10
     elif invalid_kind == "failed":
@@ -145,12 +149,15 @@ def test_case_create_materializes_text_and_creates_review_record(db: Session) ->
     main.app.dependency_overrides[main.get_db] = override_db
     try:
         client = TestClient(main.app)
-        response = client.post("/cases", json={
-            "title": "粘贴事实案件",
-            "claimant": "张三",
-            "employer": "上海远洋建设有限公司",
-            "raw_facts": "张三电话13800138000。",
-        })
+        response = client.post(
+            "/cases",
+            json={
+                "title": "粘贴事实案件",
+                "claimant": "张三",
+                "employer": "上海远洋建设有限公司",
+                "raw_facts": "张三电话13800138000。",
+            },
+        )
     finally:
         main.app.dependency_overrides.clear()
 
@@ -223,7 +230,9 @@ def test_local_fallback_is_marked_and_receives_confirmed_redacted_text(
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
     main.run_ai_fact_extraction(db, case, unit)
-    output = db.query(models.AIOutput).filter_by(case_id=case.id, output_type="fact_extraction").one()
+    output = (
+        db.query(models.AIOutput).filter_by(case_id=case.id, output_type="fact_extraction").one()
+    )
     snapshot = json.loads(output.input_snapshot_json)
     meta = json.loads(output.meta_json)
 
@@ -250,7 +259,14 @@ def test_full_redaction_fact_invalidation_and_rerun_loop(
         return {
             "case_summary": material_text,
             "parties": {"claimant": "【自然人_001】", "employer": "", "other_parties": []},
-            "key_facts": [{"category": "一般事实", "content": material_text, "confidence": "高", "source": "脱敏材料"}],
+            "key_facts": [
+                {
+                    "category": "一般事实",
+                    "content": material_text,
+                    "confidence": "高",
+                    "source": "脱敏材料",
+                }
+            ],
             "timeline": [],
             "pending_facts": [],
             "fact_confidence": "高",
@@ -260,7 +276,9 @@ def test_full_redaction_fact_invalidation_and_rerun_loop(
     monkeypatch.setattr(main, "fact_extraction", fake_fact_extraction)
     main.run_ai_fact_extraction(db, case, unit)
     first_fact = db.query(models.CaseFact).filter_by(case_id=case.id).one()
-    first_output = db.query(models.AIOutput).filter_by(case_id=case.id, output_type="fact_extraction").one()
+    first_output = (
+        db.query(models.AIOutput).filter_by(case_id=case.id, output_type="fact_extraction").one()
+    )
 
     other_case, other_document = add_ai_case(db, "李四电话13700137000。", title="无关案件")
     other_redaction = confirm_record(db, other_case, other_document)
@@ -280,9 +298,14 @@ def test_full_redaction_fact_invalidation_and_rerun_loop(
     assert other_case.material_version == other_version
     assert other_redaction.status == "confirmed"
 
-    latest = db.query(models.RedactionRecord).filter_by(case_id=case.id).order_by(
-        models.RedactionRecord.version.desc(),
-    ).first()
+    latest = (
+        db.query(models.RedactionRecord)
+        .filter_by(case_id=case.id)
+        .order_by(
+            models.RedactionRecord.version.desc(),
+        )
+        .first()
+    )
     assert latest.status == "detected"
     for item in latest.items:
         item.review_status = "已接受"
@@ -290,10 +313,15 @@ def test_full_redaction_fact_invalidation_and_rerun_loop(
     main.confirm_redaction(latest.id, schemas.RedactionConfirm(), db)
     main.run_ai_fact_extraction(db, case, unit)
 
-    outputs = db.query(models.AIOutput).filter_by(
-        case_id=case.id,
-        output_type="fact_extraction",
-    ).order_by(models.AIOutput.version).all()
+    outputs = (
+        db.query(models.AIOutput)
+        .filter_by(
+            case_id=case.id,
+            output_type="fact_extraction",
+        )
+        .order_by(models.AIOutput.version)
+        .all()
+    )
     assert len(outputs) == 2
     new_snapshot = json.loads(outputs[-1].input_snapshot_json)
     assert new_snapshot["redaction_versions"][0]["redaction_id"] == latest.id

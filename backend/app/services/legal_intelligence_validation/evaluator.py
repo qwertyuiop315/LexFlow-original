@@ -79,7 +79,10 @@ class LegalIntelligenceValidationRunner:
             ),
             *self._aggregate_named_metrics(results),
             _not_measured("real_llm_skill_quality", "需要显式联网运行和独立人工金标准评审。"),
-            _not_measured("real_mcp_retrieval_quality", "本数据集不包含或伪造真实裁判案例，未调用北大法宝 MCP。"),
+            _not_measured(
+                "real_mcp_retrieval_quality",
+                "本数据集不包含或伪造真实裁判案例，未调用北大法宝 MCP。",
+            ),
             _not_measured("observed_lawyer_time_saving", "尚未开展执业律师计时可用性研究。"),
         )
         return LegalIntelligenceValidationReport(
@@ -99,7 +102,9 @@ class LegalIntelligenceValidationRunner:
         )
 
     @staticmethod
-    def _aggregate_named_metrics(results: tuple[CaseValidationResult, ...]) -> tuple[MetricResult, ...]:
+    def _aggregate_named_metrics(
+        results: tuple[CaseValidationResult, ...],
+    ) -> tuple[MetricResult, ...]:
         grouped: dict[str, list[MetricResult]] = {}
         for result in results:
             for skill in result.skills:
@@ -137,9 +142,11 @@ class LegalIntelligenceValidationRunner:
             claim_context,
             provider=_fallback_claims_dict(claim_context),
         )
-        actual_claims = {
-            item.claim_type for item in claim_result.output.claims if item.applicable
-        } if claim_result.output else set()
+        actual_claims = (
+            {item.claim_type for item in claim_result.output.claims if item.applicable}
+            if claim_result.output
+            else set()
+        )
         claim_framework = claim_result.output.framework_key if claim_result.output else "unknown"
         claim_metrics = (
             coverage_metric(
@@ -158,8 +165,14 @@ class LegalIntelligenceValidationRunner:
             MetricResult(
                 name="domain_framework_selected",
                 status="measured",
-                value=float(claim_framework == case.domain or (case.domain == "other" and claim_framework == "general")),
-                numerator=int(claim_framework == case.domain or (case.domain == "other" and claim_framework == "general")),
+                value=float(
+                    claim_framework == case.domain
+                    or (case.domain == "other" and claim_framework == "general")
+                ),
+                numerator=int(
+                    claim_framework == case.domain
+                    or (case.domain == "other" and claim_framework == "general")
+                ),
                 denominator=1,
                 execution_basis="reference_validation",
                 note=f"selected={claim_framework}",
@@ -171,17 +184,21 @@ class LegalIntelligenceValidationRunner:
         all_slot_types: list[str] = []
         support_slots = []
         for issue_id, issue in enumerate(case.issues, start=1):
-            support_result = LegalSupportPlanningSkillV1().execute(LegalSupportPlanContext(
-                case_id=sequence,
-                case_type=case.case_type,
-                issue_id=issue_id,
-                issue_title=issue,
-                elements=[issue],
-                burden_of_proof=["举证责任"] if "burden_of_proof" in case.expected_support_slot_types else [],
-                confirmed_facts=list(case.facts),
-                claim_types=list(case.expected_applicable_claims),
-                analysis_goal=case.request_goal,
-            ))
+            support_result = LegalSupportPlanningSkillV1().execute(
+                LegalSupportPlanContext(
+                    case_id=sequence,
+                    case_type=case.case_type,
+                    issue_id=issue_id,
+                    issue_title=issue,
+                    elements=[issue],
+                    burden_of_proof=["举证责任"]
+                    if "burden_of_proof" in case.expected_support_slot_types
+                    else [],
+                    confirmed_facts=list(case.facts),
+                    claim_types=list(case.expected_applicable_claims),
+                    analysis_goal=case.request_goal,
+                )
+            )
             support_results.append(support_result)
             if support_result.output:
                 all_slot_types.extend(slot.type for slot in support_result.output.support_slots)
@@ -203,11 +220,13 @@ class LegalIntelligenceValidationRunner:
                 execution_basis="reference_validation",
             ),
         )
-        skills.append(_combined_skill_result(
-            "legal_support_planning_skill_v1",
-            support_results,
-            support_metrics,
-        ))
+        skills.append(
+            _combined_skill_result(
+                "legal_support_planning_skill_v1",
+                support_results,
+                support_metrics,
+            )
+        )
 
         evidence_context = EvidenceContext(
             case_id=sequence,
@@ -220,7 +239,10 @@ class LegalIntelligenceValidationRunner:
         )
         # Force the documented offline fallback without allowing an accidental
         # network request from a developer machine that happens to have a key.
-        with patch("app.agents.llm_provider.generate_structured", side_effect=RuntimeError("offline validation")):
+        with patch(
+            "app.agents.llm_provider.generate_structured",
+            side_effect=RuntimeError("offline validation"),
+        ):
             evidence_result = EvidenceAnalysisSkillV1().execute(evidence_context)
         evidence_rows = evidence_result.output.rows if evidence_result.output else []
         evidence_refs = [item for row in evidence_rows for item in row.supporting_evidence]
@@ -243,7 +265,13 @@ class LegalIntelligenceValidationRunner:
             ),
             coverage_metric(
                 "evidence_requirement_field_coverage",
-                ("evidence_requirement", "burden_party", "proof_standard", "missing_reason", "strengthening_action"),
+                (
+                    "evidence_requirement",
+                    "burden_party",
+                    "proof_standard",
+                    "missing_reason",
+                    "strengthening_action",
+                ),
                 _evidence_requirement_field_coverage(evidence_rows),
                 execution_basis="reference_validation",
             ),
@@ -256,20 +284,24 @@ class LegalIntelligenceValidationRunner:
         )
         skills.append(_skill_result(evidence_result, evidence_metrics))
 
-        norm_result = NormValidationSkillV1().execute(NormValidationContext(
-            case_id=sequence,
-            sources=[dict(item) for item in case.sources],
-            facts=list(case.facts),
-            case_date=case.case_date,
-            territory=case.territory,
-            subject=case.subject,
-            procedure_stage=case.procedure_stage,
-        ))
+        norm_result = NormValidationSkillV1().execute(
+            NormValidationContext(
+                case_id=sequence,
+                sources=[dict(item) for item in case.sources],
+                facts=list(case.facts),
+                case_date=case.case_date,
+                territory=case.territory,
+                subject=case.subject,
+                procedure_stage=case.procedure_stage,
+            )
+        )
         norm_metrics = (
             coverage_metric(
                 "norm_source_boundary_coverage",
                 (str(item["citation_id"]) for item in case.sources),
-                (str(item["source_id"]) for item in norm_result.output.source_reviews) if norm_result.output else (),
+                (str(item["source_id"]) for item in norm_result.output.source_reviews)
+                if norm_result.output
+                else (),
                 execution_basis="reference_validation",
             ),
             term_recall_metric(
@@ -285,47 +317,80 @@ class LegalIntelligenceValidationRunner:
             employment_result = EmploymentRelationshipSkillV1().execute(
                 EmploymentRelationshipContext(sequence, list(case.facts), list(case.issues))
             )
-            skills.append(_skill_result(employment_result, (
-                coverage_metric(
-                    "employment_factor_coverage",
-                    case.expected_labor_factor_names,
-                    (factor.name for factor in employment_result.output.factors) if employment_result.output else (),
-                    execution_basis="deterministic_review_only",
-                ),
-            )))
+            skills.append(
+                _skill_result(
+                    employment_result,
+                    (
+                        coverage_metric(
+                            "employment_factor_coverage",
+                            case.expected_labor_factor_names,
+                            (factor.name for factor in employment_result.output.factors)
+                            if employment_result.output
+                            else (),
+                            execution_basis="deterministic_review_only",
+                        ),
+                    ),
+                )
+            )
             termination_result = LaborTerminationSkillV1().execute(
                 LaborTerminationContext(sequence, list(case.facts), list(case.issues))
             )
-            skills.append(_skill_result(termination_result, (
-                coverage_metric(
-                    "termination_check_coverage",
-                    case.expected_termination_check_names,
-                    (check.check for check in termination_result.output.checks) if termination_result.output else (),
-                    execution_basis="deterministic_review_only",
-                ),
-            )))
+            skills.append(
+                _skill_result(
+                    termination_result,
+                    (
+                        coverage_metric(
+                            "termination_check_coverage",
+                            case.expected_termination_check_names,
+                            (check.check for check in termination_result.output.checks)
+                            if termination_result.output
+                            else (),
+                            execution_basis="deterministic_review_only",
+                        ),
+                    ),
+                )
+            )
 
-        quality_result = LegalAnalysisQualityReviewSkillV1().execute(LegalAnalysisQualityContext(
-            case_id=sequence,
-            draft=case.analysis_draft,
-            facts=list(case.facts),
-            issues=list(case.issues),
-            sources=list(case.analysis_sources),
-            evidence_gaps=list(case.analysis_evidence_gaps),
-        ))
+        quality_result = LegalAnalysisQualityReviewSkillV1().execute(
+            LegalAnalysisQualityContext(
+                case_id=sequence,
+                draft=case.analysis_draft,
+                facts=list(case.facts),
+                issues=list(case.issues),
+                sources=list(case.analysis_sources),
+                evidence_gaps=list(case.analysis_evidence_gaps),
+            )
+        )
         quality_sections = []
         if quality_result.output:
-            for name in ("source_coverage", "element_coverage", "strongest_counterarguments", "weak_points", "next_actions"):
+            for name in (
+                "source_coverage",
+                "element_coverage",
+                "strongest_counterarguments",
+                "weak_points",
+                "next_actions",
+            ):
                 if getattr(quality_result.output, name):
                     quality_sections.append(name)
-        skills.append(_skill_result(quality_result, (
-            coverage_metric(
-                "quality_review_dimension_coverage",
-                ("source_coverage", "element_coverage", "strongest_counterarguments", "weak_points", "next_actions"),
-                quality_sections,
-                execution_basis="deterministic_review_only",
-            ),
-        )))
+        skills.append(
+            _skill_result(
+                quality_result,
+                (
+                    coverage_metric(
+                        "quality_review_dimension_coverage",
+                        (
+                            "source_coverage",
+                            "element_coverage",
+                            "strongest_counterarguments",
+                            "weak_points",
+                            "next_actions",
+                        ),
+                        quality_sections,
+                        execution_basis="deterministic_review_only",
+                    ),
+                ),
+            )
+        )
 
         blocker_count = sum(skill.status == "failed" for skill in skills)
         automatic_items = (
@@ -356,8 +421,7 @@ def _skill_result(result, metrics: tuple[MetricResult, ...]) -> SkillValidationR
         skill_name=invocation.skill_name,
         status="measured" if result.success else "failed",
         execution_basis=(
-            "real_llm" if invocation.execution_mode == "llm"
-            else "deterministic_review_only"
+            "real_llm" if invocation.execution_mode == "llm" else "deterministic_review_only"
         ),
         metrics=metrics,
         traceability_complete=traceability_complete(invocation),
@@ -366,7 +430,9 @@ def _skill_result(result, metrics: tuple[MetricResult, ...]) -> SkillValidationR
     )
 
 
-def _combined_skill_result(name: str, results: list, metrics: tuple[MetricResult, ...]) -> SkillValidationResult:
+def _combined_skill_result(
+    name: str, results: list, metrics: tuple[MetricResult, ...]
+) -> SkillValidationResult:
     success = all(result.success for result in results)
     return SkillValidationResult(
         skill_name=name,
@@ -376,7 +442,9 @@ def _combined_skill_result(name: str, results: list, metrics: tuple[MetricResult
         traceability_complete=all(traceability_complete(result.invocation) for result in results),
         review_required=True,
         findings=tuple(
-            result.invocation.error_code or "skill_failed" for result in results if not result.success
+            result.invocation.error_code or "skill_failed"
+            for result in results
+            if not result.success
         ),
     )
 
@@ -395,11 +463,15 @@ def _evidence_property_coverage(rows) -> set[str]:
 
 
 def _evidence_requirement_field_coverage(rows) -> set[str]:
-    fields = ("evidence_requirement", "burden_party", "proof_standard", "missing_reason", "strengthening_action")
+    fields = (
+        "evidence_requirement",
+        "burden_party",
+        "proof_standard",
+        "missing_reason",
+        "strengthening_action",
+    )
     return {
-        field
-        for field in fields
-        if rows and all(bool(getattr(row, field, "")) for row in rows)
+        field for field in fields if rows and all(bool(getattr(row, field, "")) for row in rows)
     }
 
 

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Optional, Type, TypeVar
+from typing import Any, TypeVar
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -20,14 +20,13 @@ from .errors import (
     SNAPSHOT_STALE,
     LegalReasoningRuntimeError,
 )
-from .frameworks.contract_breach_v1 import CONTRACT_BREACH_FRAMEWORK_V1
 from .hashing import calculate_input_hash, canonical_hash
 from .input_boundary import assemble_reasoning_input
 from .router import classify_case_type, get_framework
 from .schemas import (
+    ReasoningAdoptionResultDTO,
     ReasoningClaimReviewPatch,
     ReasoningClaimWorkspaceDTO,
-    ReasoningAdoptionResultDTO,
     ReasoningElementReviewPatch,
     ReasoningElementWorkspaceDTO,
     ReasoningIssueNodeReviewPatch,
@@ -35,7 +34,6 @@ from .schemas import (
     ReasoningSnapshotDTO,
     ReasoningWorkspaceDTO,
 )
-
 
 REASONING_ADOPTED_EVENT = "LEGAL_REASONING_VERSION_ADOPTED"
 _STORAGE_TO_CANONICAL_IMPORTANCE = {
@@ -53,14 +51,16 @@ _CANONICAL_TO_STORAGE_IMPORTANCE = {
 }
 _PROJECTABLE_IMPORTANCE = {"critical", "major"}
 
-PatchT = TypeVar("PatchT", ReasoningClaimReviewPatch, ReasoningElementReviewPatch, ReasoningIssueNodeReviewPatch)
+PatchT = TypeVar(
+    "PatchT", ReasoningClaimReviewPatch, ReasoningElementReviewPatch, ReasoningIssueNodeReviewPatch
+)
 
 
 class LegalReasoningReviewService:
     def __init__(self, db: Session) -> None:
         self.db = db
 
-    def get_workspace(self, case_id: int, snapshot_id: Optional[int] = None) -> dict[str, Any]:
+    def get_workspace(self, case_id: int, snapshot_id: int | None = None) -> dict[str, Any]:
         case = self._require_case(case_id)
         snapshots = (
             self.db.query(models.LegalReasoningSnapshot)
@@ -68,11 +68,18 @@ class LegalReasoningReviewService:
             .order_by(models.LegalReasoningSnapshot.generation_version.desc())
             .all()
         )
-        active = self._require_snapshot(case.id, snapshot_id) if snapshot_id is not None else (snapshots[0] if snapshots else None)
+        active = (
+            self._require_snapshot(case.id, snapshot_id)
+            if snapshot_id is not None
+            else (snapshots[0] if snapshots else None)
+        )
         payload = {
             "case_id": case.id,
             "active_snapshot": self._serialize_snapshot(case, active) if active else None,
-            "snapshots": [self._serialize_snapshot(case, snapshot, include_children=False) for snapshot in snapshots],
+            "snapshots": [
+                self._serialize_snapshot(case, snapshot, include_children=False)
+                for snapshot in snapshots
+            ],
             "claims": self.get_claims(case.id, active.id) if active else [],
             "elements": self.get_elements(case.id, active.id) if active else [],
             "issue_nodes": self.get_issue_nodes(case.id, active.id) if active else [],
@@ -96,7 +103,9 @@ class LegalReasoningReviewService:
             .all()
         )
         return [
-            ReasoningClaimWorkspaceDTO.model_validate(self._serialize_claim(claim)).model_dump(mode="python")
+            ReasoningClaimWorkspaceDTO.model_validate(self._serialize_claim(claim)).model_dump(
+                mode="python"
+            )
             for claim in claims
         ]
 
@@ -108,11 +117,17 @@ class LegalReasoningReviewService:
                 models.ReasoningElement.case_id == case_id,
                 models.ReasoningElement.snapshot_id == snapshot_id,
             )
-            .order_by(models.ReasoningElement.claim_id.asc(), models.ReasoningElement.sort_order.asc(), models.ReasoningElement.id.asc())
+            .order_by(
+                models.ReasoningElement.claim_id.asc(),
+                models.ReasoningElement.sort_order.asc(),
+                models.ReasoningElement.id.asc(),
+            )
             .all()
         )
         return [
-            ReasoningElementWorkspaceDTO.model_validate(self._serialize_element(element)).model_dump(mode="python")
+            ReasoningElementWorkspaceDTO.model_validate(
+                self._serialize_element(element)
+            ).model_dump(mode="python")
             for element in elements
         ]
 
@@ -124,11 +139,15 @@ class LegalReasoningReviewService:
                 models.ReasoningIssueNode.case_id == case_id,
                 models.ReasoningIssueNode.snapshot_id == snapshot_id,
             )
-            .order_by(models.ReasoningIssueNode.sort_order.asc(), models.ReasoningIssueNode.id.asc())
+            .order_by(
+                models.ReasoningIssueNode.sort_order.asc(), models.ReasoningIssueNode.id.asc()
+            )
             .all()
         )
         return [
-            ReasoningIssueNodeWorkspaceDTO.model_validate(self._serialize_issue_node(node)).model_dump(mode="python")
+            ReasoningIssueNodeWorkspaceDTO.model_validate(
+                self._serialize_issue_node(node)
+            ).model_dump(mode="python")
             for node in nodes
         ]
 
@@ -198,7 +217,7 @@ class LegalReasoningReviewService:
         snapshot_id: int,
         *,
         reason: str,
-        reviewer: Optional[str] = None,
+        reviewer: str | None = None,
     ) -> dict[str, Any]:
         try:
             result = self._adopt_snapshot(case_id, snapshot_id, reason=reason, reviewer=reviewer)
@@ -212,7 +231,7 @@ class LegalReasoningReviewService:
         self,
         case: models.Case,
         snapshot: models.LegalReasoningSnapshot,
-    ) -> Optional[str]:
+    ) -> str | None:
         if snapshot.status in {"stale", "superseded"}:
             return snapshot.stale_reason or snapshot.status
         if snapshot.material_version != case.material_version:
@@ -225,7 +244,10 @@ class LegalReasoningReviewService:
             framework = get_framework(classification).definition
         except LegalReasoningRuntimeError as error:
             return error.code
-        if framework.code != snapshot.framework_code or framework.methodology_version != snapshot.methodology_version:
+        if (
+            framework.code != snapshot.framework_code
+            or framework.methodology_version != snapshot.methodology_version
+        ):
             return "framework_changed"
         if calculate_input_hash(context, framework) != snapshot.input_hash:
             return "reasoning_input_changed"
@@ -235,7 +257,7 @@ class LegalReasoningReviewService:
         self,
         case_id: int,
         snapshot_id: int,
-        model: Type[models.Base],
+        model: type[models.Base],
         object_id: int,
         patch: PatchT,
         *,
@@ -251,12 +273,18 @@ class LegalReasoningReviewService:
                 raise LegalReasoningRuntimeError(EMPTY_REVISION, "A review reason is required.")
             record = (
                 self.db.query(model)
-                .filter(model.id == object_id, model.case_id == case.id, model.snapshot_id == snapshot.id)
+                .filter(
+                    model.id == object_id,
+                    model.case_id == case.id,
+                    model.snapshot_id == snapshot.id,
+                )
                 .with_for_update()
                 .one_or_none()
             )
             if record is None:
-                raise LegalReasoningRuntimeError(REVIEW_TARGET_NOT_FOUND, "The requested reasoning review target does not exist.")
+                raise LegalReasoningRuntimeError(
+                    REVIEW_TARGET_NOT_FOUND, "The requested reasoning review target does not exist."
+                )
             original = serializer(record)["ai_original"]
             previous = self._latest_human_revision(case.id, object_type, record.id)
             effective = {**original, **(previous or {})}
@@ -287,7 +315,7 @@ class LegalReasoningReviewService:
         snapshot_id: int,
         *,
         reason: str,
-        reviewer: Optional[str],
+        reviewer: str | None,
     ) -> dict[str, Any]:
         case = lock_case(self.db, case_id)
         snapshot = self._require_snapshot(case.id, snapshot_id, for_update=True)
@@ -314,12 +342,15 @@ class LegalReasoningReviewService:
             effective_nodes,
             issue_version=version_result.new_version,
         )
-        adopted_version = int(
-            self.db.query(func.max(models.LegalReasoningSnapshot.adopted_version))
-            .filter(models.LegalReasoningSnapshot.case_id == case.id)
-            .scalar()
-            or 0
-        ) + 1
+        adopted_version = (
+            int(
+                self.db.query(func.max(models.LegalReasoningSnapshot.adopted_version))
+                .filter(models.LegalReasoningSnapshot.case_id == case.id)
+                .scalar()
+                or 0
+            )
+            + 1
+        )
         projection_payload = [
             {
                 "node_id": node.id,
@@ -400,22 +431,40 @@ class LegalReasoningReviewService:
                 models.ReasoningFactLink.claim_id == node.claim_id,
             )
             if node.element_id is not None:
-                fact_query = fact_query.filter(models.ReasoningFactLink.element_id == node.element_id)
-            fact_ids = sorted({link.fact_id for link in fact_query.all() if link.fact_id is not None})
+                fact_query = fact_query.filter(
+                    models.ReasoningFactLink.element_id == node.element_id
+                )
+            fact_ids = sorted(
+                {link.fact_id for link in fact_query.all() if link.fact_id is not None}
+            )
             if element is not None:
                 effective_element = self._serialize_element(element)["effective"]
                 element_names = [effective_element["name"]]
-                burden = [effective_element["burden_party"]] if effective_element.get("burden_party") else []
+                burden = (
+                    [effective_element["burden_party"]]
+                    if effective_element.get("burden_party")
+                    else []
+                )
                 analysis_hint = (
                     effective_element.get("research_question")
                     or effective_element.get("reasoning")
                     or effective_element["legal_question"]
                 )
             else:
-                claim_elements = sorted(node.claim.elements, key=lambda value: (value.sort_order, value.id))
-                effective_elements = [self._serialize_element(value)["effective"] for value in claim_elements]
+                claim_elements = sorted(
+                    node.claim.elements, key=lambda value: (value.sort_order, value.id)
+                )
+                effective_elements = [
+                    self._serialize_element(value)["effective"] for value in claim_elements
+                ]
                 element_names = [value["name"] for value in effective_elements]
-                burden = sorted({value["burden_party"] for value in effective_elements if value.get("burden_party")})
+                burden = sorted(
+                    {
+                        value["burden_party"]
+                        for value in effective_elements
+                        if value.get("burden_party")
+                    }
+                )
                 analysis_hint = effective.get("description") or "按请求权构成要件逐项审查。"
             issue = models.CaseIssue(
                 case_id=case.id,
@@ -474,7 +523,9 @@ class LegalReasoningReviewService:
             query = query.with_for_update()
         snapshot = query.one_or_none()
         if snapshot is None:
-            raise LegalReasoningRuntimeError(SNAPSHOT_NOT_FOUND, "The requested reasoning snapshot does not exist.")
+            raise LegalReasoningRuntimeError(
+                SNAPSHOT_NOT_FOUND, "The requested reasoning snapshot does not exist."
+            )
         return snapshot
 
     def _require_case(self, case_id: int) -> models.Case:
@@ -492,7 +543,7 @@ class LegalReasoningReviewService:
         case_id: int,
         object_type: str,
         object_id: int,
-    ) -> Optional[dict[str, Any]]:
+    ) -> dict[str, Any] | None:
         trace = (
             self.db.query(models.DecisionTrace)
             .filter(

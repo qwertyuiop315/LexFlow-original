@@ -1,19 +1,19 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Mapping
 from urllib.parse import urlsplit
 
+from ...llm.config import ProviderConfig, get_active_provider, get_runtime_provider
 from ..errors import PROVIDER_CONFIGURATION_ERROR, LegalReasoningRuntimeError
 from .base import ReasoningProvider
 from .claude_reasoning import ClaudeReasoningProvider
 from .fake_reasoning import FakeReasoningProvider
 from .glm_reasoning import GLMReasoningProvider
-from .openai_reasoning import OpenAIReasoningProvider
 from .openai_compatible_reasoning import DeepSeekReasoningProvider, KimiReasoningProvider
+from .openai_reasoning import OpenAIReasoningProvider
 from .transport import ReasoningHttpTransport, ReasoningTransportConfig
-from ...llm.config import ProviderConfig, get_active_provider, get_runtime_provider
 
 
 @dataclass(frozen=True)
@@ -67,14 +67,24 @@ def create_reasoning_provider(*, environment: Mapping[str, str] | None = None) -
     raise AssertionError("unreachable")
 
 
-def _settings(provider: str, environment: Mapping[str, str], *, active: ProviderConfig | None = None) -> ExternalReasoningSettings:
+def _settings(
+    provider: str, environment: Mapping[str, str], *, active: ProviderConfig | None = None
+) -> ExternalReasoningSettings:
     timeout = _timeout(environment.get("LEGAL_REASONING_TIMEOUT_SECONDS", "30"))
     if provider in {"openai", "claude", "glm", "deepseek", "kimi"}:
-        unified = active or get_active_provider(environment={**environment, "LLM_PROVIDER": provider})
+        unified = active or get_active_provider(
+            environment={**environment, "LLM_PROVIDER": provider}
+        )
         return _validated_settings(
             provider,
             unified.api_key,
-            {"openai": "OPENAI_API_KEY", "claude": "ANTHROPIC_API_KEY", "glm": "ZHIPU_API_KEY", "deepseek": "DEEPSEEK_API_KEY", "kimi": "MOONSHOT_API_KEY"}[provider],
+            {
+                "openai": "OPENAI_API_KEY",
+                "claude": "ANTHROPIC_API_KEY",
+                "glm": "ZHIPU_API_KEY",
+                "deepseek": "DEEPSEEK_API_KEY",
+                "kimi": "MOONSHOT_API_KEY",
+            }[provider],
             unified.model,
             "LLM_MODEL",
             unified.base_url,
@@ -87,13 +97,17 @@ def _settings(provider: str, environment: Mapping[str, str], *, active: Provider
         api_key = environment.get(key_name, "").strip()
         model = environment.get(model_name, "gpt-4o-mini").strip()
         base_url = environment.get("OPENAI_BASE_URL", "https://api.openai.com/v1").strip()
-        return _validated_settings(provider, api_key, key_name, model, model_name, base_url, timeout)
+        return _validated_settings(
+            provider, api_key, key_name, model, model_name, base_url, timeout
+        )
     if provider == "glm":
         key_name, model_name = "ZHIPU_API_KEY", "ZHIPU_MODEL"
         api_key = environment.get(key_name, "").strip()
         model = environment.get(model_name, "glm-4-flash-250414").strip()
         base_url = environment.get("ZHIPU_BASE_URL", "https://open.bigmodel.cn/api/paas/v4").strip()
-        return _validated_settings(provider, api_key, key_name, model, model_name, base_url, timeout)
+        return _validated_settings(
+            provider, api_key, key_name, model, model_name, base_url, timeout
+        )
     if provider == "claude":
         key_name, model_name = "ANTHROPIC_API_KEY", "CLAUDE_MODEL"
         api_key = environment.get(key_name, "").strip()
@@ -110,7 +124,9 @@ def _settings(provider: str, environment: Mapping[str, str], *, active: Provider
             auth_header="x-api-key",
             auth_scheme="",
         )
-    raise _configuration_error("Unsupported legal reasoning provider.", {"provider": provider or None})
+    raise _configuration_error(
+        "Unsupported legal reasoning provider.", {"provider": provider or None}
+    )
 
 
 def _validated_settings(
@@ -125,9 +141,15 @@ def _validated_settings(
     auth_header: str = "Authorization",
     auth_scheme: str = "Bearer",
 ) -> ExternalReasoningSettings:
-    missing = [name for name, value in ((key_name, api_key), (model_name, model), ("base_url", base_url)) if not value]
+    missing = [
+        name
+        for name, value in ((key_name, api_key), (model_name, model), ("base_url", base_url))
+        if not value
+    ]
     if missing:
-        raise _configuration_error("Legal reasoning provider configuration is incomplete.", {"missing_fields": missing})
+        raise _configuration_error(
+            "Legal reasoning provider configuration is incomplete.", {"missing_fields": missing}
+        )
     parsed = urlsplit(base_url)
     if parsed.scheme.lower() != "https" or not parsed.netloc:
         raise _configuration_error("Legal reasoning provider base URL must be HTTPS.")

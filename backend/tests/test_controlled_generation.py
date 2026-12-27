@@ -162,10 +162,16 @@ def test_builds_multiple_claims_with_distinct_system_identities() -> None:
         ),
         issue_nodes=(
             ControlledIssueIntent(
-                claim_index=0, node_type="claim", title="因违约解除合同请求是否成立", issue_type="解除请求权"
+                claim_index=0,
+                node_type="claim",
+                title="因违约解除合同请求是否成立",
+                issue_type="解除请求权",
             ),
             ControlledIssueIntent(
-                claim_index=1, node_type="claim", title="合同解除后的返还请求是否成立", issue_type="返还请求权"
+                claim_index=1,
+                node_type="claim",
+                title="合同解除后的返还请求是否成立",
+                issue_type="返还请求权",
             ),
         ),
     )

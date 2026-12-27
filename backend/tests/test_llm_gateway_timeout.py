@@ -36,9 +36,7 @@ def test_llm_timeout_is_configurable_and_bounded(
     raw_value: str,
     expected: float,
 ) -> None:
-    assert gateway.llm_timeout_seconds(
-        {"LLM_REQUEST_TIMEOUT_SECONDS": raw_value}
-    ) == expected
+    assert gateway.llm_timeout_seconds({"LLM_REQUEST_TIMEOUT_SECONDS": raw_value}) == expected
 
 
 def test_openai_compatible_client_uses_single_bounded_attempt(

@@ -54,15 +54,17 @@ def add_case(db: Session) -> models.Case:
     )
     db.add(document)
     db.flush()
-    db.add(models.RedactionRecord(
-        case_id=case.id,
-        document_id=document.id,
-        source_checksum=hashlib.sha256(case.raw_facts.encode("utf-8")).hexdigest(),
-        status="confirmed",
-        redacted_text=case.raw_facts,
-        analysis_mode="redacted",
-        source_material_version=case.material_version,
-    ))
+    db.add(
+        models.RedactionRecord(
+            case_id=case.id,
+            document_id=document.id,
+            source_checksum=hashlib.sha256(case.raw_facts.encode("utf-8")).hexdigest(),
+            status="confirmed",
+            redacted_text=case.raw_facts,
+            analysis_mode="redacted",
+            source_material_version=case.material_version,
+        )
+    )
     db.commit()
     db.refresh(case)
     return case
@@ -81,9 +83,7 @@ def add_fact(
         human_fact="已确认事实" if status == "已确认" else "",
         status=status,
         material_version=(
-            case.material_version - 1
-            if material_version is None
-            else material_version
+            case.material_version - 1 if material_version is None else material_version
         ),
         fact_version=case.fact_version,
     )
@@ -132,10 +132,14 @@ def test_fact_publish_advances_once_and_stamps_lineage(db: Session) -> None:
     assert {confirmed.fact_version, rejected.fact_version} == {3}
     assert {confirmed.material_version, rejected.material_version} == {4}
 
-    event = db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="FACT_VERSION_PUBLISHED",
-    ).one()
+    event = (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="FACT_VERSION_PUBLISHED",
+        )
+        .one()
+    )
     assert json.loads(event.payload_json) == {
         "old_version": 2,
         "new_version": 3,
@@ -251,19 +255,27 @@ def test_fact_draft_generation_does_not_advance_version(
     db.commit()
     main.confirm_redaction(redaction.id, schemas.RedactionConfirm(), db)
 
-    monkeypatch.setattr(main, "fact_extraction", lambda *_args: {
-        "case_summary": "测试摘要",
-        "parties": {},
-        "key_facts": [{"content": "新增事实草稿", "category": "一般事实"}],
-        "pending_facts": [],
-    })
+    monkeypatch.setattr(
+        main,
+        "fact_extraction",
+        lambda *_args: {
+            "case_summary": "测试摘要",
+            "parties": {},
+            "key_facts": [{"content": "新增事实草稿", "category": "一般事实"}],
+            "pending_facts": [],
+        },
+    )
     main.run_ai_fact_extraction(db, case, unit)
     db.refresh(case)
 
-    draft = db.query(models.CaseFact).filter_by(
-        case_id=case.id,
-        ai_fact="新增事实草稿",
-    ).one()
+    draft = (
+        db.query(models.CaseFact)
+        .filter_by(
+            case_id=case.id,
+            ai_fact="新增事实草稿",
+        )
+        .one()
+    )
     assert case.fact_version == 2
     assert draft.fact_version == 2
     assert draft.material_version == case.material_version
@@ -289,10 +301,15 @@ def test_fact_publish_rolls_back_version_rows_and_event(
     assert stored_case is not None and stored_case.fact_version == 2
     assert stored_fact is not None and stored_fact.fact_version == 2
     assert stored_fact.material_version == 3
-    assert db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="FACT_VERSION_PUBLISHED",
-    ).count() == 0
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="FACT_VERSION_PUBLISHED",
+        )
+        .count()
+        == 0
+    )
 
 
 def test_repeated_operation_id_replays_first_publish(db: Session) -> None:
@@ -306,10 +323,15 @@ def test_repeated_operation_id_replays_first_publish(db: Session) -> None:
     assert first.replayed is False
     assert repeated == first.model_copy(update={"replayed": True})
     assert case.fact_version == 3
-    assert db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="FACT_VERSION_PUBLISHED",
-    ).count() == 1
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="FACT_VERSION_PUBLISHED",
+        )
+        .count()
+        == 1
+    )
 
 
 def test_idempotency_header_must_match_operation_id(db: Session) -> None:

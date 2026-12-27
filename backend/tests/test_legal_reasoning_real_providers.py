@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import models
+from app.services.legal_reasoning.controlled_generation import ControlledReasoningDraft
 from app.services.legal_reasoning.errors import (
     PROVIDER_AUTHENTICATION_FAILED,
     PROVIDER_CONFIGURATION_ERROR,
@@ -18,7 +19,6 @@ from app.services.legal_reasoning.errors import (
     PROVIDER_RATE_LIMITED,
     LegalReasoningRuntimeError,
 )
-from app.services.legal_reasoning.controlled_generation import ControlledReasoningDraft
 from app.services.legal_reasoning.frameworks.contract_breach_v1 import CONTRACT_BREACH_FRAMEWORK_V1
 from app.services.legal_reasoning.hashing import canonical_hash, fact_content_hash
 from app.services.legal_reasoning.providers.base import build_provider_request
@@ -28,7 +28,10 @@ from app.services.legal_reasoning.providers.fake_reasoning import FakeReasoningP
 from app.services.legal_reasoning.providers.glm_reasoning import GLMReasoningProvider
 from app.services.legal_reasoning.providers.openai_reasoning import OpenAIReasoningProvider
 from app.services.legal_reasoning.providers.structured_output import validate_structured_candidate
-from app.services.legal_reasoning.providers.transport import ReasoningHttpTransport, ReasoningTransportConfig
+from app.services.legal_reasoning.providers.transport import (
+    ReasoningHttpTransport,
+    ReasoningTransportConfig,
+)
 from app.services.legal_reasoning.schemas import ReasoningInputContext, ReasoningInputFact
 from app.services.legal_reasoning.service import LegalReasoningService
 from app.services.legal_reasoning.validator import validate_contract_reasoning
@@ -77,7 +80,9 @@ class StubHttpResponse:
 
 @pytest.fixture()
 def db() -> Session:
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
     models.Base.metadata.create_all(engine)
     session = sessionmaker(bind=engine)()
     try:
@@ -104,7 +109,9 @@ def external_request(*, redacted: bool = True):
         fact_version=1,
         redaction_digest=canonical_hash("confirmed-redaction") if redacted else None,
     )
-    return build_provider_request(context, CONTRACT_BREACH_FRAMEWORK_V1, privacy_mode="REDACTED_EXTERNAL")
+    return build_provider_request(
+        context, CONTRACT_BREACH_FRAMEWORK_V1, privacy_mode="REDACTED_EXTERNAL"
+    )
 
 
 def candidate_payload(request) -> dict:
@@ -154,8 +161,22 @@ def controlled_draft_payload(request) -> dict:
 @pytest.mark.parametrize(
     ("provider_type", "response_factory", "expected_code", "expected_prompt"),
     (
-        (OpenAIReasoningProvider, lambda payload: {"choices": [{"message": {"content": json.dumps(payload, ensure_ascii=False)}}]}, "OPENAI_REASONING", "contract-reasoning.prompt.v2"),
-        (ClaudeReasoningProvider, lambda payload: {"content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False)}]}, "CLAUDE_REASONING", "contract-reasoning.prompt.v2"),
+        (
+            OpenAIReasoningProvider,
+            lambda payload: {
+                "choices": [{"message": {"content": json.dumps(payload, ensure_ascii=False)}}]
+            },
+            "OPENAI_REASONING",
+            "contract-reasoning.prompt.v2",
+        ),
+        (
+            ClaudeReasoningProvider,
+            lambda payload: {
+                "content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False)}]
+            },
+            "CLAUDE_REASONING",
+            "contract-reasoning.prompt.v2",
+        ),
     ),
 )
 def test_real_provider_adapters_follow_v1_and_validate_structured_output(
@@ -195,7 +216,9 @@ def test_glm_controlled_provider_adapter_builds_canonical_candidate() -> None:
     assert response.prompt_version == "contract-reasoning.controlled.prompt.v1.1"
     assert response.candidate.claims[0].claim_key == "claim-1-breach-damages"
     assert response.candidate.claims[0].elements[0].element_key == "contract_binding"
-    assert response.candidate.fact_links[0].fact_content_hash == request.context.facts[0].content_hash
+    assert (
+        response.candidate.fact_links[0].fact_content_hash == request.context.facts[0].content_hash
+    )
     validation = validate_contract_reasoning(
         response.candidate,
         allowed_fact_ids={fact.id for fact in request.context.facts},
@@ -212,7 +235,9 @@ def test_glm_controlled_provider_adapter_builds_canonical_candidate() -> None:
         assert claim_option["required_element_assessment_count"] == expected_count
         assert claim_option["required_element_indices"] == list(range(expected_count))
     breach_damages = next(
-        option for option in user_message["claim_options"] if option["claim_type"] == "BREACH_DAMAGES"
+        option
+        for option in user_message["claim_options"]
+        if option["claim_type"] == "BREACH_DAMAGES"
     )
     assert breach_damages["required_element_assessment_count"] == 6
     assert breach_damages["required_element_indices"] == [0, 1, 2, 3, 4, 5]
@@ -224,7 +249,14 @@ def test_glm_controlled_provider_adapter_builds_canonical_candidate() -> None:
     assert "fact_status=unknown、assessment=uncertain" in system_message
     draft_schema = ControlledReasoningDraft.model_json_schema()
     encoded_schema = json.dumps(draft_schema, ensure_ascii=False)
-    for forbidden in ("element_key", "template_version", "element_type", "burden_party", "claim_key", "node_key"):
+    for forbidden in (
+        "element_key",
+        "template_version",
+        "element_type",
+        "burden_party",
+        "claim_key",
+        "node_key",
+    ):
         assert f'"{forbidden}"' not in encoded_schema
 
 
@@ -405,7 +437,9 @@ def test_factory_defaults_fake_and_never_falls_back_on_bad_external_configuratio
     assert error.value.code == PROVIDER_CONFIGURATION_ERROR
 
 
-def test_http_transport_does_not_log_token_prompt_or_response(caplog: pytest.LogCaptureFixture) -> None:
+def test_http_transport_does_not_log_token_prompt_or_response(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     secret = "reasoning-secret-token"
     prompt_marker = "CONFIDENTIAL_PROMPT_MARKER"
     response_marker = "CONFIDENTIAL_RESPONSE_MARKER"
@@ -435,7 +469,11 @@ def test_http_transport_does_not_log_token_prompt_or_response(caplog: pytest.Log
 
 @pytest.mark.parametrize(
     ("status", "expected_code"),
-    ((401, PROVIDER_AUTHENTICATION_FAILED), (403, PROVIDER_AUTHENTICATION_FAILED), (429, PROVIDER_RATE_LIMITED)),
+    (
+        (401, PROVIDER_AUTHENTICATION_FAILED),
+        (403, PROVIDER_AUTHENTICATION_FAILED),
+        (429, PROVIDER_RATE_LIMITED),
+    ),
 )
 def test_http_transport_maps_provider_status_without_retry(status: int, expected_code: str) -> None:
     call_count = 0
@@ -462,7 +500,9 @@ def test_http_transport_maps_provider_status_without_retry(status: int, expected
 def test_service_persists_real_provider_prompt_and_hash_metadata(db: Session) -> None:
     case_id = add_ready_case(db)
     case = db.get(models.Case, case_id)
-    document = models.Document(case_id=case_id, filename="fictional.txt", file_type="txt", raw_text="not-read")
+    document = models.Document(
+        case_id=case_id, filename="fictional.txt", file_type="txt", raw_text="not-read"
+    )
     db.add(document)
     db.flush()
     db.add(
@@ -485,7 +525,13 @@ def test_service_persists_real_provider_prompt_and_hash_metadata(db: Session) ->
         CONTRACT_BREACH_FRAMEWORK_V1,
         privacy_mode="REDACTED_EXTERNAL",
     )
-    transport = StubTransport({"choices": [{"message": {"content": json.dumps(candidate_payload(request), ensure_ascii=False)}}]})
+    transport = StubTransport(
+        {
+            "choices": [
+                {"message": {"content": json.dumps(candidate_payload(request), ensure_ascii=False)}}
+            ]
+        }
+    )
     provider = OpenAIReasoningProvider(transport, model_name="mock-model")
 
     snapshot = LegalReasoningService(db, provider=provider).generate_reasoning_snapshot(case_id)
@@ -503,7 +549,9 @@ def test_service_persists_real_provider_prompt_and_hash_metadata(db: Session) ->
 def test_framework_validator_rejects_structured_but_tampered_template(db: Session) -> None:
     case_id = add_ready_case(db)
     case = db.get(models.Case, case_id)
-    document = models.Document(case_id=case_id, filename="fictional.txt", file_type="txt", raw_text="not-read")
+    document = models.Document(
+        case_id=case_id, filename="fictional.txt", file_type="txt", raw_text="not-read"
+    )
     db.add(document)
     db.flush()
     db.add(
@@ -528,7 +576,9 @@ def test_framework_validator_rejects_structured_but_tampered_template(db: Sessio
     )
     payload = candidate_payload(request)
     payload["claims"][0]["elements"][0]["name"] = "模型擅自修改的要件"
-    transport = StubTransport({"choices": [{"message": {"content": json.dumps(payload, ensure_ascii=False)}}]})
+    transport = StubTransport(
+        {"choices": [{"message": {"content": json.dumps(payload, ensure_ascii=False)}}]}
+    )
     provider = OpenAIReasoningProvider(transport, model_name="mock-model")
 
     from app.services.legal_reasoning.errors import LegalReasoningValidationError

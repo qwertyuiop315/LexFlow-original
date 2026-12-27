@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Iterable, Mapping, Sequence
-
 
 CHINESE_NUMERALS = "一二三四五六七八九十"
 REQUIRED_SECTION_TITLES = (
@@ -71,7 +70,9 @@ def _formal_items(items: Iterable[object], *, empty: str) -> str:
     cleaned = [item for item in cleaned if item]
     if not cleaned:
         return normalize_legal_text(empty, ensure_period=True)
-    return "\n".join(f"（{CHINESE_NUMERALS[index]}）{item}" for index, item in enumerate(cleaned[:10]))
+    return "\n".join(
+        f"（{CHINESE_NUMERALS[index]}）{item}" for index, item in enumerate(cleaned[:10])
+    )
 
 
 def _formal_analyses(items: Sequence[Mapping[str, object]]) -> str:
@@ -101,7 +102,9 @@ def build_formal_legal_opinion(
     title = normalize_legal_text(case_title) or "相关法律事项"
     claimant_text = normalize_legal_text(claimant) or "待核实"
     respondent_text = normalize_legal_text(respondent) or "待核实"
-    summary = normalize_legal_text(case_summary, ensure_period=True) or "案件基本情况以已确认材料为准。"
+    summary = (
+        normalize_legal_text(case_summary, ensure_period=True) or "案件基本情况以已确认材料为准。"
+    )
     issue_items = []
     for item in issues:
         issue_title = normalize_legal_text(item.get("title") or "待核实争点")
@@ -160,7 +163,9 @@ def inspect_legal_opinion(value: str) -> LegalOpinionQuality:
     )
     punctuation_clean = not bool(re.search(r"[。！？；：，、]{2,}|\.{2,}", value))
     sections_complete = all(title in value for title in REQUIRED_SECTION_TITLES)
-    placeholders_present = all(label in value for label in ("承办律师：", "律师事务所：", "出具日期："))
+    placeholders_present = all(
+        label in value for label in ("承办律师：", "律师事务所：", "出具日期：")
+    )
     if not markdown_clean:
         issues.append("仍含 Markdown 或项目符号")
     if not punctuation_clean:

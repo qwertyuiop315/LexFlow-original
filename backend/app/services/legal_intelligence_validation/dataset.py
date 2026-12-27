@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from .schemas import ValidationCase
 
-
 LEGAL_INTELLIGENCE_VALIDATION_CASES = (
     ValidationCase(
         key="labor-relationship-oral-termination",
@@ -22,20 +21,47 @@ LEGAL_INTELLIGENCE_VALIDATION_CASES = (
             "工资、补偿或赔偿请求如何确定？",
         ),
         evidences=("劳动合同复印件", "工资银行流水", "考勤系统截图", "工作群解除通知截图"),
-        expected_applicable_claims=("labor_relationship", "wage_payment", "unlawful_termination_compensation"),
+        expected_applicable_claims=(
+            "labor_relationship",
+            "wage_payment",
+            "unlawful_termination_compensation",
+        ),
         expected_evidence_gap_terms=("书面解除通知", "工会", "绩效考核"),
         expected_support_slot_types=("claim_basis", "element", "procedure", "calculation"),
         sources=(
-            {"citation_id": "labor-source-1", "validation_status": "VALID", "effective_date": "2020-01-01"},
-            {"citation_id": "labor-source-2", "validation_status": "VALID_WITH_WARNING", "special_law_conflict": True},
+            {
+                "citation_id": "labor-source-1",
+                "validation_status": "VALID",
+                "effective_date": "2020-01-01",
+            },
+            {
+                "citation_id": "labor-source-2",
+                "validation_status": "VALID_WITH_WARNING",
+                "special_law_conflict": True,
+            },
         ),
         case_date="2025-01-10",
         territory="上海市",
         subject="用人单位与劳动者",
         procedure_stage="劳动仲裁准备",
         expected_norm_risk_terms=("特别法",),
-        expected_labor_factor_names=("主体", "管理控制", "工作内容", "报酬支付", "工作时间", "社会保险", "从属性"),
-        expected_termination_check_names=("解除事由", "制度依据", "事实依据", "通知程序", "工会程序", "救济后果"),
+        expected_labor_factor_names=(
+            "主体",
+            "管理控制",
+            "工作内容",
+            "报酬支付",
+            "工作时间",
+            "社会保险",
+            "从属性",
+        ),
+        expected_termination_check_names=(
+            "解除事由",
+            "制度依据",
+            "事实依据",
+            "通知程序",
+            "工会程序",
+            "救济后果",
+        ),
         analysis_draft="现有材料支持双方存在劳动用工关系；解除依据、通知程序和救济后果仍需逐项审查。",
         analysis_sources=("labor-source-1",),
         analysis_evidence_gaps=("缺少完整绩效考核记录", "缺少工会程序材料"),
@@ -57,13 +83,27 @@ LEGAL_INTELLIGENCE_VALIDATION_CASES = (
             "解除通知是否有效送达？",
             "预付款返还范围及可赔损失如何确定？",
         ),
-        evidences=("软件开发合同", "两次催告邮件", "解除通知及邮件发送记录", "预付款银行回单", "第一阶段验收单"),
+        evidences=(
+            "软件开发合同",
+            "两次催告邮件",
+            "解除通知及邮件发送记录",
+            "预付款银行回单",
+            "第一阶段验收单",
+        ),
         expected_applicable_claims=("termination", "restitution"),
         expected_evidence_gap_terms=("第二阶段交付记录", "替代交易损失凭证"),
         expected_support_slot_types=("claim_basis", "element", "procedure", "calculation"),
         sources=(
-            {"citation_id": "contract-source-1", "validation_status": "VALID", "effective_date": "2021-01-01"},
-            {"citation_id": "contract-source-2", "validation_status": "VALID", "effective_date": "2025-01-01"},
+            {
+                "citation_id": "contract-source-1",
+                "validation_status": "VALID",
+                "effective_date": "2021-01-01",
+            },
+            {
+                "citation_id": "contract-source-2",
+                "validation_status": "VALID",
+                "effective_date": "2025-01-01",
+            },
         ),
         case_date="2024-07-15",
         territory="北京市",
@@ -91,12 +131,21 @@ LEGAL_INTELLIGENCE_VALIDATION_CASES = (
             "未签章工程量汇总表的证明力如何？",
             "工程价款范围和付款期限如何确定？",
         ),
-        evidences=("建设工程施工合同", "承包方工程量汇总表复印件", "两期进度款银行流水", "发包方质量异议函"),
+        evidences=(
+            "建设工程施工合同",
+            "承包方工程量汇总表复印件",
+            "两期进度款银行流水",
+            "发包方质量异议函",
+        ),
         expected_applicable_claims=("construction_payment",),
         expected_evidence_gap_terms=("监理签章", "验收记录", "结算协议"),
         expected_support_slot_types=("claim_basis", "element", "burden_of_proof", "calculation"),
         sources=(
-            {"citation_id": "construction-source-1", "validation_status": "VALID_WITH_WARNING", "status": "有效"},
+            {
+                "citation_id": "construction-source-1",
+                "validation_status": "VALID_WITH_WARNING",
+                "status": "有效",
+            },
         ),
         case_date="2024-11-01",
         territory="江苏省",
@@ -165,8 +214,23 @@ LEGAL_INTELLIGENCE_VALIDATION_CASES = (
         expected_evidence_gap_terms=("工资表", "社会保险缴费记录"),
         expected_support_slot_types=("claim_basis", "element", "calculation"),
         sources=({"citation_id": "wage-source-1", "validation_status": "VALID"},),
-        expected_labor_factor_names=("主体", "管理控制", "工作内容", "报酬支付", "工作时间", "社会保险", "从属性"),
-        expected_termination_check_names=("解除事由", "制度依据", "事实依据", "通知程序", "工会程序", "救济后果"),
+        expected_labor_factor_names=(
+            "主体",
+            "管理控制",
+            "工作内容",
+            "报酬支付",
+            "工作时间",
+            "社会保险",
+            "从属性",
+        ),
+        expected_termination_check_names=(
+            "解除事由",
+            "制度依据",
+            "事实依据",
+            "通知程序",
+            "工会程序",
+            "救济后果",
+        ),
         analysis_draft="工资与社保请求需要核定用工期间、已付款和缴费记录。",
         analysis_sources=("wage-source-1",),
         analysis_evidence_gaps=("缺少后三个月工资表", "缺少社保缴费记录"),
@@ -188,8 +252,23 @@ LEGAL_INTELLIGENCE_VALIDATION_CASES = (
         expected_evidence_gap_terms=("绩效考核记录", "培训或调岗记录", "书面解除通知"),
         expected_support_slot_types=("claim_basis", "element", "procedure"),
         sources=({"citation_id": "reinstatement-source-1", "validation_status": "VALID"},),
-        expected_labor_factor_names=("主体", "管理控制", "工作内容", "报酬支付", "工作时间", "社会保险", "从属性"),
-        expected_termination_check_names=("解除事由", "制度依据", "事实依据", "通知程序", "工会程序", "救济后果"),
+        expected_labor_factor_names=(
+            "主体",
+            "管理控制",
+            "工作内容",
+            "报酬支付",
+            "工作时间",
+            "社会保险",
+            "从属性",
+        ),
+        expected_termination_check_names=(
+            "解除事由",
+            "制度依据",
+            "事实依据",
+            "通知程序",
+            "工会程序",
+            "救济后果",
+        ),
         analysis_draft="恢复劳动关系请求依赖解除合法性和继续履行可能性。",
         analysis_sources=("reinstatement-source-1",),
         analysis_evidence_gaps=("缺少完整考核与培训调岗记录",),
@@ -261,4 +340,7 @@ LEGAL_INTELLIGENCE_VALIDATION_CASES = (
 
 
 assert len(LEGAL_INTELLIGENCE_VALIDATION_CASES) == 10
-assert all(case.dataset_type == "synthetic_deidentified" and case.not_real_case for case in LEGAL_INTELLIGENCE_VALIDATION_CASES)
+assert all(
+    case.dataset_type == "synthetic_deidentified" and case.not_real_case
+    for case in LEGAL_INTELLIGENCE_VALIDATION_CASES
+)

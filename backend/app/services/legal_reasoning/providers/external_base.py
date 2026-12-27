@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
 import json
+from abc import ABC, abstractmethod
 from typing import Any, Literal
 
 from ..errors import (
@@ -80,13 +80,18 @@ class ExternalReasoningProvider(ABC):
                 request_hash=request.request_hash,
                 extra_headers=self._extra_headers(),
             )
-            candidate = self._validate_provider_candidate(self._extract_content(repair_response), request)
+            candidate = self._validate_provider_candidate(
+                self._extract_content(repair_response), request
+            )
             if _candidate_claim_signature(candidate) != locked_claims:
                 raise LegalReasoningRuntimeError(
                     PROVIDER_INVALID_RESPONSE,
                     "Repair response changed the provider's original claim selection.",
-                    details={"validation_stage": "repair_claim_lock", "rule": "claim_selection_changed"},
-                )
+                    details={
+                        "validation_stage": "repair_claim_lock",
+                        "rule": "claim_selection_changed",
+                    },
+                ) from error
         return ReasoningProviderResponse(
             provider_code=self.provider_code,
             provider_mode=self.provider_mode,
@@ -118,8 +123,7 @@ class ExternalReasoningProvider(ABC):
             for claim in candidate.claims
         }
         allowed_facts = {
-            (fact.id, fact.fact_version, fact.content_hash)
-            for fact in request.context.facts
+            (fact.id, fact.fact_version, fact.content_hash) for fact in request.context.facts
         }
         for link in candidate.fact_links:
             if (link.fact_id, link.fact_version, link.fact_content_hash) not in allowed_facts:
@@ -132,7 +136,10 @@ class ExternalReasoningProvider(ABC):
         for node in candidate.issue_nodes:
             if node.claim_key not in claim_elements:
                 raise _invalid_reference("issue_nodes.claim_key", "unknown_claim_reference")
-            if node.element_key is not None and node.element_key not in claim_elements[node.claim_key]:
+            if (
+                node.element_key is not None
+                and node.element_key not in claim_elements[node.claim_key]
+            ):
                 raise _invalid_reference("issue_nodes.element_key", "unknown_element_reference")
             if node.parent_node_key is not None and node.parent_node_key not in node_keys:
                 raise _invalid_reference("issue_nodes.parent_node_key", "unknown_parent_reference")
@@ -145,10 +152,22 @@ class ExternalReasoningProvider(ABC):
         stage = error.details.get("validation_stage")
         rule = error.details.get("rule")
         return stage in {"json_schema", "pydantic", "provider_reference"} and (
-            stage != "json_schema" or rule in {
-                "required", "additionalProperties", "type:object", "type:array",
-                "type:string", "type:integer", "type:number", "type:boolean",
-                "enum", "const", "anyOf", "minItems", "minLength",
+            stage != "json_schema"
+            or rule
+            in {
+                "required",
+                "additionalProperties",
+                "type:object",
+                "type:array",
+                "type:string",
+                "type:integer",
+                "type:number",
+                "type:boolean",
+                "enum",
+                "const",
+                "anyOf",
+                "minItems",
+                "minLength",
             }
         )
 
@@ -210,7 +229,11 @@ def _claim_signature(payload: dict[str, Any] | None) -> tuple[tuple[str, str], .
         return ()
     signature: list[tuple[str, str]] = []
     for claim in payload["claims"]:
-        if not isinstance(claim, dict) or not isinstance(claim.get("claim_key"), str) or not isinstance(claim.get("claim_type"), str):
+        if (
+            not isinstance(claim, dict)
+            or not isinstance(claim.get("claim_key"), str)
+            or not isinstance(claim.get("claim_type"), str)
+        ):
             return ()
         signature.append((claim["claim_key"], claim["claim_type"]))
     return tuple(signature)
@@ -253,7 +276,11 @@ def _repair_user_message(
         ],
         "allowed_claim_elements": allowed_claim_elements,
         "allowed_facts": [
-            {"fact_id": fact.id, "fact_version": fact.fact_version, "fact_content_hash": fact.content_hash}
+            {
+                "fact_id": fact.id,
+                "fact_version": fact.fact_version,
+                "fact_content_hash": fact.content_hash,
+            }
             for fact in request.context.facts
         ],
         "original_output": original_payload,

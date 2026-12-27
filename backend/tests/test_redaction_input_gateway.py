@@ -57,7 +57,9 @@ def add_case_and_document(db: Session, text: str) -> tuple[models.Case, models.D
     return case, document
 
 
-def confirm_all_detected_items(db: Session, case: models.Case, document: models.Document) -> models.RedactionRecord:
+def confirm_all_detected_items(
+    db: Session, case: models.Case, document: models.Document
+) -> models.RedactionRecord:
     record = main.create_redaction_record(db, case, document)
     for item in record.items:
         item.review_status = "已接受"
@@ -66,7 +68,9 @@ def confirm_all_detected_items(db: Session, case: models.Case, document: models.
     return db.get(models.RedactionRecord, payload["id"])
 
 
-def test_unconfirmed_or_missing_redaction_blocks_fact_extraction_without_raw_fallback(db: Session) -> None:
+def test_unconfirmed_or_missing_redaction_blocks_fact_extraction_without_raw_fallback(
+    db: Session,
+) -> None:
     case, _ = add_case_and_document(db, "张三的手机号是13800138000。")
     unit = models.WorkUnit(case_id=case.id, code="fact_extraction", title="事实提取", sequence=1)
     db.add(unit)
@@ -124,14 +128,16 @@ def test_quick_apply_route_accepts_and_confirms_current_redaction(db: Session) -
     assert record.status == "confirmed"
     assert case.material_version == before_version + 1
     assert not main.unconfirmed_required_redaction_items(record)
-    assert all(
-        item.review_status in main.REVIEWED_REDACTION_STATUSES
-        for item in record.items
+    assert all(item.review_status in main.REVIEWED_REDACTION_STATUSES for item in record.items)
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="redaction_confirmed",
+        )
+        .count()
+        == 1
     )
-    assert db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="redaction_confirmed",
-    ).count() == 1
     material = confirmed_redacted_material(db, case)
     assert "张三" not in material.text
     assert "13800138000" not in material.text
@@ -145,14 +151,17 @@ def test_redaction_confirmation_recovers_historical_fact_prerequisite_failure(db
         title="事实提取",
         sequence=1,
         status="失败",
-        output_json=json.dumps({
-            "error": {
-                "code": "REDACTION_NOT_REVIEWED",
-                "message": "脱敏版本尚未完成人工复核",
-                "attempts": 0,
+        output_json=json.dumps(
+            {
+                "error": {
+                    "code": "REDACTION_NOT_REVIEWED",
+                    "message": "脱敏版本尚未完成人工复核",
+                    "attempts": 0,
+                },
+                "retryable": True,
             },
-            "retryable": True,
-        }, ensure_ascii=False),
+            ensure_ascii=False,
+        ),
     )
     db.add(unit)
     record = main.create_redaction_record(db, case, document)
@@ -184,23 +193,41 @@ def test_confirmed_redaction_allows_retry_of_legacy_prerequisite_failure(
         title="事实提取",
         sequence=1,
         status="失败",
-        output_json=json.dumps({
-            "error": {"code": "REDACTION_NOT_REVIEWED", "message": "历史前置阻塞", "attempts": 0},
-            "retryable": True,
-        }, ensure_ascii=False),
+        output_json=json.dumps(
+            {
+                "error": {
+                    "code": "REDACTION_NOT_REVIEWED",
+                    "message": "历史前置阻塞",
+                    "attempts": 0,
+                },
+                "retryable": True,
+            },
+            ensure_ascii=False,
+        ),
     )
     db.add(unit)
     db.commit()
 
-    monkeypatch.setattr(main, "fact_extraction", lambda *_args: {
-        "case_summary": "已形成事实",
-        "parties": {"claimant": "【自然人_001】", "employer": "", "other_parties": []},
-        "key_facts": [{"category": "一般事实", "content": "【自然人_001】提交材料", "confidence": "高", "source": "材料"}],
-        "timeline": [],
-        "pending_facts": [],
-        "fact_confidence": "高",
-        "_llm": {"provider": "test", "execution_mode": "llm"},
-    })
+    monkeypatch.setattr(
+        main,
+        "fact_extraction",
+        lambda *_args: {
+            "case_summary": "已形成事实",
+            "parties": {"claimant": "【自然人_001】", "employer": "", "other_parties": []},
+            "key_facts": [
+                {
+                    "category": "一般事实",
+                    "content": "【自然人_001】提交材料",
+                    "confidence": "高",
+                    "source": "材料",
+                }
+            ],
+            "timeline": [],
+            "pending_facts": [],
+            "fact_confidence": "高",
+            "_llm": {"provider": "test", "execution_mode": "llm"},
+        },
+    )
 
     def override_db():
         yield db
@@ -222,7 +249,9 @@ def test_ai_case_creation_waits_for_redaction_without_calling_fact_model(
     db: Session,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(main, "fact_extraction", lambda *_args: pytest.fail("脱敏确认前不应调用事实模型"))
+    monkeypatch.setattr(
+        main, "fact_extraction", lambda *_args: pytest.fail("脱敏确认前不应调用事实模型")
+    )
 
     def override_db():
         yield db
@@ -246,12 +275,23 @@ def test_ai_case_creation_waits_for_redaction_without_calling_fact_model(
     payload = json.loads(unit.output_json)
     assert unit.status == "待处理"
     assert payload["waiting_for"] == "redaction_confirmation"
-    assert payload["input_snapshot"]["material_version"] == db.get(models.Case, case_id).material_version
-    assert db.query(models.AIOutput).filter_by(case_id=case_id, output_type="fact_extraction").count() == 0
-    assert db.query(models.WorkflowEvent).filter_by(
-        case_id=case_id,
-        event_type="structured_ai_failed",
-    ).count() == 0
+    assert (
+        payload["input_snapshot"]["material_version"]
+        == db.get(models.Case, case_id).material_version
+    )
+    assert (
+        db.query(models.AIOutput).filter_by(case_id=case_id, output_type="fact_extraction").count()
+        == 0
+    )
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case_id,
+            event_type="structured_ai_failed",
+        )
+        .count()
+        == 0
+    )
 
 
 def test_quick_apply_rolls_back_review_statuses_when_confirmation_fails(db: Session) -> None:
@@ -296,7 +336,14 @@ def test_fact_extraction_receives_only_confirmed_redacted_text_and_records_linea
         return {
             "case_summary": "已脱敏摘要",
             "parties": {"claimant": "自然人A", "employer": "公司A", "other_parties": []},
-            "key_facts": [{"category": "一般事实", "content": "自然人A提交事实", "confidence": "高", "source": "材料"}],
+            "key_facts": [
+                {
+                    "category": "一般事实",
+                    "content": "自然人A提交事实",
+                    "confidence": "高",
+                    "source": "材料",
+                }
+            ],
             "timeline": [],
             "pending_facts": [],
             "fact_confidence": "高",
@@ -305,7 +352,9 @@ def test_fact_extraction_receives_only_confirmed_redacted_text_and_records_linea
 
     monkeypatch.setattr(main, "fact_extraction", fake_fact_extraction)
     main.run_ai_fact_extraction(db, case, unit)
-    output = db.query(models.AIOutput).filter_by(case_id=case.id, output_type="fact_extraction").one()
+    output = (
+        db.query(models.AIOutput).filter_by(case_id=case.id, output_type="fact_extraction").one()
+    )
     snapshot = json.loads(output.input_snapshot_json)
 
     assert "13800138000" not in captured["material"]
@@ -410,7 +459,9 @@ def test_running_work_unit_rejects_duplicate_model_call(
     db.add(unit)
     db.commit()
 
-    monkeypatch.setattr(main, "execute_work_unit", lambda *_args: pytest.fail("不应重复执行模型任务"))
+    monkeypatch.setattr(
+        main, "execute_work_unit", lambda *_args: pytest.fail("不应重复执行模型任务")
+    )
 
     def override_db():
         yield db
@@ -486,10 +537,15 @@ def test_confirmed_redaction_edit_invalidates_its_material_lineage(db: Session) 
 
     assert updated["status"] == "draft"
     assert case.material_version == before + 1
-    assert db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="redaction_revision_created",
-    ).count() == 1
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="redaction_revision_created",
+        )
+        .count()
+        == 1
+    )
     assert updated["id"] != record.id
     assert updated["version"] == record.version + 1
     db.refresh(record)
@@ -540,7 +596,9 @@ def test_issue_prompt_redacts_reviewed_facts_and_blocks_new_high_risk_text(
         material_version=case.material_version,
         fact_version=case.fact_version,
     )
-    unit = models.WorkUnit(case_id=case.id, code="issue_identification", title="争点识别", sequence=2)
+    unit = models.WorkUnit(
+        case_id=case.id, code="issue_identification", title="争点识别", sequence=2
+    )
     db.add_all([fact, unit])
     db.commit()
     captured: dict[str, str] = {}
@@ -557,7 +615,9 @@ def test_issue_prompt_redacts_reviewed_facts_and_blocks_new_high_risk_text(
 
     fact.ai_fact = "新增联系电话为13900139000。"
     db.commit()
-    blocked_unit = models.WorkUnit(case_id=case.id, code="issue_identification:retry", title="争点识别重试", sequence=3)
+    blocked_unit = models.WorkUnit(
+        case_id=case.id, code="issue_identification:retry", title="争点识别重试", sequence=3
+    )
     db.add(blocked_unit)
     db.commit()
     result = main.run_ai_issue_identification(db, case, blocked_unit)

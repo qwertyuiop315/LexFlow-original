@@ -19,9 +19,21 @@ def test_provider_catalog_includes_multi_vendor_byok_options() -> None:
 
 def test_new_providers_resolve_official_openai_compatible_endpoints() -> None:
     fixtures = {
-        "qwen": ("DASHSCOPE_API_KEY", "qwen-plus", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
-        "doubao": ("ARK_API_KEY", "doubao-seed-1-6-251015", "https://ark.cn-beijing.volces.com/api/v3"),
-        "gemini": ("GEMINI_API_KEY", "gemini-3.6-flash", "https://generativelanguage.googleapis.com/v1beta/openai"),
+        "qwen": (
+            "DASHSCOPE_API_KEY",
+            "qwen-plus",
+            "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        ),
+        "doubao": (
+            "ARK_API_KEY",
+            "doubao-seed-1-6-251015",
+            "https://ark.cn-beijing.volces.com/api/v3",
+        ),
+        "gemini": (
+            "GEMINI_API_KEY",
+            "gemini-3.6-flash",
+            "https://generativelanguage.googleapis.com/v1beta/openai",
+        ),
     }
     for provider, (key_name, model, base_url) in fixtures.items():
         config = get_active_provider(

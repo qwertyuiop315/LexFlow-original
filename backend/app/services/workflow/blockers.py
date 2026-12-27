@@ -1,4 +1,5 @@
-from typing import Any, Iterable, Optional
+from collections.abc import Iterable
+from typing import Any
 
 from ...schemas import BlockerSchema, WorkflowStepCode
 from .constants import BLOCKER_ACTION_LABELS, BlockerCode
@@ -9,10 +10,10 @@ def make_blocker(
     step: WorkflowStepCode,
     message: str,
     *,
-    entity_type: Optional[str] = None,
+    entity_type: str | None = None,
     entity_ids: Iterable[int] = (),
-    resolution: Optional[str] = None,
-    details: Optional[dict[str, Any]] = None,
+    resolution: str | None = None,
+    details: dict[str, Any] | None = None,
 ) -> BlockerSchema:
     return BlockerSchema(
         code=code.value,

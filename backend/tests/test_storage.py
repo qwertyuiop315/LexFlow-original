@@ -9,9 +9,14 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from starlette.datastructures import Headers
 
-from app.database import Base
 from app import main as main_module
-from app.main import delete_document, document_storage, persist_prepared_document, serialize_document
+from app.database import Base
+from app.main import (
+    delete_document,
+    document_storage,
+    persist_prepared_document,
+    serialize_document,
+)
 from app.models import Case, Document
 from app.services.document_files import PreparedUpload, calculate_checksum, prepare_upload
 from app.services.storage import (
@@ -24,7 +29,9 @@ from app.services.storage import (
 )
 
 
-def make_prepared(content: bytes = b"example legal text", filename: str = "case.txt") -> PreparedUpload:
+def make_prepared(
+    content: bytes = b"example legal text", filename: str = "case.txt"
+) -> PreparedUpload:
     stream = io.BytesIO(content)
     return PreparedUpload(
         original_filename=filename,
@@ -135,7 +142,9 @@ def test_partial_upload_failure_compensates_object(db_session, tmp_path: Path):
     assert not any(path.is_file() for path in root.rglob("*"))
 
 
-def test_database_state_failure_compensates_uploaded_object(db_session, tmp_path: Path, monkeypatch):
+def test_database_state_failure_compensates_uploaded_object(
+    db_session, tmp_path: Path, monkeypatch
+):
     db, case = db_session
     root = tmp_path / "objects"
     storage = LocalStorageService(root)
@@ -225,7 +234,10 @@ def test_s3_presigned_url_uses_private_get_object():
             return "https://storage.example/signed"
 
     storage = S3CompatibleStorageService(bucket_name="private-bucket", client=FakeS3Client())
-    assert storage.create_presigned_download_url("cases/1/file.txt") == "https://storage.example/signed"
+    assert (
+        storage.create_presigned_download_url("cases/1/file.txt")
+        == "https://storage.example/signed"
+    )
 
 
 def test_s3_operations_use_configured_private_bucket():

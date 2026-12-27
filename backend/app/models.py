@@ -1,4 +1,19 @@
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, Column, Date, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, text
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    Column,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    text,
+)
 from sqlalchemy.orm import relationship
 
 from .clock import utc_now
@@ -43,19 +58,35 @@ class Case(Base):
     outputs = relationship("AIOutput", back_populates="case", cascade="all, delete-orphan")
     traces = relationship("DecisionTrace", back_populates="case", cascade="all, delete-orphan")
     events = relationship("WorkflowEvent", back_populates="case", cascade="all, delete-orphan")
-    work_records = relationship("CaseWorkRecord", back_populates="case", cascade="all, delete-orphan")
+    work_records = relationship(
+        "CaseWorkRecord", back_populates="case", cascade="all, delete-orphan"
+    )
     todos = relationship("CaseTodo", back_populates="case", cascade="all, delete-orphan")
     follow_ups = relationship("CaseFollowUp", back_populates="case", cascade="all, delete-orphan")
     work_units = relationship("WorkUnit", back_populates="case", cascade="all, delete-orphan")
     facts = relationship("CaseFact", back_populates="case", cascade="all, delete-orphan")
     issues = relationship("CaseIssue", back_populates="case", cascade="all, delete-orphan")
-    redactions = relationship("RedactionRecord", back_populates="case", cascade="all, delete-orphan")
-    legal_research_runs = relationship("LegalResearchRun", back_populates="case", cascade="all, delete-orphan")
-    legal_sources = relationship("LegalSourceRecord", back_populates="case", cascade="all, delete-orphan")
-    case_retrieval_runs = relationship("CaseRetrievalRun", back_populates="case", cascade="all, delete-orphan")
-    judicial_case_records = relationship("JudicialCaseRecord", back_populates="case", cascade="all, delete-orphan")
-    issue_case_citations = relationship("IssueCaseCitation", back_populates="case", cascade="all, delete-orphan")
-    case_search_queries = relationship("CaseSearchQuery", back_populates="case", cascade="all, delete-orphan")
+    redactions = relationship(
+        "RedactionRecord", back_populates="case", cascade="all, delete-orphan"
+    )
+    legal_research_runs = relationship(
+        "LegalResearchRun", back_populates="case", cascade="all, delete-orphan"
+    )
+    legal_sources = relationship(
+        "LegalSourceRecord", back_populates="case", cascade="all, delete-orphan"
+    )
+    case_retrieval_runs = relationship(
+        "CaseRetrievalRun", back_populates="case", cascade="all, delete-orphan"
+    )
+    judicial_case_records = relationship(
+        "JudicialCaseRecord", back_populates="case", cascade="all, delete-orphan"
+    )
+    issue_case_citations = relationship(
+        "IssueCaseCitation", back_populates="case", cascade="all, delete-orphan"
+    )
+    case_search_queries = relationship(
+        "CaseSearchQuery", back_populates="case", cascade="all, delete-orphan"
+    )
     # Prompt 09 unified evidence artifacts. No cascade: artifacts are soft-deleted
     # and may outlive/decouple from a case, so existing deletion behavior is untouched.
     evidence_artifacts = relationship("EvidenceArtifact", back_populates="case")
@@ -80,10 +111,14 @@ class Document(Base):
     )
     file_size = Column(BigInteger, nullable=True)
     checksum = Column(String(64), nullable=True, index=True)
-    storage_provider = Column(String(40), nullable=False, default="legacy_local", server_default="legacy_local")
+    storage_provider = Column(
+        String(40), nullable=False, default="legacy_local", server_default="legacy_local"
+    )
     storage_key = Column(String(512), nullable=True)
     # uploaded/parsing/parsed/analyzing/ready/parse_failed/analysis_failed/upload_failed
-    processing_status = Column(String(40), nullable=False, default="uploaded", server_default="uploaded", index=True)
+    processing_status = Column(
+        String(40), nullable=False, default="uploaded", server_default="uploaded", index=True
+    )
     extraction_error = Column(Text, nullable=False, default="", server_default="")
     updated_at = Column(
         DateTime,
@@ -98,7 +133,9 @@ class Document(Base):
         back_populates="document",
         cascade="all, delete-orphan",
     )
-    redactions = relationship("RedactionRecord", back_populates="document", cascade="all, delete-orphan")
+    redactions = relationship(
+        "RedactionRecord", back_populates="document", cascade="all, delete-orphan"
+    )
 
 
 class Evidence(Base):
@@ -231,8 +268,12 @@ class FactSource(Base):
     __tablename__ = "fact_sources"
 
     id = Column(Integer, primary_key=True)
-    fact_id = Column(Integer, ForeignKey("case_facts.id", ondelete="CASCADE"), nullable=False, index=True)
-    document_id = Column(Integer, ForeignKey("documents.id", ondelete="CASCADE"), nullable=False, index=True)
+    fact_id = Column(
+        Integer, ForeignKey("case_facts.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    document_id = Column(
+        Integer, ForeignKey("documents.id", ondelete="CASCADE"), nullable=False, index=True
+    )
     source_text = Column(Text, nullable=False)
     page_number = Column(Integer, nullable=True)
     paragraph_index = Column(Integer, nullable=True)
@@ -262,28 +303,42 @@ class RedactionRecord(Base):
     __tablename__ = "redaction_records"
     __table_args__ = (
         Index("ix_redaction_records_case_status", "case_id", "status"),
-        Index("ix_redaction_records_case_source_material_version", "case_id", "source_material_version"),
+        Index(
+            "ix_redaction_records_case_source_material_version",
+            "case_id",
+            "source_material_version",
+        ),
     )
 
     id = Column(Integer, primary_key=True, index=True)
-    case_id = Column(Integer, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False, index=True)
-    document_id = Column(Integer, ForeignKey("documents.id", ondelete="CASCADE"), nullable=False, index=True)
+    case_id = Column(
+        Integer, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    document_id = Column(
+        Integer, ForeignKey("documents.id", ondelete="CASCADE"), nullable=False, index=True
+    )
     source_checksum = Column(String(64), nullable=False, index=True)
     version = Column(Integer, nullable=False, default=1, server_default="1")
     # detected / draft / confirmed / cancelled / superseded
     status = Column(String(40), nullable=False, default="detected", server_default="detected")
     redacted_text = Column(Text, nullable=False, default="", server_default="")
     # MVP2 permits only redacted confirmed versions across the external LLM boundary.
-    analysis_mode = Column(String(20), nullable=False, default="redacted", server_default="redacted")
+    analysis_mode = Column(
+        String(20), nullable=False, default="redacted", server_default="redacted"
+    )
     # REGEX_ONLY is explicit: no unreviewed source text is sent to an external
     # model merely to improve redaction detection.
-    detection_mode = Column(String(40), nullable=False, default="REGEX_ONLY", server_default="REGEX_ONLY")
+    detection_mode = Column(
+        String(40), nullable=False, default="REGEX_ONLY", server_default="REGEX_ONLY"
+    )
     policy = Column(String(40), nullable=False, default="BALANCED", server_default="BALANCED")
     error_code = Column(String(80), nullable=True)
     error_message = Column(String(500), nullable=True)
     source_material_version = Column(Integer, nullable=False, default=0, server_default="0")
     confirmed_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
     updated_at = Column(
         DateTime,
         nullable=False,
@@ -306,7 +361,9 @@ class RedactionItem(Base):
     )
 
     id = Column(Integer, primary_key=True, index=True)
-    redaction_id = Column(Integer, ForeignKey("redaction_records.id", ondelete="CASCADE"), nullable=False, index=True)
+    redaction_id = Column(
+        Integer, ForeignKey("redaction_records.id", ondelete="CASCADE"), nullable=False, index=True
+    )
     entity_type = Column(String(80), nullable=False)
     # Case-scoped opaque identifier.  It is derived from the original value
     # for automatic matches and may be merged by a reviewer; the plaintext is
@@ -314,19 +371,25 @@ class RedactionItem(Base):
     canonical_entity_id = Column(String(64), nullable=True, index=True)
     risk_level = Column(String(20), nullable=False, default="MEDIUM", server_default="MEDIUM")
     detection_method = Column(String(20), nullable=False, default="USER", server_default="USER")
-    requires_confirmation = Column(Boolean, nullable=False, default=True, server_default=text("true"))
+    requires_confirmation = Column(
+        Boolean, nullable=False, default=True, server_default=text("true")
+    )
     start_offset = Column(Integer, nullable=False)
     end_offset = Column(Integer, nullable=False)
     replacement = Column(String(255), nullable=False, default="", server_default="")
     # consistent_alias / partial_mask / full_replace / keep
-    action = Column(String(40), nullable=False, default="full_replace", server_default="full_replace")
+    action = Column(
+        String(40), nullable=False, default="full_replace", server_default="full_replace"
+    )
     confidence = Column(Float, nullable=False, default=1.0, server_default="1.0")
     rule_code = Column(String(80), nullable=False, default="manual", server_default="manual")
     # 待确认 / 已接受 / 已保留 / 已驳回 / 人工新增
     review_status = Column(String(40), nullable=False, default="待确认", server_default="待确认")
     # A one-way SHA-256 fingerprint. The original sensitive value is never duplicated here.
     original_fingerprint = Column(String(64), nullable=False)
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
     updated_at = Column(
         DateTime,
         nullable=False,
@@ -347,7 +410,9 @@ class CaseIssue(Base):
     title = Column(String(255), nullable=False)
     description = Column(Text, default="")
     analysis_hint = Column(Text, default="")
-    issue_type = Column(String(80), nullable=False, default="一般法律争点", server_default="一般法律争点")
+    issue_type = Column(
+        String(80), nullable=False, default="一般法律争点", server_default="一般法律争点"
+    )
     elements_json = Column(Text, nullable=False, default="[]", server_default="[]")
     burden_of_proof_json = Column(Text, nullable=False, default="[]", server_default="[]")
     source = Column(String(40), default="AI建议")
@@ -382,10 +447,19 @@ class WorkflowEvent(Base):
 class LegalResearchRun(Base):
     __tablename__ = "legal_research_runs"
     __table_args__ = (
-        UniqueConstraint("case_id", "generation_version", name="uq_legal_research_runs_case_generation"),
-        UniqueConstraint("case_id", "published_version", name="uq_legal_research_runs_case_published"),
-        CheckConstraint("generation_version >= 1", name="ck_legal_research_runs_generation_positive"),
-        CheckConstraint("published_version IS NULL OR published_version >= 1", name="ck_legal_research_runs_published_positive"),
+        UniqueConstraint(
+            "case_id", "generation_version", name="uq_legal_research_runs_case_generation"
+        ),
+        UniqueConstraint(
+            "case_id", "published_version", name="uq_legal_research_runs_case_published"
+        ),
+        CheckConstraint(
+            "generation_version >= 1", name="ck_legal_research_runs_generation_positive"
+        ),
+        CheckConstraint(
+            "published_version IS NULL OR published_version >= 1",
+            name="ck_legal_research_runs_published_positive",
+        ),
         CheckConstraint(
             "status IN ('draft','awaiting_review','running','completed','published','failed','stale','cancelled')",
             name="ck_legal_research_runs_status",
@@ -415,19 +489,31 @@ class LegalResearchRun(Base):
     error_code = Column(String(100), nullable=True)
     error_message = Column(String(500), nullable=True)
     published_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
-    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
+    updated_at = Column(
+        DateTime,
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+        server_default=text("CURRENT_TIMESTAMP"),
+    )
 
     case = relationship("Case", back_populates="legal_research_runs")
     queries = relationship("LegalSearchQuery", back_populates="run", cascade="all, delete-orphan")
-    support_plans = relationship("LegalSupportPlan", back_populates="run", cascade="all, delete-orphan")
+    support_plans = relationship(
+        "LegalSupportPlan", back_populates="run", cascade="all, delete-orphan"
+    )
     case_retrieval_runs = relationship("CaseRetrievalRun", back_populates="legal_research_run")
 
 
 class LegalSupportPlan(Base):
     __tablename__ = "legal_support_plans"
     __table_args__ = (
-        UniqueConstraint("run_id", "issue_id", "version", name="uq_legal_support_plans_run_issue_version"),
+        UniqueConstraint(
+            "run_id", "issue_id", "version", name="uq_legal_support_plans_run_issue_version"
+        ),
         CheckConstraint("version >= 1", name="ck_legal_support_plans_version_positive"),
         CheckConstraint(
             "support_requirement IN ('required','contextual','not_required')",
@@ -446,7 +532,9 @@ class LegalSupportPlan(Base):
     )
 
     id = Column(Integer, primary_key=True)
-    run_id = Column(Integer, ForeignKey("legal_research_runs.id", ondelete="CASCADE"), nullable=False)
+    run_id = Column(
+        Integer, ForeignKey("legal_research_runs.id", ondelete="CASCADE"), nullable=False
+    )
     case_id = Column(Integer, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False)
     issue_id = Column(Integer, ForeignKey("case_issues.id", ondelete="SET NULL"), nullable=True)
     version = Column(Integer, nullable=False, default=1, server_default="1")
@@ -462,8 +550,16 @@ class LegalSupportPlan(Base):
     input_digest = Column(String(64), nullable=False)
     output_digest = Column(String(64), nullable=False)
     confirmed_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
-    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
+    updated_at = Column(
+        DateTime,
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+        server_default=text("CURRENT_TIMESTAMP"),
+    )
 
     run = relationship("LegalResearchRun", back_populates="support_plans")
     issue = relationship("CaseIssue")
@@ -484,7 +580,9 @@ class LegalSupportSlot(Base):
     )
 
     id = Column(Integer, primary_key=True)
-    plan_id = Column(Integer, ForeignKey("legal_support_plans.id", ondelete="CASCADE"), nullable=False)
+    plan_id = Column(
+        Integer, ForeignKey("legal_support_plans.id", ondelete="CASCADE"), nullable=False
+    )
     case_id = Column(Integer, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False)
     issue_id = Column(Integer, ForeignKey("case_issues.id", ondelete="SET NULL"), nullable=True)
     slot_key = Column(String(80), nullable=False)
@@ -497,8 +595,16 @@ class LegalSupportSlot(Base):
     waived = Column(Boolean, nullable=False, default=False, server_default=text("false"))
     waiver_reason = Column(Text, nullable=True)
     sort_order = Column(Integer, nullable=False, default=0, server_default="0")
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
-    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
+    updated_at = Column(
+        DateTime,
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+        server_default=text("CURRENT_TIMESTAMP"),
+    )
 
     plan = relationship("LegalSupportPlan", back_populates="slots")
     issue = relationship("CaseIssue")
@@ -508,27 +614,43 @@ class LegalSupportSlot(Base):
 class LegalSearchQuery(Base):
     __tablename__ = "legal_search_queries"
     __table_args__ = (
-        UniqueConstraint("run_id", "issue_key", "revision", name="uq_legal_search_queries_run_issue_revision"),
+        UniqueConstraint(
+            "run_id", "issue_key", "revision", name="uq_legal_search_queries_run_issue_revision"
+        ),
         CheckConstraint("revision >= 1", name="ck_legal_search_queries_revision_positive"),
-        CheckConstraint("status IN ('draft','confirmed','executed','stale','failed','cancelled')", name="ck_legal_search_queries_status"),
-        CheckConstraint("phase IN ('pending','awaiting_review','searching','validating','completed','failed','stale')", name="ck_legal_search_queries_phase"),
+        CheckConstraint(
+            "status IN ('draft','confirmed','executed','stale','failed','cancelled')",
+            name="ck_legal_search_queries_status",
+        ),
+        CheckConstraint(
+            "phase IN ('pending','awaiting_review','searching','validating','completed','failed','stale')",
+            name="ck_legal_search_queries_phase",
+        ),
         Index("ix_legal_search_queries_run_status", "run_id", "status"),
         Index("ix_legal_search_queries_case_issue", "case_id", "issue_id"),
     )
 
     id = Column(Integer, primary_key=True)
-    run_id = Column(Integer, ForeignKey("legal_research_runs.id", ondelete="CASCADE"), nullable=False)
+    run_id = Column(
+        Integer, ForeignKey("legal_research_runs.id", ondelete="CASCADE"), nullable=False
+    )
     case_id = Column(Integer, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False)
     issue_id = Column(Integer, ForeignKey("case_issues.id", ondelete="SET NULL"), nullable=True)
     issue_key = Column(String(80), nullable=False)
     issue_title_snapshot = Column(String(255), nullable=False)
     issue_version = Column(Integer, nullable=False)
     revision = Column(Integer, nullable=False, default=1, server_default="1")
-    parent_query_id = Column(Integer, ForeignKey("legal_search_queries.id", ondelete="SET NULL"), nullable=True)
-    support_slot_id = Column(Integer, ForeignKey("legal_support_slots.id", ondelete="SET NULL"), nullable=True)
+    parent_query_id = Column(
+        Integer, ForeignKey("legal_search_queries.id", ondelete="SET NULL"), nullable=True
+    )
+    support_slot_id = Column(
+        Integer, ForeignKey("legal_support_slots.id", ondelete="SET NULL"), nullable=True
+    )
     support_slot_key_snapshot = Column(String(80), nullable=True)
     support_slot_title_snapshot = Column(String(255), nullable=True)
-    jurisdiction = Column(String(40), nullable=False, default="CN_MAINLAND", server_default="CN_MAINLAND")
+    jurisdiction = Column(
+        String(40), nullable=False, default="CN_MAINLAND", server_default="CN_MAINLAND"
+    )
     case_type = Column(String(120), nullable=False)
     abstract_facts_json = Column(Text, nullable=False, default="[]", server_default="[]")
     key_dates_json = Column(Text, nullable=False, default="[]", server_default="[]")
@@ -541,29 +663,56 @@ class LegalSearchQuery(Base):
     effective_at = Column(Date, nullable=True)
     query_hash = Column(String(64), nullable=False)
     status = Column(String(32), nullable=False, default="draft", server_default="draft")
-    phase = Column(String(32), nullable=False, default="awaiting_review", server_default="awaiting_review")
+    phase = Column(
+        String(32), nullable=False, default="awaiting_review", server_default="awaiting_review"
+    )
     ranking_status = Column(String(24), nullable=False, default="not_run", server_default="not_run")
     ranking_prompt_version = Column(String(100), nullable=True)
     ranking_input_digest = Column(String(64), nullable=True)
     ranking_output_digest = Column(String(64), nullable=True)
     confirmed_at = Column(DateTime, nullable=True)
     executed_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
-    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
+    updated_at = Column(
+        DateTime,
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+        server_default=text("CURRENT_TIMESTAMP"),
+    )
 
     run = relationship("LegalResearchRun", back_populates="queries")
     support_slot = relationship("LegalSupportSlot", back_populates="queries")
-    citations = relationship("IssueLegalCitation", back_populates="query", cascade="all, delete-orphan")
+    citations = relationship(
+        "IssueLegalCitation", back_populates="query", cascade="all, delete-orphan"
+    )
 
 
 class LegalSourceRecord(Base):
     __tablename__ = "legal_source_records"
     __table_args__ = (
-        UniqueConstraint("case_id", "source_identity_hash", "content_hash", name="uq_legal_source_records_case_identity_content"),
-        CheckConstraint("status IN ('effective','amended','repealed','not_yet_effective','unknown')", name="ck_legal_source_records_status"),
-        CheckConstraint("validation_status IN ('VALID','VALID_WITH_WARNING','INVALID','UNKNOWN')", name="ck_legal_source_records_validation_status"),
-        CheckConstraint("length(source_identity_hash) > 0", name="ck_legal_source_records_identity_nonempty"),
-        CheckConstraint("length(content_hash) > 0", name="ck_legal_source_records_content_hash_nonempty"),
+        UniqueConstraint(
+            "case_id",
+            "source_identity_hash",
+            "content_hash",
+            name="uq_legal_source_records_case_identity_content",
+        ),
+        CheckConstraint(
+            "status IN ('effective','amended','repealed','not_yet_effective','unknown')",
+            name="ck_legal_source_records_status",
+        ),
+        CheckConstraint(
+            "validation_status IN ('VALID','VALID_WITH_WARNING','INVALID','UNKNOWN')",
+            name="ck_legal_source_records_validation_status",
+        ),
+        CheckConstraint(
+            "length(source_identity_hash) > 0", name="ck_legal_source_records_identity_nonempty"
+        ),
+        CheckConstraint(
+            "length(content_hash) > 0", name="ck_legal_source_records_content_hash_nonempty"
+        ),
         Index("ix_legal_source_records_case_identity", "case_id", "source_identity_hash"),
         Index("ix_legal_source_records_case_validation", "case_id", "validation_status"),
     )
@@ -585,35 +734,60 @@ class LegalSourceRecord(Base):
     status = Column(String(32), nullable=False, default="unknown", server_default="unknown")
     version_label = Column(String(160), nullable=True)
     source_url = Column(String(1000), nullable=True)
-    retrieved_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    retrieved_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
     source_identity_hash = Column(String(64), nullable=False)
     content_hash = Column(String(64), nullable=False)
     raw_response_reference = Column(String(500), nullable=True)
-    validation_status = Column(String(32), nullable=False, default="UNKNOWN", server_default="UNKNOWN")
+    validation_status = Column(
+        String(32), nullable=False, default="UNKNOWN", server_default="UNKNOWN"
+    )
     validation_messages_json = Column(Text, nullable=False, default="[]", server_default="[]")
     validated_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
-    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
+    updated_at = Column(
+        DateTime,
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+        server_default=text("CURRENT_TIMESTAMP"),
+    )
 
     case = relationship("Case", back_populates="legal_sources")
-    citations = relationship("IssueLegalCitation", back_populates="source", cascade="all, delete-orphan")
+    citations = relationship(
+        "IssueLegalCitation", back_populates="source", cascade="all, delete-orphan"
+    )
 
 
 class IssueLegalCitation(Base):
     __tablename__ = "issue_legal_citations"
     __table_args__ = (
-        UniqueConstraint("query_id", "source_record_id", name="uq_issue_legal_citations_query_source"),
-        CheckConstraint("selection_status IN ('pending','adopted','rejected')", name="ck_issue_legal_citations_selection_status"),
+        UniqueConstraint(
+            "query_id", "source_record_id", name="uq_issue_legal_citations_query_source"
+        ),
+        CheckConstraint(
+            "selection_status IN ('pending','adopted','rejected')",
+            name="ck_issue_legal_citations_selection_status",
+        ),
         Index("ix_issue_legal_citations_case_issue", "case_id", "issue_id"),
         Index("ix_issue_legal_citations_query_selection", "query_id", "selection_status"),
     )
 
     id = Column(Integer, primary_key=True)
     case_id = Column(Integer, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False)
-    query_id = Column(Integer, ForeignKey("legal_search_queries.id", ondelete="CASCADE"), nullable=False)
+    query_id = Column(
+        Integer, ForeignKey("legal_search_queries.id", ondelete="CASCADE"), nullable=False
+    )
     issue_id = Column(Integer, ForeignKey("case_issues.id", ondelete="SET NULL"), nullable=True)
-    source_record_id = Column(Integer, ForeignKey("legal_source_records.id", ondelete="CASCADE"), nullable=False)
-    selection_status = Column(String(20), nullable=False, default="pending", server_default="pending")
+    source_record_id = Column(
+        Integer, ForeignKey("legal_source_records.id", ondelete="CASCADE"), nullable=False
+    )
+    selection_status = Column(
+        String(20), nullable=False, default="pending", server_default="pending"
+    )
     decision_reason = Column(String(500), nullable=True)
     warning_acknowledged_at = Column(DateTime, nullable=True)
     citation_label = Column(String(255), nullable=True)
@@ -628,8 +802,16 @@ class IssueLegalCitation(Base):
     ai_related_fact_ids_json = Column(Text, nullable=False, default="[]", server_default="[]")
     ai_recommendation_version = Column(Integer, nullable=True)
     ai_recommendation_digest = Column(String(64), nullable=True)
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
-    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
+    updated_at = Column(
+        DateTime,
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+        server_default=text("CURRENT_TIMESTAMP"),
+    )
 
     query = relationship("LegalSearchQuery", back_populates="citations")
     source = relationship("LegalSourceRecord", back_populates="citations")
@@ -638,10 +820,19 @@ class IssueLegalCitation(Base):
 class CaseRetrievalRun(Base):
     __tablename__ = "case_retrieval_runs"
     __table_args__ = (
-        UniqueConstraint("case_id", "generation_version", name="uq_case_retrieval_runs_case_generation"),
-        UniqueConstraint("case_id", "published_version", name="uq_case_retrieval_runs_case_published"),
-        CheckConstraint("generation_version >= 1", name="ck_case_retrieval_runs_generation_positive"),
-        CheckConstraint("published_version IS NULL OR published_version >= 1", name="ck_case_retrieval_runs_published_positive"),
+        UniqueConstraint(
+            "case_id", "generation_version", name="uq_case_retrieval_runs_case_generation"
+        ),
+        UniqueConstraint(
+            "case_id", "published_version", name="uq_case_retrieval_runs_case_published"
+        ),
+        CheckConstraint(
+            "generation_version >= 1", name="ck_case_retrieval_runs_generation_positive"
+        ),
+        CheckConstraint(
+            "published_version IS NULL OR published_version >= 1",
+            name="ck_case_retrieval_runs_published_positive",
+        ),
         CheckConstraint(
             "status IN ('draft','awaiting_review','running','completed','published','failed','stale','cancelled')",
             name="ck_case_retrieval_runs_status",
@@ -666,7 +857,9 @@ class CaseRetrievalRun(Base):
     issue_version = Column(Integer, nullable=False, default=0, server_default="0")
     redaction_digest = Column(String(64), nullable=True)
     redaction_references_json = Column(Text, nullable=False, default="[]", server_default="[]")
-    legal_research_run_id = Column(Integer, ForeignKey("legal_research_runs.id", ondelete="SET NULL"), nullable=True)
+    legal_research_run_id = Column(
+        Integer, ForeignKey("legal_research_runs.id", ondelete="SET NULL"), nullable=True
+    )
     legal_research_published_version = Column(Integer, nullable=True)
     legal_research_digest = Column(String(64), nullable=True)
     input_hash = Column(String(64), nullable=False)
@@ -675,8 +868,16 @@ class CaseRetrievalRun(Base):
     stale_reason = Column(String(120), nullable=True)
     error_code = Column(String(100), nullable=True)
     error_message = Column(String(500), nullable=True)
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
-    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
+    updated_at = Column(
+        DateTime,
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+        server_default=text("CURRENT_TIMESTAMP"),
+    )
     published_at = Column(DateTime, nullable=True)
 
     case = relationship("Case", back_populates="case_retrieval_runs")
@@ -688,21 +889,35 @@ class CaseRetrievalRun(Base):
 class CaseSearchQuery(Base):
     __tablename__ = "case_search_queries"
     __table_args__ = (
-        UniqueConstraint("run_id", "issue_id", "revision", name="uq_case_search_queries_run_issue_revision"),
+        UniqueConstraint(
+            "run_id", "issue_id", "revision", name="uq_case_search_queries_run_issue_revision"
+        ),
         CheckConstraint("revision >= 1", name="ck_case_search_queries_revision_positive"),
-        CheckConstraint("result_count >= 0", name="ck_case_search_queries_result_count_nonnegative"),
-        CheckConstraint("status IN ('draft','confirmed','executed','stale','failed','cancelled')", name="ck_case_search_queries_status"),
-        CheckConstraint("result_status IN ('pending','results_available','no_results','failed')", name="ck_case_search_queries_result_status"),
+        CheckConstraint(
+            "result_count >= 0", name="ck_case_search_queries_result_count_nonnegative"
+        ),
+        CheckConstraint(
+            "status IN ('draft','confirmed','executed','stale','failed','cancelled')",
+            name="ck_case_search_queries_status",
+        ),
+        CheckConstraint(
+            "result_status IN ('pending','results_available','no_results','failed')",
+            name="ck_case_search_queries_result_status",
+        ),
         Index("ix_case_search_queries_run_status", "run_id", "status"),
         Index("ix_case_search_queries_case_issue", "case_id", "issue_id"),
     )
 
     id = Column(Integer, primary_key=True)
-    run_id = Column(Integer, ForeignKey("case_retrieval_runs.id", ondelete="CASCADE"), nullable=False)
+    run_id = Column(
+        Integer, ForeignKey("case_retrieval_runs.id", ondelete="CASCADE"), nullable=False
+    )
     case_id = Column(Integer, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False)
     issue_id = Column(Integer, ForeignKey("case_issues.id", ondelete="CASCADE"), nullable=False)
     revision = Column(Integer, nullable=False, default=1, server_default="1")
-    parent_query_id = Column(Integer, ForeignKey("case_search_queries.id", ondelete="SET NULL"), nullable=True)
+    parent_query_id = Column(
+        Integer, ForeignKey("case_search_queries.id", ondelete="SET NULL"), nullable=True
+    )
     jurisdiction = Column(String(80), nullable=True)
     case_type = Column(String(120), nullable=True)
     cause_of_action = Column(String(255), nullable=True)
@@ -720,25 +935,50 @@ class CaseSearchQuery(Base):
     result_status = Column(String(32), nullable=False, default="pending", server_default="pending")
     result_count = Column(Integer, nullable=False, default=0, server_default="0")
     no_results_confirmed_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
-    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
+    updated_at = Column(
+        DateTime,
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+        server_default=text("CURRENT_TIMESTAMP"),
+    )
 
     run = relationship("CaseRetrievalRun", back_populates="queries")
     case = relationship("Case", back_populates="case_search_queries")
     issue = relationship("CaseIssue", back_populates="case_search_queries")
     parent_query = relationship("CaseSearchQuery", remote_side=[id], back_populates="children")
     children = relationship("CaseSearchQuery", back_populates="parent_query")
-    citations = relationship("IssueCaseCitation", back_populates="query", cascade="all, delete-orphan")
+    citations = relationship(
+        "IssueCaseCitation", back_populates="query", cascade="all, delete-orphan"
+    )
 
 
 class JudicialCaseRecord(Base):
     __tablename__ = "judicial_case_records"
     __table_args__ = (
-        UniqueConstraint("case_id", "source_identity_hash", "content_hash", name="uq_judicial_case_records_case_identity_content"),
-        CheckConstraint("content_kind IN ('FULL_TEXT','EXCERPT','SUMMARY_ONLY','UNKNOWN')", name="ck_judicial_case_records_content_kind"),
-        CheckConstraint("validation_status IN ('VALID','VALID_WITH_WARNING','INVALID','UNKNOWN')", name="ck_judicial_case_records_validation_status"),
-        CheckConstraint("length(source_identity_hash) > 0", name="ck_judicial_case_records_identity_nonempty"),
-        CheckConstraint("length(content_hash) > 0", name="ck_judicial_case_records_content_hash_nonempty"),
+        UniqueConstraint(
+            "case_id",
+            "source_identity_hash",
+            "content_hash",
+            name="uq_judicial_case_records_case_identity_content",
+        ),
+        CheckConstraint(
+            "content_kind IN ('FULL_TEXT','EXCERPT','SUMMARY_ONLY','UNKNOWN')",
+            name="ck_judicial_case_records_content_kind",
+        ),
+        CheckConstraint(
+            "validation_status IN ('VALID','VALID_WITH_WARNING','INVALID','UNKNOWN')",
+            name="ck_judicial_case_records_validation_status",
+        ),
+        CheckConstraint(
+            "length(source_identity_hash) > 0", name="ck_judicial_case_records_identity_nonempty"
+        ),
+        CheckConstraint(
+            "length(content_hash) > 0", name="ck_judicial_case_records_content_hash_nonempty"
+        ),
         Index("ix_judicial_case_records_case_provider", "case_id", "provider"),
         Index("ix_judicial_case_records_case_validation", "case_id", "validation_status"),
     )
@@ -761,47 +1001,88 @@ class JudicialCaseRecord(Base):
     source_excerpt = Column(Text, nullable=True)
     content_kind = Column(String(32), nullable=False, default="UNKNOWN", server_default="UNKNOWN")
     source_url = Column(String(1000), nullable=True)
-    validation_status = Column(String(32), nullable=False, default="UNKNOWN", server_default="UNKNOWN")
+    validation_status = Column(
+        String(32), nullable=False, default="UNKNOWN", server_default="UNKNOWN"
+    )
     validation_messages_json = Column(Text, nullable=False, default="[]", server_default="[]")
     source_identity_hash = Column(String(64), nullable=False)
     content_hash = Column(String(64), nullable=False)
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
-    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now, server_default=text("CURRENT_TIMESTAMP"))
-    retrieved_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
+    updated_at = Column(
+        DateTime,
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+        server_default=text("CURRENT_TIMESTAMP"),
+    )
+    retrieved_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
 
     case = relationship("Case", back_populates="judicial_case_records")
-    citations = relationship("IssueCaseCitation", back_populates="source", cascade="all, delete-orphan")
+    citations = relationship(
+        "IssueCaseCitation", back_populates="source", cascade="all, delete-orphan"
+    )
 
 
 class IssueCaseCitation(Base):
     __tablename__ = "issue_case_citations"
     __table_args__ = (
-        UniqueConstraint("query_id", "source_record_id", name="uq_issue_case_citations_query_source"),
-        CheckConstraint("selection_status IN ('pending','adopted','rejected')", name="ck_issue_case_citations_selection_status"),
-        CheckConstraint("legal_treatment IN ('supporting','adverse','distinguished','neutral','mixed','unknown')", name="ck_issue_case_citations_legal_treatment"),
-        CheckConstraint("provider_rank IS NULL OR provider_rank >= 1", name="ck_issue_case_citations_provider_rank_positive"),
+        UniqueConstraint(
+            "query_id", "source_record_id", name="uq_issue_case_citations_query_source"
+        ),
+        CheckConstraint(
+            "selection_status IN ('pending','adopted','rejected')",
+            name="ck_issue_case_citations_selection_status",
+        ),
+        CheckConstraint(
+            "legal_treatment IN ('supporting','adverse','distinguished','neutral','mixed','unknown')",
+            name="ck_issue_case_citations_legal_treatment",
+        ),
+        CheckConstraint(
+            "provider_rank IS NULL OR provider_rank >= 1",
+            name="ck_issue_case_citations_provider_rank_positive",
+        ),
         Index("ix_issue_case_citations_case_issue", "case_id", "issue_id"),
         Index("ix_issue_case_citations_query_selection", "query_id", "selection_status"),
     )
 
     id = Column(Integer, primary_key=True)
     case_id = Column(Integer, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False)
-    query_id = Column(Integer, ForeignKey("case_search_queries.id", ondelete="CASCADE"), nullable=False)
+    query_id = Column(
+        Integer, ForeignKey("case_search_queries.id", ondelete="CASCADE"), nullable=False
+    )
     issue_id = Column(Integer, ForeignKey("case_issues.id", ondelete="CASCADE"), nullable=False)
-    source_record_id = Column(Integer, ForeignKey("judicial_case_records.id", ondelete="CASCADE"), nullable=False)
+    source_record_id = Column(
+        Integer, ForeignKey("judicial_case_records.id", ondelete="CASCADE"), nullable=False
+    )
     provider_rank = Column(Integer, nullable=True)
     ranking_model_version = Column(String(120), nullable=True)
     ranking_features_json = Column(Text, nullable=False, default="{}", server_default="{}")
     ranking_digest = Column(String(64), nullable=True)
-    selection_status = Column(String(20), nullable=False, default="pending", server_default="pending")
-    legal_treatment = Column(String(32), nullable=False, default="unknown", server_default="unknown")
+    selection_status = Column(
+        String(20), nullable=False, default="pending", server_default="pending"
+    )
+    legal_treatment = Column(
+        String(32), nullable=False, default="unknown", server_default="unknown"
+    )
     decision_reason = Column(String(500), nullable=True)
     selected_excerpt = Column(Text, nullable=True)
     similarity_notes = Column(Text, nullable=True)
     difference_notes = Column(Text, nullable=True)
     applicability_limits = Column(Text, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
-    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
+    updated_at = Column(
+        DateTime,
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+        server_default=text("CURRENT_TIMESTAMP"),
+    )
 
     case = relationship("Case", back_populates="issue_case_citations")
     query = relationship("CaseSearchQuery", back_populates="citations")
@@ -812,11 +1093,20 @@ class IssueCaseCitation(Base):
 class LegalReasoningSnapshot(Base):
     __tablename__ = "legal_reasoning_snapshots"
     __table_args__ = (
-        UniqueConstraint("case_id", "generation_version", name="uq_legal_reasoning_snapshots_case_generation"),
-        UniqueConstraint("case_id", "adopted_version", name="uq_legal_reasoning_snapshots_case_adopted"),
+        UniqueConstraint(
+            "case_id", "generation_version", name="uq_legal_reasoning_snapshots_case_generation"
+        ),
+        UniqueConstraint(
+            "case_id", "adopted_version", name="uq_legal_reasoning_snapshots_case_adopted"
+        ),
         UniqueConstraint("ai_output_id", name="uq_legal_reasoning_snapshots_ai_output"),
-        CheckConstraint("generation_version >= 1", name="ck_legal_reasoning_snapshots_generation_positive"),
-        CheckConstraint("adopted_version IS NULL OR adopted_version >= 1", name="ck_legal_reasoning_snapshots_adopted_positive"),
+        CheckConstraint(
+            "generation_version >= 1", name="ck_legal_reasoning_snapshots_generation_positive"
+        ),
+        CheckConstraint(
+            "adopted_version IS NULL OR adopted_version >= 1",
+            name="ck_legal_reasoning_snapshots_adopted_positive",
+        ),
         CheckConstraint(
             "classification_confidence IS NULL OR (classification_confidence >= 0 AND classification_confidence <= 1)",
             name="ck_legal_reasoning_snapshots_confidence_range",
@@ -864,17 +1154,31 @@ class LegalReasoningSnapshot(Base):
     stale_reason = Column(String(255), nullable=True)
     error_code = Column(String(100), nullable=True)
     error_message = Column(String(500), nullable=True)
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
-    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
+    updated_at = Column(
+        DateTime,
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+        server_default=text("CURRENT_TIMESTAMP"),
+    )
     adopted_at = Column(DateTime, nullable=True)
 
     case = relationship("Case")
     work_unit = relationship("WorkUnit")
     ai_output = relationship("AIOutput")
     claims = relationship("ReasoningClaim", back_populates="snapshot", cascade="all, delete-orphan")
-    elements = relationship("ReasoningElement", back_populates="snapshot", cascade="all, delete-orphan")
-    fact_links = relationship("ReasoningFactLink", back_populates="snapshot", cascade="all, delete-orphan")
-    issue_nodes = relationship("ReasoningIssueNode", back_populates="snapshot", cascade="all, delete-orphan")
+    elements = relationship(
+        "ReasoningElement", back_populates="snapshot", cascade="all, delete-orphan"
+    )
+    fact_links = relationship(
+        "ReasoningFactLink", back_populates="snapshot", cascade="all, delete-orphan"
+    )
+    issue_nodes = relationship(
+        "ReasoningIssueNode", back_populates="snapshot", cascade="all, delete-orphan"
+    )
 
 
 class ReasoningClaim(Base):
@@ -896,7 +1200,9 @@ class ReasoningClaim(Base):
     )
 
     id = Column(Integer, primary_key=True)
-    snapshot_id = Column(Integer, ForeignKey("legal_reasoning_snapshots.id", ondelete="CASCADE"), nullable=False)
+    snapshot_id = Column(
+        Integer, ForeignKey("legal_reasoning_snapshots.id", ondelete="CASCADE"), nullable=False
+    )
     case_id = Column(Integer, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False)
     claim_key = Column(String(120), nullable=False)
     claimant_role = Column(String(120), nullable=True)
@@ -913,14 +1219,28 @@ class ReasoningClaim(Base):
     review_status = Column(String(20), nullable=False, default="pending", server_default="pending")
     human_revision = Column(Text, nullable=True)
     sort_order = Column(Integer, nullable=False, default=0, server_default="0")
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
-    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
+    updated_at = Column(
+        DateTime,
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+        server_default=text("CURRENT_TIMESTAMP"),
+    )
 
     snapshot = relationship("LegalReasoningSnapshot", back_populates="claims")
     case = relationship("Case")
-    elements = relationship("ReasoningElement", back_populates="claim", cascade="all, delete-orphan")
-    fact_links = relationship("ReasoningFactLink", back_populates="claim", cascade="all, delete-orphan")
-    issue_nodes = relationship("ReasoningIssueNode", back_populates="claim", cascade="all, delete-orphan")
+    elements = relationship(
+        "ReasoningElement", back_populates="claim", cascade="all, delete-orphan"
+    )
+    fact_links = relationship(
+        "ReasoningFactLink", back_populates="claim", cascade="all, delete-orphan"
+    )
+    issue_nodes = relationship(
+        "ReasoningIssueNode", back_populates="claim", cascade="all, delete-orphan"
+    )
 
 
 class ReasoningElement(Base):
@@ -950,9 +1270,13 @@ class ReasoningElement(Base):
     )
 
     id = Column(Integer, primary_key=True)
-    snapshot_id = Column(Integer, ForeignKey("legal_reasoning_snapshots.id", ondelete="CASCADE"), nullable=False)
+    snapshot_id = Column(
+        Integer, ForeignKey("legal_reasoning_snapshots.id", ondelete="CASCADE"), nullable=False
+    )
     case_id = Column(Integer, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False)
-    claim_id = Column(Integer, ForeignKey("reasoning_claims.id", ondelete="CASCADE"), nullable=False)
+    claim_id = Column(
+        Integer, ForeignKey("reasoning_claims.id", ondelete="CASCADE"), nullable=False
+    )
     element_key = Column(String(120), nullable=False)
     element_type = Column(String(32), nullable=False)
     template_version = Column(String(80), nullable=False)
@@ -967,21 +1291,39 @@ class ReasoningElement(Base):
     review_status = Column(String(20), nullable=False, default="pending", server_default="pending")
     human_revision = Column(Text, nullable=True)
     sort_order = Column(Integer, nullable=False, default=0, server_default="0")
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
-    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
+    updated_at = Column(
+        DateTime,
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+        server_default=text("CURRENT_TIMESTAMP"),
+    )
 
     snapshot = relationship("LegalReasoningSnapshot", back_populates="elements")
     case = relationship("Case")
     claim = relationship("ReasoningClaim", back_populates="elements")
-    fact_links = relationship("ReasoningFactLink", back_populates="element", cascade="all, delete-orphan")
+    fact_links = relationship(
+        "ReasoningFactLink", back_populates="element", cascade="all, delete-orphan"
+    )
     issue_nodes = relationship("ReasoningIssueNode", back_populates="element")
 
 
 class ReasoningFactLink(Base):
     __tablename__ = "reasoning_fact_links"
     __table_args__ = (
-        UniqueConstraint("element_id", "fact_id", "relation_type", name="uq_reasoning_fact_links_element_fact_relation"),
-        CheckConstraint("relation_type IN ('supports','contradicts','context')", name="ck_reasoning_fact_links_relation_type"),
+        UniqueConstraint(
+            "element_id",
+            "fact_id",
+            "relation_type",
+            name="uq_reasoning_fact_links_element_fact_relation",
+        ),
+        CheckConstraint(
+            "relation_type IN ('supports','contradicts','context')",
+            name="ck_reasoning_fact_links_relation_type",
+        ),
         CheckConstraint(
             "confidence IS NULL OR (confidence >= 0 AND confidence <= 1)",
             name="ck_reasoning_fact_links_confidence_range",
@@ -993,17 +1335,25 @@ class ReasoningFactLink(Base):
     )
 
     id = Column(Integer, primary_key=True)
-    snapshot_id = Column(Integer, ForeignKey("legal_reasoning_snapshots.id", ondelete="CASCADE"), nullable=False)
+    snapshot_id = Column(
+        Integer, ForeignKey("legal_reasoning_snapshots.id", ondelete="CASCADE"), nullable=False
+    )
     case_id = Column(Integer, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False)
-    claim_id = Column(Integer, ForeignKey("reasoning_claims.id", ondelete="CASCADE"), nullable=False)
-    element_id = Column(Integer, ForeignKey("reasoning_elements.id", ondelete="CASCADE"), nullable=False)
+    claim_id = Column(
+        Integer, ForeignKey("reasoning_claims.id", ondelete="CASCADE"), nullable=False
+    )
+    element_id = Column(
+        Integer, ForeignKey("reasoning_elements.id", ondelete="CASCADE"), nullable=False
+    )
     fact_id = Column(Integer, ForeignKey("case_facts.id", ondelete="SET NULL"), nullable=True)
     fact_version = Column(Integer, nullable=False)
     fact_content_hash = Column(String(64), nullable=False)
     relation_type = Column(String(20), nullable=False)
     confidence = Column(Float, nullable=True)
     rationale = Column(Text, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
 
     snapshot = relationship("LegalReasoningSnapshot", back_populates="fact_links")
     case = relationship("Case")
@@ -1016,12 +1366,16 @@ class ReasoningIssueNode(Base):
     __tablename__ = "reasoning_issue_nodes"
     __table_args__ = (
         UniqueConstraint("snapshot_id", "node_key", name="uq_reasoning_issue_nodes_snapshot_key"),
-        UniqueConstraint("projected_case_issue_id", name="uq_reasoning_issue_nodes_projected_issue"),
+        UniqueConstraint(
+            "projected_case_issue_id", name="uq_reasoning_issue_nodes_projected_issue"
+        ),
         CheckConstraint(
             "node_type IN ('claim','threshold','element','defense','remedy','procedure')",
             name="ck_reasoning_issue_nodes_type",
         ),
-        CheckConstraint("importance IN ('高','中','低')", name="ck_reasoning_issue_nodes_importance"),
+        CheckConstraint(
+            "importance IN ('高','中','低')", name="ck_reasoning_issue_nodes_importance"
+        ),
         CheckConstraint(
             "review_status IN ('pending','adopted','rejected','modified')",
             name="ck_reasoning_issue_nodes_review_status",
@@ -1033,11 +1387,19 @@ class ReasoningIssueNode(Base):
     )
 
     id = Column(Integer, primary_key=True)
-    snapshot_id = Column(Integer, ForeignKey("legal_reasoning_snapshots.id", ondelete="CASCADE"), nullable=False)
+    snapshot_id = Column(
+        Integer, ForeignKey("legal_reasoning_snapshots.id", ondelete="CASCADE"), nullable=False
+    )
     case_id = Column(Integer, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False)
-    claim_id = Column(Integer, ForeignKey("reasoning_claims.id", ondelete="CASCADE"), nullable=False)
-    element_id = Column(Integer, ForeignKey("reasoning_elements.id", ondelete="SET NULL"), nullable=True)
-    parent_node_id = Column(Integer, ForeignKey("reasoning_issue_nodes.id", ondelete="SET NULL"), nullable=True)
+    claim_id = Column(
+        Integer, ForeignKey("reasoning_claims.id", ondelete="CASCADE"), nullable=False
+    )
+    element_id = Column(
+        Integer, ForeignKey("reasoning_elements.id", ondelete="SET NULL"), nullable=True
+    )
+    parent_node_id = Column(
+        Integer, ForeignKey("reasoning_issue_nodes.id", ondelete="SET NULL"), nullable=True
+    )
     node_key = Column(String(120), nullable=False)
     node_type = Column(String(24), nullable=False)
     title = Column(String(255), nullable=False)
@@ -1046,9 +1408,19 @@ class ReasoningIssueNode(Base):
     importance = Column(String(8), nullable=False, default="中", server_default="中")
     review_status = Column(String(20), nullable=False, default="pending", server_default="pending")
     sort_order = Column(Integer, nullable=False, default=0, server_default="0")
-    projected_case_issue_id = Column(Integer, ForeignKey("case_issues.id", ondelete="SET NULL"), nullable=True)
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
-    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    projected_case_issue_id = Column(
+        Integer, ForeignKey("case_issues.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
+    updated_at = Column(
+        DateTime,
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+        server_default=text("CURRENT_TIMESTAMP"),
+    )
 
     snapshot = relationship("LegalReasoningSnapshot", back_populates="issue_nodes")
     case = relationship("Case")
@@ -1066,7 +1438,13 @@ class SystemSetting(Base):
 
     key = Column(String(120), primary_key=True)
     value = Column(Text, nullable=False)
-    updated_at = Column(DateTime, nullable=False, default=utc_now, onupdate=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    updated_at = Column(
+        DateTime,
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+        server_default=text("CURRENT_TIMESTAMP"),
+    )
 
 
 class AIExecutionLog(Base):
@@ -1093,8 +1471,12 @@ class AIExecutionLog(Base):
     execution_mode = Column(String(40), nullable=False, default="llm", server_default="llm")
     input_digest = Column(String(64), nullable=True)
     output_digest = Column(String(64), nullable=True)
-    review_status = Column(String(40), nullable=False, default="pending_review", server_default="pending_review")
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    review_status = Column(
+        String(40), nullable=False, default="pending_review", server_default="pending_review"
+    )
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
 
 
 class CaseWorkRecord(Base):
@@ -1179,15 +1561,23 @@ class EvidenceArtifact(Base):
     dimensions = Column(String(40), nullable=True)
     source_sha256 = Column(String(64), nullable=True, index=True)
     derived_sha256 = Column(String(64), nullable=True)
-    storage_policy = Column(String(40), nullable=False, default="browser_only", server_default="browser_only")
-    confidentiality_level = Column(String(40), nullable=False, default="standard", server_default="standard")
-    status = Column(String(40), nullable=False, default="pending_review", server_default="pending_review")
+    storage_policy = Column(
+        String(40), nullable=False, default="browser_only", server_default="browser_only"
+    )
+    confidentiality_level = Column(
+        String(40), nullable=False, default="standard", server_default="standard"
+    )
+    status = Column(
+        String(40), nullable=False, default="pending_review", server_default="pending_review"
+    )
     model_hash = Column(String(64), nullable=True)
     engine = Column(String(120), nullable=True)
     # JSON-encoded engine response / metrics (provider, mode, range, ...). NOT raw media.
     payload = Column(Text, nullable=True)
     created_by = Column(String(120), nullable=False, default="system", server_default="system")
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
     updated_at = Column(
         DateTime,
         nullable=False,
@@ -1230,7 +1620,9 @@ class EvidenceDerivation(Base):
     model_hash = Column(String(64), nullable=True)
     # JSON-encoded parameters snapshot.
     parameters = Column(Text, nullable=True)
-    started_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    started_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
     completed_at = Column(DateTime, nullable=True)
 
 
@@ -1251,7 +1643,9 @@ class EvidenceReview(Base):
     reviewer = Column(String(120), nullable=False, default="system", server_default="system")
     decision = Column(String(40), nullable=False)
     note = Column(Text, nullable=False, default="", server_default="")
-    reviewed_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    reviewed_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
 
     artifact = relationship("EvidenceArtifact", back_populates="reviews")
 
@@ -1273,6 +1667,8 @@ class EvidenceLink(Base):
     target_type = Column(String(40), nullable=False)
     target_id = Column(String(120), nullable=False)
     relation = Column(String(80), nullable=False, default="supports", server_default="supports")
-    created_at = Column(DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP"))
+    created_at = Column(
+        DateTime, nullable=False, default=utc_now, server_default=text("CURRENT_TIMESTAMP")
+    )
 
     artifact = relationship("EvidenceArtifact", back_populates="links")

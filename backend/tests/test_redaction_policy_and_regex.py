@@ -14,7 +14,9 @@ from app.services.redaction import (
 
 
 def valid_uscc(prefix: str) -> str:
-    total = sum(USCC_CHARS.index(char) * weight for char, weight in zip(prefix, USCC_WEIGHTS))
+    total = sum(
+        USCC_CHARS.index(char) * weight for char, weight in zip(prefix, USCC_WEIGHTS, strict=False)
+    )
     return prefix + USCC_CHARS[(31 - total % 31) % 31]
 
 
@@ -65,7 +67,9 @@ def test_regex_rules_validate_and_classify_required_structured_entities() -> Non
         "案号",
         "合同编号",
     } <= types
-    assert all(item.replacement.startswith("【") and item.replacement.endswith("】") for item in items)
+    assert all(
+        item.replacement.startswith("【") and item.replacement.endswith("】") for item in items
+    )
     assert all("*" not in item.replacement for item in items)
 
 
@@ -91,8 +95,10 @@ def test_semantic_aliases_are_stable_within_case_mapping_and_isolated_by_mapping
 def test_unicode_offsets_and_replacer_preserve_dates_and_amounts() -> None:
     source = "张三于2025年3月支付500万元。"
     item = RedactionService().detect(source, subject_names=["张三"])[0]
-    assert source[item.start_offset:item.end_offset] == "张三"
-    assert RedactionService().build_preview(source, [item]) == "【自然人_001】于2025年3月支付500万元。"
+    assert source[item.start_offset : item.end_offset] == "张三"
+    assert (
+        RedactionService().build_preview(source, [item]) == "【自然人_001】于2025年3月支付500万元。"
+    )
 
 
 def test_merger_prefers_manual_then_risk_detector_and_longer_span() -> None:
@@ -141,7 +147,12 @@ def test_structured_llm_candidate_validation_filters_hallucinations_and_duplicat
             {"text": "张三", "type": "自然人姓名", "reason": "当事人", "confidence": 0.93},
             {"text": "张三", "type": "自然人姓名", "reason": "重复", "confidence": 0.90},
             {"text": "李四", "type": "自然人姓名", "reason": "不存在", "confidence": 0.91},
-            {"text": "上海远洋建设有限公司", "type": "企业名称", "reason": "用人单位", "confidence": 1.1},
+            {
+                "text": "上海远洋建设有限公司",
+                "type": "企业名称",
+                "reason": "用人单位",
+                "confidence": 1.1,
+            },
         ]
     }
     assert validate_llm_candidates(source, payload) == [
@@ -162,7 +173,7 @@ def test_llm_enhancement_does_not_reuse_local_alias_for_another_person() -> None
         },
     )
     people = {
-        source[item.start_offset:item.end_offset]: item.replacement
+        source[item.start_offset : item.end_offset]: item.replacement
         for item in items
         if item.entity_type == "自然人姓名"
     }
@@ -182,7 +193,7 @@ def test_requested_demo_text_regex_only_coverage_is_explicit() -> None:
         source,
         subject_names=["张三", "上海远洋建设有限公司"],
     )
-    detected = {(item.entity_type, source[item.start_offset:item.end_offset]) for item in items}
+    detected = {(item.entity_type, source[item.start_offset : item.end_offset]) for item in items}
     assert ("自然人姓名", "张三") in detected
     assert ("身份证", "310101199001011234") in detected
     assert ("手机号", "13800138000") in detected
@@ -204,7 +215,7 @@ def test_legal_context_detects_people_and_companies_without_case_subject_hints()
     )
 
     items = RedactionService().detect(source)
-    detected = {(item.entity_type, source[item.start_offset:item.end_offset]) for item in items}
+    detected = {(item.entity_type, source[item.start_offset : item.end_offset]) for item in items}
 
     assert ("自然人姓名", "张三") in detected
     assert ("自然人姓名", "李四") in detected
@@ -226,7 +237,7 @@ def test_substring_related_people_are_not_merged() -> None:
     source = "原告张三提交材料，证人张三丰发表证言。"
     items = RedactionService().detect(source)
     people = {
-        source[item.start_offset:item.end_offset]: item.replacement
+        source[item.start_offset : item.end_offset]: item.replacement
         for item in items
         if item.entity_type == "自然人姓名"
     }

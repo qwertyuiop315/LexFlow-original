@@ -12,7 +12,6 @@ from typing import Any
 from ..base import BaseSkill, SkillInputError, SkillMetadata, SkillOutputError
 from ..runtime.policy import SkillExecutionPolicy
 
-
 TERMINATION_CHECKS = (
     ("解除事由", ("解除", "辞退", "严重违纪", "不能胜任")),
     ("制度依据", ("制度", "规章", "员工手册")),
@@ -72,7 +71,11 @@ class LaborTerminationSkillV1(BaseSkill[LaborTerminationContext, LaborTerminatio
 
     def run(self, context: LaborTerminationContext, *, provider=None) -> LaborTerminationResult:
         result = _deterministic_result(context)
-        result.execution_metadata = {"execution_mode": "deterministic", "provider_mode": "DETERMINISTIC_REVIEW_ONLY", "review_status": "pending_review"}
+        result.execution_metadata = {
+            "execution_mode": "deterministic",
+            "provider_mode": "DETERMINISTIC_REVIEW_ONLY",
+            "review_status": "pending_review",
+        }
         return result
 
     def validate_output(self, result: LaborTerminationResult) -> None:
@@ -87,11 +90,25 @@ def _deterministic_result(context: LaborTerminationContext) -> LaborTerminationR
     for name, keywords in TERMINATION_CHECKS:
         matched = [fact for fact in context.facts if any(keyword in fact for keyword in keywords)]
         if matched:
-            checks.append(TerminationRisk(check=name, status="partially_supported", supporting_facts=matched, risks=[f"{name}仍需核验完整性及取得方式"]))
+            checks.append(
+                TerminationRisk(
+                    check=name,
+                    status="partially_supported",
+                    supporting_facts=matched,
+                    risks=[f"{name}仍需核验完整性及取得方式"],
+                )
+            )
             risks.append(f"{name}存在待核验风险")
         else:
-            material = f"补充{ name }相关材料"
-            checks.append(TerminationRisk(check=name, status="missing", risks=[f"缺少{name}依据"], required_materials=[material]))
+            material = f"补充{name}相关材料"
+            checks.append(
+                TerminationRisk(
+                    check=name,
+                    status="missing",
+                    risks=[f"缺少{name}依据"],
+                    required_materials=[material],
+                )
+            )
             risks.append(f"缺少{name}依据")
             pending.append(material)
     return LaborTerminationResult(

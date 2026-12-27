@@ -8,9 +8,9 @@ unconfirmed, or unsupported material before a structured model task starts.
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Iterable
 
 from sqlalchemy.orm import Session
 
@@ -90,7 +90,8 @@ def confirmed_redacted_material(db: Session, case: models.Case) -> RedactedMater
         .all()
     )
     from .material_scope import source_documents
-    documents=source_documents(documents)
+
+    documents = source_documents(documents)
     if not documents:
         if (case.raw_facts or "").strip():
             raise RedactionInputRequiredError(
@@ -122,7 +123,11 @@ def confirmed_redacted_material(db: Session, case: models.Case) -> RedactedMater
         if not record:
             blocked.append(f"{name}：尚未生成并确认脱敏版本")
             continue
-        if record.source_checksum != current_checksum or record.status in {"stale", "superseded", "cancelled"}:
+        if record.source_checksum != current_checksum or record.status in {
+            "stale",
+            "superseded",
+            "cancelled",
+        }:
             raise RedactionInputRequiredError(
                 f"{name}：原始文本已经变化或脱敏版本已失效",
                 code="REDACTION_STALE",
@@ -196,7 +201,7 @@ def _confirmed_replacements(
         for item in record.items:
             if item.action == "keep" or item.review_status in {"已驳回", "已移除", "已保留"}:
                 continue
-            source_value = source_text[item.start_offset:item.end_offset]
+            source_value = source_text[item.start_offset : item.end_offset]
             if source_value and item.replacement:
                 replacement_map[source_value] = item.replacement
     return replacement_map
@@ -219,7 +224,9 @@ def redact_derived_text_for_external_llm(
 
     sanitized = value or ""
     replacements = _confirmed_replacements(db, case, redacted_input.references)
-    for source_value, replacement in sorted(replacements.items(), key=lambda item: len(item[0]), reverse=True):
+    for source_value, replacement in sorted(
+        replacements.items(), key=lambda item: len(item[0]), reverse=True
+    ):
         sanitized = sanitized.replace(source_value, replacement)
 
     remaining_high_risk = [
@@ -247,27 +254,29 @@ def redacted_facts_for_external_llm(
 
     result: list[RedactedFactInput] = []
     for fact in facts:
-        result.append(RedactedFactInput(
-            id=fact.id,
-            case_id=fact.case_id,
-            work_unit_id=fact.work_unit_id,
-            category=fact.category,
-            ai_fact=redact_derived_text_for_external_llm(
-                db, case, fact.ai_fact or "", redacted_input=redacted_input
-            ),
-            human_fact=redact_derived_text_for_external_llm(
-                db, case, fact.human_fact or "", redacted_input=redacted_input
-            ),
-            source_document=redact_derived_text_for_external_llm(
-                db, case, fact.source_document or "", redacted_input=redacted_input
-            ),
-            status=fact.status,
-            confidence=fact.confidence,
-            material_version=fact.material_version,
-            fact_version=fact.fact_version,
-            created_at=fact.created_at,
-            updated_at=fact.updated_at,
-        ))
+        result.append(
+            RedactedFactInput(
+                id=fact.id,
+                case_id=fact.case_id,
+                work_unit_id=fact.work_unit_id,
+                category=fact.category,
+                ai_fact=redact_derived_text_for_external_llm(
+                    db, case, fact.ai_fact or "", redacted_input=redacted_input
+                ),
+                human_fact=redact_derived_text_for_external_llm(
+                    db, case, fact.human_fact or "", redacted_input=redacted_input
+                ),
+                source_document=redact_derived_text_for_external_llm(
+                    db, case, fact.source_document or "", redacted_input=redacted_input
+                ),
+                status=fact.status,
+                confidence=fact.confidence,
+                material_version=fact.material_version,
+                fact_version=fact.fact_version,
+                created_at=fact.created_at,
+                updated_at=fact.updated_at,
+            )
+        )
     return result
 
 

@@ -7,9 +7,9 @@ which the SkillRouter uses to resolve a concrete capability.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Mapping
 
 from .base import BaseSkill, SkillMetadata
 
@@ -28,9 +28,13 @@ class SkillRegistry:
             if not isinstance(skill, BaseSkill):
                 raise TypeError(f"Skill {skill_key} must be a BaseSkill")
             if skill_key.split("/")[0] != skill.metadata.category:
-                raise ValueError(f"Skill key category mismatch: {skill_key} vs {skill.metadata.category}")
+                raise ValueError(
+                    f"Skill key category mismatch: {skill_key} vs {skill.metadata.category}"
+                )
             if skill_key.split("@")[-1] != skill.metadata.version:
-                raise ValueError(f"Skill key version mismatch: {skill_key} vs {skill.metadata.version}")
+                raise ValueError(
+                    f"Skill key version mismatch: {skill_key} vs {skill.metadata.version}"
+                )
         self._skills: Mapping[str, BaseSkill] = MappingProxyType(dict(skills))
 
     @property

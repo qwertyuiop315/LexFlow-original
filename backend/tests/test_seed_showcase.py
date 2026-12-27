@@ -52,7 +52,9 @@ def test_showcase_seed_builds_complete_fake_lineage_without_network(
     [case_id] = seed_showcase_dataset(db, fixtures=SHOWCASE_CASES[:1])
     case = db.get(models.Case, case_id)
     assert case is not None
-    assert not any(marker in f"{case.title} {case.case_no}" for marker in ("演示", "模拟", "路演", "ROADSHOW"))
+    assert not any(
+        marker in f"{case.title} {case.case_no}" for marker in ("演示", "模拟", "路演", "ROADSHOW")
+    )
     assert (
         case.material_version,
         case.fact_version,
@@ -67,39 +69,61 @@ def test_showcase_seed_builds_complete_fake_lineage_without_network(
 
     research = LegalResearchService(db).get_workspace(case)
     assert research["current_published_run"]["status"] == "published"
-    adopted_laws = db.query(models.IssueLegalCitation).filter_by(
-        case_id=case.id,
-        selection_status="adopted",
-    ).all()
+    adopted_laws = (
+        db.query(models.IssueLegalCitation)
+        .filter_by(
+            case_id=case.id,
+            selection_status="adopted",
+        )
+        .all()
+    )
     assert adopted_laws
     assert {item.source.provider for item in adopted_laws} == {"FAKE_MCP"}
     assert all("模拟" not in item.source.title for item in adopted_laws)
 
     retrieval = CaseRetrievalService(db).get_workspace(case)
     assert retrieval["current_published_run"]["status"] == "published"
-    adopted_cases = db.query(models.IssueCaseCitation).filter_by(
-        case_id=case.id,
-        selection_status="adopted",
-    ).all()
+    adopted_cases = (
+        db.query(models.IssueCaseCitation)
+        .filter_by(
+            case_id=case.id,
+            selection_status="adopted",
+        )
+        .all()
+    )
     assert adopted_cases
     assert {item.source.provider for item in adopted_cases} == {"FAKE_CASE_PROVIDER"}
-    assert all("演示" not in f"{item.source.case_name} {item.source.case_number}" for item in adopted_cases)
+    assert all(
+        "演示" not in f"{item.source.case_name} {item.source.case_number}" for item in adopted_cases
+    )
 
-    comparison = db.query(models.AIOutput).filter_by(
-        case_id=case.id,
-        output_type="case_comparison",
-    ).one()
+    comparison = (
+        db.query(models.AIOutput)
+        .filter_by(
+            case_id=case.id,
+            output_type="case_comparison",
+        )
+        .one()
+    )
     assert from_json(comparison.meta_json, {})["provider"] == "FAKE_CASE_AI"
-    analyses = db.query(models.AIOutput).filter_by(
-        case_id=case.id,
-        output_type="legal_analysis",
-    ).all()
+    analyses = (
+        db.query(models.AIOutput)
+        .filter_by(
+            case_id=case.id,
+            output_type="legal_analysis",
+        )
+        .all()
+    )
     assert len(analyses) == len(case.issues)
     assert {item.review_status for item in analyses} == {"已接受"}
-    report = db.query(models.AIOutput).filter_by(
-        case_id=case.id,
-        output_type="legal_report",
-    ).one()
+    report = (
+        db.query(models.AIOutput)
+        .filter_by(
+            case_id=case.id,
+            output_type="legal_report",
+        )
+        .one()
+    )
     assert report.review_status == "已接受"
     assert report.report_version == 1
     assert from_json(report.meta_json, {})["document_quality"]["score"] == 100

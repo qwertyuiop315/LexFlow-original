@@ -3,8 +3,8 @@ from __future__ import annotations
 import logging
 import os
 import time
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass
-from typing import Mapping
 
 from sqlalchemy.orm import Session
 
@@ -15,7 +15,6 @@ from .legal_research.errors import LegalResearchError
 from .legal_research.providers.factory import create_legal_research_provider
 from .llm.config import get_active_provider
 from .llm.gateway import LLMGateway, LLMGatewayError
-
 
 logger = logging.getLogger(__name__)
 
@@ -77,8 +76,7 @@ def integration_statuses(
 
     case_provider = values.get("CASE_RETRIEVAL_PROVIDER", "fake").strip().lower() or "fake"
     configured_case_url = (
-        values.get("PKULAW_CASE_MCP_URL", "").strip()
-        or values.get("PKULAW_MCP_URL", "").strip()
+        values.get("PKULAW_CASE_MCP_URL", "").strip() or values.get("PKULAW_MCP_URL", "").strip()
     )
     case_url = configured_case_url or PKULAW_CASE_MCP_URL
     case_token = (
@@ -146,12 +144,21 @@ def integration_statuses(
             ),
         ),
     ]
-    for index,provider,category in [(1,legal_provider,"法条"),(2,case_provider,"案例")]:
-        if provider=="verified_catalog":
-            statuses[index]=IntegrationStatus(code=statuses[index].code,label="官方"+category+"资料检索",category="法律数据",
-                provider="已核验官方来源目录",configured=True,mode="local",endpoint="/legal-workbench/catalog",
-                documentation_url="https://www.court.gov.cn/",required_fields=[],missing_fields=[],
-                message="检索本机留存的官方来源，保留原文链接及快照校验记录。")
+    for index, provider, category in [(1, legal_provider, "法条"), (2, case_provider, "案例")]:
+        if provider == "verified_catalog":
+            statuses[index] = IntegrationStatus(
+                code=statuses[index].code,
+                label="官方" + category + "资料检索",
+                category="法律数据",
+                provider="已核验官方来源目录",
+                configured=True,
+                mode="local",
+                endpoint="/legal-workbench/catalog",
+                documentation_url="https://www.court.gov.cn/",
+                required_fields=[],
+                missing_fields=[],
+                message="检索本机留存的官方来源，保留原文链接及快照校验记录。",
+            )
     return [asdict(item) for item in statuses]
 
 
@@ -230,10 +237,16 @@ def _test_llm(db: Session) -> IntegrationTestResult:
 
 def _test_legal_research(values: Mapping[str, str]) -> IntegrationTestResult:
     provider = create_legal_research_provider(environment=values)
-    if provider.provider_name=="VERIFIED_CATALOG":
-        records=provider._records()
-        return IntegrationTestResult(code="legal_research",success=True,provider=provider.provider_name,latency_ms=0,
-            message=f"{len(records)} 条官方法条正文及来源快照校验通过。",advertised_tools=list(provider.tool_names.values()))
+    if provider.provider_name == "VERIFIED_CATALOG":
+        records = provider._records()
+        return IntegrationTestResult(
+            code="legal_research",
+            success=True,
+            provider=provider.provider_name,
+            latency_ms=0,
+            message=f"{len(records)} 条官方法条正文及来源快照校验通过。",
+            advertised_tools=list(provider.tool_names.values()),
+        )
     if provider.provider_name != "PKULAW_MCP":
         raise LegalResearchError(
             "LEGAL_RESEARCH_PROVIDER_NOT_LIVE",
@@ -262,11 +275,18 @@ def _test_legal_research(values: Mapping[str, str]) -> IntegrationTestResult:
 
 def _test_case_retrieval(values: Mapping[str, str]) -> IntegrationTestResult:
     provider = create_case_retrieval_provider(environment=values)
-    if provider.provider_name=="VERIFIED_CASE_CATALOG":
+    if provider.provider_name == "VERIFIED_CASE_CATALOG":
         from .ai_legal_workbench import catalog
-        records=catalog()["cases"]
-        return IntegrationTestResult(code="case_retrieval",success=True,provider=provider.provider_name,latency_ms=0,
-            message=f"{len(records)} 个公开案例来源快照校验通过。",advertised_tools=["search_published_case_summaries"])
+
+        records = catalog()["cases"]
+        return IntegrationTestResult(
+            code="case_retrieval",
+            success=True,
+            provider=provider.provider_name,
+            latency_ms=0,
+            message=f"{len(records)} 个公开案例来源快照校验通过。",
+            advertised_tools=["search_published_case_summaries"],
+        )
     if provider.provider_name != "PKULAW_CASE_MCP":
         raise CaseRetrievalError(
             "CASE_RETRIEVAL_PROVIDER_NOT_LIVE",
@@ -286,7 +306,9 @@ def _test_case_retrieval(values: Mapping[str, str]) -> IntegrationTestResult:
 
 
 def _tool_names(tools: list[dict]) -> list[str]:
-    return sorted({str(item.get("name", "")).strip() for item in tools if str(item.get("name", "")).strip()})
+    return sorted(
+        {str(item.get("name", "")).strip() for item in tools if str(item.get("name", "")).strip()}
+    )
 
 
 def _provider_label(code: str, db: Session, values: Mapping[str, str]) -> str:
@@ -294,10 +316,12 @@ def _provider_label(code: str, db: Session, values: Mapping[str, str]) -> str:
         config = get_active_provider(db=db, environment=values)
         return f"{config.label} / {config.model}"
     if code == "legal_research":
-        if values.get("LEGAL_RESEARCH_PROVIDER")=="verified_catalog":return "VERIFIED_CATALOG"
+        if values.get("LEGAL_RESEARCH_PROVIDER") == "verified_catalog":
+            return "VERIFIED_CATALOG"
         return "PKULAW_MCP"
     if code == "case_retrieval":
-        if values.get("CASE_RETRIEVAL_PROVIDER")=="verified_catalog":return "VERIFIED_CASE_CATALOG"
+        if values.get("CASE_RETRIEVAL_PROVIDER") == "verified_catalog":
+            return "VERIFIED_CASE_CATALOG"
         return "PKULAW_CASE_MCP"
     return "unknown"
 

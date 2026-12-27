@@ -35,7 +35,9 @@ class LegalAnalysisQualityResult:
     execution_metadata: dict[str, Any] = field(default_factory=dict)
 
 
-class LegalAnalysisQualityReviewSkillV1(BaseSkill[LegalAnalysisQualityContext, LegalAnalysisQualityResult]):
+class LegalAnalysisQualityReviewSkillV1(
+    BaseSkill[LegalAnalysisQualityContext, LegalAnalysisQualityResult]
+):
     metadata = SkillMetadata(
         name="legal_analysis_quality_review_skill_v1",
         category="litigation",
@@ -55,21 +57,31 @@ class LegalAnalysisQualityReviewSkillV1(BaseSkill[LegalAnalysisQualityContext, L
         if not context or context.case_id <= 0 or not context.draft.strip():
             raise SkillInputError("quality review requires a case_id and analysis draft")
 
-    def run(self, context: LegalAnalysisQualityContext, *, provider=None) -> LegalAnalysisQualityResult:
+    def run(
+        self, context: LegalAnalysisQualityContext, *, provider=None
+    ) -> LegalAnalysisQualityResult:
         missing_sources = [] if context.sources else ["未提供已确认法律依据"]
-        missing_elements = [] if context.issues and context.facts else ["争点与事实对应关系尚未完整确认"]
+        missing_elements = (
+            [] if context.issues and context.facts else ["争点与事实对应关系尚未完整确认"]
+        )
         weak_points = list(context.evidence_gaps)
         if not weak_points:
             weak_points = ["请核验分析中的关键事实是否有可追溯证据"]
         result = LegalAnalysisQualityResult(
             source_coverage=["已提供法源" if context.sources else "法源覆盖待补充"],
-            element_coverage=["已提供争点与事实" if context.issues and context.facts else "要件覆盖待补充"],
+            element_coverage=[
+                "已提供争点与事实" if context.issues and context.facts else "要件覆盖待补充"
+            ],
             strongest_counterarguments=["请从相对方角度复核事实、程序和责任要件"],
             weak_points=weak_points,
             next_actions=["律师复核法源与关键要件", "补充或核验证据缺口"],
             publish_ready=not missing_sources and not missing_elements and not weak_points,
             assessment="质量审查仅标记覆盖情况和风险，不替代律师审查或形成新的法律结论。",
-            execution_metadata={"execution_mode": "deterministic", "provider_mode": "DETERMINISTIC_REVIEW_ONLY", "review_status": "pending_review"},
+            execution_metadata={
+                "execution_mode": "deterministic",
+                "provider_mode": "DETERMINISTIC_REVIEW_ONLY",
+                "review_status": "pending_review",
+            },
         )
         return result
 

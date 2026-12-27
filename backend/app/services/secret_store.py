@@ -1,13 +1,12 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Mapping
 
 from cryptography.fernet import Fernet, InvalidToken
 from sqlalchemy.orm import Session
 
 from .. import models
-
 
 _PROVIDER_SECRET_PREFIX = "secret.llm."
 
@@ -48,11 +47,18 @@ def resolve_provider_secret(
         )
         if stored is not None:
             try:
-                value = _fernet(environment).decrypt(stored.value.encode("ascii")).decode("utf-8").strip()
+                value = (
+                    _fernet(environment)
+                    .decrypt(stored.value.encode("ascii"))
+                    .decode("utf-8")
+                    .strip()
+                )
             except (InvalidToken, UnicodeDecodeError, UnicodeEncodeError, SecretStoreError):
                 return SecretResolution(value="", source="unavailable", hint=None, configured=False)
             if value:
-                return SecretResolution(value=value, source="database", hint=_key_hint(value), configured=True)
+                return SecretResolution(
+                    value=value, source="database", hint=_key_hint(value), configured=True
+                )
             return SecretResolution(value="", source="unavailable", hint=None, configured=False)
 
     environment_value = environment.get(environment_key, "").strip()
@@ -79,7 +85,9 @@ def save_provider_secret(
 
     encrypted = _fernet(environment).encrypt(value.encode("utf-8")).decode("ascii")
     setting_key = provider_secret_key(provider)
-    setting = db.query(models.SystemSetting).filter(models.SystemSetting.key == setting_key).one_or_none()
+    setting = (
+        db.query(models.SystemSetting).filter(models.SystemSetting.key == setting_key).one_or_none()
+    )
     if setting is None:
         db.add(models.SystemSetting(key=setting_key, value=encrypted))
     else:

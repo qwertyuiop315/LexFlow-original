@@ -6,7 +6,7 @@ import os
 from dataclasses import dataclass
 from typing import Any
 
-from ..base import BaseSkill, SkillExecutionResult, SkillInvocation
+from ..base import BaseSkill, SkillExecutionResult
 from .audit import record_skill_audit
 from .policy import SkillUnavailableError
 
@@ -39,7 +39,12 @@ class SkillRuntime:
         # Tests and offline review can still inspect a deterministic draft, but
         # it is marked pending review and can never be mistaken for an LLM run.
         if enforce_policy is None:
-            enforce_policy = os.getenv("ALLOW_LOCAL_AI_FALLBACK", "true").strip().lower() in {"0", "false", "no", "off"}
+            enforce_policy = os.getenv("ALLOW_LOCAL_AI_FALLBACK", "true").strip().lower() in {
+                "0",
+                "false",
+                "no",
+                "off",
+            }
 
         if result.success and enforce_policy:
             # SkillExecutionResult's uniform contract keeps execution metadata
@@ -54,7 +59,12 @@ class SkillRuntime:
                 result = self._failure(result, "fallback_mode_none")
 
         if runtime_context is not None:
-            record_skill_audit(runtime_context.db, skill=skill, invocation=result.invocation, success=result.success)
+            record_skill_audit(
+                runtime_context.db,
+                skill=skill,
+                invocation=result.invocation,
+                success=result.success,
+            )
         return result
 
     @staticmethod
@@ -66,7 +76,9 @@ class SkillRuntime:
         result.invocation.review_status = "blocked"
         return result
 
-    def resolve_and_execute(self, registry: Any, skill_key: str, context: Any, **kwargs: Any) -> SkillExecutionResult:
+    def resolve_and_execute(
+        self, registry: Any, skill_key: str, context: Any, **kwargs: Any
+    ) -> SkillExecutionResult:
         try:
             skill = registry.resolve(skill_key)
         except KeyError as exc:

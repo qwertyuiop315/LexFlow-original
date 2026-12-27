@@ -58,17 +58,21 @@ def test_fake_mcp_public_api_closes_research_and_unlocks_analysis(
         raise AssertionError("FAKE_MCP acceptance flow attempted a network connection")
 
     monkeypatch.setattr(mcp_transport, "urlopen", no_network)
-    monkeypatch.setattr(main, "legal_analysis", lambda *_args: {
-        "core_conclusion": "虚构测试结论",
-        "risk_level": "中",
-        "main_reasons": ["虚构测试理由"],
-        "legal_directions": ["模型分析方向，不作为法律依据"],
-        "counter_arguments": [],
-        "uncertainties": [],
-        "evidence_needs": [],
-        "next_actions": [],
-        "confidence": "中",
-    })
+    monkeypatch.setattr(
+        main,
+        "legal_analysis",
+        lambda *_args: {
+            "core_conclusion": "虚构测试结论",
+            "risk_level": "中",
+            "main_reasons": ["虚构测试理由"],
+            "legal_directions": ["模型分析方向，不作为法律依据"],
+            "counter_arguments": [],
+            "uncertainties": [],
+            "evidence_needs": [],
+            "next_actions": [],
+            "confidence": "中",
+        },
+    )
 
     def override_db():
         yield db
@@ -151,16 +155,15 @@ def test_fake_mcp_public_api_closes_research_and_unlocks_analysis(
         assert {item["provider"] for item in sources.json()} == {"FAKE_MCP"}
 
         valid = next(
-            item for item in query["citations"]
-            if item["source"]["validation_status"] == "VALID"
+            item for item in query["citations"] if item["source"]["validation_status"] == "VALID"
         )
         warning = next(
-            item for item in query["citations"]
+            item
+            for item in query["citations"]
             if item["source"]["validation_status"] in {"VALID_WITH_WARNING", "UNKNOWN"}
         )
         invalid = [
-            item for item in query["citations"]
-            if item["source"]["validation_status"] == "INVALID"
+            item for item in query["citations"] if item["source"]["validation_status"] == "INVALID"
         ]
         unacknowledged = operation(
             client,
@@ -238,7 +241,8 @@ def test_fake_mcp_public_api_closes_research_and_unlocks_analysis(
             )
             assert other_executed.status_code == 200
             other_valid = next(
-                item for item in other_executed.json()["citations"]
+                item
+                for item in other_executed.json()["citations"]
                 if item["source"]["validation_status"] == "VALID"
             )
             other_adopted = operation(
@@ -266,19 +270,21 @@ def test_fake_mcp_public_api_closes_research_and_unlocks_analysis(
         assert published.status_code == 200
         assert published.json()["published_version"] == 1
 
-        analysis = client.post(
-            f"/cases/{case.id}/work-units/{analysis_unit.id}/run"
-        )
+        analysis = client.post(f"/cases/{case.id}/work-units/{analysis_unit.id}/run")
         assert analysis.status_code == 200
         output = db.get(models.AIOutput, analysis.json()["ai_output_id"])
         assert output is not None
         snapshot = json.loads(output.input_snapshot_json)
         assert snapshot["legal_research_run_id"] == run["id"]
         assert snapshot["citation_ids"] == sorted([valid["id"], *other_valid_ids])
-        assert all(item_id not in snapshot["citation_ids"] for item_id in [row["id"] for row in invalid])
+        assert all(
+            item_id not in snapshot["citation_ids"] for item_id in [row["id"] for row in invalid]
+        )
         metadata = json.loads(output.meta_json)
         assert metadata["structured"]["legal_directions"] == ["模型分析方向，不作为法律依据"]
-        assert [item["citation_id"] for item in metadata["legal_citations"]] == sorted([valid["id"], *other_valid_ids])
+        assert [item["citation_id"] for item in metadata["legal_citations"]] == sorted(
+            [valid["id"], *other_valid_ids]
+        )
     finally:
         main.app.dependency_overrides.clear()
 
@@ -310,10 +316,14 @@ def test_issue_adoption_publishes_before_legal_research_preparation(
 
     assert result.new_version == case.issue_version
     assert db.query(models.LegalResearchRun).filter_by(case_id=case.id).count() == 0
-    event = db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="ISSUE_VERSION_PUBLISHED",
-    ).one()
+    event = (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="ISSUE_VERSION_PUBLISHED",
+        )
+        .one()
+    )
     event_payload = json.loads(event.payload_json)
     assert event_payload["operation_id"] == "issue-adopt-auto-research"
     assert "legal_research_run_id" not in event_payload
