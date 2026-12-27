@@ -13,8 +13,9 @@ from app.api import issues as issues_api
 from app.database import get_db
 from app.services.analyses import generation as analysis_generation
 from app.services.legal_research import LegalResearchService
+from app.services.legal_research import service as research_service
 from app.services.legal_research.providers import mcp_transport
-from tests.legal_research_helpers import add_research_case
+from tests.legal_research_helpers import FlakyLegalProvider, add_research_case
 
 
 @pytest.fixture()
@@ -370,3 +371,55 @@ def test_prepare_draft_returns_structured_error_for_unexpected_failure(
         "message": "法律依据准备失败，后端未创建研究任务。请稍后重试或联系管理员查看服务日志。",
     }
     assert db.query(models.LegalResearchRun).filter_by(case_id=case.id).count() == 0
+
+
+def test_round_that_found_nothing_can_be_retried(
+    db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case, _issue = add_research_case(db)
+    provider = FlakyLegalProvider(timeouts=set(range(1, 20)))
+    monkeypatch.setattr(research_service, "create_legal_research_provider", lambda: provider)
+    main.app.dependency_overrides[get_db] = lambda: db
+    try:
+        client = TestClient(main.app)
+
+        def prepare():
+            return operation(
+                client,
+                "POST",
+                f"/cases/{case.id}/legal-research/prepare-draft",
+                {"reason": "准备法律依据"},
+                "prepare-again",
+            )
+
+        timed_out = prepare()
+        workspace = client.get(f"/cases/{case.id}/legal-research").json()
+        provider.timeouts.clear()
+        retried = prepare()
+    finally:
+        main.app.dependency_overrides.clear()
+
+    assert timed_out.status_code == 504
+    assert timed_out.json()["detail"]["message"] == "法律数据服务响应超时。"
+    # 失败的一轮照样看得到，每条都写明没成功。
+    assert {item["status"] for item in workspace["active_run"]["queries"]} == {"failed"}
+    assert retried.status_code == 200, retried.text
+    assert retried.json()["id"] == workspace["active_run"]["id"]
+    assert {item["status"] for item in retried.json()["queries"]} == {"executed"}
+
+
+def test_prepare_draft_says_when_the_case_does_not_exist(db: Session) -> None:
+    main.app.dependency_overrides[get_db] = lambda: db
+    try:
+        response = operation(
+            TestClient(main.app),
+            "POST",
+            "/cases/999999/legal-research/prepare-draft",
+            {"reason": "准备法律依据"},
+            "prepare-missing-case",
+        )
+    finally:
+        main.app.dependency_overrides.clear()
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "未找到案件"

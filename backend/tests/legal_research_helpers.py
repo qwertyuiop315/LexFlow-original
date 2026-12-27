@@ -7,8 +7,26 @@ from sqlalchemy.orm import Session
 
 from app import models
 from app.clock import utc_now
+from app.services.legal_research.errors import MCP_TIMEOUT, LegalResearchError
+from app.services.legal_research.providers.fake import FakeLegalResearchProvider
 from app.services.legal_research.service import LegalResearchService, research_digest
 from app.utils import from_json, to_json
+
+
+class FlakyLegalProvider(FakeLegalResearchProvider):
+    """第几次检索超时由 timeouts 指定，其余照常返回。"""
+
+    def __init__(self, timeouts: set[int]) -> None:
+        super().__init__()
+        self.timeouts = timeouts
+
+    def search_laws(self, request):
+        records = super().search_laws(request)
+        if len(self.requests) in self.timeouts:
+            raise LegalResearchError(
+                MCP_TIMEOUT, "法律数据服务响应超时。", status_code=504, retryable=True
+            )
+        return records
 
 
 def confirm_support_plans(

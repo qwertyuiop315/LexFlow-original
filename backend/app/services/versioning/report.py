@@ -17,6 +17,7 @@ from .common import (
 )
 
 REPORT_VERSION_EVENT = "REPORT_VERSION_PUBLISHED"
+REPORT_OUTDATED = "意见书依据的分析已经更新，请重新生成意见书。"
 
 
 @dataclass(frozen=True)
@@ -35,7 +36,7 @@ class ReportVersionPublishResult:
 def _normalized_analysis_ids(analysis_ids: Iterable[int]) -> tuple[int, ...]:
     normalized = tuple(sorted({int(analysis_id) for analysis_id in analysis_ids}))
     if not normalized:
-        raise ValueError("A report must reference at least one published analysis")
+        raise ValueError("意见书没有引用已发布的分析，请重新生成意见书。")
     return normalized
 
 
@@ -66,11 +67,11 @@ def _report_snapshot(report: models.AIOutput) -> tuple[int, str, tuple[int, ...]
     try:
         analysis_version = int(snapshot.get("analysis_version", 0))
     except (TypeError, ValueError) as error:
-        raise ValueError("Report analysis_version is invalid") from error
+        raise ValueError("意见书没有记下所依据的分析版本，请重新生成意见书。") from error
     analysis_digest = str(snapshot.get("analysis_digest") or "")
     analysis_ids = _normalized_analysis_ids(snapshot.get("analysis_ids", []))
     if analysis_version <= 0 or not analysis_digest:
-        raise ValueError("Report is not bound to a published analysis version")
+        raise ValueError("意见书没有记下所依据的分析版本，请重新生成意见书。")
     return analysis_version, analysis_digest, analysis_ids
 
 
@@ -95,19 +96,15 @@ def publish_report_version(
         .first()
     )
     if not report:
-        raise ValueError(f"Report {report_id} does not belong to case {case.id}")
+        raise ValueError("这个案件里没有这份意见书，请刷新页面后重试。")
     if report.review_status not in {"已接受", "已修改"}:
-        raise ConcurrentVersionUpdateError(f"Report {report.id} has not completed review")
+        raise ConcurrentVersionUpdateError("意见书还没有审核，请先审核再发布。")
 
     analysis_version, analysis_digest, analysis_ids = _report_snapshot(report)
     if case.analysis_version <= 0 or analysis_version != case.analysis_version:
-        raise ConcurrentVersionUpdateError(
-            f"Report {report.id} is not based on the current analysis version"
-        )
+        raise ConcurrentVersionUpdateError(REPORT_OUTDATED)
     if report.analysis_version != case.analysis_version:
-        raise ConcurrentVersionUpdateError(
-            f"Report {report.id} analysis lineage does not match case {case.id}"
-        )
+        raise ConcurrentVersionUpdateError(REPORT_OUTDATED)
     analyses = (
         db.query(models.AIOutput)
         .filter(
@@ -120,14 +117,10 @@ def publish_report_version(
         .all()
     )
     if tuple(output.id for output in analyses) != analysis_ids:
-        raise ConcurrentVersionUpdateError(
-            f"Report {report.id} references analyses outside the current published set"
-        )
+        raise ConcurrentVersionUpdateError(REPORT_OUTDATED)
     current_analysis_digest = compute_analysis_digest(db, case.id, analysis_ids)
     if current_analysis_digest != analysis_digest:
-        raise ConcurrentVersionUpdateError(
-            f"Report {report.id} analysis digest is no longer current"
-        )
+        raise ConcurrentVersionUpdateError(REPORT_OUTDATED)
 
     digest = compute_report_digest(
         report.content,
@@ -154,7 +147,7 @@ def publish_report_version(
                 or payload.get("report_digest") != digest
             ):
                 raise ConcurrentVersionUpdateError(
-                    f"Report operation {operation_id} was reused for a different report"
+                    "这次操作已经提交过，但意见书后来又改过，请刷新页面后重新提交。"
                 )
             return ReportVersionPublishResult(
                 case_id=case.id,

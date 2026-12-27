@@ -51,6 +51,11 @@ def require_redaction(db: Session, redaction_id: int) -> models.RedactionRecord:
     return record
 
 
+def require_evidence(db: Session, evidence_id: int) -> models.Evidence:
+    evidence, _ = _require_with_case(db, models.Evidence, evidence_id, "未找到证据记录")
+    return evidence
+
+
 def require_todo(db: Session, todo_id: int) -> models.CaseTodo:
     todo, _ = _require_with_case(db, models.CaseTodo, todo_id, "未找到待办事项")
     return todo
@@ -70,6 +75,21 @@ def require_output_and_case(db: Session, output_id: int) -> tuple[models.AIOutpu
 
 def require_trace_and_case(db: Session, trace_id: int) -> tuple[models.DecisionTrace, models.Case]:
     return _require_with_case(db, models.DecisionTrace, trace_id, "未找到决策留痕记录")
+
+
+def require_memory(db: Session, memory_id: int) -> models.LegalMemory:
+    """知识没有直接记案件编号，要顺着来源的工作单元或决策留痕去查。"""
+    memory = db.query(models.LegalMemory).filter(models.LegalMemory.id == memory_id).first()
+    if not memory:
+        raise HTTPException(status_code=404, detail="未找到 Legal Memory")
+    for model, source_id in (
+        (models.WorkUnit, memory.source_work_unit_id),
+        (models.DecisionTrace, memory.source_trace_id),
+    ):
+        source = db.get(model, source_id) if source_id else None
+        if source:
+            require_case(db, source.case_id)
+    return memory
 
 
 def require_work_unit_and_case(

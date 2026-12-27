@@ -11,7 +11,7 @@ from ... import models, schemas
 from ...clock import utc_now
 from ...utils import log_event
 from ..case_overview import build_case_overviews
-from ..documents import document_storage
+from ..documents import delete_leftover_originals, document_storage
 from ..storage import StorageError, StorageService
 
 
@@ -85,6 +85,11 @@ def permanently_delete_case(db: Session, case: models.Case, confirmation_title: 
         raise HTTPException(status_code=409, detail="案件必须先移入回收站，才能永久删除")
     if confirmation_title.strip() != case.title:
         raise HTTPException(status_code=422, detail="确认标题与案件标题不一致")
+    # 没删成的原件只记在案件事件里，案件一删就再也找不到它们。
+    if not delete_leftover_originals(db, case.id):
+        raise HTTPException(
+            status_code=503, detail="案件原始文件删除失败，案件未永久删除，请稍后再试"
+        )
 
     documents = list(db.query(models.Document).filter(models.Document.case_id == case.id).all())
     backups: list[tuple[StorageService, str, Path, str]] = []

@@ -10,13 +10,21 @@ from sqlalchemy.pool import StaticPool
 from app import models
 from app.services.legal_research.errors import (
     MCP_NO_RESULTS,
+    MCP_TIMEOUT,
     NO_SELECTED_SOURCE,
     QUERY_NOT_CONFIRMED,
+    RUN_STALE,
+    SUPPORT_PLAN_FAILED,
     LegalResearchError,
 )
 from app.services.legal_research.service import LegalResearchService, analysis_research_is_stale
-from app.utils import to_json
-from tests.legal_research_helpers import add_research_case, confirm_support_plans, publish_research
+from app.utils import from_json, to_json
+from tests.legal_research_helpers import (
+    FlakyLegalProvider,
+    add_research_case,
+    confirm_support_plans,
+    publish_research,
+)
 
 
 @pytest.fixture()
@@ -89,6 +97,160 @@ def test_empty_provider_result_has_distinct_no_results_error(db: Session) -> Non
     assert caught.value.code == MCP_NO_RESULTS
     assert caught.value.status_code == 404
     assert query.status == "failed"
+
+
+def test_one_timeout_keeps_the_other_results_and_only_it_is_retried(db: Session) -> None:
+    case, _ = add_research_case(db)
+    provider = FlakyLegalProvider(timeouts={1})
+    service = LegalResearchService(db, client=provider)
+
+    run = service.prepare_recommendation_draft(case, reason="准备", operation_id="flaky:prepare")
+
+    first, *others = sorted(service._latest_queries(run.id).values(), key=lambda item: item.id)
+    assert others
+    assert first.status == "failed"
+    assert all(item.status == "executed" and item.citations for item in others)
+    assert run.status == "awaiting_review"
+    assert (run.error_code, run.error_message) == (MCP_TIMEOUT, "法律数据服务响应超时。")
+
+    searched = len(provider.requests)
+    retried = service.prepare_recommendation_draft(case, reason="重试", operation_id="flaky:retry")
+
+    assert retried.id == run.id
+    assert len(provider.requests) == searched + 1
+    assert first.status == "executed"
+    assert (run.status, run.error_code, run.error_message) == ("completed", None, None)
+
+
+def test_failed_search_can_be_run_again_even_if_its_round_was_left_failed(db: Session) -> None:
+    case, _ = add_research_case(db)
+    service = LegalResearchService(db, client=FlakyLegalProvider(timeouts={1}))
+    run = service.generate_queries(case, effective_at=None, reason="生成", operation_id="again")
+    confirm_support_plans(service, case, run, operation_prefix="again")
+    query = next(iter(service._latest_queries(run.id).values()))
+    service.confirm_query(case, query.id, reason="确认", operation_id="again:confirm")
+    with pytest.raises(LegalResearchError):
+        service.run_query(case, query.id, operation_id="again:first")
+    # 以前一条失败会把整轮记成失败，库里可能还留着这样的轮次。
+    run.status = run.phase = "failed"
+
+    service.run_query(case, query.id, operation_id="again:second")
+
+    assert query.status == "executed"
+    assert run.status == "awaiting_review"
+
+
+def test_failed_search_can_be_reworded_and_run_again(db: Session) -> None:
+    case, _ = add_research_case(db)
+    service = LegalResearchService(db, client=FlakyLegalProvider(timeouts={1}))
+    run = service.prepare_recommendation_draft(case, reason="准备", operation_id="reword:prepare")
+    failed = next(q for q in service._latest_queries(run.id).values() if q.status == "failed")
+    confirm_support_plans(service, case, run, operation_prefix="reword")
+
+    revised = service.revise_query(
+        case,
+        failed.id,
+        changes={"confirmed_terms": ["工程价款优先受偿"]},
+        reason="换一个检索词",
+        operation_id="reword:revise",
+    )
+    service.confirm_query(case, revised.id, reason="确认", operation_id="reword:confirm")
+    service.run_query(case, revised.id, operation_id="reword:run")
+
+    assert (failed.status, revised.status) == ("stale", "executed")
+    assert (run.status, run.error_code) == ("completed", None)
+
+
+def test_changing_the_plan_drops_the_search_that_failed(db: Session) -> None:
+    case, _ = add_research_case(db)
+    provider = FlakyLegalProvider(timeouts={1})
+    service = LegalResearchService(db, client=provider)
+    run = service.prepare_recommendation_draft(case, reason="准备", operation_id="replan:prepare")
+    failed = next(q for q in service._latest_queries(run.id).values() if q.status == "failed")
+
+    service.review_support_plan(
+        case,
+        run.support_plans[0].id,
+        support_requirement=None,
+        reason=None,
+        slots=[
+            {
+                "slot_key": "priority_right",
+                "type": "claim_basis",
+                "title": "优先受偿",
+                "question": "工程价款是否享有优先受偿权？",
+                "required": True,
+            }
+        ],
+        review_reason="只查优先受偿",
+        reviewer="测试律师",
+        operation_id="replan:review",
+    )
+
+    searched = len(provider.requests)
+    service.prepare_recommendation_draft(case, reason="按新计划", operation_id="replan:again")
+
+    assert failed.status == "stale"
+    assert [item["issue_title"] for item in provider.requests[searched:]] == [
+        "工程价款是否享有优先受偿权？"
+    ]
+
+
+def test_failed_plan_leaves_the_previous_round_alone(db: Session) -> None:
+    class DownModel:
+        def generate(self, **_kwargs):
+            raise RuntimeError("模型服务不可用")
+
+    case, _ = add_research_case(db)
+    service = LegalResearchService(db)
+    run = service.prepare_recommendation_draft(case, reason="准备", operation_id="plan:first")
+    service._intelligence_provider = DownModel()
+
+    with pytest.raises(LegalResearchError) as failed:
+        service.prepare_recommendation_draft(
+            case, reason="重新准备", operation_id="plan:again", force=True
+        )
+
+    assert failed.value.code == SUPPORT_PLAN_FAILED
+    # 接口遇到研究错误会提交已写入的内容，所以这时不能已经建了新的一轮、作废了旧的。
+    assert db.query(models.LegalResearchRun).filter_by(case_id=case.id).all() == [run]
+    assert run.status == "completed"
+
+
+def test_lawyer_can_publish_without_the_search_that_failed(db: Session) -> None:
+    case, _ = add_research_case(db)
+    service = LegalResearchService(db, client=FlakyLegalProvider(timeouts={1}))
+    run = service.prepare_recommendation_draft(case, reason="准备", operation_id="partial:prepare")
+    queries = service._latest_queries(run.id).values()
+    failed = next(item for item in queries if item.status == "failed")
+    adopted = [
+        next(item.id for item in query.citations if item.source.validation_status == "VALID")
+        for query in queries
+        if query.status == "executed"
+    ]
+
+    service.confirm_recommendation_draft(
+        case,
+        run.id,
+        adopted_citation_ids=adopted,
+        acknowledge_warning_citation_ids=[],
+        reason="先发布已有依据",
+        operation_id="partial:confirm",
+    )
+
+    event = (
+        db.query(models.WorkflowEvent)
+        .filter_by(case_id=case.id, event_type="LEGAL_RESEARCH_VERSION_PUBLISHED")
+        .one()
+    )
+    assert from_json(event.payload_json, {})["uncovered_required_slot_ids"] == [
+        failed.support_slot_id
+    ]
+    # 已发布的版本不能因为补跑一条检索又变回草稿。
+    with pytest.raises(LegalResearchError) as refused:
+        service.run_query(case, failed.id, operation_id="partial:late")
+    assert refused.value.code == RUN_STALE
+    assert run.status == "published"
 
 
 def test_publish_requires_adopted_source_and_is_idempotent_per_case(db: Session) -> None:

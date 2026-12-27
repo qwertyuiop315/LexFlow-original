@@ -11,9 +11,11 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import main, models, schemas
+from app.agents.llm_provider import StructuredOutputError
 from app.api import analyses as analyses_api
 from app.api import work_units as work_units_api
 from app.database import get_db
+from app.services.analyses import generation
 from app.services.workflow import compute_workflow_state
 from tests.legal_research_helpers import add_published_research, bind_analysis_to_current_research
 
@@ -285,6 +287,42 @@ def test_analysis_delivery_confirms_complete_set_publishes_and_forms_report(db: 
     )
 
 
+def test_analysis_delivery_explains_a_missing_case_in_chinese(db: Session) -> None:
+    main.app.dependency_overrides[get_db] = lambda: db
+    try:
+        response = TestClient(main.app).post(
+            "/cases/999/analyses/deliver",
+            json={"operation_id": "deliver-missing-case", "reason": "案件已不存在"},
+        )
+    finally:
+        main.app.dependency_overrides.clear()
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "未找到案件"}
+
+
+def test_analysis_delivery_retried_after_an_edit_asks_for_a_refresh(db: Session) -> None:
+    case = add_case(db)
+    output = add_analysis(db, case, review_status="待复核")
+    request = schemas.AnalysisDeliveryRequest(operation_id="deliver-once", reason="确认分析")
+    analyses_api.deliver_analysis_and_report(
+        case.id, request, db, idempotency_key=request.operation_id
+    )
+    analyses_api.review_ai_output(
+        output.id,
+        schemas.AIReview(action="修改", human_revision="律师改过的正文", reason="补充理由"),
+        db,
+    )
+
+    with pytest.raises(HTTPException) as exc_info:
+        analyses_api.deliver_analysis_and_report(
+            case.id, request, db, idempotency_key=request.operation_id
+        )
+
+    assert exc_info.value.status_code == 409
+    assert exc_info.value.detail == "这次操作已经提交过，但分析后来又改过，请刷新页面后重新提交。"
+
+
 def test_analysis_delivery_refuses_to_invent_missing_issue_analysis(db: Session) -> None:
     case = add_case(db)
     request = schemas.AnalysisDeliveryRequest(
@@ -311,6 +349,67 @@ def test_analysis_delivery_refuses_to_invent_missing_issue_analysis(db: Session)
         .count()
         == 0
     )
+
+
+@pytest.mark.parametrize("changed", ["材料", "法规"])
+def test_analysis_delivery_refuses_analysis_whose_basis_changed(db: Session, changed: str) -> None:
+    case = add_case(db)
+    output = add_analysis(db, case, review_status="待复核")
+    if changed == "材料":
+        case.material_version += 1
+    else:
+        db.query(models.IssueLegalCitation).one().selection_status = "rejected"
+    db.commit()
+    request = schemas.AnalysisDeliveryRequest(
+        operation_id="deliver-stale-analysis-001",
+        reason="依据更新后仍尝试确认。",
+    )
+
+    with pytest.raises(HTTPException) as exc_info:
+        analyses_api.deliver_analysis_and_report(
+            case.id,
+            request,
+            db,
+            idempotency_key=request.operation_id,
+        )
+
+    assert exc_info.value.status_code == 409
+    assert exc_info.value.detail["code"] == "ANALYSIS_STALE"
+    assert exc_info.value.detail["analysis_ids"] == [output.id]
+    db.refresh(case)
+    db.refresh(output)
+    assert case.analysis_version == 0
+    assert output.review_status == "待复核"
+
+
+def test_failed_reanalysis_is_not_reported_as_success(
+    db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case = add_case(db)
+    output = add_analysis(db, case, review_status="待复核")
+    unit = db.query(models.WorkUnit).filter_by(id=output.work_unit_id).one()
+    unit.ai_output_id = output.id
+    db.commit()
+
+    def fail(*_args) -> None:
+        raise StructuredOutputError("模型响应失败", code="schema_validation_failed", attempts=2)
+
+    monkeypatch.setattr(generation, "legal_analysis", fail)
+    with pytest.raises(HTTPException) as exc_info:
+        analyses_api.review_ai_output(
+            output.id,
+            schemas.AIReview(action="补充材料后重新分析", reason="补充了付款记录"),
+            db,
+        )
+
+    assert exc_info.value.status_code == 502
+    assert exc_info.value.detail["message"] == "模型响应失败"
+    # 失败本身已经存下：回滚以后任务仍是失败，也没有「已重新生成」的记录。
+    db.rollback()
+    assert unit.status == "失败"
+    logged = [event.event_type for event in db.query(models.WorkflowEvent)]
+    assert "structured_ai_failed" in logged
+    assert "analysis_regenerated" not in logged
 
 
 def test_repeated_analysis_publish_is_idempotent(db: Session) -> None:

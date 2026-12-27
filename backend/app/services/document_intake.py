@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 from contextlib import suppress
 from pathlib import Path
 
@@ -19,6 +20,20 @@ from .lookup import require_case
 from .redaction_records import create_redaction_record
 from .storage import StorageError, StorageService, build_object_key, get_storage_service
 from .versioning import advance_material_version
+
+logger = logging.getLogger(__name__)
+
+
+def require_storage() -> StorageService:
+    """存储没配好是部署问题，不是材料问题：原因写进日志，给用户说清下一步。"""
+    try:
+        return get_storage_service()
+    except StorageError as exc:
+        logger.error("文件存储不可用：%s", exc)
+        raise HTTPException(
+            status_code=503,
+            detail="文件存储还没有配置好，材料没有保存。请联系管理员检查存储设置后重新上传。",
+        ) from exc
 
 
 def _save_upload_failure_document(
@@ -57,7 +72,11 @@ def persist_prepared_document(
     operation_id: str | None = None,
     reviewed_text: str | None = None,
 ) -> models.Document:
-    storage = storage or get_storage_service()
+    try:
+        storage = storage or require_storage()
+    except HTTPException:
+        prepared.close()
+        raise
     duplicate = (
         db.query(models.Document)
         .filter(

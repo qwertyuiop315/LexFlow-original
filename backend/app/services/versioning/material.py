@@ -100,7 +100,7 @@ def advance_material_version(
                 recorded_digest = payload.get("material_digest")
                 if recorded_digest != current_digest:
                     raise ConcurrentVersionUpdateError(
-                        f"Material operation {operation_id} was reused for a different material set"
+                        "这次操作已经提交过，但案件材料后来又变过，请刷新页面后重新提交。"
                     )
                 return VersionAdvanceResult(
                     case_id=case.id,

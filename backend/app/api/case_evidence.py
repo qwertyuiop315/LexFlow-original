@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from .. import schemas
 from ..database import get_db
 from ..services import case_evidence
-from ..services.lookup import require_case
+from ..services.lookup import require_case, require_evidence
 
 router = APIRouter()
 
@@ -28,7 +28,7 @@ def get_evidences(case_id: int, db: Session = Depends(get_db)):
 def update_evidence(
     evidence_id: int, payload: schemas.EvidenceUpdate, db: Session = Depends(get_db)
 ):
-    return case_evidence.update_evidence(db, evidence_id, payload)
+    return case_evidence.update_evidence(db, require_evidence(db, evidence_id), payload)
 
 
 @router.get("/cases/{case_id}/evidence-proof-chain", response_model=list[dict])

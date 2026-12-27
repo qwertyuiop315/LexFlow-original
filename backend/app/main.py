@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -42,7 +41,12 @@ from .api import (
     video_comparison,
     work_units,
 )
-from .services.access_control import access_token_matches, configured_access_token
+from .services.access_control import (
+    access_token_matches,
+    allowed_origin_regex,
+    allowed_origins,
+    configured_access_token,
+)
 from .services.demo_data import seed_demo_data
 from .services.forensic_runs import recover_interrupted_runs
 from .services.startup_checks import verify_database_revision, verify_runtime_configuration
@@ -103,27 +107,6 @@ app = FastAPI(title="LexFlow API", version="0.1.0", lifespan=lifespan)
 for module in ROUTE_MODULES:
     app.include_router(module.router)
 
-cors_origins = [
-    item
-    for item in re.split(
-        r"[,\s]+",
-        os.getenv(
-            "CORS_ORIGINS",
-            "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001",
-        ).strip(),
-    )
-    if item
-]
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=cors_origins,
-    allow_origin_regex=os.getenv("CORS_ORIGIN_REGEX") or None,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 
 @app.middleware("http")
 async def enforce_workspace_access(request: Request, call_next):
@@ -144,3 +127,14 @@ async def enforce_workspace_access(request: Request, call_next):
             },
         )
     return await call_next(request)
+
+
+# 后注册的在外层：口令不对的 401 也要带跨域头，否则浏览器只报网络错误，看不到原因。
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins(),
+    allow_origin_regex=allowed_origin_regex(),
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)

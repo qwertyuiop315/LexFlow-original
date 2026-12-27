@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
 
+from ..services.access_control import origin_allowed
 from ..services.aigc_detector import detector
 from ..services.local_vision import VisionError, enabled, local_vision
 
@@ -23,8 +24,7 @@ def require_local(request: Request):
     if not request.client or request.client.host not in {"127.0.0.1", "::1", "testclient"}:
         raise HTTPException(403, "视觉引擎仅接受本机请求。")
     origin = request.headers.get("origin")
-    allowed = os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
-    if origin and origin not in {item.strip() for item in allowed}:
+    if origin and not origin_allowed(origin):
         raise HTTPException(403, "不允许此来源访问本地视觉引擎。")
 
 

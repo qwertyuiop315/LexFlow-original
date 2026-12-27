@@ -929,10 +929,15 @@ function retryDelay(attempt: number) {
 
 const ACCESS_TOKEN_KEY = "lexflow:access-token";
 
+/** 请求头只能放单字节字符：口令里有中文时按 UTF-8 字节发送，后端按字节比对。 */
+export function headerToken(token: string) {
+  return Array.from(new TextEncoder().encode(token), (byte) => String.fromCharCode(byte)).join("");
+}
+
 export function apiAccessHeaders(): Record<string, string> {
   if (typeof window === "undefined") return {};
   const token = window.sessionStorage.getItem(ACCESS_TOKEN_KEY)?.trim();
-  return token ? { "X-LexFlow-Access": token } : {};
+  return token ? { "X-LexFlow-Access": headerToken(token) } : {};
 }
 
 export function setApiAccessToken(token: string) {

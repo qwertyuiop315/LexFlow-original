@@ -114,11 +114,15 @@ class IssueCreate(BaseModel):
     reason: str
 
 
+# 前三个等律师复核，中间三个复核过。写成别的字哪一步都不认，整组争点就采用不了。
+IssueStatus = Literal["AI建议", "待确认", "待人工复核", "人工确认", "分析中", "已完成", "已驳回"]
+
+
 class IssueUpdate(BaseModel):
     title: str
     description: str = ""
     analysis_hint: str = ""
-    status: str = "人工确认"
+    status: IssueStatus = "人工确认"
     importance: str = "中"
     issue_type: str = "一般法律争点"
     elements: list[str] = Field(default_factory=list, max_length=8)
@@ -866,6 +870,11 @@ class RedactionSemanticOutput(BaseModel):
     entities: list[RedactionSemanticEntity] = Field(default_factory=list, max_length=100)
 
 
+RedactionReviewStatus = Literal[
+    "待确认", "已确认", "已接受", "人工新增", "已保留", "已驳回", "已移除"
+]
+
+
 class RedactionItemCreate(BaseModel):
     start_offset: int
     end_offset: int
@@ -874,7 +883,7 @@ class RedactionItemCreate(BaseModel):
     action: str = "full_replace"
     confidence: float = 1.0
     rule_code: str = "manual"
-    review_status: str = "人工新增"
+    review_status: RedactionReviewStatus = "人工新增"
     canonical_entity_id: str | None = None
 
 
@@ -882,7 +891,8 @@ class RedactionItemUpdate(BaseModel):
     entity_type: str | None = None
     replacement: str | None = None
     action: str | None = None
-    review_status: str | None = None
+    # 不传就是不改；传空值不行，这一列不许为空。
+    review_status: RedactionReviewStatus = Field(default=None)
     canonical_entity_id: str | None = None
 
 
@@ -893,7 +903,7 @@ class RedactionConfirm(BaseModel):
 
 
 class RedactionBatchAccept(BaseModel):
-    review_status: str = "已接受"
+    review_status: Literal["已接受"] = "已接受"
 
 
 class LLMProviderOption(BaseModel):

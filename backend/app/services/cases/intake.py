@@ -11,9 +11,8 @@ from ... import models, schemas
 from ...clock import utc_now
 from ...utils import log_event, to_json
 from ..document_files import PreparedUpload, prepare_upload
-from ..document_intake import persist_prepared_document
+from ..document_intake import persist_prepared_document, require_storage
 from ..redaction_records import create_redaction_record
-from ..storage import StorageError, get_storage_service
 from ..versioning import advance_material_version
 from ..work_units.provisioning import ensure_ai_case_workflow, ensure_case_workflow
 
@@ -52,8 +51,8 @@ def create_case(db: Session, payload: schemas.CaseCreate) -> models.Case:
             source="case_create_raw_facts",
         )
         create_redaction_record(db, case, document)
-    db.commit()
     log_event(db, case.id, "case_created", "案件已创建", {"title": case.title})
+    db.commit()
     return case
 
 
@@ -85,11 +84,11 @@ def create_ai_case(
             prepared.close()
         raise
     try:
-        storage = get_storage_service()
-    except StorageError:
+        storage = require_storage()
+    except HTTPException:
         for prepared in prepared_files:
             prepared.close()
-        raise HTTPException(status_code=503, detail="文件存储服务配置不完整") from None
+        raise
 
     case = models.Case(
         title=title.strip(),
@@ -164,6 +163,8 @@ def create_ai_case(
                 "一份案件材料未能完成持久化",
                 {"status_code": exc.status_code},
             )
+        # 下一份材料入库失败时会回滚，这一份的事件要先提交。
+        db.commit()
     unit = ensure_ai_case_workflow(db, case)[0]
     # Fact extraction must never start until every current material has an
     # explicitly confirmed redacted version. The fact panel starts this unit
@@ -179,8 +180,6 @@ def create_ai_case(
             },
         }
     )
-    db.commit()
-    db.refresh(case)
     log_event(
         db,
         case.id,
@@ -188,4 +187,6 @@ def create_ai_case(
         "已保存原始材料，等待确认脱敏版本后开始事实整理",
         {"work_unit_id": unit.id, "redaction_required": True},
     )
+    db.commit()
+    db.refresh(case)
     return case

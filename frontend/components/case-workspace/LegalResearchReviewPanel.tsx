@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Check, ChevronRight, ExternalLink, Plus, RefreshCw, X } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, CircleAlert, ExternalLink, Plus, RefreshCw, X } from "lucide-react";
 import {
   idempotentMutation,
   isNetworkError,
@@ -10,7 +10,7 @@ import {
   type IssueLegalCitation,
   type LegalResearchRun,
 } from "@/lib/api";
-import { legalSourceProviderLabel, parseLegalResearchError } from "@/lib/legal-research";
+import { legalSourceProviderLabel, parseLegalResearchError, researchFailureMessage } from "@/lib/legal-research";
 import type { Tone } from "@/lib/tone";
 import { Nil, Pip } from "@/components/ui/Display";
 import { PanelNotes, useTransientNotice } from "./shared";
@@ -49,6 +49,10 @@ function initialSelections(run: LegalResearchRun) {
   return selected;
 }
 
+function citationKey(item: IssueLegalCitation) {
+  return `${item.id}:${item.ai_recommendation_version || 0}`;
+}
+
 export function LegalResearchReviewPanel({
   caseId,
   workspace,
@@ -72,26 +76,35 @@ export function LegalResearchReviewPanel({
   const [warningAcknowledged, setWarningAcknowledged] = useState<Set<number>>(new Set());
   const [reason, setReason] = useState("律师已集中审阅推荐法律依据、相关性说明和效力提示，同意发布当前研究版本。");
   const initializedDraft = useRef("");
+  const seenCitations = useRef(new Set<string>());
   const autoPrepared = useRef(false);
   const [activeIssueId, setActiveIssueId] = useState<number | null>(null);
 
   const currentQueries = useMemo(() => run?.queries.filter((item) => item.status !== "stale") || [], [run]);
+  const failedCount = currentQueries.filter((query) => query.status === "failed").length;
+  const failure = run && failedCount ? researchFailureMessage(run) : "";
   const issueById = useMemo(() => new Map(workspace.issues.map((issue) => [issue.id, issue])), [workspace.issues]);
   const published = Boolean(research?.current_published_run?.status === "published" && research.current_published_run.id === run?.id);
+  // 没检索成功的由人决定重试，不在每次进来时自动重跑
   const needsPreparation = Boolean(
     workspace.facts_adopted
       && workspace.issues_adopted
       && !published
-      && (!run || currentQueries.some((query) => query.status !== "executed" || !["completed", "deterministic"].includes(query.ranking_status))),
+      && (!run || currentQueries.some((query) => query.status !== "failed" && (query.status !== "executed" || !["completed", "deterministic"].includes(query.ranking_status)))),
   );
-  const draftSignature = run ? `${run.id}:${run.queries.flatMap((query) => query.citations).map((item) => `${item.id}:${item.ai_recommendation_version || 0}`).join(",")}` : "";
+  const draftSignature = run ? `${run.id}:${run.queries.flatMap((query) => query.citations).map(citationKey).join(",")}` : "";
   const hasResearchDraft = Boolean(run);
 
   useEffect(() => {
     if (!run || initializedDraft.current === draftSignature) return;
     initializedDraft.current = draftSignature;
-    setSelected(initialSelections(run));
-    setWarningAcknowledged(new Set(run.queries.flatMap((query) => query.citations).filter((item) => Boolean(item.warning_acknowledged_at)).map((item) => item.id)));
+    const all = run.queries.flatMap((query) => query.citations);
+    // 重试只会多出新依据：新的给出预选，律师对原有依据的取舍和核验不动
+    const seen = new Set(all.filter((item) => seenCitations.current.has(citationKey(item))).map((item) => item.id));
+    seenCitations.current = new Set(all.map(citationKey));
+    const suggested = initialSelections(run);
+    setSelected((current) => new Set(all.map((item) => item.id).filter((id) => (seen.has(id) ? current : suggested).has(id))));
+    setWarningAcknowledged((current) => new Set(all.filter((item) => seen.has(item.id) ? current.has(item.id) : item.warning_acknowledged_at).map((item) => item.id)));
   }, [draftSignature, run]);
 
   async function prepare(force = false) {
@@ -110,6 +123,7 @@ export function LegalResearchReviewPanel({
       } else {
         setVerifying(false);
         setProblem(parseLegalResearchError(error).message);
+        void onWorkspaceReload({ silent: true });
       }
     } finally {
       setBusy("");
@@ -152,7 +166,7 @@ export function LegalResearchReviewPanel({
   const canPublish = Boolean(
     run
       && currentQueries.length
-      && currentQueries.every((query) => query.status === "executed")
+      && currentQueries.every((query) => ["executed", "failed"].includes(query.status))
       && selectedCitations.length
       && warningSelections.every((item) => warningAcknowledged.has(item.id)),
   );
@@ -251,7 +265,8 @@ export function LegalResearchReviewPanel({
         </button>
       </>}
     >
-      <PanelNotes problem={problem} notice={notice} />
+      <PanelNotes problem={problem === failure ? "" : problem} notice={notice} />
+      {!published && failure && <div role="alert" className="ban bad"><CircleAlert /><span className="flex-1">{failedCount} 个法律问题没有检索成功：{failure}</span><button className="btn sm" type="button" disabled={Boolean(busy)} onClick={() => void prepare(false)}>重试</button></div>}
       {!run ? <Nil title={preparing ? "正在检索并挑选法律依据" : issuesUnpublished ? "争点还没有发布为正式版本" : workspace.issues_adopted ? "尚未准备法律依据" : "先确认争点，再准备法律依据"}>
         {!preparing && issuesUnpublished && <button type="button" className="button-primary" onClick={onReturnToIssues}>返回争点并发布</button>}
       </Nil> : !board ? <Nil title="当前研究版本没有法律问题" /> : <div className="turn" key={board.issueId}>
@@ -262,8 +277,8 @@ export function LegalResearchReviewPanel({
         {board.others.length > 0 && <details className="fold"><summary>其他候选 {board.others.length} 条</summary>
           <ul className="sources">{board.others.map((group) => <LawCard key={group[0].source_record_id} citation={group[0]} supportCount={group.length} selected={false} warningAcknowledged={false} onToggle={() => toggleCitationGroup(group)} onWarning={(checked) => acknowledgeWarningGroup(group, checked)} />)}</ul>
         </details>}
-        <details className="fold"><summary>检索记录</summary><ul className="stage-lines">{board.queries.map((query) => <li key={query.id}><Pip tone={query.status === "executed" ? "ok" : "near"} /><div>
-          <strong>{query.support_slot_title || query.issue_title}</strong>
+        <details className="fold"><summary>检索记录</summary><ul className="stage-lines">{board.queries.map((query) => <li key={query.id}><Pip tone={query.status === "executed" ? "ok" : query.status === "failed" ? "miss" : "near"} /><div>
+          <strong>{query.support_slot_title || query.issue_title}{query.status === "failed" && "（没有检索成功）"}</strong>
           <p>检索词：{query.confirmed_terms.join("、") || "未记录"}</p>
           <small className="text-ink-3">Prompt {query.ranking_prompt_version || "deterministic"} · Query {query.id} · R{query.revision}</small>
         </div></li>)}</ul></details>

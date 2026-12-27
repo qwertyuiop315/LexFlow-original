@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from ... import models
 from ...utils import log_event
-from ..current_versions import current_analysis_outputs
+from ..current_versions import analysis_is_stale, current_analysis_outputs
 from ..decision_traces import record_human_trace
 from ..reports.generation import generate_legal_report
 from ..versioning import CaseNotFoundError, ConcurrentVersionUpdateError, publish_analysis_version
@@ -52,6 +52,17 @@ def deliver_analysis_and_report(
                     "code": "ANALYSIS_REVIEW_REQUIRED",
                     "message": "部分分析已驳回或等待补充材料，不能批量确认。",
                     "analysis_ids": unreviewable_ids,
+                },
+            )
+        stale_outputs = [output for output in outputs if analysis_is_stale(db, case, output)]
+        if stale_outputs:
+            titles = "；".join(output.title for output in stale_outputs)
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "code": "ANALYSIS_STALE",
+                    "message": f"以下分析的依据已经更新，请逐项重新形成后再确认。{titles}",
+                    "analysis_ids": [output.id for output in stale_outputs],
                 },
             )
 

@@ -6,8 +6,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from ... import models, schemas
-from ..legal_reasoning.context_builder import analysis_reasoning_is_stale
-from ..legal_research.service import analysis_research_is_stale
+from ..current_versions import analysis_is_stale
 from ..versioning import CaseNotFoundError, ConcurrentVersionUpdateError, publish_analysis_version
 from ..versioning.common import lock_case
 
@@ -47,15 +46,7 @@ def publish_analyses(
                 status_code=409,
                 detail={"message": "只能发布法律分析输出", "analysis_ids": wrong_type_ids},
             )
-        stale_ids = [
-            output.id
-            for output in outputs
-            if output.material_version != case.material_version
-            or output.fact_version != case.fact_version
-            or output.issue_version != case.issue_version
-            or analysis_research_is_stale(db, output, case)
-            or analysis_reasoning_is_stale(db, output, case)
-        ]
+        stale_ids = [output.id for output in outputs if analysis_is_stale(db, case, output)]
         if stale_ids:
             raise HTTPException(
                 status_code=409,

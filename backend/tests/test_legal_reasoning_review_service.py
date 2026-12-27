@@ -3,11 +3,13 @@ from __future__ import annotations
 import json
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app import models
+from app import main, models
+from app.database import get_db
 from app.services.legal_reasoning.errors import SNAPSHOT_STALE, LegalReasoningRuntimeError
 from app.services.legal_reasoning.review_service import (
     REASONING_ADOPTED_EVENT,
@@ -40,6 +42,45 @@ def generated_snapshot(db: Session) -> tuple[int, models.LegalReasoningSnapshot]
     case_id = add_ready_case(db)
     snapshot = LegalReasoningService(db).generate_reasoning_snapshot(case_id)
     return case_id, snapshot
+
+
+@pytest.fixture()
+def client(db: Session):
+    main.app.dependency_overrides[get_db] = lambda: db
+    yield TestClient(main.app, raise_server_exceptions=False)
+    main.app.dependency_overrides.clear()
+
+
+def test_latest_snapshot_is_empty_before_the_first_one(db: Session, client: TestClient) -> None:
+    case_id = add_ready_case(db)
+
+    response = client.get(f"/cases/{case_id}/reasoning-snapshots/latest")
+
+    assert response.status_code == 200
+    assert response.json()["active_snapshot"] is None
+    assert response.json()["claims"] == []
+
+
+def test_snapshot_that_cannot_be_read_is_not_reported_as_missing(
+    db: Session, client: TestClient
+) -> None:
+    case_id, snapshot = generated_snapshot(db)
+    db.add(
+        models.DecisionTrace(
+            case_id=case_id,
+            action="人工修订",
+            object_type="reasoning_claim",
+            object_id=snapshot.claims[0].id,
+            ai_suggestion="{}",
+            human_revision=json.dumps({"priority": "写坏的修订"}),
+            revision_reason="虚构",
+        )
+    )
+    db.commit()
+
+    response = client.get(f"/cases/{case_id}/reasoning-snapshots/latest")
+
+    assert response.status_code == 500
 
 
 def test_workspace_reads_snapshot_claims_elements_and_issue_nodes(db: Session) -> None:

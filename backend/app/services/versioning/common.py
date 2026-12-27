@@ -10,7 +10,7 @@ from ... import models
 
 
 class VersioningError(RuntimeError):
-    pass
+    """发布接口会把说明原样给用户看，写清发生了什么、下一步怎么办。"""
 
 
 class CaseNotFoundError(VersioningError):
@@ -44,7 +44,7 @@ def case_lock_statement(case_id: int):
 def lock_case(db: Session, case_id: int) -> models.Case:
     case = db.execute(case_lock_statement(case_id)).scalar_one_or_none()
     if not case:
-        raise CaseNotFoundError(f"Case {case_id} does not exist")
+        raise CaseNotFoundError("未找到案件")
     return case
 
 
@@ -69,9 +69,7 @@ def advance_locked_version(
         .execution_options(synchronize_session="fetch")
     )
     if result.rowcount != 1:
-        raise ConcurrentVersionUpdateError(
-            f"Case {case.id} {field} changed while the version was being advanced"
-        )
+        raise ConcurrentVersionUpdateError("案件刚刚被另一次操作更新过，请刷新页面后重试。")
     return VersionAdvanceResult(
         case_id=case.id,
         old_version=old_version,

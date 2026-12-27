@@ -6,12 +6,12 @@
 
 from __future__ import annotations
 
-import hmac
 import os
 from typing import Annotated
 
 from fastapi import Header, HTTPException
 
+from ..services.access_control import header_token_matches
 from ..services.legal_research import LegalResearchError
 
 IdempotencyKey = Annotated[str | None, Header(alias="Idempotency-Key")]
@@ -25,7 +25,7 @@ def require_admin_token(x_admin_token: Annotated[str | None, Header()] = None) -
         if runtime in {"production", "prod"}:
             raise HTTPException(status_code=503, detail="管理员入口尚未初始化")
         return
-    if not x_admin_token or not hmac.compare_digest(x_admin_token, expected):
+    if not header_token_matches(x_admin_token, expected):
         raise HTTPException(status_code=403, detail="管理员凭证无效")
 
 

@@ -22,6 +22,5 @@ def create_trace(
         tags=join_tags(tags),
     )
     db.add(trace)
-    db.commit()
-    db.refresh(trace)
+    db.flush()
     return trace

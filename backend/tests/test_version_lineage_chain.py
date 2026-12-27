@@ -300,6 +300,19 @@ def test_report_publish_api_is_idempotent(db: Session) -> None:
     )
 
 
+def test_report_publish_retried_after_an_edit_asks_for_a_refresh(db: Session) -> None:
+    case, _, report = build_report_draft(db)
+    publish_report(db, case, report)
+    report.content += "\n律师补充的一段。"
+    db.commit()
+
+    with pytest.raises(HTTPException) as exc_info:
+        publish_report(db, case, report)
+
+    assert exc_info.value.status_code == 409
+    assert exc_info.value.detail == "这次操作已经提交过，但意见书后来又改过，请刷新页面后重新提交。"
+
+
 def test_report_publish_api_rejects_stale_analysis_digest(db: Session) -> None:
     case, _, report = build_report_draft(db)
     snapshot = json.loads(report.input_snapshot_json)

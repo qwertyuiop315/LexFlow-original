@@ -102,8 +102,8 @@ def prepare_legal_research_draft(
     idempotency_key: IdempotencyKey = None,
 ):
     operation_id = _require_operation(payload.operation_id, idempotency_key)
+    case = require_case(db, case_id)
     try:
-        case = require_case(db, case_id)
         service = LegalResearchService(db)
         run = service.prepare_recommendation_draft(
             case,
