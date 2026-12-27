@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { BriefcaseBusiness, Scale } from "lucide-react";
+import { Seg } from "@/components/ui/Slide";
 import { WORKSPACE_MODES, WORKSPACE_MODE_KEY, isWorkspaceHome, isWorkspaceMode, workspaceModeFromPath, workspaceModeHome, type WorkspaceMode } from "@/lib/workspace-mode";
 
 const ModeContext = createContext<{ mode: WorkspaceMode | null; selectMode: (mode: WorkspaceMode) => void } | null>(null);
@@ -33,7 +34,7 @@ export function useWorkspaceMode() {
   return context;
 }
 
-export function WorkspaceModeSwitch({ compact = false, onSelect }: { compact?: boolean; onSelect?: () => void }) {
+export function WorkspaceModeSwitch({ onSelect }: { onSelect?: () => void }) {
   const { mode, selectMode } = useWorkspaceMode();
   const pathname = usePathname();
   const router = useRouter();
@@ -43,11 +44,8 @@ export function WorkspaceModeSwitch({ compact = false, onSelect }: { compact?: b
     if (isWorkspaceHome(pathname) && pathname !== workspaceModeHome(next)) router.push(workspaceModeHome(next));
     onSelect?.();
   }
-  return <div className={`workspace-mode-switch ${compact ? "workspace-mode-switch-compact" : ""}`} role="group" aria-label="工作模式">
-    {WORKSPACE_MODES.map(item => {
-      const Icon = item.id === "corporate" ? BriefcaseBusiness : Scale;
-      return <button type="button" key={item.id} aria-label={`切换为${item.label}模式`} title={item.label}
-        aria-pressed={mode === item.id} onClick={() => choose(item.id)}><Icon size={15} />{!compact && <span>{item.label}</span>}</button>;
-    })}
-  </div>;
+  return <Seg className="mode" label="工作模式" value={mode} onChange={choose} options={WORKSPACE_MODES.map((item) => {
+    const Icon = item.id === "corporate" ? BriefcaseBusiness : Scale;
+    return { value: item.id, ariaLabel: `切换为${item.label}模式`, label: <><Icon /><span>{item.label}</span></> };
+  })} />;
 }

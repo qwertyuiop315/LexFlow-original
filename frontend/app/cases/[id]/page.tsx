@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import { RefreshCw } from "lucide-react";
 import { CaseWorkspaceView } from "@/components/case-workspace/CaseWorkspaceView";
 import { api, apiErrorMessage, type CaseWorkspace } from "@/lib/api";
+import { ErrorState, LoadingState } from "@/components/ui/ReasoningUI";
 import { getDefaultWorkflowStep, type WorkflowStepCode } from "@/lib/workflow-config";
 
 const workflowStepCodes = new Set<WorkflowStepCode>([
@@ -80,7 +80,8 @@ export default function CaseDetailPage() {
         setDefaultStepApplied(true);
       }
       setError("");
-      if (["case_retrieval", "legal_analysis", "report"].includes(activeStep)) void loadSupplemental();
+      // 底部轨道一直显示类案这一步的状态，所以首次打开也要读一次
+      if ((base.case.workflow_mode === "ai_case" && !supplementalLoaded) || ["case_retrieval", "legal_analysis", "report"].includes(activeStep)) void loadSupplemental();
       return true;
     } catch (loadError) {
       if (!options.silent) setError(loadErrorMessage(loadError));
@@ -100,10 +101,11 @@ export default function CaseDetailPage() {
     setActiveStep(step);
     const url = new URL(window.location.href);
     url.searchParams.set("step", step);
-    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}`);
+    // 传 null，让 Next 一起记住新地址；带上原 state 它会当成自己的跳转，之后又改回旧步骤
+    window.history.replaceState(null, "", `${url.pathname}${url.search}`);
   }
 
-  if (!workspace) return <section className="card p-6"><div className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600"><span>{error || "正在加载案件工作台..."}</span>{error && <button className="button-secondary" type="button" onClick={() => void load()}><RefreshCw size={16} />重新加载案件</button>}</div></section>;
+  if (!workspace) return error ? <ErrorState message={error} onRetry={() => void load()} /> : <LoadingState label="正在打开案件" />;
 
   return <CaseWorkspaceView caseId={caseId} workspace={workspace} activeStep={activeStep} supplementalLoaded={supplementalLoaded} onStepChange={changeStep} onReload={load} />;
 }

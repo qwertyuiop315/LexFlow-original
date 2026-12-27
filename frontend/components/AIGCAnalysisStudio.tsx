@@ -1,17 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { Activity, ChevronLeft, ChevronRight, Download, FileText, Fingerprint, Image as ImageIcon, LoaderCircle, Plus, RefreshCw, ScanSearch, Square, Upload, Video, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { Activity, ChevronLeft, ChevronRight, Download, Plus, RefreshCw, Square, Upload, X } from "lucide-react";
 import { CATALOG, CATALOG_BY_ID, DEMO_CURATED_IDS } from "@/lib/aigc-catalog";
-import { API_BASE, apiAccessHeaders } from "@/lib/api";
+import { plainError, API_BASE, apiAccessHeaders } from "@/lib/api";
 import { downloadBlob, timestamp, visionRequest } from "@/lib/local-vision";
 import { exportableResult, preferredPreview, runAnalysis, uploadSource, validateUpload, type Engine, type Frame, type Model, type Result, type Source } from "@/lib/aigc-analysis";
 import { AIGCSampleLibrary } from "@/components/AIGCSampleLibrary";
 import { AIGCBatchReview, type BatchItem } from "@/components/AIGCBatchReview";
 import { AIGCConclusion } from "@/components/AIGCConclusion";
 import { AIGCDemoShelf } from "@/components/AIGCDemoShelf";
-import { EvidencePageHeader, EvidenceSteps, EvidenceTabBar, FileDropOverlay, ProcessingStatus, useFileDrop } from "@/components/EvidenceWorkspaceUI";
+import { bandTone, EvidencePageHeader, EvidenceSteps, FileDropOverlay, ProcessingStatus, useFileDrop } from "@/components/EvidenceWorkspaceUI";
+import { Pip } from "@/components/ui/Display";
+import { Seg } from "@/components/ui/Slide";
 import type { DetectionProgress } from "@/lib/forensics";
+import type { Tone } from "@/lib/tone";
 
 const INITIAL = CATALOG_BY_ID.get(DEMO_CURATED_IDS[0]) || CATALOG[0];
 
@@ -24,12 +27,18 @@ function frameScores(frame: Frame) {
 function FaceSamples({ frame }: { frame: Frame }) {
   // Face runs return per-crop scores in addition to the maximum stored on the frame.
   if (!("faces" in frame) || !Array.isArray(frame.faces)) return null;
-  return <div className="inspection-faces" aria-label="人脸采样">
+  return <div className="aigc-faces" aria-label="人脸采样">
     {frame.faces.map((face: { crop: string; synthetic_score: number }, index) => <figure key={index}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={face.crop} alt={`人脸采样 ${index + 1}`} />
       <figcaption>人脸 {index + 1}<strong>{face.synthetic_score.toFixed(3)}</strong></figcaption>
     </figure>)}
   </div>;
+}
+
+/** 双模型看一致性判断；单模型按预设区间。 */
+function frameTone(frame: Frame, cross: boolean): Tone {
+  return cross ? bandTone(frame.band) : frame.synthetic_score >= .8 ? "miss" : frame.synthetic_score <= .2 ? "ok" : "near";
 }
 
 function reveal(target: HTMLElement | null) {
@@ -219,117 +228,118 @@ export function AIGCAnalysisStudio() {
     }
   }, [selectedFrame, result]);
 
-  return <div className="aigc-studio lab-studio forensic-studio" data-engine-ready={models.length > 0} data-workspace-version="2">
-    <EvidencePageHeader  title="AI / 深伪检测"  icon={ScanSearch}
-      status={models.length ? "检测引擎就绪" : connectionFailed ? "检测引擎离线" : "连接检测引擎"} ready={models.length > 0}
-      action={<button type="button" className="button-secondary" disabled={busy || batchBusy} onClick={() => { setTab("analysis"); input.current?.click(); }}><Upload size={15} />上传文件</button>} />
-    <EvidenceSteps state={busy ? "running" : result ? "result" : "source"} hasSource />
-    <div className="forensic-navigation"><EvidenceTabBar label="分析工作区视图" activeIndex={["analysis", "batch", "review", "library"].indexOf(tab)}>
-        {([["analysis", "单项分析"], ["batch", "批量任务"], ["review", "复核记录"]] as const).map(([id, name]) => <button key={id} aria-pressed={tab === id} disabled={(busy || batchBusy) && tab !== id} onClick={() => setTab(id)}>{name}{id === "batch" && <span>{batch.length}</span>}</button>)}
-        <button aria-pressed={tab === "library"} onClick={openLibrary} disabled={busy || batchBusy}>样本库</button>
-      </EvidenceTabBar><section className="lab-stats" aria-label="样本覆盖概览"><span><b>{CATALOG.length}</b> 份可选样本</span></section></div>
-    {notice && <div className="lab-notice" role="status">{notice}<button aria-label="关闭提示" onClick={() => setNotice("")}><X size={14} /></button></div>}
-    {error && <div className="aigc-error" role="alert">{error}<button aria-label="关闭错误" onClick={() => setError("")}><X size={15} /></button></div>}
-    <div hidden={tab !== "analysis"}>
-      <AIGCDemoShelf active={source.id} running={busy} completed={Boolean(result?.complete)} disabled={busy || batchBusy || !models.length} onAnalyze={(next) => void analyze(next)} />
-      <div className="forensic-workspace">
-        <section className="aigc-input forensic-viewer" ref={viewer}>
-          <header><div><span className="forensic-file-type">{source.kind === "video" ? <Video size={15} /> : <ImageIcon size={15} />}</span><strong title={source.title}>{source.title}</strong></div><span>{meta ? `${meta.width} × ${meta.height}` : "本地上传"}</span></header>
-          <div className="aigc-settings">
-            <label>检测模型<select value={engine} disabled={busy} onChange={(e) => { setEngine(e.target.value as Engine); resetAnalysis(); }}><option value="verify">双模型交叉复核</option><option value="general">通用合成检测 · SigLIP</option><option value="community">生成图像复核 · Community Forensics</option><option value="face">人脸深伪初筛</option></select></label>
-            {source.kind === "video" ? <label>视频采样<select value={framesCount} disabled={busy} onChange={(e) => { setFramesCount(Number(e.target.value)); resetAnalysis(); }}><option value={6}>6 帧 · 快速</option><option value={12}>12 帧 · 标准</option><option value={24}>24 帧 · 细查</option></select></label>
-              : <label>图片采样<select disabled><option>单张图片</option></select></label>}
-            {connectionFailed ? <button className="button-secondary" onClick={() => { setConnectionFailed(false); setConnectionAttempt(value => value + 1); }}><RefreshCw size={15} />重新连接</button>
-              : <button className={busy ? "button-secondary" : "button-primary"} onClick={() => { if (busy) { cancel(); setStopped(true); } else void analyze(); }} disabled={!busy && !models.length}>
-                {busy ? <Square size={15} /> : <Activity size={15} />}{busy ? "停止等待" : stopped || analysisError || result ? "重新分析" : "分析 AI 线索"}
-              </button>}
-          </div>
-          {stopped && <div role="status" className="inspection-notice">已停止等待</div>}
-          {analysisError && <div role="alert" className="aigc-error">{analysisError}<button aria-label="关闭分析错误" onClick={() => setAnalysisError("")}><X size={15} /></button></div>}
-          <ProcessingStatus active={busy} progress={jobProgress} label={stage} />
-          <div className="forensic-viewer-toolbar" role="group" aria-label="检验画面与采样定位" ref={toolbar} tabIndex={-1} onKeyDown={event => navigateFrame(event, "viewer")}>
-            <div role="group" aria-label="检验画面视图">
-            <button aria-pressed={mediaMode === "video"} onClick={() => setMediaMode("video")}><Video size={13} />原始画面</button>
-            <button aria-pressed={mediaMode === "frame"} disabled={!activeFrame} onClick={() => showFrame(selectedFrame)}><ImageIcon size={13} />采样帧</button></div>
-            {result && result.frames.length > 1 ? <div className="inspection-seek">
-              <button aria-label="上一采样帧" title="上一采样帧（←）" disabled={!selectedFrame} onClick={() => showFrame(selectedFrame - 1)}><ChevronLeft size={16} /></button>
-              <span>{selectedFrame + 1} / {result.frames.length}</span>
-              <button aria-label="下一采样帧" title="下一采样帧（→）" disabled={selectedFrame === result.frames.length - 1} onClick={() => showFrame(selectedFrame + 1)}><ChevronRight size={16} /></button>
-            </div> : <span>{source.kind === "video" ? meta ? timestamp(meta.duration) : "视频" : "静态图像"}</span>}
-          </div>
-          <div className="aigc-media" {...drop.handlers} data-dragging={drop.dragging} data-processing={busy}>
+  const provenance = <details className="ev-more"><summary>文件来源与完整性</summary>
+    <dl className="ev-dl"><dt>原件 SHA-256</dt><dd><code>{result?.sha256 || source.sha256 || "分析时计算"}</code></dd><dt>采样输入 SHA-256</dt><dd><code>{result?.sampling.preview_sha256 || "待分析"}</code></dd><dt>采样方式</dt><dd>{result?.sampling.decoder?.startsWith("opencv-original-") ? "原件直接解码" : source.kind === "image" ? "原始图片" : "待检验"}</dd><dt>来源 / 许可</dt><dd>{source.repository} · {source.license}</dd><dt>版本</dt><dd><code>{source.revision || "用户上传"}</code></dd>{source.archive_entry && <><dt>归档路径</dt><dd>{source.archive_entry}</dd></>}</dl>
+  </details>;
+  const frames = result?.frames || [];
+
+  return <div className="ev aigc aigc-studio lab-studio forensic-studio" data-state={busy ? "running" : result ? "result" : "ready"} data-engine-ready={models.length > 0} data-workspace-version="2">
+    <EvidencePageHeader title="AI / 深伪检测" status={models.length ? "检测引擎就绪" : connectionFailed ? "检测引擎离线" : "连接检测引擎"} ready={models.length > 0}
+      action={<button type="button" className="button-secondary" disabled={busy || batchBusy} onClick={() => { setTab("analysis"); input.current?.click(); }}><Upload />上传文件</button>}>
+      <EvidenceSteps state={busy ? "running" : result ? "result" : "source"} hasSource />
+      <Seg label="分析工作区视图" value={tab} onChange={(id) => id === "library" ? openLibrary() : setTab(id)} options={[
+        { value: "analysis", label: "单项分析", disabled: (busy || batchBusy) && tab !== "analysis" },
+        { value: "batch", label: <>批量任务{batch.length > 0 && <small>{batch.length}</small>}</>, disabled: (busy || batchBusy) && tab !== "batch" },
+        { value: "review", label: "复核记录", disabled: (busy || batchBusy) && tab !== "review" },
+        { value: "library", label: <>样本库<small className="lab-stats" aria-label={`${CATALOG.length} 份可选样本`}>{CATALOG.length}</small></>, disabled: busy || batchBusy },
+      ]} />
+    </EvidencePageHeader>
+    <input ref={input} type="file" className="sr-only" aria-label="上传AI分析文件" accept="video/*,.jpg,.jpeg,.png,.webp,.mov,.mkv,.avi,.m4v" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
+    {notice && <div className="ban ok" role="status"><span className="flex-1">{notice}</span><button type="button" className="x" aria-label="关闭提示" onClick={() => setNotice("")}><X /></button></div>}
+    {error && <div className="ban bad aigc-error" role="alert"><span className="flex-1">{plainError(error)}</span><button type="button" className="x" aria-label="关闭错误" onClick={() => setError("")}><X /></button></div>}
+
+    <div className="aigc-view" hidden={tab !== "analysis"}>
+      <div className="ev-board forensic-workspace">
+        <section className="ev-stage aigc-input forensic-viewer" ref={viewer} aria-label="待检原件">
+          <header className="ev-head">
+            <div><h2 title={source.title}>{source.title}</h2><p>{source.kind === "video" ? "视频" : "图片"} · {meta ? `${meta.width} × ${meta.height}${source.kind === "video" ? ` · ${timestamp(meta.duration)}` : ""} · ${meta.collection || meta.repository}` : "本地上传"}</p></div>
+            <div className="ev-tools">
+              <Seg small label="检验画面视图" value={mediaMode} onChange={(mode) => mode === "video" ? setMediaMode("video") : showFrame(selectedFrame)}
+                options={[{ value: "video", label: "原始画面" }, { value: "frame", label: "采样帧", disabled: !activeFrame }]} />
+              <button className="btn sm" type="button" disabled={busy || batchBusy} onClick={openLibrary}>更换样本</button>
+              <a className="icon-button" href={source.original} download aria-label="下载原始文件" title="下载原始文件"><Download /></a>
+              <button type="button" className="icon-button" aria-label="当前样本加入队列" title="加入批量队列" disabled={source.repository === "本地上传" || batch.some((i) => i.source.id === source.id)} onClick={() => queueSources([source])}><Plus /></button>
+            </div>
+          </header>
+          <div className="aigc-media" role="group" aria-label="检验画面与采样定位" ref={toolbar} tabIndex={-1} onKeyDown={event => navigateFrame(event, "viewer")} {...drop.handlers} data-dragging={drop.dragging} data-processing={busy}>
             <FileDropOverlay visible={drop.dragging} />
             {source.kind === "video" ? <video ref={preview} hidden={mediaMode === "frame"} src={previewPath} poster={meta?.poster} controls muted playsInline preload="auto" aria-label="AI分析视频" onError={() => {
               if (source.repository !== "本地上传" && previewPath !== source.path) setPreviewPath(source.path); else setPreviewFailed(true);
+            // eslint-disable-next-line @next/next/no-img-element
             }} /> : mediaMode === "video" && <img src={source.path} alt="待核验图片" />}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             {mediaMode === "frame" && activeFrame && <img className="forensic-selected-frame" src={activeFrame.thumbnail} alt={`检验采样帧 ${selectedFrame + 1}`} />}
-            {previewFailed && mediaMode === "video" && <div className="aigc-media-error"><span>视频预览不可用</span>{fileRef.current && <><button onClick={() => void convert()} disabled={busy}>本地转换预览</button><small>预览最长 3 分钟</small></>}</div>}
-            {busy && <div className="media-scan-overlay" aria-hidden="true"><i /><span><LoaderCircle size={16} className="animate-spin" />{jobProgress?.label || stage || "准备检测"}</span></div>}
-          </div>
-          {mediaMode === "frame" && activeFrame && <div className="forensic-frame-readout" role="status">
-            <span>采样 {String(selectedFrame + 1).padStart(2, "0")} · {timestamp(activeFrame.time)}{activeFrame.band === "uncertain" && " · 待复核"}</span>
-            <span>{frameScores(activeFrame)}</span>
-          </div>}
-          {mediaMode === "frame" && activeFrame && result?.engine === "face" && <FaceSamples frame={activeFrame} />}
-          {result && <a className="inspection-report-jump" href="#inspection-report"><FileText size={15} />查看检验报告</a>}
-          <div className="aigc-intake forensic-intake">
-            <input ref={input} type="file" className="sr-only" aria-label="上传AI分析文件" accept="video/*,.jpg,.jpeg,.png,.webp,.mov,.mkv,.avi,.m4v" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
-            <span>{meta?.collection || "LOCAL UPLOAD"}</span>
-            <button className="forensic-choose-sample" type="button" disabled={busy || batchBusy} onClick={openLibrary}>更换样本</button>
-            <a className="icon-button" href={source.original} download aria-label="下载原始文件" title="下载原始文件"><Download size={15} /></a>
-            <button className="icon-button" aria-label="当前样本加入队列" title="加入批量队列" disabled={source.repository === "本地上传" || batch.some((i) => i.source.id === source.id)} onClick={() => queueSources([source])}><Plus size={16} /></button>
-          </div>
-
-          <section className="aigc-frames"><header>
-            <h2>{source.kind === "video" ? "采样时间线" : "图片采样"} <small>{result?.frames.length ?? (busy ? processed : 0)} / {result?.sampling.requested ?? sampleCount}</small></h2>
-            {result && result.frames.length > 1 && <select aria-label="采样帧排序" value={sortFrames} onChange={(e) => setSortFrames(e.target.value as "time" | "score")}>
-              <option value="time">按时间</option><option value="score">{result.cross_check ? "SigLIP 高分优先" : "高分优先"}</option>
-            </select>}
-          </header>
-            {result?.frames.length ? <>
-              {result.cross_check && <div className="inspection-chart-key"><span>SigLIP</span><span>Community</span></div>}
-              {result.frames.length > 1 && <div className="inspection-chart-scroll">
-                <div className="lab-signal-chart" role="group" aria-label="采样模型分数时间线" ref={chart} onKeyDown={event => navigateFrame(event, "timeline")}>
-                  {result.frames.map((frame, index) => <button key={index} aria-label={`时间线帧${index + 1}`}
-                    title={`${timestamp(frame.time)} · ${frameScores(frame)}`} aria-description={frameScores(frame)}
-                    tabIndex={index === selectedFrame ? 0 : -1} onClick={() => showFrame(index, true)}
-                    aria-pressed={index === selectedFrame} data-active={index === selectedFrame}>
-                    <i style={{ height: `${frame.synthetic_score * 100}%` }} />
-                    {frame.model_scores && <i style={{ height: `${frame.model_scores.community * 100}%` }} />}
-                    <small>{index + 1}</small>
-                  </button>)}
-                </div>
-              </div>}
-              <div className="aigc-frame-grid" role="group" aria-label="采样帧列表" data-cross-check={Boolean(result.cross_check)} onKeyDown={event => navigateFrame(event, "grid")}>
-                {orderedFrames.map(({ frame, index }) => <button key={index} onClick={() => showFrame(index, true)}
-                  tabIndex={index === selectedFrame ? 0 : -1} title={`${frameScores(frame)}${frame.band === "uncertain" ? " · 待复核" : ""}`}
-                  aria-label={`定位采样帧${index + 1}`} aria-description={`${timestamp(frame.time)} · ${frameScores(frame)}`} aria-pressed={selectedFrame === index}>
-                  <img src={frame.thumbnail} alt={`采样 ${timestamp(frame.time)}`} />
-                  <span><small>{timestamp(frame.time)}</small>
-                    <strong data-high={frame.band === "high"}>{frame.model_scores ? `${frame.model_scores.general.toFixed(2)} / ${frame.model_scores.community.toFixed(2)}` : frame.synthetic_score.toFixed(2)}</strong>
-                  </span>
-                  {frame.band === "uncertain" && <em>待复核</em>}
-                </button>)}
-              </div>
-            </> : !result && <div className="forensic-empty-timeline" aria-hidden="true">
-              {Array.from({ length: sampleCount }, (_, i) => <span key={i} data-processed={busy && i < processed} data-running={busy && jobProgress?.stage === "inference" && i === processed}><i /><small>{String(i + 1).padStart(2, "0")}</small></span>)}
+            {previewFailed && mediaMode === "video" && <div className="aigc-media-error"><strong>视频预览不可用</strong>{fileRef.current && <><button type="button" className="btn sm" onClick={() => void convert()} disabled={busy}>本地转换预览</button><small>预览最长 3 分钟</small></>}</div>}
+            {busy && <i className="ev-beam" aria-hidden="true" />}
+            {frames.length > 1 && mediaMode === "frame" && <>
+              <button type="button" className="aigc-step" aria-label="上一采样帧" title="上一采样帧（←）" disabled={!selectedFrame} onClick={() => showFrame(selectedFrame - 1)}><ChevronLeft /></button>
+              <button type="button" className="aigc-step" aria-label="下一采样帧" title="下一采样帧（→）" disabled={selectedFrame === frames.length - 1} onClick={() => showFrame(selectedFrame + 1)}><ChevronRight /></button>
+            </>}
+            {mediaMode === "frame" && activeFrame && <div className="forensic-frame-readout" role="status">
+              <Pip tone={frameTone(activeFrame, Boolean(result?.cross_check))} /><b>{selectedFrame + 1} / {frames.length}</b><span>{timestamp(activeFrame.time)}{activeFrame.band === "uncertain" && " · 待复核"}</span><span>{frameScores(activeFrame)}</span>
             </div>}
-            {result?.excluded_samples?.length ? <details className="inspection-exclusions">
-              <summary>已排除 {result.excluded_samples.length} 个采样</summary>
-              {result.excluded_samples.map((entry, index) => <p key={index}>{timestamp(entry.time)} · {entry.reason}</p>)}
-            </details> : null}
-          </section>
-          <details className="lab-provenance"><summary><Fingerprint size={14} />文件来源与完整性<span>{result?.sha256 ? "原件已核对" : "来源记录"}</span></summary>
-            <dl><div><dt>原件 SHA-256</dt><dd><code>{result?.sha256 || source.sha256 || "分析时计算"}</code></dd></div><div><dt>采样输入 SHA-256</dt><dd><code>{result?.sampling.preview_sha256 || "待分析"}</code></dd></div><div><dt>采样方式</dt><dd>{result?.sampling.decoder?.startsWith("opencv-original-") ? "原件直接解码" : source.kind === "image" ? "原始图片" : "待检验"}</dd></div><div><dt>来源 / 许可</dt><dd>{source.repository} · {source.license}</dd></div><div><dt>版本</dt><dd><code>{source.revision || "用户上传"}</code></dd></div>{source.archive_entry && <div><dt>归档路径</dt><dd>{source.archive_entry}</dd></div>}</dl>
-
-          </details>
+          </div>
+          <div className="aigc-strip">
+            <div className="aigc-strip-top"><b>采样 <span>{result ? frames.length : busy ? processed : 0} / {result?.sampling.requested ?? sampleCount}</span></b>
+              {result && frames.length > 1 && <select className="pick" aria-label="采样帧排序" value={sortFrames} onChange={(e) => setSortFrames(e.target.value as "time" | "score")}>
+                <option value="time">按时间</option><option value="score">{result.cross_check ? "SigLIP 高分优先" : "高分优先"}</option>
+              </select>}
+            </div>
+            {frames.length ? <div className="aigc-frame-grid" role="group" aria-label="采样帧列表" style={{ "--n": frames.length } as CSSProperties} data-cross-check={Boolean(result?.cross_check)} onKeyDown={event => navigateFrame(event, "grid")}>
+              {orderedFrames.map(({ frame, index }) => <button type="button" key={index} onClick={() => showFrame(index, true)} data-tone={frameTone(frame, Boolean(result?.cross_check))}
+                tabIndex={index === selectedFrame ? 0 : -1} title={`${frameScores(frame)}${frame.band === "uncertain" ? " · 待复核" : ""}`}
+                aria-label={`定位采样帧${index + 1}`} aria-description={`${timestamp(frame.time)} · ${frameScores(frame)}`} aria-pressed={selectedFrame === index}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={frame.thumbnail} alt={`采样 ${timestamp(frame.time)}`} />
+                <i /><small>{timestamp(frame.time)}</small>
+              </button>)}
+            </div> : <div className="aigc-frame-grid is-blank" aria-hidden="true" style={{ "--n": sampleCount } as CSSProperties}>
+              {Array.from({ length: sampleCount }, (_, i) => <span key={i} data-on={busy && i < processed} data-now={busy && jobProgress?.stage === "inference" && i === processed}><small>{i + 1}</small></span>)}
+            </div>}
+          </div>
+          <div className="ev-foot aigc-settings">
+            <select className="pick" aria-label="检测模型" value={engine} disabled={busy} onChange={(e) => { setEngine(e.target.value as Engine); resetAnalysis(); }}><option value="verify">双模型交叉复核</option><option value="general">通用合成检测 · SigLIP</option><option value="community">生成图像复核 · Community Forensics</option><option value="face">人脸深伪初筛</option></select>
+            {source.kind === "video" ? <select className="pick" aria-label="视频采样" value={framesCount} disabled={busy} onChange={(e) => { setFramesCount(Number(e.target.value)); resetAnalysis(); }}><option value={6}>6 帧 · 快速</option><option value={12}>12 帧 · 标准</option><option value={24}>24 帧 · 细查</option></select>
+              : <select className="pick" aria-label="图片采样" disabled><option>单张图片</option></select>}
+            <span className="grow">{stopped && <span role="status" className="chip near">已停止等待</span>}</span>
+            {connectionFailed ? <button type="button" className="button-secondary" onClick={() => { setConnectionFailed(false); setConnectionAttempt(value => value + 1); }}><RefreshCw />重新连接</button>
+              : <button type="button" className={busy ? "button-secondary" : "button-primary"} onClick={() => { if (busy) { cancel(); setStopped(true); } else void analyze(); }} disabled={!busy && !models.length}>
+                {busy ? <Square /> : <Activity />}{busy ? "停止等待" : stopped || analysisError || result ? "重新分析" : "分析 AI 线索"}
+              </button>}
+            {analysisError && <div role="alert" className="ban bad aigc-error w-full"><span className="flex-1">{plainError(analysisError)}</span><button type="button" className="x" aria-label="关闭分析错误" onClick={() => setAnalysisError("")}><X /></button></div>}
+          </div>
         </section>
+
+        <ProcessingStatus active={busy} progress={jobProgress} label={stage} />
+
+        {result && (frames.length > 1 || Boolean(result.excluded_samples?.length) || result.engine === "face") && <section className="ev-stage aigc-line" aria-label="采样时间线">
+          <header className="ev-head"><div><h2>采样时间线</h2></div>
+            <div className="ev-keys">{result.cross_check && <><span><i className="aigc-dot" />SigLIP</span><span><i className="aigc-dot is-second" />Community</span></>}</div></header>
+          {frames.length > 1 && <div className="aigc-chart-scroll">
+            <div className="lab-signal-chart" role="group" aria-label="采样模型分数时间线" ref={chart} style={{ "--n": frames.length } as CSSProperties} onKeyDown={event => navigateFrame(event, "timeline")}>
+              {frames.map((frame, index) => <button type="button" key={index} aria-label={`时间线帧${index + 1}`}
+                title={`${timestamp(frame.time)} · ${frameScores(frame)}`} aria-description={frameScores(frame)} data-tone={frameTone(frame, Boolean(result?.cross_check))}
+                tabIndex={index === selectedFrame ? 0 : -1} onClick={() => showFrame(index, true)}
+                aria-pressed={index === selectedFrame} data-active={index === selectedFrame} style={{ "--i": index, "--a": frame.synthetic_score, "--b": frame.model_scores?.community ?? frame.synthetic_score } as CSSProperties}>
+                <span><i className="link" /><i className="aigc-dot" />{frame.model_scores && <i className="aigc-dot is-second" />}</span>
+                <small>{timestamp(frame.time)}</small>
+              </button>)}
+            </div>
+          </div>}
+          {mediaMode === "frame" && activeFrame && result.engine === "face" && <FaceSamples frame={activeFrame} />}
+          {result.excluded_samples?.length ? <details className="ev-more aigc-excluded">
+            <summary>已排除 {result.excluded_samples.length} 个采样</summary>
+            {result.excluded_samples.map((entry, index) => <p key={index}>{timestamp(entry.time)} · {entry.reason}</p>)}
+          </details> : null}
+        </section>}
+
         <AIGCConclusion key={result?.id || source.id} result={result} busy={busy} model={selectedModel}
-          selectedFrame={selectedFrame} sampleCount={sampleCount} onExport={exportResult}
+          selectedFrame={selectedFrame} sampleCount={sampleCount} onExport={exportResult} provenance={provenance}
           onSave={() => { if (result) { setPendingSave(result); setTab("review"); } }}
           onReviewed={run => setResult(current => current?.id === run.id ? { ...current, reviews: run.reviews } : current)}
           onLocate={(index) => showFrame(index, true)} />
       </div>
+      <AIGCDemoShelf active={source.id} running={busy} completed={Boolean(result?.complete)} disabled={busy || batchBusy || !models.length} onAnalyze={(next) => void analyze(next)} />
     </div>
     {libraryVisited && <div hidden={tab !== "library"}><AIGCSampleLibrary source={source} onSelect={(next) => { select(next); setTab("analysis"); }} onAnalyze={(next) => { setTab("analysis"); void analyze(next); }} onQueue={queueSources} queueIds={batch.map((i) => i.source.id)} /></div>}
     <div hidden={tab !== "batch" && tab !== "review"}>

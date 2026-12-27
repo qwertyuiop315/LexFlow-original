@@ -1,0 +1,12 @@
+/* 研究入口页：左边蓝色大数字，右边案件色块。 */
+@keyframes surface-enter { from { opacity: 0; transform: translateY(1.2rem); } }
+.entry-directory { display: grid; grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr); align-items: start; gap: var(--gap); animation: surface-enter .7s var(--out) backwards; }
+.entry-search { width: min(22rem, 72vw); }
+.entry-lead { position: sticky; top: calc(var(--top) + .5rem); display: grid; align-content: end; gap: .35rem; min-height: 18rem; padding: 1.6rem 1.7rem; }
+.entry-lead .n { margin-bottom: auto; font: 700 6.6rem/.95 var(--serif); letter-spacing: -.05em; }
+.entry-lead p { color: rgba(255, 255, 255, .82); }
+@media (max-width: 1080px) {
+  .entry-directory { grid-template-columns: minmax(0, 1fr); }
+  .entry-lead { position: static; grid-template-columns: auto minmax(0, 1fr); align-items: center; min-height: 0; padding: 1rem 1.4rem; }
+  .entry-lead .n { grid-row: span 2; margin: 0 .8rem 0 0; font-size: 3.6rem; }
+}

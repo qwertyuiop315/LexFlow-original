@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, ArrowRight, GitCompare, RefreshCw, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, RefreshCw, Sparkles } from "lucide-react";
 import { api, apiErrorMessage, operationId, recoverNetworkMutation, type CaseComparisonItem, type CaseComparisonWorkspace, type CaseWorkspace } from "@/lib/api";
-import { EmptyState, PanelHeading } from "./shared";
+import { Nil } from "@/components/ui/Display";
+import { PanelNotes } from "./shared";
+import { Facts } from "./StepBoard";
+
+const legalValueLabels: Record<string, string> = { supporting: "支持本案", adverse: "对本案不利", distinguished: "可区分", neutral: "中性参考", mixed: "部分支持", unknown: "待律师判断" };
 
 function values(value: unknown) {
   if (Array.isArray(value)) return value.length ? value.map(String).join("；") : "暂无记录";
@@ -77,21 +81,31 @@ export function CaseComparisonPanel({
     : {};
   const curatedComparison = ["FAKE_CASE_AI", "VERIFIED_CASE_RULES"].includes(String(llmMeta.provider));
 
-  return <section className="space-y-5">
-    <PanelHeading title="类案比较"  action={<button className="button-primary" type="button" disabled={busy || (!comparison?.current_output && !retrievalReady && !workspace.case_retrieval?.current_published_run)} onClick={() => void generate()}><Sparkles size={16} />{output ? "重新形成比较" : "形成比较草稿"}</button>} />
-    {problem && <div role="alert" className="feedback-state border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger)]"><AlertTriangle size={17} />{problem}</div>}
-    {notice && <div role="status" className="feedback-state border-[var(--mint)] bg-[var(--mint-subtle)] text-[var(--mint)]"><GitCompare size={17} />{notice}</div>}
-    {curatedComparison ? (
-      <span className="status-badge bg-[var(--court-subtle)] text-[var(--court)]"><ShieldCheck size={14} />{llmMeta.provider === "VERIFIED_CASE_RULES" ? "官方案例规则对照" : "测试资料对照"}</span>
-    ) : output ? (
-      <span className="status-badge bg-[var(--court-subtle)] text-[var(--court)]"><ShieldCheck size={14} />模型分析</span>
-    ) : null}
-    {!output ? <EmptyState title="尚未形成类案比较"  /> : <>
-      {(comparison?.stale || output.stale) && <div className="feedback-state border-[var(--warning-border)] bg-[var(--warning-bg)] text-[var(--warning)]"><RefreshCw size={17} />当前比较已失效：{comparison?.stale_reason || output.stale_reason || "类案研究输入已经变化"}。请重新生成。</div>}
-      <div className="flex flex-wrap items-center gap-2 rounded-md border border-[var(--court-border)] bg-[var(--court-subtle)] px-4 py-3 text-xs"><span className="status-badge bg-[var(--mint-subtle)] text-[var(--mint)]">已绑定正式类案输入</span><span className="text-slate-500">{items.length} 个已采用案例</span></div>
-      <div className="space-y-4">{items.map((item) => <article key={`${item.citation_id}:${item.source_record_id}`} className="workspace-card"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold text-ink">{item.case_name || "未提供案例名称"}</h3><p className="mt-1 text-xs text-slate-500">{item.case_number || "案号未提供"} · {item.court || "法院未提供"} · {item.judgment_date || "日期未提供"}</p></div><span className="status-badge bg-[var(--court-subtle)] text-[var(--court)]">{item.legal_value}</span></div><div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{matrixRows(item).map(([label, value]) => <section key={label} className="rounded-md border border-line bg-[var(--surface-subtle)] p-3"><div className="text-xs font-semibold text-slate-500">{label}</div><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">{values(value)}</p></section>)}<section className="rounded-md border border-[var(--warning-border)] bg-[var(--warning-bg)] p-3 md:col-span-2 xl:col-span-3"><div className="text-xs font-semibold text-[var(--warning)]">使用风险与适用限制</div><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">{values(item.risk.usage_risks || item.risk.usageRisks)}</p><p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-700">{values(item.risk.applicability_limits || item.risk.applicabilityLimits)}</p></section></div></article>)}</div>
-      <details className="rounded-md border border-line bg-[var(--surface)]"><summary className="cursor-pointer px-4 py-3 text-sm font-medium text-ink">查看比较输入与技术审计信息</summary><div className="grid gap-2 border-t border-line px-4 py-3 text-xs text-slate-500 sm:grid-cols-2"><div>检索批次：{String(snapshot.retrieval_run_id || "未记录")}</div><div>检索版本：{String(snapshot.retrieval_version || "未记录")}</div><div>争点：{values(snapshot.issue_ids)}</div><div>引用：{values(snapshot.citation_ids)}</div><div>来源记录：{values(snapshot.source_record_ids)}</div><div>内容摘要：{String(snapshot.content_hash || "未记录")}</div></div></details>
+  const stale = Boolean(output && (comparison?.stale || output.stale));
+
+  return <section id="case-comparison" className="compare">
+    <header>
+      <h2>类案比较</h2>
+      {output && <span className="chip ok">{curatedComparison ? (llmMeta.provider === "VERIFIED_CASE_RULES" ? "官方案例规则对照" : "测试资料对照") : "模型分析"}</span>}
+      {output && <span>{items.length} 个已采用案例</span>}
+      <div className="acts">
+        <button className="btn" type="button" disabled={busy || (!output && !retrievalReady && !workspace.case_retrieval?.current_published_run)} onClick={() => void generate()}>{busy ? <RefreshCw className="animate-spin" /> : <Sparkles />}{busy ? "正在比较" : output ? "重新形成比较" : "形成比较草稿"}</button>
+        {onAdvance && <button type="button" className="button-primary" onClick={onAdvance}>进入分析意见<ArrowRight /></button>}
+      </div>
+    </header>
+    <PanelNotes problem={problem} notice={notice} />
+    {!output ? <Nil title="尚未形成类案比较，也可以直接进入分析意见" /> : <>
+      {stale && <div className="ban"><RefreshCw /><span className="flex-1">当前比较已失效：{comparison?.stale_reason || output.stale_reason || "类案研究输入已经变化"}。请重新生成。</span></div>}
+      <p className="compare-origin">{curatedComparison ? "比较结论按已核验的案例规则生成，仅供律师复核。" : "比较结论由模型在已采用、已验证的候选案例范围内生成，仅供律师复核。"}</p>
+      {items.map((item) => <article key={`${item.citation_id}:${item.source_record_id}`} className="compare-case">
+        <div className="stage-head"><div><h3>{item.case_name || "未提供案例名称"}</h3><p>{item.case_number || "案号未提供"} · {item.court || "法院未提供"} · {item.judgment_date || "日期未提供"}</p></div>{item.legal_value && <span className="chip">{legalValueLabels[item.legal_value] || item.legal_value}</span>}</div>
+        <dl className="factors">{matrixRows(item).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{values(value)}</dd></div>)}</dl>
+        <aside className="note"><h3>使用风险与适用限制</h3><p>{values(item.risk.usage_risks || item.risk.usageRisks)}</p><p>{values(item.risk.applicability_limits || item.risk.applicabilityLimits)}</p></aside>
+      </article>)}
+      <details className="fold"><summary>比较输入与技术审计信息</summary><Facts columns={3} items={[
+        ["检索批次", String(snapshot.retrieval_run_id || "未记录")], ["检索版本", String(snapshot.retrieval_version || "未记录")], ["争点", values(snapshot.issue_ids)],
+        ["引用", values(snapshot.citation_ids)], ["来源记录", values(snapshot.source_record_ids)], ["内容摘要", String(snapshot.content_hash || "未记录")],
+      ]} /></details>
     </>}
-    {onAdvance && <div className="comparison-advance"><div><strong>类案参考已完成</strong><span>{output ? "比较矩阵已形成，可带入分析意见作为辅助材料。" : "类案比较为可选步骤，也可直接进入分析意见。"}</span></div><button type="button" className="button-primary" onClick={onAdvance}>进入分析意见<ArrowRight size={16} /></button></div>}
   </section>;
 }

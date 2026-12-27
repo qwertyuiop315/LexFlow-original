@@ -897,7 +897,12 @@ export function apiErrorMessage(error: unknown, fallback: string) {
     // The API may return a plain-text error response.
   }
   if (!error.message || error.message.startsWith("{") || error.message.startsWith("[")) return fallback;
-  return error.message;
+  return plainError(error.message);
+}
+
+/** 浏览器自己的断网提示是英文，换成能照着做的中文。 */
+export function plainError(message: string) {
+  return /^(failed to fetch|load failed|network request failed|networkerror\b.*)$/i.test(message.trim()) ? "连接不上后端服务，请确认服务已启动后重试。" : message;
 }
 
 export function isNetworkError(error: unknown) {

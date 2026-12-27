@@ -1,42 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { LoaderCircle, MapPin } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { AICaseMapCase, AICaseMapRelation } from "@/lib/api";
+import { ErrorState, LoadingState } from "@/components/ui/ReasoningUI";
+import {
+  VIEW, geographyLayout, placeLabels, polygons, progressTone, project, relatedIds, relationLayout, ringPath, textWidth, tipSide,
+  type CaseMapDisplayMode, type CaseMapRegionScope, type GeoFeature, type Position,
+} from "@/components/case-map/geometry";
 
-export type CaseMapRegionScope = "CN" | "US" | "EUROPE";
-export type CaseMapDisplayMode = "geography" | "relations";
-
-type Position = [number, number];
-type Geometry = {
-  type: "Polygon" | "MultiPolygon";
-  coordinates: Position[][] | Position[][][];
-};
-type GeoFeature = {
-  type: "Feature";
-  properties: Record<string, unknown>;
-  geometry: Geometry;
-};
-type GeoCollection = {
-  type: "FeatureCollection";
-  features: GeoFeature[];
-};
+export type { CaseMapDisplayMode, CaseMapRegionScope } from "@/components/case-map/geometry";
 
 const MAP_CONFIG: Record<CaseMapRegionScope, { url: string; title: string }> = {
   CN: { url: "/maps/china-provinces.geojson", title: "中国省级行政区划" },
   US: { url: "/maps/us-states.geojson", title: "美国州级行政区划" },
   EUROPE: { url: "/maps/world-countries.geojson", title: "欧洲国家行政边界" },
 };
-
-const EUROPE_COUNTRIES = new Set([
-  "Albania", "Austria", "Belarus", "Belgium", "Bosnia and Herzegovina",
-  "Bulgaria", "Croatia", "Cyprus", "Czech Republic", "Denmark", "England",
-  "Estonia", "Finland", "France", "Germany", "Greece", "Hungary", "Iceland",
-  "Ireland", "Italy", "Kosovo", "Latvia", "Lithuania", "Luxembourg",
-  "Macedonia", "Moldova", "Montenegro", "Netherlands", "Northern Cyprus",
-  "Norway", "Poland", "Portugal", "Romania", "Serbia", "Slovakia", "Slovenia",
-  "Spain", "Sweden", "Switzerland", "Ukraine",
-]);
 
 const US_ABBREVIATIONS: Record<string, string> = {
   Alabama: "AL", Alaska: "AK", Arizona: "AZ", Arkansas: "AR", California: "CA",
@@ -53,6 +31,7 @@ const US_ABBREVIATIONS: Record<string, string> = {
   Wisconsin: "WI", Wyoming: "WY",
 };
 
+/** 既是中文名，也是欧洲地图只画哪些国家的名单。 */
 const EUROPE_LABELS: Record<string, string> = {
   Albania: "阿尔巴尼亚", Austria: "奥地利", Belarus: "白俄罗斯", Belgium: "比利时",
   "Bosnia and Herzegovina": "波黑", Bulgaria: "保加利亚", Croatia: "克罗地亚",
@@ -67,20 +46,12 @@ const EUROPE_LABELS: Record<string, string> = {
   Spain: "西班牙", Sweden: "瑞典", Switzerland: "瑞士", Ukraine: "乌克兰",
 };
 
-const CASE_MARKER_OFFSETS: Position[] = [
-  [0, 0],
-  [34, -22],
-  [-36, 21],
-  [42, 24],
-  [-43, -25],
-  [5, 42],
-  [8, -45],
-  [59, 1],
-  [-60, 2],
-  [52, -42],
-  [-53, 41],
-  [61, 38],
-];
+// 南海诸岛小图：同一套省界，缩放后放进右下角的框里
+const SEA = (() => {
+  const from = project("CN", [106.4, 24.6]), to = project("CN", [123.6, 2.6]);
+  const scale = Math.min(104 / (to.x - from.x), 172 / (to.y - from.y));
+  return `translate(${(938 - (from.x + to.x) / 2 * scale).toFixed(1)} ${(518 - (from.y + to.y) / 2 * scale).toFixed(1)}) scale(${scale.toFixed(3)})`;
+})();
 
 function featureName(feature: GeoFeature) {
   return String(feature.properties.name || "");
@@ -92,314 +63,157 @@ function featureCode(feature: GeoFeature, scope: CaseMapRegionScope) {
   return featureName(feature);
 }
 
-function displayAdminName(name: string, scope: CaseMapRegionScope) {
-  if (scope === "CN") {
-    return name
-      .replace("特别行政区", "")
-      .replace("维吾尔自治区", "")
-      .replace("壮族自治区", "")
-      .replace("回族自治区", "")
-      .replace("自治区", "")
-      .replace(/[省市]$/, "");
-  }
+export function displayAdminName(name: string, scope: CaseMapRegionScope) {
+  if (scope === "CN") return name.replace(/特别行政区|维吾尔自治区|壮族自治区|回族自治区|自治区|[省市]$/g, "");
   if (scope === "US") return US_ABBREVIATIONS[name] || name;
   return EUROPE_LABELS[name] || name;
 }
 
-function projectPoint(
-  scope: CaseMapRegionScope,
-  position: Position,
-  feature: string = "",
-): { x: number; y: number } {
-  let [longitude, latitude] = position;
-  if (scope === "CN") {
-    return {
-      x: 38 + ((longitude - 73) / 62) * 924,
-      y: 30 + ((54 - latitude) / 37) * 548,
-    };
-  }
-  if (scope === "US") {
-    if (feature === "Alaska") {
-      if (longitude > 0) longitude -= 360;
-      return {
-        x: 45 + ((longitude + 180) / 50) * 225,
-        y: 455 + ((72 - latitude) / 22) * 125,
-      };
-    }
-    if (feature === "Hawaii") {
-      return {
-        x: 300 + ((longitude + 161) / 7) * 145,
-        y: 505 + ((23 - latitude) / 5) * 75,
-      };
-    }
-    if (feature === "Puerto Rico") {
-      return {
-        x: 505 + ((longitude + 68) / 3) * 105,
-        y: 530 + ((19 - latitude) / 2) * 45,
-      };
-    }
-    return {
-      x: 58 + ((longitude + 125) / 58.5) * 884,
-      y: 30 + ((50 - latitude) / 26) * 425,
-    };
-  }
-  return {
-    x: 35 + ((longitude + 25) / 67) * 930,
-    y: 28 + ((72 - latitude) / 38) * 550,
-  };
-}
-
-function polygons(feature: GeoFeature): Position[][][] {
-  if (feature.geometry.type === "Polygon") {
-    return [feature.geometry.coordinates as Position[][]];
-  }
-  return feature.geometry.coordinates as Position[][][];
-}
-
-function geometryPath(feature: GeoFeature, scope: CaseMapRegionScope) {
-  const name = featureName(feature);
-  return polygons(feature)
-    .flatMap((polygon) => polygon.map((ring) => ring.map((position, index) => {
-      const point = projectPoint(scope, position, name);
-      return `${index ? "L" : "M"}${point.x.toFixed(1)},${point.y.toFixed(1)}`;
-    }).join(" ") + " Z"))
-    .join(" ");
-}
-
-function largestOuterRing(feature: GeoFeature) {
-  return polygons(feature)
-    .map((polygon) => polygon[0] || [])
-    .sort((left, right) => right.length - left.length)[0] || [];
-}
-
-function featureCenter(feature: GeoFeature, scope: CaseMapRegionScope) {
+function labelPoint(feature: GeoFeature, scope: CaseMapRegionScope) {
   const configured = feature.properties.centroid || feature.properties.center;
-  if (Array.isArray(configured) && configured.length >= 2) {
-    return projectPoint(scope, [Number(configured[0]), Number(configured[1])], featureName(feature));
-  }
-  const ring = largestOuterRing(feature);
+  if (Array.isArray(configured) && configured.length >= 2) return project(scope, [Number(configured[0]), Number(configured[1])], featureName(feature));
+  // 没有给中心点时，取最大一块的外框中点
+  const ring = polygons(feature).map((polygon) => polygon[0] || []).sort((a, b) => b.length - a.length)[0] || [];
   if (!ring.length) return { x: 0, y: 0 };
-  const longitudes = ring.map((item) => item[0]);
-  const latitudes = ring.map((item) => item[1]);
-  return projectPoint(scope, [
-    (Math.min(...longitudes) + Math.max(...longitudes)) / 2,
-    (Math.min(...latitudes) + Math.max(...latitudes)) / 2,
-  ], featureName(feature));
+  const lon = ring.map((item) => item[0]), lat = ring.map((item) => item[1]);
+  const middle: Position = [(Math.min(...lon) + Math.max(...lon)) / 2, (Math.min(...lat) + Math.max(...lat)) / 2];
+  return project(scope, middle, featureName(feature));
 }
 
-function filterFeatures(collection: GeoCollection, scope: CaseMapRegionScope) {
-  if (scope === "EUROPE") {
-    return collection.features.filter((feature) => EUROPE_COUNTRIES.has(featureName(feature)));
-  }
-  return collection.features;
-}
-
-function caseOffset(cases: AICaseMapCase[], item: AICaseMapCase) {
-  const peers = cases.filter((candidate) => candidate.admin_code === item.admin_code);
-  const index = Math.max(0, peers.findIndex((candidate) => candidate.id === item.id));
-  return CASE_MARKER_OFFSETS[index % CASE_MARKER_OFFSETS.length];
-}
-
-function casePeerIndex(cases: AICaseMapCase[], item: AICaseMapCase) {
-  return Math.max(0, cases.filter((candidate) => candidate.admin_code === item.admin_code)
-    .findIndex((candidate) => candidate.id === item.id));
-}
-
-function relationPoint(item: AICaseMapCase) {
-  return {
-    x: 55 + item.relation_x * 8.9,
-    y: 40 + item.relation_y * 5.35,
-  };
-}
-
-export function RegionalAdminMap({
-  scope,
-  mode,
-  cases,
-  relations,
-  selectedId,
-  selectedAdmin,
-  topicColors,
-  onSelectCase,
-  onSelectAdmin,
-}: {
+export function RegionalAdminMap({ scope, mode, cases, relations, selectedId, selectedAdmin, onSelectCase, onSelectAdmin }: {
   scope: CaseMapRegionScope;
   mode: CaseMapDisplayMode;
   cases: AICaseMapCase[];
   relations: AICaseMapRelation[];
   selectedId: string;
   selectedAdmin: string;
-  topicColors: Record<string, string>;
   onSelectCase: (id: string) => void;
   onSelectAdmin: (code: string, name: string) => void;
 }) {
+  const uid = useId();
   const [features, setFeatures] = useState<GeoFeature[]>([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [reload, setReload] = useState(0);
+  const [hover, setHover] = useState("");
+  const stage = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
+    setFeatures([]);
     setError("");
     fetch(MAP_CONFIG[scope].url)
       .then((response) => {
         if (!response.ok) throw new Error("map asset unavailable");
-        return response.json() as Promise<GeoCollection>;
+        return response.json() as Promise<{ features: GeoFeature[] }>;
       })
-      .then((collection) => {
-        if (active) setFeatures(filterFeatures(collection, scope));
-      })
-      .catch(() => {
-        if (active) setError("行政区划数据无法读取");
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+      .then(({ features: all }) => { if (active) setFeatures(scope === "EUROPE" ? all.filter((item) => featureName(item) in EUROPE_LABELS) : all); })
+      .catch(() => { if (active) setError("行政区划数据无法读取"); });
     return () => { active = false; };
-  }, [scope]);
+  }, [reload, scope]);
 
-  const visibleRelations = useMemo(() => {
-    const ids = new Set(cases.map((item) => item.id));
-    return relations.filter((item) => ids.has(item.source) && ids.has(item.target));
+  // 省界只在换区域时算一次
+  const areas = useMemo(() => features.map((feature) => {
+    const name = featureName(feature);
+    return {
+      name, code: featureCode(feature, scope), label: displayAdminName(name, scope), center: labelPoint(feature, scope),
+      // 北极圈内的离岛落在画面外，只会在上沿露出一截
+      d: polygons(feature).filter((polygon) => scope !== "EUROPE" || polygon[0].some(([, lat]) => lat < 74)).flatMap((polygon) => polygon.map((ring) => ringPath(ring, scope, name))).join(""),
+    };
+  }), [features, scope]);
+  const geography = useMemo(() => geographyLayout(scope, cases), [cases, scope]);
+  const labels = useMemo(() => placeLabels(areas.filter((area) => area.label).map((area) => ({
+    code: area.code || area.name, label: area.label, center: area.center,
+    points: geography.points.filter((_, index) => cases[index].admin_code === area.code || cases[index].admin_name === area.name),
+  })), geography.points), [areas, cases, geography]);
+  const network = useMemo(() => relationLayout(cases), [cases]);
+  const edges = useMemo(() => {
+    const at = new Map(cases.map((item, index) => [item.id, index]));
+    return relations.flatMap((relation) => {
+      const from = at.get(relation.source), to = at.get(relation.target);
+      return from === undefined || to === undefined ? [] : [{ relation, from, to }];
+    });
   }, [cases, relations]);
 
-  if (loading) {
-    return <div className="regional-map-loading"><LoaderCircle className="spin" size={22} />正在装载{MAP_CONFIG[scope].title}</div>;
-  }
-  if (error) {
-    return <div className="regional-map-loading regional-map-error">{error}</div>;
-  }
+  // 小屏地图比屏幕宽，换案例时横向移到能看见它的位置
+  const selectedX = (mode === "relations" ? network : geography).points[cases.findIndex((item) => item.id === selectedId)]?.x;
+  useEffect(() => {
+    const map = stage.current, frame = map?.parentElement;
+    if (!map || !frame || selectedX === undefined) return;
+    // 尺寸定下来或转屏后都重新对准
+    const observer = new ResizeObserver(() => {
+      if (frame.scrollWidth > frame.clientWidth) frame.scrollTo({ left: selectedX / VIEW.width * map.offsetWidth - frame.clientWidth / 2 });
+    });
+    observer.observe(map);
+    return () => observer.disconnect();
+  }, [areas, selectedX]);
 
-  return (
-    <div className="regional-map-stage" data-region={scope} data-mode={mode}>
-      <svg viewBox="0 0 1000 620" role="img" aria-label={mode === "geography" ? MAP_CONFIG[scope].title : `${MAP_CONFIG[scope].title}案例关系`}>
-        <defs>
-          <pattern id={`regional-grid-${scope}`} width="32" height="32" patternUnits="userSpaceOnUse">
-            <path d="M32 0H0V32" fill="none" stroke="currentColor" strokeWidth=".6" />
-          </pattern>
-          <filter id={`regional-glow-${scope}`} x="-100%" y="-100%" width="300%" height="300%">
-            <feDropShadow dx="0" dy="0" stdDeviation="5" floodColor="#62d8ff" floodOpacity=".55" />
-          </filter>
-        </defs>
-        <rect className="regional-map-grid" width="1000" height="620" fill={`url(#regional-grid-${scope})`} />
+  if (error) return <div className="map-feedback"><ErrorState message={error} onRetry={() => setReload((value) => value + 1)} /></div>;
+  if (!areas.length) return <div className="map-feedback"><LoadingState label="正在画地图" /></div>;
 
-        {mode === "geography" ? (
-          <g className="regional-admin-boundaries">
-            {features.map((feature) => {
-              const name = featureName(feature);
-              const code = featureCode(feature, scope);
-              const center = featureCenter(feature, scope);
-              const hasCase = cases.some((item) => item.admin_code === code || item.admin_name === name);
-              const active = selectedAdmin === code;
-              return (
-                <g key={`${scope}-${code || name}`}>
-                  <path
-                    d={geometryPath(feature, scope)}
-                    className={`${hasCase ? "regional-admin-with-case" : ""} ${active ? "regional-admin-selected" : ""}`}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`${name}${hasCase ? "，有案例" : ""}`}
-                    onClick={() => onSelectAdmin(active ? "" : code, active ? "" : name)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        onSelectAdmin(active ? "" : code, active ? "" : name);
-                      }
-                    }}
-                  >
-                    <title>{name}</title>
-                  </path>
-                  <text className={`regional-admin-label ${hasCase ? "regional-admin-label-active" : ""}`} x={center.x} y={center.y}>
-                    {displayAdminName(name, scope)}
-                  </text>
-                </g>
-              );
-            })}
-          </g>
-        ) : (
-          <g className="regional-relation-field" aria-hidden="true">
-            <text x="120" y="92">生成内容权益</text>
-            <text x="675" y="92">训练数据</text>
-            <text x="690" y="535">平台责任</text>
-            <text x="110" y="535">监管规则</text>
-            {visibleRelations.map((relation) => {
-              const source = cases.find((item) => item.id === relation.source);
-              const target = cases.find((item) => item.id === relation.target);
-              if (!source || !target) return null;
-              const from = relationPoint(source);
-              const to = relationPoint(target);
-              return (
-                <g key={`${relation.source}-${relation.target}`} className={`regional-relation-edge regional-relation-${relation.type}`}>
-                  <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} />
-                  <text x={(from.x + to.x) / 2} y={(from.y + to.y) / 2 - 7}>{relation.label}</text>
-                </g>
-              );
-            })}
-          </g>
-        )}
+  const relational = mode === "relations";
+  const points = relational ? network.points : geography.points;
+  const focus = hover || selectedId;
+  const near = relatedIds(relations, focus);
 
-        {cases.map((item, index) => {
-          const anchor = mode === "geography"
-            ? projectPoint(scope, item.coordinates, item.admin_name)
-            : relationPoint(item);
-          const [offsetX, offsetY] = mode === "geography" ? caseOffset(cases, item) : [0, 0];
-          const point = { x: anchor.x + offsetX, y: anchor.y + offsetY };
-          const selected = item.id === selectedId;
-          const showLabel = selected || (mode === "geography" && casePeerIndex(cases, item) === 0);
-          const color = topicColors[item.topic] || "#62d8ff";
-          return (
-            <g
-              key={item.id}
-              className={`regional-case-marker ${selected ? "regional-case-marker-selected" : ""}`}
-              style={{ "--marker-index": index, "--marker-color": color } as React.CSSProperties}
-              aria-hidden="true"
-            >
-              {(offsetX !== 0 || offsetY !== 0) && <line className="regional-case-leader" x1={anchor.x} y1={anchor.y} x2={point.x} y2={point.y} />}
-              <circle className="regional-case-anchor" cx={anchor.x} cy={anchor.y} r="3" />
-              <circle className="regional-case-halo" cx={point.x} cy={point.y} r={selected ? 20 : 15} />
-              <circle
-                className="regional-case-core"
-                cx={point.x}
-                cy={point.y}
-                r={selected ? 9 : 7}
-                fill={color}
-                filter={selected ? `url(#regional-glow-${scope})` : undefined}
-              />
-              {showLabel && <text className="regional-case-title" x={point.x + 13} y={point.y - 4}>{item.short_title}</text>}
-              {selected && <text className="regional-case-meta" x={point.x + 13} y={point.y + 10}>{item.city} · {item.filed_year}</text>}
-            </g>
-          );
+  return <div ref={stage} className="regional-map-stage" data-region={scope} data-mode={mode} data-dense={!network.named}>
+    <svg viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} role="img" aria-label={relational ? `${MAP_CONFIG[scope].title}案例关系` : MAP_CONFIG[scope].title}>
+      {!relational ? <>
+        <g className="regional-admin-boundaries">
+          {areas.map((area, index) => {
+            const hasCase = !!area.name && cases.some((item) => item.admin_code === area.code || item.admin_name === area.name);
+            const active = !!area.code && selectedAdmin === area.code;
+            const toggle = () => onSelectAdmin(active ? "" : area.code, active ? "" : area.name);
+            // 南海诸岛界线没有名称，只画不选
+            const controls = area.name ? {
+              role: "button", tabIndex: 0, "aria-label": `${area.name}${hasCase ? "，有案例" : ""}`, "aria-pressed": active, onClick: toggle,
+              onKeyDown: (event: React.KeyboardEvent) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggle(); } },
+            } : { "aria-hidden": true as const };
+            return <path key={area.code || area.name} className="map-area" id={`${uid}-${index}`} d={area.d} data-case={hasCase} data-on={active} data-line={!area.name}
+              style={{ "--i": index } as CSSProperties} {...controls}>{area.name && <title>{area.name}</title>}</path>;
+          })}
+        </g>
+        <g className="regional-admin-labels" aria-hidden="true">
+          {labels.map((label) => <text key={label.code} data-case={label.hasCase} data-on={selectedAdmin === label.code} x={label.x} y={label.y}>{label.label}</text>)}
+        </g>
+        {scope === "CN" && <g className="sea-inset" aria-hidden="true">
+          <clipPath id={`${uid}-sea`}><rect x="886" y="436" width="104" height="172" rx="14" /></clipPath>
+          <rect x="886" y="436" width="104" height="172" rx="14" />
+          <g clipPath={`url(#${uid}-sea)`}><g transform={SEA}>{areas.map((area, index) => <use key={area.code || index} href={`#${uid}-${index}`} />)}</g></g>
+          <text x="938" y="600">南海诸岛</text>
+        </g>}
+        {scope === "US" && <g className="map-insets" aria-hidden="true"><path d="M34 452h196l26 40v112M256 520h120l22 30h84v54" /></g>}
+        <g className="case-leaders" aria-hidden="true">{geography.points.map((point, index) => {
+          const anchor = geography.anchors[index];
+          return Math.hypot(point.x - anchor.x, point.y - anchor.y) > 26 ? <line key={cases[index].id} x1={anchor.x} y1={anchor.y} x2={point.x} y2={point.y} /> : null;
+        })}</g>
+      </> : <g className="relation-field" aria-hidden="true">
+        {edges.map(({ relation, from, to }) => {
+          const a = points[from], b = points[to];
+          const on = relation.source === focus || relation.target === focus;
+          // 往画面中心略弯，直线叠在一起时也分得开
+          const mx = (a.x + b.x) / 2 + (500 - (a.x + b.x) / 2) * .16, my = (a.y + b.y) / 2 + (320 - (a.y + b.y) / 2) * .16;
+          return <g key={`${relation.source}-${relation.target}-${relation.label}`} data-on={on}>
+            <path d={`M${a.x} ${a.y}Q${mx} ${my} ${b.x} ${b.y}`} pathLength={1} />
+            {on && network.named && <text x={(a.x + 2 * mx + b.x) / 4} y={(a.y + 2 * my + b.y) / 4 + 4}>{relation.label}</text>}
+          </g>;
         })}
-      </svg>
+        {network.clusters.map((cluster) => <text key={cluster.code} className="relation-topic" x={cluster.x} y={cluster.y}>{cluster.label}<tspan dx="8">{cluster.count}</tspan></text>)}
+      </g>}
+    </svg>
 
-      <div className="regional-map-hit-layer">
-        {cases.map((item) => {
-          const anchor = mode === "geography"
-            ? projectPoint(scope, item.coordinates, item.admin_name)
-            : relationPoint(item);
-          const [offsetX, offsetY] = mode === "geography" ? caseOffset(cases, item) : [0, 0];
-          const point = { x: anchor.x + offsetX, y: anchor.y + offsetY };
-          return (
-            <button
-              type="button"
-              key={item.id}
-              className="regional-case-hit"
-              style={{ left: `${point.x / 10}%`, top: `${point.y / 6.2}%` }}
-              aria-label={`${item.short_title}，${item.city}，${item.status}`}
-              aria-pressed={item.id === selectedId}
-              onClick={() => onSelectCase(item.id)}
-            >
-              <MapPin size={13} />
-            </button>
-          );
-        })}
-      </div>
-
-      {scope === "US" && mode === "geography" && (
-        <div className="regional-map-insets" aria-hidden="true">
-          <span>ALASKA</span><span>HAWAII</span><span>PUERTO RICO</span>
-        </div>
-      )}
-      <div className="regional-map-scale" aria-hidden="true"><i /><span>{MAP_CONFIG[scope].title} · 行政区边界</span></div>
+    <div className="regional-map-hit-layer" data-focus={!!focus && relational}>
+      {cases.map((item, index) => {
+        const point = points[index];
+        const selected = item.id === selectedId;
+        return <button key={item.id} type="button" className={`regional-case-hit s-${progressTone(item.status_code)}`} aria-pressed={selected}
+          data-near={near.has(item.id)} data-named={relational && (network.named || near.has(item.id))}
+          style={{ left: `${point.x / VIEW.width * 100}%`, top: `${point.y / VIEW.height * 100}%`, "--i": Math.min(index, 30) } as CSSProperties}
+          aria-label={`${item.short_title}，${item.city}，${item.status}`} onClick={() => onSelectCase(item.id)}
+          onPointerEnter={() => setHover(item.id)} onPointerLeave={() => setHover("")} onFocus={() => setHover(item.id)} onBlur={() => setHover("")}>
+          <i /><small>{item.short_title}</small>
+          <span className="map-tip" data-side={tipSide(point, textWidth(`${item.short_title}${item.city}`, 16) + 90, points)}><b>{item.short_title}</b><em>{item.city} · {item.filed_year}</em></span>
+        </button>;
+      })}
     </div>
-  );
+  </div>;
 }

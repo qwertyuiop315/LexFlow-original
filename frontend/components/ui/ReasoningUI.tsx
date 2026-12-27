@@ -1,7 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { AlertCircle, Inbox, Loader2 } from "lucide-react";
+import { CircleAlert } from "lucide-react";
+import { Title, Trio } from "@/components/ui/Display";
+import { plainError } from "@/lib/api";
 import {
   formatEntityCode,
   normalizeProductStatus,
@@ -20,25 +22,23 @@ export function ReasoningStatusBadge({ status, label }: { status: ProductStatus 
   return <span className={`status-badge ${meta.className}`}>{label || meta.label}</span>;
 }
 
-export function PageHeading({ title, action }: { eyebrow?: string; title?: string; description?: string; action?: ReactNode }) {
-  return (
-    <header className="page-heading">
-      <div className="min-w-0">
-        {title && <h1>{title}</h1>}
-      </div>
-      {action && <div className="shrink-0">{action}</div>}
-    </header>
-  );
+export function PageHeading({ title, action }: { title?: string; action?: ReactNode }) {
+  return <header className="page-heading">
+    {title && <Title>{title}</Title>}
+    {action && <div className="acts">{action}</div>}
+  </header>;
 }
 
 export function LoadingState({ label = "正在读取案件数据" }: { label?: string }) {
-  return <div className="feedback-state"><Loader2 className="animate-spin text-court" size={18} /><span>{label}</span></div>;
+  return <div className="feedback-state" role="status"><Trio small /><span>{label}</span></div>;
 }
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
-  return <div className="feedback-state border-[var(--danger)] bg-[var(--danger-bg)] text-[var(--danger)]"><AlertCircle size={18} /><span className="flex-1">{message}</span>{onRetry && <button className="button-secondary" onClick={onRetry}>重新加载</button>}</div>;
+  return <div className="feedback-state is-error" role="alert"><CircleAlert /><span className="flex-1">{plainError(message)}</span>
+    {onRetry && <button type="button" className="btn sm" onClick={onRetry}>重新加载</button>}
+  </div>;
 }
 
-export function EmptyReasoningState({ title, action }: { title: string; description?: string; action?: ReactNode }) {
-  return <div className="empty-state"><Inbox size={20} /><div><div className="font-medium text-ink">{title}</div></div>{action}</div>;
+export function EmptyReasoningState({ title, action }: { title: string; action?: ReactNode }) {
+  return <div className="empty-state"><Trio quiet /><strong>{title}</strong>{action}</div>;
 }

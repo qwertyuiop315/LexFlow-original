@@ -1,28 +1,18 @@
 "use client";
 
-import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import {
-  ArrowLeftRight,
-  Bot,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Eye,
-  FileWarning,
-  ListChecks,
-  Pencil,
-  Plus,
-  ShieldCheck,
-  ShieldOff,
-  Trash2,
-} from "lucide-react";
+import { Fragment, type ReactNode, useEffect, useMemo, useState } from "react";
+import { Check, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { api, type DocumentItem, type RedactionItem, type RedactionRecord } from "@/lib/api";
 import { useConfirmation } from "@/components/ConfirmationProvider";
-import { EntityCode, ReasoningStatusBadge } from "@/components/ui/ReasoningUI";
-import { WorkflowStageActions } from "./shared";
+import { Nil, Pip } from "@/components/ui/Display";
+import { Seg } from "@/components/ui/Slide";
+import type { Tone } from "@/lib/tone";
+import { PanelNotes, useTransientNotice } from "./shared";
+import { StageFoot } from "./StepBoard";
+import "./redaction.css";
 
 type RedactionAction = RedactionItem["action"];
-type TextPane = "source" | "redacted";
+type DetectionMode = "REGEX_ONLY" | "REGEX_AND_LLM";
 
 const entityLabels: Record<string, string> = {
   "身份证": "身份证", "护照号码": "护照号码", "手机号": "手机号", "邮箱": "邮箱", "微信号": "微信号",
@@ -39,13 +29,7 @@ const riskLabels: Record<RedactionItem["risk_level"], string> = {
   CRITICAL: "极高风险", HIGH: "高风险", MEDIUM: "中风险", LOW: "低风险",
 };
 
-function redactionStatus(record: RedactionRecord) {
-  if (record.status === "failed") return "识别失败";
-  if (!record.source_current || ["stale", "superseded"].includes(record.status)) return "已过期";
-  if (record.status === "cancelled") return "已取消";
-  if (record.status === "confirmed") return "已确认";
-  return "待确认";
-}
+const riskTones: Record<RedactionItem["risk_level"], Tone> = { CRITICAL: "miss", HIGH: "miss", MEDIUM: "near", LOW: "none" };
 
 function formatError(error: unknown) {
   if (!(error instanceof Error)) return "操作未完成，请重试。";
@@ -62,156 +46,52 @@ function activeItems(items: RedactionItem[]) {
   return items.filter((item) => item.review_status !== "已移除");
 }
 
-/* ================================================================
-   Simplified text comparison view — used in the confirmed and
-   preview modes. Only shows the redacted text with highlighted
-   replacements. The source pane is kept but collapsed by default.
-   ================================================================ */
-function RedactedTextPreview({ text, items, onEntity }: { text: string; items: RedactionItem[]; onEntity: (item: RedactionItem) => void }) {
-  if (!text) return <p className="text-sm text-slate-400">暂无脱敏文本</p>;
-  const active = activeItems(items).filter((item) => item.action !== "keep" && item.replacement.trim());
-  if (!active.length) return <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">{text}</p>;
-
-  // Build a simple highlighted view
-  const segments: Array<{ type: "text" | "replacement"; content: string; item?: RedactionItem }> = [];
-  const sorted = [...active].sort((a, b) => a.start_offset - b.start_offset);
-  let cursor = 0;
-  for (const item of sorted) {
-    if (item.start_offset < cursor) continue;
-    if (item.start_offset > cursor) {
-      segments.push({ type: "text", content: text.slice(cursor, item.start_offset) });
-    }
-    segments.push({ type: "replacement", content: item.replacement, item });
-    cursor = item.end_offset;
-  }
-  if (cursor < text.length) {
-    segments.push({ type: "text", content: text.slice(cursor) });
-  }
-
-  return (
-    <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
-      {segments.map((seg, i) =>
-        seg.type === "replacement" ? (
-          <button key={i} type="button" className="rounded bg-[var(--mint-subtle)] px-0.5 font-medium text-[var(--mint)] hover:underline" onClick={() => seg.item && onEntity(seg.item)} title={`${entityLabels[seg.item!.entity_type] || seg.item!.entity_type} → ${seg.content}`}>
-            {seg.content}
-          </button>
-        ) : (
-          <span key={i}>{seg.content}</span>
-        )
-      )}
-    </p>
-  );
-}
-
-function RedactedHighlightedText({ text, items, focusedId, onEntity, register }: { text: string; items: RedactionItem[]; focusedId: number | null; onEntity: (item: RedactionItem) => void; register: (id: number, node: HTMLElement | null) => void }) {
-  const grouped = new Map<string, RedactionItem[]>();
-  activeItems(items).filter((item) => item.action !== "keep" && item.replacement.trim()).sort((left, right) => left.start_offset - right.start_offset).forEach((item) => grouped.set(item.replacement, [...(grouped.get(item.replacement) || []), item]));
-  const replacements = Array.from(grouped.keys()).sort((left, right) => right.length - left.length);
-  const replacementOccurrences = new Map<string, number>();
-  const nodes: ReactNode[] = [];
-  let cursor = 0; let occurrence = 0;
-  while (cursor < text.length) {
-    let nextIndex = -1; let nextReplacement = "";
-    for (const replacement of replacements) {
-      const index = text.indexOf(replacement, cursor);
-      if (index >= 0 && (nextIndex < 0 || index < nextIndex)) { nextIndex = index; nextReplacement = replacement; }
-    }
-    if (!nextReplacement || nextIndex < 0) { nodes.push(<Fragment key={`redacted-tail-${cursor}`}>{text.slice(cursor)}</Fragment>); break; }
-    if (nextIndex > cursor) nodes.push(<Fragment key={`redacted-plain-${cursor}`}>{text.slice(cursor, nextIndex)}</Fragment>);
-    const group = grouped.get(nextReplacement) || [];
-    const groupOccurrence = replacementOccurrences.get(nextReplacement) || 0;
-    const item = group[Math.min(groupOccurrence, group.length - 1)];
-    replacementOccurrences.set(nextReplacement, groupOccurrence + 1);
-    if (!item) break;
-    nodes.push(<button ref={(node) => register(item.id, node)} type="button" key={`replacement-${item.id}-${occurrence}`} onClick={() => onEntity(item)} className={`rounded bg-[var(--court-subtle)] px-1 font-medium text-[var(--court)] transition focus:outline-none focus:ring-2 focus:ring-[var(--warning)] ${focusedId === item.id ? "ring-2 ring-[var(--warning)]" : ""}`} title={`定位原文：${entityLabels[item.entity_type] || item.entity_type}`}>{item.replacement}</button>);
-    cursor = nextIndex + item.replacement.length; occurrence += 1;
-  }
-  if (!text.length) return null;
-  return <>{nodes}</>;
-}
-
-export function RedactionWorkspace({ caseId, rawFacts, documents, selectedDocumentId, onSelectedDocumentChange, refreshKey, onRecordsChange, onWorkspaceReload, onContinue }: { caseId: number; rawFacts: string; documents: DocumentItem[]; selectedDocumentId: number | null; onSelectedDocumentChange: (value: number | null) => void; refreshKey: number; onRecordsChange: (records: RedactionRecord[]) => void; onWorkspaceReload: () => Promise<boolean>; onContinue: () => void }) {
+/** 案件里每份材料的脱敏记录，以及对当前这份材料的操作。 */
+export function useRedaction({ caseId, rawFacts, documents, document, onWorkspaceReload }: {
+  caseId: number; rawFacts: string; documents: DocumentItem[]; document?: DocumentItem; onWorkspaceReload: () => Promise<boolean>;
+}) {
   const confirmAction = useConfirmation();
-  const readableDocuments = documents.filter((item) => Boolean(item.raw_text?.trim()));
   const [records, setRecords] = useState<RedactionRecord[]>([]);
-  const [selectedRecordId, setSelectedRecordId] = useState<number | null>(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const [showDetailReview, setShowDetailReview] = useState(false);
-  const [showSource, setShowSource] = useState(false);
-  const [editingItemId, setEditingItemId] = useState<number | null>(null);
-  const [manualStart, setManualStart] = useState(0);
-  const [manualEnd, setManualEnd] = useState(0);
-  const [manualType, setManualType] = useState("自定义敏感信息");
-  const [manualSearchText, setManualSearchText] = useState("");
-  const [manualReplacement, setManualReplacement] = useState("");
-  const [detectionMode, setDetectionMode] = useState<"REGEX_ONLY" | "REGEX_AND_LLM">("REGEX_ONLY");
+  const [notice, setNotice] = useTransientNotice(5000);
+  const [detectionMode, setDetectionMode] = useState<DetectionMode>("REGEX_ONLY");
 
-  const selectedDocument = readableDocuments.find((item) => item.id === selectedDocumentId) || readableDocuments[0];
-  const hasCaseFactsSource = documents.some((item) => ["inline_text", "case_raw_facts"].includes(item.storage_provider) && item.raw_text === rawFacts);
-  const documentRecords = useMemo(() => records.filter((item) => item.document_id === selectedDocument?.id).sort((left, right) => right.version - left.version), [records, selectedDocument?.id]);
-  const selectedRecord = documentRecords.find((item) => item.id === selectedRecordId) || documentRecords[0];
-  const confirmed = selectedRecord?.status === "confirmed" && selectedRecord.source_current;
-  const activeItemCount = selectedRecord ? activeItems(selectedRecord.items).length : 0;
-
-  // Risk summary
-  const riskSummary = useMemo(() => {
-    if (!selectedRecord) return { critical: 0, high: 0, medium: 0, low: 0, keep: 0, replaced: 0 };
-    const items = activeItems(selectedRecord.items);
-    return {
-      critical: items.filter((i) => i.risk_level === "CRITICAL").length,
-      high: items.filter((i) => i.risk_level === "HIGH").length,
-      medium: items.filter((i) => i.risk_level === "MEDIUM").length,
-      low: items.filter((i) => i.risk_level === "LOW").length,
-      keep: items.filter((i) => i.action === "keep").length,
-      replaced: items.filter((i) => i.action !== "keep").length,
-    };
-  }, [selectedRecord]);
-
-  const pendingRequiredItems = selectedRecord?.items.filter((item) => item.requires_confirmation && !["已确认", "已接受", "人工新增", "已保留", "已驳回"].includes(item.review_status)) || [];
-  const activeInvalidItems = selectedRecord?.items.filter((item) => item.action !== "keep" && !["已保留", "已驳回", "已移除"].includes(item.review_status) && (!item.replacement.trim() || item.replacement.includes("*"))) || [];
-  const groupedItems = useMemo(() => {
-    const groups = new Map<string, RedactionItem[]>();
-    selectedRecord?.items.forEach((item) => groups.set(item.entity_type, [...(groups.get(item.entity_type) || []), item]));
-    return Array.from(groups.entries());
-  }, [selectedRecord]);
+  const readable = Boolean(document?.raw_text?.trim());
+  const record = useMemo(() => records.filter((item) => item.document_id === document?.id).sort((left, right) => right.version - left.version || right.id - left.id)[0], [records, document?.id]);
+  const canAddCaseFacts = Boolean(rawFacts.trim()) && !documents.some((item) => ["inline_text", "case_raw_facts"].includes(item.storage_provider) && item.raw_text === rawFacts);
+  const invalidItems = record?.items.filter((item) => item.action !== "keep" && !["已保留", "已驳回", "已移除"].includes(item.review_status) && (!item.replacement.trim() || item.replacement.includes("*"))) || [];
+  const requiredItems = record?.items.filter((item) => item.requires_confirmation && !["已确认", "已接受", "人工新增", "已保留", "已驳回"].includes(item.review_status)) || [];
 
   async function loadRecords() {
     try {
       const response = await api<RedactionRecord[]>(`/cases/${caseId}/redactions`);
       setRecords(response);
-      onRecordsChange(response);
-      return response;
     } catch (requestError) {
       setError(formatError(requestError));
-      return [];
     }
   }
 
-  useEffect(() => { void loadRecords(); }, [caseId, refreshKey]);
-  useEffect(() => { if (!selectedDocumentId && readableDocuments[0]) onSelectedDocumentChange(readableDocuments[0].id); }, [onSelectedDocumentChange, readableDocuments, selectedDocumentId]);
-  useEffect(() => { setSelectedRecordId(null); setShowDetailReview(false); setShowSource(false); }, [selectedDocument?.id]);
-  useEffect(() => { if (selectedRecord) { setShowDetailReview(false); setShowSource(false); } }, [selectedRecord?.id, selectedRecord?.status]);
+  useEffect(() => { void loadRecords(); }, [caseId]);
+  useEffect(() => { setError(""); setNotice(""); }, [document?.id]);
 
   async function run(label: string, request: () => Promise<RedactionRecord>) {
     setBusy(label); setError(""); setNotice("");
     try {
-      const record = await request();
+      const updated = await request();
       await loadRecords();
       await onWorkspaceReload();
-      setSelectedRecordId(record.id);
       setNotice("脱敏版本已更新。");
-      return record;
+      return updated;
     } catch (requestError) { setError(formatError(requestError)); return null; }
     finally { setBusy(""); }
   }
 
-  async function detect(force = false) {
-    if (!selectedDocument) return;
+  async function detect() {
+    if (!document || !readable) return;
     await run("detect", () => api<RedactionRecord>(`/cases/${caseId}/redactions/detect`, {
       method: "POST",
-      body: JSON.stringify({ document_id: selectedDocument.id, force, detection_mode: detectionMode }),
+      body: JSON.stringify({ document_id: document.id, force: Boolean(record), detection_mode: detectionMode }),
     }));
   }
 
@@ -226,12 +106,12 @@ export function RedactionWorkspace({ caseId, rawFacts, documents, selectedDocume
   }
 
   async function updateItem(item: RedactionItem, change: Record<string, unknown>) {
-    if (!selectedRecord) return;
-    await run(`item:${item.id}`, () => api<RedactionRecord>(`/redactions/${selectedRecord.id}/items/${item.id}`, { method: "PATCH", body: JSON.stringify(change) }));
-    setEditingItemId(null);
+    if (!record) return;
+    await run(`item:${item.id}`, () => api<RedactionRecord>(`/redactions/${record.id}/items/${item.id}`, { method: "PATCH", body: JSON.stringify(change) }));
   }
+
   async function removeItem(item: RedactionItem) {
-    if (!selectedRecord) return;
+    if (!record) return;
     const confirmed = await confirmAction({
       title: "移除脱敏项？",
       description: `系统将不再替换这处${entityLabels[item.entity_type] || item.entity_type}信息。请确认该内容不需要在外发材料中隐藏。`,
@@ -239,260 +119,187 @@ export function RedactionWorkspace({ caseId, rawFacts, documents, selectedDocume
       tone: "destructive",
     });
     if (!confirmed) return;
-    await run(`item:${item.id}`, () => api<RedactionRecord>(`/redactions/${selectedRecord.id}/items/${item.id}`, { method: "DELETE" }));
-  }
-  async function addManualItem() {
-    if (!selectedRecord) return;
-    const result = await run("manual", () => api<RedactionRecord>(`/redactions/${selectedRecord.id}/items`, { method: "POST", body: JSON.stringify({ start_offset: Number(manualStart), end_offset: Number(manualEnd), entity_type: manualType, replacement: manualReplacement, action: manualType === "自然人姓名" || manualType === "企业名称" ? "consistent_alias" : "full_replace", confidence: 1, rule_code: "manual", review_status: "已接受" }) }));
-    if (result) { setManualStart(0); setManualEnd(0); setManualReplacement(""); }
+    await run(`item:${item.id}`, () => api<RedactionRecord>(`/redactions/${record.id}/items/${item.id}`, { method: "DELETE" }));
   }
 
-  async function confirmAndContinue() {
-    if (!selectedRecord || activeInvalidItems.length > 0 || !selectedRecord.source_current) return;
-    const result = await run("quick-apply", () => api<RedactionRecord>(`/redactions/${selectedRecord.id}/quick-apply`, { method: "POST" }));
-    if (result?.status === "confirmed") onContinue();
+  async function addItem(value: { start: number; end: number; type: string; replacement: string }) {
+    if (!record) return false;
+    return Boolean(await run("manual", () => api<RedactionRecord>(`/redactions/${record.id}/items`, { method: "POST", body: JSON.stringify({ start_offset: value.start, end_offset: value.end, entity_type: value.type, replacement: value.replacement, action: value.type === "自然人姓名" || value.type === "企业名称" ? "consistent_alias" : "full_replace", confidence: 1, rule_code: "manual", review_status: "已接受" }) })));
   }
 
-  if (!readableDocuments.length) return <div className="space-y-3"><div className="feedback-state border-[var(--warning)] bg-[var(--warning-bg)] text-[var(--warning)]"><FileWarning size={18} />请先上传并解析 TXT、PDF 或 DOCX 材料。</div>{rawFacts.trim() && <button className="button-secondary" type="button" disabled={Boolean(busy)} onClick={() => void addCaseFactsSource()}><ShieldCheck size={16} />将案件原始事实纳入脱敏</button>}</div>;
+  async function confirm() {
+    if (!record || invalidItems.length > 0 || !record.source_current) return false;
+    const result = await run("quick-apply", () => api<RedactionRecord>(`/redactions/${record.id}/quick-apply`, { method: "POST" }));
+    return result?.status === "confirmed";
+  }
 
-  return (
-    <section className="min-w-0 space-y-3" aria-label="材料脱敏工作区">
-      {/* Toolbar */}
-      <div className="redaction-toolbar redaction-command-bar">
-        <div className="min-w-0">
-          <div className="flex min-w-0 items-center gap-2">
-            <ShieldCheck size={18} className="shrink-0 text-[var(--mint)]" />
-            <h2 className="truncate text-sm font-semibold text-ink">{selectedDocument?.original_filename || selectedDocument?.filename}</h2>
-            {selectedRecord && <ReasoningStatusBadge status={redactionStatus(selectedRecord)} />}
-          </div>
+  async function cancel() {
+    if (record) await run("cancel", () => api<RedactionRecord>(`/redactions/${record.id}/cancel`, { method: "POST" }));
+  }
 
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <select className="max-w-56 rounded-md border border-line bg-white px-2.5 py-2 text-sm" value={selectedDocument?.id || ""} onChange={(event) => { onSelectedDocumentChange(Number(event.target.value)); setSelectedRecordId(null); }}>
-            {readableDocuments.map((item) => <option value={item.id} key={item.id}>{item.original_filename || item.filename}</option>)}
-          </select>
-          <select
-            className="rounded-md border border-line bg-white px-2.5 py-2 text-sm"
-            aria-label="敏感信息检测方式"
-            value={detectionMode}
-            onChange={(event) => setDetectionMode(event.target.value as "REGEX_ONLY" | "REGEX_AND_LLM")}
-          >
-            <option value="REGEX_ONLY">本地快速检测</option>
-            <option value="REGEX_AND_LLM">AI 增强检测</option>
-          </select>
-          {rawFacts.trim() && !hasCaseFactsSource && <button className="button-secondary" type="button" disabled={Boolean(busy)} onClick={() => void addCaseFactsSource()}><ShieldCheck size={16} />纳入原始事实</button>}
-          <WorkflowStageActions
-            busy={Boolean(busy)}
-            runLabel={selectedRecord ? "重新检测" : "检测敏感项"}
-            runDisabled={!selectedDocument}
-            onRun={() => { void detect(Boolean(selectedRecord)); }}
-            confirmLabel="确认脱敏并进入事实确认"
-            confirmedLabel="已确认，进入事实确认"
-            confirmDisabled={!selectedRecord || activeInvalidItems.length > 0 || !selectedRecord.source_current}
-            confirmed={Boolean(confirmed)}
-            confirmedAction
-            onConfirm={() => { if (confirmed) onContinue(); else void confirmAndContinue(); }}
-          />
-        </div>
-      </div>
-
-      {error && <div role="alert" className="feedback-state border-[var(--danger)] bg-[var(--danger-bg)] text-[var(--danger)]"><FileWarning size={17} />{error}</div>}
-      {notice && <div role="status" className="feedback-state border-[var(--mint)] bg-[var(--mint-subtle)] text-[var(--mint)]"><ShieldCheck size={17} />{notice}</div>}
-
-      {!selectedRecord ? (
-        <div className="empty-state"><ShieldOff size={21} /><div><div className="font-medium text-ink">尚未检测敏感信息</div></div><button className="button-primary" type="button" disabled={Boolean(busy)} onClick={() => void detect()}>开始检测</button></div>
-      ) : (
-        <>
-          {/* === SIMPLIFIED RISK SUMMARY CARD === */}
-          {!confirmed && (
-            <section className="workspace-card redaction-risk-console">
-              <div className="flex items-start gap-3">
-                <Bot size={20} className="mt-0.5 shrink-0 text-[var(--ai-600)]" />
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-semibold text-ink">敏感信息检测完成</h3>
-                  <p className="mt-1 text-sm text-slate-600">
-                    敏感信息 <strong>{activeItemCount}</strong> 处
-                    · {selectedRecord.detection_mode === "REGEX_AND_LLM" ? "AI 增强检测" : "本地规则检测"}
-                  </p>
-                  <div className="redaction-risk-grid">
-                    <RiskMetric label="极高风险" value={riskSummary.critical} tone="danger" />
-                    <RiskMetric label="高风险" value={riskSummary.high} tone="danger" />
-                    <RiskMetric label="中风险" value={riskSummary.medium} tone="warning" />
-                    <RiskMetric label="低风险" value={riskSummary.low} tone="neutral" />
-                    <RiskMetric label="已替换" value={riskSummary.replaced} tone="success" />
-                  </div>
-
-                  {/* Redacted preview */}
-                  <div className="redaction-document-preview">
-                    <div className="mb-2 text-xs font-semibold text-[var(--mint)]">脱敏后文本预览</div>
-                    <RedactedTextPreview text={selectedRecord.redacted_text} items={selectedRecord.items} onEntity={() => setShowDetailReview(true)} />
-                  </div>
-
-                  {/* Show source toggle */}
-                  <div className="mt-3">
-                    <button type="button" className="text-xs text-slate-500 underline" onClick={() => setShowSource((v) => !v)}>
-                      {showSource ? "收起原文对比" : "查看原文对比"}
-                    </button>
-                    {showSource && (
-                      <div className="mt-2 rounded-md border border-line bg-[var(--surface-subtle)] p-3">
-                        <div className="mb-1 text-xs font-semibold text-slate-500">原始文本（只读）</div>
-                        <p className="whitespace-pre-wrap text-sm leading-7 text-slate-600">{selectedDocument?.raw_text?.slice(0, 2000) || "无原文"}{(selectedDocument?.raw_text?.length || 0) > 2000 ? "…" : ""}</p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--ai-border)] pt-4">
-                <button className="button-secondary" type="button" onClick={() => setShowDetailReview((v) => !v)}>
-                  <ListChecks size={16} />{showDetailReview ? "收起详细审阅" : "逐项查看修改"}
-                </button>
-                {pendingRequiredItems.length > 0 && <span className="self-center text-xs text-[var(--warning)]">{pendingRequiredItems.length} 项需人工确认</span>}
-                {activeInvalidItems.length > 0 && <span className="self-center text-xs text-[var(--danger)]">{activeInvalidItems.length} 项替换值无效，请先修正</span>}
-              </div>
-            </section>
-          )}
-
-          {/* === CONFIRMED STATE === */}
-          {confirmed && (
-            <section className="workspace-card border-[var(--mint-border)] bg-[var(--mint-subtle)]">
-              <div className="flex items-start gap-3">
-                <ShieldCheck size={20} className="mt-0.5 shrink-0 text-[var(--mint)]" />
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-semibold text-ink">脱敏版本已确认</h3>
-                  <p className="mt-1 text-sm text-slate-600">敏感信息 <strong>{activeItemCount}</strong> 处</p>
-                  <div className="mt-3 rounded-md border border-[var(--mint-border)] bg-white p-4">
-                    <div className="mb-2 text-xs font-semibold text-[var(--mint)]">脱敏文本</div>
-                    <RedactedTextPreview text={selectedRecord.redacted_text} items={selectedRecord.items} onEntity={() => setShowDetailReview(true)} />
-                  </div>
-                  <p className="mt-3 text-xs text-slate-500">确认于 {selectedRecord.confirmed_at ? new Date(selectedRecord.confirmed_at).toLocaleString("zh-CN") : "未记录"}</p>
-                </div>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--mint-border)] pt-4">
-                <button className="button-secondary" type="button" onClick={() => void run("cancel", () => api<RedactionRecord>(`/redactions/${selectedRecord.id}/cancel`, { method: "POST" }))}>取消确认</button>
-                <button className="button-secondary" type="button" onClick={() => setShowDetailReview((v) => !v)}><ListChecks size={16} />{showDetailReview ? "收起详情" : "查看详情"}</button>
-              </div>
-            </section>
-          )}
-
-          {/* === DETAILED REVIEW (expandable) === */}
-          {showDetailReview && (
-            <section className="workspace-card">
-              <div className="flex items-center justify-between border-b border-line pb-3">
-                <h3 className="font-semibold text-ink">逐项审阅 · {activeItemCount} 条实体</h3>
-                <button className="button-ghost h-8 w-8 p-0" type="button" onClick={() => setShowDetailReview(false)}><ChevronUp size={16} /></button>
-              </div>
-
-              {/* Group summary */}
-              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {groupedItems.map(([type, items]) => (
-                  <div key={type} className="rounded-md border border-line bg-[var(--surface-subtle)] px-3 py-2">
-                    <div className="flex items-center justify-between text-sm font-medium text-ink">
-                      <span>{entityLabels[type] || type}</span>
-                      <span className="text-xs text-slate-500">{items.length} 项</span>
-                    </div>
-                    <p className="mt-1 text-xs text-slate-500">{items.filter((i) => ["已确认", "已接受"].includes(i.review_status)).length} 已接受</p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Per-item rows */}
-              <div className="mt-4 space-y-2 max-h-[500px] overflow-y-auto">
-                {selectedRecord.items.map((item) => (
-                  <RedactionItemRow key={item.id} item={item} editing={editingItemId === item.id} busy={Boolean(busy)} onEdit={() => setEditingItemId(item.id)} onCancel={() => setEditingItemId(null)} onUpdate={(change) => void updateItem(item, change)} onDelete={() => void removeItem(item)} />
-                ))}
-              </div>
-
-              {/* Manual add — find-and-replace style */}
-              <div className="mt-4 rounded-md border border-dashed border-line bg-white p-3">
-                <div className="flex items-center gap-2 text-sm font-medium text-ink"><Plus size={16} />人工新增敏感项</div>
-
-                <div className="mt-2 grid gap-2">
-                  <div className="flex gap-2">
-                    <input className="flex-1 rounded-md border border-line px-3 py-2 text-sm" value={manualSearchText} onChange={(e) => {
-                      setManualSearchText(e.target.value);
-                      const idx = (selectedDocument?.raw_text || "").indexOf(e.target.value);
-                      if (idx >= 0 && e.target.value.length > 0) {
-                        setManualStart(idx);
-                        setManualEnd(idx + e.target.value.length);
-                        setManualReplacement("【" + (manualType === "自然人姓名" ? "自然人" : manualType === "企业名称" ? "企业" : "敏感信息") + "_" + String(idx).slice(0, 3) + "】");
-                      }
-                    }} placeholder="搜索原文中的文字（自动填充位置）" />
-                    <select className="w-36 rounded-md border border-line px-2 py-2 text-sm" value={manualType} onChange={(e) => {
-                      setManualType(e.target.value);
-                      if (manualSearchText) {
-                        setManualReplacement("【" + (e.target.value === "自然人姓名" ? "自然人" : e.target.value === "企业名称" ? "企业" : "敏感信息") + "_" + String(manualStart).slice(0, 3) + "】");
-                      }
-                    }}>
-                      {Object.entries(entityLabels).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                    </select>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <input className="rounded-md border border-line px-3 py-2 text-sm" type="number" min="0" value={manualStart} onChange={(e) => setManualStart(Number(e.target.value))} placeholder="开始位置" />
-                    <input className="rounded-md border border-line px-3 py-2 text-sm" type="number" min="0" value={manualEnd} onChange={(e) => setManualEnd(Number(e.target.value))} placeholder="结束位置" />
-                  </div>
-                  <input className="rounded-md border border-line px-3 py-2 text-sm" value={manualReplacement} onChange={(e) => setManualReplacement(e.target.value)} placeholder="替换为（留空自动生成语义别名）" />
-                </div>
-                <button className="button-secondary mt-3" type="button" disabled={Boolean(busy)} onClick={() => void addManualItem()}><Plus size={16} />新增</button>
-              </div>
-            </section>
-          )}
-        </>
-      )}
-    </section>
-  );
+  return {
+    records, record, readable, busy, error, notice, detectionMode, setDetectionMode, canAddCaseFacts, invalidItems, requiredItems,
+    confirmed: Boolean(record && record.status === "confirmed" && record.source_current),
+    canConfirm: Boolean(record && !invalidItems.length && record.source_current),
+    detect, addCaseFactsSource, updateItem, removeItem, addItem, confirm, cancel,
+  };
 }
 
-function RedactionItemRow({ item, editing, busy, onEdit, onCancel, onUpdate, onDelete }: { item: RedactionItem; editing: boolean; busy: boolean; onEdit: () => void; onCancel: () => void; onUpdate: (change: Record<string, unknown>) => void; onDelete: () => void }) {
+type Redaction = ReturnType<typeof useRedaction>;
+
+/** 在脱敏后的文本里标出替换过的地方；点一处就去看这一项。 */
+function RedactedText({ text, items, onEntity }: { text: string; items: RedactionItem[]; onEntity: (item: RedactionItem) => void }) {
+  const grouped = new Map<string, RedactionItem[]>();
+  items.filter((item) => item.review_status !== "已移除" && item.action !== "keep" && item.replacement.trim())
+    .sort((left, right) => left.start_offset - right.start_offset)
+    .forEach((item) => grouped.set(item.replacement, [...(grouped.get(item.replacement) || []), item]));
+  const replacements = Array.from(grouped.keys()).sort((left, right) => right.length - left.length);
+  const seen = new Map<string, number>();
+  const nodes: ReactNode[] = [];
+  let cursor = 0;
+  while (cursor < text.length) {
+    let nextIndex = -1; let nextReplacement = "";
+    for (const replacement of replacements) {
+      const index = text.indexOf(replacement, cursor);
+      if (index >= 0 && (nextIndex < 0 || index < nextIndex)) { nextIndex = index; nextReplacement = replacement; }
+    }
+    if (!nextReplacement) break;
+    const group = grouped.get(nextReplacement) || [];
+    const order = seen.get(nextReplacement) || 0;
+    const item = group[Math.min(order, group.length - 1)];
+    seen.set(nextReplacement, order + 1);
+    nodes.push(<Fragment key={cursor}>{text.slice(cursor, nextIndex)}<button type="button" className="masked" title={`查看${entityLabels[item.entity_type] || item.entity_type}`} onClick={() => onEntity(item)}>{item.replacement}</button></Fragment>);
+    cursor = nextIndex + nextReplacement.length;
+  }
+  return <>{nodes}{text.slice(cursor)}</>;
+}
+
+/** 原文里标出要遮盖的位置。 */
+function SourceText({ text, items }: { text: string; items: RedactionItem[] }) {
+  const nodes: ReactNode[] = [];
+  let cursor = 0;
+  for (const item of items.filter((entry) => entry.review_status !== "已移除" && entry.action !== "keep").sort((a, b) => a.start_offset - b.start_offset)) {
+    if (item.start_offset < cursor || item.end_offset > text.length) continue;
+    nodes.push(<Fragment key={item.id}>{text.slice(cursor, item.start_offset)}<mark>{text.slice(item.start_offset, item.end_offset)}</mark></Fragment>);
+    cursor = item.end_offset;
+  }
+  return <>{nodes}{text.slice(cursor)}</>;
+}
+
+type View = "redacted" | "source" | "items";
+
+export function RedactionStage({ document, redaction }: { document: DocumentItem; redaction: Redaction }) {
+  const { record, busy, confirmed } = redaction;
+  const [view, setView] = useState<View>("redacted");
+  const [focusedId, setFocusedId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const items = record?.items.filter((item) => item.review_status !== "已移除") || [];
+  const replaced = items.filter((item) => item.action !== "keep").length;
+
+  useEffect(() => { setFocusedId(null); setEditingId(null); }, [record?.id, record?.status]);
+  useEffect(() => {
+    if (view === "items" && focusedId) window.document.getElementById(`redaction-item-${focusedId}`)?.scrollIntoView({ block: "center" });
+  }, [view, focusedId]);
+
+  const modePick = <select className="pick" aria-label="敏感信息检测方式" value={redaction.detectionMode} onChange={(event) => redaction.setDetectionMode(event.target.value as DetectionMode)}>
+    <option value="REGEX_ONLY">本地快速检测</option>
+    <option value="REGEX_AND_LLM">AI 增强检测</option>
+  </select>;
+
+  if (!redaction.readable) return <Nil title="这份材料还没有可用的文本" />;
+  if (!record) return <>
+    <PanelNotes problem={redaction.error} notice={redaction.notice} />
+    <Nil title="尚未检测敏感信息"><div className="acts">{modePick}<button className="button-primary" type="button" disabled={Boolean(busy)} onClick={() => void redaction.detect()}><Play />{busy === "detect" ? "正在检测" : "开始检测"}</button></div></Nil>
+  </>;
+
+  const risks = (["CRITICAL", "HIGH", "MEDIUM", "LOW"] as const).map((level) => [level, items.filter((item) => item.risk_level === level).length] as const);
+  return <>
+    <PanelNotes problem={redaction.error} notice={redaction.notice} />
+    <Seg label="查看方式" value={view} onChange={setView} options={[{ value: "redacted", label: "脱敏后" }, { value: "source", label: "原文" }, { value: "items", label: <>逐项审阅 <small>{items.length}</small></> }]} />
+    <div className="stage-cols">
+      {view === "items" ? <div className="stage-sec">
+        {items.length ? <ul className="masks">{items.map((item) => <RedactionItemRow key={item.id} item={item} focused={focusedId === item.id} editing={editingId === item.id} busy={Boolean(busy)}
+          onEdit={() => setEditingId(item.id)} onCancel={() => setEditingId(null)} onUpdate={(change) => void redaction.updateItem(item, change).then(() => setEditingId(null))} onDelete={() => void redaction.removeItem(item)} />)}</ul> : <p>没有检出敏感信息。</p>}
+        <ManualItem text={document.raw_text || ""} busy={Boolean(busy)} onAdd={redaction.addItem} />
+      </div> : <p className="quote tall">{view === "redacted"
+        ? <RedactedText text={record.redacted_text || "暂无脱敏文本"} items={items} onEntity={(item) => { setFocusedId(item.id); setView("items"); }} />
+        : <SourceText text={document.raw_text || "无原文"} items={items} />}</p>}
+      <aside className="note masks-sum">
+        <p className="big"><b>{items.length}</b><span>处敏感信息</span></p>
+        <ul>{risks.filter(([, count]) => count > 0).map(([level, count]) => <li key={level}><Pip tone={riskTones[level]} />{riskLabels[level]}<b>{count}</b></li>)}
+          <li><Pip tone="ok" />已替换<b>{replaced}</b></li></ul>
+        <p>{record.detection_mode === "REGEX_AND_LLM" ? "AI 增强检测" : "本地规则检测"}{confirmed && record.confirmed_at ? `，确认于 ${new Date(record.confirmed_at).toLocaleString("zh-CN")}` : ""}</p>
+        {!confirmed && redaction.requiredItems.length > 0 && <p><strong>{redaction.requiredItems.length} 项需人工确认</strong></p>}
+        {!confirmed && redaction.invalidItems.length > 0 && <p><strong>{redaction.invalidItems.length} 项替换值无效，请先修正</strong></p>}
+      </aside>
+    </div>
+    <StageFoot>
+      {modePick}
+      <button className="btn" type="button" disabled={Boolean(busy)} onClick={() => void redaction.detect()}><Play />{busy === "detect" ? "正在检测" : "重新检测"}</button>
+      {confirmed && <button className="btn quiet" type="button" disabled={Boolean(busy)} onClick={() => void redaction.cancel()}>取消确认</button>}
+    </StageFoot>
+  </>;
+}
+
+function aliasFor(type: string, position: number) {
+  return `【${type === "自然人姓名" ? "自然人" : type === "企业名称" ? "企业" : "敏感信息"}_${String(position).slice(0, 3)}】`;
+}
+
+/** 人工补一处：输入原文里的文字，位置和别名自动填好。 */
+function ManualItem({ text, busy, onAdd }: { text: string; busy: boolean; onAdd: (value: { start: number; end: number; type: string; replacement: string }) => Promise<boolean> }) {
+  const [search, setSearch] = useState("");
+  const [type, setType] = useState("自定义敏感信息");
+  const [start, setStart] = useState(0);
+  const [end, setEnd] = useState(0);
+  const [replacement, setReplacement] = useState("");
+  const missing = Boolean(search) && !text.includes(search);
+
+  function locate(value: string) {
+    setSearch(value);
+    const index = value ? text.indexOf(value) : -1;
+    if (index < 0) return;
+    setStart(index); setEnd(index + value.length); setReplacement(aliasFor(type, index));
+  }
+  async function add() {
+    if (!await onAdd({ start: Number(start), end: Number(end), type, replacement })) return;
+    setSearch(""); setStart(0); setEnd(0); setReplacement("");
+  }
+  return <details className="fold"><summary>人工新增敏感项</summary>
+    <div className="masks-add">
+      <label className="field wide"><span>原文中的文字</span><input value={search} onChange={(event) => locate(event.target.value)} />{missing && <small>原文里没有找到这段文字。</small>}</label>
+      <label className="field"><span>类型</span><select value={type} onChange={(event) => { setType(event.target.value); if (search) setReplacement(aliasFor(event.target.value, start)); }}>{Object.entries(entityLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+      <label className="field"><span>替换为</span><input value={replacement} onChange={(event) => setReplacement(event.target.value)} placeholder="留空自动生成别名" /></label>
+      <label className="field"><span>开始位置</span><input type="number" min="0" value={start} onChange={(event) => setStart(Number(event.target.value))} /></label>
+      <label className="field"><span>结束位置</span><input type="number" min="0" value={end} onChange={(event) => setEnd(Number(event.target.value))} /></label>
+      <button className="btn" type="button" disabled={busy || end <= start} onClick={() => void add()}><Plus />新增</button>
+    </div>
+  </details>;
+}
+
+function RedactionItemRow({ item, editing, focused, busy, onEdit, onCancel, onUpdate, onDelete }: { item: RedactionItem; editing: boolean; focused: boolean; busy: boolean; onEdit: () => void; onCancel: () => void; onUpdate: (change: Record<string, unknown>) => void; onDelete: () => void }) {
   const [replacement, setReplacement] = useState(item.replacement);
   const [entityType, setEntityType] = useState(item.entity_type);
   const [action, setAction] = useState<RedactionAction>(item.action);
   useEffect(() => { setReplacement(item.replacement); setEntityType(item.entity_type); setAction(item.action); }, [item]);
+  const label = entityLabels[item.entity_type] || item.entity_type;
 
-  return (
-    <div className="rounded-md border border-line bg-white p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium text-sm text-ink">{entityLabels[item.entity_type] || item.entity_type}</span>
-          <span className="badge-compact bg-[var(--ai-100)] text-[var(--ai-600)]">{Math.round(item.confidence * 100)}%</span>
-          <span className="badge-compact">{riskLabels[item.risk_level]}</span>
-          <span className="text-xs text-slate-500">{actionLabels[item.action]}</span>
-        </div>
-        <div className="flex gap-2">
-          {!editing ? (
-            <>
-              <button className="button-secondary px-2 py-1 text-xs" type="button" disabled={busy} onClick={() => onUpdate({ review_status: "已接受" })}>接受</button>
-              <button className="button-secondary px-2 py-1 text-xs" type="button" disabled={busy} onClick={() => onUpdate({ action: "keep", review_status: "已保留" })}>保留</button>
-              <button className="button-ghost h-7 w-7 p-0" type="button" disabled={busy} onClick={onEdit}><Pencil size={14} /></button>
-              <button className="button-ghost h-7 w-7 p-0 text-[var(--danger)]" type="button" disabled={busy} onClick={onDelete}><Trash2 size={14} /></button>
-            </>
-          ) : (
-            <>
-              <button className="button-secondary px-2 py-1 text-xs" type="button" onClick={onCancel}>取消</button>
-              <button className="button-primary px-2 py-1 text-xs" type="button" disabled={busy} onClick={() => onUpdate({ entity_type: entityType, replacement, action, review_status: "已接受" })}>保存</button>
-            </>
-          )}
-        </div>
-      </div>
-      {editing ? (
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          <select className="rounded-md border border-line px-2 py-1.5 text-xs" value={entityType} onChange={(e) => setEntityType(e.target.value)}>{Object.entries(entityLabels).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-          <select className="rounded-md border border-line px-2 py-1.5 text-xs" value={action} onChange={(e) => setAction(e.target.value as RedactionAction)}>{Object.entries(actionLabels).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-          <input className="rounded-md border border-line px-2 py-1.5 text-xs sm:col-span-2" value={replacement} onChange={(e) => setReplacement(e.target.value)} placeholder="替换文本" />
-        </div>
-      ) : (
-        <p className="mt-1 text-xs text-slate-600">替换：<span className="font-medium text-ink">{item.replacement || "（空）"}</span> · {item.review_status}{item.requires_confirmation ? " · 需确认" : ""}</p>
-      )}
+  return <li id={`redaction-item-${item.id}`} data-focused={focused}>
+    <Pip tone={riskTones[item.risk_level]} label={riskLabels[item.risk_level]} />
+    <div>
+      <p><strong>{label}</strong>{item.replacement || "（空）"}</p>
+      <small>{actionLabels[item.action]}，{item.review_status}{item.requires_confirmation ? "，需确认" : ""}，把握 {Math.round(item.confidence * 100)}%</small>
     </div>
-  );
-}
-
-function RiskMetric({ label, value, tone }: { label: string; value: number; tone: "danger" | "warning" | "neutral" | "success" }) {
-  return (
-    <div className="redaction-risk-metric" data-tone={tone}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-      <small>处</small>
-    </div>
-  );
+    {!editing && <div className="acts">
+      <button className="btn sm" type="button" disabled={busy} onClick={() => onUpdate({ review_status: "已接受" })}><Check />接受</button>
+      <button className="btn quiet sm" type="button" disabled={busy} onClick={() => onUpdate({ action: "keep", review_status: "已保留" })}>保留</button>
+      <button className="icon-button" type="button" aria-label={`修改这处${label}`} title="修改" disabled={busy} onClick={onEdit}><Pencil /></button>
+      <button className="icon-button" type="button" aria-label={`移除这处${label}`} title="移除" disabled={busy} onClick={onDelete}><Trash2 /></button>
+    </div>}
+    {editing && <div className="masks-add">
+      <label className="field"><span>类型</span><select value={entityType} onChange={(event) => setEntityType(event.target.value)}>{Object.entries(entityLabels).map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></label>
+      <label className="field"><span>处理方式</span><select value={action} onChange={(event) => setAction(event.target.value as RedactionAction)}>{Object.entries(actionLabels).map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></label>
+      <label className="field wide"><span>替换文本</span><input value={replacement} onChange={(event) => setReplacement(event.target.value)} /></label>
+      <div className="acts"><button className="btn main sm" type="button" disabled={busy} onClick={() => onUpdate({ entity_type: entityType, replacement, action, review_status: "已接受" })}>保存</button><button className="btn quiet sm" type="button" onClick={onCancel}>取消</button></div>
+    </div>}
+  </li>;
 }

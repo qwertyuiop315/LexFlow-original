@@ -9,7 +9,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { AlertTriangle, ShieldAlert, X } from "lucide-react";
+import { X } from "lucide-react";
+import { Pip } from "@/components/ui/Display";
 
 type ConfirmationOptions = {
   title: string;
@@ -90,35 +91,15 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
             aria-labelledby="confirmation-title"
             aria-describedby="confirmation-description"
           >
-            <div className={`confirmation-mark ${destructive ? "confirmation-mark-danger" : ""}`}>
-              {destructive ? <ShieldAlert size={20} /> : <AlertTriangle size={20} />}
-            </div>
-            <button
-              type="button"
-              className="confirmation-close"
-              aria-label="关闭确认窗口"
-              onClick={() => close(false)}
-            >
-              <X size={17} />
-            </button>
+            <button type="button" className="x" aria-label="关闭确认窗口" onClick={() => close(false)}><X /></button>
             <div className="confirmation-copy">
-              <h2 id="confirmation-title">{pending.title}</h2>
+              <h2 id="confirmation-title"><Pip tone={destructive ? "miss" : "near"} />{pending.title}</h2>
               <p id="confirmation-description">{pending.description}</p>
             </div>
-
-            {pending.requiredText && (
-              <label className="confirmation-verification">
-                <span>{pending.requiredTextLabel || `请输入“${pending.requiredText}”继续`}</span>
-                <input
-                  ref={verificationRef}
-                  value={verification}
-                  onChange={(event) => setVerification(event.target.value)}
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-              </label>
-            )}
-
+            {pending.requiredText && <label className="field">
+              <span>{pending.requiredTextLabel || `请输入“${pending.requiredText}”继续`}</span>
+              <input ref={verificationRef} value={verification} onChange={(event) => setVerification(event.target.value)} autoComplete="off" spellCheck={false} />
+            </label>}
             <div className="confirmation-actions">
               <button ref={cancelRef} type="button" className="button-secondary" onClick={() => close(false)}>
                 {pending.cancelLabel || "取消"}

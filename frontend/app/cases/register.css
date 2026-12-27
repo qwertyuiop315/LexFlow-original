@@ -1,0 +1,30 @@
+/* 案件管理：阶段卡片里摆案件色块，也可以切成表格。 */
+.register-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-bottom: 1rem; }
+.register-toolbar .find { flex: 0 1 22rem; }
+.register-switch { display: inline-flex; align-items: center; gap: .7rem; padding: 0 .4rem; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.register-summary { display: flex; align-items: center; gap: .3rem; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.register-layout { margin-left: auto; }
+.case-register .ban { margin-bottom: 1rem; }
+
+.stage-panels { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--gap); }
+.stage-panel { flex: var(--cols) 1 calc(var(--cols) * 14.4rem); min-width: min(16rem, 100%); padding: .85rem .8rem .9rem; border-radius: var(--r); }
+.stage-panel > h2 { display: flex; align-items: center; gap: .7rem; padding: .1rem .5rem .75rem; }
+.stage-panel > h2 small { color: var(--ink3); font: 400 max(1.05rem, 14px)/1 var(--sans); }
+.stage-panel .mixbar { width: 4.6rem; margin-left: auto; }
+.stage-panel .mixbar .draft { background: none; box-shadow: inset 0 0 0 1px var(--line2); }
+.stage-panel .tiles { grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: .55rem; }
+.stage-panel > .btn { margin: .6rem auto 0; display: flex; }
+
+.register-table { min-width: 56rem; table-layout: fixed; }
+.register-table tbody tr { cursor: pointer; }
+.register-table th:first-child { width: 38%; } .register-table th:nth-child(2) { width: 14%; } .register-table th:nth-child(3) { width: 17%; } .register-table th:last-child { width: 4.6rem; }
+.register-table td > a, .register-table td > span:not(.status-badge) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.register-table td > a:hover { color: var(--ok2); }
+.register-table small { display: block; overflow: hidden; margin-top: .15rem; color: var(--ink3); font-size: var(--t-sm); text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .register-toolbar .find { flex-basis: 100%; }
+  .register-toolbar .pick { flex: 1; max-width: none; }
+  .register-layout { margin-left: 0; }
+  .register-views { width: 100%; }
+}

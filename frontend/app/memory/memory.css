@@ -1,0 +1,4 @@
+/* 法律记忆：版式来自阅读台，这里只有检索框和标签。 */
+.memory-search { width: 18rem; }
+.memory-tags { display: flex; flex-wrap: wrap; gap: .45rem; } .memory-tags .chip { transition: background .2s; } .memory-tags .chip:hover { background: var(--fill2); }
+@media (max-width: 760px) { .memory-search { width: 100%; } }

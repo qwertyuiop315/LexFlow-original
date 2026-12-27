@@ -1,0 +1,50 @@
+/* 阅读台：左侧色块清单，当前项是白色纸条；右侧白卡片底下露出两张。 */
+.desk { display: grid; grid-template: minmax(0, 1fr) / minmax(21rem, 27rem) minmax(0, 1fr); gap: 1.6rem; height: max(30rem, calc(100svh - var(--top) - var(--rail) - 5.9rem)); }
+.desk-list { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; border-radius: var(--r-lg); overflow: hidden; animation: pour .8s var(--io) backwards; }
+.desk-count { padding: 1.5rem 1.75rem .9rem; font: 900 max(1.75rem, 20px)/1 var(--serif); }
+.desk-count b { font: 700 4.6rem/.8 var(--serif); letter-spacing: -.045em; }
+.desk-scroll { padding: 0 .75rem 1rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .5) transparent; }
+.desk-group { display: flex; align-items: baseline; gap: .5rem; padding: .95rem 1rem .4rem; font-weight: 600; } .desk-group small { opacity: .75; font-weight: 400; }
+.desk-scroll > section:first-child .desk-group { padding-top: .2rem; }
+.desk-item { position: relative; display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: .8rem; padding: .62rem 1rem .62rem .75rem; border-radius: 1.05rem; transition: background .25s, color .25s, box-shadow .25s; }
+.desk-item > i { display: grid; place-items: center; width: 2rem; height: 2rem; border: 2px solid currentColor; border-radius: 50%; font: 700 .98rem/1 var(--serif); }
+.desk-item > .pip { justify-self: center; width: 1rem; height: 1rem; }
+.desk-item > .s-none::before { box-shadow: inset 0 0 0 .15rem currentColor; opacity: .45; }
+.block-near .desk-item > .s-near::before { box-shadow: inset 0 0 0 .14rem #0f1014; }
+.desk-item small { display: block; opacity: .8; font-size: var(--t-sm); line-height: 1.35; }
+.desk-item h3 { font: 500 1rem/1.4 var(--sans); letter-spacing: 0; text-spacing-trim: trim-start; }
+.desk-item button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; } .desk-item button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.desk-item button:focus-visible { outline: none; } .desk-item:has(button:focus-visible) { box-shadow: inset 0 0 0 2px currentColor; }
+.desk-item:hover { background: rgba(255, 255, 255, .16); } .block-near .desk-item:hover { background: rgba(255, 255, 255, .4); }
+.desk-item[data-on="true"] { background: #fff; color: #0f1014; box-shadow: 0 .8rem 1.4rem -.9rem rgba(20, 22, 28, .6); }
+.desk-item[data-on="true"] > i { border-color: var(--ok); background: var(--ok); color: #fff; }
+
+.desk-stage { position: relative; min-width: 0; isolation: isolate; scroll-margin-top: calc(var(--top) + .5rem); }
+.desk-stage::before, .desk-stage::after { content: ""; position: absolute; z-index: -1; inset: auto 1.5rem -.6rem; height: 4rem; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--sh); }
+.desk-stage::after { z-index: -2; inset-inline: 3rem; bottom: -1.2rem; opacity: .8; }
+.desk-sheet { height: 100%; padding: 2.1rem 2.3rem 2.3rem; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--sh); overflow-y: auto; }
+.desk-sheet > * { animation: rise .6s var(--out) backwards; } .desk-sheet > :nth-child(2) { animation-delay: 50ms; } .desk-sheet > :nth-child(n+3) { animation-delay: 110ms; }
+.desk-sheet > .nil { height: 100%; }
+
+/* 阅读台里的内容 */
+.desk-head { display: flex; align-items: flex-start; gap: 1.5rem; }
+.desk-title { flex: 1; min-width: 0; font: 900 max(2.35rem, 25px)/1.22 var(--serif); letter-spacing: -.01em; text-wrap: pretty; text-spacing-trim: trim-start; }
+.desk-head > .chip { margin-top: .6rem; }
+.desk-meta { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; margin-top: .6rem; color: var(--ink3); }
+.desk-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 23rem); align-items: start; gap: 2rem 2.4rem; margin-top: 1.9rem; }
+.desk-body.wide { grid-template-columns: minmax(0, 1fr); }
+.desk-text { display: grid; gap: 1.7rem; min-width: 0; }
+.desk-text h2, .desk-text h3 { margin-bottom: .55rem; font: 900 max(1.35rem, 17px)/1.3 var(--serif); }
+.desk-text p { line-height: 1.8; } .desk-lead { font-size: max(1.35rem, 17px); line-height: 1.7 !important; text-wrap: pretty; }
+.desk-body > .note { min-height: 14rem; }
+
+@media (max-width: 1080px) {
+  .desk { grid-template: none / minmax(0, 1fr); height: auto; gap: 1rem; }
+  .desk-scroll { max-height: 23rem; }
+  .desk-sheet { height: auto; overflow: visible; }
+}
+@media (max-width: 760px) {
+  .desk-count { padding: 1.2rem 1.3rem .8rem; } .desk-count b { font-size: 3.6rem; }
+  .desk-sheet { padding: 1.4rem 1.25rem 1.6rem; } .desk-head { flex-direction: column-reverse; gap: .7rem; } .desk-head > .chip { margin: 0; }
+  .desk-body { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-top: 1.4rem; } .desk-body > .note { min-height: 0; }
+}

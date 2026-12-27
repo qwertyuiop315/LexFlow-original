@@ -1,0 +1,46 @@
+/* 仿声检测：波形本身就是结论，每一段染上自己的状态色。 */
+.audio .ev-board > * { min-height: var(--ev-h); }
+.wave-art { display: flex; align-items: center; justify-content: center; gap: .42rem; width: 100%; height: min(17rem, 80%); }
+.wave-art i { flex: 0 1 .62rem; height: calc(var(--h) * 100%); border-radius: 9rem; background: var(--none1); transition: transform .6s calc(var(--i) * 8ms) var(--back); }
+.wave-art [data-tone="ok"] { background: var(--ok); } .wave-art [data-tone="near"] { background: var(--near); } .wave-art [data-tone="miss"] { background: var(--miss); }
+.ev-drop:hover:not(:disabled) .wave-art i { transform: scaleY(1.22); } .ev-drop:hover:not(:disabled) .wave-art [data-tone="ok"] { background: #fff; }
+.ripple { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .22rem; padding: 0 9%; }
+.ripple i { flex: 0 1 .4rem; height: calc(var(--h) * 62%); border-radius: 9rem; background: var(--none); transition: background .3s calc(var(--i) * 10ms), transform .5s calc(var(--i) * 10ms) var(--back); }
+.ev-sample:hover:not(:disabled) .ripple i, .ev-sample[data-selected="true"] .ripple i { background: var(--ok); transform: scaleY(1.25); }
+
+.ev:not([data-state="idle"]) .ripple i:nth-child(n+13) { display: none; }
+
+.audio-stage .ev-head { padding-bottom: 0; }
+.wave { position: relative; flex: 1 1 12rem; min-height: 10rem; margin: .6rem 1.6rem 0; }
+.wave-bars { display: flex; align-items: center; gap: .18rem; height: 100%; }
+.wave-bars i { flex: 1 1 0; height: calc(var(--h) * 100%); min-height: .28rem; border-radius: 9rem; background: var(--none); transform-origin: center; animation: growy .7s calc(var(--i) * 4ms) var(--out) backwards; transition: height .7s calc(var(--i) * 3ms) var(--out), background .4s calc(var(--i) * 4ms), opacity .3s; }
+.wave-bars [data-tone="ok"] { background: var(--ok); } .wave-bars [data-tone="near"] { background: var(--near); } .wave-bars [data-tone="miss"] { background: var(--miss); }
+.wave-bars i[data-dim="true"]:not([data-on="true"]) { opacity: .26; }
+.wave[data-busy="true"] .wave-bars i { background: var(--ok); animation: wave-run 1.3s calc(var(--i) * 26ms) ease-in-out infinite; }
+@keyframes wave-run { 0%, 100% { opacity: .28; transform: scaleY(.7); } 45% { opacity: 1; transform: scaleY(1.06); } }
+.wave-head { position: absolute; top: -.3rem; bottom: -.3rem; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--ink); pointer-events: none; }
+.wave-head::before { content: ""; position: absolute; left: 50%; top: -.35rem; width: .8rem; height: .8rem; margin-left: -.4rem; border-radius: 50%; background: var(--ink); }
+.wave input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .wave input:disabled { cursor: default; }
+.wave:has(input:focus-visible) { outline: 2px solid var(--ok); outline-offset: .5rem; border-radius: .6rem; }
+.wave-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; padding: 1.1rem 1.6rem .9rem; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.wave-ctl > span b { color: var(--ink); font-size: var(--t-lg); } .wave-ctl .ev-keys { margin-left: auto; }
+.wave-play { display: grid; place-items: center; width: 3.3rem; height: 3.3rem; border: 0; border-radius: 50%; background: var(--ink); color: #fff; transition: background .25s, transform .45s var(--back); }
+.wave-play svg { width: 1.3rem; height: 1.3rem; fill: currentColor; } .wave-play:hover:not(:disabled) { background: var(--ok); transform: scale(1.07); } .wave-play:disabled { opacity: .3; }
+
+.audio-lane { display: grid; gap: .2rem; padding: .4rem 1.6rem 1.2rem; }
+.audio-cols { position: relative; display: flex; gap: .45rem; overflow-x: auto; padding-top: .3rem; }
+.audio-cols button { flex: 1 1 0; min-width: 3rem; max-width: 9rem; display: grid; gap: .35rem; justify-items: stretch; padding: 0; border: 0; background: none; text-align: center; }
+.audio-cols button > span { position: relative; display: flex; flex-direction: column; justify-content: end; height: 11rem; border-radius: 1rem; background: var(--sunk); overflow: hidden; transition: box-shadow .25s; }
+.audio-cols button i { display: block; height: max(.5rem, calc(var(--h) * 78%)); border-radius: .8rem; background: var(--none); transform-origin: bottom; animation: growy .8s calc(var(--i) * 45ms + .15s) var(--back) backwards; }
+.audio-cols [data-tone="ok"] i { background: var(--ok); } .audio-cols [data-tone="near"] i { background: var(--near); } .audio-cols [data-tone="miss"] i { background: var(--miss); }
+.audio-cols b { padding: .3rem 0; font-size: var(--t-lg); font-weight: 620; font-variant-numeric: tabular-nums; } .audio-cols small { color: var(--ink3); font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+.audio-cols button:hover:not(:disabled) > span { box-shadow: inset 0 0 0 2px var(--line2); } .audio-cols button > span::after { content: ""; position: absolute; inset: 0; border-radius: inherit; } .audio-cols button[aria-pressed="true"] > span::after { box-shadow: inset 0 0 0 .2rem var(--ink); } .audio-cols button[aria-pressed="true"] small { color: var(--ink); font-weight: 600; }
+.audio-cols.is-wait i { animation: ev-pulse 1.4s calc(var(--i) * 90ms) ease-in-out infinite; }
+.audio-read { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.1rem; min-height: 2rem; color: var(--ink2); } .audio-read b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1080px) { .audio .ev-board > * { min-height: 0; } }
+@media (max-width: 760px) {
+  .wave { flex-basis: 9rem; min-height: 9rem; margin-inline: 1.1rem; } .wave-bars { gap: 1px; } .wave-bars i:nth-child(2n) { display: none; }
+  .wave-ctl, .audio-lane { padding-inline: 1.1rem; } .wave-ctl .ev-keys { margin-left: 0; } .audio-cols button > span { height: 8.5rem; }
+  .wave-art { gap: .25rem; height: 9rem; } .ripple i:nth-child(n+19) { display: none; }
+}

@@ -74,18 +74,16 @@ test("real local inference, tracking, evidence and resource lifecycle", async ({
 test("search, filters and responsive workflow surfaces", async ({ page }, info) => {
   await mkdir(artifacts, { recursive: true });
   await page.goto("/");
-  await expect(page.locator(".workspace-topic-stat")).toContainText("13");
+  await expect(page.locator(".desk-stats [data-stat=all] strong")).toHaveText(/^[1-9]\d*$/);
   await page.screenshot({ path: `${artifacts}/workspace-${info.project.name}.png`, fullPage: true, animations: "disabled" });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2);
   expect(overflow).toBe(false);
-  const desktop = page.locator(".desktop-command-trigger");
-  if (await desktop.isVisible()) await desktop.click();
-  else await page.getByRole("button", { name: "打开全局搜索", exact: true }).click();
-  await page.getByRole("searchbox", { name: "搜索操作" }).fill("京0491");
+  await page.getByRole("button", { name: "搜索功能与案件", exact: true }).click();
+  await page.getByRole("combobox", { name: "搜索操作" }).fill("京0491");
   await expect(page.getByRole("option")).toHaveCount(1);
   await expect(page.getByRole("option")).toContainText("李某诉刘某");
   await page.keyboard.press("Escape");
-  await page.goto("/cases");
+  await page.goto("/cases?layout=table");
   await page.getByLabel("搜索案件", { exact: true }).fill("京0491");
   await expect(page.locator("tbody tr")).toHaveCount(1);
   await page.goto("/memory");

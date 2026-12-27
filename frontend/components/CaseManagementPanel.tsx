@@ -1,8 +1,15 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
-import { CalendarDays, Check, ClipboardList, Plus, Save } from "lucide-react";
+import "./case-management.css";
+import { type CSSProperties, FormEvent, useEffect, useState } from "react";
+import { Check, Plus, Save } from "lucide-react";
 import { api, apiErrorMessage, CaseItem, FollowUp, TodoItem, WorkRecord } from "@/lib/api";
+import { Nil } from "@/components/ui/Display";
+import { Seg } from "@/components/ui/Slide";
+
+const CASE_TYPES = ["劳动仲裁", "劳动诉讼", "咨询事项"];
+const STAGES = ["材料收集", "法律分析", "文书准备", "已立案", "庭审准备", "结案归档"];
+type Tab = "todos" | "follow" | "records" | "info";
 
 type Props = {
   caseItem: CaseItem;
@@ -16,6 +23,7 @@ export function CaseManagementPanel({ caseItem, onUpdated }: Props) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState("");
+  const [tab, setTab] = useState<Tab>("todos");
   const [management, setManagement] = useState(managementValues(caseItem));
   const [todo, setTodo] = useState({ title: "", due_date: "", priority: "普通" });
   const [record, setRecord] = useState("");
@@ -104,85 +112,93 @@ export function CaseManagementPanel({ caseItem, onUpdated }: Props) {
     });
   }
 
+  const locked = Boolean(busy);
+  const open = todos.filter((item) => !item.completed).length;
+  const closed = todos.length - open;
+  const most = Math.max(open, closed, 1);
+
   return (
-    <section className="card p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="font-semibold text-ink">案件管理</h2>
+    <section className="case-manage" aria-labelledby="case-manage-title">
+      <header>
+        <h2 id="case-manage-title">案件管理</h2>
+        <Seg small label="案件管理内容" value={tab} onChange={setTab} options={[
+          { value: "todos", label: <>待办<small>{open}</small></> },
+          { value: "follow", label: "跟进" },
+          { value: "records", label: "工作记录" },
+          { value: "info", label: "登记信息" },
+        ]} />
+      </header>
 
+      <div className="manage-top">
+        <div className="note">
+          <h3>下一步</h3>
+          <p>{caseItem.next_action || "还没有写"}</p>
+          <span className="chip ink">下次跟进 {caseItem.next_follow_up_at || "未设置"}</span>
         </div>
-        <div className="flex items-center gap-2 text-sm text-court"><CalendarDays size={16} />下次跟进：{caseItem.next_follow_up_at || "未设置"}</div>
+        <div className="card manage-bars" role="img" aria-label={`待办 ${open} 项，已完成 ${closed} 项`}>
+          <span style={{ "--h": open / most } as CSSProperties}><b>{open}</b><i className="s-near" />待办</span>
+          <span style={{ "--h": closed / most } as CSSProperties}><b>{closed}</b><i className="s-ok" />已完成</span>
+        </div>
       </div>
 
-      {error && <div role="alert" className="mt-4 border-l-2 border-amber-500 pl-3 text-sm text-slate-600">{error}</div>}
-      {notice && <div role="status" className="mt-4 border-l-2 border-[var(--mint)] pl-3 text-sm text-[var(--mint)]">{notice}</div>}
+      {error && <div role="alert" className="ban bad">{error}</div>}
+      {notice && <div role="status" className="ban ok">{notice}</div>}
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-[1.05fr_0.95fr]">
-        <form onSubmit={saveManagement} className="space-y-3">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="案件编号" value={management.case_no} onChange={(value) => setManagement({ ...management, case_no: value })} />
-            <Field label="承办人" value={management.handler} onChange={(value) => setManagement({ ...management, handler: value })} />
-            <Select label="案件类型" value={management.case_type} onChange={(value) => setManagement({ ...management, case_type: value })} options={["劳动仲裁", "劳动诉讼", "咨询事项"]} />
-            <Select label="当前阶段" value={management.stage} onChange={(value) => setManagement({ ...management, stage: value })} options={["材料收集", "法律分析", "文书准备", "已立案", "庭审准备", "结案归档"]} />
-            <Field label="下次跟进日期" type="date" value={management.next_follow_up_at} onChange={(value) => setManagement({ ...management, next_follow_up_at: value })} />
-            <Field label="下一步行动" value={management.next_action} onChange={(value) => setManagement({ ...management, next_action: value })} />
-            <label className="block sm:col-span-2"><span className="text-xs font-medium text-slate-600">诉讼请求</span><textarea className="mt-1 min-h-20 w-full rounded-md border border-line px-3 py-2 text-sm" value={management.claims} onChange={(event) => setManagement({ ...management, claims: event.target.value })} /></label>
-            <label className="block sm:col-span-2"><span className="text-xs font-medium text-slate-600">抗辩与反请求</span><textarea className="mt-1 min-h-20 w-full rounded-md border border-line px-3 py-2 text-sm" value={management.defenses} onChange={(event) => setManagement({ ...management, defenses: event.target.value })} /></label>
-            <label className="block sm:col-span-2"><span className="text-xs font-medium text-slate-600">程序阶段</span><input className="mt-1 w-full rounded-md border border-line px-3 py-2 text-sm" value={management.procedural_posture} onChange={(event) => setManagement({ ...management, procedural_posture: event.target.value })} /></label>
-          </div>
-          <button className="button-secondary" type="submit" disabled={Boolean(busy)}><Save size={15} />{busy === "management" ? "保存中" : "保存管理信息"}</button>
+      <div className="card manage-panel" hidden={tab !== "todos"}>
+        {todos.length ? <ul className="manage-todos">
+          {todos.map((item) => <li key={item.id}><label data-done={item.completed}>
+            <input type="checkbox" checked={item.completed} disabled={locked} onChange={() => void toggleTodo(item)} />
+            <span>{item.title}</span>
+            <small>{item.due_date || "未设日期"}</small>
+            <em className={`chip ${PRIORITY[item.priority] || ""}`}>{item.priority}</em>
+          </label></li>)}
+        </ul> : <Nil title="没有待办" />}
+        <form onSubmit={addTodo} className="manage-add">
+          <input className="in" aria-label="待办事项" placeholder="新增待办事项" value={todo.title} onChange={(event) => setTodo({ ...todo, title: event.target.value })} />
+          <input className="in" type="date" aria-label="截止日期" value={todo.due_date} onChange={(event) => setTodo({ ...todo, due_date: event.target.value })} />
+          <select className="in" aria-label="优先级" value={todo.priority} onChange={(event) => setTodo({ ...todo, priority: event.target.value })}><option>高</option><option>普通</option><option>低</option></select>
+          <button className="button-primary" type="submit" title="新增待办" disabled={locked}><Plus />新增</button>
         </form>
-
-        <div className="border-l-0 border-line xl:border-l xl:pl-5">
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="text-sm font-semibold text-ink">待办提醒</h3>
-            <span className="text-xs text-slate-500">未完成 {todos.filter((item) => !item.completed).length} 项</span>
-          </div>
-          <div className="mt-3 space-y-2">
-            {todos.map((item) => (
-              <label key={item.id} className="flex items-start gap-3 rounded-md border border-line px-3 py-2 text-sm">
-                <input type="checkbox" className="mt-0.5 h-4 w-4 accent-court" checked={item.completed} disabled={Boolean(busy)} onChange={() => void toggleTodo(item)} />
-                <span className={item.completed ? "flex-1 text-slate-400 line-through" : "flex-1 text-ink"}>{item.title}</span>
-                <span className={`shrink-0 text-xs ${priorityClass(item.priority)}`}>{item.due_date || "未设日期"} · {item.priority}</span>
-              </label>
-            ))}
-          </div>
-          <form onSubmit={addTodo} className="mt-3 grid gap-2 sm:grid-cols-[1fr_132px_76px_auto]">
-            <input className="rounded-md border border-line px-3 py-2 text-sm" placeholder="新增待办事项" value={todo.title} onChange={(e) => setTodo({ ...todo, title: e.target.value })} />
-            <input type="date" className="rounded-md border border-line px-3 py-2 text-sm" value={todo.due_date} onChange={(e) => setTodo({ ...todo, due_date: e.target.value })} />
-            <select className="rounded-md border border-line bg-white px-2 py-2 text-sm" value={todo.priority} onChange={(e) => setTodo({ ...todo, priority: e.target.value })}><option>高</option><option>普通</option><option>低</option></select>
-            <button className="button-primary" type="submit" title="新增待办" disabled={Boolean(busy)}><Plus size={16} /></button>
-          </form>
-        </div>
       </div>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-2">
-        <div className="border-t border-line pt-5">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-ink"><ClipboardList size={16} />工作记录</h3>
-          <form onSubmit={addRecord} className="mt-3">
-            <textarea className="min-h-24 w-full rounded-md border border-line px-3 py-2 text-sm" placeholder="记录已完成的沟通、材料核验或法律研究工作" value={record} onChange={(e) => setRecord(e.target.value)} />
-            <button className="button-secondary mt-2" type="submit" disabled={Boolean(busy)}><Plus size={15} />{busy === "record" ? "保存中" : "新增记录"}</button>
-          </form>
-          <RecordList items={records} />
-        </div>
+      <div className="card manage-panel" hidden={tab !== "follow"}>
+        <form onSubmit={addFollowUp} className="manage-form">
+          <Area wide label="这次的进展" placeholder="沟通、进展或风险变化" value={followUp.progress} onChange={(value) => setFollowUp({ ...followUp, progress: value })} />
+          <Select label="更新阶段" value={followUp.stage} onChange={(value) => setFollowUp({ ...followUp, stage: value })} options={STAGES} />
+          <Field label="下次跟进日期" type="date" value={followUp.follow_up_at} onChange={(value) => setFollowUp({ ...followUp, follow_up_at: value })} />
+          <Field wide label="下一步行动" value={followUp.next_action} onChange={(value) => setFollowUp({ ...followUp, next_action: value })} />
+          <button className="button-primary" type="submit" disabled={locked}><Check />{busy === "follow-up" ? "保存中" : "保存跟进"}</button>
+        </form>
+        <Timeline items={followUps.slice(0, 4).map((item) => ({ id: item.id, text: item.progress, note: `${item.stage || "未更新阶段"} · 下次跟进 ${item.follow_up_at || "未设置"}` }))} />
+      </div>
 
-        <div className="border-t border-line pt-5">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-ink"><Check size={16} />案件跟进</h3>
-          <form onSubmit={addFollowUp} className="mt-3 space-y-2">
-            <textarea className="min-h-24 w-full rounded-md border border-line px-3 py-2 text-sm" placeholder="记录本次沟通、进展或风险变化" value={followUp.progress} onChange={(e) => setFollowUp({ ...followUp, progress: e.target.value })} />
-            <div className="grid gap-2 sm:grid-cols-2">
-              <Select label="更新阶段" value={followUp.stage} onChange={(value) => setFollowUp({ ...followUp, stage: value })} options={["材料收集", "法律分析", "文书准备", "已立案", "庭审准备", "结案归档"]} />
-              <Field label="下次跟进日期" type="date" value={followUp.follow_up_at} onChange={(value) => setFollowUp({ ...followUp, follow_up_at: value })} />
-            </div>
-            <Field label="下一步行动" value={followUp.next_action} onChange={(value) => setFollowUp({ ...followUp, next_action: value })} />
-            <button className="button-primary" type="submit" disabled={Boolean(busy)}><Check size={15} />{busy === "follow-up" ? "保存中" : "保存跟进"}</button>
-          </form>
-          <FollowUpList items={followUps} />
-        </div>
+      <div className="card manage-panel" hidden={tab !== "records"}>
+        <form onSubmit={addRecord} className="manage-form">
+          <Area wide label="工作记录" placeholder="已完成的沟通、材料核验或法律研究" value={record} onChange={setRecord} />
+          <button className="button-primary" type="submit" disabled={locked}><Plus />{busy === "record" ? "保存中" : "新增记录"}</button>
+        </form>
+        <Timeline items={records.slice(0, 4).map((item) => ({ id: item.id, text: item.content, note: formatDate(item.created_at) }))} />
+      </div>
+
+      <div className="card manage-panel" hidden={tab !== "info"}>
+        <form onSubmit={saveManagement} className="manage-form">
+          <Field label="案件编号" value={management.case_no} onChange={(value) => setManagement({ ...management, case_no: value })} />
+          <Field label="承办人" value={management.handler} onChange={(value) => setManagement({ ...management, handler: value })} />
+          <Select label="案件类型" value={management.case_type} onChange={(value) => setManagement({ ...management, case_type: value })} options={CASE_TYPES} />
+          <Select label="当前阶段" value={management.stage} onChange={(value) => setManagement({ ...management, stage: value })} options={STAGES} />
+          <Field label="下次跟进日期" type="date" value={management.next_follow_up_at} onChange={(value) => setManagement({ ...management, next_follow_up_at: value })} />
+          <Field label="程序阶段" value={management.procedural_posture} onChange={(value) => setManagement({ ...management, procedural_posture: value })} />
+          <Field wide label="下一步行动" value={management.next_action} onChange={(value) => setManagement({ ...management, next_action: value })} />
+          <Area label="诉讼请求" value={management.claims} onChange={(value) => setManagement({ ...management, claims: value })} />
+          <Area label="抗辩与反请求" value={management.defenses} onChange={(value) => setManagement({ ...management, defenses: value })} />
+          <button className="button-primary" type="submit" disabled={locked}><Save />{busy === "management" ? "保存中" : "保存管理信息"}</button>
+        </form>
       </div>
     </section>
   );
 }
+
+const PRIORITY: Record<string, string> = { 高: "miss", 普通: "near" };
 
 function managementValues(caseItem: CaseItem) {
   return {
@@ -198,24 +214,25 @@ function managementValues(caseItem: CaseItem) {
   };
 }
 
-function Field({ label, value, onChange, type = "text" }: { label: string; value: string; onChange: (value: string) => void; type?: string }) {
-  return <label className="block"><span className="text-xs font-medium text-slate-600">{label}</span><input type={type} className="mt-1 w-full rounded-md border border-line px-3 py-2 text-sm" value={value} onChange={(e) => onChange(e.target.value)} /></label>;
+type InputProps = { label: string; value: string; onChange: (value: string) => void; wide?: boolean };
+
+function Field({ label, value, onChange, wide, type = "text" }: InputProps & { type?: string }) {
+  return <label className={`field ${wide ? "wide" : ""}`}><span>{label}</span><input type={type} value={value} onChange={(event) => onChange(event.target.value)} /></label>;
 }
 
-function Select({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: string[] }) {
-  return <label className="block"><span className="text-xs font-medium text-slate-600">{label}</span><select className="mt-1 w-full rounded-md border border-line bg-white px-3 py-2 text-sm" value={value} onChange={(e) => onChange(e.target.value)}>{options.map((item) => <option key={item}>{item}</option>)}</select></label>;
+function Area({ label, value, onChange, wide, placeholder }: InputProps & { placeholder?: string }) {
+  return <label className={`field ${wide ? "wide" : ""}`}><span>{label}</span><textarea placeholder={placeholder} value={value} onChange={(event) => onChange(event.target.value)} /></label>;
 }
 
-function RecordList({ items }: { items: WorkRecord[] }) {
-  return <div className="mt-4 space-y-3">{items.slice(0, 4).map((item) => <div key={item.id} className="border-l-2 border-court pl-3 text-sm"><div className="text-slate-700">{item.content}</div><div className="mt-1 text-xs text-slate-500">{formatDate(item.created_at)}</div></div>)}</div>;
+function Select({ label, value, onChange, options }: InputProps & { options: string[] }) {
+  // 案件里已有的值不在预设里时也列出来，避免显示成别的选项
+  const all = value && !options.includes(value) ? [value, ...options] : options;
+  return <label className="field"><span>{label}</span><select value={value} onChange={(event) => onChange(event.target.value)}>{all.map((item) => <option key={item}>{item}</option>)}</select></label>;
 }
 
-function FollowUpList({ items }: { items: FollowUp[] }) {
-  return <div className="mt-4 space-y-3">{items.slice(0, 4).map((item) => <div key={item.id} className="border-l-2 border-mint pl-3 text-sm"><div className="text-slate-700">{item.progress}</div><div className="mt-1 text-xs text-slate-500">{item.stage || "未更新阶段"} · 下次跟进 {item.follow_up_at || "未设置"}</div></div>)}</div>;
-}
-
-function priorityClass(priority: string) {
-  return priority === "高" ? "text-rose-600" : priority === "低" ? "text-slate-400" : "text-amber-600";
+function Timeline({ items }: { items: { id: number; text: string; note: string }[] }) {
+  if (!items.length) return null;
+  return <ol className="manage-line">{items.map((item) => <li key={item.id}><p>{item.text}</p><small>{item.note}</small></li>)}</ol>;
 }
 
 function formatDate(value: string) {

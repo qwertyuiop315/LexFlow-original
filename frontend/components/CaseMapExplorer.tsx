@@ -2,28 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Activity,
-  ArrowLeft,
-  ArrowUpRight,
-  BookOpenCheck,
-  Check,
-  ChevronRight,
-  CircleDot,
-  Copy,
-  ExternalLink,
-  Filter,
-  GitBranch,
-  Globe2,
-  Plus,
-  Radio,
-  RefreshCw,
-  Scale,
-  Search,
-  ShieldAlert,
-  X,
-} from "lucide-react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Plus, RefreshCw, Scale, Search, X } from "lucide-react";
 import {
   api,
   type AICaseMapCase,
@@ -32,52 +12,19 @@ import {
   type AICaseMapRelation,
   type AICaseMapUpdate,
 } from "@/lib/api";
-import {
-  RegionalAdminMap,
-  type CaseMapDisplayMode,
-  type CaseMapRegionScope,
-} from "@/components/RegionalAdminMap";
+import { RegionalAdminMap, displayAdminName, type CaseMapDisplayMode, type CaseMapRegionScope } from "@/components/RegionalAdminMap";
+import { CASE_PROGRESS, progressTone } from "@/components/case-map/geometry";
+import { Count, Nil, Pip, Title } from "@/components/ui/Display";
+import { ErrorState, LoadingState } from "@/components/ui/ReasoningUI";
+import { Seg } from "@/components/ui/Slide";
 
-const REGION_CONFIG: Record<CaseMapRegionScope, {
-  route: string;
-  eyebrow: string;
-  title: string;
-  description: string;
-  regions: Set<string>;
-  administration: string;
-}> = {
-  CN: {
-    route: "/ai-case-map/china",
-    eyebrow: "CHINA / PROVINCIAL JURISDICTIONS",
-    title: "中国 AI 法律案例地图",
-    description: "版权、人格权、合成媒体与平台责任。",
-    regions: new Set(["CN"]),
-    administration: "35 个省级行政区",
-  },
-  US: {
-    route: "/ai-case-map/united-states",
-    eyebrow: "UNITED STATES / FEDERAL DISTRICTS",
-    title: "美国 AI 法律案例地图",
-    description: "训练数据、新闻、图像、代码与音乐。",
-    regions: new Set(["US"]),
-    administration: "50 州、特区与属地",
-  },
-  EUROPE: {
-    route: "/ai-case-map/europe",
-    eyebrow: "EUROPE / NATIONAL & EU LAYER",
-    title: "欧洲 AI 法律案例地图",
-    description: "欧洲裁判、监管与跨境训练。",
-    regions: new Set(["UK", "DE", "EU"]),
-    administration: "欧洲国家与欧盟层级",
-  },
+const REGION_CONFIG: Record<CaseMapRegionScope, { title: string; regions: Set<string>; unit: string }> = {
+  CN: { title: "中国 AI 法律案例地图", regions: new Set(["CN"]), unit: "个省市" },
+  US: { title: "美国 AI 法律案例地图", regions: new Set(["US"]), unit: "个州" },
+  EUROPE: { title: "欧洲 AI 法律案例地图", regions: new Set(["UK", "DE", "EU"]), unit: "个国家" },
 };
 
-const STATUS_LABELS: Record<string, string> = {
-  all: "全部进展",
-  decided: "已有裁判",
-  ongoing: "程序推进",
-  regulatory: "规则实施",
-};
+const UPDATE_KINDS: Record<AICaseMapUpdate["kind"], string> = { regulatory: "监管", procedure: "程序", analysis: "解析", holding: "裁判", evidence: "取证" };
 
 // Minimum cases to run a meaningful side-by-side; hard cap to keep the table
 // readable on a desktop research view.
@@ -86,7 +33,7 @@ const MAX_COMPARE = 4;
 
 // Each comparison row is bound to a real catalog field. Dimensions without a
 // dedicated source field (支持或不利立场 / 可区分点) are derived transparently and
-// fall back to an honest "暂无此项记录" placeholder rather than inventing content.
+// fall back to an honest "没有这项记录" placeholder rather than inventing content.
 type CompareDimensionKey = "facts" | "status" | "question" | "holding" | "position" | "distinguish";
 const COMPARE_DIMENSIONS: Array<{ key: CompareDimensionKey; label: string; source: string }> = [
   { key: "facts", label: "事实", source: "已核事实" },
@@ -167,21 +114,8 @@ function parseCompareParam(raw: string | null): string[] {
   return Array.from(seen);
 }
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("zh-CN", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  }).format(new Date(`${value.slice(0, 10)}T00:00:00`));
-}
-
 function formatClock(value: string) {
-  if (!value) return "等待首次同步";
-  return new Intl.DateTimeFormat("zh-CN", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).format(new Date(value));
+  return value ? new Date(value).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "";
 }
 
 function caseMatches(
@@ -202,7 +136,7 @@ function caseMatches(
 export function CaseMapExplorer({ scope }: { scope: CaseMapRegionScope }) {
   // useSearchParams needs a Suspense boundary during Next 15 prerendering.
   return (
-    <Suspense fallback={<div className="case-map-page regional-case-map-page"><div className="case-map-loading"><span /><strong>正在加载地图</strong></div></div>}>
+    <Suspense fallback={<LoadingState label="正在加载地图" />}>
       <CaseMapExplorerInner scope={scope} />
     </Suspense>
   );
@@ -312,7 +246,7 @@ function CaseMapExplorerInner({ scope }: { scope: CaseMapRegionScope }) {
     const frame = requestAnimationFrame(() => {
       const dossier = document.getElementById("dossier");
       dossier?.focus({ preventScroll: true });
-      dossier?.scrollIntoView({ block: "start", behavior: "instant" });
+      dossier?.scrollIntoView({ block: "nearest", behavior: "instant" });
       focusDossier.current = false;
     });
     return () => cancelAnimationFrame(frame);
@@ -334,10 +268,6 @@ function CaseMapExplorerInner({ scope }: { scope: CaseMapRegionScope }) {
       }))
       .filter((item): item is typeof item & { case: AICaseMapCase } => Boolean(item.case));
   }, [regionCases, regionRelations, selectedCase]);
-  const topicColors = useMemo(
-    () => Object.fromEntries((catalog?.topics ?? []).map((item) => [item.code, item.color])),
-    [catalog],
-  );
   const activeTopics = useMemo(
     () => catalog?.topics.filter((item) => regionCases.some((caseItem) => caseItem.topic === item.code)) ?? [],
     [catalog, regionCases],
@@ -473,341 +403,162 @@ function CaseMapExplorerInner({ scope }: { scope: CaseMapRegionScope }) {
     setSelectedAdminName("");
   }
 
-  return (
-    <div className="case-map-page regional-case-map-page">
-      <header className="flagship-heading regional-flagship-heading">
-        <div className="flagship-heading-copy">
-          <Link href="/ai-case-map" className="regional-map-back"><ArrowLeft size={13} />区域总览</Link>
-          <h1>{config.title}</h1>
+  const filtered = !!query.trim() || topic !== "all" || status !== "all" || !!selectedAdmin;
+  const selectedIndex = visibleCases.findIndex((item) => item.id === activeCaseId);
+  const step = (move: number) => setSelectedId(visibleCases[(selectedIndex + move + visibleCases.length) % visibleCases.length].id);
+  // 图例的数字按其余筛选条件统计，点哪个就只看哪个
+  const byProgress = regionCases.filter((item) => caseMatches(item, query, topic, "all", selectedAdmin));
+  const source = selectedCase && Array.from(new Set([selectedCase.admin_name, selectedCase.city, selectedCase.court].filter(Boolean))).join(" · ");
 
-        </div>
-        <div className="regional-live-state" data-status={liveStatus}>
-          <span><Radio size={14} />{liveStatus === "online" ? "同步正常" : liveStatus === "degraded" ? "部分来源不可用" : "正在连接"}</span>
-          <strong>{formatClock(live?.checked_at || "")}</strong>
-          <button type="button" onClick={() => void syncUpdates(true)} disabled={syncing}>
-            <RefreshCw className={syncing ? "spin" : ""} size={13} />立即同步
-          </button>
+  return (
+    <div className="case-map-page" data-compare={compareIds.length > 0}>
+      <header className="page-heading">
+        <Title>{config.title}</Title>
+        <div className="acts">
+          <label className="find case-map-search">
+            <Search />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="案例、城市、法院" aria-label="搜索区域案例地图" />
+          </label>
+          <select className="pick" aria-label="争点类型" value={topic} onChange={(event) => setTopic(event.target.value)}>
+            <option value="all">全部争点</option>
+            {activeTopics.map((item) => <option key={item.code} value={item.code}>{item.label}</option>)}
+          </select>
+          <Seg label="地图视图" value={mode} onChange={setMode} options={[{ value: "geography", label: "行政区划" }, { value: "relations", label: "争点关系" }]} />
         </div>
       </header>
 
-      <nav className="case-map-region-tabs" aria-label="案例地图区域">
-        {(Object.entries(REGION_CONFIG) as Array<[CaseMapRegionScope, typeof config]>).map(([key, item]) => (
-          <Link key={key} href={item.route} aria-current={key === scope ? "page" : undefined}>
-            <span>{key === "CN" ? "01" : key === "US" ? "02" : "03"}</span>
-            <strong>{key === "CN" ? "中国" : key === "US" ? "美国" : "欧洲"}</strong>
-            <small>{item.administration}</small>
-          </Link>
-        ))}
-      </nav>
+      <div className="case-map-layout">
+        <section className="case-map-card card" aria-label="案例地图">
+          <div className="case-map-filters">
+            <strong><b><Count value={catalog ? visibleCases.length : null} /></b> 个案例</strong>
+            <div className="case-map-progress" role="group" aria-label="程序进展">
+              {CASE_PROGRESS.map((item) => {
+                const count = byProgress.filter((entry) => entry.status_code === item.code).length;
+                const on = status === item.code;
+                return <button key={item.code} type="button" aria-pressed={on} disabled={!on && !count} onClick={() => setStatus(on ? "all" : item.code)}>
+                  <Pip tone={item.tone} />{item.label}<small>{count}</small>
+                </button>;
+              })}
+            </div>
+            {selectedAdmin && <button type="button" className="active-admin-filter chip ink" aria-label={`取消只看 ${displayAdminName(selectedAdminName, scope)}`} onClick={() => { setSelectedAdmin(""); setSelectedAdminName(""); }}>{selectedAdminName}<span>×</span></button>}
+            {filtered && <button type="button" className="btn quiet sm" onClick={clearFilters}>重置</button>}
+          </div>
+          <div className="case-map-canvas" data-view={mode}>
+            {catalog ? <RegionalAdminMap
+              scope={scope}
+              mode={mode}
+              cases={visibleCases}
+              relations={regionRelations}
+              selectedId={activeCaseId}
+              selectedAdmin={selectedAdmin}
+              onSelectCase={setSelectedId}
+              onSelectAdmin={(code, name) => { setSelectedAdmin(code); setSelectedAdminName(name); }}
+            /> : <div className="map-feedback">{error ? <ErrorState message={error} onRetry={() => void loadCatalog()} /> : <LoadingState label="正在读取案例" />}</div>}
+          </div>
+        </section>
 
-      <section className="flagship-metric-strip" aria-label={`${config.title}资料概览`}>
-        <div><span>区域案例</span><strong>{regionCases.length}</strong></div>
-        <div><span>覆盖行政区</span><strong>{new Set(regionCases.map((item) => item.admin_code)).size}</strong><small>{config.administration}</small></div>
-        <div><span>争点关系</span><strong>{regionRelations.length}</strong></div>
-        <div><span>实时更新</span><strong>{liveItems.length}</strong><small>{live?.external_feed_count ? `${live.external_feed_count} 个外部源` : "本地已核目录"}</small></div>
-      </section>
+        <aside className="case-map-detail" id="dossier" tabIndex={-1} aria-live="polite">
+          {selectedCase ? <div className="case-sheet" key={selectedCase.id}>
+            <div className="case-sheet-bar">
+              <span className={`chip ${progressTone(selectedCase.status_code)}`}>{selectedCase.status}</span>
+              <button type="button" className="btn sm" aria-pressed={isCompared(selectedCase.id)}
+                disabled={!isCompared(selectedCase.id) && compareIds.length >= MAX_COMPARE} onClick={() => toggleCompare(selectedCase.id)}>
+                {isCompared(selectedCase.id) ? <Check /> : <Plus />}
+                {isCompared(selectedCase.id) ? "已加入对比" : compareIds.length >= MAX_COMPARE ? `最多对比 ${MAX_COMPARE} 个` : "加入对比"}
+              </button>
+              {visibleCases.length > 1 && <nav aria-label="切换案例">
+                <button type="button" className="icon-button" aria-label="上一个案例" onClick={() => step(-1)}><ArrowLeft /></button>
+                <span>{selectedIndex + 1} / {visibleCases.length}</span>
+                <button type="button" className="icon-button" aria-label="下一个案例" onClick={() => step(1)}><ArrowRight /></button>
+              </nav>}
+            </div>
+            <h2>{selectedCase.title}</h2>
+            <p className="case-sheet-court">{source}{selectedCase.case_number && <><br />{selectedCase.case_number}</>}</p>
+            <p className="case-sheet-tags"><span className="chip">{selectedCase.topic_label}</span><span className="chip">{selectedCase.technology}</span><span className="chip">{selectedCase.source_count} 项来源</span></p>
+            <section className="case-sheet-lead"><h3>裁判与规则要点</h3><p>{selectedCase.holding}</p></section>
+            <section><h3>核心问题</h3><p>{selectedCase.question}</p></section>
+            <section><h3>公开事实</h3><ol>{selectedCase.facts.map((fact) => <li key={fact}>{fact}</li>)}</ol></section>
+            <section className="note"><h3>实务解析</h3><p>{selectedCase.analysis}</p></section>
+            {!!relatedCases.length && <section className="case-sheet-related"><h3>有关联的案例</h3>
+              {relatedCases.map((item) => <button key={`${item.case.id}-${item.relation.label}`} type="button" onClick={() => setSelectedId(item.case.id)}>
+                <Pip tone={progressTone(item.case.status_code)} /><strong>{item.case.short_title}</strong><small>{item.relation.label}</small><ArrowRight />
+              </button>)}
+            </section>}
+            <footer className="acts">
+              {selectedCase.legal_reference_id && <>
+                <Link className="button-primary" href={`/cases?reference=${selectedCase.legal_reference_id}`}>案件研读与取证</Link>
+                <Link className="button-secondary" href={`/legal-docs?reference=${selectedCase.legal_reference_id}`}>起草文书</Link>
+              </>}
+              <a className="button-secondary" href={selectedCase.source_url} target="_blank" rel="noreferrer">官方来源<ArrowUpRight /></a>
+            </footer>
+          </div> : catalog ? <Nil title="没有符合条件的案例"><button type="button" className="button-secondary" onClick={clearFilters}>清除筛选</button></Nil> : null}
+        </aside>
+      </div>
 
-      {error && (
-        <div className="flagship-error" role="alert">
-          <span>{error}</span>
-          <button type="button" onClick={loadCatalog}><RefreshCw size={14} />重新读取</button>
-        </div>
-      )}
-
-      <section className="case-map-workbench regional-map-workbench">
-        <div className="case-map-toolbar">
-          <label className="flagship-search">
-            <Search size={16} />
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="搜索案例、城市、法院或裁判要点"
-              aria-label="搜索区域案例地图"
-            />
-          </label>
-          <div className="segmented-control" aria-label="地图视图">
-            <button type="button" aria-pressed={mode === "geography"} onClick={() => setMode("geography")}>
-              <Globe2 size={14} />行政区划
-            </button>
-            <button type="button" aria-pressed={mode === "relations"} onClick={() => setMode("relations")}>
-              <GitBranch size={14} />争点关系
-            </button>
+      <section className="case-updates" aria-labelledby="case-updates-title">
+        <div className="section-header">
+          <h2 id="case-updates-title">{selectedId && selectedCase ? `${selectedCase.short_title}的更新` : "区域全部更新"}</h2>
+          <div className="acts">
+            <span className="case-sync"><Pip tone={liveStatus === "online" ? "ok" : liveStatus === "degraded" ? "miss" : "none"} />
+              {liveStatus === "online" ? "同步正常" : liveStatus === "degraded" ? "部分来源不可用" : live ? "使用内置资料" : "正在连接"}{live && <time>{formatClock(live.checked_at)}</time>}</span>
+            <button type="button" className="btn sm" onClick={() => void syncUpdates(true)} disabled={syncing}><RefreshCw className={syncing ? "animate-spin" : ""} />立即同步</button>
+            <button type="button" className="btn sm" disabled={!selectedId} onClick={() => setSelectedId("")}>查看区域全部更新</button>
           </div>
         </div>
-
-        <div className="case-map-filters">
-          <span><Filter size={14} />筛选</span>
-          <label>
-            <span className="sr-only">争点类型</span>
-            <select value={topic} onChange={(event) => setTopic(event.target.value)}>
-              <option value="all">全部争点</option>
-              {activeTopics.map((item) => <option key={item.code} value={item.code}>{item.label}</option>)}
-            </select>
-          </label>
-          <label>
-            <span className="sr-only">程序进展</span>
-            <select value={status} onChange={(event) => setStatus(event.target.value)}>
-              {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
-          </label>
-          {selectedAdmin && <button type="button" className="active-admin-filter" onClick={() => { setSelectedAdmin(""); setSelectedAdminName(""); }}>{selectedAdminName}<span>×</span></button>}
-          <button type="button" className="filter-reset" onClick={clearFilters}>重置</button>
-          <strong>{visibleCases.length} 个案例</strong>
-        </div>
-
-        <div className="case-map-layout">
-          <div className="case-map-canvas regional-map-canvas" data-view={mode}>
-            {loading || !catalog ? (
-              <div className="case-map-loading"><span /><strong>正在加载地图</strong></div>
-            ) : (
-              <>
-                <RegionalAdminMap
-                  scope={scope}
-                  mode={mode}
-                  cases={visibleCases}
-                  relations={regionRelations}
-                  selectedId={selectedCase?.id || ""}
-                  selectedAdmin={selectedAdmin}
-                  topicColors={topicColors}
-                  onSelectCase={setSelectedId}
-                  onSelectAdmin={(code, name) => {
-                    setSelectedAdmin(code);
-                    setSelectedAdminName(name);
-                  }}
-                />
-                <div className="case-map-legend">
-                  {activeTopics.map((item) => (
-                    <button key={item.code} type="button" aria-pressed={topic === item.code} onClick={() => setTopic(topic === item.code ? "all" : item.code)}>
-                      <span style={{ background: item.color }} />{item.label}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-
-          <aside className="case-map-detail" id="dossier" tabIndex={-1} aria-live="polite">
-            {selectedCase ? (
-              <>
-                <div className="case-map-dossier-label">
-                  <code>{selectedCase.id.toUpperCase()}</code>
-                </div>
-                <button
-                  type="button"
-                  className="case-map-compare-toggle"
-                  aria-pressed={isCompared(selectedCase.id)}
-                  disabled={!isCompared(selectedCase.id) && compareIds.length >= MAX_COMPARE}
-                  onClick={() => toggleCompare(selectedCase.id)}
-                >
-                  {isCompared(selectedCase.id) ? <Check size={14} /> : <Plus size={14} />}
-                  {isCompared(selectedCase.id)
-                    ? "已加入对比"
-                    : compareIds.length >= MAX_COMPARE
-                      ? `对比已满（最多 ${MAX_COMPARE} 个）`
-                      : "加入对比"}
-                </button>
-                <div className="case-map-detail-head">
-                  <div>
-                    <span>{Array.from(new Set([selectedCase.admin_name, selectedCase.city, selectedCase.court].filter(Boolean))).join(" · ")}</span>
-                    <h2>{selectedCase.title}</h2>
-                    {selectedCase.case_number && <p>{selectedCase.case_number}</p>}
-                  </div>
-                  <span className={`map-status map-status-${selectedCase.status_code}`}>{selectedCase.status}</span>
-                </div>
-                <div className="case-map-coordinate">
-                  <span><CircleDot size={13} />{selectedCase.coordinates[1].toFixed(4)}°N</span>
-                  <span>{Math.abs(selectedCase.coordinates[0]).toFixed(4)}°{selectedCase.coordinates[0] < 0 ? "W" : "E"}</span>
-                  <span>{selectedCase.admin_code}</span>
-                </div>
-                <div className="case-map-detail-meta">
-                  <span>{selectedCase.topic_label}</span>
-                  <span>{selectedCase.technology}</span>
-                  <span>{selectedCase.source_count} 项来源</span>
-                </div>
-                <section className="case-map-holding">
-                  <span>裁判与规则要点</span>
-                  <p>{selectedCase.holding}</p>
-                </section>
-                <section className="case-map-question">
-                  <h3>核心问题</h3>
-                  <p>{selectedCase.question}</p>
-                </section>
-                <section className="case-map-facts">
-                  <h3>公开事实</h3>
-                  <ol>{selectedCase.facts.map((fact, index) => <li key={fact}><span>F{index + 1}</span>{fact}</li>)}</ol>
-                </section>
-                <section className="case-map-analysis">
-                  <h3><BookOpenCheck size={14} />实务解析</h3>
-                  <p>{selectedCase.analysis}</p>
-                </section>
-                {!!relatedCases.length && (
-                  <section className="case-map-related">
-                    <h3><GitBranch size={14} />区域关系案例</h3>
-                    {relatedCases.map((item) => (
-                      <button key={item.case.id} type="button" onClick={() => setSelectedId(item.case.id)}>
-                        <span><strong>{item.case.short_title}</strong><small>{item.relation.label}</small></span>
-                        <ChevronRight size={14} />
-                      </button>
-                    ))}
-                  </section>
-                )}
-                <a className="case-map-source-link" href={selectedCase.source_url} target="_blank" rel="noreferrer">
-                  查看官方来源<ArrowUpRight size={14} />
-                </a>
-                {selectedCase.legal_reference_id && <div className="case-map-business-links"><Link className="case-map-source-link" href={`/cases?reference=${selectedCase.legal_reference_id}`}>案件研读与取证<ArrowUpRight size={14} /></Link><Link className="case-map-source-link" href={`/legal-docs?reference=${selectedCase.legal_reference_id}`}>起草文书<ArrowUpRight size={14} /></Link></div>}
-              </>
-            ) : (
-              <div className="case-map-no-selection"><Search size={22} /><span>当前筛选下没有案例</span><button onClick={clearFilters}>清除筛选</button></div>
-            )}
-          </aside>
-        </div>
-      </section>
-
-      <section className="case-update-section regional-update-section">
-        <div className="case-update-heading">
-          <div>
-            <h2>{selectedId && selectedCase ? `${selectedCase.short_title}更新` : `${config.title}更新`}</h2>
-
-          </div>
-          <button type="button" onClick={() => setSelectedId("")}>查看区域全部更新</button>
-        </div>
-        <div className="case-update-timeline">
+        {displayedUpdates.length ? <div className="case-update-grid">
           {displayedUpdates.map((item) => {
             const linkedCase = regionCases.find((candidate) => candidate.id === item.case_id);
-            return (
-              <button type="button" key={item.id} onClick={() => setSelectedId(item.case_id)}>
-                <time>{formatDate(item.date)}</time>
-                <span className={`update-kind update-kind-${item.kind}`}>{item.kind}</span>
-                <strong>{item.title}</strong>
-                <p>{item.detail}</p>
-                <small>{linkedCase?.short_title}<ChevronRight size={12} /></small>
-              </button>
-            );
+            return <button type="button" key={item.id} className="card lift" onClick={() => setSelectedId(item.case_id)}>
+              <span><time>{item.date.slice(0, 10)}</time><em>{UPDATE_KINDS[item.kind] || item.kind}</em></span>
+              <strong>{item.title}</strong>
+              <p>{item.detail}</p>
+              {linkedCase && <small><Pip tone={progressTone(linkedCase.status_code)} />{linkedCase.short_title}</small>}
+            </button>;
           })}
-          {!displayedUpdates.length && (
-            <div className="case-update-empty"><Activity size={18} /><span>暂无更新</span></div>
-          )}
-        </div>
+        </div> : <Nil title={loading ? "正在读取更新" : "还没有更新"} />}
       </section>
 
+      {compareIds.length > 0 && <div className="compare-tray" role="region" aria-label="案例对比托盘">
+        <Scale />
+        <ul>{compareCases.map((item) => <li key={item.id}>
+          <span>{item.short_title}</span>
+          <button type="button" aria-label={`从对比中移除 ${item.short_title}`} onClick={() => toggleCompare(item.id)}><X /></button>
+        </li>)}</ul>
+        {compareStale && <small>链接里有案例不在本区域，已忽略</small>}
+        <button type="button" className="btn glass sm" onClick={clearCompare}>清空</button>
+        <button type="button" className="btn main sm" ref={compareButtonRef} disabled={!canCompare} onClick={openCompare}>
+          {canCompare ? `对比 ${compareCases.length} 个` : `再选 ${MIN_COMPARE - compareCases.length} 个`}
+        </button>
+      </div>}
 
-
-      {compareIds.length > 0 && (
-        <div className="case-map-compare-tray" role="region" aria-label="案例对比托盘">
-          <div className="compare-tray-lead">
-            <Scale size={16} />
-            <div>
-              <strong>跨法域案例对比</strong>
-              <small>已选 {compareCases.length} / {MAX_COMPARE}（至少 {MIN_COMPARE} 个）</small>
-            </div>
-          </div>
-          <div className="compare-tray-chips">
-            {compareCases.map((item) => (
-              <span key={item.id} className="compare-tray-chip">
-                <em>{item.short_title}</em>
-                <button type="button" aria-label={`从对比中移除 ${item.short_title}`} onClick={() => toggleCompare(item.id)}>
-                  <X size={12} />
-                </button>
-              </span>
-            ))}
-            {compareStale && <span className="compare-tray-note">部分链接中的案例不在当前区域，已忽略。</span>}
-          </div>
-          <div className="compare-tray-actions">
-            <button type="button" className="compare-tray-clear" onClick={clearCompare}>清空</button>
-            <button
-              type="button"
-              className="compare-tray-open"
-              ref={compareButtonRef}
-              disabled={!canCompare}
-              onClick={openCompare}
-            >
-              <Scale size={14} />对比{canCompare ? `（${compareCases.length}）` : `（需 ≥ ${MIN_COMPARE}）`}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {compareOpen && canCompare && (
-        <div
-          className="case-map-compare-overlay"
-          role="presentation"
-          onClick={(event) => { if (event.target === event.currentTarget) closeCompare(); }}
-        >
-          <div
-            className="case-map-compare-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="case-map-compare-title"
-            tabIndex={-1}
-            ref={modalRef}
-          >
-            <header className="compare-modal-head">
-              <div>
-                <h2 id="case-map-compare-title">跨法域案例比较</h2>
-              </div>
-              <button type="button" className="compare-modal-close" aria-label="关闭对比" onClick={closeCompare}>
-                <X size={18} />
-              </button>
-            </header>
-
-            <div className="compare-modal-scroll">
-              <table className="compare-modal-table">
-                <thead>
-                  <tr>
-                    <th scope="col" className="compare-dimension-col">对比维度</th>
-                    {compareCases.map((item) => (
-                      <th key={item.id} scope="col">
-                        <a href={item.source_url} target="_blank" rel="noreferrer">
-                          <strong>{item.short_title}</strong>
-                          <small>{item.jurisdiction} · {item.court} · {item.filed_year}</small>
-                          <span className="compare-col-source">官方来源<ExternalLink size={11} /></span>
-                        </a>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {COMPARE_DIMENSIONS.map((dimension) => (
-                    <tr key={dimension.key}>
-                      <th scope="row">
-                        <strong>{dimension.label}</strong>
-                        <small>源自：{dimension.source}</small>
-                      </th>
-                      {compareCases.map((item) => {
-                        const others = compareCases.filter((entry) => entry.id !== item.id);
-                        const cell = compareCell(dimension.key, item, others, regionRelations);
-                        return (
-                          <td key={item.id}>
-                            {cell.kind === "empty" ? (
-                              <span className="compare-cell-empty">该案暂无此项记录</span>
-                            ) : cell.kind === "list" ? (
-                              <ul className="compare-cell-list">
-                                {cell.items.map((entry, index) => <li key={`${item.id}-${index}`}>{entry}</li>)}
-                              </ul>
-                            ) : (
-                              <p>{cell.text}</p>
-                            )}
-                            <a className="compare-cell-source" href={item.source_url} target="_blank" rel="noreferrer">
-                              来源：{item.short_title}<ExternalLink size={10} />
-                            </a>
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <footer className="compare-modal-foot">
-              <button type="button" className="compare-modal-copy" onClick={() => void copyShareLink()}>
-                {linkCopied ? <Check size={14} /> : <Copy size={14} />}
-                {linkCopied ? "链接已复制" : "复制链接"}
-              </button>
-
-            </footer>
+      {compareOpen && canCompare && <div className="compare-overlay" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) closeCompare(); }}>
+        <div className="compare-modal" role="dialog" aria-modal="true" aria-labelledby="case-map-compare-title" tabIndex={-1} ref={modalRef}>
+          <header>
+            <h2 id="case-map-compare-title">{compareCases.length} 个案例放在一起看</h2>
+            <button type="button" className="btn sm" onClick={() => void copyShareLink()}>{linkCopied ? <Check /> : <Copy />}{linkCopied ? "链接已复制" : "复制链接"}</button>
+            <button type="button" className="x" aria-label="关闭对比" onClick={closeCompare}><X /></button>
+          </header>
+          <div className="compare-scroll">
+            <table style={{ "--n": compareCases.length } as CSSProperties}>
+              <thead><tr>
+                <th scope="col"><span className="sr-only">对比维度</span></th>
+                {compareCases.map((item) => <th key={item.id} scope="col">
+                  <Pip tone={progressTone(item.status_code)} />
+                  <a href={item.source_url} target="_blank" rel="noreferrer"><strong>{item.short_title}</strong><small>{item.court} · {item.filed_year}<ArrowUpRight /></small></a>
+                </th>)}
+              </tr></thead>
+              <tbody>{COMPARE_DIMENSIONS.map((dimension) => <tr key={dimension.key}>
+                <th scope="row" title={`取自：${dimension.source}`}>{dimension.label}</th>
+                {compareCases.map((item) => {
+                  const cell = compareCell(dimension.key, item, compareCases.filter((entry) => entry.id !== item.id), regionRelations);
+                  return <td key={item.id}>{cell.kind === "empty" ? <span className="compare-empty">没有这项记录</span>
+                    : cell.kind === "list" ? <ul>{cell.items.map((entry, index) => <li key={index}>{entry}</li>)}</ul> : <p>{cell.text}</p>}</td>;
+                })}
+              </tr>)}</tbody>
+            </table>
           </div>
         </div>
-      )}
+      </div>}
     </div>
   );
 }

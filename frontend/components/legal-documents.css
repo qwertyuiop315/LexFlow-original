@@ -1,0 +1,22 @@
+/* 案件文书：左边是成稿，右边是还没动笔的案件。 */
+.document-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1rem; margin-bottom: 1rem; color: var(--ink3); }
+.document-filter .find { flex: 0 1 26rem; color: var(--ink); }
+.document-saved { display: inline-flex; align-items: center; gap: .7rem; color: var(--ink); font-weight: 500; cursor: pointer; }
+.document-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: start; gap: var(--gap); }
+.document-columns > :only-child { grid-column: 1 / -1; }
+.document-wall { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr)); gap: var(--gap); }
+.document-card { display: flex; flex-direction: column; gap: .5rem; min-height: 16rem; padding: 1.3rem 1.4rem 1.1rem; border-radius: var(--r); }
+.document-card > p { display: flex; align-items: center; gap: .55rem; color: var(--ok2); font-size: var(--t-sm); font-weight: 500; }
+.document-card h2 { font-size: max(1.6rem, 20px); overflow-wrap: anywhere; }
+.document-card > small { color: var(--ink3); font-size: var(--t-sm); }
+.document-ref { display: flex; align-items: center; gap: .7rem; margin-top: .3rem; padding: .65rem .9rem; border-radius: var(--r-sm); background: var(--ok); color: #fff; font-weight: 500; transition: background .25s, transform .45s var(--back); }
+.document-ref span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .document-ref time { font-size: var(--t-sm); font-weight: 400; opacity: .82; } .document-ref svg { flex: none; width: 1.15rem; height: 1.15rem; }
+.document-ref:hover { background: var(--ink); transform: translateY(-.15rem); }
+.document-card > footer { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: auto -.4rem 0 -.9rem; padding-top: .8rem; }
+.document-wall > .nil { grid-column: 1 / -1; }
+.document-waiting { padding: 1.2rem 0 .5rem; }
+.document-waiting > h2 { display: flex; align-items: baseline; gap: .7rem; padding: 0 1.5rem .8rem; } .document-waiting > h2 small { color: var(--ink3); font: 400 max(1.05rem, 14px)/1 var(--sans); }
+.document-waiting li { display: flex; align-items: center; gap: .9rem; padding: .7rem 1.1rem .7rem 1.5rem; border-top: 1px solid var(--line); transition: background .2s; } .document-waiting li:hover { background: rgba(20, 22, 28, .022); }
+.document-waiting li > div { flex: 1; min-width: 0; } .document-waiting li strong { font-weight: 500; } .document-waiting li :is(strong, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .document-waiting li small { color: var(--ink3); font-size: var(--t-sm); }
+@media (max-width: 1240px) { .document-columns { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .document-filter .find { flex-basis: 100%; } .document-waiting li { flex-wrap: wrap; padding-inline: 1.1rem; gap: .4rem .8rem; } .document-waiting li > div { flex-basis: calc(100% - 2.4rem); } .document-waiting li > a:first-of-type { margin-left: .8rem; } }

@@ -1,11 +1,39 @@
 "use client";
 
-import { Check, FileCheck2, ScanLine, Upload, type LucideIcon } from "lucide-react";
-import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
-import type { DetectionProgress } from "@/lib/forensics";
+import "./evidence.css";
 
-export function ProcessingStatus({ active, progress, label, kind = "visual" }: {
-  active: boolean; progress?: DetectionProgress | null; label?: string; kind?: "visual" | "audio" | "ocr";
+import { ChevronLeft, ChevronRight, Upload } from "lucide-react";
+import { useEffect, useState, type CSSProperties, type DragEvent, type PointerEvent, type ReactNode } from "react";
+import { Pip, Title, Trio } from "@/components/ui/Display";
+import type { DetectionProgress } from "@/lib/forensics";
+import type { Tone } from "@/lib/tone";
+
+/** 检测区间对应的颜色：高分＝命中风险，低分＝未见异常，中间＝待复核，其余＝没有结论。 */
+export function bandTone(band?: string | null): Tone {
+  return band === "high" ? "miss" : band === "low" ? "ok" : band === "uncertain" ? "near" : "none";
+}
+
+export function EvidencePageHeader({ title, status, ready, children, action }: {
+  title: string; status: string; ready?: boolean; children?: ReactNode; action?: ReactNode;
+}) {
+  return <header className="page-heading">
+    <Title>{title}</Title>
+    <div className="acts">{children}<span className="ev-engine" data-ready={Boolean(ready)}><Pip tone={ready ? "ok" : "none"} />{status}</span>{action}</div>
+  </header>;
+}
+
+export function EvidenceSteps({ state, hasSource }: { state: "source" | "running" | "result"; hasSource: boolean }) {
+  const current = state === "result" ? 2 : hasSource ? 1 : 0;
+  return <ol className="ev-trail" aria-label="材料处理流程" data-processing={state === "running"}>
+    {["选择原件", "本地分析", "核对与导出"].map((title, index) => <li key={title} data-complete={index < current} aria-current={index === current ? "step" : undefined}>
+      <Pip tone={index < current ? "ok" : index === current ? "draft" : "none"} />{title}
+    </li>)}
+  </ol>;
+}
+
+/** 处理中的色块：知道总数就一格一格亮，不知道总数就显示已用秒数。 */
+export function ProcessingStatus({ active, progress, label, kind = "visual", children }: {
+  active: boolean; progress?: DetectionProgress | null; label?: string; kind?: "visual" | "audio" | "ocr" | "compare"; children?: ReactNode;
 }) {
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
@@ -15,69 +43,25 @@ export function ProcessingStatus({ active, progress, label, kind = "visual" }: {
     return () => clearInterval(timer);
   }, [active]);
   if (!active) return null;
-  const counting = Boolean(progress?.total);
-  const value = progress && counting ? Math.min(100, Math.round(progress.completed / progress.total * 100)) : undefined;
-  const steps = kind === "ocr" ? ["上传与识别", "核对结果"] : ["保留原件", "加载与解码", "模型检测", "保存结果"];
+  const total = progress?.total || 0;
+  const counting = total > 0;
+  const value = counting ? Math.min(100, Math.round(progress!.completed / total * 100)) : undefined;
+  const steps = kind === "ocr" ? ["上传与识别", "核对结果"] : kind === "compare" ? ["保留原件", "抽取画面", "逐帧比对", "保存结果"] : ["保留原件", "加载与解码", "模型检测", "保存结果"];
   const phase = kind === "ocr" ? 0 : ["source", "upload", "queued"].includes(progress?.stage || "upload") ? 0
-    : ["model", "decode", "speech"].includes(progress?.stage || "") ? 1 : progress?.stage === "save" ? 3 : 2;
-  return <section className="processing-status" data-kind={kind} data-stage={progress?.stage || "processing"} aria-label="检测进度">
-    <div className="processing-status-top"><span className="processing-orbit" aria-hidden="true"><ScanLine size={19} /></span>
-      <div role="status"><strong>{progress?.label || label || "正在处理材料"}</strong>{counting && <small>{`已完成 ${progress!.completed} / ${progress!.total} ${progress?.unit || "项"}`}</small>}</div>
-      <time aria-hidden="true">{elapsed}<small>秒</small></time></div>
-    <div className="processing-meter" role="progressbar" aria-label={progress?.label || label || "材料处理进度"} aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
-      <i className={counting ? "" : "processing-indeterminate"} style={counting ? { width: `${value}%` } : undefined} /></div>
-    <ol className="processing-stages" aria-label="当前处理阶段">{steps.map((step, index) => <li key={step} data-done={index < phase} aria-current={index === phase ? "step" : undefined}><i />{step}</li>)}</ol>
-    
+    : ["model", "decode", "speech", "fingerprint"].includes(progress?.stage || "") ? 1 : progress?.stage === "save" ? 3 : 2;
+  const name = progress?.label || label || "正在处理材料";
+  return <section className="ev-side ev-run" data-kind={kind} data-stage={progress?.stage || "processing"} aria-label="检测进度">
+    <div className="ev-run-top" role="status"><Trio small /><strong>{name}</strong></div>
+    <p className="ev-count"><b>{counting ? progress!.completed : elapsed}</b><span>{counting ? `/ ${total} ${progress?.unit || "项"}` : "秒"}</span></p>
+    <div role="progressbar" aria-label={name} aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
+      {counting && total <= 48 ? <div className="ev-cells" style={{ "--cols": total <= 12 ? Math.min(total, 6) : 8 } as CSSProperties}>
+        {Array.from({ length: total }, (_, index) => <i key={index} data-on={index < progress!.completed} data-now={index === progress!.completed} />)}
+      </div> : <div className="ev-wait"><i className={counting ? "" : "free"} style={counting ? { "--w": `${value}%` } as CSSProperties : undefined} /></div>}
+    </div>
+    <ol className="ev-stages" aria-label="当前处理阶段">{steps.map((step, index) => <li key={step} data-done={index < phase} aria-current={index === phase ? "step" : undefined}>
+      <Pip tone={index < phase ? "ok" : index === phase ? "draft" : "none"} />{step}</li>)}</ol>
+    {children}
   </section>;
-}
-
-export function EvidenceTabBar({ activeIndex, label, children }: { activeIndex: number; label: string; children: ReactNode }) {
-  const root = useRef<HTMLElement>(null);
-  const indicator = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const nav = root.current;
-    if (!nav) return;
-    function measure() {
-      const button = nav?.querySelectorAll<HTMLButtonElement>(":scope > button")[activeIndex];
-      if (!button || !indicator.current || !nav) return;
-      indicator.current.style.width = `${button.offsetWidth}px`;
-      indicator.current.style.transform = `translateX(${button.offsetLeft}px)`;
-      nav.dataset.indicatorReady = "true";
-    }
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(nav);
-    return () => observer.disconnect();
-  }, [activeIndex]);
-  return <nav ref={root} className="lab-tabs evidence-tab-bar" aria-label={label}>
-    <span ref={indicator} className="evidence-tab-indicator" aria-hidden="true" />{children}
-  </nav>;
-}
-
-export function EvidencePageHeader({ title, status, ready, action }: {
-  eyebrow?: string; title: string; description?: string; icon: LucideIcon;
-  status: string; ready?: boolean; action?: ReactNode;
-}) {
-  return <header className="evidence-page-heading">
-    <div className="evidence-heading-copy"><h1>{title}</h1></div>
-    <div className="evidence-heading-actions"><span className="evidence-engine-status" data-ready={ready}><i />{status}</span>{action}</div>
-  </header>;
-}
-
-export function EvidenceSteps({ state, hasSource }: { state: "source" | "running" | "result"; hasSource: boolean }) {
-  const current = state === "result" ? 2 : hasSource ? 1 : 0;
-  const steps = [{ title: "选择原件", icon: Upload },
-    { title: "本地分析", icon: ScanLine },
-    { title: "核对与导出", icon: FileCheck2 }];
-  return <ol className="evidence-steps" aria-label="材料处理流程" data-processing={state === "running"}>
-    {steps.map((step, index) => {
-      const Icon = step.icon;
-      return <li key={step.title} data-complete={index < current} aria-current={index === current ? "step" : undefined}>
-        <span className="evidence-step-icon">{index < current ? <Check size={17} /> : <Icon size={17} />}</span>
-        <span><strong>{step.title}</strong></span><b aria-hidden="true">0{index + 1}</b>
-      </li>;
-    })}
-  </ol>;
 }
 
 export function useFileDrop(onFile: (file?: File) => void, disabled = false) {
@@ -92,5 +76,47 @@ export function useFileDrop(onFile: (file?: File) => void, disabled = false) {
 }
 
 export function FileDropOverlay({ visible }: { visible: boolean }) {
-  return visible ? <div className="file-drop-overlay"><span><Upload size={26} /><strong>松开以上传原件</strong></span></div> : null;
+  return visible ? <div className="ev-over"><span><Upload /><strong>松开以上传原件</strong></span></div> : null;
+}
+
+/** 整张卡片都是上传口。art 是各页自己的插图。 */
+export function EvidenceDrop({ title, hint, action = "选择文件", art, dragging, disabled, onPick }: {
+  title: string; hint: ReactNode; action?: string; art: ReactNode; dragging?: boolean; disabled?: boolean; onPick: () => void;
+}) {
+  function origin(event: PointerEvent<HTMLButtonElement>) {
+    const box = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--mx", `${event.clientX - box.left}px`);
+    event.currentTarget.style.setProperty("--my", `${event.clientY - box.top}px`);
+  }
+  return <button type="button" className="ev-drop" data-dragging={dragging} disabled={disabled} onClick={onPick} onPointerEnter={origin} onPointerLeave={origin}>
+    <span className="ev-drop-art" aria-hidden="true">{art}</span>
+    <span className="ev-drop-foot"><span><strong>{title}</strong><small>{hint}</small></span><span className="ev-drop-cta"><Upload />{action}</span></span>
+  </button>;
+}
+
+export function EvidenceShelf({ label, title, count, filter, pager, foot, children }: {
+  label: string; title: string; count: number; filter?: ReactNode; pager?: ReactNode; foot?: ReactNode; children: ReactNode;
+}) {
+  return <section className="ev-shelf" aria-label={label}>
+    <header><h2>{title}<small>{count}</small></h2>{filter}{pager}</header>
+    <div className="ev-shelf-grid">{children}</div>{foot}
+  </section>;
+}
+
+export function ShelfPager({ name, page, pages, onPage }: { name: string; page: number; pages: number; onPage: (page: number) => void }) {
+  return <div className="ev-pager">
+    <button type="button" className="icon-button" aria-label={`上一组${name}`} disabled={!page} onClick={() => onPage(page - 1)}><ChevronLeft /></button>
+    <span>{page + 1} / {pages}</span>
+    <button type="button" className="icon-button" aria-label={`下一组${name}`} disabled={page + 1 >= pages} onClick={() => onPage(page + 1)}><ChevronRight /></button>
+  </div>;
+}
+
+export function SampleCard({ label, title, note, art, icon, selected, disabled, onOpen }: {
+  label: string; title: string; note: string; art: ReactNode; icon: ReactNode; selected?: boolean; disabled?: boolean; onOpen: () => void;
+}) {
+  return <button type="button" className="ev-sample" data-selected={Boolean(selected)} disabled={disabled} onClick={onOpen} aria-label={label}>
+    <span className="ev-sample-art">{art}</span>
+    <span className="ev-sample-copy"><strong>{title}</strong><small>{note}</small></span>
+    <span className="ev-sample-go" aria-hidden="true">{icon}</span>
+  </button>;
 }

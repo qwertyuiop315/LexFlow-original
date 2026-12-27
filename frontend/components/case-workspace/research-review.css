@@ -1,0 +1,30 @@
+/* 法律依据、类案参考、类案比较。 */
+.sources { display: grid; }
+.source { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .4rem 1.1rem; padding: 1.2rem 0; border-top: 1px solid var(--line); line-height: 1.7; }
+.source:first-child { border-top: 0; padding-top: .2rem; }
+.source > .mark { width: 2.2rem; height: 2.2rem; border-color: transparent; background: var(--none1); color: var(--ink); }
+.source > .mark.s-ok { background: var(--ok); } .source > .mark.s-ok i { color: #fff; } .source > .mark.s-near { background: var(--near); } .source > .mark.s-miss { background: var(--miss); }
+.source[data-selected="false"] > .mark { background: none; border: .13rem solid var(--line2); } .source[data-selected="false"] > .mark i { color: var(--ink2); }
+.source-main { display: grid; gap: .6rem; min-width: 0; overflow-wrap: anywhere; }
+.source h4 { font-size: max(1.15rem, 16px); line-height: 1.5; }
+.source-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+.source-ack { display: flex; align-items: flex-start; gap: .7rem; padding: .8rem 1rem; border-radius: var(--r-sm); background: var(--near1); color: var(--near2); font-weight: 500; line-height: 1.55; } .source-ack input { flex: none; margin-top: .18rem; }
+.source-use { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; font-weight: 500; }
+.source > .btn { align-self: start; }
+.sources-none { padding: 1.6rem 1.4rem; border-radius: var(--r-sm); background: var(--sunk); color: var(--ink2); }
+.source-origin { color: var(--ink3); font-size: var(--t-sm); line-height: 1.6; }
+.factors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 1.8rem; }
+.factors dt { font-weight: 600; } .factors dd { color: var(--ink2); line-height: 1.7; white-space: pre-wrap; }
+
+.compare { display: grid; gap: 1.4rem; padding: 1.5rem 2.2rem 1.7rem; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--sh); scroll-margin-top: calc(var(--top) + .6rem); }
+.compare > header { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; } .compare > header h2 { font-size: max(1.9rem, 22px); } .compare > header .acts { margin-left: auto; }
+.compare-origin { margin-top: -.9rem; color: var(--ink3); font-size: var(--t-sm); }
+.compare-case { display: grid; gap: 1.2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.compare-case .stage-head h3 { margin: 0 0 .3rem; font-size: max(1.5rem, 19px); }
+.compare .note { display: grid; gap: .3rem; }
+@media (min-width: 1081px) { .compare .factors { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .factors { grid-template-columns: minmax(0, 1fr); }
+  .source { grid-template-columns: auto minmax(0, 1fr); } .source > .btn { grid-column: 2; justify-self: start; }
+  .compare { padding: 1.2rem 1.15rem 1.4rem; } .compare > header .acts { margin-left: 0; width: 100%; }
+}

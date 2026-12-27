@@ -1,7 +1,6 @@
 "use client";
 
 import "./intake.css";
-import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, FilePlus2, FileText, Files, LoaderCircle, Scale, Upload, X } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -9,7 +8,8 @@ import { api, apiErrorMessage, type CaseItem } from "@/lib/api";
 import { MAX_UPLOAD_SIZE_LABEL, uploadValidationError } from "@/lib/upload-policy";
 import { useConfirmation } from "@/components/ConfirmationProvider";
 import { useIntakeDraft } from "@/components/CaseIntakeDraft";
-import { PageHeading } from "@/components/ui/ReasoningUI";
+import { Title, Trio } from "@/components/ui/Display";
+import { Seg } from "@/components/ui/Slide";
 
 const inputModes = [
   { code: "paste", title: "案情与材料", icon: FileText },
@@ -189,118 +189,114 @@ export default function NewCasePage() {
     }
   }
 
+  const info = [form.title, form.claimant, form.employer, form.claims, form.defenses, form.procedural_posture];
+  const cells = [step === 2, ...info.map((value) => !!value.trim())];
+  const filled = cells.filter(Boolean).length;
+  const locked = busy || checking;
+
   return (
     <div className="case-intake">
-      <Link href="/cases" className="case-intake-back" aria-disabled={busy}
-        onNavigate={(event) => { event.preventDefault(); void leave(); }}>
-        <ArrowLeft size={16} />返回案件工作区
-      </Link>
-      <PageHeading title={step === 1 ? "提供案件材料" : "补充案件信息"} action={
-        <ol className="case-intake-steps" aria-label="新建案件进度">
-          <li aria-current={step === 1 ? "step" : undefined}>
-            <span>{step === 2 ? <Check size={14} /> : "1"}</span>提供材料
-          </li>
+      <aside className="intake-side block-ok">
+        <button type="button" className="btn glass sm" disabled={busy} onClick={() => void leave()}><ArrowLeft />返回案件</button>
+        <Title>{step === 1 ? "提供案件材料" : "补充案件信息"}</Title>
+        <p className="intake-count"><b>{filled}</b>/ {cells.length} 项已填</p>
+        <span className="intake-cells" aria-hidden="true">{cells.map((on, index) => <i key={index} data-on={on} />)}</span>
+        <ol className="intake-steps" aria-label="新建案件进度">
+          <li aria-current={step === 1 ? "step" : undefined}><span>{step === 2 ? <Check /> : "1"}</span>提供材料</li>
           <li aria-current={step === 2 ? "step" : undefined}><span>2</span>补充信息</li>
         </ol>
-      } />
-      {resumed && dirty && <div className="case-intake-resume" role="status">已恢复未提交的案件
-        <button type="button" className="button-ghost" disabled={busy || checking} onClick={() => void leave(true)}>清空草稿</button>
-      </div>}
+        {resumed && dirty && <div className="intake-resume" role="status">已恢复未提交的案件
+          <button type="button" className="btn glass sm" disabled={locked} onClick={() => void leave(true)}>清空草稿</button>
+        </div>}
+      </aside>
       {step === 1 ? (
-        <section className="case-intake-panel" aria-label="案件材料">
-          <div className="case-intake-options" role="group" aria-label="材料来源">
-            {inputModes.map(({ code, icon: Icon, title }) => (
-              <button type="button" key={code} disabled={checking} aria-pressed={mode === code} onClick={() => {
-                setMode(code); setError(""); setDragging(false);
-              }}>
-                <Icon size={18} />{title}
-              </button>
-            ))}
-          </div>
-          {mode === "paste" && <label>
+        <section className="intake-form card rv" aria-label="案件材料">
+          <Seg label="材料来源" value={mode} onChange={(code) => { setMode(code); setError(""); setDragging(false); }}
+            options={inputModes.map(({ code, icon: Icon, title }) => ({ value: code, disabled: checking, label: <><Icon aria-hidden="true" />{title}</> }))} />
+          {mode === "paste" && <label className="field">
             <span>案件事实<small>{facts.length} 字</small></span>
-            <textarea aria-label="案件事实" ref={factsInput} rows={6} value={form.fact_text} placeholder="填写或粘贴案件事实"
+            <textarea aria-label="案件事实" ref={factsInput} rows={9} value={form.fact_text} placeholder="填写或粘贴案件事实"
               onChange={(event) => setForm({ ...form, fact_text: event.target.value })} />
           </label>}
           {mode === "blank" ? (
-            <div className="case-intake-blank"><FilePlus2 size={23} />仅登记案件信息，不提交案情与附件</div>
+            <div className="nil"><Trio quiet /><strong>先建案件，材料以后再补</strong></div>
           ) : (
-            <div>
+            <div className="grid gap-3">
               <input ref={picker} type="file" hidden multiple accept={extensions.join(",")} onChange={(event) => {
                 void addFiles(event.currentTarget.files);
                 event.currentTarget.value = "";
               }} />
-              <button type="button" ref={uploadButton} disabled={checking} className="case-intake-drop" data-dragging={dragging}
+              <button type="button" ref={uploadButton} disabled={checking} className="drop" data-tall={mode === "upload"} data-dragging={dragging}
                 onClick={() => picker.current?.click()}
                 onDragOver={(event) => { event.preventDefault(); setDragging(true); }}
                 onDragLeave={() => setDragging(false)}
                 onDrop={(event) => {
                   event.preventDefault(); setDragging(false); void addFiles(event.dataTransfer.files);
                 }}>
-                <Files size={23} />
+                <Files />
                 <span>
                   <strong>{mode === "paste" ? "附加案件材料" : "选择案件材料"}</strong>
-                  <small>可拖入 PDF、DOCX、TXT、JPG、PNG、WEBP · 总计 {MAX_UPLOAD_SIZE_LABEL} 以内</small>
+                  <small>可拖入 PDF、DOCX、TXT、JPG、PNG、WEBP，总计 {MAX_UPLOAD_SIZE_LABEL} 以内</small>
                 </span>
-                <span>{files.length ? "继续添加" : "选择文件"}</span>
+                <span className="btn sm">{files.length ? "继续添加" : "选择文件"}</span>
               </button>
               {files.length > 0 && <ul className="case-intake-files" aria-label="待上传材料">
                 {files.map((file, index) => (
                   <li key={`${file.name}-${index}`}>
-                    <FileText size={15} /><span title={file.name}>{file.name}</span><small>{fileSize(file.size)}</small>
-                    <button type="button" disabled={checking} aria-label={`移除 ${file.name}`} onClick={() => {
+                    <FileText /><span title={file.name}>{file.name}</span><small>{fileSize(file.size)}</small>
+                    <button type="button" className="x" disabled={checking} aria-label={`移除 ${file.name}`} onClick={() => {
                       setFiles(files.filter((current) => current !== file)); setError("");
-                    }}><X size={15} /></button>
+                    }}><X /></button>
                   </li>
                 ))}
               </ul>}
             </div>
           )}
-          {error && <div role="alert">{error}</div>}
+          {error && <div className="ban bad" role="alert">{error}</div>}
           <footer>
             <span role="status">{attachments.length > 0 && `${attachments.length} 份材料 · ${fileSize(attachments.reduce((sum, file) => sum + file.size, 0))}`}</span>
             <button className="button-primary" type="button" disabled={checking} onClick={continueToInfo}>
-              {checking ? <><LoaderCircle size={16} className="animate-spin" />核对材料</> : <>继续补充信息<ArrowRight size={16} /></>}
+              {checking ? <><LoaderCircle className="animate-spin" />核对材料</> : <>继续补充信息<ArrowRight /></>}
             </button>
           </footer>
         </section>
       ) : (
-        <form className="case-intake-panel" onSubmit={submit} aria-busy={busy}>
-          <div className="case-intake-source"><Files size={16} />{source}</div>
+        <form className="intake-form card rv" onSubmit={submit} aria-busy={busy}>
+          <p className="chip"><Files size={15} />{source}</p>
           <fieldset disabled={busy}>
-            <label><span>案件名称</span>
+            <label className="field wide"><span>案件名称</span>
               <input aria-label="案件名称" autoFocus required ref={titleInput} value={form.title} maxLength={255}
                 onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="例如：视频二创著作权争议" />
             </label>
-            <label><span>案件类型</span>
+            <label className="field"><span>案件类型</span>
               <select value={form.case_type} onChange={(event) => setForm({ ...form, case_type: event.target.value })}>
                 {caseTypes.map((type) => <option key={type}>{type}</option>)}
               </select>
             </label>
-            <label><span>申请人</span>
-              <input value={form.claimant} maxLength={120} onChange={(event) => setForm({ ...form, claimant: event.target.value })} placeholder="可留空" />
-            </label>
-            <label><span>被申请人</span>
-              <input value={form.employer} maxLength={120} onChange={(event) => setForm({ ...form, employer: event.target.value })} placeholder="可留空" />
-            </label>
-            <label><span>诉讼请求</span>
-              <textarea rows={3} value={form.claims} onChange={(event) => setForm({ ...form, claims: event.target.value })} placeholder="例如：停止传播、删除内容、赔偿损失" />
-            </label>
-            <label><span>抗辩与反请求</span>
-              <textarea rows={3} value={form.defenses} onChange={(event) => setForm({ ...form, defenses: event.target.value })} placeholder="例如：已取得授权、使用范围符合合同约定" />
-            </label>
-            <label><span>程序阶段</span>
+            <label className="field"><span>程序阶段</span>
               <input value={form.procedural_posture} maxLength={255} onChange={(event) => setForm({ ...form, procedural_posture: event.target.value })} placeholder="例如：起诉前协商、仲裁、一审" />
             </label>
+            <label className="field"><span>申请人</span>
+              <input value={form.claimant} maxLength={120} onChange={(event) => setForm({ ...form, claimant: event.target.value })} placeholder="可留空" />
+            </label>
+            <label className="field"><span>被申请人</span>
+              <input value={form.employer} maxLength={120} onChange={(event) => setForm({ ...form, employer: event.target.value })} placeholder="可留空" />
+            </label>
+            <label className="field"><span>诉讼请求</span>
+              <textarea rows={4} value={form.claims} onChange={(event) => setForm({ ...form, claims: event.target.value })} placeholder="例如：停止传播、删除内容、赔偿损失" />
+            </label>
+            <label className="field"><span>抗辩与反请求</span>
+              <textarea rows={4} value={form.defenses} onChange={(event) => setForm({ ...form, defenses: event.target.value })} placeholder="例如：已取得授权、使用范围符合合同约定" />
+            </label>
           </fieldset>
-          {error && <div role="alert">{error}</div>}
+          {error && <div className="ban bad" role="alert">{error}</div>}
           <footer>
             <button className="button-secondary" type="button" disabled={busy} onClick={() => { setError(""); setStep(1); }}>
-              <ArrowLeft size={16} />返回材料
+              <ArrowLeft />返回材料
             </button>
             <button className="button-primary" disabled={busy} type="submit">
-              {busy ? <><LoaderCircle size={16} className="animate-spin" />正在建立工作区</>
-                : <><Scale size={16} />{mode === "blank" ? "创建空白案件" : "创建案件并整理事实"}</>}
+              {busy ? <><LoaderCircle className="animate-spin" />正在建立工作区</>
+                : <><Scale />{mode === "blank" ? "创建空白案件" : "创建案件并整理事实"}</>}
             </button>
           </footer>
         </form>
