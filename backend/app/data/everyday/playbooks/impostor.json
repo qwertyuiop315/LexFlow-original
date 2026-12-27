@@ -1,0 +1,1399 @@
+{
+  "id": "impostor",
+  "title": "有人冒充熟人、领导或客服找我",
+  "subject": "冒充熟人骗钱",
+  "summary": "对方的脸或者声音像你认识的人，开口要钱、要验证码，或者催你办事",
+  "counterparty": "对方",
+  "signals": {
+    "keywords": [
+      {
+        "text": "转账",
+        "weight": 2
+      },
+      {
+        "text": "汇款",
+        "weight": 2
+      },
+      {
+        "text": "借钱",
+        "weight": 2
+      },
+      {
+        "text": "验证码",
+        "weight": 3
+      },
+      {
+        "text": "共享屏幕",
+        "weight": 3
+      },
+      {
+        "text": "急用",
+        "weight": 2
+      },
+      {
+        "text": "出事了",
+        "weight": 3
+      },
+      {
+        "text": "住院",
+        "weight": 1
+      },
+      {
+        "text": "客服",
+        "weight": 2
+      },
+      {
+        "text": "退款",
+        "weight": 1
+      },
+      {
+        "text": "领导",
+        "weight": 2
+      },
+      {
+        "text": "公安局",
+        "weight": 2
+      },
+      {
+        "text": "安全账户",
+        "weight": 3
+      },
+      {
+        "text": "保密",
+        "weight": 2
+      },
+      {
+        "text": "别告诉",
+        "weight": 2
+      },
+      {
+        "text": "换了号码",
+        "weight": 3
+      }
+    ],
+    "media": {
+      "audio": 2,
+      "video": 1
+    },
+    "ploys": {
+      "money": 3,
+      "secret": 3,
+      "hurry": 2,
+      "hush": 3,
+      "new-contact": 2,
+      "lead-away": 1,
+      "authority": 3
+    }
+  },
+  "nature": [
+    {
+      "title": "冒充别人骗走钱，可能是诈骗罪",
+      "text": "编造身份和急事，让你信了再把钱转走，数额较大就可能构成诈骗罪。用没用 AI 不影响这一点。所以别花时间纠结声音像不像，先停下，先核实。",
+      "laws": [
+        "criminal-266",
+        "aiopinion-20"
+      ]
+    },
+    {
+      "title": "冻结住的钱，查清后可以申请退",
+      "text": "公安机关查清钱的去向，会通知被骗的人。冻结的钱能确认是你的、又没有争议，经批准后退回你原来转出的账户。能退多少，看冻结了多少，不保证全退。",
+      "laws": [
+        "fundreturn-4",
+        "fundreturn-6",
+        "fundreturn-8"
+      ],
+      "when": {
+        "answer": {
+          "question": "paid",
+          "is": "yes"
+        }
+      }
+    },
+    {
+      "title": "你给出去的信息，也受保护",
+      "text": "身份证号、人脸、声纹、行踪这些都是你的个人信息。违反国家规定拿走、出卖，情节严重的可能构成犯罪。先改密码、解绑，再把经过告诉警察。",
+      "laws": [
+        "civil-1034",
+        "criminal-253-1"
+      ],
+      "when": {
+        "answer": {
+          "question": "paid",
+          "is": "info"
+        }
+      }
+    },
+    {
+      "title": "假冒单位的账号，平台要处理",
+      "text": "账号名称和头像不能假冒政府机关、企事业单位和新闻媒体。平台发现了，要按规定警示、停用或者关闭账号，还要设投诉举报入口并及时处理。",
+      "laws": [
+        "account-8",
+        "account-17",
+        "account-19"
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "verdicts": [
+        "declared"
+      ],
+      "title": "写明是 AI，更要停下",
+      "text": "这说明你看到、听到的内容是用 AI 做的，很可能不是本人在说话。但它说明不了是谁在骗你。把原文件留好交给警察，标识里有时写着是哪家工具做的，能帮着往下查。",
+      "laws": [
+        "label-5"
+      ]
+    },
+    {
+      "verdicts": [
+        "clues"
+      ],
+      "title": "有疑点，先按骗局处理",
+      "text": "疑点是模型估计出来的，用来提醒你停下，不能单独证明对方在骗。更管用的是三件事：用自己存的号码打回去，问一件只有本人知道的事，把对方要钱的话保存下来。",
+      "laws": []
+    },
+    {
+      "verdicts": [
+        "captured"
+      ],
+      "title": "有拍摄凭证，也不代表是本人",
+      "text": "凭证只说明这个文件留着相机或者手机的记录，不能说明现在找你的就是本人。真实拍的照片和视频，也可能被别人拿来冒充。只要开口要钱，照样换个号码核实。",
+      "laws": []
+    },
+    {
+      "verdicts": [
+        "nothing"
+      ],
+      "title": "没看出痕迹，照样先核实",
+      "text": "没看出 AI 痕迹，不等于是真的。通话和聊天软件会压缩声音、画面，压过以后很难看出来。也有骗局根本不用 AI，直接找人来演。不管结果怎样，先停下、先核实。",
+      "laws": []
+    },
+    {
+      "verdicts": [
+        "unclear"
+      ],
+      "title": "看不出来，不用等更准的结果",
+      "text": "这份内容判断不了，常见原因是太短、太模糊或者被压过。别等鉴别出结果再做决定。换个号码打回去，几分钟就能弄清是不是本人，比任何模型都快。",
+      "laws": []
+    }
+  ],
+  "cases": [
+    "voice-grandson",
+    "online-dating-fraud"
+  ],
+  "facts": [
+    {
+      "id": "pretended",
+      "label": "对方冒充谁",
+      "kind": "text",
+      "why": "报警和举报时第一句就要说",
+      "hint": "比如「我表哥」「某平台客服」"
+    },
+    {
+      "id": "channel",
+      "label": "对方怎么联系你的",
+      "kind": "text",
+      "why": "警察和平台要顺着账号、号码往下查",
+      "hint": "写平台、账号或者电话号码"
+    },
+    {
+      "id": "contacted_on",
+      "label": "哪天联系你的",
+      "kind": "date",
+      "why": "说清时间，平台和警察才好调记录"
+    },
+    {
+      "id": "amount",
+      "label": "一共转了多少钱",
+      "kind": "money",
+      "why": "报警、止付、申请退钱都要用这个数"
+    },
+    {
+      "id": "paid_on",
+      "label": "哪天转的钱",
+      "kind": "date",
+      "why": "时间越近，止付的机会越大"
+    },
+    {
+      "id": "payee",
+      "label": "对方的收款账户",
+      "kind": "text",
+      "why": "止付和查钱都要靠它",
+      "hint": "写户名、账号和开户行，照转账记录抄"
+    },
+    {
+      "id": "my_bank",
+      "label": "你从哪里转出的",
+      "kind": "text",
+      "why": "要请这家银行或者支付平台帮忙止付",
+      "hint": "比如「某银行储蓄卡」，不用写完整卡号"
+    },
+    {
+      "id": "trade_no",
+      "label": "转账流水号",
+      "kind": "text",
+      "why": "银行靠它找到这一笔",
+      "hint": "在转账记录的详情里"
+    },
+    {
+      "id": "police_no",
+      "label": "报警回执编号",
+      "kind": "text",
+      "why": "联系银行、申请退钱时会问",
+      "hint": "在接警回执上"
+    }
+  ],
+  "questions": [
+    {
+      "id": "paid",
+      "text": "钱转出去了吗？",
+      "options": [
+        {
+          "id": "no",
+          "label": "没有转"
+        },
+        {
+          "id": "yes",
+          "label": "已经转了"
+        },
+        {
+          "id": "info",
+          "label": "没转钱，但给了验证码、密码或共享过屏幕"
+        }
+      ],
+      "why": "转了就要抢时间报警和止付；没转，先停下核实就行",
+      "first": true
+    }
+  ],
+  "elements": [
+    {
+      "id": "pretend",
+      "title": "对方冒充了谁",
+      "why": "骗钱靠的是假身份，要让人看到对方自称是谁",
+      "weight": 2,
+      "laws": [
+        "criminal-266"
+      ],
+      "evidence": [
+        {
+          "id": "chat",
+          "title": "聊天记录",
+          "how": "从第一句开始，连着账号名、头像和时间一起截，不要只截一句",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "file"
+          ],
+          "hints": [
+            "我是",
+            "换号",
+            "新号",
+            "加我",
+            "客服",
+            "领导"
+          ],
+          "perishable": "对方可能撤回消息、注销账号"
+        },
+        {
+          "id": "callback",
+          "title": "打回去核实的记录",
+          "how": "用自己存的号码问本人，把时间和本人的回答记下来，或者截下通话记录",
+          "strength": "strong",
+          "kinds": [
+            "note",
+            "screenshot",
+            "audio"
+          ],
+          "hints": [
+            "不是我",
+            "没找过你",
+            "被盗了"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "words",
+      "title": "说了什么话让你相信",
+      "why": "要能看出是对方编的事让你去转钱的",
+      "weight": 3,
+      "laws": [
+        "criminal-266"
+      ],
+      "evidence": [
+        {
+          "id": "ask-money",
+          "title": "要钱、要验证码的原话",
+          "how": "语音条先收藏或者导出，通话有录音的把录音留好",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "audio",
+            "video",
+            "file"
+          ],
+          "hints": [
+            "转账",
+            "汇款",
+            "验证码",
+            "急用",
+            "保密",
+            "别告诉"
+          ],
+          "perishable": "语音和视频过期后可能打不开"
+        },
+        {
+          "id": "number",
+          "title": "通话记录",
+          "how": "截下来电号码、时间和时长",
+          "strength": "medium",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "通话",
+            "来电",
+            "未接"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "money",
+      "title": "钱转到哪里去了",
+      "why": "止付、立案和退钱，都要靠这一笔的记录",
+      "weight": 3,
+      "laws": [
+        "fundreturn-4",
+        "fundreturn-6"
+      ],
+      "evidence": [
+        {
+          "id": "transfer",
+          "title": "转账记录",
+          "how": "点开每一笔的详情，要看得见对方账户、金额、时间和流水号",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "file"
+          ],
+          "hints": [
+            "转账成功",
+            "流水号",
+            "收款方",
+            "交易成功",
+            "支付成功"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "synthetic",
+      "title": "声音或者画面是不是合成的",
+      "why": "能帮警察判断骗人的办法。没有这一项，也不影响报警",
+      "weight": 1,
+      "evidence": [
+        {
+          "id": "finding",
+          "title": "鉴别结果",
+          "how": "把对方发来的原文件送检，不要用翻录、录屏的",
+          "strength": "medium",
+          "kinds": [
+            "finding"
+          ],
+          "hints": []
+        },
+        {
+          "id": "original",
+          "title": "原视频或者原录音",
+          "how": "用「保存到手机」存原文件，别转发到别的软件里再存",
+          "strength": "medium",
+          "kinds": [
+            "video",
+            "audio",
+            "file"
+          ],
+          "perishable": "聊天里的文件过几天可能打不开",
+          "hints": []
+        }
+      ],
+      "laws": []
+    },
+    {
+      "id": "reported",
+      "title": "你已经报警",
+      "why": "银行配合、申请退钱，都会问有没有报警",
+      "weight": 2,
+      "laws": [
+        "fundreturn-6"
+      ],
+      "evidence": [
+        {
+          "id": "receipt",
+          "title": "接警回执或者立案通知",
+          "how": "去派出所时要一份，拍照存好",
+          "strength": "strong",
+          "kinds": [
+            "photo",
+            "file",
+            "screenshot"
+          ],
+          "hints": [
+            "回执",
+            "立案",
+            "接警",
+            "派出所"
+          ]
+        }
+      ]
+    }
+  ],
+  "positions": [
+    {
+      "id": "trace",
+      "title": "查明是谁在骗，追回被骗走的钱",
+      "requires": [
+        "money"
+      ],
+      "laws": [
+        "criminal-266",
+        "fundreturn-4"
+      ]
+    },
+    {
+      "id": "return",
+      "title": "冻结住的钱里查清属于我的部分，退回我原来的账户",
+      "requires": [
+        "money",
+        "reported"
+      ],
+      "laws": [
+        "fundreturn-6",
+        "fundreturn-8"
+      ]
+    },
+    {
+      "id": "account",
+      "title": "处理冒充他人的账号，保留注册和登录记录",
+      "requires": [
+        "pretend"
+      ],
+      "laws": [
+        "account-8",
+        "account-17"
+      ]
+    }
+  ],
+  "options": [
+    {
+      "id": "police",
+      "title": "马上打 110 报警",
+      "stage": 3,
+      "action": "call",
+      "channel": "police",
+      "cost": "不收费",
+      "effort": "十几分钟",
+      "wait_days": 0,
+      "laws": [
+        "criminal-266",
+        "fundreturn-4"
+      ],
+      "draft": "police-call",
+      "steps": [
+        "打开转账记录，照着报金额、时间和收款账户",
+        "打 110，说清「刚被骗转了钱，请帮忙止付」",
+        "按接线员说的去派出所，带上手机和身份证",
+        "要一份接警回执，记下编号"
+      ],
+      "pros": [
+        "越早报，越有机会在钱被转走以前冻结住",
+        "查账户、冻结钱款只有公安机关能办"
+      ],
+      "cons": [
+        "报了警不等于钱能回来，要看冻结住多少"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "yes"
+            }
+          },
+          "score": 19,
+          "because": "钱已经转走，越早报警越有机会冻结住"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "info"
+            }
+          },
+          "score": 7,
+          "because": "信息已经给出去，先让警察知道"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "no"
+            }
+          },
+          "score": 5,
+          "because": "没转钱也可以报，能帮别人少上当"
+        },
+        {
+          "when": {
+            "tried": "police"
+          },
+          "score": -50,
+          "because": "已经报过警了，后面等通知、补材料"
+        }
+      ]
+    },
+    {
+      "id": "bank",
+      "title": "请银行或支付平台帮忙止付",
+      "stage": 3,
+      "action": "call",
+      "channel": "bank",
+      "cost": "看各家的规定，一般不收费",
+      "effort": "十几分钟",
+      "wait_days": 0,
+      "laws": [
+        "fundreturn-4"
+      ],
+      "draft": "bank-call",
+      "steps": [
+        "从银行卡背面或者官方应用里找客服电话",
+        "报上卡号后几位、转账时间和金额",
+        "请对方查这笔钱还在不在、能不能拦下",
+        "顺便挂失或者临时锁住自己的卡，改掉密码"
+      ],
+      "pros": [
+        "还没到账或者还没被转走的，可能拦得住",
+        "能防止账户里剩下的钱再被转走"
+      ],
+      "cons": [
+        "已经到账的，银行一般不能自己退，要等公安机关处理"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "yes"
+            }
+          },
+          "score": 18,
+          "because": "钱可能还在路上，马上问能不能拦"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "info"
+            }
+          },
+          "score": 14,
+          "because": "密码、验证码给出去了，先锁住账户"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "no"
+            }
+          },
+          "score": -20,
+          "because": "没有转钱，也没有泄露信息，用不上"
+        },
+        {
+          "when": {
+            "tried": "bank"
+          },
+          "score": -50,
+          "because": "已经联系过银行或者支付平台"
+        }
+      ]
+    },
+    {
+      "id": "stop",
+      "title": "先停下，别转钱也别点链接",
+      "stage": 0,
+      "action": "hold",
+      "cost": "不花钱",
+      "effort": "一分钟",
+      "wait_days": 0,
+      "laws": [],
+      "steps": [
+        "跟对方说「我核实一下再说」，然后挂断",
+        "不转钱，不说验证码，不装软件，不共享屏幕",
+        "对方越催你、越叫你别告诉别人，越要停下",
+        "把这件事告诉身边一个人"
+      ],
+      "pros": [
+        "真有急事的人，等得起你打一个电话"
+      ],
+      "cons": [
+        "对方可能会生气、会威胁，不用理会"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "no"
+            }
+          },
+          "score": 16,
+          "because": "钱还在你手里，停下就不会有损失"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "info"
+            }
+          },
+          "score": 5,
+          "because": "别再按对方说的做下一步"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "yes"
+            }
+          },
+          "score": 3,
+          "because": "骗到一次以后，常常会叫你再转一笔"
+        },
+        {
+          "when": {
+            "tried": "stop"
+          },
+          "score": -50,
+          "because": "已经停下了，接着去核实"
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "换个号码打回去，问本人",
+      "stage": 1,
+      "action": "call",
+      "cost": "不花钱",
+      "effort": "几分钟",
+      "wait_days": 0,
+      "laws": [],
+      "draft": "verify-call",
+      "steps": [
+        "用自己手机里存的号码打，不用对方发来的号码",
+        "打不通，就问你们都认识的人，或者当面去问",
+        "问一件只有本人知道、网上查不到的事",
+        "自称是单位或者客服的，自己去官网、官方应用里找电话打"
+      ],
+      "pros": [
+        "几分钟就能弄清楚，比看画面、听声音可靠"
+      ],
+      "cons": [
+        "本人一时联系不上时，宁可先不办"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "no"
+            }
+          },
+          "score": 13,
+          "because": "要不要帮这个忙，先问到本人再说"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "info"
+            }
+          },
+          "score": 4,
+          "because": "弄清是不是本人，报警时说得更清楚"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "yes"
+            }
+          },
+          "score": 6,
+          "because": "核实记录能证明对方在冒充"
+        },
+        {
+          "when": {
+            "verdict_in": [
+              "nothing",
+              "captured"
+            ]
+          },
+          "score": 1,
+          "because": "没看出痕迹，也不代表找你的是本人"
+        },
+        {
+          "when": {
+            "tried": "verify"
+          },
+          "score": -50,
+          "because": "已经核实过了"
+        }
+      ]
+    },
+    {
+      "id": "lock",
+      "title": "改密码，停掉授权和共享",
+      "stage": 0,
+      "action": "hold",
+      "cost": "不花钱",
+      "effort": "半小时",
+      "wait_days": 0,
+      "laws": [
+        "civil-1034"
+      ],
+      "steps": [
+        "关掉屏幕共享，删掉对方叫你装的软件",
+        "改掉银行、支付和聊天软件的密码，换一部没装过那个软件的手机来改更稳妥",
+        "在支付软件里关掉免密支付和陌生的自动扣款",
+        "查一遍最近的登录设备，把不认识的踢下线"
+      ],
+      "pros": [
+        "能拦住后面的盗刷"
+      ],
+      "cons": [
+        "改密码以后要重新登录，稍微麻烦"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "info"
+            }
+          },
+          "score": 19,
+          "because": "对方可能已经能登录你的账户"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "yes"
+            }
+          },
+          "score": 10,
+          "because": "转过钱的账户，对方可能还在盯着"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "no"
+            }
+          },
+          "score": -15,
+          "because": "没有给出信息，不用全改一遍"
+        },
+        {
+          "when": {
+            "tried": "lock"
+          },
+          "score": -50,
+          "because": "已经改过了，留意有没有陌生的登录提醒"
+        }
+      ]
+    },
+    {
+      "id": "keep",
+      "title": "把聊天、录音、转账记录存下来",
+      "stage": 0,
+      "action": "keep",
+      "cost": "不花钱",
+      "effort": "二十分钟",
+      "wait_days": 0,
+      "laws": [
+        "evidence-14",
+        "evidence-15"
+      ],
+      "steps": [
+        "先别删好友、别拉黑，对方的主页和账号编号还要用",
+        "从第一句截到最后一句，带上时间和账号",
+        "语音、视频用「保存到手机」存原文件，再复制一份到电脑",
+        "转账记录点开详情截图，要看得见流水号"
+      ],
+      "pros": [
+        "对方注销账号以后，这些就是仅有的线索"
+      ],
+      "cons": [
+        "原记录要留在手机里，别为了腾地方清掉"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "yes"
+            }
+          },
+          "score": 15,
+          "because": "对方随时会撤回消息、注销账号"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "info"
+            }
+          },
+          "score": 11,
+          "because": "报警和改密码时都用得上"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "no"
+            }
+          },
+          "score": 11,
+          "because": "举报和提醒别人都要用"
+        },
+        {
+          "when": {
+            "verdict_in": [
+              "declared",
+              "clues"
+            ]
+          },
+          "score": 1,
+          "because": "标识和疑点要靠原文件才能查"
+        },
+        {
+          "when": {
+            "tried": "keep"
+          },
+          "score": -50,
+          "because": "已经存过了，有新消息再补"
+        }
+      ]
+    },
+    {
+      "id": "antifraud",
+      "title": "拿不准，就打 96110 问",
+      "stage": 1,
+      "action": "call",
+      "channel": "96110",
+      "cost": "官方页面里没有写收费",
+      "effort": "几分钟",
+      "wait_days": 0,
+      "laws": [],
+      "steps": [
+        "说清对方自称是谁、叫你做什么",
+        "问一句「这是不是骗局，我该怎么办」",
+        "如果是 96110 打给你，要接，那是在提醒你可能遇到了骗局"
+      ],
+      "pros": [
+        "有人能当场帮你分辨"
+      ],
+      "cons": [
+        "这里主要管劝阻，钱已经转出去的要打 110"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "no"
+            }
+          },
+          "score": 8,
+          "because": "还没转钱，正好先问一句"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "info"
+            }
+          },
+          "score": 3,
+          "because": "问清楚还要防什么"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "yes"
+            }
+          },
+          "score": -20,
+          "because": "钱已经转了，直接打 110"
+        },
+        {
+          "when": {
+            "tried": "antifraud"
+          },
+          "score": -50,
+          "because": "已经打电话问过了"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "title": "在平台举报这个账号",
+      "stage": 3,
+      "action": "open",
+      "channel": "platform-report",
+      "cost": "不收费",
+      "effort": "十几分钟",
+      "wait_days": 3,
+      "laws": [
+        "account-8",
+        "account-17",
+        "account-19",
+        "netcontent-16"
+      ],
+      "draft": "account-report",
+      "steps": [
+        "打开对方主页，点「举报」，选「冒充他人」或者「诈骗」",
+        "贴上举报说明，附上聊天截图",
+        "记下举报编号和时间",
+        "电话打来的，在手机的来电记录里标记并举报"
+      ],
+      "pros": [
+        "账号停了，就少一些人上当"
+      ],
+      "cons": [
+        "平台不会告诉你对方是谁，也不管退钱"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "no"
+            }
+          },
+          "score": 9,
+          "because": "没受损失也能举报，拦住下一个"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "yes"
+            }
+          },
+          "score": 6,
+          "because": "举报时请平台保留账号记录"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "info"
+            }
+          },
+          "score": 6,
+          "because": "举报时请平台保留账号记录"
+        },
+        {
+          "when": {
+            "tried": "keep"
+          },
+          "score": 1,
+          "because": "材料存好了，举报才说得清"
+        },
+        {
+          "when": {
+            "tried": "report"
+          },
+          "score": -50,
+          "because": "已经举报过，等平台处理"
+        }
+      ]
+    },
+    {
+      "id": "warn",
+      "title": "告诉被冒充的人，也提醒亲友",
+      "stage": 1,
+      "action": "message",
+      "cost": "不花钱",
+      "effort": "几分钟",
+      "wait_days": 0,
+      "laws": [],
+      "draft": "warn",
+      "steps": [
+        "用自己存的号码联系被冒充的人",
+        "说清对方怎么冒充的，让本人也去改密码、发提醒",
+        "在家人群里发一条，重点提醒老人"
+      ],
+      "pros": [
+        "同一套话，对方常常会接着找你们共同认识的人"
+      ],
+      "cons": [
+        "别把对方发来的链接一起转出去"
+      ],
+      "fit": [
+        {
+          "when": {
+            "not_tried": "warn"
+          },
+          "score": 5,
+          "because": "被冒充的人往往还不知道"
+        },
+        {
+          "when": {
+            "ploy": "authority"
+          },
+          "score": -2,
+          "because": "冒充单位或者客服的，提醒家人就行"
+        },
+        {
+          "when": {
+            "tried": "warn"
+          },
+          "score": -50,
+          "because": "已经提醒过了"
+        }
+      ]
+    },
+    {
+      "id": "statement",
+      "title": "写一份报案材料交给派出所",
+      "stage": 3,
+      "action": "document",
+      "channel": "police",
+      "cost": "不收费",
+      "effort": "一小时",
+      "wait_days": 7,
+      "laws": [
+        "criminal-266",
+        "evidence-14"
+      ],
+      "draft": "statement",
+      "steps": [
+        "按时间顺序写经过，只写自己看到的、做过的",
+        "附上聊天、转账和鉴别结果，编好号",
+        "打印两份，一份交派出所，一份自己留",
+        "七天后打电话问进度"
+      ],
+      "pros": [
+        "写成一份，不用每次都从头讲",
+        "办案的人能很快看懂钱怎么走的"
+      ],
+      "cons": [
+        "要花时间整理，先打完 110 再写也来得及"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "yes"
+            }
+          },
+          "score": 10,
+          "because": "材料写清楚，查起来更快"
+        },
+        {
+          "when": {
+            "tried": "police"
+          },
+          "score": 2,
+          "because": "报过警了，把细节补齐"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "info"
+            }
+          },
+          "score": -3,
+          "because": "还没有损失，口头说清就行"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "no"
+            }
+          },
+          "score": -12,
+          "because": "没有损失，不用写这么全"
+        },
+        {
+          "when": {
+            "tried": "statement"
+          },
+          "score": -50,
+          "because": "已经交过了，有新材料再补"
+        }
+      ]
+    },
+    {
+      "id": "refund",
+      "title": "申请退还冻结住的钱",
+      "stage": 3,
+      "action": "document",
+      "channel": "police",
+      "cost": "不收费",
+      "effort": "半天",
+      "wait_days": 30,
+      "laws": [
+        "fundreturn-5",
+        "fundreturn-6",
+        "fundreturn-8"
+      ],
+      "draft": "refund-claim",
+      "steps": [
+        "先问办案民警，有没有冻结到钱",
+        "有冻结的，向冻结或者受理案件的公安机关填申请表",
+        "带身份证、转账记录和报案回执，本人去办",
+        "本人办不了的，办好委托手续再请别人去"
+      ],
+      "pros": [
+        "查清是你的，会退回你原来转出的账户"
+      ],
+      "cons": [
+        "没有冻结到钱，就退不了",
+        "很多人的钱混在一起时，按比例退"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "yes"
+            },
+            "tried": "police"
+          },
+          "score": 6,
+          "because": "报过警了，可以问有没有冻结到钱"
+        },
+        {
+          "when": {
+            "element_ready": "reported"
+          },
+          "score": 3,
+          "because": "有报案回执，手续更顺"
+        },
+        {
+          "when": {
+            "not_tried": "police"
+          },
+          "score": -15,
+          "because": "还没报警，先报警"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "no"
+            }
+          },
+          "score": -30,
+          "because": "没有转钱，用不上"
+        },
+        {
+          "when": {
+            "tried": "refund"
+          },
+          "score": -50,
+          "because": "已经申请过，等办案单位通知"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "title": "交给律师工作台深度复核",
+      "stage": 2,
+      "action": "review",
+      "cost": "看你找的律师怎么收",
+      "effort": "半小时",
+      "wait_days": 0,
+      "laws": [],
+      "steps": [
+        "选好要交出去的材料，不想给的别勾",
+        "在电脑端核对接收设备，再点确认",
+        "把复核结果和报案材料放在一起"
+      ],
+      "pros": [
+        "原文件能查得更细，几份材料也能放在一起看"
+      ],
+      "cons": [
+        "要花时间，不能代替报警"
+      ],
+      "fit": [
+        {
+          "when": {
+            "amount_gte": 50000
+          },
+          "score": 5,
+          "because": "钱多，材料值得再核一遍"
+        },
+        {
+          "when": {
+            "verdict_in": [
+              "clues",
+              "unclear"
+            ]
+          },
+          "score": 2,
+          "because": "手机上看不准，换电脑再查"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "no"
+            }
+          },
+          "score": -4,
+          "because": "没有损失，不用查这么细"
+        },
+        {
+          "when": {
+            "tried": "review"
+          },
+          "score": -50,
+          "because": "已经交给电脑复核了"
+        }
+      ]
+    }
+  ],
+  "time_limits": [],
+  "drafts": [
+    {
+      "id": "police-call",
+      "title": "报警要点",
+      "form": "call-script",
+      "tones": {
+        "firm": "打 110，照着说：\n你好，我刚被骗转了钱，请帮忙止付。\n1. 我叫{{#me}}{{me}}{{/me}}{{^me}}＿＿{{/me}}，现在在{{#my_address}}{{my_address}}{{/my_address}}{{^my_address}}＿＿＿＿{{/my_address}}。\n2. 对方冒充{{#pretended}}{{pretended}}{{/pretended}}{{^pretended}}＿＿＿＿{{/pretended}}，联系我的方式：{{#channel}}{{channel}}{{/channel}}{{^channel}}＿＿＿＿{{/channel}}。\n3. 我在{{#paid_on}}{{paid_on}}{{/paid_on}}{{^paid_on}}＿＿＿＿{{/paid_on}}转了{{#amount}}{{amount}}{{/amount}}{{^amount}}＿＿＿＿{{/amount}}，从{{#my_bank}}{{my_bank}}{{/my_bank}}{{^my_bank}}＿＿＿＿{{/my_bank}}转出。\n4. 收款账户：{{#payee}}{{payee}}{{/payee}}{{^payee}}＿＿＿＿{{/payee}}。\n5. 转账流水号：{{#trade_no}}{{trade_no}}{{/trade_no}}{{^trade_no}}＿＿＿＿{{/trade_no}}。\n说完问三件事：\n1. 能不能马上止付？\n2. 我去哪个派出所，要带什么？\n3. 接警回执怎么拿？\n没有转钱的，把第一句换成「有人冒充我认识的人骗钱，我没有转，想提供线索」。"
+      }
+    },
+    {
+      "id": "bank-call",
+      "title": "联系银行要点",
+      "form": "call-script",
+      "tones": {
+        "firm": "电话从银行卡背面或者官方应用里找，不用别人发来的号码。照着说：\n你好，我被骗转出一笔钱，请帮我看能不能拦下。\n1. 转出的账户：{{#my_bank}}{{my_bank}}{{/my_bank}}{{^my_bank}}＿＿＿＿{{/my_bank}}。\n2. 时间和金额：{{#paid_on}}{{paid_on}}{{/paid_on}}{{^paid_on}}＿＿＿＿{{/paid_on}}，{{#amount}}{{amount}}{{/amount}}{{^amount}}＿＿＿＿{{/amount}}。\n3. 收款账户：{{#payee}}{{payee}}{{/payee}}{{^payee}}＿＿＿＿{{/payee}}。\n4. 流水号：{{#trade_no}}{{trade_no}}{{/trade_no}}{{^trade_no}}＿＿＿＿{{/trade_no}}。\n5. 报警回执编号：{{#police_no}}{{police_no}}{{/police_no}}{{^police_no}}已经报警，编号稍后补{{/police_no}}。\n再问三件事：\n1. 这笔钱到账了吗，还能不能拦？\n2. 能不能先锁住我的账户，防止再被转走？\n3. 你们需要警方出什么手续？\n只给卡号后几位和身份信息。密码、验证码谁问都不说。"
+      }
+    },
+    {
+      "id": "verify-call",
+      "title": "打回去核实",
+      "form": "call-script",
+      "tones": {
+        "firm": "用自己手机里存的号码打，或者当面问。照着说：\n刚才有人自称是你，找我办一件事，我想先问清楚。\n1. 今天找我的是你吗，用的是哪个号码？\n2. 问一件只有你们两个人知道、网上查不到的事。\n3. 如果真有急事，请本人用原来的号码再打一次，或者见面说。\n不是本人的，告诉对方：\n有人在冒充你，对方联系我的方式是{{#channel}}{{channel}}{{/channel}}{{^channel}}＿＿＿＿{{/channel}}。你先改密码，也提醒一下家里人。\n把打电话的时间和对方的回答记下来，报警和举报都能用。"
+      }
+    },
+    {
+      "id": "warn",
+      "title": "提醒本人和亲友",
+      "form": "message",
+      "tones": {
+        "gentle": "提醒一下：{{#contacted_on}}{{contacted_on}}，{{/contacted_on}}有人冒充{{pretended}}{{^pretended}}我们认识的人{{/pretended}}找我，脸和声音都可能是做出来的。如果也有人这样找你，先别转钱，用自己存的号码打回去问一声。对方发来的链接也别点。",
+        "firm": "注意，有人正在冒充{{pretended}}{{^pretended}}我们认识的人{{/pretended}}骗钱。凡是要转账、要验证码、叫你别告诉别人的，一律先挂断，用自己存的号码打给本人。已经转了钱的，马上打 110，再打银行客服。"
+      }
+    },
+    {
+      "id": "account-report",
+      "title": "账号举报说明",
+      "form": "document",
+      "tones": {
+        "firm": "举报冒充他人的账号\n\n被举报的账号：{{#channel}}{{channel}}{{/channel}}{{^channel}}＿＿＿＿＿＿{{/channel}}\n冒充的对象：{{#pretended}}{{pretended}}{{/pretended}}{{^pretended}}＿＿＿＿＿＿{{/pretended}}\n联系我的日期：{{#contacted_on}}{{contacted_on}}{{/contacted_on}}{{^contacted_on}}＿＿＿＿＿＿{{/contacted_on}}\n\n这个账号冒充上面的人，和我联系时提出转账、索要信息等要求。我向本人核实过的，核实记录附在后面。\n{{#quotes}}\n\n对方说过的话：\n{{quotes}}\n{{/quotes}}\n{{#finding}}\n\n对方发来的内容，我用手机初查过，结果：{{finding}}。这只是初查，不是司法鉴定，供你们参考。\n{{/finding}}\n\n请你们：\n1. 核实并处理这个账号；\n2. 保存它的注册、登录和聊天记录，配合公安机关调取；\n3. 把处理结果告诉我。\n\n附：\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}\n\n举报人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿＿＿{{/me}}\n联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿{{/contact}}\n日期：{{today}}"
+      }
+    },
+    {
+      "id": "statement",
+      "title": "报案材料",
+      "form": "document",
+      "tones": {
+        "firm": "报案材料\n\n报案人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿＿＿{{/me}}\n联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿{{/contact}}\n住址：{{#my_address}}{{my_address}}{{/my_address}}{{^my_address}}＿＿＿＿＿＿{{/my_address}}\n\n一、经过\n{{#contacted_on}}{{contacted_on}}{{/contacted_on}}{{^contacted_on}}＿＿＿＿＿＿{{/contacted_on}}，对方通过{{#channel}}{{channel}}{{/channel}}{{^channel}}＿＿＿＿＿＿{{/channel}}联系我，自称是{{#pretended}}{{pretended}}{{/pretended}}{{^pretended}}＿＿＿＿＿＿{{/pretended}}。\n{{#paid_on}}{{paid_on}}{{/paid_on}}{{^paid_on}}＿＿＿＿＿＿{{/paid_on}}，我从{{#my_bank}}{{my_bank}}{{/my_bank}}{{^my_bank}}＿＿＿＿＿＿{{/my_bank}}转出{{#amount}}{{amount}}{{/amount}}{{^amount}}＿＿＿＿＿＿{{/amount}}，收款账户是{{#payee}}{{payee}}{{/payee}}{{^payee}}＿＿＿＿＿＿{{/payee}}，流水号是{{#trade_no}}{{trade_no}}{{/trade_no}}{{^trade_no}}＿＿＿＿＿＿{{/trade_no}}。\n后来我发现对方不是本人，经过是：＿＿＿＿＿＿。\n{{#quotes}}\n\n二、对方说过的话\n{{quotes}}\n{{/quotes}}\n{{#findings}}\n\n三、对方发来的内容，手机初查看到这些\n{{findings}}\n以上是手机应用的初查结果，不是司法鉴定。原文件我已经保存，可以交给你们检查。\n{{/findings}}\n\n四、我的请求\n{{positions}}{{^positions}}＿＿＿＿＿＿{{/positions}}\n\n五、附上的材料\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}\n\n以上是我自己经历的事，我对内容的真实性负责。\n\n报案人（签名）：＿＿＿＿＿＿\n日期：{{today}}"
+      }
+    },
+    {
+      "id": "refund-claim",
+      "title": "退还冻结资金申请",
+      "form": "document",
+      "tones": {
+        "firm": "冻结资金返还申请\n\n申请人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿＿＿{{/me}}\n联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿{{/contact}}\n住址：{{#my_address}}{{my_address}}{{/my_address}}{{^my_address}}＿＿＿＿＿＿{{/my_address}}\n报警回执编号：{{#police_no}}{{police_no}}{{/police_no}}{{^police_no}}＿＿＿＿＿＿{{/police_no}}\n\n我在{{#paid_on}}{{paid_on}}{{/paid_on}}{{^paid_on}}＿＿＿＿＿＿{{/paid_on}}被骗转出{{#amount}}{{amount}}{{/amount}}{{^amount}}＿＿＿＿＿＿{{/amount}}。\n转出账户：{{#my_bank}}{{my_bank}}{{/my_bank}}{{^my_bank}}＿＿＿＿＿＿{{/my_bank}}\n收款账户：{{#payee}}{{payee}}{{/payee}}{{^payee}}＿＿＿＿＿＿{{/payee}}\n流水号：{{#trade_no}}{{trade_no}}{{/trade_no}}{{^trade_no}}＿＿＿＿＿＿{{/trade_no}}\n\n如果这笔钱已经被冻结，请查清以后退回我原来转出的账户。\n还没有冻结到的，请告诉我现在的进展。\n\n附：\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}\n\n办案单位有统一申请表的，我按那份表填写。\n\n申请人（签名）：＿＿＿＿＿＿\n日期：{{today}}"
+      }
+    }
+  ],
+  "replies": [
+    {
+      "act": "DONE",
+      "meaning": "对方说钱已经退回来了",
+      "advice": "自己打开银行应用看余额，别看对方发来的截图，也别点链接「确认到账」。真到账了也要把经过告诉办案民警。",
+      "suggest": "keep"
+    },
+    {
+      "act": "AGREE",
+      "meaning": "对方答应退钱",
+      "advice": "答应退钱又让你先交手续费、保证金的，是接着骗。一分钱都别再转，把这句话截下来。",
+      "suggest": "keep"
+    },
+    {
+      "act": "PARTIAL",
+      "meaning": "对方先退了一小笔",
+      "advice": "先给点甜头、再叫你转更多，是常见的套路。收到的钱先别动，告诉警察。",
+      "suggest": "police"
+    },
+    {
+      "act": "ASK_MORE",
+      "meaning": "对方要更多的钱或者信息",
+      "advice": "什么都别给，密码、验证码、身份证照片和人脸录像都不行。把要求截图，停止联系。",
+      "suggest": "stop"
+    },
+    {
+      "act": "DELAY",
+      "meaning": "对方叫你等等",
+      "advice": "别等。拖的这段时间，钱可能正在被一层层转走。已经转了钱的马上报警。",
+      "suggest": "police"
+    },
+    {
+      "act": "DENY",
+      "meaning": "对方坚持自己就是本人",
+      "advice": "不用争。用你自己存的号码打回去，问一件只有本人知道的事。答不上来就挂断。",
+      "suggest": "verify"
+    },
+    {
+      "act": "REFUSE",
+      "meaning": "对方翻脸、骂人或者威胁你",
+      "advice": "说明套路没成。别回嘴，把威胁的话存下来，然后停止联系。威胁到人身安全的，打 110。",
+      "suggest": "keep"
+    },
+    {
+      "act": "INFORM",
+      "meaning": "对方发来证件、文件或者链接",
+      "advice": "证件和文件也能做假。链接别点，软件别装，截图存好，自己去官方渠道核实。",
+      "suggest": "verify"
+    }
+  ],
+  "cautions": [
+    "不要用对方发来的号码去核实，那头可能还是同一伙人。",
+    "有人说能帮你把钱追回来、要先交费的，是冲着你再骗一次。",
+    "不要为了留证据再转一笔小钱，也不要自己去找收款的人。",
+    "钱已经转了，先打 110，再打银行。别先花时间做鉴别。"
+  ],
+  "prevention": [
+    "和家人说好一个暗号，视频、语音里要钱时先对暗号。",
+    "给自己定个规矩：凡是要转钱，都换个号码再问一次本人。",
+    "少在公开平台发很长的说话录音和清楚的正脸视频。",
+    "不给陌生人共享屏幕，验证码谁问都不说。"
+  ]
+}

@@ -1,4 +1,4 @@
-"""从官网网页快照抽取法规条文，生成日常事务知识包的 laws.json。
+"""从官网网页快照抽取法规条文，生成手机知识包的 laws.json。
 
 用法（在 backend 目录下运行）：
 
@@ -23,17 +23,22 @@ import gzip
 import hashlib
 import io
 import json
-import re
 import sys
 import time
 import urllib.parse
 import urllib.request
-from dataclasses import dataclass
 from datetime import date
-from html.parser import HTMLParser
+from functools import partial
 from pathlib import Path
 
-DATA = Path(__file__).resolve().parents[2] / "app" / "data" / "everyday"
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+from scripts.everyday.amendments import amending_changes, check_still_current
+from scripts.everyday.articles import ExtractionError, extract
+
+DATA = BACKEND_DIR / "app" / "data" / "everyday"
 ALLOWED_HOSTS = frozenset({"www.gov.cn", "www.court.gov.cn"})
 FETCH_INTERVAL_SECONDS = 1.5
 MAX_PAGE_BYTES = 8 * 1024 * 1024
@@ -49,319 +54,9 @@ LAW_FIELDS = (
     "url",
     "sha256",
     "retrieved_at",
-    # 条文取自较早的文本时，说明为什么仍然是现行条文。只有这几部法律有这一项。
+    # 条文取自较早的文本或者别的文件时，说明为什么仍然是现行条文。只有这几部有这一项。
     "note",
 )
-
-BLOCK_TAGS = frozenset(
-    # fmt: off
-    {
-        "address",
-        "article",
-        "blockquote",
-        "body",
-        "br",
-        "center",
-        "dd",
-        "div",
-        "dl",
-        "dt",
-        "footer",
-        "form",
-        "h1",
-        "h2",
-        "h3",
-        "h4",
-        "h5",
-        "h6",
-        "header",
-        "hr",
-        "li",
-        "ol",
-        "p",
-        "pre",
-        "section",
-        "table",
-        "tbody",
-        "td",
-        "th",
-        "thead",
-        "title",
-        "tr",
-        "ul",
-    }
-    # fmt: on
-)
-HIDDEN_TAGS = frozenset({"script", "style", "noscript"})
-
-NUMERALS = "零〇一二三四五六七八九十百千"
-SPACES = re.compile(r"[\s\u00a0\u2002-\u200b\u202f\u3000\ufeff]+")
-# 中文字符和全角标点之间的空白都是排版留下的，去掉；英文和数字之间的空格保留一个。
-WIDE = "\u2014\u2018\u2019\u201c\u201d\u2026\u3001-\u303f\u3400-\u9fff\uff00-\uffef"
-LAYOUT_SPACE = re.compile(rf"(?<=[{WIDE}]) | (?=[{WIDE}])")
-ARTICLE = re.compile(rf"^第([{NUMERALS}]+)条")
-# 最高人民法院的「意见」不写「第几条」，每条开头是「（十九）」这样的序号。
-ITEM = re.compile(rf"^（([{NUMERALS}]+)）")
-HEADING = re.compile(rf"^第[{NUMERALS}]+(?:分编|编|章|节)")
-# 司法解释用「一、管辖」这样的小标题分节，标题不带句末标点。
-SECTION = re.compile(rf"^[{NUMERALS}]+、[^。；：]{{1,60}}$")
-# 「（2017年1月6日……公布 根据……修订）」这类附注不属于任何一条。
-AMENDMENT_NOTE = re.compile(r"^（\d{4}年\d{1,2}月\d{1,2}日.*(?:通过|公布|修正|修订|施行).*）$")
-FOOTER = re.compile(
-    r"^(?:责任编辑|【我要纠错】|扫一扫|相关稿件|相关链接|新闻链接|链接[:：]?$|国家规章库|解读$"
-    r"|最高人民法院$|中国共产党新闻网|分享到|\[?打印|关闭窗口|附件?[:：]|附录)"
-)
-# 修改决定的写法：「九、将第一百六十二条改为第一百六十五条，修改为：“……”」
-AMENDING_ITEM = re.compile(rf"^[{NUMERALS}]+、(?:增加|将|删去|删除|把|在)")
-AMENDED_ARTICLE = re.compile(rf"(?:作为|改为|将)第([{NUMERALS}]+)条(?:，修改为)?：“(.*)$")
-MENTIONED = re.compile(rf"第([{NUMERALS}]+)条")
-MOVED = re.compile(rf"第([{NUMERALS}]+)条改为第([{NUMERALS}]+)条")
-ADDED = re.compile(rf"作为第([{NUMERALS}]+)条")
-REMOVED = re.compile(rf"、(?:删去|删除)第([{NUMERALS}]+)条$")
-ADDED_IN_SECTION = re.compile(rf"^“第([{NUMERALS}]+)条")
-
-
-class ExtractionError(ValueError):
-    """快照里找不到要的条文，或者找到的内容不可信。"""
-
-
-class _TextLines(HTMLParser):
-    """把网页变成一段一行的文字；脚本和样式不要。"""
-
-    def __init__(self) -> None:
-        super().__init__(convert_charrefs=True)
-        self._pieces: list[str] = []
-        self._hidden = 0
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag in HIDDEN_TAGS:
-            self._hidden += 1
-        elif tag in BLOCK_TAGS:
-            self._pieces.append("\0")
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag in HIDDEN_TAGS:
-            self._hidden = max(0, self._hidden - 1)
-        elif tag in BLOCK_TAGS:
-            self._pieces.append("\0")
-
-    def handle_data(self, data: str) -> None:
-        if not self._hidden:
-            self._pieces.append(data)
-
-    def lines(self) -> list[str]:
-        lines = (clean(part) for part in "".join(self._pieces).split("\0"))
-        return [line for line in lines if line]
-
-
-def clean(text: str) -> str:
-    """去掉排版空白：全角空格、不换行空格、源码换行都算。"""
-    return LAYOUT_SPACE.sub("", SPACES.sub(" ", text)).strip()
-
-
-def decode(raw: bytes) -> str:
-    declared = re.search(rb"charset=[\"']?([\w-]+)", raw[:4096])
-    encoding = declared.group(1).decode("ascii").lower() if declared else "utf-8"
-    return raw.decode("gb18030" if encoding in {"gb2312", "gbk"} else encoding)
-
-
-def page_lines(raw: bytes) -> list[str]:
-    parser = _TextLines()
-    parser.feed(decode(raw))
-    parser.close()
-    return parser.lines()
-
-
-def number_of(numeral: str) -> int:
-    """「一千二百五十九」→ 1259。"""
-    digits = {char: index for index, char in enumerate("零一二三四五六七八九")} | {"〇": 0}
-    units = {"十": 10, "百": 100, "千": 1000}
-    total = current = 0
-    for char in numeral:
-        if char in digits:
-            current = digits[char]
-        else:
-            total += (current or 1) * units[char]
-            current = 0
-    return total + current
-
-
-def _title_positions(lines: list[str], title: str) -> list[int]:
-    """标题有时拆成两三行，有时字与字之间加了空格，去掉空格连起来比较。"""
-    wanted = title.replace(" ", "")
-    found = []
-    for start in range(len(lines)):
-        joined = ""
-        for line in lines[start : start + 4]:
-            joined += line.replace(" ", "")
-            if joined == wanted:
-                found.append(start)
-                break
-            if not wanted.startswith(joined):
-                break
-    return found
-
-
-def _is_layout(line: str) -> bool:
-    """章节标题和修改附注不属于任何一条，不能混进上一条的末尾。"""
-    return bool(
-        HEADING.match(line)
-        or SECTION.match(line)
-        or AMENDMENT_NOTE.match(line)
-        or line.replace(" ", "") == "附则"
-    )
-
-
-def _walk_articles(
-    lines: list[str], start: int, title: str, marker: re.Pattern[str]
-) -> dict[int, str]:
-    """从「第一条」往下走，只认序号刚好加一的条，正文里提到别的条不会被当成新的一条。"""
-    ends = set(_title_positions(lines, title))
-    articles: dict[int, list[str]] = {}
-    current = 0
-    for index in range(start, len(lines)):
-        line = lines[index]
-        match = marker.match(line)
-        number = number_of(match.group(1)) if match else None
-        if match and number == current + 1:
-            current += 1
-            rest = line[match.end() :].strip()
-            articles[current] = [rest] if rest else []
-        elif index in ends or FOOTER.match(line) or (number == 1 and current > 1):
-            break
-        elif not _is_layout(line):
-            articles[current].append(line)
-    return {number: "\n".join(paragraphs) for number, paragraphs in articles.items()}
-
-
-def full_text_articles(
-    lines: list[str], title: str, marker: re.Pattern[str] = ARTICLE
-) -> dict[int, str]:
-    """整部法规的网页。一页上有几部法规时，取离标题最近的那个「第一条」。"""
-    matches = ((index, marker.match(line)) for index, line in enumerate(lines))
-    starts = [index for index, match in matches if match and number_of(match.group(1)) == 1]
-    pairs = []
-    for position in _title_positions(lines, title):
-        following = [start for start in starts if start > position]
-        if following:
-            pairs.append((following[0] - position, following[0]))
-    if not pairs:
-        return {}
-    return _walk_articles(lines, min(pairs)[1], title, marker)
-
-
-def amending_decision_articles(lines: list[str]) -> dict[int, str]:
-    """修改决定的网页：条文写在引号里，每段开头都有一个左引号，只有末段有右引号。"""
-    articles: dict[int, str] = {}
-    index = 0
-    while index < len(lines):
-        match = AMENDED_ARTICLE.search(lines[index])
-        if not (match and AMENDING_ITEM.match(lines[index])):
-            index += 1
-            continue
-        paragraphs = [match.group(2)]
-        while not paragraphs[-1].endswith("”"):
-            index += 1
-            if index >= len(lines) or not lines[index].startswith("“"):
-                raise ExtractionError(f"修改决定里第{match.group(1)}条的引号没有收尾")
-            paragraphs.append(lines[index][1:])
-        paragraphs[-1] = paragraphs[-1][:-1]
-        articles[number_of(match.group(1))] = "\n".join(paragraphs)
-        index += 1
-    return articles
-
-
-def _numeral(label: str) -> int:
-    match = ARTICLE.fullmatch(label) or ITEM.fullmatch(label)
-    if match is None:
-        raise ExtractionError(f"条文号写法不对：{label}")
-    return number_of(match.group(1))
-
-
-def extract(raw: bytes, source: dict) -> dict[str, str]:
-    """返回 {条文 id: 条文全文}。少一条都算失败。"""
-    lines, title = page_lines(raw), source["title"]
-    articles = (
-        full_text_articles(lines, title)
-        or amending_decision_articles(lines)
-        or full_text_articles(lines, title, ITEM)
-    )
-    if not articles:
-        raise ExtractionError(f"{source['id']}：网页里没有找到《{title}》的条文")
-    texts = {}
-    for article in source["articles"]:
-        label = article.get("label_in_snapshot", article["label"])
-        text = articles.get(_numeral(label))
-        if not text:
-            raise ExtractionError(f"{article['id']}：网页里没有找到{label}")
-        texts[article["id"]] = text
-    return texts
-
-
-@dataclass(frozen=True)
-class Changes:
-    """一份修改决定动了哪些条。没有提到的条内容不变，只会因为前面增删而顺延。"""
-
-    touched: frozenset[int]
-    removed: frozenset[int]
-    added: frozenset[int]
-
-    def number_after(self, number: int) -> int:
-        """原来的第几条，修改以后是第几条。"""
-        number -= sum(1 for gone in self.removed if gone < number)
-        for inserted in sorted(self.added):
-            if inserted <= number:
-                number += 1
-        return number
-
-
-def amending_changes(raw: bytes, title: str) -> Changes:
-    """读修改决定。决定里写明的「第几条改为第几条」用来反过来核对顺延有没有算错。"""
-    lines = page_lines(raw)
-    if not any(f"修改《{title}》" in line for line in lines):
-        raise ExtractionError(f"这一页不是《{title}》的修改决定")
-    touched: set[int] = set()
-    removed: set[int] = set()
-    added: set[int] = set()
-    moved: dict[int, int] = {}
-    for line in lines:
-        if match := ADDED_IN_SECTION.match(line):
-            added.add(number_of(match.group(1)))
-        if not AMENDING_ITEM.match(line):
-            continue
-        head = line.split("：“", 1)[0]
-        if match := REMOVED.search(head.rstrip("。")):
-            removed.add(number_of(match.group(1)))
-            continue
-        if "增加" in head:
-            added.update(number_of(name) for name in ADDED.findall(head))
-            continue
-        renamed = {number_of(old): number_of(new) for old, new in MOVED.findall(head)}
-        moved |= renamed
-        touched |= {number_of(name) for name in MENTIONED.findall(head)} - set(renamed.values())
-    changes = Changes(frozenset(touched), frozenset(removed), frozenset(added))
-    if not (touched or removed or added):
-        raise ExtractionError(f"没有读出《{title}》的修改决定改了哪些条")
-    wrong = [old for old, new in moved.items() if changes.number_after(old) != new]
-    if wrong:
-        raise ExtractionError(f"《{title}》修改决定的条号顺延算不对：第 {wrong} 条")
-    return changes
-
-
-def check_still_current(source: dict, data: Path) -> None:
-    """条文取自较早的文本时，用后来的修改决定证明这几条没有变。"""
-    changes = [
-        amending_changes(read_snapshot(page, data), source["title"])
-        for page in source.get("amendments", [])
-    ]
-    for article in source["articles"]:
-        number = _numeral(article.get("label_in_snapshot", article["label"]))
-        for change in changes:
-            if number in change.touched | change.removed:
-                raise ExtractionError(f"{article['id']}：后来的修改决定改过这一条，要换用新的文本")
-            number = change.number_after(number)
-        if number != _numeral(article["label"]):
-            raise ExtractionError(f"{article['id']}：条号顺延以后是第 {number} 条，和登记的不一样")
 
 
 def read_json(path: Path) -> dict:
@@ -398,7 +93,7 @@ def build(sources: dict, data: Path = DATA) -> dict:
     for source in sources["sources"]:
         laws.append({field: source[field] for field in LAW_FIELDS if field in source})
         texts = extract(read_snapshot(source, data), source)
-        check_still_current(source, data)
+        check_still_current(source, partial(read_snapshot, data=data))
         articles += [
             {
                 "id": article["id"],
@@ -493,7 +188,7 @@ def _save_page(raw: bytes, page: dict, sources: dict, data: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="生成并核对日常事务知识包的法规条文")
+    parser = argparse.ArgumentParser(description="生成并核对手机知识包的法规条文")
     parser.add_argument(
         "--fetch", nargs="+", metavar="来源", help="联网重抓这些来源（填 id 或 all）"
     )

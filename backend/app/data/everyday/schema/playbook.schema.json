@@ -1,48 +1,124 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "办事剧本",
-  "description": "一类日常事务：要说清哪些事实、能提什么要求、有哪些办法、什么情况用哪个。人工维护。",
+  "description": "一类处境：法律上怎么看、鉴别结果管什么用、要说清哪些事实、有哪些办法。人工维护。",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "id", "title", "summary", "subject", "counterparty", "place", "keywords", "promise_examples",
-    "questions", "elements", "positions", "options", "time_limits", "drafts", "replies",
+    "id", "title", "subject", "summary", "counterparty", "signals", "nature", "roles", "cases",
+    "facts", "questions", "elements", "positions", "options", "time_limits", "drafts", "replies",
     "cautions", "prevention"
   ],
   "properties": {
-    "id": { "enum": ["rent-deposit", "wage", "refund", "prepaid-card", "loan", "other"] },
-    "title": { "type": "string", "minLength": 2, "maxLength": 12 },
-    "summary": { "type": "string", "minLength": 8, "maxLength": 40 },
-    "subject": { "type": "string", "minLength": 2, "maxLength": 6 },
-    "counterparty": { "type": "string", "minLength": 2, "maxLength": 12 },
-    "place": {
-      "type": ["string", "null"],
-      "description": "文书里的 address 在这类事里指什么地方，如「房屋地址」。文书用不到的写 null",
-      "minLength": 2,
-      "maxLength": 8
-    },
-    "keywords": {
-      "type": "array",
-      "minItems": 5,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["text", "weight"],
-        "properties": {
-          "text": { "type": "string", "minLength": 2, "maxLength": 8 },
-          "weight": { "type": "integer", "minimum": 1, "maximum": 3 }
+    "id": { "$ref": "#/$defs/id" },
+    "title": { "type": "string", "minLength": 4, "maxLength": 20 },
+    "subject": { "type": "string", "minLength": 4, "maxLength": 12, "description": "默认的事项名" },
+    "summary": { "type": "string", "minLength": 10, "maxLength": 50 },
+    "counterparty": { "type": "string", "minLength": 2, "maxLength": 10 },
+    "signals": {
+      "type": "object",
+      "description": "像不像这类事，只用来给选项排序",
+      "additionalProperties": false,
+      "required": ["keywords", "media", "ploys"],
+      "properties": {
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text", "weight"],
+            "properties": {
+              "text": { "type": "string", "minLength": 2, "maxLength": 8 },
+              "weight": { "type": "integer", "minimum": 1, "maximum": 3 }
+            }
+          }
+        },
+        "media": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "image": { "$ref": "#/$defs/hint_weight" },
+            "video": { "$ref": "#/$defs/hint_weight" },
+            "audio": { "$ref": "#/$defs/hint_weight" },
+            "text": { "$ref": "#/$defs/hint_weight" }
+          }
+        },
+        "ploys": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "money": { "$ref": "#/$defs/hint_weight" },
+            "secret": { "$ref": "#/$defs/hint_weight" },
+            "hurry": { "$ref": "#/$defs/hint_weight" },
+            "hush": { "$ref": "#/$defs/hint_weight" },
+            "new-contact": { "$ref": "#/$defs/hint_weight" },
+            "lead-away": { "$ref": "#/$defs/hint_weight" },
+            "profit": { "$ref": "#/$defs/hint_weight" },
+            "authority": { "$ref": "#/$defs/hint_weight" },
+            "endorsement": { "$ref": "#/$defs/hint_weight" }
+          }
         }
       }
     },
-    "promise_examples": {
+    "nature": {
       "type": "array",
       "minItems": 2,
-      "items": { "type": "string", "minLength": 5, "maxLength": 30 }
+      "maxItems": 5,
+      "description": "法律上怎么看，先说人话再说依据",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "text", "laws"],
+        "properties": {
+          "title": { "type": "string", "minLength": 4, "maxLength": 24 },
+          "text": { "type": "string", "minLength": 20, "maxLength": 170 },
+          "laws": { "$ref": "#/$defs/laws", "minItems": 1 },
+          "when": { "$ref": "#/$defs/condition" }
+        }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 5,
+      "description": "鉴别结果在这件事里能起什么作用。五种结论每种恰好出现一次",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["verdicts", "title", "text", "laws"],
+        "properties": {
+          "verdicts": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/verdict" }
+          },
+          "title": { "type": "string", "minLength": 6, "maxLength": 26 },
+          "text": { "type": "string", "minLength": 30, "maxLength": 200 },
+          "laws": { "$ref": "#/$defs/laws" }
+        }
+      }
+    },
+    "cases": { "type": "array", "uniqueItems": true, "maxItems": 4, "items": { "$ref": "#/$defs/id" } },
+    "facts": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "kind", "why"],
+        "properties": {
+          "id": { "$ref": "#/$defs/fact" },
+          "label": { "type": "string", "minLength": 2, "maxLength": 16 },
+          "kind": { "enum": ["text", "money", "date", "link"] },
+          "why": { "type": "string", "minLength": 8, "maxLength": 50 },
+          "hint": { "type": "string", "minLength": 4, "maxLength": 50 }
+        }
+      }
     },
     "questions": {
       "type": "array",
-      "minItems": 1,
-      "maxItems": 6,
+      "maxItems": 4,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -64,13 +140,13 @@
               }
             }
           },
-          "why": { "type": "string", "minLength": 8, "maxLength": 70 }
+          "why": { "type": "string", "minLength": 8, "maxLength": 70 },
+          "first": { "const": true, "description": "不问清楚就给不出靠谱的办法，所以一开始就问" }
         }
       }
     },
     "elements": {
       "type": "array",
-      "minItems": 3,
       "maxItems": 8,
       "items": {
         "type": "object",
@@ -79,57 +155,28 @@
         "properties": {
           "id": { "$ref": "#/$defs/id" },
           "title": { "type": "string", "minLength": 4, "maxLength": 18 },
-          "why": { "type": "string", "minLength": 8, "maxLength": 60 },
+          "why": { "type": "string", "minLength": 8, "maxLength": 70 },
           "weight": { "type": "integer", "minimum": 1, "maximum": 3 },
           "laws": { "$ref": "#/$defs/laws" },
           "evidence": {
             "type": "array",
             "minItems": 1,
             "maxItems": 5,
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": ["id", "title", "how", "strength", "kinds", "hints", "perishable"],
-              "properties": {
-                "id": { "$ref": "#/$defs/id" },
-                "title": { "type": "string", "minLength": 3, "maxLength": 20 },
-                "how": { "type": "string", "minLength": 8, "maxLength": 60 },
-                "strength": { "enum": ["strong", "medium", "weak"] },
-                "kinds": {
-                  "type": "array",
-                  "minItems": 1,
-                  "uniqueItems": true,
-                  "items": { "enum": ["screenshot", "photo", "file", "audio", "note"] }
-                },
-                "hints": {
-                  "type": "array",
-                  "minItems": 1,
-                  "uniqueItems": true,
-                  "description": "材料里出现这些词，说明它可能属于这一格。单个字太容易误判，不用。",
-                  "items": { "type": "string", "minLength": 2, "maxLength": 10 }
-                },
-                "perishable": { "type": ["string", "null"], "minLength": 6, "maxLength": 40 },
-                "holds_promise": {
-                  "const": true,
-                  "description": "对方答应的那段聊天默认放进这一格。每个剧本只有一格这样写。"
-                }
-              }
-            }
+            "items": { "$ref": "#/$defs/evidence" }
           }
         }
       }
     },
     "positions": {
       "type": "array",
-      "minItems": 1,
       "maxItems": 8,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "title", "requires", "laws", "note"],
+        "required": ["id", "title", "requires", "laws"],
         "properties": {
           "id": { "$ref": "#/$defs/id" },
-          "title": { "type": "string", "minLength": 4, "maxLength": 36 },
+          "title": { "type": "string", "minLength": 4, "maxLength": 40 },
           "requires": {
             "type": "array",
             "uniqueItems": true,
@@ -143,86 +190,90 @@
     },
     "options": {
       "type": "array",
-      "minItems": 5,
+      "minItems": 3,
       "maxItems": 12,
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "id", "title", "stage", "action", "channel", "cost", "effort", "wait_days",
-          "laws", "draft", "steps", "pros", "cons", "fit"
+          "id", "title", "stage", "action", "cost", "effort", "wait_days",
+          "laws", "steps", "pros", "cons", "fit"
         ],
         "properties": {
           "id": { "$ref": "#/$defs/id" },
           "title": { "type": "string", "minLength": 4, "maxLength": 26 },
           "stage": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "maximum": 5,
-            "description": "由轻到重：1 自己商量，2 书面通知，3 平台或主管部门，4 调解，5 仲裁或法院"
+            "description": "由轻到重：0 先止损，1 自己核实或沟通，2 书面通知，3 平台、主管部门或报警，4 调解，5 法院"
           },
-          "action": { "enum": ["message", "document", "call", "open", "visit"] },
-          "channel": { "type": ["string", "null"] },
-          "cost": { "type": "string", "minLength": 3, "maxLength": 80 },
+          "action": {
+            "enum": ["hold", "keep", "message", "document", "call", "open", "visit", "review"]
+          },
+          "channel": { "$ref": "#/$defs/id" },
+          "direct": {
+            "const": true,
+            "description": "直接找对方说的才写。咨询、投诉、报警找的是别人"
+          },
+          "cost": { "type": "string", "minLength": 2, "maxLength": 80 },
           "effort": { "type": "string", "minLength": 2, "maxLength": 14 },
           "wait_days": {
             "type": "integer",
-            "description": "办完以后等几天再走下一步。只是去打听的写 0，不用等",
+            "description": "办完以后等几天再走下一步。不用等结果的写 0",
             "minimum": 0,
             "maximum": 90
           },
           "laws": { "$ref": "#/$defs/laws" },
-          "draft": { "type": ["string", "null"] },
+          "draft": { "$ref": "#/$defs/id" },
           "steps": { "$ref": "#/$defs/tips", "minItems": 2, "maxItems": 6 },
-          "pros": { "$ref": "#/$defs/tips", "minItems": 1, "maxItems": 4 },
-          "cons": { "$ref": "#/$defs/tips", "minItems": 1, "maxItems": 4 },
+          "pros": { "$ref": "#/$defs/tips", "minItems": 1, "maxItems": 3 },
+          "cons": { "$ref": "#/$defs/tips", "minItems": 1, "maxItems": 3 },
           "fit": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/fit_rule" } }
         }
       }
     },
     "time_limits": {
       "type": "array",
-      "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "title", "from", "years", "months", "days", "restarts_on", "laws", "note"],
+        "required": ["id", "title", "from", "laws", "note"],
         "properties": {
           "id": { "$ref": "#/$defs/id" },
           "title": { "type": "string", "minLength": 6, "maxLength": 24 },
-          "from": { "enum": ["due_date", "purchase_date", "received_date", "end_date", "aware_date"] },
-          "years": { "type": "integer", "minimum": 0, "maximum": 20 },
-          "months": { "type": "integer", "minimum": 0, "maximum": 11 },
-          "days": { "type": "integer", "minimum": 0, "maximum": 30 },
+          "from": { "$ref": "#/$defs/fact", "description": "从哪个日期（facts 里的）起算" },
+          "years": { "type": "integer", "minimum": 1, "maximum": 20 },
+          "months": { "type": "integer", "minimum": 1, "maximum": 11 },
+          "days": { "type": "integer", "minimum": 1, "maximum": 30 },
           "restarts_on": {
             "type": "array",
+            "minItems": 1,
             "uniqueItems": true,
-            "description": "出现这些情况时，期限从那天重新算。法律没有规定可以重新算的，写空数组",
-            "items": { "enum": ["demand", "agree", "pay_part"] }
+            "description": "出现这些情况时，期限从那天重新算。法律没有规定可以重新算的不写",
+            "items": { "enum": ["demand", "agree"] }
           },
           "laws": { "$ref": "#/$defs/laws", "minItems": 1 },
-          "note": { "type": "string", "minLength": 20, "maxLength": 100 }
+          "note": { "type": "string", "minLength": 20, "maxLength": 120 }
         }
       }
     },
     "drafts": {
       "type": "array",
-      "minItems": 1,
       "items": {
         "oneOf": [{ "$ref": "#/$defs/message_draft" }, { "$ref": "#/$defs/long_draft" }]
       }
     },
     "replies": {
       "type": "array",
-      "minItems": 5,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["act", "meaning", "advice", "suggest"],
+        "required": ["act", "meaning", "advice"],
         "properties": {
-          "act": { "$ref": "#/$defs/act" },
-          "meaning": { "type": "string", "minLength": 4, "maxLength": 28 },
-          "advice": { "type": "string", "minLength": 10, "maxLength": 80 },
+          "act": { "$ref": "#/$defs/stance" },
+          "meaning": { "type": "string", "minLength": 4, "maxLength": 40 },
+          "advice": { "type": "string", "minLength": 10, "maxLength": 110 },
           "suggest": { "$ref": "#/$defs/id" }
         }
       }
@@ -232,21 +283,68 @@
   },
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "fact": {
+      "type": "string",
+      "pattern": "^[a-z]+(_[a-z]+)*$",
+      "description": "文稿里直接写 {{id}}，手机上的模板只认小写字母和下划线"
+    },
+    "hint_weight": { "type": "integer", "minimum": 1, "maximum": 5 },
     "laws": {
       "type": "array",
       "uniqueItems": true,
-      "items": { "type": "string", "pattern": "^[a-z0-9]+-[1-9][0-9]*$" }
+      "items": { "type": "string", "pattern": "^[a-z0-9]+-[1-9][0-9]*(-[1-9])?$" }
     },
-    "tips": { "type": "array", "items": { "type": "string", "minLength": 4, "maxLength": 80 } },
+    "tips": { "type": "array", "items": { "type": "string", "minLength": 4, "maxLength": 90 } },
     "reminders": {
       "type": "array",
-      "minItems": 3,
-      "items": { "type": "string", "minLength": 10, "maxLength": 90 }
+      "minItems": 2,
+      "maxItems": 6,
+      "items": { "type": "string", "minLength": 10, "maxLength": 100 }
     },
-    "act": {
+    "verdict": { "enum": ["declared", "clues", "captured", "nothing", "unclear"] },
+    "media": { "enum": ["image", "video", "audio", "text"] },
+    "ploy": {
       "enum": [
-        "PROMISE", "ADMIT", "DELAY", "REFUSE", "PARTIAL", "DENY", "DEMAND", "AGREE", "INFORM", "CHAT"
+        "money", "secret", "hurry", "hush", "new-contact", "lead-away", "profit", "authority",
+        "endorsement"
       ]
+    },
+    "stance": {
+      "enum": ["DONE", "AGREE", "PARTIAL", "ASK_MORE", "DELAY", "DENY", "REFUSE", "INFORM"]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "how", "strength", "kinds", "hints"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 20 },
+        "how": { "type": "string", "minLength": 8, "maxLength": 80 },
+        "strength": {
+          "enum": ["strong", "medium", "weak"],
+          "description": "收鉴别结果的那一格，力度随结论变，这里写的是上限"
+        },
+        "kinds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["screenshot", "photo", "video", "audio", "file", "note", "finding"]
+          }
+        },
+        "hints": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "材料里出现这些词，说明它可能属于这一格。单个字太容易误判，不用",
+          "items": { "type": "string", "minLength": 2, "maxLength": 10 }
+        },
+        "perishable": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 40,
+          "description": "会消失的材料写明原因，用来提醒先保存它"
+        }
+      }
     },
     "fit_rule": {
       "type": "object",
@@ -257,7 +355,7 @@
         "score": {
           "type": "integer",
           "minimum": -50,
-          "maximum": 10,
+          "maximum": 20,
           "description": "正数表示更合适，负数表示不太合适；-50 表示用不了：已经办过，或者这种情况管不着"
         },
         "because": { "type": "string", "minLength": 6, "maxLength": 40 }
@@ -265,26 +363,39 @@
     },
     "condition": {
       "type": "object",
-      "description": "几个条件写在一起，表示要同时满足",
+      "description": "几个条件写在一起，表示要同时满足。名字和手机端 Condition.kt 认识的一样",
       "additionalProperties": false,
       "minProperties": 1,
       "properties": {
-        "overdue_days_gte": { "type": "integer" },
-        "overdue_days_lt": { "type": "integer" },
-        "reply": { "$ref": "#/$defs/act" },
+        "verdict_in": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/verdict" }
+        },
+        "media": { "$ref": "#/$defs/media" },
+        "ploy": { "$ref": "#/$defs/ploy" },
+        "silent_days_gte": { "type": "integer", "minimum": 1 },
+        "evidence_ready_gte": { "type": "number", "minimum": 0, "maximum": 1 },
+        "evidence_ready_lt": { "type": "number", "minimum": 0, "maximum": 1 },
+        "amount_gte": { "type": "number", "minimum": 0 },
+        "amount_lt": { "type": "number", "minimum": 0 },
+        "element_missing": { "$ref": "#/$defs/id" },
+        "element_ready": { "$ref": "#/$defs/id" },
+        "fact_known": { "$ref": "#/$defs/fact" },
+        "fact_missing": { "$ref": "#/$defs/fact" },
+        "tried": { "$ref": "#/$defs/id" },
+        "not_tried": { "$ref": "#/$defs/id" },
+        "reply": { "$ref": "#/$defs/stance" },
         "reply_times_gte": {
           "type": "object",
           "additionalProperties": false,
           "required": ["act", "times"],
           "properties": {
-            "act": { "$ref": "#/$defs/act" },
+            "act": { "$ref": "#/$defs/stance" },
             "times": { "type": "integer", "minimum": 1 }
           }
         },
-        "silent_days_gte": { "type": "integer", "minimum": 1 },
-        "evidence_ready_gte": { "type": "number", "minimum": 0, "maximum": 1 },
-        "evidence_ready_lt": { "type": "number", "minimum": 0, "maximum": 1 },
-        "element_missing": { "$ref": "#/$defs/id" },
         "answer": {
           "type": "object",
           "additionalProperties": false,
@@ -294,10 +405,6 @@
             "is": { "$ref": "#/$defs/id" }
           }
         },
-        "amount_gte": { "type": "number", "minimum": 0 },
-        "amount_lt": { "type": "number", "minimum": 0 },
-        "tried": { "$ref": "#/$defs/id" },
-        "not_tried": { "$ref": "#/$defs/id" },
         "days_to_limit_lt": {
           "type": "object",
           "additionalProperties": false,
@@ -315,7 +422,7 @@
       "required": ["id", "title", "form", "tones"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
-        "title": { "type": "string", "minLength": 2, "maxLength": 14 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 16 },
         "form": { "const": "message" },
         "tones": {
           "type": "object",
@@ -334,7 +441,7 @@
       "required": ["id", "title", "form", "tones"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
-        "title": { "type": "string", "minLength": 2, "maxLength": 14 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 16 },
         "form": { "enum": ["document", "call-script"] },
         "tones": {
           "type": "object",

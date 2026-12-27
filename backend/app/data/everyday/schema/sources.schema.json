@@ -19,7 +19,7 @@
       "pattern": "^[0-9a-f]{64}$",
       "description": "解压以后原始网页字节的指纹"
     },
-    "label": { "type": "string", "pattern": "^第[零一二三四五六七八九十百千]+条$" },
+    "label": { "type": "string", "pattern": "^第[零一二三四五六七八九十百千]+条(之[一二三四五六七八九十])?$" },
     "source": {
       "type": "object",
       "additionalProperties": false,
@@ -44,7 +44,7 @@
           "type": "string",
           "minLength": 10,
           "maxLength": 160,
-          "description": "条文取自较早的文本时，说明为什么仍然是现行条文"
+          "description": "条文取自较早的文本或者别的文件时，说明为什么仍然是现行条文"
         },
         "amendments": {
           "type": "array",
@@ -77,11 +77,11 @@
       "additionalProperties": false,
       "required": ["id", "label", "plain"],
       "properties": {
-        "id": { "type": "string", "pattern": "^[a-z0-9]+-[1-9][0-9]*$" },
+        "id": { "type": "string", "pattern": "^[a-z0-9]+-[1-9][0-9]*(-[1-9])?$" },
         "label": { "$ref": "#/$defs/label" },
         "label_in_snapshot": {
           "type": "string",
-          "pattern": "^(第[零一二三四五六七八九十百千]+条|（[零一二三四五六七八九十百]+）)$",
+          "pattern": "^(第[零一二三四五六七八九十百千]+条|（[零一二三四五六七八九十百]+）|[1-9][0-9]?\\.)$",
           "description": "网页上写的条号和现在的条号不一样时才填"
         },
         "plain": {

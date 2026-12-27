@@ -15,13 +15,13 @@ client = TestClient(app)
 DATA = Path(__file__).resolve().parents[1] / "app" / "data" / "everyday"
 
 # 手机端 KnowledgePack.load 读的就是这几个，少一个整包都不会采用。
+INDEX = json.loads((DATA / "playbooks" / "index.json").read_text(encoding="utf-8"))
 PHONE_READS = {
     "laws.json",
     "channels.json",
-    *(
-        f"playbooks/{name}.json"
-        for name in ("rent-deposit", "wage", "refund", "prepaid-card", "loan", "other")
-    ),
+    "cases.json",
+    "playbooks/index.json",
+    *(f"playbooks/{name}.json" for name in INDEX["playbooks"]),
 }
 
 
