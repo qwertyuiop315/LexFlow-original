@@ -47,16 +47,14 @@ internal class Cose(box: ByteArray) {
     }
 
     /** 时间戳盖在签名上（新写法）或者盖在声明上（旧写法）。没有、验不过或者盖章的机构不在名单里，都当作没有。 */
-    fun signedAt(claim: ByteArray): Instant? =
-        stamp("sigTst2")?.let { TimeStamp.verify(it, Cbor.bytes(signature)) } ?: stamp("sigTst")?.let { TimeStamp.verify(it, signed("CounterSignature", claim)) }
+    fun signedAt(claim: ByteArray, trust: TrustList): Instant? = stamp("sigTst2", Cbor.bytes(signature), trust) ?: stamp("sigTst", claim, trust)
 
-    val stamped: Boolean = stamp("sigTst2") != null || stamp("sigTst") != null
+    private fun stamp(name: String, content: ByteArray, trust: TrustList): Instant? =
+        openHeader[name].list("tstTokens").singleOrNull().bytes("val")?.let { TimeStamp.verify(it, signed("CounterSignature", content), trust) }
 
-    private fun stamp(name: String): ByteArray? = openHeader[name].list("tstTokens").singleOrNull().bytes("val")
-
-    /** 实际被签名的内容：用途、受保护的头、一个空字节串，然后才是声明本身。 */
-    private fun signed(purpose: String, claim: ByteArray): ByteArray =
-        byteArrayOf(0x84.toByte()) + Cbor.text(purpose) + Cbor.bytes(sealed) + Cbor.bytes(ByteArray(0)) + Cbor.bytes(claim)
+    /** 实际被签名的是这四样拼起来的一段：用途、受保护的头、一个空字节串和要签的内容。 */
+    private fun signed(purpose: String, content: ByteArray): ByteArray =
+        byteArrayOf(0x84.toByte()) + Cbor.text(purpose) + Cbor.bytes(sealed) + Cbor.bytes(ByteArray(0)) + Cbor.bytes(content)
 
     /** 规范 13.2 允许的算法，编号由 IANA 的 COSE 登记表规定。 */
     private enum class Algorithm(val number: Long, private val jvm: String, private val bits: Int) {

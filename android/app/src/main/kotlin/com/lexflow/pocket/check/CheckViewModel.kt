@@ -131,7 +131,8 @@ class CheckViewModel(private val graph: Graph) : ViewModel() {
             val matter = openedWith(evidence)
             state.value.proposal?.let { guess -> Usage.update(graph.notes) { it.guess(Usage.SITUATION, guess.situations.first().id == playbook.id) } }
             if (playbook.id != pack.general.id) {
-                val events = graph.reader.compare { Intake(pack, it).pursue(checkNotNull(graph.desk.assess(matter)).matter, playbook) }
+                val opened = checkNotNull(graph.desk.assess(matter)).matter
+                val events = graph.reader.compare { Intake(pack, it).pursue(opened, playbook) }
                 graph.desk.record(matter, *events.toTypedArray())
             }
             matter to emptyList()

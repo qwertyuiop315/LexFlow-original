@@ -14,7 +14,16 @@ import java.time.Instant
 import java.util.Base64
 import java.util.Date
 
-/** C2PA 官方信任名单，随应用一起带着，断网也能查。名单的来源、日期和指纹写在资源文件开头。 */
+/** 签凭证的和盖时间戳的各有一份名单。随应用一起带着，断网也能查；来源、日期和指纹写在资源文件开头。 */
+internal class TrustLists(val signers: TrustList, val timeStampers: TrustList) {
+    companion object {
+        val OFFICIAL by lazy { TrustLists(bundled("C2PA-TRUST-LIST.pem"), bundled("C2PA-TSA-TRUST-LIST.pem")) }
+
+        private fun bundled(name: String) = TrustList(checkNotNull(TrustLists::class.java.getResource("/c2pa/$name")).readText())
+    }
+}
+
+/** 一份信任名单：若干张大家公认的机构证书。 */
 internal class TrustList(pem: String) {
     private val anchors: List<X509Certificate> = PEM.findAll(pem).map { certificate(Base64.getMimeDecoder().decode(it.groupValues[1])) }.toList()
     private val issuers = anchors.map { it.subjectX500Principal }.toSet()
@@ -62,11 +71,6 @@ internal class TrustList(pem: String) {
         private const val PURPOSE = "2.5.29.37"
         private val PEM = Regex("-----BEGIN CERTIFICATE-----([^-]+)-----END CERTIFICATE-----")
         private val FACTORY = CertificateFactory.getInstance("X.509")
-
-        val signers: TrustList by lazy { bundled("C2PA-TRUST-LIST.pem") }
-        val timeStampers: TrustList by lazy { bundled("C2PA-TSA-TRUST-LIST.pem") }
-
-        private fun bundled(name: String) = TrustList(TrustList::class.java.getResource("/c2pa/$name")!!.readText())
 
         fun certificate(der: ByteArray): X509Certificate =
             FACTORY.generateCertificate(ByteArrayInputStream(der)) as? X509Certificate ?: throw CertificateException("读不懂证书")

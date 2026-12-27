@@ -1,5 +1,7 @@
 package com.lexflow.pocket.ui.matter
 
+import android.widget.MediaController
+import android.widget.VideoView
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,21 +9,26 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
 import com.lexflow.pocket.Graph
 import com.lexflow.pocket.R
 import com.lexflow.pocket.matter.Assessment
@@ -30,11 +37,13 @@ import com.lexflow.pocket.matter.ExternalAction
 import com.lexflow.pocket.matter.Finding
 import com.lexflow.pocket.matter.MatterEvent
 import com.lexflow.pocket.matter.Phase
+import com.lexflow.pocket.matter.readable
 import com.lexflow.pocket.model.Media
 import com.lexflow.pocket.platform.actions.ResultCard
 import com.lexflow.pocket.ui.Frame
 import com.lexflow.pocket.ui.Page
 import com.lexflow.pocket.ui.draft.GateSheet
+import com.lexflow.pocket.ui.model
 import com.lexflow.pocket.ui.parts.Card
 import com.lexflow.pocket.ui.parts.EvidenceCardView
 import com.lexflow.pocket.ui.parts.Glyph
@@ -43,6 +52,7 @@ import com.lexflow.pocket.ui.parts.SecondaryButton
 import com.lexflow.pocket.ui.parts.Section
 import com.lexflow.pocket.ui.parts.TopBar
 import com.lexflow.pocket.ui.parts.VerdictPanel
+import com.lexflow.pocket.ui.parts.pictureOf
 import com.lexflow.pocket.ui.theme.Look
 import java.io.File
 import kotlinx.coroutines.Dispatchers

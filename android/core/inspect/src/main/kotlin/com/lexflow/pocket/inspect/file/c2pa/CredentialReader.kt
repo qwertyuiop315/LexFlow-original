@@ -10,7 +10,13 @@ import java.security.GeneralSecurityException
 import java.time.Instant
 
 /** 按 C2PA 规范 2.5 第 15 章核对文件里的内容凭证。全部在本机做，不联网。 */
-internal class CredentialReader(private val source: ByteSource, private val format: FileFormat, private val contents: Contents, private val now: Instant) {
+internal class CredentialReader(
+    private val source: ByteSource,
+    private val format: FileFormat,
+    private val contents: Contents,
+    private val trust: TrustLists,
+    private val now: Instant,
+) {
     /** 清单库里的清单按先后排着，最后一份说的是现在这个文件。 */
     private val manifests = contents.stores.flatMap { Jumbf.parse(it).boxes }.filter { it.kind in KINDS }.also { if (it.size > MOST_MANIFESTS) throw BadFile("凭证太多") }
 
@@ -60,7 +66,7 @@ internal class CredentialReader(private val source: ByteSource, private val form
         } catch (_: GeneralSecurityException) {
             null
         }
-        val signedAt = cose?.signedAt(manifest.claimBytes)
+        val signedAt = cose?.signedAt(manifest.claimBytes, trust.timeStampers)
         return Statement(
             generator = manifest.generator,
             signer = cose?.let { signer(it, signedAt) },
@@ -77,7 +83,7 @@ internal class CredentialReader(private val source: ByteSource, private val form
         val from = certificate.notBefore.toInstant()
         val until = certificate.notAfter.toInstant()
         // 在不在名单里和过没过期是两回事：过期的证书按它有效的时候去查名单。
-        val listed = TrustList.signers.covers(cose.chain, TrustList.SIGNING, (signedAt ?: now).coerceIn(from, maxOf(from, until)))
+        val listed = trust.signers.covers(cose.chain, TrustList.SIGNING, (signedAt ?: now).coerceIn(from, maxOf(from, until)))
         return Signer(Der.name(certificate.subjectX500Principal), Der.name(certificate.issuerX500Principal), from, until, listed)
     }
 

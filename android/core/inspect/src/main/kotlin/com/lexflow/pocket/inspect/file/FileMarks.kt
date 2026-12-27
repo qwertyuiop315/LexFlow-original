@@ -3,6 +3,7 @@ package com.lexflow.pocket.inspect.file
 import com.lexflow.pocket.inspect.ByteSource
 import com.lexflow.pocket.inspect.Reading
 import com.lexflow.pocket.inspect.file.c2pa.CredentialReader
+import com.lexflow.pocket.inspect.file.c2pa.TrustLists
 import com.lexflow.pocket.inspect.file.container.Bmff
 import com.lexflow.pocket.inspect.file.container.Flac
 import com.lexflow.pocket.inspect.file.container.Gif
@@ -37,9 +38,9 @@ object FileMarks {
     val ENGINE = listOf("GB 45438-2025 附录 E", "IPTC 数字来源类型 2025.1", "C2PA 2.5，官方信任名单 2026-12-21")
 
     /** 什么文件都能给，坏的、改过的也只会读不出来，不会抛异常。[original] 表示拿到的是不是原文件。 */
-    fun read(source: ByteSource, original: Boolean): FileReading = read(source, original, Instant.now())
+    fun read(source: ByteSource, original: Boolean): FileReading = read(source, original, TrustLists.OFFICIAL, Instant.now())
 
-    internal fun read(source: ByteSource, original: Boolean, now: Instant): FileReading {
+    internal fun read(source: ByteSource, original: Boolean, trust: TrustLists, now: Instant): FileReading {
         val contents = Contents()
         val metered = Metered(source)
         var format: FileFormat? = null
@@ -54,7 +55,7 @@ object FileMarks {
         }
         val credential =
             try {
-                format?.let { CredentialReader(metered, it, contents, now).read() }
+                format?.let { CredentialReader(metered, it, contents, trust, now).read() }
             } catch (_: IOException) {
                 contents.markDamaged()
                 null

@@ -17,10 +17,10 @@ internal object TimeStamp {
     private val HASHES = mapOf("2.16.840.1.101.3.4.2.1" to "SHA-256", "2.16.840.1.101.3.4.2.2" to "SHA-384", "2.16.840.1.101.3.4.2.3" to "SHA-512")
     private val TIME = DateTimeFormatter.ofPattern("yyyyMMddHHmmss")
 
-    /** 时间戳确实盖在 [message] 上，并且盖章的机构在官方名单里，才返回盖章的时间。 */
-    fun verify(token: ByteArray, message: ByteArray): Instant? =
+    /** 时间戳确实盖在 [message] 上，并且盖章的机构在名单 [trust] 里，才返回盖章的时间。 */
+    fun verify(token: ByteArray, message: ByteArray, trust: TrustList): Instant? =
         try {
-            open(token, message)
+            open(token, message, trust)
         } catch (_: BadFile) {
             null
         } catch (_: GeneralSecurityException) {
@@ -29,7 +29,7 @@ internal object TimeStamp {
             null
         }
 
-    private fun open(token: ByteArray, message: ByteArray): Instant? {
+    private fun open(token: ByteArray, message: ByteArray, trust: TrustList): Instant? {
         val outer = Der.parse(token)
         // 旧写法存的是机构的整个答复，时间戳在里面第二项；新写法直接存时间戳。
         val signed = (if (outer[0].tag == Der.OBJECT_ID) outer else outer[1])[1][0]
@@ -50,7 +50,7 @@ internal object TimeStamp {
         if (!signedBy(certificate, signer[2][0].oid, after[1][0].oid, attributes.whole, after[2].content)) return null
 
         val time = LocalDateTime.parse(String(stamp[4].content, Charsets.US_ASCII).take(14), TIME).toInstant(ZoneOffset.UTC)
-        return time.takeIf { TrustList.timeStampers.covers(path(certificate, certificates), TrustList.TIME_STAMPING, time) }
+        return time.takeIf { trust.covers(path(certificate, certificates), TrustList.TIME_STAMPING, time) }
     }
 
     /** 签的是这组属性的标准编码。存进来时外层换了标签，签名前要换回「集合」。 */

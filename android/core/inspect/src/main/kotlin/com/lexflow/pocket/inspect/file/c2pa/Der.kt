@@ -18,7 +18,7 @@ internal class Der private constructor(val tag: Int, private val bytes: ByteArra
 
     operator fun get(index: Int): Der = children.getOrNull(index) ?: throw BadFile("证书或时间戳的结构不对")
 
-    val number: BigInteger get() = BigInteger(content.ifEmpty { throw BadFile("证书或时间戳的结构不对") })
+    val number: BigInteger get() = if (to > from) BigInteger(content) else throw BadFile("证书或时间戳的结构不对")
 
     /** 对象编号，如 `2.5.4.10`。前两节合在第一个数里，后面每个字节用 7 位，最高位表示还没完。 */
     val oid: String

@@ -17,11 +17,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.lexflow.pocket.knowledge.FactField
 import com.lexflow.pocket.knowledge.FactKind
 import com.lexflow.pocket.matter.Assessment
 import com.lexflow.pocket.matter.Matter
 import com.lexflow.pocket.matter.MatterEvent
+import com.lexflow.pocket.matter.readable
 import com.lexflow.pocket.ui.parts.Card
 import com.lexflow.pocket.ui.parts.DayDialog
 import com.lexflow.pocket.ui.parts.Field

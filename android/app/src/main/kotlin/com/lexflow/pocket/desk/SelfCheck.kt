@@ -6,6 +6,7 @@ import com.lexflow.pocket.Graph
 import com.lexflow.pocket.check.Samples
 import com.lexflow.pocket.matter.LawSearch
 import com.lexflow.pocket.platform.inspect.Step
+import kotlin.system.measureTimeMillis
 import kotlinx.serialization.Serializable
 
 /** 一份样例从头看到尾用了多久，[stages] 是每一步的，单位毫秒，都取几遍的中位数。 */
