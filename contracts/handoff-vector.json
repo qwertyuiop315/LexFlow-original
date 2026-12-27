@@ -1,0 +1,12 @@
+{
+  "说明": "手机端（Java 密码库）和网页端（WebCrypto）的移交加密对照数据，由网页端实现算出。密钥只用于测试。",
+  "session": "s-contract-vector-0001",
+  "phone_public": "BDX6P2vGa__dNRsQazi-AH00W2CPOjHuvuqbmZiWtbNrp0v-B93TsgylDkmTnl-OcFya1b1_XOTDevvtnQVeVtI",
+  "phone_private_hex": "7a145e962ebdf4bd254fb7c50ab4092ed06c8d64d65e0a19eeb87b484b26d334",
+  "desktop_public": "BDy87zcppnZg5IUgzW7YdifZD1V_6FvNJ9oULE0tqUFkWet1BSsJRJnHgEiKTkHpAu-Ndb0QkD0_-kfW5PiJtXg",
+  "desktop_private_jwk_d": "q6tYGaw5k9sFsrGH9ykNQS9dxAG35mTlaAPY1kOw7Dk",
+  "nonce": "dCpnosmoplTsb_xp",
+  "plaintext": "【自然人_001】答应周五前退押金 2800 元",
+  "ciphertext": "mVtA33n6RZ-WAxJXgqKAz1MpOZi4dT5ERwOMWCsB8Y0yVIMVi4pPVLBylVV0b9kP1XsNBL0d7kYj-RhDeGTF9OWOKNs",
+  "check_code": "5311"
+}

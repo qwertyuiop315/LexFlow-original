@@ -26,6 +26,8 @@ value class Money(val cents: Long) : Comparable<Money> {
         BigDecimal.valueOf(cents, 2).stripTrailingZeros().toPlainString() + " 元"
 
     companion object {
+        val ZERO = Money(0)
+
         fun yuan(value: Long): Money = Money(value * 100)
 
         fun yuan(value: BigDecimal): Money = Money(value.movePointRight(2).longValueExact())

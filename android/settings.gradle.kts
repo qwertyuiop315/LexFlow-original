@@ -25,6 +25,7 @@ rootProject.name = "youju"
 // core 是纯 Kotlin，不依赖安卓，可以直接在电脑上测试和测评。
 include(":core:model")
 include(":core:knowledge")
+include(":core:language")
 include(":core:perception")
 include(":core:matter")
 include(":core:handoff")
