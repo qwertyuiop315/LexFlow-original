@@ -72,6 +72,30 @@ class MatterFlowTest {
     }
 
     @Test
+    fun `已经过期的再催也不会重新算，对方过期后答应处理的才算`() {
+        val story = faceStory().withPage().add(MatterEvent.FactNoted("found_on", "2026-12-01"))
+        val over = START.plusYears(3).plusDays(1)
+        val expired = story.takes("message", over).assess(over).deadlines.single()
+        assertEquals(START.plusYears(3) to -1, expired.endsOn to expired.daysLeft)
+        val agreed = story.add(reply(Stance.AGREE, "我来处理", over.plusDays(1))).assess(over.plusDays(1)).deadlines.single()
+        assertEquals(over.plusDays(1).plusYears(3), agreed.endsOn)
+
+        val between = faceStory().withPage().add(MatterEvent.FactNoted("found_on", "2026-12-01")).takes("message", START.plusYears(2)).takes("message", START.plusYears(4))
+        assertEquals("没过期时一次次催，一次次往后算", START.plusYears(7), between.assess(START.plusYears(4)).deadlines.single().endsOn)
+    }
+
+    @Test
+    fun `对方回过话就不算一直没回，我再去找才重新数`() {
+        val story = faceStory().withPage().takes("message", START)
+        fun silent(day: Int) = Situation(LIKENESS_BOOK, story.matter, START.plusDays(day.toLong())).silentDays
+        assertEquals(5, silent(5))
+        story.add(reply(Stance.REFUSE, "不删", START.plusDays(5))).takes("notice", START.plusDays(6))
+        assertNull("回过了，后来去找平台不算找他", silent(20))
+        story.takes("message", START.plusDays(20))
+        assertEquals(3, silent(23))
+    }
+
+    @Test
     fun `七天退货在期限内申请了，就不再催`() {
         val story = Story(MatterEvent.Opened("地垫", "goods", "某某旗舰店"), MatterEvent.FactNoted("received_on", "2026-12-01"))
         assertTrue(story.assess().next is NextStep.MindDeadline)

@@ -40,6 +40,8 @@ data class Matter(
     val replies: List<Reply> = emptyList(),
     /** 上一次行动时已经看过几条回复；多出来的就是还没应对的。 */
     val repliesAnswered: Int = 0,
+    /** 最近一次直接找对方是哪天。对方回过话就清掉。 */
+    val askedOn: Day? = null,
     val advice: List<MatterEvent.AdviceReceived> = emptyList(),
     val snoozedUntil: Day? = null,
     val outcome: MatterEvent.Settled? = null,
@@ -102,8 +104,13 @@ data class Matter(
             is MatterEvent.DraftSaved -> copy(drafts = drafts.filter { it.id != event.draft.id } + event.draft)
             // 只是去打听的（不用等结果），不算已经应对了对方的回复。
             is MatterEvent.ActionTaken ->
-                copy(actions = actions + event, repliesAnswered = if (event.waitUntil == null) repliesAnswered else replies.size, snoozedUntil = null)
-            is MatterEvent.ReplyReceived -> copy(replies = replies + event.reply)
+                copy(
+                    actions = actions + event,
+                    repliesAnswered = if (event.waitUntil == null) repliesAnswered else replies.size,
+                    askedOn = if (event.direct) event.on else askedOn,
+                    snoozedUntil = null,
+                )
+            is MatterEvent.ReplyReceived -> copy(replies = replies + event.reply, askedOn = null)
             is MatterEvent.HandedOff -> this
             // 复核换了卡片，原来勾的作废，重新按默认来。
             is MatterEvent.AdviceReceived -> copy(advice = advice + event, adopted = adopted - event.reviews.map { it.material }.toSet())

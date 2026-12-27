@@ -22,11 +22,7 @@ class Situation(playbook: Playbook, private val matter: Matter, private val toda
     override val ploys: Set<Ploy> = matter.evidence.flatMap { it.inspection?.ploys.orEmpty() }.toSet()
     override val lastReply: Stance? = matter.lastReply?.act
     override val replyCounts: Map<Stance, Int> = matter.replies.groupingBy { it.act }.eachCount()
-    override val silentDays: Int?
-        get() {
-            val asked = matter.actions.lastOrNull { it.direct }?.on ?: return null
-            return if (matter.unansweredReply != null) null else ChronoUnit.DAYS.between(asked, today).toInt()
-        }
+    override val silentDays: Int? get() = matter.askedOn?.let { ChronoUnit.DAYS.between(it, today).toInt() }
     override val evidenceReady: Double get() = board.ready
     override val missingElements: Set<String> get() = board.missing
     override val answers: Map<String, String> get() = matter.answers

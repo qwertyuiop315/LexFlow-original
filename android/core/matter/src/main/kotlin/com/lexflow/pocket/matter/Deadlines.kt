@@ -15,16 +15,10 @@ object Deadlines {
     fun of(playbook: Playbook, matter: Matter, today: Day): List<Deadline> =
         playbook.timeLimits.mapNotNull { limit ->
             val base = matter.day(limit.from) ?: return@mapNotNull null
-            val restart = limit.restartsOn.mapNotNull { restart -> lastDay(restart, matter)?.let { it to restart } }.maxByOrNull { it.first }
-            val restarted = restart?.takeIf { it.first > base }
-            val startsOn = restarted?.first ?: base
-            val endsOn = startsOn.plusYears(limit.years.toLong()).plusMonths(limit.months.toLong()).plusDays(limit.days.toLong())
+            val (startsOn, restart) = limit.started(base, matter)
+            val endsOn = limit.endFrom(startsOn)
             val because =
-                if (restarted == null) {
-                    "从${playbook.fact(limit.from)?.label.orEmpty()}（${readable(base)}）起算"
-                } else {
-                    "${restarted.second.label}，从 ${readable(startsOn)}重新起算"
-                }
+                if (restart == null) "从${playbook.fact(limit.from)?.label.orEmpty()}（${readable(base)}）起算" else "${restart.label}，从 ${readable(startsOn)}重新起算"
             val met = matter.actions.any { it.on in startsOn..endsOn && playbook.option(it.option)?.meets(limit) == true && !it.restarts(limit) }
             Deadline(limit, startsOn, endsOn, ChronoUnit.DAYS.between(today, endsOn).toInt(), because, met)
         }.sortedBy { it.endsOn }
@@ -35,10 +29,23 @@ object Deadlines {
     /** 催过对方，期限是重新算，不是已经赶上。 */
     private fun MatterEvent.ActionTaken.restarts(limit: TimeLimit) = direct && Restart.DEMAND in limit.restartsOn
 
-    private fun lastDay(restart: Restart, matter: Matter): Day? =
+    private fun TimeLimit.endFrom(start: Day): Day = start.plusYears(years.toLong()).plusMonths(months.toLong()).plusDays(days.toLong())
+
+    /**
+     * 从 [base] 开始，按先后一次次看有没有重新起算，返回最后从哪天算、因为什么。
+     *
+     * 已经过期的，再催也不会重新算。对方在过期后答应处理的仍然算数，不能再拿过期当理由（民法典第一百九十二条）。
+     */
+    private fun TimeLimit.started(base: Day, matter: Matter): Pair<Day, Restart?> =
+        restartsOn.flatMap { restart -> days(restart, matter).map { it to restart } }.sortedBy { it.first }.fold(base to null) { current: Pair<Day, Restart?>, next ->
+            val counts = next.first > current.first && (next.second == Restart.AGREE || next.first <= endFrom(current.first))
+            if (counts) next else current
+        }
+
+    private fun days(restart: Restart, matter: Matter): List<Day> =
         when (restart) {
-            Restart.DEMAND -> matter.actions.filter { it.direct }.maxOfOrNull { it.on }
-            Restart.AGREE -> matter.replies.filter { it.act == Stance.AGREE || it.act == Stance.PARTIAL }.maxOfOrNull { it.receivedOn }
+            Restart.DEMAND -> matter.actions.filter { it.direct }.map { it.on }
+            Restart.AGREE -> matter.replies.filter { it.act == Stance.AGREE || it.act == Stance.PARTIAL }.map { it.receivedOn }
         }
 }
 
