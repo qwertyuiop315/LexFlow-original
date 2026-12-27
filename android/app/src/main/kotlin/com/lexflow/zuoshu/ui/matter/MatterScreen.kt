@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
@@ -47,6 +46,7 @@ import com.lexflow.zuoshu.matter.RankedOption
 import com.lexflow.zuoshu.matter.readable
 import com.lexflow.zuoshu.ui.parts.Avatar
 import com.lexflow.zuoshu.ui.parts.Card
+import com.lexflow.zuoshu.ui.parts.DeleteDialog
 import com.lexflow.zuoshu.ui.parts.Dot
 import com.lexflow.zuoshu.ui.parts.GlyphButton
 import com.lexflow.zuoshu.ui.parts.Hint
@@ -90,7 +90,7 @@ fun MatterScreen(view: MatterView, changes: List<Change>, actions: MatterActions
         seen = happened
     }
     Column(Modifier.fillMaxSize()) {
-        TopBar(matter.title, actions.back) { Menu(matter, actions) }
+        TopBar(matter.title, actions.back) { Menu(matter, view.shared, actions) }
         LazyColumn(state = list, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             item { Who(assessment) }
             item { StepNote(assessment.stepText(), onPress = actions.press) }
@@ -223,7 +223,7 @@ private fun TimelineRow(item: TimelineItem) {
 }
 
 @Composable
-private fun Menu(matter: Matter, actions: MatterActions) {
+private fun Menu(matter: Matter, shared: Boolean, actions: MatterActions) {
     var open by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
 
@@ -252,18 +252,7 @@ private fun Menu(matter: Matter, actions: MatterActions) {
         }
     }
     if (deleting) {
-        AlertDialog(
-            onDismissRequest = { deleting = false },
-            containerColor = Look.colors.card,
-            title = { Text("删除「${matter.title}」？", style = Look.text.titleLarge) },
-            text = { Text("记录和存下的原图会一起删掉，找不回来。", style = Look.text.bodyMedium) },
-            confirmButton = {
-                PlainButton("删除", color = Look.colors.urgent.text) {
-                    deleting = false
-                    actions.delete()
-                }
-            },
-            dismissButton = { PlainButton("留着") { deleting = false } },
-        )
+        val server = if (shared) "交给帮手的那份也会从服务器上删；连不上服务器的话，它最晚三天后自动删除。" else ""
+        DeleteDialog("删除「${matter.title}」？", "记录和存下的原图会一起删掉，找不回来。$server", "删除", onKeep = { deleting = false }, onDelete = actions.delete)
     }
 }

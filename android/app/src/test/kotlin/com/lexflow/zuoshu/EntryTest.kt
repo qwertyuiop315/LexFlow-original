@@ -73,6 +73,9 @@ class EntryTest : ScreenTest() {
         }
         assertTrue(runBlocking { desk.matters() }.isEmpty())
         assertTrue(notifications.isEmpty())
+        assertEquals("数据钥匙也换掉", 1, app.keys.renewed)
+        start(*DEPOSIT)
+        assertEquals("换了钥匙照样能用", 1, runBlocking { desk.matters() }.size)
     }
 
     @Test

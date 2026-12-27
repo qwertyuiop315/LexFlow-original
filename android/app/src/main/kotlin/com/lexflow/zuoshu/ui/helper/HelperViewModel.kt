@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lexflow.zuoshu.Graph
 import com.lexflow.zuoshu.desk.toTheEnd
-import com.lexflow.zuoshu.handoff.AdvicePacket
 import com.lexflow.zuoshu.handoff.CasePacker
 import com.lexflow.zuoshu.handoff.DraftEdit
 import com.lexflow.zuoshu.handoff.PackingChoice
@@ -27,7 +26,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -41,8 +39,19 @@ sealed interface HelperState {
 
     data class Packing(val pairing: Pairing, val assessment: Assessment) : HelperState
 
-    /** 已经交出去了，等意见。[confirmed] 为假时先请用户比对核对码。 */
-    data class Waiting(val ticket: HandoffTicket, val confirmed: Boolean, val advice: List<AdvicePacket>) : HelperState
+    /** 已经交出去了，等意见。 */
+    data class Waiting(val ticket: HandoffTicket, val link: Link = Link.OPEN) : HelperState
+}
+
+/** 和中转服务器的联系。 */
+enum class Link {
+    OPEN,
+
+    /** 暂时连不上，连上了接着取。 */
+    LOST,
+
+    /** 帮手先结束了，或者过了期限，服务器上已经没有这次移交。 */
+    ENDED,
 }
 
 class HelperViewModel(private val graph: Graph, private var matter: String?) : ViewModel() {
@@ -50,11 +59,14 @@ class HelperViewModel(private val graph: Graph, private var matter: String?) : V
     val state: StateFlow<HelperState?> = current.asStateFlow()
     val problem = MutableStateFlow<String?>(null)
 
+    /** 想结束却连不上服务器，要不要先在手机上结束，由用户定。 */
+    val stranded = MutableStateFlow(false)
+
     fun start(code: String?) {
         if (current.value != null) return
         viewModelScope.launch {
             val ticket = matter?.let { graph.handoff.ticket(it) }
-            current.value = if (ticket != null) HelperState.Waiting(ticket, confirmed = true, advice = emptyList()) else HelperState.Scanning
+            current.value = if (ticket != null) HelperState.Waiting(ticket) else HelperState.Scanning
             code?.let(::scanned)
         }
     }
@@ -109,7 +121,7 @@ class HelperViewModel(private val graph: Graph, private var matter: String?) : V
                 if (ticket == null) {
                     problem.value = "确认过期了，请再点一次"
                 } else {
-                    current.value = HelperState.Waiting(ticket, confirmed = false, advice = emptyList())
+                    current.value = HelperState.Waiting(ticket)
                 }
             } catch (failed: ServerException) {
                 problem.value = failed.message
@@ -118,38 +130,34 @@ class HelperViewModel(private val graph: Graph, private var matter: String?) : V
     }
 
     fun codesMatch() {
-        (current.value as? HelperState.Waiting)?.let { current.value = it.copy(confirmed = true) }
+        val waiting = current.value as? HelperState.Waiting ?: return
+        viewModelScope.launch { current.value = waiting.copy(ticket = graph.handoff.matched(waiting.ticket)) }
     }
 
-    /** 页面开着时每隔几秒取一次，不在后台一直连着。 */
+    /** 每隔几秒取一次，直到这次移交结束。页面不在眼前时由界面停掉，不在后台一直连着。 */
     suspend fun poll() {
-        while (viewModelScope.isActive) {
-            val waiting = current.value as? HelperState.Waiting
-            if (waiting != null && waiting.confirmed && !collect(waiting)) return
+        while (true) {
+            val waiting = current.value as? HelperState.Waiting ?: return
+            try {
+                current.value = HelperState.Waiting(collect(waiting.ticket))
+            } catch (failed: ServerException) {
+                current.value = waiting.copy(link = if (failed.gone) Link.ENDED else Link.LOST)
+                if (failed.gone) return
+            } catch (_: TamperedException) {
+                problem.value = "收到的意见校验不通过，没有打开"
+                return
+            }
             delay(POLL_MILLIS)
         }
     }
 
-    private suspend fun collect(waiting: HelperState.Waiting): Boolean =
-        try {
-            val advice =
-                toTheEnd {
-                    graph.handoff.collect(waiting.ticket).also { received ->
-                        val events = received.filter { it.comment.isNotBlank() }.map { MatterEvent.AdviceReceived("帮手", it.comment, it.laws) }
-                        if (events.isNotEmpty()) graph.desk.record(waiting.ticket.matter, *events.toTypedArray())
-                    }
-                }
-            if (advice.isNotEmpty()) {
-                val ticket = graph.handoff.ticket(waiting.ticket.matter) ?: waiting.ticket
-                current.value = waiting.copy(ticket = ticket, advice = waiting.advice + advice)
+    /** 新到的意见记进这件事的经过。 */
+    private suspend fun collect(ticket: HandoffTicket): HandoffTicket =
+        toTheEnd {
+            graph.handoff.collect(ticket).also { latest ->
+                val events = latest.advice.drop(ticket.advice.size).filter { it.comment.isNotBlank() }.map { MatterEvent.AdviceReceived("帮手", it.comment, it.laws) }
+                if (events.isNotEmpty()) graph.desk.record(ticket.matter, *events.toTypedArray())
             }
-            true
-        } catch (failed: ServerException) {
-            problem.value = failed.message
-            false
-        } catch (_: TamperedException) {
-            problem.value = "收到的意见校验不通过，没有打开"
-            false
         }
 
     /** 采用帮手改过的稿子。原稿的记录还在，只是换成新的内容。 */
@@ -169,9 +177,18 @@ class HelperViewModel(private val graph: Graph, private var matter: String?) : V
             try {
                 toTheEnd { graph.handoff.close(waiting.ticket) }
                 then()
-            } catch (failed: ServerException) {
-                problem.value = failed.message
+            } catch (_: ServerException) {
+                stranded.value = true
             }
+        }
+    }
+
+    /** 连不上服务器，先在手机上结束。 */
+    fun leave(then: () -> Unit) {
+        val waiting = current.value as? HelperState.Waiting ?: return
+        viewModelScope.launch {
+            toTheEnd { graph.handoff.withdraw(waiting.ticket) }
+            then()
         }
     }
 

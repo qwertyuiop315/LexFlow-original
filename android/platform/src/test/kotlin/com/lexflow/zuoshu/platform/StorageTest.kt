@@ -105,6 +105,18 @@ class StorageTest {
         }
 
     @Test
+    fun `换了钥匙，之前的设置当作没有，新写的照常`() =
+        runTest {
+            val box = SecretBox(SecretKeySpec(ByteArray(32) { 1 }, "AES"))
+            val settings = SettingsStore(NoteStore(database.notes(), box))
+            settings.update { it.copy(name = "小陈") }
+            box.rekey(SecretKeySpec(ByteArray(32) { 2 }, "AES"))
+            assertEquals(null, settings.current().name)
+            settings.update { it.copy(name = "小周") }
+            assertEquals("小周", settings.current().name)
+        }
+
+    @Test
     fun `同一条提醒只弹一次`() =
         runTest {
             assertTrue(database.notes().markReminded(RemindedRow("m1/DUE/2026-12-04", 1)) >= 0)

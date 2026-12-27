@@ -27,7 +27,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.lexflow.zuoshu.R
 import com.lexflow.zuoshu.handoff.AdvicePacket
 import com.lexflow.zuoshu.handoff.DraftEdit
@@ -42,6 +45,7 @@ import com.lexflow.zuoshu.ui.draft.ConfirmSheet
 import com.lexflow.zuoshu.ui.model
 import com.lexflow.zuoshu.ui.parts.Card
 import com.lexflow.zuoshu.ui.parts.Choices
+import com.lexflow.zuoshu.ui.parts.DeleteDialog
 import com.lexflow.zuoshu.ui.parts.Hint
 import com.lexflow.zuoshu.ui.parts.LinkRow
 import com.lexflow.zuoshu.ui.parts.PlainButton
@@ -57,6 +61,7 @@ fun HelperRoute(frame: Frame, page: Page.Helper) {
     val model = model("helper/${page.matter}/${page.code}") { HelperViewModel(frame.graph, page.matter) }
     val state by model.state.collectAsStateWithLifecycle()
     val problem by model.problem.collectAsStateWithLifecycle()
+    val stranded by model.stranded.collectAsStateWithLifecycle()
     var packed by remember { mutableStateOf<Pair<ExternalAction.HandOff, AliasBook>?>(null) }
     val pick = rememberLauncherForActivityResult(PickVisualMedia()) { uri -> uri?.let(model::scanned) }
     LaunchedEffect(Unit) { model.start(page.code) }
@@ -75,7 +80,8 @@ fun HelperRoute(frame: Frame, page: Page.Helper) {
                 is HelperState.ChooseMatter -> ChooseView(current.matters) { model.choose(current.pairing, it) }
                 is HelperState.Packing -> PackingView(current) { packed = model.pack(current, it) }
                 is HelperState.Waiting -> {
-                    LaunchedEffect(current.confirmed) { if (current.confirmed) model.poll() }
+                    val owner = LocalLifecycleOwner.current
+                    LaunchedEffect(current.ticket.confirmed) { if (current.ticket.confirmed) owner.repeatOnLifecycle(Lifecycle.State.STARTED) { model.poll() } }
                     WaitingView(current, frame.graph.desk.pack, onMatch = model::codesMatch, onAccept = model::accept, onLaw = { frame.go(Page.Article(it)) }) { model.close(frame::back) }
                 }
             }
@@ -87,6 +93,15 @@ fun HelperRoute(frame: Frame, page: Page.Helper) {
             packed = null
             packing?.let { model.deliver(approval, it, aliases) }
         }
+    }
+    if (stranded) {
+        DeleteDialog(
+            "没能删掉服务器上的那份",
+            "连不上服务器，或者服务器没有处理成功。可以过一会儿再试，也可以先在手机上结束，服务器上的那份最晚三天后自动删除。",
+            "先在手机上结束",
+            onKeep = { model.stranded.value = false },
+            onDelete = { model.leave(frame::back) },
+        )
     }
 }
 
@@ -132,7 +147,7 @@ fun PackingView(state: HelperState.Packing, onPack: (PackingChoice) -> Unit) {
 
 @Composable
 fun WaitingView(state: HelperState.Waiting, pack: KnowledgePack, onMatch: () -> Unit, onAccept: (DraftEdit) -> Unit, onLaw: (String) -> Unit, onClose: () -> Unit) {
-    if (!state.confirmed) {
+    if (!state.ticket.confirmed) {
         Card(color = Look.colors.pending.soft, padding = 20.dp) {
             Text("电脑上显示的是这四位数吗？", color = Look.colors.pending.text, style = Look.text.titleMedium)
             Text(state.ticket.checkCode.toList().joinToString(" "), color = Look.colors.pending.text, style = Look.text.displaySmall)
@@ -142,14 +157,17 @@ fun WaitingView(state: HelperState.Waiting, pack: KnowledgePack, onMatch: () -> 
         }
         return
     }
-    if (state.advice.isEmpty()) {
+    val advice = state.ticket.advice
+    val ended = state.link == Link.ENDED
+    if (ended || advice.isEmpty()) {
         Card {
-            Text("已经交过去了，等帮手的意见", style = Look.text.titleMedium)
-            Hint("这个页面开着时会自动取回。可以先离开，回来再看")
+            Text(if (ended) "这次移交已经结束了" else "已经交过去了，等帮手的意见", style = Look.text.titleMedium)
+            Hint(if (ended) "帮手那边点了结束，或者过了三天。服务器上的内容已经删掉，收到过的意见还在手机上。" else "这个页面开着时会自动取回。可以先离开，回来再看。")
         }
     }
-    state.advice.forEach { AdviceView(it, pack, onAccept, onLaw) }
-    SecondaryButton("不用再看了，删掉中转的内容", Modifier.fillMaxWidth(), onClick = onClose)
+    if (state.link == Link.LOST) Hint("暂时连不上服务器，连上了会接着取。")
+    advice.forEach { AdviceView(it, pack, onAccept, onLaw) }
+    SecondaryButton(if (ended) "看完了，收起来" else "不用再看了，删掉中转的内容", Modifier.fillMaxWidth(), onClick = onClose)
 }
 
 @Composable

@@ -13,6 +13,7 @@ import com.lexflow.zuoshu.matter.ExternalAction
 import com.lexflow.zuoshu.platform.actions.ActionRunner
 import com.lexflow.zuoshu.platform.net.CloudAssist
 import com.lexflow.zuoshu.platform.net.HandoffDesk
+import com.lexflow.zuoshu.platform.net.HandoffTicket
 import com.lexflow.zuoshu.platform.net.MeteredHttp
 import com.lexflow.zuoshu.platform.net.ServerException
 import com.lexflow.zuoshu.platform.storage.NoteStore
@@ -33,6 +34,7 @@ import mockwebserver3.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -104,9 +106,49 @@ class OutboundTest {
 
             val advice = channel.seal(Direction.TO_PHONE, """{"comment":"可以先问【自然人_001】退款日期"}""".toByteArray())
             server.enqueue(MockResponse.Builder().body("""{"advice":[${Json.encodeToString(Sealed.serializer(), advice)}]}""").build())
-            assertEquals("可以先问房东李姐退款日期", desk.collect(checkNotNull(desk.ticket("m1"))).single().comment)
+            assertEquals("可以先问房东李姐退款日期", desk.collect(desk.matched(ticket)).advice.single().comment)
             assertEquals("Bearer t1", server.takeRequest().headers["Authorization"])
-            assertEquals("取过的意见不重复取", 1, desk.ticket("m1")!!.received)
+
+            // 第二条到了，只接在后面；手机上一直留着，帮手先结束了也看得到。
+            val later = channel.seal(Direction.TO_PHONE, """{"comment":"补一张房间照片"}""".toByteArray())
+            server.enqueue(MockResponse.Builder().body("""{"advice":[${listOf(advice, later).joinToString(",") { Json.encodeToString(Sealed.serializer(), it) }}]}""").build())
+            desk.collect(checkNotNull(desk.ticket("m1")))
+            val kept = checkNotNull(desk.ticket("m1"))
+            assertEquals(listOf("可以先问房东李姐退款日期", "补一张房间照片"), kept.advice.map { it.comment })
+            assertTrue(kept.confirmed)
+        }
+
+    /** 交出去一件事，返回存根。 */
+    private suspend fun HandoffDesk.handOver(matter: String): HandoffTicket {
+        val desktop = SealedChannel.encode(SealedChannel.newKeyPair().public)
+        server.enqueue(MockResponse.Builder().body("""{"phone_token":"t1"}""").build())
+        return checkNotNull(deliver(approve(ExternalAction.HandOff("押金", "押金", "电脑")), Pairing(address, "s-0123456789abcdef", desktop, now.plusSeconds(300)), matter, AliasBook()))
+    }
+
+    @Test
+    fun `帮手先结束了也能收尾，服务器出错就留着存根再试`() =
+        runBlocking {
+            val desk = HandoffDesk(http, NoteStore(database.notes(), box), runner) { now }
+            val ticket = desk.handOver("m1")
+            server.enqueue(MockResponse.Builder().code(500).build())
+            assertThrows(ServerException::class.java) { runBlocking { desk.close(ticket) } }
+            assertNotNull(desk.ticket("m1"))
+            server.enqueue(MockResponse.Builder().code(404).body("""{"detail":"这次移交已经结束或过期"}""").build())
+            desk.close(ticket)
+            assertNull(desk.ticket("m1"))
+        }
+
+    @Test
+    fun `删事情时收回移交，连不上服务器也不耽误删本机的`() =
+        runBlocking {
+            val notes = NoteStore(database.notes(), box)
+            val desk = HandoffDesk(http, notes, runner) { now }
+            desk.handOver("m1")
+            desk.handOver("m2")
+            assertEquals(setOf("m1", "m2"), desk.tickets().map { it.matter }.toSet())
+            server.close()
+            desk.tickets().forEach { desk.withdraw(it) }
+            assertEquals(emptyList<HandoffTicket>(), desk.tickets())
         }
 
     @Test

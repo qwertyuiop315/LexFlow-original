@@ -13,7 +13,12 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
 /** 用 AES-256-GCM 加密内容。[purpose] 一起参与校验，密文挪到别的地方就打不开。 */
-class SecretBox(private val key: SecretKey) {
+class SecretBox(@Volatile private var key: SecretKey) {
+    /** 换一把钥匙，之前加密的内容都打不开了。 */
+    fun rekey(fresh: SecretKey) {
+        key = fresh
+    }
+
     fun seal(plain: ByteArray, purpose: String): ByteArray {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, key)
@@ -35,25 +40,36 @@ class SecretBox(private val key: SecretKey) {
     }
 }
 
+/** 数据钥匙从哪里来。测试时换成写死的。 */
+interface KeySource {
+    fun load(): SecretKey
+
+    /** 旧钥匙作废，换一把新的。 */
+    fun renew(): SecretKey
+}
+
 /**
  * 本机的数据钥匙。
  *
  * 数据用一把随机钥匙加密，这把钥匙再由系统密钥库里的主钥匙加密后存盘。
  * 主钥匙只在安全硬件里使用，应用也读不出来，所以拷走文件没有用。
  */
-object DeviceKey {
-    private const val STORE = "AndroidKeyStore"
-    private const val ALIAS = "zuoshu-master"
-    private const val PURPOSE = "data-key"
-    private const val KEY_BYTES = 32
+class DeviceKey(context: Context) : KeySource {
+    private val file = File(context.noBackupFilesDir, "data.key")
 
-    fun load(context: Context): SecretKey {
-        val file = File(context.noBackupFilesDir, "data.key")
+    override fun load(): SecretKey {
         val master = SecretBox(master())
         if (file.exists()) return SecretKeySpec(master.open(file.readBytes(), PURPOSE), "AES")
         val fresh = ByteArray(KEY_BYTES).also(SecureRandom()::nextBytes)
         file.writeBytes(master.seal(fresh, PURPOSE))
         return SecretKeySpec(fresh, "AES")
+    }
+
+    /** 主钥匙也一起换掉。闪存里删过的旧文件就算被恢复出来，也再没有钥匙能打开。 */
+    override fun renew(): SecretKey {
+        file.delete()
+        KeyStore.getInstance(STORE).apply { load(null) }.deleteEntry(ALIAS)
+        return load()
     }
 
     private fun master(): SecretKey {
@@ -69,5 +85,12 @@ object DeviceKey {
             init(spec)
             generateKey()
         }
+    }
+
+    private companion object {
+        const val STORE = "AndroidKeyStore"
+        const val ALIAS = "zuoshu-master"
+        const val PURPOSE = "data-key"
+        const val KEY_BYTES = 32
     }
 }

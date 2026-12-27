@@ -1,6 +1,7 @@
 package com.lexflow.zuoshu.platform.storage
 
 import com.lexflow.zuoshu.matter.Author
+import javax.crypto.AEADBadTagException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -32,18 +33,26 @@ data class Settings(
     val author: Author get() = Author(name, contact, address)
 }
 
-/** 加密保存的小块内容，按名字存取。 */
+/** 加密保存的小块内容，按名字存取。用旧钥匙加密的当作没有。 */
 class NoteStore(private val notes: NoteDao, private val box: SecretBox) {
     fun <T> watch(key: String, serializer: KSerializer<T>): Flow<T?> = notes.watch(key).map { row -> row?.let { decode(it, serializer) } }
 
     suspend fun <T> get(key: String, serializer: KSerializer<T>): T? = notes.get(key)?.let { decode(it, serializer) }
+
+    /** 名字以 [prefix] 开头的全部内容。 */
+    suspend fun <T> all(prefix: String, serializer: KSerializer<T>): List<T> = notes.startingWith(prefix).mapNotNull { decode(it, serializer) }
 
     suspend fun <T> put(key: String, serializer: KSerializer<T>, value: T) =
         notes.put(NoteRow(key, box.seal(JSON.encodeToString(serializer, value).toByteArray(), key)))
 
     suspend fun delete(key: String) = notes.delete(key)
 
-    private fun <T> decode(row: NoteRow, serializer: KSerializer<T>): T = JSON.decodeFromString(serializer, box.open(row.content, row.key).decodeToString())
+    private fun <T> decode(row: NoteRow, serializer: KSerializer<T>): T? =
+        try {
+            JSON.decodeFromString(serializer, box.open(row.content, row.key).decodeToString())
+        } catch (_: AEADBadTagException) {
+            null
+        }
 
     private companion object {
         val JSON = Json { ignoreUnknownKeys = true }

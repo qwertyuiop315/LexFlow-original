@@ -86,6 +86,9 @@ interface NoteDao {
     @Query("SELECT * FROM notes WHERE `key` = :key")
     suspend fun get(key: String): NoteRow?
 
+    @Query("SELECT * FROM notes WHERE `key` LIKE :prefix || '%'")
+    suspend fun startingWith(prefix: String): List<NoteRow>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun put(row: NoteRow)
 

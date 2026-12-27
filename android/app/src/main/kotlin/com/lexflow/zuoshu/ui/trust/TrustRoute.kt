@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,6 +38,7 @@ import com.lexflow.zuoshu.ui.Frame
 import com.lexflow.zuoshu.ui.Page
 import com.lexflow.zuoshu.ui.model
 import com.lexflow.zuoshu.ui.parts.Card
+import com.lexflow.zuoshu.ui.parts.DeleteDialog
 import com.lexflow.zuoshu.ui.parts.Field
 import com.lexflow.zuoshu.ui.parts.Hint
 import com.lexflow.zuoshu.ui.parts.LinkRow
@@ -202,18 +202,12 @@ fun TrustScreen(settings: Settings, listening: Boolean, photos: Access?, checked
         }
     }
     if (erasing) {
-        AlertDialog(
-            onDismissRequest = { erasing = false },
-            containerColor = Look.colors.card,
-            title = { Text("全部删除？", style = Look.text.titleLarge) },
-            text = { Text("所有事项、原图、设置和对外账本都会删掉，找不回来。", style = Look.text.bodyMedium) },
-            confirmButton = {
-                PlainButton("全部删除", color = Look.colors.urgent.text) {
-                    erasing = false
-                    actions.erase()
-                }
-            },
-            dismissButton = { PlainButton("留着") { erasing = false } },
+        DeleteDialog(
+            "全部删除？",
+            "所有事项、原图、设置和对外账本都会删掉，找不回来。还在帮手那里的材料也会从服务器上删；连不上服务器的话，它们最晚三天后自动删除。",
+            "全部删除",
+            onKeep = { erasing = false },
+            onDelete = actions.erase,
         )
     }
 }

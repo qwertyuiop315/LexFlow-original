@@ -20,8 +20,15 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 
-/** 服务器没有按预期完成。[message] 直接给用户看。 */
-class ServerException(message: String, val status: Int? = null) : IOException(message)
+/** 服务器没有按预期完成。[message] 直接给用户看。[status] 为空说明根本没连上。 */
+class ServerException(message: String, val status: Int? = null) : IOException(message) {
+    /** 要找的内容已经不在了。 */
+    val gone: Boolean get() = status == NOT_FOUND
+
+    private companion object {
+        const val NOT_FOUND = 404
+    }
+}
 
 /**
  * 应用唯一的联网出口。

@@ -37,16 +37,19 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** 事项页要显示的全部内容。 */
-data class MatterView(val assessment: Assessment, val timeline: List<TimelineItem>)
+/** 事项页要显示的全部内容。[shared] 表示正交给帮手看着。 */
+data class MatterView(val assessment: Assessment, val timeline: List<TimelineItem>, val shared: Boolean)
 
 class MatterViewModel(private val graph: Graph, private val id: String) : ViewModel() {
     val steps = StepRunner(graph, viewModelScope)
 
     val view: StateFlow<MatterView?> =
         graph.desk.watch(id)
-            .map { found -> found?.let { MatterView(it, Timeline(graph.desk.pack, it.playbook, it.matter.counterpart).of(graph.desk.history(id))) } }
+            .map { found -> found?.let { MatterView(it, timeline(it), shared = graph.handoff.ticket(id) != null) } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private suspend fun timeline(assessment: Assessment): List<TimelineItem> =
+        Timeline(graph.desk.pack, assessment.playbook, assessment.matter.counterpart).of(graph.desk.history(id))
 
     /** 从通知上点了「还没有」进来，直接开始处理。 */
     fun startIfOverdue() {
@@ -64,11 +67,7 @@ class MatterViewModel(private val graph: Graph, private val id: String) : ViewMo
     /** 连同原图一起删掉，不留备份。 */
     fun delete(assessment: Assessment, then: () -> Unit) {
         viewModelScope.launch {
-            toTheEnd {
-                assessment.matter.evidence.mapNotNull { it.file }.forEach(graph.files::delete)
-                graph.store.delete(id)
-                graph.notifier.cancel(id)
-            }
+            toTheEnd { graph.erase(assessment.matter) }
             then()
         }
     }

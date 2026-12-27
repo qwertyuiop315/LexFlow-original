@@ -8,9 +8,14 @@ import com.lexflow.zuoshu.handoff.Pairing
 import com.lexflow.zuoshu.handoff.Sealed
 import com.lexflow.zuoshu.handoff.SealedChannel
 import com.lexflow.zuoshu.handoff.ServerAddress
+import com.lexflow.zuoshu.knowledge.EvidenceKind
 import com.lexflow.zuoshu.knowledge.Tone
 import com.lexflow.zuoshu.matter.Draft
+import com.lexflow.zuoshu.matter.Evidence
+import com.lexflow.zuoshu.matter.ExternalAction
 import com.lexflow.zuoshu.matter.MatterEvent
+import com.lexflow.zuoshu.platform.net.HandoffTicket
+import com.lexflow.zuoshu.privacy.AliasBook
 import java.time.LocalDateTime
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -35,8 +40,12 @@ class HelperTest : ScreenTest() {
         var received = ""
         var deleted = false
 
+        /** 帮手先点了结束，服务器上什么都没有了。 */
+        var ended = false
+
         override fun dispatch(request: RecordedRequest): MockResponse =
-            when (request.method) {
+            when (if (ended) "ENDED" else request.method) {
+                "ENDED" -> MockResponse.Builder().code(404).body("""{"detail":"这次移交已经结束或过期"}""").build()
                 "PUT" -> {
                     val body = Json.parseToJsonElement(request.body!!.utf8()).jsonObject
                     channel = SealedChannel.onDesktop(SESSION, keys, body.getValue("phone_key").jsonPrimitive.content)
@@ -91,6 +100,81 @@ class HelperTest : ScreenTest() {
         assertEquals("房东李姐您好，麻烦列一下每笔扣款的金额和单据。", matter(id).drafts.single().text)
         waitFor("手机上的钥匙和存根也删掉") { runBlocking { app.graph.handoff.ticket(id) } == null }
     }
+
+    @Test
+    fun `删掉一件事，交给帮手的那份也从服务器上删，别的事还在用的原图留着`() {
+        val picture = app.graph.files.save("同一张截图".toByteArray())
+        val evidence = MatterEvent.EvidenceAdded(Evidence("e1", "和房东李姐的聊天", EvidenceKind.SCREENSHOT, "从微信分享", sha256 = picture, file = picture))
+        val own = app.graph.files.save("只有这件事用的收据".toByteArray())
+        val receipt = MatterEvent.EvidenceAdded(Evidence("e2", "收据", EvidenceKind.PHOTO, "用户选择", sha256 = own, file = own))
+        val id = start(*DEPOSIT, evidence, receipt)
+        start(MatterEvent.Opened("水费", "房东李姐", "other"), evidence)
+        handOver(id)
+        openMatter(id).use {
+            press("更多")
+            tap("删除这件事")
+            see("最晚三天后自动删除")
+            shot("29-delete")
+            tap("删除")
+            see("水费")
+        }
+        assertTrue(desktop.deleted)
+        assertEquals(listOf("水费"), runBlocking { desk.matters() }.map { it.title })
+        assertEquals(emptyList<HandoffTicket>(), runBlocking { app.graph.handoff.tickets() })
+        assertEquals(listOf(true, false), listOf(picture, own).map(app.graph.files::intact))
+    }
+
+    @Test
+    fun `意见取回来就留在手机上，离开再回来、帮手先结束了都还看得到`() {
+        val id = start(*DEPOSIT)
+        handOver(id)
+        openHelper(id).use {
+            see("把扣款列清楚")
+            see("不用再看了")
+        }
+        desktop.ended = true
+        openHelper(id).use {
+            see("这次移交已经结束了")
+            see("把扣款列清楚")
+            shot("30-ended")
+            reach("看完了，收起来")
+            tap("看完了，收起来")
+            waitFor("手机上的存根删掉") { runBlocking { app.graph.handoff.ticket(id) } == null }
+        }
+        assertEquals("同一条意见只记一次", 1, matter(id).advice.size)
+    }
+
+    @Test
+    fun `帮手的电脑关了，可以先在手机上结束`() {
+        val id = start(*DEPOSIT)
+        handOver(id)
+        server.close()
+        openHelper(id).use {
+            see("暂时连不上服务器")
+            tap("不用再看了，删掉中转的内容")
+            see("没能删掉服务器上的那份")
+            shot("31-stranded")
+            tap("先在手机上结束")
+            waitFor("手机上的存根删掉") { runBlocking { app.graph.handoff.ticket(id) } == null }
+        }
+    }
+
+    /** 不走界面，直接交出去一件事，核对码也已经比对过。 */
+    private fun handOver(id: String) =
+        runBlocking {
+            val address = checkNotNull(ServerAddress.parse("http://127.0.0.1:${server.port}"))
+            val pairing = Pairing(address, SESSION, SealedChannel.encode(desktop.keys.public), app.clock.instant().plusSeconds(300))
+            val gate = app.graph.gate
+            val action = ExternalAction.HandOff("押金的材料", "{}", "电脑上的帮手")
+            val aliases = AliasBook().apply { mask("房东李姐", listOf("房东李姐")) }
+            app.graph.handoff.matched(checkNotNull(app.graph.handoff.deliver(checkNotNull(gate.approve(gate.preview(action), action.content)), pairing, id, aliases)))
+        }
+
+    private fun openHelper(id: String): ActivityScenario<MainActivity> =
+        openMatter(id).also {
+            press("更多")
+            tap("请人帮忙看看")
+        }
 
     private companion object {
         const val SESSION = "s-0123456789abcdef"

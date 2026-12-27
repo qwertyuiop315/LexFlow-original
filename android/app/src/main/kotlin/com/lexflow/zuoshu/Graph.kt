@@ -7,6 +7,7 @@ import com.lexflow.zuoshu.entry.Notifier
 import com.lexflow.zuoshu.entry.ReminderSchedule
 import com.lexflow.zuoshu.entry.ShareChosen
 import com.lexflow.zuoshu.matter.ConfirmationGate
+import com.lexflow.zuoshu.matter.Matter
 import com.lexflow.zuoshu.platform.actions.ActionRunner
 import com.lexflow.zuoshu.platform.net.CloudAssist
 import com.lexflow.zuoshu.platform.net.HandoffDesk
@@ -15,6 +16,7 @@ import com.lexflow.zuoshu.platform.net.MeteredHttp
 import com.lexflow.zuoshu.platform.reading.OnDeviceReader
 import com.lexflow.zuoshu.platform.storage.DeviceKey
 import com.lexflow.zuoshu.platform.storage.EvidenceFiles
+import com.lexflow.zuoshu.platform.storage.KeySource
 import com.lexflow.zuoshu.platform.storage.MatterStore
 import com.lexflow.zuoshu.platform.storage.NoteStore
 import com.lexflow.zuoshu.platform.storage.OutboundLedger
@@ -23,8 +25,9 @@ import com.lexflow.zuoshu.platform.storage.SettingsStore
 import com.lexflow.zuoshu.platform.storage.ZuoShuDatabase
 import java.io.InputStream
 import java.time.Clock
-import javax.crypto.SecretKey
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 
@@ -33,9 +36,9 @@ class Graph(
     val context: Context,
     val clock: Clock = Clock.systemDefaultZone(),
     private val database: ZuoShuDatabase = ZuoShuDatabase.open(context),
-    key: SecretKey = DeviceKey.load(context),
+    private val keys: KeySource = DeviceKey(context),
 ) {
-    private val box = SecretBox(key)
+    private val box = SecretBox(keys.load())
     private val asset: (String) -> InputStream = { context.assets.open(it) }
 
     val store = MatterStore(database.records(), box, clock::instant)
@@ -61,11 +64,24 @@ class Graph(
     val notifier = Notifier(context)
     val reminders = ReminderSchedule(context, desk, database.notes(), notifier, clock)
 
-    /** 清空手机上的全部内容，已经弹出的通知和排好的提醒也一并撤掉。 */
+    /** 删掉一件事：交给帮手的那份、记录、原图和提醒。别的事还在用的原图留着。 */
+    suspend fun erase(matter: Matter) =
+        withContext(Dispatchers.IO) {
+            handoff.ticket(matter.id)?.let { handoff.withdraw(it) }
+            store.delete(matter.id)
+            val needed = store.all().flatMap { it.evidence }.mapNotNull { it.file }.toSet()
+            (matter.evidence.mapNotNull { it.file }.toSet() - needed).forEach(files::delete)
+            notifier.cancel(matter.id)
+            reminders.plan()
+        }
+
+    /** 清空手机上的全部内容，连钥匙也换掉。交出去还没结束的移交、已经弹出的通知和排好的提醒一并撤掉。 */
     suspend fun eraseEverything() =
         withContext(Dispatchers.IO) {
+            handoff.tickets().map { async { handoff.withdraw(it) } }.awaitAll()
             files.clear()
             database.clearAllTables()
+            box.rekey(keys.renew())
             reader.release()
             notifier.cancelAll()
             reminders.plan()

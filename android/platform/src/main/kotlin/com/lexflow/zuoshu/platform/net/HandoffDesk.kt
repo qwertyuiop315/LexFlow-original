@@ -34,7 +34,10 @@ data class HandoffTicket(
     val checkCode: String,
     val aliases: AliasBook,
     val sentAt: Timestamp,
-    val received: Int = 0,
+    /** 用户比对过，两边屏幕上的核对码一样。 */
+    val confirmed: Boolean = false,
+    /** 收到的意见，已经换回真名。服务器上的删掉以后，手机上还看得到。 */
+    val advice: List<AdvicePacket> = emptyList(),
 )
 
 @Serializable
@@ -73,26 +76,45 @@ class HandoffDesk(
                 checkCode = channel.checkCode,
                 aliases = aliases,
                 sentAt = clock(),
-            ).also { notes.put(key(matter), HandoffTicket.serializer(), it) }
+            ).also { keep(it) }
         }
 
     suspend fun ticket(matter: String): HandoffTicket? = notes.get(key(matter), HandoffTicket.serializer())
 
-    /** 取回新的意见，解密并把占位符换回真名。 */
-    suspend fun collect(ticket: HandoffTicket): List<AdvicePacket> {
+    /** 还没结束的全部移交。 */
+    suspend fun tickets(): List<HandoffTicket> = notes.all(key(""), HandoffTicket.serializer())
+
+    /** 用户比对过核对码，两边一样。 */
+    suspend fun matched(ticket: HandoffTicket): HandoffTicket = keep(ticket.copy(confirmed = true))
+
+    /** 取回新的意见，解密并把占位符换回真名，接在存根里已有的后面。 */
+    suspend fun collect(ticket: HandoffTicket): HandoffTicket {
         val server = checkNotNull(ServerAddress.parse(ticket.server)) { "存根里的地址不对" }
         val sealed = http.get(server, "/pocket/handoffs/${ticket.session}/advice", PURPOSE, SealedAdvice.serializer(), ticket.token)?.advice.orEmpty()
         val channel = SealedChannel.onPhone(ticket.session, ticket.keys(), ticket.desktopKey)
-        val advice = sealed.drop(ticket.received).map { Packets.decodeAdvice(channel.open(Direction.TO_PHONE, it)).restored(ticket.aliases) }
-        notes.put(key(ticket.matter), HandoffTicket.serializer(), ticket.copy(received = sealed.size))
-        return advice
+        val fresh = sealed.drop(ticket.advice.size).map { Packets.decodeAdvice(channel.open(Direction.TO_PHONE, it)).restored(ticket.aliases) }
+        return if (fresh.isEmpty()) ticket else keep(ticket.copy(advice = ticket.advice + fresh))
     }
 
-    /** 不再需要帮手时，服务器上的密文和本机的存根一起删掉。 */
+    /** 不再需要帮手时，服务器上的密文和本机的存根一起删掉。对方先结束了，或者已经过期，也算删好。 */
     suspend fun close(ticket: HandoffTicket) {
-        ServerAddress.parse(ticket.server)?.let { http.delete(it, "/pocket/handoffs/${ticket.session}", PURPOSE, ticket.token) }
+        try {
+            ServerAddress.parse(ticket.server)?.let { http.delete(it, "/pocket/handoffs/${ticket.session}", PURPOSE, ticket.token) }
+        } catch (failed: ServerException) {
+            if (!failed.gone) throw failed
+        }
         notes.delete(key(ticket.matter))
     }
+
+    /** 删事情时用。连不上服务器也不耽误删本机的，服务器上的密文到期会自己删。 */
+    suspend fun withdraw(ticket: HandoffTicket) =
+        try {
+            close(ticket)
+        } catch (_: ServerException) {
+            notes.delete(key(ticket.matter))
+        }
+
+    private suspend fun keep(ticket: HandoffTicket): HandoffTicket = ticket.also { notes.put(key(it.matter), HandoffTicket.serializer(), it) }
 
     private fun HandoffTicket.keys(): KeyPair {
         val private = KeyFactory.getInstance("EC").generatePrivate(PKCS8EncodedKeySpec(SealedChannel.decode(privateKey)))
