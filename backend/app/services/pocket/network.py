@@ -1,4 +1,4 @@
-"""手机在局域网里该连哪里。"""
+"""请求从哪里来，手机在局域网里又该连哪里。"""
 
 from __future__ import annotations
 
@@ -10,6 +10,14 @@ import socket
 _PHONE_ACCEPTS = [
     ipaddress.ip_network(block) for block in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
 ]
+
+
+def caller(hops: list[str]) -> str:
+    """限流时算在谁头上。hops 是请求一路经过的地址，从远到近。
+
+    最远的一段是对方自己报的，可以造假，所以从近往远找第一个公网地址；全在内网时才用最远的。
+    """
+    return next((address for address in reversed(hops) if not _is_private(address)), hops[0])
 
 
 def lan_addresses(hops: list[str], port: int) -> list[str]:

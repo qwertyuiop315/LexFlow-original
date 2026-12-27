@@ -1,4 +1,4 @@
-"""手机「作数」用的接口：移交、法规库下发。
+"""手机「作数」用的接口：移交、云端润色、法规库下发。
 
 手机没有工作台口令，移交靠会话号和令牌，所以只有电脑上建移交要口令（见 main.py）。
 报错一律是 {"detail": "一句话"}，手机会原样显示给用户。
@@ -23,6 +23,7 @@ from starlette.types import Message
 
 from ..database import get_db
 from ..services.pocket import handoffs, knowledge, network
+from ..services.pocket.polish import Polished, PolishRequest, polish
 from ..services.pocket.schemas import (
     AdviceBox,
     AdviceCount,
@@ -156,6 +157,12 @@ def take_advice(session: str, token: Token, db: Database) -> AdviceBox:
 def close_handoff(session: str, token: Token, db: Database):
     """哪一方都能结束，密文立刻删掉。"""
     handoffs.close(db, session, token)
+
+
+@router.post("/assist/polish")
+def polish_text(request: PolishRequest, hops: Hops) -> Polished:
+    """请大模型把一段话改得更好读。"""
+    return polish(request, network.caller(hops))
 
 
 @router.get("/knowledge", response_model=knowledge.Pack)
