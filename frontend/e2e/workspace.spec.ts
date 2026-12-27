@@ -274,13 +274,17 @@ async function installContentVerificationFixture(page: Page) {
     ],
   };
   let comparisonPolls = 0;
+  let finishComparison = () => {};
+  const comparisonFinished = new Promise<void>((resolve) => { finishComparison = resolve; });
   await page.route("**/vision/comparisons/runs", (route) => {
     if (route.request().method() !== "POST") return route.fulfill({ json: [] });
     uploads.push("comparison");
     return route.fulfill({ json: { ...comparisonRun, state: "running", comparisons: [], progress: { stage: "inference", label: "比对画面", completed: 1, total: 2 } } });
   });
-  await page.route("**/vision/comparisons/runs/cmp-e2e", (route) => {
+  // 等测试看过进度再给结果，不然机器快的时候进度一闪就没了。
+  await page.route("**/vision/comparisons/runs/cmp-e2e", async (route) => {
     comparisonPolls += 1;
+    await comparisonFinished;
     return route.fulfill({ json: comparisonRun });
   });
   await page.route("**/vision/comparisons/runs/cmp-e2e/download*", (route) => route.fulfill({ json: comparisonRun }));
@@ -317,7 +321,7 @@ async function installContentVerificationFixture(page: Page) {
   await page.route(/\/vision\/forensics\/runs\/(audio|image)-e2e\/report/, (route) => route.fulfill({ body: "%PDF-1.4", contentType: "application/pdf" }));
   // 样本视频不随仓库分发
   await page.route(/\/aigc-[^?]*\.(mp4|webm)$/, (route) => route.fulfill({ body: "", contentType: "video/mp4" }));
-  return { uploads, comparisonPolls: () => comparisonPolls };
+  return { uploads, comparisonPolls: () => comparisonPolls, finishComparison };
 }
 
 test("matter desk loads actionable case data", async ({ page }) => {
@@ -398,6 +402,7 @@ test("AI content verification exposes video, identity and audio workbenches", as
   await expect(page.locator(".rights-pair-view video")).toHaveCount(2);
   await page.getByRole("button", { name: "开始比对" }).click();
   await expect(page.getByRole("region", { name: "检测进度" })).toBeVisible();
+  fixture.finishComparison();
 
   const verdict = page.getByRole("complementary", { name: "比对结果" });
   await expect(verdict.getByRole("status")).toHaveText("发现对应画面");

@@ -3,6 +3,7 @@ import java.security.MessageDigest
 
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.androidx.room)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
@@ -22,7 +23,8 @@ android {
     testOptions.unitTests.isIncludeAndroidResources = true
 }
 
-ksp { arg("room.schemaLocation", "$projectDir/schemas") }
+// 用官方插件而不是直接给 KSP 传目录：调试版和正式版同时编译时，两边会抢着写同一个文件。
+room { schemaDirectory("$projectDir/schemas") }
 
 /** 收齐随安装包发布的模型和知识包。模型逐个核对指纹，对不上就停止打包。 */
 @CacheableTask
