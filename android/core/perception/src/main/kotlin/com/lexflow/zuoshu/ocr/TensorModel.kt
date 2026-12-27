@@ -26,12 +26,14 @@ class OnnxModel(bytes: ByteArray, threads: Int) : TensorModel {
             options.setInterOpNumThreads(1)
             environment.createSession(bytes, options)
         }
+    /** 读一张截图的中间结果有几百 MB，每次用完就还给系统，不一直占着。 */
+    private val returnMemory = OrtSession.RunOptions().apply { addRunConfigEntry("memory.enable_memory_arena_shrinkage", "cpu:0") }
     private val inputName = session.inputNames.single()
     private val metadata = session.metadata.customMetadata
 
     override fun run(input: FloatBuffer, shape: LongArray): Tensor =
         OnnxTensor.createTensor(environment, input, shape).use { tensor ->
-            session.run(mapOf(inputName to tensor)).use { result ->
+            session.run(mapOf(inputName to tensor), returnMemory).use { result ->
                 val output = result[0] as OnnxTensor
                 val buffer = output.floatBuffer
                 Tensor(output.info.shape, FloatArray(buffer.remaining()).also(buffer::get))
@@ -40,7 +42,10 @@ class OnnxModel(bytes: ByteArray, threads: Int) : TensorModel {
 
     override fun metadata(key: String): String? = metadata[key]
 
-    override fun close() = session.close()
+    override fun close() {
+        session.close()
+        returnMemory.close()
+    }
 }
 
 internal fun directFloats(size: Int): FloatBuffer =

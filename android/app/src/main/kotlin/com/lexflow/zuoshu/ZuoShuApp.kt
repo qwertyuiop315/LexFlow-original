@@ -1,6 +1,7 @@
 package com.lexflow.zuoshu
 
 import android.app.Application
+import android.content.ComponentCallbacks2
 import android.content.Context
 import com.lexflow.zuoshu.entry.DirectShare
 import com.lexflow.zuoshu.entry.NextStepWidget
@@ -31,6 +32,12 @@ open class ZuoShuApp : Application() {
             }
             launch { graph.settings.settings.distinctUntilChangedBy { it.watchScreenshots }.collectLatest { ScreenshotWatch.set(this@ZuoShuApp, it.watchScreenshots) } }
         }
+    }
+
+    /** 应用退到后台、系统要收回内存时，先放掉模型，下次用到再装。 */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) scope.launch { graph.reader.release() }
     }
 }
 

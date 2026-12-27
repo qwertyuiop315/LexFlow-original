@@ -51,6 +51,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** 查法条的结果。[hits] 为空时明说没找到，不拿不相干的凑数。 */
 data class LawResults(val question: String, val hits: List<LawHit>)
@@ -63,6 +64,11 @@ class LawViewModel(graph: Graph) : ViewModel() {
             .debounce(350.milliseconds)
             .mapLatest { text -> if (text.trim().length < 2) null else LawResults(text, graph.reader.compare { LawSearch(graph.desk.pack, it).search(text.trim()) }) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    init {
+        // 头一次查要把全部条文先读一遍，手机上要两三秒。打开页面就开始读，用户打完字正好接上。
+        viewModelScope.launch { graph.reader.compare { LawSearch(graph.desk.pack, it).search("押金") } }
+    }
 }
 
 @Composable

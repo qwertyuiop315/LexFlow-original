@@ -127,7 +127,7 @@ private fun SpeedCheck(checked: SelfCheck?, checking: Boolean, onMeasure: () -> 
                 "读一张截图（${check.picture}）" to typical(check.reading),
                 "找出承诺" to typical(check.understanding),
                 "查一次法条" to typical(check.searching),
-                "占用内存" to size(check.memoryBytes),
+                "占用内存" to "${size(check.memoryBytes)}，放掉模型后 ${size(check.restingBytes)}",
             ).forEach { (label, value) ->
                 Row {
                     Hint(label, Modifier.weight(0.5f))

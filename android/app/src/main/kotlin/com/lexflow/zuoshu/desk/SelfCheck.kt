@@ -19,7 +19,10 @@ data class SelfCheck(
     val reading: List<Long>,
     val understanding: List<Long>,
     val searching: List<Long>,
+    /** 三个模型都装着的时候。 */
     val memoryBytes: Long,
+    /** 放掉模型以后。 */
+    val restingBytes: Long,
 ) {
     companion object {
         private const val SAMPLE = "sample/chat.png"
@@ -43,8 +46,14 @@ data class SelfCheck(
                 reading = List(ROUNDS) { reader.read(listOf(sample), now).let { checkNotNull(reader.lastTime).readingMillis } }.sorted(),
                 understanding = List(ROUNDS) { measureTimeMillis { reader.understand(transcript, null) } }.sorted(),
                 searching = QUESTIONS.map { question -> measureTimeMillis { reader.compare { LawSearch(graph.desk.pack, it).search(question) } } }.sorted(),
-                memoryBytes = Debug.getPss() * 1024,
+                memoryBytes = memory(),
+                restingBytes = reader.release().let { memory() },
             )
+        }
+
+        private fun memory(): Long {
+            Runtime.getRuntime().gc()
+            return Debug.getPss() * 1024
         }
     }
 }
