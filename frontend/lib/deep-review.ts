@@ -13,7 +13,7 @@ export type Checkup = { findings: Finding[]; skipped: { check: Check; reason: st
 
 type Watcher = { onProgress: (text: string) => void; onSaved: (run: string) => void };
 
-export const CHECKS: Record<Check, string> = { picture: "看画面，两个模型各看一遍", voice: "听声音", origin: "查文件里的标识和凭证" };
+export const CHECKS: Record<Check, string> = { picture: "看画面，两个模型各看一遍", voice: "给声音打分，只供参考", origin: "查文件里的标识和凭证" };
 
 /** 视频的画面和声音分开看：换了脸不一定换了声音。 */
 export function checksFor(media?: Media): Check[] {

@@ -206,15 +206,15 @@ test("深度复核：两边不一样要写明，勾选的证据卡和改过的�
 
   const desk = clip.getByRole("region", { name: "工作台复核" });
   await expect(desk).toContainText("两边不一样：手机说「没看出 AI 痕迹」，工作台说「有 AI 线索」");
-  await expect(desk).toContainText("有 2 帧说法相反");
+  await expect(desk).toContainText("中位数是 0.97 分和 0.91 分，都偏高");
   await expect(desk).toContainText("来源分析服务正忙"); // 没跑成的写明原因，不影响别的
   await expect(clip.getByRole("region", { name: "手机初查" })).toContainText("中位数是 0.91 分"); // 手机的依据还在旁边
 
   // 勾上的证据卡撑不起结论，要提醒：求助人只看得到这几张。
   const unsupported = desk.getByText("只凭勾上的这几张，得出的是「没法判断」");
-  await desk.getByRole("checkbox", { name: /写进意见：抽了 2 帧/ }).check();
-  await expect(unsupported).toBeVisible();
   await desk.getByRole("checkbox", { name: /写进意见：每 4 秒左右听一段/ }).check();
+  await expect(unsupported).toBeVisible();
+  await desk.getByRole("checkbox", { name: /写进意见：抽了 2 帧/ }).check();
   await expect(unsupported).toBeHidden();
 
   await page.getByLabel("想说的话").fill("单凭模型说明不了，先固定发布页面。");
@@ -259,13 +259,13 @@ test("深度复核：两边不一样要写明，勾选的证据卡和改过的�
   await discard(request, server, path);
 });
 
-/** 扮演装好了模型的工作台：看画面的两个模型说法相反，声音偏高，来源分析没跑成。 */
+/** 扮演装好了模型的工作台：看画面的两个模型都偏高，声音的分数只供参考，来源分析没跑成。 */
 async function pretendModels(page: Page, content: Buffer, archived: unknown[], deleted: string[]) {
   const picture = {
     id: "run-picture", kind: "video", state: "complete", result_sha256: "ab".repeat(32),
     model: { components: [{ id: "general", name: "甲", revision: "1".repeat(40) }, { id: "community", name: "乙", revision: "2".repeat(40) }] },
-    cross_check: { band: "uncertain", samples: 2, agreement_samples: 0, opposed_samples: 2, models: { general: { median: 0.97 }, community: { median: 0.02 } } },
-    frames: [0, 2].map((time) => ({ time, model_scores: { general: 0.97, community: 0.02 } })),
+    cross_check: { band: "high", samples: 2, agreement_samples: 2, opposed_samples: 0, models: { general: { median: 0.97 }, community: { median: 0.91 } } },
+    frames: [0, 2].map((time) => ({ time, model_scores: { general: 0.97, community: 0.91 } })),
   };
   const voice = {
     id: "run-voice", kind: "audio", state: "complete", result_sha256: "cd".repeat(32), model: { name: "丙", revision: "3".repeat(40) },

@@ -86,6 +86,9 @@ def cards_for(result):
             if audio
             else "不能证明素材真实，也不能判断授权或侵权。"
         )
+        if audio and summary.get("band") in ("high", "low"):
+            # 真人录音也常得高分，所以声音的分数偏哪边都不算线索。
+            bands = dict.fromkeys(bands, "支持不了任何一边：真人录音也常得高分。")
         card(
             f"检测档位 {show(summary.get('band'))}；高分 {show(summary.get('high'))}，低分 {show(summary.get('low'))}，待定 {show(summary.get('uncertain'))}。",
             bands.get(summary.get("band"), "档位未知，须查阅原记录。"),
