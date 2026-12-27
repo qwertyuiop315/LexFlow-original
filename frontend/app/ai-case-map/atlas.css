@@ -24,7 +24,7 @@
 .atlas-land { opacity: .2; } .atlas-land path { fill: #fff; stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; }
 .block-near .atlas-land { opacity: .46; } .block-miss .atlas-land { opacity: .3; }
 .atlas-regions circle { fill: #fff; transform-box: fill-box; transform-origin: center; animation: atlas-dot .5s calc(520ms + var(--i) * 26ms) var(--back) backwards; }
-.block-near circle, .block-miss circle { fill: #0f1014; }
+.atlas-regions .block-near circle, .atlas-regions .block-miss circle { fill: #0f1014; }
 @keyframes atlas-dot { from { transform: scale(0); } }
 
 .atlas-results { margin-top: 1.4rem; }

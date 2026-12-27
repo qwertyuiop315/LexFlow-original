@@ -67,7 +67,7 @@
 .stage-facts dt { font-size: var(--t-sm); color: var(--ink3); }
 .stage-facts dd { font-weight: 500; overflow-wrap: anywhere; }
 .note .stage-facts dt { color: rgba(32, 26, 8, .72); }
-.note { box-shadow: 0 1.2rem 1.8rem -1.3rem rgba(120, 88, 0, .5); }
+.case-room .note { box-shadow: 0 1.2rem 1.8rem -1.3rem rgba(120, 88, 0, .5); }
 .stage-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.4rem; margin-top: auto; padding-top: .4rem; }
 .stage-turns { display: flex; align-items: center; gap: .5rem; margin-left: auto; color: var(--ink2); font-variant-numeric: tabular-nums; }
 .stage-form { display: grid; gap: 1rem; }

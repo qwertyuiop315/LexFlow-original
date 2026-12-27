@@ -84,7 +84,7 @@ export function WorkspaceHome({ mode }: { mode?: WorkspaceMode }) {
     return { key: stage.code, label: stage.label, href: `/cases?stage=${stage.code}`, title: `${stage.label}：${inStage.length} 件`, mix: toneMix(inStage) };
   });
 
-  return <div className="desk">
+  return <div className="home-desk">
     <section className="ov" aria-label="案件概况">
       <div className="ov-l">
         <div className="ov-name"><h1>{corporate ? "企业法务工作台" : role === "lawyer" ? "执业律师工作台" : "工作台"}</h1><time suppressHydrationWarning>{today}</time></div>
