@@ -1,5 +1,11 @@
 package com.lexflow.pocket
 
+import android.content.Intent
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTextReplacement
+import androidx.test.core.app.ActivityScenario
+import com.lexflow.pocket.check.CheckActivity
+import com.lexflow.pocket.check.Incoming
 import com.lexflow.pocket.check.Keeper
 import com.lexflow.pocket.image.RgbImage
 import com.lexflow.pocket.inspect.model.Recording
@@ -24,14 +30,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 
 /** 视频和录音里说的话：听写、写进卡片、放进要办的事里。模型是真的，电脑上没有手机的解码器，所以直接给解好的声音。 */
-@RunWith(RobolectricTestRunner::class)
-class HeardTest {
-    private val app = RuntimeEnvironment.getApplication() as TestApp
+class HeardTest : ScreenTest() {
     private val frames = listOf(Frame(RgbImage(64, 64, IntArray(64 * 64)), 0.0))
 
     private fun sample(sound: Recording?) = Specimen(Media.VIDEO, Arrival.SCREEN, "屏幕取样", sample = Sample(frames, sound, picture = ByteArray(1)))
@@ -69,8 +70,24 @@ class HeardTest {
         assertEquals("我是你们领导\n急用你先转五万块钱过来", fixed.text)
         val card = fixed.inspection.cards.single { it.id == EvidenceCard.SPOKEN }
         assertTrue(card.observation, "你改过" in card.observation)
+        assertEquals("卡片还在原来的位置", heard.inspection.cards.map { it.id }, fixed.inspection.cards.map { it.id })
         assertTrue("机器原来写的还在", "我只是要您知道" in card.details.first())
         assertEquals(heard.inspection.verdict, fixed.inspection.verdict)
+    }
+
+    @Test
+    fun `结果页上能看到听写的字，改成对方的原话，马上提醒先别转钱`() {
+        app.graph.offerSample(Result.success(sample(speech())))
+        ActivityScenario.launch<CheckActivity>(Intent(app, CheckActivity::class.java).putExtra(Incoming.EXTRA_SAMPLED, true)).use {
+            see("看完了")
+            reach("手机没找出来，你听到了的，点一下")
+            shot("50-heard")
+            compose.onNode(hasSetTextAction()).performTextReplacement("我是你们领导\n急用你先转五万块钱过来")
+            see("先停一停，别转钱、别给验证码")
+            see("自称熟人、领导、客服或公检法：「我是你们领导」")
+            reach("先停一停，别转钱、别给验证码")
+            shot("51-corrected")
+        }
     }
 
     @Test

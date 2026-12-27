@@ -101,7 +101,7 @@ private fun models(list: File, options: Options) {
 }
 
 private fun speech(list: File, options: Options) {
-    val report = SpeechBenchmark(OWN_WEIGHTS, options["threads"]?.toInt() ?: 4).run(list)
+    val report = SpeechBenchmark(OWN_WEIGHTS).run(list)
     report.versions.forEach { println("%s  %d 段 %d 字，错 %d 字，字错率 %.1f%%".format(it.version, it.count, it.characters, it.errors, 100 * it.rate)) }
     println("和官方程序写得一样的 ${report.same} 段，官方的字错率 %.1f%%".format(100 * report.official))
     println("听 ${report.seconds} 秒：装载 ${report.loadingMillis} 毫秒，听写 ${report.listeningMillis} 毫秒，多占 ${report.megabytes} MB 内存")

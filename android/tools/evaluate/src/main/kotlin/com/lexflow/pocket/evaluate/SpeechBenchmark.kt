@@ -27,16 +27,16 @@ data class DictationResult(val version: String, val count: Int, val characters: 
 @Serializable
 data class DictationReport(val versions: List<DictationResult>, val same: Int, val official: Double, val seconds: Int, val loadingMillis: Long, val listeningMillis: Long, val megabytes: Int)
 
-/** 用手机上的同一份代码听写，看写错多少字、转存以后差多少、和官方程序是不是一样。 */
-class SpeechBenchmark(private val weights: Weights, private val threads: Int) {
+/** 用手机上的同一份代码听写，看写错多少字、转存以后差多少、和官方程序是不是一样。和手机上一样只用一个线程。 */
+class SpeechBenchmark(private val weights: Weights) {
     fun run(list: File): DictationReport {
         val before = memory("VmRSS")
         val finder: SpeechFinder
         val model: SpeechModel
         val loading =
             measureTimeMillis {
-                finder = SpeechFinder(weights.model("speech", threads))
-                model = SpeechModel(weights.model("dictation-encoder", threads), weights.model("dictation-decoder", threads), weights.model("dictation-joiner", threads))
+                finder = SpeechFinder(weights.model("speech", threads = 1))
+                model = SpeechModel(weights.model("dictation-encoder", threads = 1), weights.model("dictation-decoder", threads = 1), weights.model("dictation-joiner", threads = 1))
             }
         return Dictation(finder, model).use { dictation ->
             val utterances = Json.decodeFromString<List<Utterance>>(list.readText())

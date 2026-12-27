@@ -106,16 +106,11 @@ class CheckActions(
 @Composable
 fun CheckScreen(view: CheckView, pack: KnowledgePack, actions: CheckActions) {
     var choosing by rememberSaveable { mutableStateOf(false) }
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.32f))
-            .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = "关闭", onClick = actions.close),
-        Alignment.BottomCenter,
-    ) {
+    Box(Modifier.fillMaxSize(), Alignment.BottomCenter) {
+        // 点背景关掉。它和面板并排放，不套在外面：套在外面，读屏会把整个面板当成一个按钮，一口气念完。
+        Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.32f)).clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = "关闭", onClick = actions.close))
         Surface(
-            // 吃掉点击，免得点到面板空白处也关掉。
-            Modifier.clickable(remember { MutableInteractionSource() }, indication = null, onClick = {}).fillMaxWidth().widthIn(max = 640.dp),
+            Modifier.fillMaxWidth().widthIn(max = 640.dp),
             RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
             Look.colors.background,
         ) {

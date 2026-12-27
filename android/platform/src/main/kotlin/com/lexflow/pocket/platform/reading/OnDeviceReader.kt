@@ -75,7 +75,7 @@ class OnDeviceReader(private val asset: (String) -> InputStream) {
     private val eyes = Kept(::openEyes)
     private val ears = Kept(::openEars)
     private val pictures = Kept { PictureModel(open("picture")) }
-    private val dictations = Kept { Dictation(SpeechFinder(open("speech")), SpeechModel(open("dictation-encoder"), open("dictation-decoder"), open("dictation-joiner"))) }
+    private val dictations = Kept { Dictation(SpeechFinder(alone("speech")), SpeechModel(alone("dictation-encoder"), alone("dictation-decoder"), alone("dictation-joiner"))) }
     private val writings by lazy { JSON.decodeFromString<WritingModel>(weights("writing").decodeToString()) }
 
     val models: List<ModelEntry> by lazy { asset("models/manifest.json").use { JSON.decodeFromString<ModelManifest>(it.readBytes().decodeToString()).models } }
@@ -136,6 +136,9 @@ class OnDeviceReader(private val asset: (String) -> InputStream) {
     }
 
     private fun open(role: String) = OnnxModel(weights(role), threads)
+
+    /** 听写的模型很小，一次只算零点几秒的声音。多开几个线程，时间都花在互相等上，实测反而慢好几倍。 */
+    private fun alone(role: String) = OnnxModel(weights(role), threads = 1)
 
     /** 每次装载都核对指纹，安装包被改过就不用。 */
     private fun weights(role: String): ByteArray {

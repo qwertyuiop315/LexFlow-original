@@ -109,10 +109,16 @@ android/tools/evaluate/build/install/evaluate/bin/evaluate screens /tmp/screens
 android/tools/evaluate/build/install/evaluate/bin/evaluate privacy /tmp/screens
 ```
 
-测两个鉴别模型。先把材料备好，来源和许可见 `evaluation/inspect/README.md`：
+测看画面、看写法的两个模型。先把材料备好，办法和结果见 [evaluation/inspect/README.md](../evaluation/inspect/README.md)：
 
 ```bash
-android/tools/evaluate/build/install/evaluate/bin/evaluate models /tmp/inspect/samples.json
+android/tools/evaluate/build/install/evaluate/bin/evaluate models /tmp/inspect/materials.json
+```
+
+测听写写错多少字：
+
+```bash
+android/tools/evaluate/build/install/evaluate/bin/evaluate speech /tmp/speech/speech.json
 ```
 
 测用大白话找法条：

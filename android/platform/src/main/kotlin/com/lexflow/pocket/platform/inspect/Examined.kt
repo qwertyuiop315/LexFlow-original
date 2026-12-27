@@ -30,7 +30,8 @@ class Examined(
     /** 听写有错字，用户改好以后重新找一遍话术。卡片上写明是改过的，鉴别结论不变。 */
     fun corrected(words: String): Examined {
         val changed = (spoken ?: SpokenReading()).copy(corrected = words)
-        val cards = inspection.cards.filter { it.id != EvidenceCard.SPOKEN } + changed.cards
+        val at = inspection.cards.indexOfFirst { it.id == EvidenceCard.SPOKEN }
+        val cards = if (at < 0) inspection.cards + changed.cards else inspection.cards.take(at) + changed.cards + inspection.cards.drop(at + 1)
         return Examined(specimen, sha256, inspection.copy(cards = cards, signs = signs(told, changed)), seen, told, changed, screens, preview, takenAt)
     }
 

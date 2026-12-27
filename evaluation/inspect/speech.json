@@ -1,0 +1,38 @@
+{
+    "versions": [
+        {
+            "version": "原件",
+            "count": 200,
+            "characters": 6698,
+            "errors": 960,
+            "rate": 0.1433263660794267
+        },
+        {
+            "version": "AAC 32k",
+            "count": 200,
+            "characters": 6698,
+            "errors": 974,
+            "rate": 0.14541654225141834
+        },
+        {
+            "version": "Opus 16k",
+            "count": 200,
+            "characters": 6698,
+            "errors": 1010,
+            "rate": 0.15079128097939684
+        },
+        {
+            "version": "电话（GSM）",
+            "count": 200,
+            "characters": 6698,
+            "errors": 1207,
+            "rate": 0.1802030456852792
+        }
+    ],
+    "same": 200,
+    "official": 0.138250223947447,
+    "seconds": 30,
+    "loadingMillis": 1165,
+    "listeningMillis": 2104,
+    "megabytes": 323
+}
