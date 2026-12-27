@@ -4,15 +4,11 @@ import com.lexflow.pocket.chat.ReadScreens
 import com.lexflow.pocket.chat.ScreenshotReader
 import com.lexflow.pocket.image.RgbImage
 import com.lexflow.pocket.language.Likeness
-import com.lexflow.pocket.language.PromiseExtractor
-import com.lexflow.pocket.language.Reading
 import com.lexflow.pocket.matter.sha256
-import com.lexflow.pocket.model.Transcript
 import com.lexflow.pocket.ocr.OnDeviceTextReader
 import com.lexflow.pocket.ocr.OnnxModel
 import com.lexflow.pocket.ocr.TextDetector
 import com.lexflow.pocket.ocr.TextRecognizer
-import com.lexflow.pocket.semantics.ExampleClassifier
 import com.lexflow.pocket.semantics.MeaningLikeness
 import com.lexflow.pocket.semantics.OnnxSentenceEncoder
 import com.lexflow.pocket.semantics.WordPieceTokenizer
@@ -71,9 +67,6 @@ class OnDeviceReader(private val asset: (String) -> InputStream) {
                 lastTime = ReadingTime((ready - started) / NANOS, (System.nanoTime() - ready) / NANOS, images.size)
             }
         }
-
-    /** 从对话里找出谁答应了什么。 */
-    suspend fun understand(transcript: Transcript, subject: String?): Reading = work { PromiseExtractor(ExampleClassifier(meaning())).read(transcript, subject) }
 
     /** 需要按意思比较时用它：归类材料、找法条、认出是哪件事。 */
     suspend fun <T> compare(block: (Likeness) -> T): T = work { block(meaning()) }

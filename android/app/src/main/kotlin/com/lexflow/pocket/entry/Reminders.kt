@@ -11,9 +11,9 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.lexflow.pocket.PocketApp
 import com.lexflow.pocket.desk.Desk
-import com.lexflow.pocket.desk.keptEvents
 import com.lexflow.pocket.graph
 import com.lexflow.pocket.matter.MatterEvent
+import com.lexflow.pocket.matter.Outcome
 import com.lexflow.pocket.matter.Reminder
 import com.lexflow.pocket.matter.ReminderPlan
 import com.lexflow.pocket.platform.storage.NoteDao
@@ -71,10 +71,10 @@ class ReminderActions : BroadcastReceiver() {
         val pending = goAsync()
         (context.applicationContext as PocketApp).scope.launch {
             try {
-                val assessment = graph.desk.assess(matter) ?: return@launch
+                if (graph.desk.assess(matter) == null) return@launch
                 when (intent.action) {
-                    KEPT -> graph.desk.record(matter, *assessment.keptEvents())
-                    TOMORROW -> graph.desk.record(matter, MatterEvent.Snoozed(graph.desk.today.plusDays(1)))
+                    SOLVED -> graph.desk.record(matter, MatterEvent.Settled(Outcome.SOLVED, graph.desk.today))
+                    LATER -> graph.desk.record(matter, MatterEvent.Snoozed(graph.desk.today.plusDays(LATER_DAYS)))
                 }
                 graph.notifier.cancel(matter)
                 graph.reminders.plan()
@@ -85,8 +85,9 @@ class ReminderActions : BroadcastReceiver() {
     }
 
     companion object {
-        const val KEPT = "com.lexflow.pocket.KEPT"
-        const val TOMORROW = "com.lexflow.pocket.TOMORROW"
+        const val SOLVED = "com.lexflow.pocket.SOLVED"
+        const val LATER = "com.lexflow.pocket.LATER"
+        const val LATER_DAYS = 3L
         private const val EXTRA_MATTER = "matter"
 
         fun intent(context: Context, action: String, matter: String): PendingIntent =

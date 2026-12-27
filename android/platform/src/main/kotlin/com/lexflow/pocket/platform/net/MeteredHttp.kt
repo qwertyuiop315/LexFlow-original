@@ -84,6 +84,11 @@ class MeteredHttp(private val ledger: OutboundLedger) {
         return JSON.decodeFromString(result, answer ?: throw ServerException("服务器没有返回内容"))
     }
 
+    /** 传一段二进制内容，如加密后的原文件。 */
+    suspend fun upload(server: ServerAddress, path: String, purpose: String, content: ByteArray, token: String) {
+        call(request(server, path, token).put(content.toRequestBody(BINARY_TYPE)).build(), purpose)
+    }
+
     suspend fun text(server: ServerAddress, path: String, purpose: String): String =
         call(request(server, path, token = null).build(), purpose) ?: throw ServerException("服务器没有返回内容")
 
@@ -120,10 +125,13 @@ class MeteredHttp(private val ledger: OutboundLedger) {
 
     private companion object {
         const val CONNECT_SECONDS = 10L
-        const val CALL_SECONDS = 60L
+
+        /** 带原文件时一次要传几十 MB，移动网络下给够时间。 */
+        const val CALL_SECONDS = 180L
         const val NO_CONTENT = 204
         const val NANOS = 1_000_000L
         val JSON_TYPE = "application/json; charset=utf-8".toMediaType()
+        val BINARY_TYPE = "application/octet-stream".toMediaType()
         val JSON = Json { ignoreUnknownKeys = true }
     }
 }

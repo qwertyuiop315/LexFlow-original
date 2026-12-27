@@ -56,27 +56,32 @@ class HandoffDesk(
     private val runner: ActionRunner,
     private val clock: () -> Instant,
 ) {
-    /** 发出已经确认过的材料。凭证失效时返回空。 */
-    suspend fun deliver(approval: Approval, pairing: Pairing, matter: String, aliases: AliasBook): HandoffTicket? =
+    /** 发出已经确认过的材料，再逐个传勾选了的原文件。[original] 按材料编号取出原件。凭证失效时返回空。 */
+    suspend fun deliver(approval: Approval, pairing: Pairing, matter: String, aliases: AliasBook, original: suspend (String) -> ByteArray): HandoffTicket? =
         runner.perform(approval) { action ->
-            val payload = (action as ExternalAction.HandOff).payload
+            val (_, payload, _, files) = action as ExternalAction.HandOff
             val keys = SealedChannel.newKeyPair()
             val channel = SealedChannel.onPhone(pairing.session, keys, pairing.desktopKey)
             val phoneKey = SealedChannel.encode(keys.public)
             val delivery = Delivery(phoneKey, channel.seal(Direction.TO_DESKTOP, payload.toByteArray()))
-            val receipt = http.put(pairing.server, "/pocket/handoffs/${pairing.session}/case", PURPOSE, Delivery.serializer() to delivery, Receipt.serializer())
-            HandoffTicket(
-                matter = matter,
-                server = pairing.server.url,
-                session = pairing.session,
-                desktopKey = pairing.desktopKey,
-                phoneKey = phoneKey,
-                privateKey = SealedChannel.encode(keys.private.encoded),
-                token = receipt.phoneToken,
-                checkCode = channel.checkCode,
-                aliases = aliases,
-                sentAt = clock(),
-            ).also { keep(it) }
+            val place = "/pocket/handoffs/${pairing.session}"
+            val receipt = http.put(pairing.server, "$place/case", PURPOSE, Delivery.serializer() to delivery, Receipt.serializer())
+            val ticket =
+                HandoffTicket(
+                    matter = matter,
+                    server = pairing.server.url,
+                    session = pairing.session,
+                    desktopKey = pairing.desktopKey,
+                    phoneKey = phoneKey,
+                    privateKey = SealedChannel.encode(keys.private.encoded),
+                    token = receipt.phoneToken,
+                    checkCode = channel.checkCode,
+                    aliases = aliases,
+                    sentAt = clock(),
+                )
+            keep(ticket)
+            files.forEach { http.upload(pairing.server, "$place/files/$it", "传加密后的原文件", channel.sealFile(it, original(it)), ticket.token) }
+            ticket
         }
 
     suspend fun ticket(matter: String): HandoffTicket? = notes.get(key(matter), HandoffTicket.serializer())
@@ -124,6 +129,6 @@ class HandoffDesk(
     private fun key(matter: String) = "handoff/$matter"
 
     private companion object {
-        const val PURPOSE = "移交给帮手"
+        const val PURPOSE = "交给工作台"
     }
 }

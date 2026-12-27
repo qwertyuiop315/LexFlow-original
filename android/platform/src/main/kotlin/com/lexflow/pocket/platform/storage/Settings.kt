@@ -14,16 +14,12 @@ import kotlinx.serialization.json.Json
 /** 用户的选择。所有会主动运行或联网的功能，默认都是关的。 */
 @Serializable
 data class Settings(
-    /** 截了聊天图就看看里面有没有别人答应的事。 */
+    /** 截图后自动看一眼，有值得提醒的才弹通知。 */
     val watchScreenshots: Boolean = false,
-    /** 从通知里留意到账和对方的回复。 */
-    val watchNotifications: Boolean = false,
     /** 允许把脱敏后的文字发给云端大模型润色。 */
     val cloudAssist: Boolean = false,
-    /** 帮手用的电脑或服务器地址。 */
+    /** 工作台的地址。 */
     val server: String? = null,
-    /** 聊天文字里哪个昵称是自己，选过一次就记住。 */
-    val myNames: Set<String> = emptySet(),
     val name: String? = null,
     val contact: String? = null,
     val address: String? = null,

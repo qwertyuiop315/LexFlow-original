@@ -1,5 +1,6 @@
 package com.lexflow.pocket.matter
 
+import com.lexflow.pocket.knowledge.FactKind
 import com.lexflow.pocket.knowledge.KnowledgePack
 import com.lexflow.pocket.knowledge.Playbook
 import com.lexflow.pocket.language.Likeness
@@ -19,13 +20,9 @@ class Intake(private val pack: KnowledgePack, private val matcher: MatterMatcher
         return Proposal(situations, matcher.guess(evidence.sha256, chatTitle, text, matters))
     }
 
-    /** 先只记下看过，不立事。 */
-    fun look(title: String, evidence: List<Evidence>, counterpart: String? = null): List<MatterEvent> =
-        listOf(MatterEvent.Opened(title, counterpart = counterpart)) + evidence.map(MatterEvent::EvidenceAdded)
-
     /** 用户选了处境。已有的材料先按内容放进拼图，放错了可以改。 */
     fun pursue(matter: Matter, playbook: Playbook): List<MatterEvent> =
-        listOf(MatterEvent.SituationChosen(playbook.id, playbook.subject)) + matter.evidence.flatMap { place(it, playbook) }
+        listOf(MatterEvent.SituationChosen(playbook.id, playbook.subject)) + matter.evidence.flatMap { place(it, playbook) } + listOfNotNull(link(matter, playbook))
 
     /** 接着一件在办的事补材料。 */
     fun attach(matter: Matter, evidence: List<Evidence>, reply: Reply? = null): List<MatterEvent> {
@@ -34,10 +31,23 @@ class Intake(private val pack: KnowledgePack, private val matcher: MatterMatcher
             listOfNotNull(reply?.let { MatterEvent.ReplyReceived(it.copy(evidence = it.evidence ?: evidence.firstOrNull()?.id)) })
     }
 
+    /** 分享来的文字里带着网址的，替用户填到「链接」那一项。 */
+    private fun link(matter: Matter, playbook: Playbook): MatterEvent? {
+        val fact = playbook.facts.firstOrNull { it.kind == FactKind.LINK && it.id !in matter.facts } ?: return null
+        val found = matter.evidence.firstNotNullOfOrNull { item -> item.text?.let(LINK::find)?.value } ?: return null
+        return MatterEvent.FactNoted(fact.id, found)
+    }
+
     private fun place(evidence: Evidence, playbook: Playbook): List<MatterEvent> =
         sorter.guess(playbook, evidence.kind, evidence.text.orEmpty(), limit = 1).map { MatterEvent.EvidencePlaced(evidence.id, it.element.id, it.slot.id) }
 
     companion object {
+        private val LINK = Regex("""https?://[^\s\u3000-\u9fff\uff00-\uffef]+""")
+
+        /** 先只记下看过，不立事。 */
+        fun look(title: String, evidence: List<Evidence>, counterpart: String? = null): List<MatterEvent> =
+            listOf(MatterEvent.Opened(title, counterpart = counterpart)) + evidence.map(MatterEvent::EvidenceAdded)
+
         /** 列表里显示的名字：有字用开头几个字，没有就说从哪来的什么。 */
         fun title(inspection: Inspection, origin: String, text: String?): String =
             text?.lineSequence()?.map(String::trim)?.firstOrNull { it.length >= SHORTEST_TITLE }?.let { if (it.length > LONGEST_TITLE) it.take(LONGEST_TITLE) + "…" else it }

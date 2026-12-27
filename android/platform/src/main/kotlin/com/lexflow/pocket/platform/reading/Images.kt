@@ -27,6 +27,7 @@ object Images {
     /** 识别时最多处理这么多像素，超长截图按比例缩小，免得内存不够。 */
     private const val MOST_PIXELS = 14_000_000L
     private const val WIDEST = 1440
+    private const val THUMBNAIL = 360.0
 
     /** 分享进来的内容不可信：先看大小和格式，再解码。 */
     fun load(resolver: ContentResolver, uri: Uri): LoadedImage {
@@ -67,6 +68,16 @@ object Images {
     fun png(image: RgbImage): ByteArray =
         ByteArrayOutputStream().use { output ->
             Bitmap.createBitmap(image.pixels, image.width, image.height, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, output)
+            output.toByteArray()
+        }
+
+    /** 列表里显示的小图。 */
+    fun thumbnail(image: RgbImage): ByteArray =
+        ByteArrayOutputStream().use { output ->
+            val scale = minOf(1.0, THUMBNAIL / minOf(image.width, image.height))
+            Bitmap.createBitmap(image.pixels, image.width, image.height, Bitmap.Config.ARGB_8888)
+                .scale((image.width * scale).toInt().coerceAtLeast(1), (image.height * scale).toInt().coerceAtLeast(1))
+                .compress(Bitmap.CompressFormat.JPEG, 80, output)
             output.toByteArray()
         }
 

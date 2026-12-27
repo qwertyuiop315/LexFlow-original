@@ -26,7 +26,7 @@ class IntakeTest {
     @Test
     fun `先看过，再立事，材料按内容放好`() {
         val page = Evidence("s1", "页面截图", EvidenceKind.SCREENSHOT, "短视频", text = "发布于 12-01 评论 20")
-        val story = Story(*intake.look("带货视频", listOf(video(), page)).toTypedArray())
+        val story = Story(*Intake.look("带货视频", listOf(video(), page)).toTypedArray())
         assertEquals(Phase.LOOKED, story.matter.phase)
         intake.pursue(story.matter, LIKENESS_BOOK).forEach(story::add)
         assertEquals("likeness", story.matter.playbook)

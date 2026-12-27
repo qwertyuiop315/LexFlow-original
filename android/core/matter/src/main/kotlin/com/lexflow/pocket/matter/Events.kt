@@ -24,6 +24,8 @@ data class Evidence(
     val arrival: Arrival = Arrival.SHARED,
     val sha256: String? = null,
     val file: String? = null,
+    /** 列表里显示的小图，也按指纹加密存放。声音和文字没有。 */
+    val preview: String? = null,
     val text: String? = null,
     val happenedAt: Moment? = null,
     val inspection: Inspection? = null,

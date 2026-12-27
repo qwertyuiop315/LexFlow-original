@@ -108,6 +108,12 @@ enum class Ploy(val label: String) {
 @Serializable
 data class PloySign(val ploy: Ploy, val quote: String)
 
+/** 要钱或要密码，再加上别的套路，就该先停手。 */
+fun isRisky(signs: Collection<PloySign>): Boolean {
+    val ploys = signs.map { it.ploy }.toSet()
+    return ploys.size >= 2 && (Ploy.MONEY in ploys || Ploy.SECRET in ploys)
+}
+
 /** 一次鉴别的完整结果。 */
 @Serializable
 data class Inspection(
@@ -122,4 +128,7 @@ data class Inspection(
     val millis: Long,
 ) {
     val ploys: Set<Ploy> get() = signs.map { it.ploy }.toSet()
+
+    /** 和鉴别结论无关：真人发来的也可能是骗局。 */
+    val risky: Boolean get() = isRisky(signs)
 }

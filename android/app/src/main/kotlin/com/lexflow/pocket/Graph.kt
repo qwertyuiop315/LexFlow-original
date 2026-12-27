@@ -1,7 +1,7 @@
 package com.lexflow.pocket
 
 import android.content.Context
-import com.lexflow.pocket.capture.Capturer
+import com.lexflow.pocket.check.Keeper
 import com.lexflow.pocket.desk.Desk
 import com.lexflow.pocket.entry.Notifier
 import com.lexflow.pocket.entry.ReminderSchedule
@@ -9,6 +9,8 @@ import com.lexflow.pocket.entry.ShareChosen
 import com.lexflow.pocket.matter.ConfirmationGate
 import com.lexflow.pocket.matter.Matter
 import com.lexflow.pocket.platform.actions.ActionRunner
+import com.lexflow.pocket.platform.inspect.Inspector
+import com.lexflow.pocket.platform.inspect.Specimen
 import com.lexflow.pocket.platform.net.CloudAssist
 import com.lexflow.pocket.platform.net.HandoffDesk
 import com.lexflow.pocket.platform.net.KnowledgeStore
@@ -25,6 +27,7 @@ import com.lexflow.pocket.platform.storage.SettingsStore
 import com.lexflow.pocket.platform.storage.PocketDatabase
 import java.io.InputStream
 import java.time.Clock
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -58,19 +61,27 @@ class Graph(
     val assist = CloudAssist(http, actions)
 
     val reader = OnDeviceReader(asset)
+    val inspector = Inspector(context, reader, clock)
+    val keeper = Keeper(context.contentResolver, files)
     val desk = Desk(store, knowledge, clock)
-    val capturer = Capturer(context.contentResolver, reader, desk, files, settings, clock)
 
     val notifier = Notifier(context)
     val reminders = ReminderSchedule(context, desk, database.notes(), notifier, clock)
 
-    /** 删掉一件事：交给帮手的那份、记录、原图和提醒。别的事还在用的原图留着。 */
+    private val sample = AtomicReference<Specimen?>()
+
+    /** 屏幕取样的画面和声音，等着结果页来取。只在内存里放着，取走就没了。 */
+    fun offerSample(specimen: Specimen) = sample.set(specimen)
+
+    fun takeSample(): Specimen? = sample.getAndSet(null)
+
+    /** 删掉一件事：交给工作台的那份、记录、原图和提醒。别的事还在用的原图留着。 */
     suspend fun erase(matter: Matter) =
         withContext(Dispatchers.IO) {
             handoff.ticket(matter.id)?.let { handoff.withdraw(it) }
             store.delete(matter.id)
-            val needed = store.all().flatMap { it.evidence }.mapNotNull { it.file }.toSet()
-            (matter.evidence.mapNotNull { it.file }.toSet() - needed).forEach(files::delete)
+            val needed = store.all().flatMap { it.evidence }.flatMap { listOfNotNull(it.file, it.preview) }.toSet()
+            (matter.evidence.flatMap { listOfNotNull(it.file, it.preview) }.toSet() - needed).forEach(files::delete)
             notifier.cancel(matter.id)
             reminders.plan()
         }

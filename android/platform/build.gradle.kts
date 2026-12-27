@@ -81,7 +81,7 @@ val collectAssets by tasks.registering(CollectAssets::class) {
     manifest = file("models/manifest.json")
     ocrModels.from(listOf("det", "rec").map { backend.resolve("models/ocr/ch_PP-OCRv4_${it}_infer.onnx") })
     sentencePackage.from(configurations.named("sentencePackage"))
-    knowledge.from(fileTree(backend.resolve("app/data/everyday")) { include("laws.json", "channels.json", "playbooks/*.json") })
+    knowledge.from(fileTree(backend.resolve("app/data/everyday")) { include("laws.json", "cases.json", "channels.json", "playbooks/*.json") })
 }
 
 androidComponents {
@@ -89,7 +89,7 @@ androidComponents {
 }
 
 dependencies {
-    api(project(":core:perception"))
+    api(project(":core:inspect"))
     api(project(":core:semantics"))
     api(project(":core:matter"))
     api(project(":core:handoff"))
