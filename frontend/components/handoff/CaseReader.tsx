@@ -2,12 +2,10 @@
 
 import { Check, Plus } from "lucide-react";
 import { Pip } from "@/components/ui/Display";
-import { proof, type CasePacket } from "@/lib/handoff-packet";
+import { WHO, proof, type CasePacket } from "@/lib/handoff-packet";
 import type { Tone } from "@/lib/tone";
 import { Masked } from "./Masked";
 
-/** 手机里写的「我」和「对方」，到了帮手眼前要换个说法，免得分不清是谁。 */
-const WHO: Record<string, string> = { 我: "求助人", 对方: "另一方" };
 const PROOF_TONE = { 有材料: "ok", 还不够: "near", 没有材料: "miss" } as const;
 
 /** 要证明的事里，三种情况各有几件。 */
@@ -36,13 +34,14 @@ export function CaseReader({ packet, replied, requests, onRequest }: {
         <time dateTime={day}>{plainDay(day)}</time><b>{WHO[who] ?? who}</b><p><Masked>{text}</Masked></p>
       </li>)}</ol>
       {!!packet.questions?.length && <>
-        <h3>还没说清的</h3>
+        <h3>求助人还没回答的</h3>
         <ul className="hf-questions">{packet.questions.map((question) => <li key={question}><Pip tone="near" /><Masked>{question}</Masked></li>)}</ul>
       </>}
     </section>
 
     <section id="hf-proof" tabIndex={-1} className="hf-card card">
       <header><h2>要证明的事</h2><p><b>{countProof(packet.elements).ok}</b> / {packet.elements.length} 件有材料</p></header>
+      <p className="hf-hint">手机上的原话，「你」指求助人。</p>
       <ul className="hf-proof">{packet.elements.map((element) => {
         const tone = PROOF_TONE[proof(element)];
         return <li key={element.title}>

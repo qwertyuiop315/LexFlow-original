@@ -48,7 +48,7 @@ test("转成案件：经过写成一篇，材料和稿子各存一份，内容�
   assert.equal(form.get("title"), "退租押金");
   assert.equal(form.get("case_type"), "合同纠纷");
   assert.equal(form.get("claims"), "要回 2800 元");
-  assert.match(form.get("fact_text"), /- 2026-12-06 我：通过微信 发出《提醒消息》\n/);
+  assert.match(form.get("fact_text"), /- 2026-12-06 求助人：通过微信 发出《提醒消息》\n/);
   assert.match(form.get("fact_text"), /- 你催过，对方怎么回的：没有材料，可以补催押金的聊天\n/);
   assert.deepEqual(form.getAll("files").map(({ name }) => name), ["材料-合同 备份.txt", "材料-转给【自然人_001】的押金.txt", "稿子-提醒消息.txt"]);
 });

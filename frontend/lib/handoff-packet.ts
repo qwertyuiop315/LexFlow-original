@@ -31,6 +31,9 @@ export function readPacket(text: string): CasePacket {
   return packet;
 }
 
+/** 手机里写的「我」和「对方」，到了帮手眼前要换个说法，免得分不清是谁。 */
+export const WHO: Record<string, string> = { 我: "求助人", 对方: "另一方" };
+
 /** 一件要证明的事，手上的材料够不够。 */
 export function proof({ proven, materials }: CasePacket["elements"][number]) {
   return proven ? "有材料" : materials.length ? "还不够" : "没有材料";
@@ -64,14 +67,14 @@ export function caseForm(packet: CasePacket) {
   const list = (title: string, lines: string[] = []) => lines.length ? `${title}\n${lines.map((line) => `- ${line}`).join("\n")}` : "";
   const facts = [
     packet.summary,
-    list("经过", packet.timeline.map(({ day, who, text }) => `${day} ${who}：${text}`)),
-    list("要证明的事", packet.elements.map((element) => [
+    list("经过", packet.timeline.map(({ day, who, text }) => `${day} ${WHO[who] ?? who}：${text}`)),
+    list("要证明的事（「你」指求助人）", packet.elements.map((element) => [
       `${element.title}：${proof(element)}`,
       element.materials.length ? `（${element.materials.join("、")}）` : "",
       !element.proven && element.missing.length ? `，可以补${element.missing.join("、")}` : "",
     ].join(""))),
     list("材料（原件留在手机上）", packet.evidence.map(({ title, kind }) => `${title}（${kind}）`)),
-    list("还没说清的", packet.questions),
+    list("求助人还没回答的", packet.questions),
     `想请人看的\n${packet.ask}`,
   ].filter(Boolean).join("\n\n");
 
