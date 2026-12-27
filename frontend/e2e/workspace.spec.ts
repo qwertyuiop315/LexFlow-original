@@ -327,7 +327,7 @@ test("matter desk loads actionable case data", async ({ page }) => {
   const rows = await (await response).json();
   await expect(page.getByRole("heading", { name: "工作台", exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "近期案件" })).toBeVisible();
-  await expect(page.locator(".desk-tools .desk-row")).toHaveCount(5);
+  await expect(page.locator(".desk-tools .desk-row")).toHaveCount(7);
   if (rows.length < 100) await expect(page.locator(".desk-stats [data-stat=all] strong")).toHaveText(String(rows.length));
   await page.getByRole("button", { name: "切换为企业法务模式" }).click();
   await expect(page).toHaveURL(/\/corporate$/);

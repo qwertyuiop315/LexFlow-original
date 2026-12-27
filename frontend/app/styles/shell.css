@@ -150,13 +150,13 @@ button.svc:not(:disabled) { background: var(--miss1); color: var(--miss2); }
 .content-context strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .content-context .btn { background: #fff; color: #0f1014; }
 
-@media (max-width: 1240px) {
+@media (max-width: 1300px) {
   .mode.seg > button span { display: none; }
   .mode.seg > button { padding-inline: .8rem; }
   .tab { padding-inline: .95rem; }
 }
 @media (max-width: 1170px) { .tab { padding-inline: .55rem; } }
-@media (min-width: 1241px) { .mode.seg svg { display: none; } }
+@media (min-width: 1301px) { .mode.seg svg { display: none; } }
 @media (max-width: 1080px) {
   :root { --px: 1.6rem; }
   .top { gap: .8rem; }
