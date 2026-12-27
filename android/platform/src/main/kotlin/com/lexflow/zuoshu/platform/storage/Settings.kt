@@ -26,7 +26,6 @@ data class Settings(
     val name: String? = null,
     val contact: String? = null,
     val address: String? = null,
-    val welcomed: Boolean = false,
     /** 截图识别到第几张了，只往后看新的。 */
     val lastScreenshot: Long = 0,
 ) {

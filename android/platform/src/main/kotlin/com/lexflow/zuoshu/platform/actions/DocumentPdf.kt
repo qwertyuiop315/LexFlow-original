@@ -9,7 +9,7 @@ import android.text.TextPaint
 import androidx.core.graphics.withTranslation
 import java.io.ByteArrayOutputStream
 
-/** 把写好的文书排成 A4 的 PDF，可以直接打印、签字、寄出。 */
+/** 把写好的文书排成 A4 的 PDF，可以直接打印、签字、寄出。正文开头若已写了标题，不重复排。 */
 object DocumentPdf {
     // A4 纸，单位是 1/72 英寸。
     private const val WIDTH = 595
@@ -22,7 +22,8 @@ object DocumentPdf {
         val heading = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 20f; typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD) }
         val body = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 12f; typeface = Typeface.SERIF }
         val top = StaticLayout.Builder.obtain(title, 0, title.length, heading, column).setAlignment(Layout.Alignment.ALIGN_CENTER).build()
-        val lines = StaticLayout.Builder.obtain(text, 0, text.length, body, column).setLineSpacing(0f, 1.7f).build()
+        val content = text.trimStart().removePrefix(title).trimStart()
+        val lines = StaticLayout.Builder.obtain(content, 0, content.length, body, column).setLineSpacing(0f, 1.5f).build()
         val document = PdfDocument()
         var line = 0
         var number = 1
