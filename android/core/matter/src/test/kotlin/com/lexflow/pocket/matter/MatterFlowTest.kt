@@ -38,6 +38,7 @@ class MatterFlowTest {
         val changes = Impact.between(before, after)
         assertTrue("$changes", changes.none { "期限" in it.title })
         assertEquals("notice", after.best?.option?.id)
+        assertTrue("对方刚回的话是推荐的理由之一", after.best!!.support.any { it.text == (after.next as NextStep.AnswerReply).guide?.meaning })
         story.takes("notice", START.plusDays(1))
         assertTrue(story.assess(START.plusDays(2)).next is NextStep.WaitForReply)
         story.add(MatterEvent.Settled(Outcome.SOLVED, START.plusDays(5)))

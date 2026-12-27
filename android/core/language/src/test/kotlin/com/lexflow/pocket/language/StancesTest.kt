@@ -36,6 +36,7 @@ class StancesTest {
                 "赔偿我们不考虑" to Stance.REFUSE,
                 "只有本人投诉才能处理，其他人不受理" to Stance.REFUSE,
                 "已经处理了，其他问题请联系客服" to Stance.DONE,
+                "您反馈的内容已处理中，请耐心等待" to Stance.DELAY,
                 "马上处理您这条，其他的也会处理" to Stance.AGREE,
                 "先提交材料，我们三个工作日内处理" to Stance.DELAY,
             )

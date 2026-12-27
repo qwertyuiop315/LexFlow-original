@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,8 +27,7 @@ import com.lexflow.pocket.ui.parts.Card
 import com.lexflow.pocket.ui.parts.DayDialog
 import com.lexflow.pocket.ui.parts.Field
 import com.lexflow.pocket.ui.parts.Hint
-import com.lexflow.pocket.ui.parts.PlainButton
-import com.lexflow.pocket.ui.parts.PrimaryButton
+import com.lexflow.pocket.ui.parts.InputDialog
 import com.lexflow.pocket.ui.theme.Look
 import java.math.BigDecimal
 
@@ -76,21 +74,13 @@ fun FactDialog(fact: FactField, assessment: Assessment, onDismiss: () -> Unit, o
     val before = if (fact == COUNTERPART) matter.counterpart else matter.facts[fact.id]
     var text by rememberSaveable(fact.id) { mutableStateOf(before.orEmpty()) }
     val value = text.trim().takeIf { it.isNotEmpty() && (fact.kind != FactKind.MONEY || amount(it) != null) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Look.colors.card,
-        title = { Text(fact.label, style = Look.text.titleLarge) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Field(text, if (fact.kind == FactKind.MONEY) "多少元" else fact.hint ?: fact.label, singleLine = fact.kind != FactKind.TEXT) { text = it }
-                Hint(fact.why)
-            }
-        },
-        confirmButton = {
-            PrimaryButton("记下来", enabled = value != null) { onSave(if (fact == COUNTERPART) MatterEvent.CounterpartNamed(value.orEmpty()) else MatterEvent.FactNoted(fact.id, value.orEmpty())) }
-        },
-        dismissButton = { PlainButton("取消", color = Look.colors.inkSoft, onClick = onDismiss) },
-    )
+    fun save() = onSave(if (fact == COUNTERPART) MatterEvent.CounterpartNamed(value.orEmpty()) else MatterEvent.FactNoted(fact.id, value.orEmpty()))
+    InputDialog(fact.label, "记下来", value != null, onDismiss, ::save) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Field(text, if (fact.kind == FactKind.MONEY) "多少元" else fact.hint ?: fact.label, singleLine = fact.kind != FactKind.TEXT) { text = it }
+            Hint(fact.why)
+        }
+    }
 }
 
 private fun amount(text: String): BigDecimal? = text.toBigDecimalOrNull()?.takeIf { it.signum() > 0 && it.scale() <= 2 }

@@ -98,6 +98,7 @@ def walk(book: dict, start: Situation, reply: str | None = None) -> list[str]:
             now,
             tried=now.tried | {option["id"]},
             replies=now.replies + ((reply,) if reply and asked else ()),
+            unanswered=bool(reply and asked),
             silent_days=option["wait_days"] if asked and not reply else now.silent_days,
         )
     return done

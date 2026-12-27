@@ -99,6 +99,7 @@ class KnowledgePackTest {
         override val media = emptySet<Media>()
         override val ploys = emptySet<Ploy>()
         override val lastReply: Stance? = null
+        override val unanswered: Stance? = null
         override val replyCounts = emptyMap<Stance, Int>()
         override val silentDays: Int? = null
         override val evidenceReady = 0.0

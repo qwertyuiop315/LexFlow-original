@@ -99,11 +99,11 @@ class Drafting(private val pack: KnowledgePack, private val playbook: Playbook) 
         /** 一句话的鉴别结果。没看出来、没法判断时不写，写了只会误导人。 */
         private fun finding(matter: Matter): String? {
             val finding = matter.finding ?: return null
-            val seen = (matter.adoptedCards(finding).ifEmpty { finding.cards }).firstOrNull()?.observation.orEmpty()
+            val seen = (matter.adoptedCards(finding).ifEmpty { finding.cards }).firstOrNull()?.observation.orEmpty().removeSuffix("。")
             return when (finding.verdict) {
-                Verdict.DECLARED -> "写明是 AI 生成：$seen"
-                Verdict.CLUES -> "有 AI 生成的线索，还没有确认：$seen"
-                Verdict.CAPTURED -> "带有拍摄凭证：$seen"
+                Verdict.DECLARED -> "写明是 AI 生成（$seen）"
+                Verdict.CLUES -> "有 AI 生成的线索，还没有确认（$seen）"
+                Verdict.CAPTURED -> "带有拍摄凭证（$seen）"
                 Verdict.NOTHING, Verdict.UNCLEAR -> null
             }
         }

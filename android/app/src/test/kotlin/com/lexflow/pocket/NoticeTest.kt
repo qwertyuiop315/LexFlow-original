@@ -1,7 +1,9 @@
 package com.lexflow.pocket
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.AnnotatedString
 import com.lexflow.pocket.knowledge.EvidenceKind
@@ -48,7 +50,7 @@ class NoticeTest : ScreenTest() {
             see("先填这几项，稿子会更准")
             shot("20-notice")
             tap("在哪个平台")
-            compose.onNode(hasSetTextAction()).performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("示例视频平台")) }
+            compose.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("示例视频平台")) }
             tap("记下来")
             see("平台：示例视频平台")
             tap("存成 PDF")

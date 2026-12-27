@@ -841,6 +841,17 @@
           "when": {
             "answer": {
               "question": "kind",
+              "is": "sexual"
+            },
+            "tried": "keep"
+          },
+          "score": 20,
+          "because": "证据存好了，马上去报警"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "kind",
               "is": "smear"
             }
           },
@@ -1730,7 +1741,7 @@
       "act": "REFUSE",
       "meaning": "对方不肯删",
       "advice": "别再私下吵。把拒绝的话截下来，通知平台；还在大量传的，请法院先叫停。",
-      "suggest": "injunction"
+      "suggest": "platform"
     },
     {
       "act": "INFORM",

@@ -27,6 +27,9 @@ interface Circumstances {
     val media: Set<Media>
     val ploys: Set<Ploy>
     val lastReply: Stance?
+
+    /** 对方刚回的话，还没应对；应对过了或者没回过为空。 */
+    val unanswered: Stance?
     val replyCounts: Map<Stance, Int>
 
     /** 你最后一次联系对方后，对方多少天没有回复。 */

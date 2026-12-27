@@ -15,6 +15,8 @@ class Situation:
     media: frozenset[str] = frozenset()
     ploys: frozenset[str] = frozenset()
     replies: tuple[str, ...] = ()
+    # 最后那次回话还没应对。
+    unanswered: bool = False
     silent_days: int | None = None
     evidence_ready: float = 0.0
     missing_elements: frozenset[str] = frozenset()
@@ -79,11 +81,20 @@ class Ranked:
     reasons: list[dict]
 
 
+# 对方刚回话，先走剧本为这种回话写的那一步，办过的除外。
+FOLLOW = 20
+
+
 def rank(book: dict, now: Situation) -> list[Ranked]:
     """把成立的规则加起来，分数相同先用轻的、快的。"""
+    guide = next((g for g in book["replies"] if now.unanswered and g["act"] == now.replies[-1]), {})
     ranked = []
     for option in book["options"]:
         rules = [rule for rule in option["fit"] if matches(rule["when"], now)]
+        if guide.get("suggest") == option["id"] and option["id"] not in now.tried:
+            rules.append(
+                {"when": {"reply": guide["act"]}, "score": FOLLOW, "because": guide["meaning"]}
+            )
         ranked.append(Ranked(option, sum(rule["score"] for rule in rules), rules))
     return sorted(ranked, key=lambda r: (-r.score, r.option["stage"], r.option["wait_days"]))
 

@@ -323,6 +323,59 @@ def test_有人冒充时鉴别结果不影响先止损(verdict: str, paid: str) 
     assert first.option["id"] == {"yes": "police", "no": "stop", "info": "lock"}[paid]
 
 
+@pytest.mark.parametrize(
+    ("book", "answers", "tried", "reply", "first"),
+    [
+        ("likeness", {"kind": "ad"}, {"contact"}, "PARTIAL", "letter"),
+        ("likeness", {"kind": "ad"}, {"contact"}, "REFUSE", "platform"),
+        ("likeness", {"kind": "ad"}, {"contact", "platform"}, "REFUSE", "keep"),
+        ("work", {"how": "copied"}, {"contact", "keep"}, "DENY", "letter"),
+        ("goods", {"bought": "yes"}, {"refund"}, "REFUSE", "platform"),
+        ("goods", {"bought": "yes", "harm": "yes"}, {"refund"}, "AGREE", "doctor"),
+        ("merchant", {"status": "asking"}, {"ask"}, "REFUSE", "appeal"),
+        (
+            "merchant",
+            {"status": "asking", "threat": "money"},
+            {"ask", "keep", "check"},
+            "ASK_MORE",
+            "police",
+        ),
+        ("publish", {"person": "other"}, {"consent"}, "REFUSE", "replace"),
+        ("rumor", {"about": "me"}, {"keep"}, "REFUSE", "notice"),
+    ],
+)
+def test_对方回话以后推荐的办法跟着变(
+    book: str, answers: dict[str, str], tried: set[str], reply: str, first: str
+) -> None:
+    now = Situation(
+        verdict="clues", answers=answers, tried=frozenset(tried), replies=(reply,), unanswered=True
+    )
+    best = rank(BOOKS[book], now)[0]
+    assert best.option["id"] == first
+    assert best.reasons, "推荐都要说得出理由"
+
+
+@pytest.mark.parametrize("reply", STANCES)
+@pytest.mark.parametrize(
+    ("book", "answers", "tried"),
+    [
+        ("impostor", {"paid": "yes"}, set()),
+        ("likeness", {"kind": "sexual", "who": "account"}, {"keep", "contact"}),
+    ],
+)
+def test_转了钱和不雅内容不管对方怎么说都先报警(
+    book: str, answers: dict[str, str], tried: set[str], reply: str
+) -> None:
+    now = Situation(
+        verdict="nothing",
+        answers=answers,
+        tried=frozenset(tried),
+        replies=(reply,),
+        unanswered=True,
+    )
+    assert rank(BOOKS[book], now)[0].option["id"] == "police"
+
+
 @each_book
 def test_没有定论时只会劝人再核实(book: dict) -> None:
     """模型会看错，所以只有线索的时候，不能因此更想去举报、报警或者起诉。"""

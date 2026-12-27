@@ -97,14 +97,9 @@ private fun WordsDialog(onDismiss: () -> Unit, onSend: (String) -> Unit) {
     val clipboard = LocalClipboard.current
     var text by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(Unit) { if (text.isEmpty()) text = clipboard.getClipEntry()?.words(context).orEmpty() }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Look.colors.card,
-        title = { Text("看哪段文字？", style = Look.text.titleLarge) },
-        text = { Field(text, "文字、评论或者链接", hint = "剪贴板里有的已经填上了", singleLine = false) { text = it } },
-        confirmButton = { PrimaryButton("看看", enabled = text.isNotBlank()) { onSend(text) } },
-        dismissButton = { PlainButton("取消", color = Look.colors.inkSoft, onClick = onDismiss) },
-    )
+    InputDialog("看哪段文字？", "看看", text.isNotBlank(), onDismiss, { onSend(text) }) {
+        Field(text, "文字、评论或者链接", hint = "剪贴板里有的已经填上了", singleLine = false) { text = it }
+    }
 }
 
 private fun ClipEntry.words(context: Context): String? = clipData.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()

@@ -21,6 +21,7 @@ class Situation(playbook: Playbook, private val matter: Matter, private val toda
     override val media: Set<Media> = matter.evidence.mapNotNull { it.inspection?.media }.toSet()
     override val ploys: Set<Ploy> = matter.evidence.flatMap { it.inspection?.ploys.orEmpty() }.toSet()
     override val lastReply: Stance? = matter.lastReply?.act
+    override val unanswered: Stance? = matter.unansweredReply?.act
     override val replyCounts: Map<Stance, Int> = matter.replies.groupingBy { it.act }.eachCount()
     override val silentDays: Int? get() = matter.askedOn?.let { ChronoUnit.DAYS.between(it, today).toInt() }
     override val evidenceReady: Double get() = board.ready
@@ -44,12 +45,18 @@ data class RankedOption(val option: ActionOption, val score: Int, val reasons: L
 
 /** 给办法打分排序。分数全部来自剧本里写明的规则，每一分都有一句理由。 */
 object Planner {
-    fun rank(playbook: Playbook, now: Circumstances): List<RankedOption> =
-        playbook.options
+    fun rank(playbook: Playbook, now: Circumstances): List<RankedOption> {
+        val guide = playbook.replies.find { it.act == now.unanswered }
+        return playbook.options
             .map { option ->
-                val reasons = option.fit.filter { it.`when`.holds(now) }.map { Reason(it.score, it.because) }
+                val rules = option.fit.filter { it.`when`.holds(now) }.map { Reason(it.score, it.because) }
+                val reasons = if (guide?.suggest == option.id && option.id !in now.tried) rules + Reason(FOLLOW, guide.meaning) else rules
                 RankedOption(option, reasons.sumOf { it.score }, reasons)
             }
             // 分数相同时先用轻的办法。
             .sortedWith(compareByDescending<RankedOption> { it.score }.thenBy { it.option.stage }.thenBy { it.option.waitDays })
+    }
+
+    /** 对方刚回话，先走剧本为这种回话写的那一步，办过的除外。 */
+    private const val FOLLOW = 20
 }

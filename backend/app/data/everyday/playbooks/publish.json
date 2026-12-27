@@ -955,7 +955,7 @@
       "act": "AGREE",
       "meaning": "对方口头答应了",
       "advice": "口头的容易说不清。请对方在同意书上签字，或者至少在聊天里把范围重复一遍。",
-      "suggest": "record"
+      "suggest": "consent"
     },
     {
       "act": "PARTIAL",

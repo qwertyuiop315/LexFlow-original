@@ -75,14 +75,12 @@ fun Assessment.saveSoonText(): StepText? =
         )
     }
 
-private fun Assessment.answer(step: NextStep.AnswerReply): StepText {
-    val suggested = step.guide?.suggest?.let(playbook::option) ?: best?.option
-    return StepText(
+private fun Assessment.answer(step: NextStep.AnswerReply): StepText =
+    StepText(
         step.guide?.meaning ?: "${other}回话了：${step.reply.act.label}",
         step.guide?.advice,
-        listOfNotNull(suggested?.let { StepButton.OpenOption(it.id, it.title) }, StepButton.Solved),
+        listOfNotNull(best?.option?.let { StepButton.OpenOption(it.id, it.title) }, StepButton.Solved),
     )
-}
 
 private fun doing(kind: ActionKind): String =
     when (kind) {

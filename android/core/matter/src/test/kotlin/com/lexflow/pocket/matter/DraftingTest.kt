@@ -29,7 +29,7 @@ class DraftingTest {
     @Test
     fun `只有采纳了的证据卡才写进文书，材料带上指纹`() {
         val marked = write(faceStory(video(Verdict.DECLARED, Basis.MARK, Basis.MODEL)).withPage()).text
-        assertTrue(marked, "鉴别情况：写明是 AI 生成：文件标识：看到的内容" in marked)
+        assertTrue(marked, "鉴别情况：写明是 AI 生成（文件标识：看到的内容）" in marked)
         assertTrue(marked, "1. 文件标识：看到的内容（不能判断的）" in marked && "模型" !in marked)
         assertTrue(marked, "带货视频（SHA-256：$SHA）" in marked)
         val clues = write(faceStory().withPage()).text
