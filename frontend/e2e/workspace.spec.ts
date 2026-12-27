@@ -1,8 +1,22 @@
+import { createHash } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 
 const backendBase = process.env.PLAYWRIGHT_BASE_URL
   ? new URL("/api/", process.env.PLAYWRIGHT_BASE_URL).href
   : "http://127.0.0.1:8000/";
+
+function silentWav(seconds: number) {
+  const rate = 8000, data = Buffer.alloc(rate * seconds * 2), header = Buffer.alloc(44);
+  header.write("RIFF", 0); header.writeUInt32LE(36 + data.length, 4); header.write("WAVEfmt ", 8);
+  header.writeUInt32LE(16, 16); header.writeUInt16LE(1, 20); header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(rate, 24); header.writeUInt32LE(rate * 2, 28); header.writeUInt16LE(2, 32); header.writeUInt16LE(16, 34);
+  header.write("data", 36); header.writeUInt32LE(data.length, 40);
+  return Buffer.concat([header, data]);
+}
+
+const VERIFICATION_AUDIO = { name: "voice.wav", mimeType: "audio/wav", buffer: silentWav(2) };
+const VERIFICATION_IMAGE = { name: "portrait.png", mimeType: "image/png",
+  buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64") };
 
 function assertNoHorizontalOverflow(page: Page) {
   return expect.poll(
@@ -237,6 +251,75 @@ async function installPublishedComparisonFixture(page: Page) {
   return { prepareCalls: () => prepareCalls };
 }
 
+/** 模型权重不在测试环境里：只模拟推理接口的返回，页面的上传、轮询、结果和导出都走真实代码。 */
+async function installContentVerificationFixture(page: Page) {
+  const now = new Date().toISOString();
+  const digest = "a".repeat(64);
+  const pixel = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+  const uploads: string[] = [];
+
+  const comparisonRun = {
+    id: "cmp-e2e", state: "complete", created_at: now, result_sha256: digest,
+    source: { filename: "original.mp4", sha256: digest, bytes: 8, duration: 10 },
+    suspects: [
+      { filename: "mirrored.mp4", sha256: "b".repeat(64), bytes: 8, duration: 8 },
+      { filename: "unrelated.mp4", sha256: "c".repeat(64), bytes: 8, duration: 8 },
+    ],
+    progress: { stage: "complete", label: "比对完成", completed: 2, total: 2 },
+    comparisons: [
+      { suspect_index: 0, band: "high", matched_samples: 60, compared_samples: 96, suspect_coverage_estimate: .625, matched_seconds_estimate: 5, mean_similarity: .942,
+        segments: [{ source_start: 2, source_end: 7, suspect_start: 1, suspect_end: 6, samples: 60, transforms: ["镜像"] }],
+        pairs: [{ source_time: 3, suspect_time: 2, similarity: .951, transform: "镜像", source_thumbnail: pixel, suspect_thumbnail: pixel }] },
+      { suspect_index: 1, band: "low", matched_samples: 0, compared_samples: 96, suspect_coverage_estimate: 0, matched_seconds_estimate: 0, mean_similarity: null, segments: [], pairs: [] },
+    ],
+  };
+  let comparisonPolls = 0;
+  await page.route("**/vision/comparisons/runs", (route) => {
+    if (route.request().method() !== "POST") return route.fulfill({ json: [] });
+    uploads.push("comparison");
+    return route.fulfill({ json: { ...comparisonRun, state: "running", comparisons: [], progress: { stage: "inference", label: "比对画面", completed: 1, total: 2 } } });
+  });
+  await page.route("**/vision/comparisons/runs/cmp-e2e", (route) => {
+    comparisonPolls += 1;
+    return route.fulfill({ json: comparisonRun });
+  });
+  await page.route("**/vision/comparisons/runs/cmp-e2e/download*", (route) => route.fulfill({ json: comparisonRun }));
+  await page.route("**/legal-workbench/documents", (route) => route.fulfill({ json: { report: {
+    id: "doc-e2e", title: "视频二创风险研判", matter_title: "视频二创研判", created_at: now, sha256: digest, reference_case_id: "cn-shanghai-ai-face-copyright", template_id: "risk-analysis",
+    sections: [{ title: "技术比对", items: ["镜像片段对应 5.0 秒"] }], sources: [],
+  } } }));
+  await page.route("**/legal-workbench/documents/doc-e2e/download*", (route) => route.fulfill({ body: "%PDF-1.4", contentType: "application/pdf" }));
+
+  const model = { id: "verify", name: "双模型交叉复核", license: "MIT", scope: "visual", sha256: digest, revision: "e2e", source: "" };
+  await page.route("**/vision/aigc/status", (route) => route.fulfill({ json: { engines: [model, { ...model, id: "general", name: "SigLIP" }] } }));
+  await page.route("**/vision/aigc/external/status*", (route) => route.fulfill({ json: { provider: "illuminarty", configured: false, mode: "unavailable", endpoint: "", message: "" } }));
+  await page.route("**/vision/forensics/audio/status", (route) => route.fulfill({ json: { models: [{ name: "audio", installed: true }], max_seconds: 300 } }));
+
+  const runs = new Map<string, Record<string, unknown>>();
+  await page.route(/\/vision\/forensics\/runs(\?.*)?$/, async (route) => {
+    if (route.request().method() !== "POST") return route.fulfill({ json: [] });
+    const body = route.request().postDataBuffer()!.toString("latin1");
+    const audio = /name="kind"\r\n\r\naudio/.test(body);
+    const file = audio ? VERIFICATION_AUDIO : VERIFICATION_IMAGE;
+    const id = audio ? "audio-e2e" : "image-e2e";
+    uploads.push(audio ? "audio" : "image");
+    const base = { id, filename: file.name, created: now, state: "complete", source_sha256: createHash("sha256").update(file.buffer).digest("hex"), result_sha256: digest, processing_ms: 12, model, reviews: [] };
+    runs.set(id, audio ? { ...base, kind: "audio", duration: 2,
+      summary: { title: "检出 AI 语音线索", band: "high", median: .912, high: 1, low: 1, uncertain: 0, excluded: 0, coverage: 1 },
+      segments: [[0, 1, .912, "high"], [1, 2, .104, "low"]].map(([start, end, score, band]) => ({ start, end, score, band, speech_fraction: 1, rms_dbfs: -20, clipping_fraction: 0, excluded_reason: "", repeated_padding: false, pcm_sha256: digest })),
+    } : { ...base, kind: "image", engine: "general", complete: true, duration: 0,
+      sampling: { requested: 1, strategy: "single_image", preview_sha256: digest, preview_is_derived: false },
+      frames: [{ synthetic_score: .934, processing_ms: 12, frame_sha256: digest, model_sha256: digest, interpretation: "", band: "high", engine: "general", time: 0, thumbnail: pixel, width: 1, height: 1 }],
+    });
+    return route.fulfill({ json: { id, state: "running", progress: { stage: "inference", label: "模型推理", completed: 0, total: 1 } } });
+  });
+  await page.route(/\/vision\/forensics\/runs\/(audio|image)-e2e$/, (route) => route.fulfill({ json: runs.get(route.request().url().split("/").pop()!) }));
+  await page.route(/\/vision\/forensics\/runs\/(audio|image)-e2e\/report/, (route) => route.fulfill({ body: "%PDF-1.4", contentType: "application/pdf" }));
+  // 样本视频不随仓库分发
+  await page.route(/\/aigc-[^?]*\.(mp4|webm)$/, (route) => route.fulfill({ body: "", contentType: "video/mp4" }));
+  return { uploads, comparisonPolls: () => comparisonPolls };
+}
+
 test("matter desk loads actionable case data", async ({ page }) => {
   const errors = collectPageErrors(page);
   const response = page.waitForResponse(res => res.url().endsWith("/cases/overview") && res.ok());
@@ -300,122 +383,72 @@ test("AI legal case map connects filters, graph views, analysis and updates", as
   expect(errors).toEqual([]);
 });
 
-test("AI content verification exposes video, identity, audio and text workbenches", async ({ page }) => {
+test("AI content verification exposes video, identity and audio workbenches", async ({ page }) => {
   test.setTimeout(120_000);
   const errors = collectPageErrors(page);
+  const fixture = await installContentVerificationFixture(page);
+
   await page.goto("/copyright/video-verification");
+  await expect(page.getByRole("heading", { name: "视频二创比对" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "视频比对案例" }).locator(".ev-sample")).toHaveCount(4);
+  await page.getByLabel("原始视频", { exact: true }).setInputFiles({ name: "original.mp4", mimeType: "video/mp4", buffer: Buffer.from("original") });
+  await expect(page.getByRole("heading", { name: "还差待比对视频" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "开始比对" })).toBeDisabled();
+  await page.getByLabel("待比对视频", { exact: true }).setInputFiles(["mirrored.mp4", "unrelated.mp4"].map((name) => ({ name, mimeType: "video/mp4", buffer: Buffer.from(name) })));
+  await expect(page.locator(".rights-pair-view video")).toHaveCount(2);
+  await page.getByRole("button", { name: "开始比对" }).click();
+  await expect(page.getByRole("region", { name: "检测进度" })).toBeVisible();
 
-  await expect(page.getByRole("heading", { name: "AI 内容与侵权智能核验" })).toBeVisible();
-  await expect(page.locator(".verification-module-nav > button")).toHaveCount(4);
-  await expect(page.getByText("视频不上传")).toBeVisible();
-  await expect(page.locator(".video-project-tabs > button")).toHaveCount(4);
-  await expect(page.getByText("4 个文件就绪")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "原始权利视频" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "涉案待核视频" })).toBeVisible();
-  await expect(page.getByText("综合技术重合度")).toBeVisible();
-  await expect(page.locator(".segment-list-heading strong")).toHaveText("相似片段");
-  await expect(page.locator(".typical-video-grid")).toContainText("CHUG");
-  await expect(page.locator(".segment-video-compare video")).toHaveCount(2);
-
-  await page.getByRole("button", { name: "开始多维核验" }).click();
-  await expect(page.locator(".video-analysis-progress")).toBeVisible();
-  await expect(page.locator(".video-analysis-progress")).toBeHidden({ timeout: 120_000 });
-  await expect(page.locator(".result-tabs button")).toHaveCount(3);
-
-  await page.getByRole("tab", { name: /CHUG_竖屏人物短视频_720P/ }).click();
-  await expect(page.locator(".risk-band")).toContainText("高技术重合");
-  await expect(page.locator(".verification-objective-findings")).toContainText("画面感知特征相似度");
-
-  await page.getByRole("tab", { name: /AI 编辑痕迹/ }).click();
-  await expect(page.getByText("4 个文件就绪")).toBeVisible();
-  await expect(page.locator(".typical-video-grid")).toContainText("STALL");
-  await page.getByRole("tab", { name: /STALL_AI生成_Sora/ }).click();
-  await expect(page.locator(".ai-signal-band")).toContainText("强 AI 编辑信号");
-  await expect(page.locator(".verification-objective-findings")).toContainText("运动连续性异常");
-  await expect(page.locator(".segment-video-compare video").nth(1)).toHaveAttribute("src", /open-source-forensics\/stall\/fake-sora/);
-
-  await page.getByRole("tab", { name: /平台传播链/ }).click();
-  await expect(page.getByText("4 个文件就绪")).toBeVisible();
-  await expect(page.locator(".typical-video-grid")).toContainText("CHUG");
-  await page.getByRole("tab", { name: /CHUG_平台三代低码率/ }).click();
-  await expect(page.locator(".risk-band")).toContainText("高技术重合");
-  await expect(page.locator(".segment-video-compare video").nth(1)).toHaveAttribute("src", /open-source-forensics\/chug\/platform-360/);
-
-  const reportButton = page.getByRole("button", { name: /下载综合 PDF/ });
-  await expect(reportButton).toBeEnabled();
-  await expect(page.getByText(/法律结论应由律师/)).toBeVisible();
-  const downloadPromise = page.waitForEvent("download");
-  await reportButton.click();
-  const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/视频侵权技术核验报告\.pdf$/);
-
-  await page.locator(".verification-module-nav button").filter({ hasText: "换脸 / 仿声" }).click();
-  await expect(page.getByRole("heading", { name: "换脸与仿声核验" })).toBeVisible();
-  await expect(page.locator(".synthetic-module .content-case-switcher > button")).toHaveCount(2);
-  await expect(page.getByRole("tab", { name: /IDForge 换脸与 RVC 复合伪造/ })).toBeVisible();
-  await expect(page.locator(".dual-media-stage video").first()).toHaveAttribute("src", /open-source-forensics\/idforge/);
-  const syntheticUpload = page.getByRole("region", { name: "上传换脸或仿声文件分析接口" });
-  await syntheticUpload.locator("input[type=file]").setInputFiles({
-    name: "idforge-sample.mp4",
-    mimeType: "video/mp4",
-    buffer: Buffer.from("local-idforge-upload"),
-  });
-  await syntheticUpload.getByRole("button", { name: "开始分析" }).click();
-  await expect(syntheticUpload.locator(".local-analysis-result")).toBeVisible();
-  await expect(page.getByText("23 条已固化样本")).toBeVisible();
-  await expect(page.locator(".benchmark-sample-list > button")).toHaveCount(23);
-  await page.getByRole("button", { name: "IDForge", exact: true }).click();
-  await expect(page.locator(".benchmark-sample-list > button")).toHaveCount(4);
-  await expect(page.getByText("IDForge 换脸 + RVC + 文本错配 01").first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "查看 GitHub 来源" })).toHaveAttribute("href", /github\.com\/xyyandxyy\/IDForge/);
-  await expect(page.locator(".dual-media-stage video")).toHaveCount(2);
-  await page.getByRole("button", { name: "同步播放两个视频" }).click();
-  await page.waitForTimeout(500);
-  await expect.poll(async () => page.locator(".dual-media-stage video").first().evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0);
-  await page.getByRole("tab", { name: /IDForge 唇形与 TTS 复合伪造/ }).click();
-  await expect(page.locator(".dual-media-stage video").nth(1)).toHaveAttribute("src", /lip_tts_textgen_2\.webm/);
-
-  await page.locator(".verification-module-nav button").filter({ hasText: "音乐 / 音频" }).click();
-  await expect(page.getByRole("heading", { name: "音乐与音频核验" })).toBeVisible();
-  await expect(page.locator(".audio-module .content-case-switcher > button")).toHaveCount(3);
-  await expect(page.getByRole("tab", { name: /AI 音乐来源分类基准/ })).toBeVisible();
-  await expect(page.getByRole("tab", { name: /ASVspoof 合成语音组 01/ })).toBeVisible();
-  await expect(page.locator(".parallel-audio-stage audio")).toHaveCount(2);
-  await expect(page.locator(".audio-waveform")).toHaveCount(2);
-  await expect(page.getByText("6 条已固化样本")).toBeVisible();
-  const audioUpload = page.getByRole("region", { name: "上传音乐或音频分析接口" });
-  await audioUpload.locator("input[type=file]").setInputFiles({
-    name: "voice.flac",
-    mimeType: "audio/flac",
-    buffer: Buffer.from("local-audio-upload"),
-  });
-  await audioUpload.getByRole("button", { name: "开始分析" }).click();
-  await expect(audioUpload.locator(".local-analysis-result")).toBeVisible();
-
-  await page.locator(".verification-module-nav button").filter({ hasText: "新闻 / 网文" }).click();
-  await expect(page.getByRole("heading", { name: "新闻、番茄式网文与 AI 洗稿" })).toBeVisible();
-  await expect(page.locator(".text-module .content-case-switcher > button")).toHaveCount(8);
-  await expect(page.getByRole("tab", { name: /MIT 改写抄袭基准样本/ })).toBeVisible();
-  await expect(page.locator(".parallel-text-stage article")).toHaveCount(2);
-  await expect(page.locator(".parallel-text-stage .text-match")).toHaveCount(4);
-  await expect(page.getByText("4 条已固化文本")).toBeVisible();
-  const textUpload = page.getByRole("region", { name: "上传来源与待核文本分析接口" });
-  await textUpload.locator("input[type=file]").nth(0).setInputFiles({
-    name: "source.txt",
-    mimeType: "text/plain",
-    buffer: Buffer.from("机器学习算法从数据中学习结构并推广到新样本"),
-  });
-  await textUpload.locator("input[type=file]").nth(1).setInputFiles({
-    name: "suspect.txt",
-    mimeType: "text/plain",
-    buffer: Buffer.from("机器学习方法能够从数据学习结构，并应用到未见的新样本"),
-  });
-  await textUpload.getByRole("button", { name: "运行段落级比对" }).click();
-  await expect(textUpload.locator(".text-match-evidence")).toBeVisible();
-  await page.getByRole("tab", { name: /番茄小说式剧情洗稿/ }).click();
-  await expect(page.locator(".parallel-text-stage .text-match")).toHaveCount(8);
-  await expect(page.locator(".text-score-bridge")).toContainText("95%");
+  const verdict = page.getByRole("complementary", { name: "比对结果" });
+  await expect(verdict.getByRole("status")).toHaveText("发现对应画面");
+  expect(fixture.comparisonPolls()).toBeGreaterThan(0);
+  await expect(verdict.locator(".ev-score")).toContainText("62.5%");
+  await expect(page.locator(".rights-segments button")).toHaveCount(1);
+  await expect(page.locator(".rights-segments button")).toContainText("镜像");
+  await expect(page.getByRole("region", { name: "对应帧图像" }).locator("img")).toHaveCount(2);
+  await verdict.getByRole("button", { name: /unrelated\.mp4/ }).click();
+  await expect(verdict.getByRole("status")).toHaveText("未发现对应画面");
+  await expect(page.locator(".rights-segments button")).toHaveCount(0);
+  const comparisonDownload = page.waitForEvent("download");
+  await verdict.getByRole("button", { name: "JSON" }).click();
+  expect((await comparisonDownload).suggestedFilename()).toBe("LexFlow-Comparison-cmp-e2e.json");
+  await page.getByRole("button", { name: "形成研判文书" }).click();
+  const report = page.getByRole("article", { name: "视频二创法律研判文书" });
+  await expect(report).toContainText("镜像片段对应 5.0 秒");
+  const reportDownload = page.waitForEvent("download");
+  await report.getByRole("button", { name: "PDF" }).click();
+  expect((await reportDownload).suggestedFilename()).toMatch(/\.pdf$/);
   await assertNoHorizontalOverflow(page);
+
+  await page.goto("/aigc");
+  await expect(page.getByRole("heading", { name: "AI / 深伪检测" })).toBeVisible();
+  await expect(page.locator(".forensic-studio")).toHaveAttribute("data-engine-ready", "true");
+  await page.getByLabel("上传AI分析文件").setInputFiles(VERIFICATION_IMAGE);
+  await expect(page.getByRole("heading", { name: VERIFICATION_IMAGE.name })).toBeVisible();
+  await page.getByRole("button", { name: "分析 AI 线索", exact: true }).click();
+  const conclusion = page.getByRole("complementary", { name: "检验结论报告" });
+  await expect(conclusion).toHaveAttribute("data-result-ready", "true");
+  await expect(conclusion.locator(".ev-score")).toContainText("0.934");
+  const inspectionDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "下载检验报告", exact: true }).click();
+  expect((await inspectionDownload).suggestedFilename()).toBe("LexFlow-image-e2e.pdf");
+  await assertNoHorizontalOverflow(page);
+
+  await page.goto("/audio");
+  await expect(page.getByRole("heading", { name: "音频仿声检测" })).toBeVisible();
+  await page.getByLabel("上传音频检测原件").setInputFiles(VERIFICATION_AUDIO);
+  await page.getByRole("button", { name: "开始本地检测" }).click();
+  const audioReport = page.getByRole("complementary", { name: "音频检测报告" });
+  await expect(audioReport).toHaveAttribute("data-result-ready", "true");
+  await expect(audioReport.getByRole("heading", { name: "检出 AI 语音线索" })).toBeVisible();
+  await expect(audioReport.locator(".ev-score")).toContainText("0.912");
+  await expect(page.getByRole("group", { name: "分段检测线索" }).getByRole("button")).toHaveCount(2);
+  const audioDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "PDF 报告" }).click();
+  expect((await audioDownload).suggestedFilename()).toBe("LexFlow-audio-e2e.pdf");
+  await assertNoHorizontalOverflow(page);
+
+  expect(fixture.uploads).toEqual(["comparison", "image", "audio"]);
   expect(errors).toEqual([]);
 });
 
@@ -426,10 +459,11 @@ test("research desk exposes only applicable workflow actions", async ({ page }) 
 
   await expect(page.getByRole("heading", { name: "法律研究" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "选择案件开始研究" })).toBeVisible();
-  await expect(page.locator(".research-case-row")).toHaveCount(13);
+  const overviews = await (await overviewResponse).json();
+  expect(overviews.length).toBeGreaterThan(0);
+  await expect(page.locator(".research-case-row")).toHaveCount(overviews.length);
   await expect(page.getByText("网络小说 AI 换皮及章节扩写著作权争议").first()).toBeVisible();
   await expect(page.getByText("生成音乐训练及旋律变奏著作权争议").first()).toBeVisible();
-  const overviews = await (await overviewResponse).json();
   for (const item of overviews) {
     const row = page.locator(".research-case-row").filter({ has: page.getByRole("heading", { name: item.case.title, exact: true }) });
     await expect(row.getByRole("link", { name: "法律依据", exact: true })).toHaveCount(item.case.workflow_mode === "ai_case" ? 1 : 0);
