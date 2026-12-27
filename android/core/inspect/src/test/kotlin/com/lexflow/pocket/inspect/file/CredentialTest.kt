@@ -170,6 +170,44 @@ class CredentialTest {
     }
 
     @Test
+    fun `JPEG 按段核对，重启标记的两种列法都认`() {
+        val start = byteArrayOf(-1, 0xD8.toByte())
+        val table = Samples.segment(0xDB, ByteArray(65))
+        val scan = Samples.segment(0xDA, ByteArray(6)) + byteArrayOf(1, 2)
+        val mark = byteArrayOf(-1, 0xD0.toByte())
+        val more = byteArrayOf(3, 4)
+        val end = byteArrayOf(-1, 0xD9.toByte())
+        fun sign(vararg parts: Map<String, Any>): ByteArray {
+            val boxes = listOf(part("SOI", start), mapOf("names" to listOf("C2PA"), "hash" to ByteArray(1))) + parts
+            return start + CredentialSamples.app11(CredentialSamples.store(listOf(samples.manifest(Draft(), "c2pa.hash.boxes" to mapOf("alg" to "sha256", "boxes" to boxes))))) + table + scan + mark + more + end
+        }
+        val official = sign(part("DQT", table), part("SOS", scan + mark + more), part("RST0", mark), part("EOI", end))
+        val written = sign(part("DQT", table), part("SOS", scan), part("RST0", mark + more), part("EOI", end))
+        for (file in listOf(official, written)) {
+            assertEquals(Verdict.DECLARED, samples.read(file).verdict)
+            assertTrue(samples.read(file + 0).card("credential-broken").observation.contains("文件后面多出了没有签名的内容"))
+            file[file.size - 3]++
+            assertTrue(samples.read(file).card("credential-broken").observation.contains("文件内容和签名时不一样了"))
+        }
+        val partly = sign(part("DQT", ByteArray(0)) + ("excluded" to true), part("SOS", scan + mark + more), part("RST0", mark), part("EOI", end))
+        assertTrue(samples.read(partly).details().contains("文件内容：没有核对（凭证写明有几段不在核对范围里）"))
+    }
+
+    @Test
+    fun `PNG 按段核对，几段可以合在一起算`() {
+        val png = Samples.png()
+        val head = png.copyOf(33)
+        val rest = png.copyOfRange(33, png.size)
+        val boxes = listOf(mapOf("names" to listOf("PNGh", "IHDR"), "hash" to sha256(head)), mapOf("names" to listOf("C2PA"), "hash" to ByteArray(1)), mapOf("names" to listOf("IDAT", "IEND"), "hash" to sha256(rest)))
+        val file = head + Samples.chunk("caBX", CredentialSamples.store(listOf(samples.manifest(Draft(), "c2pa.hash.boxes" to mapOf("alg" to "sha256", "boxes" to boxes))))) + rest
+        assertEquals(Verdict.DECLARED, samples.read(file).verdict)
+        file[file.size - 14]++
+        assertTrue(samples.read(file).card("credential-broken").observation.contains("文件内容和签名时不一样了"))
+    }
+
+    private fun part(name: String, bytes: ByteArray): Map<String, Any> = mapOf("names" to listOf(name), "hash" to sha256(bytes))
+
+    @Test
     fun `MP4 按盒子核对，盒子内容和位置都算在内`() {
         fun hashed(file: ByteArray): Map<String, Any?> = mapOf("alg" to "sha256", "exclusions" to RULES, "hash" to rootHash(file) { type -> type == "uuid" || type == "ftyp" })
         val file = samples.mp4(binding = ::hashed)
