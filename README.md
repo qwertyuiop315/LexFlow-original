@@ -10,6 +10,7 @@
 - 工作台按最近活动排序。案件管理可按阶段、承办人、状态和关键词筛选。未提交的新建案件仅缓存在当前标签页的内存里，刷新、锁定或关闭会清空。
 - 检测报告支持逐帧定位、双模型时间线、人工复核及导出。文书起草可选择已确认的记录，归档后可在「法律文书 → 案件文书」按案号或文件名找回。
 - AI 法律案例地图支持跨区域搜索和案例详情链接。实时更新不可用时仍可查阅内置目录。
+- [接手一件事](#接手一件事手机作数)：手机「作数」扫码，把已经脱敏的材料加密交到电脑上，看完写意见，再加密送回手机。
 
 ## 本地运行
 
@@ -100,6 +101,7 @@ backend/
                        法律依据、类案检索与比较、受控推理
       llm/ versioning/ workflow/
                        模型调用、版本推进、流程状态
+      pocket/          手机「作数」：移交、云端润色、法规库下发
       *.py             材料入库、脱敏、证据、知识沉淀、存储等，分工见 services/__init__.py
     presenters.py      把数据库对象整理成接口响应
     schemas.py         请求与响应的数据结构
@@ -144,6 +146,8 @@ pnpm dev
 ```
 
 本地前端默认访问 `http://localhost:8000`。生产同域部署通过 `NEXT_PUBLIC_API_BASE=/api` 访问后端。
+
+提交前跑 `pnpm lint`（类型检查）和 `pnpm test`（移交的加解密，和手机端用同一份对照数据核对）。`pnpm test:e2e` 会打开浏览器，从头到尾走一遍主要流程。
 
 ## 生成本地生产包
 
@@ -361,6 +365,41 @@ npm run dev
 4. 在“工作记录”中沉淀沟通、材料核验和研究工作。
 5. 在“案件跟进”中记录本次进展，保存后会同步更新案件阶段、下一步行动和下次跟进日期。
 
+## 接手一件事（手机「作数」）
+
+「作数」是安卓应用，替人记着别人答应过的事：退押金、发工资、退款。对方没兑现，想请人帮忙看时：
+
+1. 帮手在工作台打开“接手一件事”，求助的人用手机扫二维码。真名和号码在手机上已经换成代号，加密以后才发出来。
+2. 两边屏幕显示同样的四位数字，才打开材料。
+3. 帮手看完写意见、改稿子、引法条、列要补的材料，加密发回手机，可以发多次。需要长期办理时，可以“转成案件”，脱敏后的内容这时才存进工作台。
+4. 点“结束”，服务器上的密文和浏览器里的密钥都删掉。忘了点，密文 72 小时后也会自动删，密钥在下次打开这一页时删。
+
+服务器只转交密文，看不到内容。加密写在 `frontend/lib/handoff.ts`，和手机端的 `android/core/handoff` 必须一致，改了要用 `contracts/handoff-vector.json` 核对。
+
+### 让手机连得上
+
+后端平时只对本机开放，手机连不上。要在本地试，让手机和电脑连同一个 Wi-Fi，再让后端对局域网开放。开放以后，同一个网络里的人都能访问后端，所以要同时设一个访问口令（英文和数字）；网页第一次打开会问，手机不用填。
+
+```bash
+cd backend
+LEXFLOW_ACCESS_TOKEN="自己定的口令" uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+用启动脚本的，先停掉正在运行的服务，再设两个变量启动。macOS：
+
+```bash
+LEXFLOW_BACKEND_HOST=0.0.0.0 LEXFLOW_ACCESS_TOKEN="自己定的口令" bash scripts/start-local-vision.sh
+```
+
+Windows（PowerShell）：
+
+```powershell
+$env:LEXFLOW_BACKEND_HOST = "0.0.0.0"; $env:LEXFLOW_ACCESS_TOKEN = "自己定的口令"
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-local-windows.ps1
+```
+
+电脑上仍然用 `http://localhost:…/handoff` 打开网页：浏览器只在 localhost 和 https 地址下允许网页加密。二维码里的地址会自动填好；系统问要不要放行网络连接时，选允许。部署到公网时用 https 地址，不用另外设置。
+
 ## 已实现 API
 
 - `POST /cases`
@@ -406,6 +445,15 @@ npm run dev
 - `POST /ai-outputs/{output_id}/review`
 - `POST /work-units/{work_unit_id}/memory-candidate`
 - `POST /memory/{memory_id}/decision`
+- `POST /pocket/handoffs`
+- `GET /pocket/handoffs/{session}`
+- `DELETE /pocket/handoffs/{session}`
+- `PUT /pocket/handoffs/{session}/case`
+- `GET /pocket/handoffs/{session}/advice`
+- `POST /pocket/handoffs/{session}/advice`
+- `POST /pocket/assist/polish`
+- `GET /pocket/knowledge`
+- `GET /pocket/knowledge/files/{path}`
 
 ## 替换真实 LLM
 

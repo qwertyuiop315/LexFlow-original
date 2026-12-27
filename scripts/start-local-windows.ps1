@@ -47,9 +47,11 @@ Push-Location $backend
 try { & $pythonExe -m alembic upgrade head; if ($LASTEXITCODE -ne 0) { throw 'Database migration failed.' } } finally { Pop-Location }
 & $pythonExe (Join-Path $PSScriptRoot 'local-frontend-build.py') --node $nodeExe
 if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }
+# Loopback only by default. Set it to 0.0.0.0 to let a phone connect; see the README.
+$backendHost = if ($env:LEXFLOW_BACKEND_HOST) { $env:LEXFLOW_BACKEND_HOST } else { '127.0.0.1' }
 $children = @()
 try {
-    $back = Start-Process -FilePath $pythonExe -ArgumentList @('-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', '8785') -WorkingDirectory $backend -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $stateDir 'logs\backend.log') -RedirectStandardError (Join-Path $stateDir 'logs\backend-error.log')
+    $back = Start-Process -FilePath $pythonExe -ArgumentList @('-m', 'uvicorn', 'app.main:app', '--host', $backendHost, '--port', '8785') -WorkingDirectory $backend -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $stateDir 'logs\backend.log') -RedirectStandardError (Join-Path $stateDir 'logs\backend-error.log')
     $children += $back
     $front = Start-Process -FilePath $nodeExe -ArgumentList @('node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '8784') -WorkingDirectory $frontend -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $stateDir 'logs\frontend.log') -RedirectStandardError (Join-Path $stateDir 'logs\frontend-error.log')
     $children += $front
