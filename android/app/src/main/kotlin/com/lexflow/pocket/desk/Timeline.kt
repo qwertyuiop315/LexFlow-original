@@ -4,6 +4,7 @@ import com.lexflow.pocket.knowledge.KnowledgePack
 import com.lexflow.pocket.knowledge.Playbook
 import com.lexflow.pocket.matter.LogRecord
 import com.lexflow.pocket.matter.MatterEvent
+import com.lexflow.pocket.model.Speaker.ME
 import com.lexflow.pocket.model.Timestamp
 
 enum class TimelineKind { THEM, ME, NOTE }

@@ -24,10 +24,11 @@ class Intake(private val pack: KnowledgePack, private val matcher: MatterMatcher
     fun pursue(matter: Matter, playbook: Playbook): List<MatterEvent> =
         listOf(MatterEvent.SituationChosen(playbook.id, playbook.subject)) + matter.evidence.flatMap { place(it, playbook) } + listOfNotNull(link(matter, playbook))
 
-    /** 接着一件在办的事补材料。 */
-    fun attach(matter: Matter, evidence: List<Evidence>, reply: Reply? = null): List<MatterEvent> {
+    /** 接着一件在办的事补材料。[into] 是用户点着哪一格存的，写成「要件 to 格子」；没点着就按内容猜。 */
+    fun attach(matter: Matter, evidence: List<Evidence>, reply: Reply? = null, into: Pair<String, String>? = null): List<MatterEvent> {
         val playbook = matter.playbook?.let(pack::playbook)
-        return evidence.map(MatterEvent::EvidenceAdded) + evidence.flatMap { item -> playbook?.let { place(item, it) }.orEmpty() } +
+        val placed = evidence.flatMap { item -> if (into != null) listOf(MatterEvent.EvidencePlaced(item.id, into.first, into.second)) else playbook?.let { place(item, it) }.orEmpty() }
+        return evidence.map(MatterEvent::EvidenceAdded) + placed +
             listOfNotNull(reply?.let { MatterEvent.ReplyReceived(it.copy(evidence = it.evidence ?: evidence.firstOrNull()?.id)) })
     }
 

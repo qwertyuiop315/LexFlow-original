@@ -13,7 +13,6 @@ import com.lexflow.pocket.matter.Change
 import com.lexflow.pocket.matter.Evidence
 import com.lexflow.pocket.matter.Intake
 import com.lexflow.pocket.matter.Matter
-import com.lexflow.pocket.matter.MatterEvent
 import com.lexflow.pocket.matter.Phase
 import com.lexflow.pocket.matter.Proposal
 import com.lexflow.pocket.matter.Reply
@@ -40,8 +39,8 @@ data class CheckItem(val specimen: Specimen, val steps: List<Step> = emptyList()
 /** 接着某件在办的事：是对方回话了，还是补一份材料。 */
 data class Following(val matter: Matter, val asReply: Boolean, val text: String, val stance: Stance, val guess: StanceJudgement?)
 
-/** 已经存下了。[changes] 是这份内容带来的变化。 */
-data class Saved(val matter: String, val title: String, val changes: List<Change>)
+/** 已经存下了。[changes] 是这份内容带来的变化，[openNow] 表示用户要办这件事，直接打开它。 */
+data class Saved(val matter: String, val title: String, val changes: List<Change>, val openNow: Boolean)
 
 data class CheckView(
     val items: List<CheckItem> = emptyList(),
@@ -119,18 +118,16 @@ class CheckViewModel(private val graph: Graph) : ViewModel() {
             val words = state.value.examined.firstNotNullOfOrNull(Keeper::lastWords)
             val guess = words?.let { graph.reader.compare { likeness -> ExampleStances(likeness).judge(it) } }
             // 还没立事，或者看不出对方说了什么的，只当补材料。
-            val asReply = guess != null && matter.phase == Phase.WORKING
+            val asReply = guess != null && matter.phase == Phase.WORKING && incoming.into == null
             state.update { it.copy(following = Following(matter, asReply, words.orEmpty(), guess?.stance ?: Stance.INFORM, guess)) }
         }
     }
 
     fun edit(following: Following?) = state.update { it.copy(following = following) }
 
-    /** 只记下看过，不立事。 */
-    fun look() = save { evidence -> openedWith(evidence) to emptyList() }
-
+    /** 选了「只想弄清真假」的，只记下看过，不立事。 */
     fun pursue(playbook: Playbook) =
-        save { evidence ->
+        save(openNow = true) { evidence ->
             val matter = openedWith(evidence)
             state.value.proposal?.let { guess -> Usage.update(graph.notes) { it.guess(Usage.SITUATION, guess.situations.first().id == playbook.id) } }
             if (playbook.id != pack.general.id) {
@@ -142,9 +139,9 @@ class CheckViewModel(private val graph: Graph) : ViewModel() {
 
     fun attach() {
         val following = state.value.following ?: return
-        save { evidence ->
+        save(openNow = false) { evidence ->
             val reply = if (following.asReply) Reply(UUID.randomUUID().toString(), following.text.trim(), following.stance, graph.desk.today) else null
-            val events = graph.reader.compare { Intake(pack, it).attach(following.matter, evidence, reply) }
+            val events = graph.reader.compare { Intake(pack, it).attach(following.matter, evidence, reply, incoming.into) }
             following.guess?.takeIf { following.asReply }?.let { guess -> Usage.update(graph.notes) { it.guess(Usage.STANCE, guess.stance == following.stance) } }
             following.matter.id to graph.desk.record(following.matter.id, *events.toTypedArray())
         }
@@ -153,7 +150,7 @@ class CheckViewModel(private val graph: Graph) : ViewModel() {
     private suspend fun openedWith(evidence: List<Evidence>): String = graph.desk.open(Intake.look(evidence.first().title, evidence))
 
     /** 原文件、记录和提醒要一起落好。 */
-    private fun save(record: suspend (List<Evidence>) -> Pair<String, List<Change>>) {
+    private fun save(openNow: Boolean, record: suspend (List<Evidence>) -> Pair<String, List<Change>>) {
         if (state.value.saving || state.value.examined.isEmpty()) return
         state.update { it.copy(saving = true) }
         viewModelScope.launch {
@@ -163,7 +160,7 @@ class CheckViewModel(private val graph: Graph) : ViewModel() {
                         val evidence = describe().zip(state.value.examined) { item, examined -> graph.keeper.keep(item, examined) }
                         val (matter, changes) = record(evidence)
                         graph.reminders.plan()
-                        Saved(matter, checkNotNull(graph.desk.assess(matter)).matter.title, changes)
+                        Saved(matter, checkNotNull(graph.desk.assess(matter)).matter.title, changes, openNow)
                     }
                 state.update { it.copy(saved = saved) }
             } catch (failed: IOException) {

@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
-import android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.compose.foundation.layout.Arrangement
@@ -29,13 +28,13 @@ import androidx.lifecycle.viewModelScope
 import com.lexflow.pocket.Graph
 import com.lexflow.pocket.R
 import com.lexflow.pocket.desk.toTheEnd
-import com.lexflow.pocket.entry.MessageWatcher
 import com.lexflow.pocket.entry.ScreenshotWatch
 import com.lexflow.pocket.entry.ScreenshotWatch.Access
 import com.lexflow.pocket.handoff.ServerAddress
 import com.lexflow.pocket.platform.storage.Settings
 import com.lexflow.pocket.ui.Frame
 import com.lexflow.pocket.ui.Page
+import com.lexflow.pocket.ui.home.AddTileButton
 import com.lexflow.pocket.ui.model
 import com.lexflow.pocket.ui.parts.Card
 import com.lexflow.pocket.ui.parts.DeleteDialog
@@ -96,7 +95,6 @@ class TrustActions(
     val back: () -> Unit,
     val update: ((Settings) -> Settings) -> Unit,
     val watchScreenshots: (Boolean) -> Unit,
-    val watchNotifications: (Boolean) -> Unit,
     val check: () -> Unit,
     val ledger: () -> Unit,
     val about: () -> Unit,
@@ -110,7 +108,6 @@ fun TrustRoute(frame: Frame) {
     val model = model { TrustViewModel(frame.graph) }
     val settings by model.settings.collectAsStateWithLifecycle()
     val checked by model.checked.collectAsStateWithLifecycle()
-    var listening by rememberSaveable { mutableStateOf(MessageWatcher.allowed(context)) }
     // 想打开「截图后提醒」却没给全照片权限时，记下给到了哪一步。
     var photos by rememberSaveable { mutableStateOf<Access?>(null) }
     fun settlePhotos() {
@@ -118,7 +115,6 @@ fun TrustRoute(frame: Frame) {
         if (photos == null) model.watchScreenshots(true)
     }
     LifecycleResumeEffect(Unit) {
-        listening = MessageWatcher.allowed(context)
         // 从系统设置里把权限给全了，回来就接着打开。
         if (photos != null && ScreenshotWatch.access(context) == Access.ALL) settlePhotos()
         onPauseOrDispose {}
@@ -126,7 +122,6 @@ fun TrustRoute(frame: Frame) {
     val allowImages = rememberLauncherForActivityResult(RequestMultiplePermissions()) { settlePhotos() }
     TrustScreen(
         settings,
-        listening,
         photos,
         checked,
         TrustActions(
@@ -138,11 +133,6 @@ fun TrustRoute(frame: Frame) {
                     photos == null -> allowImages.launch(ScreenshotWatch.permissions())
                     else -> context.startActivity(appSettings(context))
                 }
-            },
-            watchNotifications = { on ->
-                model.update { it.copy(watchNotifications = on) }
-                // 这项权限只能在系统设置里给，把人带过去。
-                if (on && !listening) context.startActivity(Intent(ACTION_NOTIFICATION_LISTENER_SETTINGS))
             },
             check = model::check,
             ledger = { frame.go(Page.Ledger) },
@@ -159,30 +149,28 @@ private fun screenshotDetail(photos: Access?): String =
     when (photos) {
         Access.SOME -> "你只允许了部分照片，看不到新截的图。再点一次去系统设置，把照片改成全部允许"
         Access.NONE -> "没有照片权限，看不到新截的图。再点一次去系统设置里允许"
-        else -> "截了聊天图，就看看里面有没有人答应你什么，有才提醒。需要允许查看全部照片"
+        else -> "新截的图里有写明 AI 生成的字，或者像骗局的话，就提醒你细看。需要允许查看全部照片"
     }
 
 /** 隐私与授权：哪些功能开着、什么内容离开过手机、怎么全部删掉。 */
 @Composable
-fun TrustScreen(settings: Settings, listening: Boolean, photos: Access?, checked: String?, actions: TrustActions) {
+fun TrustScreen(settings: Settings, photos: Access?, checked: String?, actions: TrustActions) {
     var erasing by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         TopBar("隐私与授权", actions.back)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 40.dp), Arrangement.spacedBy(22.dp)) {
             Card(color = Look.colors.confirmed.soft) {
                 Text("你的内容只在这台手机上", color = Look.colors.confirmed.text, style = Look.text.titleLarge)
-                Text("认字、找承诺、比办法、写稿子都在手机里完成。存盘前用系统密钥库里的钥匙加密，不需要注册账号。", color = Look.colors.confirmed.text, style = Look.text.bodyMedium)
+                Text("查标识、看画面、听声音、比办法、写稿子都在手机里完成。存盘前用系统密钥库里的钥匙加密，不需要注册账号。", color = Look.colors.confirmed.text, style = Look.text.bodyMedium)
             }
             Section("主动帮忙（默认都关着）") {
-                SwitchRow("截图后提醒我留底", screenshotDetail(photos), settings.watchScreenshots, onChange = actions.watchScreenshots)
-                SwitchRow(
-                    "留意到账和回复",
-                    if (settings.watchNotifications && !listening) "还差一步：在系统设置里允许 LexFlow 读取通知" else "通知里出现对得上的到账或等着的人，就提醒你。看过就丢，不保存",
-                    settings.watchNotifications,
-                    onChange = actions.watchNotifications,
-                )
+                SwitchRow("替我留意新截图", screenshotDetail(photos), settings.watchScreenshots, onChange = actions.watchScreenshots)
                 SwitchRow("请云端润色稿子", "每次都会先给你看要发出去的内容，称呼和号码换成代号。需要先填服务器地址", settings.cloudAssist) { on -> actions.update { it.copy(cloudAssist = on) } }
                 if (settings.cloudAssist) ServerField(settings, actions)
+            }
+            Section("看屏幕上的内容") {
+                Hint("不能分享的视频、直播，下拉快捷开关点「看看这个」，取几秒画面和声音。每次系统都会问你同不同意，取完就停，应用记不住这个许可")
+                AddTileButton()
             }
             Section("离开过手机的内容") {
                 LinkRow(R.drawable.ic_share, "对外账本", "发过什么、给了谁、用了多少流量", onClick = actions.ledger)
@@ -204,7 +192,7 @@ fun TrustScreen(settings: Settings, listening: Boolean, photos: Access?, checked
     if (erasing) {
         DeleteDialog(
             "全部删除？",
-            "所有事项、原图、设置和对外账本都会删掉，找不回来。还在帮手那里的材料也会从服务器上删；连不上服务器的话，它们最晚三天后自动删除。",
+            "所有事项、原图、设置和对外账本都会删掉，找不回来。还在工作台那里的材料也会从服务器上删；连不上服务器的话，它们最晚三天后自动删除。",
             "全部删除",
             onKeep = { erasing = false },
             onDelete = actions.erase,
@@ -215,7 +203,7 @@ fun TrustScreen(settings: Settings, listening: Boolean, photos: Access?, checked
 @Composable
 private fun ServerField(settings: Settings, actions: TrustActions) {
     var text by rememberSaveable { mutableStateOf(settings.server.orEmpty()) }
-    val hint = if (text.isBlank() || ServerAddress.parse(text) != null) "自己或帮手的 LexFlow 服务器" else "公网地址要以 https:// 开头"
+    val hint = if (text.isBlank() || ServerAddress.parse(text) != null) "自己或对方的 LexFlow 服务器" else "公网地址要以 https:// 开头"
     Field(text, "服务器地址", hint = hint) { value ->
         text = value
         val address = ServerAddress.parse(value)

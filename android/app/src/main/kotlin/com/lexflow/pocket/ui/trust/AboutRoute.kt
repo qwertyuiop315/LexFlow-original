@@ -27,6 +27,7 @@ import com.lexflow.pocket.platform.net.KnowledgeRefresh
 import com.lexflow.pocket.platform.net.ServerException
 import com.lexflow.pocket.platform.reading.ModelEntry
 import com.lexflow.pocket.ui.Frame
+import com.lexflow.pocket.ui.matter.Bullet
 import com.lexflow.pocket.ui.model
 import com.lexflow.pocket.ui.parts.Card
 import com.lexflow.pocket.ui.parts.Hint
@@ -34,6 +35,7 @@ import com.lexflow.pocket.ui.parts.SecondaryButton
 import com.lexflow.pocket.ui.parts.Section
 import com.lexflow.pocket.ui.parts.TopBar
 import com.lexflow.pocket.ui.theme.Look
+import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -86,8 +88,18 @@ fun AboutScreen(pack: KnowledgePack, models: List<ModelEntry>, refreshed: String
     Column(Modifier.fillMaxSize()) {
         TopBar("关于 LexFlow", onBack)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 40.dp), Arrangement.spacedBy(22.dp)) {
-            Text("先看清真假，再决定怎么办", style = Look.text.headlineMedium)
-            Hint("LexFlow 帮你记住别人答应的事、把材料理清楚、把话写明白。它不是律师，给的是办事参考，不是法律意见；事情复杂或金额大，请打 12348 或找律师。")
+            Text("先看依据，再决定怎么办", style = Look.text.headlineMedium)
+            Hint("LexFlow 帮你看内容是不是 AI 做的，讲清依据和局限，再告诉你法律上怎么看、能怎么办、话怎么写。它不是司法鉴定，也不是律师；事情复杂或金额大，请打 12348 或找律师。")
+            Section("它看得出什么，看不出什么") {
+                Card {
+                    listOf(
+                        "文件里写着 AI 生成标识、带着签名凭证的，能当场核对",
+                        "画面上写着「AI 生成」的，能认出来",
+                        "画面、声音和文字的模型只给线索，不给结论：近两年的工具做的，它常常认不出来",
+                        "没看出痕迹不等于是真的，应用里没有「这是真的」这一档",
+                    ).forEach { Bullet(it) }
+                }
+            }
             Section("法规库") {
                 Hint("版本 ${pack.version}，${pack.lawList.size} 部法规、${pack.articleCount} 条，核对于 ${readable(pack.checkedAt)}")
                 (if (allLaws) pack.lawList else pack.lawList.take(3)).forEach { law -> Hint("${law.title}（${law.effectiveFrom} 起施行）") }
@@ -108,7 +120,7 @@ fun AboutScreen(pack: KnowledgePack, models: List<ModelEntry>, refreshed: String
                     Text("标题字体", style = Look.text.titleSmall)
                     Hint("思源宋体（Noto Serif SC） · SIL Open Font License 1.1")
                 }
-                Hint("模型都在手机上运行。版面还原、找承诺、比办法、证据拼图、确认闸门这些是我们自己写的。")
+                Hint("模型都在手机上运行。读文件标识、验签名凭证、认话术、汇总结论、比办法、证据拼图、确认闸门这些是我们自己写的。")
             }
             speedCheck()
         }
@@ -118,23 +130,33 @@ fun AboutScreen(pack: KnowledgePack, models: List<ModelEntry>, refreshed: String
 @Composable
 private fun SpeedCheck(checked: SelfCheck?, checking: Boolean, onMeasure: () -> Unit) {
     Section("性能自检") {
-        Hint("用自带的样例截图在这台手机上实测，结果只显示在这里")
+        Hint("用自带的样例在这台手机上实测，每份看 ${SelfCheck.ROUNDS} 遍，结果只显示在这里")
         checked?.let { check ->
-            fun typical(times: List<Long>) = "${times[times.size / 2]} 毫秒，最慢 ${times.last()} 毫秒"
-            listOf(
-                "手机" to "${check.phone}，${check.system}",
-                "装载文字识别模型" to "${check.loading} 毫秒",
-                "读一张截图（${check.picture}）" to typical(check.reading),
-                "找出承诺" to typical(check.understanding),
-                "查一次法条" to typical(check.searching),
-                "占用内存" to "${size(check.memoryBytes)}，放掉模型后 ${size(check.restingBytes)}",
-            ).forEach { (label, value) ->
-                Row {
-                    Hint(label, Modifier.weight(0.5f))
-                    Text(value, Modifier.weight(0.5f), style = Look.text.bodyMedium)
+            Hint("${check.phone}，${check.system}")
+            check.samples.forEach { sample ->
+                Card {
+                    Row {
+                        Text(sample.name, Modifier.weight(1f), style = Look.text.titleSmall)
+                        Text(seconds(sample.whole), style = Look.text.titleSmall)
+                    }
+                    sample.stages.forEach { (label, millis) -> Measured(label, seconds(millis)) }
                 }
+            }
+            Card {
+                Measured("查一次法条", seconds(check.searching))
+                Measured("模型都装着时的内存", size(check.memoryBytes))
+                Measured("放掉模型以后", size(check.restingBytes))
             }
         }
         SecondaryButton(if (checking) "正在测…" else "测一下", enabled = !checking, onClick = onMeasure)
     }
 }
+
+@Composable
+private fun Measured(label: String, value: String) =
+    Row {
+        Hint(label, Modifier.weight(1f))
+        Text(value, style = Look.text.bodyMedium)
+    }
+
+private fun seconds(millis: Long): String = if (millis < 1000) "$millis 毫秒" else String.format(Locale.ROOT, "%.1f 秒", millis / 1000.0)

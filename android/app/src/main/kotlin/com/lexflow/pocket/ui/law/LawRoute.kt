@@ -19,6 +19,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,6 +36,7 @@ import com.lexflow.pocket.model.Day
 import com.lexflow.pocket.ui.Frame
 import com.lexflow.pocket.ui.Page
 import com.lexflow.pocket.ui.draft.GateSheet
+import com.lexflow.pocket.ui.matter.CaseRow
 import com.lexflow.pocket.ui.model
 import com.lexflow.pocket.ui.parts.Card
 import com.lexflow.pocket.ui.parts.Field
@@ -67,7 +70,7 @@ class LawViewModel(graph: Graph) : ViewModel() {
 
     init {
         // 头一次查要把全部条文先读一遍，手机上要两三秒。打开页面就开始读，用户打完字正好接上。
-        viewModelScope.launch { graph.reader.compare { LawSearch(graph.desk.pack, it).search("押金") } }
+        viewModelScope.launch { graph.reader.compare { LawSearch(graph.desk.pack, it).search("换脸") } }
     }
 }
 
@@ -76,18 +79,20 @@ fun LawRoute(frame: Frame) {
     val model = model { LawViewModel(frame.graph) }
     val question by model.question.collectAsStateWithLifecycle()
     val results by model.results.collectAsStateWithLifecycle()
-    LawScreen(frame.graph.desk.pack, frame.graph.desk.today, question, results, onAsk = { model.question.value = it }, onBack = frame::back) { frame.go(Page.Article(it)) }
+    LawScreen(frame.graph.desk.pack, frame.graph.desk.today, question, results, onAsk = { model.question.value = it }, onBack = frame::back, onCase = { frame.go(Page.Case(it)) }) { frame.go(Page.Article(it)) }
 }
 
 /** 用大白话查法条。只在随身的法规库里找，离线也能用。 */
 @Composable
-fun LawScreen(pack: KnowledgePack, today: Day, question: String, results: LawResults?, onAsk: (String) -> Unit, onBack: () -> Unit, onOpen: (String) -> Unit) {
+fun LawScreen(pack: KnowledgePack, today: Day, question: String, results: LawResults?, onAsk: (String) -> Unit, onBack: () -> Unit, onCase: (String) -> Unit, onOpen: (String) -> Unit) {
     Column(Modifier.fillMaxSize()) {
-        TopBar("查法条", onBack)
+        TopBar("查法条和案例", onBack)
         LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item { Field(question, "用平常的话问，比如：押金不退怎么办", onChange = onAsk) }
+            item { Field(question, "用平常的话问，比如：别人用我的脸做视频", onChange = onAsk) }
             if (results == null) {
                 item { AboutLibrary(pack, today) }
+                if (pack.caseList.isNotEmpty()) item { Text("真实案例", Modifier.padding(top = 6.dp).semantics { heading() }, style = Look.text.titleLarge) }
+                items(pack.caseList, { it.id }) { case -> CaseRow(case) { onCase(case.id) } }
             } else if (results.hits.isEmpty()) {
                 item { Hint("法规库里没有找到对得上的条文。换个说法试试，或者打 12348 问一问，免费") }
             } else {

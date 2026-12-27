@@ -107,6 +107,10 @@ class KnowledgePack private constructor(
 
     fun articlesOf(law: Law): List<Article> = articles.values.filter { it.law == law.id }
 
+    val caseList: List<Precedent> get() = cases.values.toList()
+
+    fun case(id: String): Precedent? = cases[id]
+
     fun channel(id: String): Channel? = channels[id]
 
     fun playbook(id: String): Playbook? = playbooks.find { it.id == id }

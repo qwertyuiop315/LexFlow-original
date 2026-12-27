@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentSender
 import android.net.Uri
-import android.provider.CalendarContract
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.lexflow.pocket.matter.Approval
@@ -12,7 +11,6 @@ import com.lexflow.pocket.matter.ConfirmationGate
 import com.lexflow.pocket.matter.ExternalAction
 import com.lexflow.pocket.platform.storage.OutboundLedger
 import java.io.File
-import java.time.ZoneId
 
 /**
  * 执行用户确认过的对外动作。
@@ -52,9 +50,14 @@ class ActionRunner(
 
     private fun shareFiles(action: ExternalAction.ShareFiles): Intent {
         val uris: List<Uri> = action.files.map { FileProvider.getUriForFile(context, "${context.packageName}.files", File(it)) }
-        return Intent(Intent.ACTION_SEND_MULTIPLE)
-            .setType("*/*")
-            .putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+        // 只有一个文件时按单个分享，写明类型。不少聊天应用只接这一种。
+        val intent =
+            if (uris.size == 1) {
+                Intent(Intent.ACTION_SEND).setType(context.contentResolver.getType(uris.single())).putExtra(Intent.EXTRA_STREAM, uris.single())
+            } else {
+                Intent(Intent.ACTION_SEND_MULTIPLE).setType("*/*").putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+            }
+        return intent
             .putExtra(Intent.EXTRA_TEXT, action.content)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
@@ -80,7 +83,7 @@ class ActionRunner(
                 is ExternalAction.Dial -> "打电话"
                 is ExternalAction.OpenSite -> "打开网站"
                 is ExternalAction.AddToCalendar -> "写入日历"
-                is ExternalAction.HandOff -> "交给电脑上的帮手"
+                is ExternalAction.HandOff -> "交给工作台"
                 is ExternalAction.AskCloud -> "请云端润色"
             }
     }

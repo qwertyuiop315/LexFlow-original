@@ -20,7 +20,7 @@ data class PackingChoice(
 )
 
 /**
- * 把一件事整理成交给帮手的材料。
+ * 把一件事整理成交给工作台的材料。
  *
  * 所有文字都先过一遍脱敏：称呼、号码、地址换成占位符，对照表留在 [aliases] 里不出手机。
  */
@@ -109,7 +109,7 @@ class CasePacker(private val aliases: AliasBook, private val names: Collection<S
     }
 }
 
-/** 帮手的意见换回真名。认不出的占位符会原样留着，界面上能看出来。 */
+/** 工作台的意见换回真名。认不出的占位符会原样留着，界面上能看出来。 */
 fun AdvicePacket.restored(aliases: AliasBook): AdvicePacket =
     copy(
         comment = aliases.restore(comment),

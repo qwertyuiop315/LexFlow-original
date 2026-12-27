@@ -21,7 +21,7 @@ import java.time.Instant
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** 一次移交的存根，加密保存在手机上。凭它才能取回并解开帮手的意见。 */
+/** 一次移交的存根，加密保存在手机上。凭它才能取回并解开工作台的意见。 */
 @Serializable
 data class HandoffTicket(
     val matter: String,
@@ -101,7 +101,7 @@ class HandoffDesk(
         return if (fresh.isEmpty()) ticket else keep(ticket.copy(advice = ticket.advice + fresh))
     }
 
-    /** 不再需要帮手时，服务器上的密文和本机的存根一起删掉。对方先结束了，或者已经过期，也算删好。 */
+    /** 不再需要复核时，服务器上的密文和本机的存根一起删掉。对方先结束了，或者已经过期，也算删好。 */
     suspend fun close(ticket: HandoffTicket) {
         try {
             ServerAddress.parse(ticket.server)?.let { http.delete(it, "/pocket/handoffs/${ticket.session}", PURPOSE, ticket.token) }

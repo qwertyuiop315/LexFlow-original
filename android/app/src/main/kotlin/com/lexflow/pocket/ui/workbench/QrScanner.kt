@@ -1,4 +1,4 @@
-package com.lexflow.pocket.ui.helper
+package com.lexflow.pocket.ui.workbench
 
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
@@ -20,6 +20,7 @@ import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.ReaderException
 import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeReader
+import com.lexflow.pocket.desk.remaining
 import com.lexflow.pocket.image.RgbImage
 import java.util.concurrent.Executors
 

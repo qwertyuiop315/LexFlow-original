@@ -22,9 +22,9 @@ import com.lexflow.pocket.platform.storage.KeySource
 import com.lexflow.pocket.platform.storage.MatterStore
 import com.lexflow.pocket.platform.storage.NoteStore
 import com.lexflow.pocket.platform.storage.OutboundLedger
+import com.lexflow.pocket.platform.storage.PocketDatabase
 import com.lexflow.pocket.platform.storage.SecretBox
 import com.lexflow.pocket.platform.storage.SettingsStore
-import com.lexflow.pocket.platform.storage.PocketDatabase
 import java.io.InputStream
 import java.time.Clock
 import java.util.concurrent.atomic.AtomicReference

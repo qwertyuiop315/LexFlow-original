@@ -65,7 +65,12 @@ class Drafting(private val pack: KnowledgePack, private val playbook: Playbook) 
 
     /** 这份稿子要用、还没填的事实，写之前先问。 */
     fun missingFacts(template: DraftTemplate, matter: Matter): List<FactField> =
-        playbook.facts.filter { fact -> fact.id !in matter.facts && template.tones.values.any { "{{${fact.id}}}" in it } }
+        playbook.facts.filter { fact -> fact.id !in matter.facts && template.uses(fact.id) }
+
+    /** 稿子里要称呼对方，但还不知道是谁。 */
+    fun missingCounterpart(template: DraftTemplate, matter: Matter): Boolean = matter.counterpart == null && template.uses("other")
+
+    private fun DraftTemplate.uses(name: String): Boolean = tones.values.any { "{{$name}}" in it }
 
     /** 带上文件指纹，别人拿到原件就能核对是不是同一份。 */
     private fun listed(evidence: Evidence): String = evidence.title + evidence.sha256?.let { "（SHA-256：$it）" }.orEmpty()

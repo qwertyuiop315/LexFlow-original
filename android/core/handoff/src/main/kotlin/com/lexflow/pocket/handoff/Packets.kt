@@ -30,7 +30,7 @@ data class CasePacket(
     val elements: List<ElementEntry> = emptyList(),
     val drafts: List<DraftEntry> = emptyList(),
     val questions: List<String> = emptyList(),
-    /** 请帮手看什么。 */
+    /** 请工作台看什么。 */
     val ask: String,
 ) {
     /** 同一份内容的可读版本，确认页上给用户看，每个字段都会出现。 */
@@ -94,7 +94,7 @@ data class ElementEntry(val title: String, val proven: Boolean, val materials: L
 @Serializable
 data class DraftEntry(val id: String, val title: String, val text: String, val laws: List<String> = emptyList())
 
-/** 帮手的意见和复核结果。文稿修改带着占位符回来，到手机上再换回真名。 */
+/** 工作台的意见和复核结果。文稿修改带着占位符回来，到手机上再换回真名。 */
 @Serializable
 data class AdvicePacket(
     @SerialName("schema_version") val schemaVersion: Int = CasePacket.VERSION,

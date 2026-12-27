@@ -25,9 +25,9 @@ import androidx.navigation.toRoute
 import com.lexflow.pocket.Entry
 import com.lexflow.pocket.Graph
 import com.lexflow.pocket.ui.draft.DraftRoute
-import com.lexflow.pocket.ui.helper.HelperRoute
 import com.lexflow.pocket.ui.home.HomeRoute
 import com.lexflow.pocket.ui.law.ArticleRoute
+import com.lexflow.pocket.ui.law.CaseRoute
 import com.lexflow.pocket.ui.law.LawRoute
 import com.lexflow.pocket.ui.matter.ElementRoute
 import com.lexflow.pocket.ui.matter.EvidenceRoute
@@ -38,6 +38,7 @@ import com.lexflow.pocket.ui.trust.AboutRoute
 import com.lexflow.pocket.ui.trust.FeedbackRoute
 import com.lexflow.pocket.ui.trust.LedgerRoute
 import com.lexflow.pocket.ui.trust.TrustRoute
+import com.lexflow.pocket.ui.workbench.WorkbenchRoute
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.Serializable
 
@@ -47,7 +48,7 @@ sealed interface Page {
     data class Home(val pick: Boolean = false) : Page
 
     @Serializable
-    data class Matter(val matter: String, val notKept: Boolean = false) : Page
+    data class Matter(val matter: String) : Page
 
     @Serializable
     data class Option(val matter: String, val option: String) : Page
@@ -62,13 +63,16 @@ sealed interface Page {
     data class Draft(val matter: String, val option: String) : Page
 
     @Serializable
-    data class Helper(val matter: String?, val code: String? = null) : Page
+    data class Workbench(val matter: String?, val code: String? = null) : Page
 
     @Serializable
     data object Law : Page
 
     @Serializable
     data class Article(val id: String) : Page
+
+    @Serializable
+    data class Case(val id: String) : Page
 
     @Serializable
     data object Trust : Page
@@ -107,9 +111,9 @@ fun PocketNavigation(graph: Graph, entry: MutableStateFlow<Entry?>) {
     val opening by entry.collectAsStateWithLifecycle()
     LaunchedEffect(opening) {
         when (val target = opening) {
-            is Entry.OpenMatter -> frame.go(Page.Matter(target.matter, target.notKept))
-            is Entry.Pair -> frame.go(Page.Helper(null, target.code))
-            is Entry.PickPictures -> frame.go(Page.Home(pick = true))
+            is Entry.OpenMatter -> frame.go(Page.Matter(target.matter))
+            is Entry.Pair -> frame.go(Page.Workbench(null, target.code))
+            is Entry.Pick -> frame.go(Page.Home(pick = true))
             null -> Unit
         }
         entry.value = null
@@ -122,9 +126,10 @@ fun PocketNavigation(graph: Graph, entry: MutableStateFlow<Entry?>) {
             composable<Page.Element> { ElementRoute(frame, it.toRoute()) }
             composable<Page.Evidence> { EvidenceRoute(frame, it.toRoute()) }
             composable<Page.Draft> { DraftRoute(frame, it.toRoute()) }
-            composable<Page.Helper> { HelperRoute(frame, it.toRoute()) }
+            composable<Page.Workbench> { WorkbenchRoute(frame, it.toRoute()) }
             composable<Page.Law> { LawRoute(frame) }
             composable<Page.Article> { ArticleRoute(frame, it.toRoute()) }
+            composable<Page.Case> { CaseRoute(frame, it.toRoute()) }
             composable<Page.Trust> { TrustRoute(frame) }
             composable<Page.Ledger> { LedgerRoute(frame) }
             composable<Page.About> { AboutRoute(frame) }

@@ -35,19 +35,19 @@ enum class Arrival(val label: String, val original: Boolean) {
 
 /** 鉴别结论。只说依据到了什么程度，没有「这是真的」这一档。 */
 @Serializable
-enum class Verdict(val label: String) {
+enum class Verdict(val label: String, val meaning: String) {
     /** 文件标识、签名凭证或画面上的字写明了是 AI 生成。 */
-    @SerialName("declared") DECLARED("写明是 AI 生成"),
+    @SerialName("declared") DECLARED("写明是 AI 生成", "有能当场核对的依据，写明了是 AI 生成的。"),
 
     /** 没有写明，但模型或文件里的痕迹指向 AI。 */
-    @SerialName("clues") CLUES("有 AI 线索"),
+    @SerialName("clues") CLUES("有 AI 线索", "有些地方指向 AI，但还不能下定论。"),
 
     /** 带着相机签过名的拍摄凭证，签名以后没有改过。 */
-    @SerialName("captured") CAPTURED("有拍摄凭证"),
+    @SerialName("captured") CAPTURED("有拍摄凭证", "相机给这个文件签过名，签名以后没有改过。"),
 
-    @SerialName("nothing") NOTHING("没看出 AI 痕迹"),
+    @SerialName("nothing") NOTHING("没看出 AI 痕迹", "这不等于是真的，也可能是手机看不出来。"),
 
-    @SerialName("unclear") UNCLEAR("没法判断"),
+    @SerialName("unclear") UNCLEAR("没法判断", "能看的都看了，依据还不够下结论。"),
 }
 
 /** 一条依据是从哪里来的。模型估计的只能当线索，其余的可以当场核对。 */

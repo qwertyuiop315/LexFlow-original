@@ -40,8 +40,8 @@ enum class Stage(val label: String, val media: Set<Media>) {
 
 enum class StepState { WAITING, WORKING, DONE, FAILED }
 
-/** 界面上逐条亮起来的一步。[note] 是这一步看到了什么，或者为什么没看成。 */
-data class Step(val stage: Stage, val state: StepState = StepState.WAITING, val note: String? = null)
+/** 界面上逐条亮起来的一步。[note] 是这一步看到了什么，或者为什么没看成，[millis] 是用了多久。 */
+data class Step(val stage: Stage, val state: StepState = StepState.WAITING, val note: String? = null, val millis: Long = 0)
 
 /** 一份内容鉴别完的全部结果，还没有存。 */
 class Examined(
@@ -96,16 +96,19 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
         private suspend fun <T : Any> step(stage: Stage, note: (T) -> String?, work: suspend () -> T?): T? {
             if (!stage.runs) return null
             mark(Step(stage, StepState.WORKING))
+            val started = System.nanoTime()
+
+            fun took() = (System.nanoTime() - started) / NANOS
             return try {
                 val found = work()
                 (found as? Reading)?.let(readings::add)
-                mark(Step(stage, StepState.DONE, found?.let(note)))
+                mark(Step(stage, StepState.DONE, found?.let(note), took()))
                 found
             } catch (unreadable: IOException) {
                 if (stage == Stage.FINGERPRINT) throw unreadable
                 val reason = unreadable.message ?: "打不开"
                 readings += Unread(stage, reason)
-                mark(Step(stage, StepState.FAILED, reason))
+                mark(Step(stage, StepState.FAILED, reason, took()))
                 null
             }
         }
@@ -179,7 +182,7 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
             return Seen(text, screens, label?.cards?.first()?.observation ?: if (text.isEmpty()) "画面上没有字" else "认出 ${text.lines().size} 行字，没有这样的提示")
         }
 
-        private suspend fun picture(frames: List<Frame>): Reading = reader.picture(frames.map { it.image }).also { used("picture") }
+        private suspend fun picture(frames: List<Frame>): Reading = reader.picture(frames).also { used("picture") }
 
         private suspend fun sound(): Reading? {
             val recording = specimen.sample?.sound ?: specimen.file?.takeIf { specimen.sample == null }?.let { Sounds.decode(context, it) } ?: return null

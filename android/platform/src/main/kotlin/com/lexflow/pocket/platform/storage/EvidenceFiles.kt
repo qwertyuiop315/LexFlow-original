@@ -59,6 +59,13 @@ class EvidenceFiles(private val directory: File, private val exposed: File, priv
 
     fun read(digest: String): ByteArray = ByteArrayOutputStream().also { copyTo(digest, it) }.toByteArray()
 
+    /** 原来有多大。存盘时每段前面多 4 个字节的长度，段里多 12 字节随机数和 16 字节校验。 */
+    fun size(digest: String): Long {
+        val stored = fileOf(digest).length()
+        val piece = PIECE + OVERHEAD
+        return stored - (stored + piece - 1) / piece * OVERHEAD
+    }
+
     /** 内容和指纹对得上，说明从存进来到现在没有被改过。 */
     fun intact(digest: String): Boolean =
         runCatching {
@@ -114,6 +121,7 @@ class EvidenceFiles(private val directory: File, private val exposed: File, priv
 
     private companion object {
         const val PIECE = 1 shl 20
+        const val OVERHEAD = 4 + 12 + 16
         val DIGEST = Regex("[0-9a-f]{64}")
         val UNSAFE = Regex("""[^\w\u4e00-\u9fff.-]""")
     }

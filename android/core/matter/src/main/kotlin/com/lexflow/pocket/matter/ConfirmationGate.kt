@@ -30,7 +30,7 @@ sealed interface ExternalAction {
     }
 
     /**
-     * 加密移交给电脑上的帮手。[payload] 是真正要加密发出的数据，[content] 是同一份内容的可读版本；
+     * 加密移交给电脑上的工作台。[payload] 是真正要加密发出的数据，[content] 是同一份内容的可读版本；
      * [files] 是用户勾选了要一起交过去的原文件。
      */
     data class HandOff(override val content: String, val payload: String, override val destination: String, val files: List<String> = emptyList()) : ExternalAction

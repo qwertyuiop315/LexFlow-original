@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -29,13 +30,13 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.lexflow.pocket.R
 import com.lexflow.pocket.knowledge.DraftForm
+import com.lexflow.pocket.knowledge.FactField
 import com.lexflow.pocket.knowledge.Position
 import com.lexflow.pocket.knowledge.Tone
-import com.lexflow.pocket.matter.Drafting
-import com.lexflow.pocket.matter.Finding
+import com.lexflow.pocket.matter.Issue
 import com.lexflow.pocket.matter.Severity
+import com.lexflow.pocket.ui.parts.Card
 import com.lexflow.pocket.ui.parts.Choices
-import com.lexflow.pocket.ui.parts.Field
 import com.lexflow.pocket.ui.parts.Hint
 import com.lexflow.pocket.ui.parts.PrimaryButton
 import com.lexflow.pocket.ui.parts.ReasonLine
@@ -49,7 +50,7 @@ class DraftActions(
     val back: () -> Unit,
     val edit: (String) -> Unit,
     val compose: (Tone, List<Position>) -> Unit,
-    val place: (String) -> Unit,
+    val fill: (FactField) -> Unit,
     val polish: () -> Unit,
     val send: () -> Unit,
     val pdf: () -> Unit,
@@ -66,14 +67,12 @@ fun DraftScreen(view: DraftView, actions: DraftActions, canDial: Boolean) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 4.dp), Arrangement.spacedBy(14.dp)) {
             if (view.template.tones.size > 1) Choices(view.template.tones.keys.toList(), draft.tone, Tone::label) { actions.compose(it, view.positions) }
             if (form == DraftForm.DOCUMENT) Positions(view, actions)
-            // 稿子一旦自己动手改过，再改地点会冲掉改动，这一栏就收起来。
-            view.playbook.place?.takeIf { Drafting.needsPlace(view.template) && !draft.editedByUser }?.let { label ->
-                Field(view.matter.place.orEmpty(), label, hint = view.placeFrom?.let { "从「$it」里认出来的，请核对" }, onChange = actions.place)
-            }
-            Editor(draft.text, view.findings, actions.edit)
+            // 稿子一旦自己动手改过，再填会冲掉改动，这一栏就收起来。
+            if (view.missing.isNotEmpty() && !draft.editedByUser) Missing(view.missing, actions.fill)
+            Editor(draft.text, view.issues, actions.edit)
             view.notes.forEach { ReasonLine(it, supports = true) }
-            if (view.findings.isEmpty()) Hint("金额、日期和法条都核对过了，和记录一致")
-            view.findings.distinctBy { it.message }.forEach { Notice(it.message, blocking = it.severity == Severity.MUST_FIX) }
+            if (view.issues.isEmpty()) Hint("金额、日期和法条都核对过了，和记录一致")
+            view.issues.distinctBy { it.message }.forEach { Notice(it.message, blocking = it.severity == Severity.MUST_FIX) }
             if (view.cloud != null) {
                 SecondaryButton(if (view.polishing) "正在改写…" else "请云端润色", enabled = !view.polishing, icon = R.drawable.ic_spark, onClick = actions.polish)
             }
@@ -94,6 +93,17 @@ fun DraftScreen(view: DraftView, actions: DraftActions, canDial: Boolean) {
     }
 }
 
+/** 稿子里要用、还没填的事实。空着也能写，稿子里会留出要补的地方。 */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Missing(facts: List<FactField>, onFill: (FactField) -> Unit) =
+    Card(color = Look.colors.pending.soft) {
+        Text("先填这几项，稿子会更准", color = Look.colors.pending.text, style = Look.text.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            facts.forEach { fact -> SecondaryButton(fact.label, icon = R.drawable.ic_add) { onFill(fact) } }
+        }
+    }
+
 /** 正式文书里提哪些要求。有材料支撑的默认写上。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -112,8 +122,8 @@ private fun Positions(view: DraftView, actions: DraftActions) =
     }
 
 @Composable
-private fun Editor(text: String, findings: List<Finding>, onChange: (String) -> Unit) {
-    val marks = Marks(findings, Look.colors.urgent.soft, Look.colors.pending.soft)
+private fun Editor(text: String, issues: List<Issue>, onChange: (String) -> Unit) {
+    val marks = Marks(issues, Look.colors.urgent.soft, Look.colors.pending.soft)
     OutlinedTextField(
         text,
         onChange,
@@ -132,12 +142,12 @@ private fun Editor(text: String, findings: List<Finding>, onChange: (String) -> 
 }
 
 /** 在稿子里直接标出有问题的字。 */
-private data class Marks(val findings: List<Finding>, val blocking: Color, val warning: Color) : VisualTransformation {
+private data class Marks(val issues: List<Issue>, val blocking: Color, val warning: Color) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val marked =
             buildAnnotatedString {
                 append(text)
-                findings.filter { it.span.end <= text.length }.forEach {
+                issues.filter { it.span.end <= text.length }.forEach {
                     addStyle(SpanStyle(background = if (it.severity == Severity.MUST_FIX) blocking else warning), it.span.start, it.span.end)
                 }
             }

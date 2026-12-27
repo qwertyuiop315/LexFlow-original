@@ -12,8 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.lexflow.pocket.desk.StepButton
 import com.lexflow.pocket.desk.StepText
+import com.lexflow.pocket.matter.Assessment
 import com.lexflow.pocket.matter.Change
 import com.lexflow.pocket.matter.Phase
+import com.lexflow.pocket.model.Verdict
 import com.lexflow.pocket.ui.parts.Card
 import com.lexflow.pocket.ui.parts.Dot
 import com.lexflow.pocket.ui.parts.Hint
@@ -21,6 +23,7 @@ import com.lexflow.pocket.ui.parts.PlainButton
 import com.lexflow.pocket.ui.parts.PrimaryButton
 import com.lexflow.pocket.ui.parts.SecondaryButton
 import com.lexflow.pocket.ui.parts.StickyNote
+import com.lexflow.pocket.ui.parts.toneOf
 import com.lexflow.pocket.ui.theme.Look
 import com.lexflow.pocket.ui.theme.Tone
 
@@ -69,11 +72,11 @@ fun StepNote(step: StepText, modifier: Modifier = Modifier, heading: String? = n
         }
     }
 
+/** 列表标签的颜色：要处理的用红，等着的用蓝，看过的按鉴别结论。 */
 @Composable
-fun toneOf(phase: Phase): Tone =
-    when (phase) {
-        Phase.WAITING -> Look.colors.confirmed
-        Phase.NO_DATE, Phase.DUE_TODAY -> Look.colors.pending
-        Phase.OVERDUE, Phase.WORKING -> Look.colors.urgent
+fun toneOf(assessment: Assessment): Tone =
+    when (assessment.matter.phase) {
+        Phase.LOOKED -> toneOf(assessment.matter.finding?.verdict ?: Verdict.UNCLEAR)
+        Phase.WORKING -> if (assessment.needsYou) Look.colors.urgent else Look.colors.confirmed
         Phase.CLOSED -> Look.colors.idle
     }

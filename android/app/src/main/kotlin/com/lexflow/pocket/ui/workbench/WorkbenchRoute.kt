@@ -1,4 +1,4 @@
-package com.lexflow.pocket.ui.helper
+package com.lexflow.pocket.ui.workbench
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -33,11 +33,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.lexflow.pocket.R
 import com.lexflow.pocket.handoff.AdvicePacket
+import com.lexflow.pocket.handoff.Attachment
 import com.lexflow.pocket.handoff.DraftEdit
 import com.lexflow.pocket.handoff.PackingChoice
 import com.lexflow.pocket.knowledge.KnowledgePack
 import com.lexflow.pocket.matter.ExternalAction
 import com.lexflow.pocket.matter.Matter
+import com.lexflow.pocket.matter.Review
 import com.lexflow.pocket.privacy.AliasBook
 import com.lexflow.pocket.ui.Frame
 import com.lexflow.pocket.ui.Page
@@ -46,6 +48,7 @@ import com.lexflow.pocket.ui.model
 import com.lexflow.pocket.ui.parts.Card
 import com.lexflow.pocket.ui.parts.Choices
 import com.lexflow.pocket.ui.parts.DeleteDialog
+import com.lexflow.pocket.ui.parts.EvidenceCardView
 import com.lexflow.pocket.ui.parts.Hint
 import com.lexflow.pocket.ui.parts.LinkRow
 import com.lexflow.pocket.ui.parts.PlainButton
@@ -54,11 +57,15 @@ import com.lexflow.pocket.ui.parts.SecondaryButton
 import com.lexflow.pocket.ui.parts.Section
 import com.lexflow.pocket.ui.parts.SwitchRow
 import com.lexflow.pocket.ui.parts.TopBar
+import com.lexflow.pocket.ui.parts.VerdictPanel
+import com.lexflow.pocket.ui.parts.iconOf
 import com.lexflow.pocket.ui.theme.Look
+import com.lexflow.pocket.ui.trust.size
+import kotlinx.coroutines.launch
 
 @Composable
-fun HelperRoute(frame: Frame, page: Page.Helper) {
-    val model = model("helper/${page.matter}/${page.code}") { HelperViewModel(frame.graph, page.matter) }
+fun WorkbenchRoute(frame: Frame, page: Page.Workbench) {
+    val model = model("workbench/${page.matter}/${page.code}") { WorkbenchViewModel(frame.graph, page.matter) }
     val state by model.state.collectAsStateWithLifecycle()
     val problem by model.problem.collectAsStateWithLifecycle()
     val stranded by model.stranded.collectAsStateWithLifecycle()
@@ -72,14 +79,14 @@ fun HelperRoute(frame: Frame, page: Page.Helper) {
         }
     }
     Column(Modifier.fillMaxSize()) {
-        TopBar("请人帮忙看看", frame::back)
+        TopBar("交给工作台", frame::back)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 32.dp), Arrangement.spacedBy(18.dp)) {
             when (val current = state) {
                 null -> Unit
-                is HelperState.Scanning -> ScanView(onFound = model::scanned) { pick.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
-                is HelperState.ChooseMatter -> ChooseView(current.matters) { model.choose(current.pairing, it) }
-                is HelperState.Packing -> PackingView(current) { packed = model.pack(current, it) }
-                is HelperState.Waiting -> {
+                is WorkbenchState.Scanning -> ScanView(onFound = model::scanned) { pick.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
+                is WorkbenchState.ChooseMatter -> ChooseView(current.matters) { model.choose(current.pairing, it) }
+                is WorkbenchState.Packing -> PackingView(current) { packed = model.pack(current, it) }
+                is WorkbenchState.Waiting -> {
                     val owner = LocalLifecycleOwner.current
                     LaunchedEffect(current.ticket.confirmed) { if (current.ticket.confirmed) owner.repeatOnLifecycle(Lifecycle.State.STARTED) { model.poll() } }
                     WaitingView(current, frame.graph.desk.pack, onMatch = model::codesMatch, onAccept = model::accept, onLaw = { frame.go(Page.Article(it)) }) { model.close(frame::back) }
@@ -87,9 +94,9 @@ fun HelperRoute(frame: Frame, page: Page.Helper) {
             }
         }
     }
-    val packing = state as? HelperState.Packing
+    val packing = state as? WorkbenchState.Packing
     packed?.let { (action, aliases) ->
-        ConfirmSheet(frame, action, onDismiss = { packed = null }) { approval ->
+        ConfirmSheet(frame.graph, action, onDismiss = { packed = null }) { approval ->
             packed = null
             packing?.let { model.deliver(approval, it, aliases) }
         }
@@ -110,43 +117,57 @@ private fun ScanView(onFound: (String) -> Unit, onPicture: () -> Unit) {
     val context = LocalContext.current
     var allowed by remember { mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
     val ask = rememberLauncherForActivityResult(RequestPermission()) { allowed = it }
-    Text("请帮手在电脑上打开 LexFlow 的「接手一件事」，扫一下屏幕上的二维码", style = Look.text.bodyLarge)
+    Text("工作台能在电脑上用更多模型重看原文件，并由懂行的人给出意见", style = Look.text.bodyLarge)
+    Hint("在电脑上打开 LexFlow 的「接手一件事」，扫一下屏幕上的二维码")
     if (allowed) {
         QrScanner(Modifier.fillMaxWidth().aspectRatio(1f).clip(Look.shapes.large), onFound)
     } else {
         PrimaryButton("打开相机扫码", Modifier.fillMaxWidth(), icon = R.drawable.ic_scan) { ask.launch(Manifest.permission.CAMERA) }
     }
     SecondaryButton("从相册选二维码", Modifier.fillMaxWidth(), icon = R.drawable.ic_image, onClick = onPicture)
-    Hint("帮手可以是懂一点的同学、社区志愿者或者法律援助的老师。帮手看到的是换过代号的内容，不知道具体是谁。")
+    Hint("接手的可以是你信得过的律师、法律援助或者学校法律诊所的老师。对方看到的称呼和号码都换过代号。")
 }
 
 @Composable
 private fun ChooseView(matters: List<Matter>, onChoose: (Matter) -> Unit) =
-    Section("要请人看哪件事？") {
+    Section("要交哪件事？") {
         if (matters.isEmpty()) Hint("还没有在办的事")
-        matters.forEach { LinkRow(R.drawable.ic_laptop, "${it.counterpart} · ${it.title}", it.outstanding?.toString()) { onChoose(it) } }
+        matters.forEach { LinkRow(iconOf(it.finding?.evidence?.inspection?.media), it.title, it.finding?.verdict?.label) { onChoose(it) } }
     }
 
-private val ASKS = listOf("稿子这样写行不行？", "材料还缺什么？", "下一步该怎么走？")
+private val ASKS = listOf("请复核是不是 AI 做的", "材料还缺什么？", "稿子这样写行不行？", "下一步该怎么走？")
 
 @Composable
-fun PackingView(state: HelperState.Packing, onPack: (PackingChoice) -> Unit) {
+fun PackingView(state: WorkbenchState.Packing, onPack: (PackingChoice) -> Unit) {
     var ask by rememberSaveable { mutableStateOf(ASKS.first()) }
     var drafts by rememberSaveable { mutableStateOf(true) }
     var texts by rememberSaveable { mutableStateOf(false) }
-    Section("想请帮手看什么？") { Choices(ASKS, ask, { it }) { ask = it } }
+    val originals = remember { mutableStateMapOf<String, Attachment>() }
+    val matter = state.assessment.matter
+    Section("想请对方看什么？") { Choices(ASKS, ask, { it }) { ask = it } }
     Section("带上哪些内容") {
         Card {
-            Hint("一定会带上：事情经过、证据拼图、还没确认的问题")
-            if (state.assessment.matter.drafts.isNotEmpty()) SwitchRow("写好的稿子", "帮手可以直接在上面改", drafts) { drafts = it }
-            SwitchRow("截图里认出的文字", "原图不会发出去", texts) { texts = it }
+            Hint("一定会带上：手机初查的结果和文件指纹、事情经过、证据拼图、还没确认的问题")
+            if (matter.drafts.isNotEmpty()) SwitchRow("写好的稿子", "对方可以直接在上面改", drafts) { drafts = it }
+            SwitchRow("认出的文字", "画面上的字、聊天内容，称呼和号码换成代号", texts) { texts = it }
         }
     }
-    PrimaryButton("先看看会发出什么", Modifier.fillMaxWidth()) { onPack(PackingChoice(texts, drafts, ask)) }
+    if (state.originals.isNotEmpty()) {
+        Section("要不要连同原文件") {
+            Hint("默认不带。带上原文件，工作台才能重新鉴别；它会先在手机上加密，只有那台电脑打得开，结束或过三天就删")
+            Card {
+                state.originals.forEach { (id, attachment) ->
+                    val title = matter.evidence.first { it.id == id }.title
+                    SwitchRow(title, size(attachment.bytes), id in originals) { on -> if (on) originals[id] = attachment else originals -= id }
+                }
+            }
+        }
+    }
+    PrimaryButton("先看看会发出什么", Modifier.fillMaxWidth()) { onPack(PackingChoice(texts, drafts, originals.toMap(), ask)) }
 }
 
 @Composable
-fun WaitingView(state: HelperState.Waiting, pack: KnowledgePack, onMatch: () -> Unit, onAccept: (DraftEdit) -> Unit, onLaw: (String) -> Unit, onClose: () -> Unit) {
+fun WaitingView(state: WorkbenchState.Waiting, pack: KnowledgePack, onMatch: () -> Unit, onAccept: (DraftEdit) -> Unit, onLaw: (String) -> Unit, onClose: () -> Unit) {
     if (!state.ticket.confirmed) {
         Card(color = Look.colors.pending.soft, padding = 20.dp) {
             Text("电脑上显示的是这四位数吗？", color = Look.colors.pending.text, style = Look.text.titleMedium)
@@ -161,21 +182,22 @@ fun WaitingView(state: HelperState.Waiting, pack: KnowledgePack, onMatch: () -> 
     val ended = state.link == Link.ENDED
     if (ended || advice.isEmpty()) {
         Card {
-            Text(if (ended) "这次移交已经结束了" else "已经交过去了，等帮手的意见", style = Look.text.titleMedium)
-            Hint(if (ended) "帮手那边点了结束，或者过了三天。服务器上的内容已经删掉，收到过的意见还在手机上。" else "这个页面开着时会自动取回。可以先离开，回来再看。")
+            Text(if (ended) "这次移交已经结束了" else "已经交过去了，等对方的意见", style = Look.text.titleMedium)
+            Hint(if (ended) "对方点了结束，或者过了三天。服务器上的内容已经删掉，收到过的意见还在手机上。" else "这个页面开着时会自动取回。可以先离开，回来再看。")
         }
     }
     if (state.link == Link.LOST) Hint("暂时连不上服务器，连上了会接着取。")
-    advice.forEach { AdviceView(it, pack, onAccept, onLaw) }
+    advice.forEach { AdviceView(it, state.matter, pack, onAccept, onLaw) }
     SecondaryButton(if (ended) "看完了，收起来" else "不用再看了，删掉中转的内容", Modifier.fillMaxWidth(), onClick = onClose)
 }
 
 @Composable
-private fun AdviceView(advice: AdvicePacket, pack: KnowledgePack, onAccept: (DraftEdit) -> Unit, onLaw: (String) -> Unit) =
+private fun AdviceView(advice: AdvicePacket, matter: Matter?, pack: KnowledgePack, onAccept: (DraftEdit) -> Unit, onLaw: (String) -> Unit) =
     Card {
-        Text("帮手的意见", style = Look.text.titleLarge)
+        Text("工作台的意见", style = Look.text.titleLarge)
+        advice.reviews.forEach { ReviewView(it, matter) }
         if (advice.comment.isNotBlank()) Text(advice.comment, style = Look.text.bodyLarge)
-        // 帮手引用的条文也要在法规库里查得到，查不到的不显示成依据。
+        // 对方引用的条文也要在法规库里查得到，查不到的不显示成依据。
         advice.laws.forEach { id -> pack.article(id)?.let { LinkRow(R.drawable.ic_book, pack.cite(id).orEmpty(), it.plain) { onLaw(id) } } }
         if (advice.evidenceRequests.isNotEmpty()) Hint("建议再补：${advice.evidenceRequests.joinToString("、")}")
         advice.draftEdits.forEach { edit ->
@@ -185,3 +207,14 @@ private fun AdviceView(advice: AdvicePacket, pack: KnowledgePack, onAccept: (Dra
             SecondaryButton("用这一版") { onAccept(edit) }
         }
     }
+
+/** 工作台重看原文件的结果，和手机初查的摆在一起。结论不一样时尤其要看清楚。 */
+@Composable
+private fun ReviewView(review: Review, matter: Matter?) {
+    val evidence = matter?.evidence?.find { it.id == review.material }
+    val before = evidence?.inspection?.verdict
+    Hint(listOfNotNull(evidence?.title, before?.let { "手机初查：${it.label}" }).joinToString(" · "))
+    VerdictPanel(review.verdict, from = "工作台复核")
+    review.cards.forEach { EvidenceCardView(it) }
+    review.note?.takeIf(String::isNotBlank)?.let { Text(it, style = Look.text.bodyMedium) }
+}

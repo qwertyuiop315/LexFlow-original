@@ -2,17 +2,22 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- 只在移交给帮手、云端润色、更新法规库时联网，这三件事都要用户点了才做。 -->
+    <!-- 只在交给工作台、云端润色、更新法规库时联网，这三件事都要用户点了才做。 -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- 只有打开「截图后提醒我留底」才会申请。 -->
+    <!-- 只有打开「替我留意新截图」才会申请。 -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-    <!-- 只有扫帮手的二维码时才会申请。 -->
+    <!-- 点「看看这个」时取几秒屏幕上的画面和声音。每次都要用户在系统窗口里同意；录音权限不给也行，那就只看画面。 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- 只有扫工作台的二维码时才会申请。 -->
     <uses-permission android:name="android.permission.CAMERA" />
 
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <application
         android:name=".PocketApp"
@@ -35,7 +40,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- 用系统相机扫帮手的二维码，也能直接进来。 -->
+            <!-- 用系统相机扫工作台的二维码，也能直接进来。 -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -45,53 +50,57 @@
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
 
-        <!-- 留底页浮在聊天应用上面，处理完就回到原来的界面。 -->
+        <!-- 送检结果浮在原来的应用上面，看完就回到原来的界面。 -->
         <activity
-            android:name=".capture.CaptureActivity"
+            android:name=".check.CheckActivity"
             android:excludeFromRecents="true"
             android:exported="true"
-            android:label="@string/capture_label"
+            android:label="@string/check_label"
             android:taskAffinity=""
             android:theme="@style/Theme.Pocket.Floating"
             android:windowSoftInputMode="adjustResize">
-            <intent-filter android:label="@string/capture_label">
+            <intent-filter android:label="@string/check_label">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="audio/*" />
                 <data android:mimeType="text/plain" />
-                <data android:mimeType="application/zip" />
             </intent-filter>
-            <intent-filter android:label="@string/capture_label">
+            <intent-filter android:label="@string/check_label">
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="audio/*" />
             </intent-filter>
-            <intent-filter android:label="@string/capture_label">
+            <intent-filter android:label="@string/check_label">
                 <action android:name="android.intent.action.PROCESS_TEXT" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
 
+        <!-- 只用来弹出系统的同意窗口，自己没有界面。 -->
+        <activity
+            android:name=".entry.SampleActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Pocket.Floating" />
         <service
-            android:name=".entry.CaptureTile"
+            android:name=".entry.SampleService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+
+        <service
+            android:name=".entry.CheckTile"
             android:exported="true"
             android:icon="@drawable/ic_tile"
             android:label="@string/tile_label"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
-        </service>
-
-        <!-- 系统要求在设置里单独授权，应用内也默认关闭。 -->
-        <service
-            android:name=".entry.MessageWatcher"
-            android:exported="false"
-            android:label="@string/watcher_label"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
 
