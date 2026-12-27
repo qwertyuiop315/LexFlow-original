@@ -23,6 +23,7 @@ internal object Jpeg {
             (0xE0..0xEF).associateWith { "APP${it - 0xE0}" } +
             mapOf(0xC4 to "DHT", 0xCC to "DAC", 0xD8 to "SOI", 0xD9 to "EOI", 0xDA to "SOS", 0xDB to "DQT", 0xDD to "DRI", 0xFE to "COM")
 
+    /** SOS 一直算到扫描结束，里面的重启标记再各列一段、只占两个字节，和官方工具的写法一样。 */
     fun blocks(source: ByteSource): Sequence<Block> =
         sequence {
             var at = 0L
@@ -36,21 +37,26 @@ internal object Jpeg {
                 }
                 val name = NAMES[code] ?: throw BadFile("不认识的标记")
                 val body = at + 2 + if (code in 0xD0..0xD9) 0 else source.cursor(at + 2, 2).u16()
-                val end = if (name == "SOS") nextMarker(source, body) else body
+                val restarts = mutableListOf<Block>()
+                val end = if (name == "SOS") nextMarker(source, body, restarts) else body
                 yield(Block(name, at, end - at))
+                yieldAll(restarts)
                 if (name == "EOI") return@sequence
                 at = end
             }
         }
 
     /** 图像数据没有写长度，只能找下一个标记。0xFF 后面是 0 或重启标记（D0 到 D7）的仍是图像数据。 */
-    private fun nextMarker(source: ByteSource, from: Long): Long {
+    private fun nextMarker(source: ByteSource, from: Long, restarts: MutableList<Block>): Long {
         var at = from
         while (at + 1 < source.size) {
             val chunk = source.read(at, minOf(64L shl 10, source.size - at).toInt())
             for (i in 0 until chunk.size - 1) {
                 val next = chunk[i + 1].toInt() and 0xFF
-                if (chunk[i].toInt() == -1 && next != 0 && next !in 0xD0..0xD7) return at + i
+                if (chunk[i].toInt() != -1 || next == 0) continue
+                if (next !in 0xD0..0xD7) return at + i
+                restarts += Block(NAMES.getValue(next), at + i, 2)
+                if (restarts.size > MOST_RESTARTS) throw BadFile("重启标记太多")
             }
             at += chunk.size - 1
         }
@@ -108,4 +114,5 @@ internal object Jpeg {
     }
 
     private const val GUID = 32
+    private const val MOST_RESTARTS = 200_000
 }
