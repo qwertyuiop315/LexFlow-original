@@ -42,7 +42,8 @@ markers = ["network: 需要连接真实外部服务，默认不运行"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["alembic/versions"]
+# 迁移文件是历史记录，models/aigc 里是随模型附带的第三方说明，都保持原样。
+extend-exclude = ["alembic/versions", "models/aigc"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "C4", "PIE", "SIM"]
