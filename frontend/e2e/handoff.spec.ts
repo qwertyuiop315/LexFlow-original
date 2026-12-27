@@ -1,8 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import jsQR from "jsqr";
 import { LIKENESS_CASE } from "./likeness-case";
 import { Phone } from "./phone";
+import { scan } from "./qr";
 
 const [draft] = LIKENESS_CASE.drafts;
 const [video] = LIKENESS_CASE.materials;
@@ -21,7 +21,7 @@ async function handOver(page: Page, request: APIRequestContext, packet = LIKENES
   const server = (await opening).url().replace("/pocket/handoffs", "");
   await page.getByLabel("手机会连到这个地址").fill(server);
 
-  const link = await scan(page);
+  const link = Phone.read(await scan(page));
   expect(link.s).toBe(server);
   const phone = new Phone(link.i, link.k);
   const url = `${link.s}/pocket/handoffs/${link.i}`;
@@ -45,23 +45,6 @@ async function handOver(page: Page, request: APIRequestContext, packet = LIKENES
     },
     end: () => request.delete(url, { headers }),
   };
-}
-
-async function scan(page: Page) {
-  const picture = await page.locator(".hf-qr").screenshot();
-  // 每个点只传一个字：黑白就够认了，把六十多万个数字传回来要好几秒。
-  const dots = await page.evaluate(async (png) => {
-    const image = new Image();
-    image.src = `data:image/png;base64,${png}`;
-    await image.decode();
-    const pen = Object.assign(document.createElement("canvas"), { width: 400, height: 400 }).getContext("2d")!;
-    pen.drawImage(image, 0, 0, 400, 400);
-    return Array.from(new Uint32Array(pen.getImageData(0, 0, 400, 400).data.buffer), (pixel) => (pixel & 255) > 127 ? "1" : "0").join("");
-  }, picture.toString("base64"));
-  const pixels = Uint32Array.from(dots, (dot) => dot === "1" ? 0xffffffff : 0xff000000);
-  const code = jsQR(new Uint8ClampedArray(pixels.buffer), 400, 400);
-  expect(code, "屏幕上的二维码要认得出来").not.toBeNull();
-  return Phone.read(code!.data);
 }
 
 async function openMaterials(page: Page, phone: Phone) {
