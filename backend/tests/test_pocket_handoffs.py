@@ -7,8 +7,10 @@ import logging
 import os
 import re
 import time
+import traceback
 from collections.abc import Awaitable, Callable
 from datetime import datetime, timedelta
+from types import SimpleNamespace
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
@@ -19,7 +21,7 @@ from sqlalchemy.exc import IntegrityError
 import main as mounted
 from app.api.pocket import MAX_BODY_BYTES
 from app.clock import utc_now
-from app.database import SessionLocal
+from app.database import SessionLocal, drop_row_from_error
 from app.main import app
 from app.models import PocketAdvice, PocketHandoff
 from app.services.pocket import handoffs, network
@@ -384,12 +386,19 @@ def test_lan_address_must_really_answer(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 def test_database_errors_do_not_carry_ciphertext() -> None:
-    """数据库出错时，报错会连同语句写进日志。"""
+    """数据库出错时，整段报错都会写进日志。"""
     ciphertext = sealed()["ciphertext"]
     with SessionLocal() as db, pytest.raises(IntegrityError) as caught:
         db.add(PocketAdvice(session=None, nonce="n", ciphertext=ciphertext))
         db.flush()
-    assert ciphertext[:20] not in str(caught.value)
+    assert ciphertext[:20] not in "".join(traceback.format_exception(caught.value))
+
+
+def test_postgres_errors_do_not_list_the_row() -> None:
+    """只有 PostgreSQL 会在 DETAIL 里列出出错那一行；这里用的是 SQLite，所以直接试那个钩子。"""
+    error = Exception("null value in column\nDETAIL:  Failing row contains (密文).\n")
+    drop_row_from_error(SimpleNamespace(original_exception=error, sqlalchemy_exception=None))
+    assert str(error) == "null value in column"
 
 
 def test_access_log_keeps_only_six_characters_of_the_session(

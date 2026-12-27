@@ -2,7 +2,8 @@ import os
 from collections.abc import Mapping
 from pathlib import Path
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
+from sqlalchemy.engine import ExceptionContext
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -44,6 +45,16 @@ if DATABASE_URL.startswith("sqlite"):
     engine_options["connect_args"] = {"check_same_thread": False}
 
 engine = create_engine(DATABASE_URL, **engine_options)
+
+
+@event.listens_for(engine, "handle_error")
+def drop_row_from_error(context: ExceptionContext) -> None:
+    """PostgreSQL 还会在报错的 DETAIL 里列出出错那一行的内容，也要去掉。"""
+    for error in (context.original_exception, context.sqlalchemy_exception):
+        if error and "\nDETAIL:" in str(error):
+            error.args = (str(error).split("\nDETAIL:")[0],)
+
+
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
