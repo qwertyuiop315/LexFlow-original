@@ -130,7 +130,7 @@ LEXFLOW_SEED_DEMO=true ALLOW_LOCAL_AI_FALLBACK=true \
   uv run uvicorn app.main:app --reload --port 8000
 ```
 
-`alembic upgrade head` 会创建或升级数据库结构。当前仓库的 migration head 与应用要求均为 `0017_evidence_artifacts`。所有环境的 schema 都只由 Alembic 管理；应用本身不会执行 `create_all()`、动态补字段或隐式迁移。Uvicorn 启动时会检查 `alembic_version`，数据库 revision 不符合要求时会拒绝启动，因此必须先完成迁移，再启动应用。Render 的 Docker 启动命令会先显式执行 `alembic upgrade head`。
+`alembic upgrade head` 会创建或升级数据库结构。当前仓库的 migration head 与应用要求均为 `0018_pocket_handoffs`。所有环境的 schema 都只由 Alembic 管理；应用本身不会执行 `create_all()`、动态补字段或隐式迁移。Uvicorn 启动时会检查 `alembic_version`，数据库 revision 不符合要求时会拒绝启动，因此必须先完成迁移，再启动应用。Render 的 Docker 启动命令会先显式执行 `alembic upgrade head`。
 
 全新迁移后的数据库默认保持为空。只有显式设置 `LEXFLOW_SEED_DEMO=true` 时，应用启动才会尝试写入 Demo fixture；生产环境应保持未设置或设为 `false`。
 
@@ -250,7 +250,7 @@ alembic -c alembic.ini upgrade head
 alembic -c alembic.ini current
 ```
 
-当前代码预期 `current` 返回 `0017_evidence_artifacts (head)`。该值必须与启动检查 `backend/app/services/startup_checks.py` 里的 `EXPECTED_ALEMBIC_REVISION` 一致。
+当前代码预期 `current` 返回 `0018_pocket_handoffs (head)`。该值必须与启动检查 `backend/app/services/startup_checks.py` 里的 `EXPECTED_ALEMBIC_REVISION` 一致。
 
 已有 MVP 1 SQLite 数据库必须先停止后端并备份：
 

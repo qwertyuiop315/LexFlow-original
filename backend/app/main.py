@@ -36,6 +36,7 @@ from .api import (
     local_vision,
     memory_candidates,
     memory_library,
+    pocket,
     reasoning,
     redactions,
     system,
@@ -82,6 +83,7 @@ ROUTE_MODULES = (
     memory_library,
     legal_research,
     case_history,
+    pocket,
 )
 
 
@@ -128,6 +130,9 @@ app.add_middleware(
 def opens_without_token(request: Request) -> bool:
     # 整个应用挂在 /api 下运行时，路径前面多一段，去掉再比。
     path = request.url.path.removeprefix(request.scope.get("root_path", ""))
+    if path.startswith("/pocket/"):
+        # 手机没有口令，靠会话号和令牌；只有电脑上建移交要口令。
+        return path != "/pocket/handoffs"
     return path in PUBLIC_PATHS
 
 
