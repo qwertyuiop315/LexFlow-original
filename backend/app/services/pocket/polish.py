@@ -103,7 +103,8 @@ def polish(request: PolishRequest, caller: str) -> Polished:
         polished, _ = _review(request.text, _ask(messages))
     if not polished:
         raise HTTPException(
-            502, "云端改的稿子动了金额、日期、法条或人名，没有采用。请再试一次，或者自己改。"
+            502,
+            "云端改的稿子和原文对不上（金额、日期、法条、人名不能动），没有采用。请再试一次，或者自己改。",
         )
     return polished
 

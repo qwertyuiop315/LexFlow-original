@@ -120,12 +120,12 @@ Database = Annotated[Session, Depends(get_db)]
 def open_handoff(request: Request, hops: Hops, db: Database) -> HandoffOpened:
     """电脑建一次移交。"""
     handoff, desktop_token = handoffs.open_handoff(db)
-    _, port = request.scope["server"]
+    server = request.scope.get("server")  # 有的托管平台不提供
     return HandoffOpened(
         session=handoff.session,
         expires_at=handoff.expires_at.replace(tzinfo=UTC),
         desktop_token=desktop_token,
-        addresses=network.lan_addresses(hops, port),
+        addresses=network.lan_addresses(hops, server[1]) if server else [],
     )
 
 

@@ -348,11 +348,11 @@ def test_only_opening_a_handoff_needs_the_workspace_password(
 # ---- 局域网地址 ----
 
 
-def visitor(host: str) -> TestClient:
+def visitor(host: str, **scene: object) -> TestClient:
     """从指定地址直接连过来的人。"""
 
     async def connected(scope: dict, receive: Callable, send: Callable) -> Awaitable[None]:
-        return await app({**scope, "client": (host, 50000)}, receive, send)
+        return await app({**scope, "client": (host, 50000), **scene}, receive, send)
 
     return TestClient(connected)
 
@@ -402,6 +402,11 @@ def test_lan_address_must_really_answer(monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setattr(network.socket, "create_connection", connect)
     assert network.lan_addresses(["127.0.0.1"], 8000) == ["http://192.168.1.5:8000"]
     assert network.lan_addresses(["127.0.0.1"], 8001) == []
+
+
+def test_opening_works_when_the_host_does_not_tell_its_port() -> None:
+    opened = visitor("127.0.0.1", server=None).post("/pocket/handoffs")
+    assert (opened.status_code, opened.json()["addresses"]) == (201, [])
 
 
 # ---- 日志 ----
