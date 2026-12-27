@@ -38,7 +38,8 @@ def resolve_database_url(environment: Mapping[str, str] | None = None) -> str:
 
 DATABASE_URL = resolve_database_url()
 
-engine_options = {"pool_pre_ping": True}
+# 报错会连同语句一起写进日志；语句里的值可能是案情、密文或令牌指纹，不能带出去。
+engine_options = {"pool_pre_ping": True, "hide_parameters": True}
 if DATABASE_URL.startswith("sqlite"):
     engine_options["connect_args"] = {"check_same_thread": False}
 

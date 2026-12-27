@@ -14,6 +14,7 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import IntegrityError
 
 import main as mounted
 from app.api.pocket import MAX_BODY_BYTES
@@ -373,6 +374,15 @@ def test_lan_address_must_really_answer(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 # ---- 日志 ----
+
+
+def test_database_errors_do_not_carry_ciphertext() -> None:
+    """数据库出错时，报错会连同语句写进日志。"""
+    ciphertext = sealed()["ciphertext"]
+    with SessionLocal() as db, pytest.raises(IntegrityError) as caught:
+        db.add(PocketAdvice(session=None, nonce="n", ciphertext=ciphertext))
+        db.flush()
+    assert ciphertext[:20] not in str(caught.value)
 
 
 def test_access_log_keeps_only_six_characters_of_the_session(
