@@ -213,6 +213,7 @@
       "id": "poster",
       "label": "发布者的账号",
       "kind": "text",
+      "holds": "person",
       "why": "有些账号会改名，要记下名称和编号",
       "hint": "写账号名和主页上的编号"
     },
@@ -220,6 +221,7 @@
       "id": "real_name",
       "label": "对方的姓名或单位全称",
       "kind": "text",
+      "holds": "person",
       "why": "起诉时被告要写清是谁",
       "hint": "店铺的营业执照上有单位全称"
     },

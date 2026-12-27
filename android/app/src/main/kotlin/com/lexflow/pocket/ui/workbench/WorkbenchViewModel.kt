@@ -19,12 +19,14 @@ import com.lexflow.pocket.matter.ExternalAction
 import com.lexflow.pocket.matter.Matter
 import com.lexflow.pocket.matter.MatterEvent
 import com.lexflow.pocket.matter.Review
+import com.lexflow.pocket.matter.privateWords
 import com.lexflow.pocket.matter.readable
 import com.lexflow.pocket.model.Media
 import com.lexflow.pocket.platform.net.HandoffTicket
 import com.lexflow.pocket.platform.net.ServerException
 import com.lexflow.pocket.platform.reading.Images
 import com.lexflow.pocket.privacy.AliasBook
+import com.lexflow.pocket.privacy.SensitiveKind
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -44,7 +46,8 @@ sealed interface WorkbenchState {
     /** 从系统相机扫码进来，还不知道要交哪件事。 */
     data class ChooseMatter(val pairing: Pairing, val matters: List<Matter>) : WorkbenchState
 
-    data class Packing(val pairing: Pairing, val assessment: Assessment, val originals: Map<String, Attachment>) : WorkbenchState
+    /** [known] 是光看写法认不出来、要换成代号的内容。 */
+    data class Packing(val pairing: Pairing, val assessment: Assessment, val originals: Map<String, Attachment>, val known: Map<String, SensitiveKind>) : WorkbenchState
 
     /** 已经交出去了，等意见。 */
     data class Waiting(val ticket: HandoffTicket, val matter: Matter?, val link: Link = Link.OPEN, val sending: Boolean = false) : WorkbenchState
@@ -66,7 +69,7 @@ class WorkbenchViewModel(private val graph: Graph, private var matter: String?) 
     val state: StateFlow<WorkbenchState?> = current.asStateFlow()
     val problem = MutableStateFlow<String?>(null)
 
-    /** 取意见和传文件都会改存根，一次只做一样，免得后写的把先写的盖掉。 */
+    /** 取意见和传文件都会改页面，一次只做一样，免得后写的把先写的盖掉。 */
     private val turn = Mutex()
 
     /** 想结束却连不上服务器，要不要先在手机上结束，由用户定。 */
@@ -77,6 +80,7 @@ class WorkbenchViewModel(private val graph: Graph, private var matter: String?) 
         viewModelScope.launch {
             val ticket = matter?.let { graph.handoff.ticket(it) }
             current.value = if (ticket != null) waiting(ticket) else WorkbenchState.Scanning
+            if (ticket != null && code != null) problem.value = UNFINISHED
             code?.let(::scanned)
         }
     }
@@ -100,8 +104,23 @@ class WorkbenchViewModel(private val graph: Graph, private var matter: String?) 
     }
 
     private suspend fun next(pairing: Pairing) {
+        if (matter?.let { resumed(it) } == true) return
         val assessment = matter?.let { graph.desk.assess(it) }
-        current.value = if (assessment != null) WorkbenchState.Packing(pairing, assessment, originals(assessment.matter)) else WorkbenchState.ChooseMatter(pairing, graph.desk.matters().filter { it.outcome == null })
+        current.value =
+            if (assessment != null) {
+                val known = assessment.matter.privateWords(assessment.playbook, graph.settings.current().author)
+                WorkbenchState.Packing(pairing, assessment, originals(assessment.matter), known)
+            } else {
+                WorkbenchState.ChooseMatter(pairing, graph.desk.matters().filter { it.outcome == null })
+            }
+    }
+
+    /** 上次交出去的还没结束，就回到那一次。再交一遍会盖掉它的钥匙，那边的意见就解不开了。 */
+    private suspend fun resumed(matter: String): Boolean {
+        val ticket = graph.handoff.ticket(matter) ?: return false
+        problem.value = UNFINISHED
+        current.value = waiting(ticket)
+        return true
     }
 
     fun choose(pairing: Pairing, chosen: Matter) {
@@ -112,10 +131,7 @@ class WorkbenchViewModel(private val graph: Graph, private var matter: String?) 
     /** 整理出要交的内容。代号对照表留在手机上。 */
     fun pack(state: WorkbenchState.Packing, choice: PackingChoice): Pair<ExternalAction.HandOff, AliasBook> {
         val aliases = AliasBook()
-        val matter = state.assessment.matter
-        val other = matter.counterpart
-        val names = listOfNotNull(other, other?.takeIf { it.length > 2 }?.takeLast(2))
-        val packet = CasePacker(aliases, names).pack(state.assessment, choice)
+        val packet = CasePacker(aliases, state.known).pack(state.assessment, choice)
         return ExternalAction.HandOff(packet.readable(), Packets.encode(packet).decodeToString(), "工作台（${state.pairing.server.url}）", choice.attachments.keys.toList()) to aliases
     }
 
@@ -123,6 +139,7 @@ class WorkbenchViewModel(private val graph: Graph, private var matter: String?) 
         viewModelScope.launch {
             try {
                 val matter = state.assessment.matter.id
+                if (resumed(matter)) return@launch
                 val ticket =
                     toTheEnd {
                         graph.handoff.deliver(approval, state.pairing, matter, aliases)?.also {
@@ -143,7 +160,15 @@ class WorkbenchViewModel(private val graph: Graph, private var matter: String?) 
     /** 两边的四位数一样，原文件这时才开始传。 */
     fun codesMatch() {
         viewModelScope.launch {
-            turn.withLock { (current.value as? WorkbenchState.Waiting)?.let { current.value = it.copy(ticket = graph.handoff.matched(it.ticket)) } }
+            turn.withLock {
+                val waiting = current.value as? WorkbenchState.Waiting ?: return@withLock
+                current.value =
+                    try {
+                        waiting.copy(ticket = graph.handoff.matched(waiting.ticket))
+                    } catch (_: ServerException) {
+                        waiting.copy(link = Link.ENDED)
+                    }
+            }
             send()
         }
     }
@@ -191,9 +216,10 @@ class WorkbenchViewModel(private val graph: Graph, private var matter: String?) 
     /** 新到的意见记进这件事的经过。 */
     private suspend fun collect(ticket: HandoffTicket): HandoffTicket =
         toTheEnd {
-            graph.handoff.collect(ticket).also { latest ->
-                val events = latest.advice.drop(ticket.advice.size).map { MatterEvent.AdviceReceived("工作台", it.comment, it.laws, accepted(ticket.matter, it.reviews)) }
+            graph.handoff.collect(ticket).run {
+                val events = fresh.map { MatterEvent.AdviceReceived("工作台", it.comment, it.laws, accepted(ticket.matter, it.reviews)) }
                 if (events.isNotEmpty()) graph.desk.record(ticket.matter, *events.toTypedArray())
+                this.ticket
             }
         }
 
@@ -262,6 +288,7 @@ class WorkbenchViewModel(private val graph: Graph, private var matter: String?) 
     }
 
     private companion object {
+        const val UNFINISHED = "这件事上次交出去的还没结束。要换一台电脑，先在这里结束这一次"
         const val POLL_MILLIS = 5_000L
 
         /** 和服务器收的上限一样。 */

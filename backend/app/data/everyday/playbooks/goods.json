@@ -218,6 +218,7 @@
       "id": "endorser",
       "label": "宣传里是谁在推荐",
       "kind": "text",
+      "holds": "person",
       "why": "要去本人那里核实，举报时也要写"
     },
     {

@@ -2,6 +2,7 @@ package com.lexflow.pocket.handoff
 
 import java.math.BigInteger
 import java.security.AlgorithmParameters
+import java.security.GeneralSecurityException
 import java.security.KeyFactory
 import java.security.KeyPair
 import java.security.KeyPairGenerator
@@ -13,7 +14,6 @@ import java.security.spec.ECParameterSpec
 import java.security.spec.ECPoint
 import java.security.spec.ECPublicKeySpec
 import java.util.Base64
-import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyAgreement
 import javax.crypto.Mac
@@ -51,7 +51,10 @@ class SealedChannel private constructor(private val session: String, secret: Byt
     fun open(direction: Direction, sealed: Sealed): ByteArray =
         try {
             cipher(Cipher.DECRYPT_MODE, direction, decode(sealed.nonce)).doFinal(decode(sealed.ciphertext))
-        } catch (_: AEADBadTagException) {
+        } catch (_: GeneralSecurityException) {
+            throw TamperedException()
+        } catch (_: IllegalArgumentException) {
+            // 连编码都不对。
             throw TamperedException()
         }
 

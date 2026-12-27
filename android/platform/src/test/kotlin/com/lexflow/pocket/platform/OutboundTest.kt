@@ -7,6 +7,7 @@ import com.lexflow.pocket.handoff.Pairing
 import com.lexflow.pocket.handoff.Sealed
 import com.lexflow.pocket.handoff.SealedChannel
 import com.lexflow.pocket.handoff.ServerAddress
+import com.lexflow.pocket.handoff.TamperedException
 import com.lexflow.pocket.matter.Approval
 import com.lexflow.pocket.matter.ConfirmationGate
 import com.lexflow.pocket.matter.ExternalAction
@@ -21,6 +22,7 @@ import com.lexflow.pocket.platform.storage.OutboundLedger
 import com.lexflow.pocket.platform.storage.PocketDatabase
 import com.lexflow.pocket.platform.storage.SecretBox
 import com.lexflow.pocket.privacy.AliasBook
+import java.security.KeyPair
 import java.time.Instant
 import java.time.LocalDate
 import javax.crypto.spec.SecretKeySpec
@@ -122,7 +124,7 @@ class OutboundTest {
 
             val advice = channel.seal(Direction.TO_PHONE, """{"comment":"请【自然人_001】先通知平台"}""".toByteArray())
             server.enqueue(MockResponse.Builder().body("""{"advice":[${Json.encodeToString(Sealed.serializer(), advice)}]}""").build())
-            assertEquals("请林小雨先通知平台", desk.collect(checkNotNull(desk.ticket("m1"))).advice.single().comment)
+            assertEquals("请林小雨先通知平台", desk.collect(checkNotNull(desk.ticket("m1"))).ticket.advice.single().comment)
             assertEquals("Bearer t1", server.takeRequest().headers["Authorization"])
 
             // 第二条到了，只接在后面；手机上一直留着，对方先结束了也看得到。
@@ -135,8 +137,8 @@ class OutboundTest {
         }
 
     /** 交出去一件事，返回存根。 */
-    private suspend fun HandoffDesk.handOver(matter: String): HandoffTicket {
-        val desktop = SealedChannel.encode(SealedChannel.newKeyPair().public)
+    private suspend fun HandoffDesk.handOver(matter: String, keys: KeyPair = SealedChannel.newKeyPair()): HandoffTicket {
+        val desktop = SealedChannel.encode(keys.public)
         server.enqueue(MockResponse.Builder().body("""{"phone_token":"t1"}""").build())
         return checkNotNull(deliver(approve(ExternalAction.HandOff("一件事", "一件事", "电脑")), Pairing(address, "s-0123456789abcdef", desktop, now.plusSeconds(300)), matter, AliasBook()))
     }
@@ -152,6 +154,40 @@ class OutboundTest {
             server.enqueue(MockResponse.Builder().code(404).body("""{"detail":"这次移交已经结束或过期"}""").build())
             desk.close(ticket)
             assertNull(desk.ticket("m1"))
+        }
+
+    @Test
+    fun `两个页面拿着同一张存根，谁也不盖掉谁，同一条意见只算一次`() =
+        runBlocking {
+            val desktop = SealedChannel.newKeyPair()
+            val desk = HandoffDesk(http, NoteStore(database.notes(), box), runner) { now }
+            val stale = desk.handOver("m1", desktop)
+            desk.matched(stale)
+            val channel = SealedChannel.onDesktop(stale.session, desktop, stale.phoneKey)
+            val body = """{"advice":[${Json.encodeToString(Sealed.serializer(), channel.seal(Direction.TO_PHONE, """{"comment":"先通知平台"}""".toByteArray()))}]}"""
+            repeat(2) { server.enqueue(MockResponse.Builder().body(body).build()) }
+            assertEquals(listOf(1, 0), List(2) { desk.collect(stale).fresh.size })
+            assertTrue("手里的旧存根不会把核对过的盖回去", checkNotNull(desk.ticket("m1")).confirmed)
+
+            server.enqueue(MockResponse.Builder().code(204).build())
+            desk.close(stale)
+            server.enqueue(MockResponse.Builder().body(body).build())
+            val late = assertThrows(ServerException::class.java) { runBlocking { desk.collect(stale) } }
+            assertTrue(late.gone)
+            assertNull("已经结束的不会又冒出来", desk.ticket("m1"))
+        }
+
+    @Test
+    fun `回来的不是我们要的内容，说清楚，不闪退`() =
+        runBlocking {
+            val desk = HandoffDesk(http, NoteStore(database.notes(), box), runner) { now }
+            val ticket = desk.handOver("m1")
+            server.enqueue(MockResponse.Builder().body("<html>请先登录</html>").build())
+            assertEquals("服务器返回的内容不对，请检查地址", assertThrows(ServerException::class.java) { runBlocking { desk.collect(ticket) } }.message)
+            for (sealed in listOf("""{"nonce":"","ciphertext":""}""", """{"nonce":"**","ciphertext":"!!"}""", """{"nonce":"AAAAAAAAAAAAAAAA","ciphertext":"AAAA"}""")) {
+                server.enqueue(MockResponse.Builder().body("""{"advice":[$sealed]}""").build())
+                assertThrows(sealed, TamperedException::class.java) { runBlocking { desk.collect(ticket) } }
+            }
         }
 
     @Test

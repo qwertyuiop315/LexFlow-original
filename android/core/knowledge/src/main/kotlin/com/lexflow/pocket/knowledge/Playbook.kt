@@ -67,7 +67,15 @@ data class FindingRole(val verdicts: List<Verdict>, val title: String, val text:
 
 /** 办这件事要用到的一个事实。写稿、算期限、给办法排序都从这里取。 */
 @Serializable
-data class FactField(val id: String, val label: String, val kind: FactKind, val why: String, val hint: String? = null)
+data class FactField(val id: String, val label: String, val kind: FactKind, val why: String, val hint: String? = null, val holds: Holds? = null)
+
+/** 填的是谁的名字或者哪个账号。出手机前整个换成代号，光看写法认不出来。 */
+@Serializable
+enum class Holds {
+    @SerialName("person") PERSON,
+
+    @SerialName("account") ACCOUNT,
+}
 
 @Serializable
 enum class FactKind {

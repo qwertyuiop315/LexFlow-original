@@ -25,7 +25,7 @@ class ServerException(message: String, val status: Int? = null) : IOException(me
     /** 要找的内容已经不在了。 */
     val gone: Boolean get() = status == NOT_FOUND
 
-    private companion object {
+    internal companion object {
         const val NOT_FOUND = 404
     }
 }
@@ -68,7 +68,7 @@ class MeteredHttp(private val ledger: OutboundLedger) {
             .build()
 
     suspend fun <T> get(server: ServerAddress, path: String, purpose: String, result: DeserializationStrategy<T>, token: String? = null): T? =
-        call(request(server, path, token).build(), purpose)?.let { JSON.decodeFromString(result, it) }
+        call(request(server, path, token).build(), purpose)?.let { decode(result, it) }
 
     suspend fun <B, T> put(
         server: ServerAddress,
@@ -81,8 +81,16 @@ class MeteredHttp(private val ledger: OutboundLedger) {
     ): T {
         val content = JSON.encodeToString(body.first, body.second).toRequestBody(JSON_TYPE)
         val answer = call(request(server, path, token).method(method, content).build(), purpose)
-        return JSON.decodeFromString(result, answer ?: throw ServerException("服务器没有返回内容"))
+        return decode(result, answer ?: throw ServerException("服务器没有返回内容"))
     }
+
+    /** 地址填错时，对面可能是别的网站，回来的不是我们要的内容。 */
+    private fun <T> decode(result: DeserializationStrategy<T>, answer: String): T =
+        try {
+            JSON.decodeFromString(result, answer)
+        } catch (_: IllegalArgumentException) {
+            throw ServerException("服务器返回的内容不对，请检查地址")
+        }
 
     /** 传一段二进制内容，如加密后的原文件。 */
     suspend fun upload(server: ServerAddress, path: String, purpose: String, content: ByteArray, token: String) {

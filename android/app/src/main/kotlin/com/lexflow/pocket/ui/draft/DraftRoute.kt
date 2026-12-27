@@ -32,6 +32,7 @@ import com.lexflow.pocket.matter.ExternalAction
 import com.lexflow.pocket.matter.Issue
 import com.lexflow.pocket.matter.Matter
 import com.lexflow.pocket.matter.MatterEvent
+import com.lexflow.pocket.matter.privateWords
 import com.lexflow.pocket.matter.taken
 import com.lexflow.pocket.platform.actions.DocumentPdf
 import com.lexflow.pocket.platform.net.ServerException
@@ -125,7 +126,7 @@ class DraftViewModel(private val graph: Graph, private val matter: String, priva
     fun masked(): Pair<ExternalAction.AskCloud, AliasBook>? {
         val view = current.value ?: return null
         val aliases = AliasBook()
-        val text = aliases.mask(view.draft.text, listOfNotNull(view.matter.counterpart))
+        val text = aliases.mask(view.draft.text, view.matter.privateWords(view.playbook, author))
         return ExternalAction.AskCloud(text, view.cloud?.url.orEmpty()) to aliases
     }
 

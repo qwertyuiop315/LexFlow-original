@@ -59,23 +59,33 @@ object SensitiveScanner {
             Rule(SensitiveKind.ADDRESS, """[0-9]{1,3}(?:号楼|栋|幢|座)(?:[0-9一二三四五六七八九十]{1,3}单元)?[0-9]{2,5}(?:室|房)?"""),
         )
 
-    /** [names] 是已经知道的称呼，如聊天标题、群昵称、用户自己的名字。 */
-    fun scan(text: String, names: Collection<String> = emptyList()): List<SensitiveSpan> {
+    /** [names] 是已经知道的称呼，如聊天标题、群昵称。 */
+    fun scan(text: String, names: Collection<String> = emptyList()): List<SensitiveSpan> = scan(text, names.associateWith { SensitiveKind.PERSON })
+
+    /** [known] 是已经知道、光看写法认不出来的内容，如称呼、用户在设置里填的住址。 */
+    fun scan(text: String, known: Map<String, SensitiveKind>): List<SensitiveSpan> {
         val found = mutableListOf<SensitiveSpan>()
 
         fun add(range: IntRange, kind: SensitiveKind) {
             val span = TextSpan(range.first, range.last + 1)
             if (found.none { it.span.overlaps(span) }) found += SensitiveSpan(span, kind, text.substring(span.start, span.end))
         }
+
+        // 稿子排版时会去掉空格，所以有没有空格都算同一个。
+        fun find(words: List<Map.Entry<String, SensitiveKind>>) =
+            words.sortedByDescending { it.key.length }.forEach { (word, kind) ->
+                Regex(word.trim().split(BLANKS).joinToString("""\s*""") { Regex.escape(it) }).findAll(text).forEach { add(it.range, kind) }
+            }
+        // 整段写明的联系方式和住址先占住，免得规则只认出中间一截；称呼短，放在最后，不去拆开号码和地址。
+        val (names, others) = known.entries.filter { it.key.trim().length >= 2 }.partition { it.value == SensitiveKind.PERSON }
+        find(others)
         RULES.forEach { rule ->
             rule.regex.findAll(text).forEach { match ->
                 val group = match.groups[rule.group]
                 if (group != null && rule.valid(group.value)) add(group.range.first + leadIn(rule.kind, group.value)..group.range.last, rule.kind)
             }
         }
-        names.filter { it.length >= 2 }.sortedByDescending { it.length }.forEach { name ->
-            Regex(Regex.escape(name)).findAll(text).forEach { add(it.range, SensitiveKind.PERSON) }
-        }
+        find(names)
         return found.sortedBy { it.span.start }
     }
 
@@ -106,6 +116,7 @@ object SensitiveScanner {
         return digits.length in 13..19 && sum % 10 == 0
     }
 
+    private val BLANKS = Regex("""\s+""")
     private val LEAD_IN = Regex("""^(?:我们|你们|地址|[我你他她家就是住在到去寄送搬来的从租了这那把给于])+(?=[\u4e00-\u9fff]{2})""")
     private val ID_WEIGHTS = intArrayOf(7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2)
 }

@@ -183,6 +183,7 @@
       "id": "poster",
       "label": "发布者的账号",
       "kind": "text",
+      "holds": "person",
       "why": "举报时要写清是谁发的"
     },
     {

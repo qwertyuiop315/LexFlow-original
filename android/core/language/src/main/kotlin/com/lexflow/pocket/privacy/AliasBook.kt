@@ -12,10 +12,13 @@ import kotlinx.serialization.Serializable
 class AliasBook(private val aliases: MutableMap<String, String> = linkedMapOf()) {
     val entries: Map<String, String> get() = aliases
 
-    fun mask(text: String, names: Collection<String> = emptyList()): String {
+    fun mask(text: String, names: Collection<String> = emptyList()): String = mask(text, names.associateWith { SensitiveKind.PERSON })
+
+    /** [known] 见 [SensitiveScanner.scan]。 */
+    fun mask(text: String, known: Map<String, SensitiveKind>): String {
         val result = StringBuilder()
         var from = 0
-        SensitiveScanner.scan(text, names).forEach { found ->
+        SensitiveScanner.scan(text, known).forEach { found ->
             result.append(text, from, found.span.start).append(aliasOf(found.kind, found.value))
             from = found.span.end
         }

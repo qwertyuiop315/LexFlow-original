@@ -38,7 +38,12 @@ class KnowledgeStore(private val asset: (String) -> InputStream, private val dir
                 if (sha256(content.toByteArray()) != file.sha256) throw ServerException("下载的 ${file.path} 不完整，没有采用")
                 file.path to content
             }
-        val fresh = KnowledgePack.load { files[it] ?: throw ServerException("新版法规库缺少 $it") }
+        val fresh =
+            try {
+                KnowledgePack.load { files[it] ?: throw ServerException("新版法规库缺少 $it") }
+            } catch (_: RuntimeException) {
+                throw ServerException("新版法规库读不通，没有采用")
+            }
         withContext(Dispatchers.IO) { install(files) }
         current.value = fresh
         return KnowledgeRefresh.Updated(fresh.version)

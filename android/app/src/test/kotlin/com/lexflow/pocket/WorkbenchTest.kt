@@ -193,6 +193,40 @@ class WorkbenchTest : ScreenTest() {
     }
 
     @Test
+    fun `上次交的还没结束又扫了新码，回到上次那一次，不盖掉它的钥匙`() {
+        val id = start(*LIKENESS)
+        val before = handOver(id)
+        val address = checkNotNull(ServerAddress.parse("http://127.0.0.1:${server.port}"))
+        val code = Pairing(address, "s-fedcba9876543210", SealedChannel.encode(SealedChannel.newKeyPair().public), app.clock.instant().plusSeconds(300)).encode()
+        ActivityScenario.launch<MainActivity>(Intent(Intent.ACTION_VIEW, Uri.parse(code)).setClass(app, MainActivity::class.java)).use {
+            see("要交哪件事？")
+            tap("脸和声音被人用了")
+            see("先通知平台")
+        }
+        assertEquals(before.privateKey, runBlocking { app.graph.handoff.ticket(id) }?.privateKey)
+    }
+
+    @Test
+    fun `自己的名字、电话和住址也换成代号，对方的账号也一样`() {
+        runBlocking { app.graph.settings.update { it.copy(name = "林小雨", contact = "138 0000 0000", address = "示例镇东头第三家") } }
+        val draft = Draft("d1", "contact", "要求删除的消息", Tone.GENTLE, "好物君8848：请删掉这条内容。林小雨，13800000000，示例镇东头第三家")
+        start(*LIKENESS, MatterEvent.FactNoted("poster", "好物君 8848"), MatterEvent.DraftSaved(draft))
+        val address = checkNotNull(ServerAddress.parse("http://127.0.0.1:${server.port}"))
+        val code = Pairing(address, SESSION, SealedChannel.encode(desktop.keys.public), app.clock.instant().plusSeconds(300)).encode()
+        ActivityScenario.launch<MainActivity>(Intent(Intent.ACTION_VIEW, Uri.parse(code)).setClass(app, MainActivity::class.java)).use {
+            see("要交哪件事？")
+            tap("脸和声音被人用了")
+            see("带上哪些内容")
+            reach("先看看会发出什么")
+            tap("先看看会发出什么")
+            see("把这些内容交给工作台？")
+            tap("确认，加密发送")
+            see("电脑上显示的是这四位数吗？")
+        }
+        listOf("小雨", "好物君", "8848", "138", "示例镇").forEach { assertFalse("$it 不该出手机：${desktop.received}", it in desktop.received) }
+    }
+
+    @Test
     fun `对方的电脑关了，可以先在手机上结束`() {
         val id = start(*LIKENESS)
         handOver(id)
@@ -208,7 +242,7 @@ class WorkbenchTest : ScreenTest() {
     }
 
     /** 不走界面，直接交出去一件事，核对码也已经比对过。 */
-    private fun handOver(id: String) =
+    private fun handOver(id: String): HandoffTicket =
         runBlocking {
             val address = checkNotNull(ServerAddress.parse("http://127.0.0.1:${server.port}"))
             val pairing = Pairing(address, SESSION, SealedChannel.encode(desktop.keys.public), app.clock.instant().plusSeconds(300))

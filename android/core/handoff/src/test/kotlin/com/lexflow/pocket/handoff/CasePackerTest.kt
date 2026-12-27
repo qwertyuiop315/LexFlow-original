@@ -17,6 +17,7 @@ import com.lexflow.pocket.model.PloySign
 import com.lexflow.pocket.model.Stance
 import com.lexflow.pocket.model.Verdict
 import com.lexflow.pocket.privacy.AliasBook
+import com.lexflow.pocket.privacy.SensitiveKind
 import java.time.Instant
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -28,7 +29,7 @@ class CasePackerTest {
     private val pack = KnowledgePack.load { checkNotNull(javaClass.getResource("/sample/$it")).readText() }
     private val today = LocalDate.of(2026, 12, 3)
     private val aliases = AliasBook()
-    private val packer = CasePacker(aliases, listOf("李小美"))
+    private val packer = CasePacker(aliases, mapOf("李小美" to SensitiveKind.PERSON))
 
     private val matter =
         listOf(
@@ -76,6 +77,8 @@ class CasePackerTest {
             assertTrue("$it 不在：\n$shown", it in shown)
         }
         assertTrue("选了带文字，听出来的话就在", "加我拿内部价" in shown)
+        assertTrue("每张卡的细节都会发出去，也要让人看到", "0:01 加我拿内部价" in shown)
+        assertTrue("话术原句也一样", "话术：引你去别的地方，「下单加【自然人_001】微信」" in shown)
         assertEquals("说清是哪份材料，工作台才能核对", "a".repeat(64), packet.materials.single().sha256)
     }
 

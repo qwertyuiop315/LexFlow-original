@@ -9,6 +9,7 @@ import com.lexflow.pocket.matter.readable
 import com.lexflow.pocket.model.EvidenceCard
 import com.lexflow.pocket.model.Inspection
 import com.lexflow.pocket.privacy.AliasBook
+import com.lexflow.pocket.privacy.SensitiveKind
 import java.time.LocalDate
 
 /** 用户在移交前选好要带上什么。默认不带材料里的文字，也不带原文件。 */
@@ -24,8 +25,9 @@ data class PackingChoice(
  * 把一件事整理成交给工作台的材料。
  *
  * 所有文字都先过一遍脱敏：称呼、号码、地址换成占位符，对照表留在 [aliases] 里不出手机。
+ * [known] 是光看写法认不出来的那些，如双方的名字。
  */
-class CasePacker(private val aliases: AliasBook, private val names: Collection<String>) {
+class CasePacker(private val aliases: AliasBook, private val known: Map<String, SensitiveKind>) {
     fun pack(assessment: Assessment, choice: PackingChoice): CasePacket {
         val matter = assessment.matter
         return CasePacket(
@@ -51,7 +53,7 @@ class CasePacker(private val aliases: AliasBook, private val names: Collection<S
         )
     }
 
-    private fun mask(text: String): String = aliases.mask(text, names)
+    private fun mask(text: String): String = aliases.mask(text, known)
 
     private fun material(evidence: Evidence, choice: PackingChoice) =
         MaterialEntry(

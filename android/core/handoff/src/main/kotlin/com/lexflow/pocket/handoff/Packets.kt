@@ -4,8 +4,10 @@ import com.lexflow.pocket.matter.Review
 import com.lexflow.pocket.matter.readable
 import com.lexflow.pocket.model.Arrival
 import com.lexflow.pocket.model.Day
+import com.lexflow.pocket.model.EvidenceCard
 import com.lexflow.pocket.model.Inspection
 import com.lexflow.pocket.model.Media
+import com.lexflow.pocket.model.PloySign
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -70,11 +72,15 @@ data class MaterialEntry(
     val attachment: Attachment? = null,
 ) {
     fun readable(): String {
-        val result = inspection?.let { "\n手机初查：${it.verdict.label}" + it.cards.joinToString("") { card -> "\n· ${card.observation}" } }
+        val result = inspection?.let { "\n手机初查：${it.verdict.label}" + (it.cards.flatMap(::shown) + it.signs.map(::shown)).joinToString("") }
         val original = attachment?.let { "\n连同原文件（${media?.label ?: it.type}，${it.bytes / 1024} KB）一起加密交过去" }
         return "$title（${arrival.label}${sha256?.let { "，指纹 ${it.take(12)}" }.orEmpty()}）${result.orEmpty()}${original.orEmpty()}${text?.let { "\n$it" }.orEmpty()}"
     }
 }
+
+private fun shown(card: EvidenceCard): List<String> = listOf("\n· ${card.observation}") + card.details.map { "\n　$it" }
+
+private fun shown(sign: PloySign): String = "\n· 对得上的话术：${sign.ploy.label}" + sign.quote.takeIf { it.isNotEmpty() }?.let { "，「$it」" }.orEmpty()
 
 @Serializable
 data class Attachment(val type: String, val bytes: Long)
@@ -114,5 +120,11 @@ object Packets {
 
     fun encode(packet: CasePacket): ByteArray = JSON.encodeToString(CasePacket.serializer(), packet).toByteArray()
 
-    fun decodeAdvice(bytes: ByteArray): AdvicePacket = JSON.decodeFromString(AdvicePacket.serializer(), bytes.decodeToString())
+    /** 能解开说明确实是那台电脑发的；内容还读不通，就是两边的版本对不上，同样不打开。 */
+    fun decodeAdvice(bytes: ByteArray): AdvicePacket =
+        try {
+            JSON.decodeFromString(AdvicePacket.serializer(), bytes.decodeToString())
+        } catch (_: IllegalArgumentException) {
+            throw TamperedException()
+        }
 }

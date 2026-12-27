@@ -221,12 +221,14 @@
       "id": "poster",
       "label": "发布者的账号",
       "kind": "text",
+      "holds": "person",
       "why": "要记下名称和编号，账号可能改名"
     },
     {
       "id": "real_name",
       "label": "对方的姓名或单位全称",
       "kind": "text",
+      "holds": "person",
       "why": "起诉时被告要写清是谁"
     },
     {

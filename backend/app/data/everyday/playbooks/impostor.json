@@ -218,6 +218,7 @@
       "id": "payee",
       "label": "对方的收款账户",
       "kind": "text",
+      "holds": "account",
       "why": "止付和查钱都要靠它",
       "hint": "写户名、账号和开户行，照转账记录抄"
     },
