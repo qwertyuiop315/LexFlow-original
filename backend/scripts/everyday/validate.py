@@ -205,6 +205,9 @@ def check_references(pack: Pack) -> list[str]:
             found += _duplicates(_ids(question["options"]), f"{name}/{question['id']}")
         for element in book["elements"]:
             found += _duplicates(_ids(element["evidence"]), f"{name}/{element['id']}")
+        slots = [slot for element in book["elements"] for slot in element["evidence"]]
+        if sum(slot.get("holds_promise", False) for slot in slots) != 1:
+            found.append(f"{name}：要正好写明一格放对方答应的那段聊天")
         found += _duplicates([reply["act"] for reply in book["replies"]], f"{name}/replies")
         used_laws |= set(laws_used(book))
         used_channels |= {option["channel"] for option in options}

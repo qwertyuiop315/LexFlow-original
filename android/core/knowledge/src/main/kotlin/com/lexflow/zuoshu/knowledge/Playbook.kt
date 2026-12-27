@@ -65,6 +65,8 @@ data class EvidenceSlot(
     val hints: List<String> = emptyList(),
     /** 会消失的材料写明原因，用来提醒先保存它。 */
     val perishable: String? = null,
+    /** 对方答应的那段聊天默认放进这一格。 */
+    @SerialName("holds_promise") val holdsPromise: Boolean = false,
 )
 
 /** 证明力度。[share] 用来估算齐全程度，不代表法院会怎么认定。 */

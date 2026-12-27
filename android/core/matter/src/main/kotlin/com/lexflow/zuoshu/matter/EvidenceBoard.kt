@@ -68,12 +68,13 @@ data class PlacementGuess(val element: Element, val slot: EvidenceSlot, val scor
 
 /** 按材料里的文字猜它能说明什么。只给建议，放不放由用户点。 */
 class EvidenceSorter(private val likeness: Likeness) {
-    fun guess(playbook: Playbook, kind: EvidenceKind, text: String, limit: Int = 3): List<PlacementGuess> {
+    /** [promised] 表示材料里有对方答应的话，这时先放进「当时怎么说的」那一格，不按提到的词猜。 */
+    fun guess(playbook: Playbook, kind: EvidenceKind, text: String, promised: Boolean = false, limit: Int = 3): List<PlacementGuess> {
         val lines = text.lines().filter { it.length >= SHORTEST_LINE }
         return playbook.elements
             .flatMap { element -> element.evidence.map { element to it } }
             .filter { (_, slot) -> kind in slot.kinds }
-            .mapNotNull { (element, slot) -> judge(element, slot, text, lines) }
+            .mapNotNull { (element, slot) -> if (promised && slot.holdsPromise) PlacementGuess(element, slot, CERTAIN, "里面有对方答应的话") else judge(element, slot, text, lines) }
             .sortedByDescending { it.score }
             .distinctBy { it.element.id }
             .take(limit)
@@ -94,5 +95,6 @@ class EvidenceSorter(private val likeness: Likeness) {
         const val SHORTEST_LINE = 4
         const val CLOSE = 0.65f
         const val MOST_VALUE = 10.0
+        const val CERTAIN = 100.0
     }
 }

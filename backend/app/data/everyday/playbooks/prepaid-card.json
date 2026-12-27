@@ -527,7 +527,8 @@
             "退钱",
             "余额"
           ],
-          "perishable": null
+          "perishable": null,
+          "holds_promise": true
         },
         {
           "id": "call-record",

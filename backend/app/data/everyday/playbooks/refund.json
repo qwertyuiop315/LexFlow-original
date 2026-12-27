@@ -419,7 +419,8 @@
             "到账",
             "工作日"
           ],
-          "perishable": "清理聊天记录或者店铺关掉以后，可能找不回来"
+          "perishable": "清理聊天记录或者店铺关掉以后，可能找不回来",
+          "holds_promise": true
         },
         {
           "id": "refund-status",

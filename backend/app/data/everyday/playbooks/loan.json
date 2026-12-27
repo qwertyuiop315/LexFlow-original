@@ -356,7 +356,8 @@
             "发工资",
             "月底"
           ],
-          "perishable": null
+          "perishable": null,
+          "holds_promise": true
         },
         {
           "id": "demand",

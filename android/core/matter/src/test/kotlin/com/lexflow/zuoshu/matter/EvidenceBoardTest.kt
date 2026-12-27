@@ -18,7 +18,7 @@ class EvidenceBoardTest {
     }
 
     @Test
-    fun `材料越多越齐，但不会超过 1`() {
+    fun `材料越多越齐，但不会超过一`() {
         val slots = element.evidence.map { it.id }
         val none = EvidenceBoard.of(RENT, with()).ready
         val one = EvidenceBoard.of(RENT, with(slots[0])).ready
@@ -43,5 +43,14 @@ class EvidenceBoardTest {
         assertEquals(slot.id, guess.slot.id)
         assertTrue(guess.because, slot.hints.first() in guess.because)
         assertTrue(sorter.guess(RENT, EvidenceKind.SCREENSHOT, "今天天气不错").isEmpty())
+    }
+
+    @Test
+    fun `对方答应的聊天，先归到当时怎么说的那一格`() {
+        val chat = "押金什么时候能退给我呀，麻烦您了\n周五前把2800押金退给你"
+        val sorter = EvidenceSorter(LIKENESS)
+        assertEquals("ask-chat", sorter.guess(RENT, EvidenceKind.SCREENSHOT, chat).first().slot.id)
+        assertEquals("promise-chat", sorter.guess(RENT, EvidenceKind.SCREENSHOT, chat, promised = true).first().slot.id)
+        PACK.playbooks.forEach { book -> assertEquals(book.title, 1, book.elements.sumOf { element -> element.evidence.count { it.holdsPromise } }) }
     }
 }

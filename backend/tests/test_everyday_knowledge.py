@@ -452,6 +452,7 @@ def _limit(book: dict, name: str) -> dict:
         ("wage", lambda d: d["replies"].pop(0), "没有说对方 PROMISE 时怎么办"),
         ("wage", lambda d: d["elements"][0].update(weight=9), "不能大于 3"),
         ("wage", lambda d: d.update(mood="angry"), "多了没有约定的 mood"),
+        ("wage", lambda d: d["elements"][0]["evidence"][0].update(holds_promise=True), "正好写明一格"),
         # 重新起算：必须写，只能是约定的三种，还要有条文依据
         ("wage", lambda d: _limit(d, "supervision").pop("restarts_on"), "缺少 restarts_on"),
         ("wage", lambda d: _limit(d, "limitation").update(restarts_on=["cry"]), "只能是"),

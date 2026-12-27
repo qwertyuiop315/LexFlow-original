@@ -108,7 +108,11 @@
                   "description": "材料里出现这些词，说明它可能属于这一格。单个字太容易误判，不用。",
                   "items": { "type": "string", "minLength": 2, "maxLength": 10 }
                 },
-                "perishable": { "type": ["string", "null"], "minLength": 6, "maxLength": 40 }
+                "perishable": { "type": ["string", "null"], "minLength": 6, "maxLength": 40 },
+                "holds_promise": {
+                  "const": true,
+                  "description": "对方答应的那段聊天默认放进这一格。每个剧本只有一格这样写。"
+                }
               }
             }
           }
