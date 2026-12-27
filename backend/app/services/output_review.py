@@ -11,7 +11,7 @@ from .analyses.generation import run_ai_legal_analysis
 from .current_versions import current_analysis_outputs, require_current_analysis_output
 from .decision_traces import record_human_trace, reviewed_output_content
 from .legacy_labor_templates import create_structured_output
-from .work_unit_runner import execute_work_unit
+from .work_unit_runner import execute_work_unit, raise_if_unfinished
 from .work_units.status import reconcile_ai_case_workflow
 
 
@@ -40,6 +40,10 @@ def _regenerate_with_supplement(
     )
     if case.workflow_mode == "ai_case" and unit.code.startswith("legal_analysis:"):
         run_ai_legal_analysis(db, case, unit, payload.supplementary_material)
+        # 失败时只是把任务标为失败，不会抛错；存下来再报出去，否则旧分析会被当成新的返回。
+        if unit.status == "失败":
+            db.commit()
+            raise_if_unfinished(unit)
         new_output = (
             db.query(models.AIOutput).filter(models.AIOutput.id == unit.ai_output_id).first()
         )

@@ -118,6 +118,17 @@ def current_analysis_outputs(
     return outputs
 
 
+def analysis_is_stale(db: Session, case: models.Case, output: models.AIOutput) -> bool:
+    """分析形成以后，它依据的材料、事实、争点、法规或法律推理有没有变过。"""
+    return (
+        output.material_version != case.material_version
+        or output.fact_version != case.fact_version
+        or output.issue_version != case.issue_version
+        or analysis_research_is_stale(db, output, case)
+        or analysis_reasoning_is_stale(db, output, case)
+    )
+
+
 def require_current_analysis_output(
     db: Session,
     case: models.Case,

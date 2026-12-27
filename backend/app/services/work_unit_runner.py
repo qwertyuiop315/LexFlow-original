@@ -46,7 +46,7 @@ def execute_work_unit(db: Session, case: models.Case, unit: models.WorkUnit) -> 
     return execute_template_work_unit(db, case, unit)
 
 
-def _raise_if_unfinished(unit: models.WorkUnit) -> None:
+def raise_if_unfinished(unit: models.WorkUnit) -> None:
     """受阻和失败都已落库，这里再翻成对应状态码，界面才能提示下一步或重试。"""
     blocked_payload = from_json(unit.output_json, {})
     blocked = blocked_payload.get("blocked") or {}
@@ -151,5 +151,5 @@ def run_work_unit(db: Session, case_id: int, work_unit_id: int) -> models.WorkUn
             },
         ) from error
     db.refresh(unit)
-    _raise_if_unfinished(unit)
+    raise_if_unfinished(unit)
     return unit
