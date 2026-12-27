@@ -26,6 +26,6 @@ class SpeechFinder(private val model: TensorModel) : AutoCloseable by model {
     companion object {
         const val STEP = 512
         private const val CONTEXT = 64
-        private val SAMPLE_RATE = Tensor(longArrayOf(), floatArrayOf(VoiceModel.RATE.toFloat()))
+        private val SAMPLE_RATE = Tensor(longArrayOf(), floatArrayOf(Recording.RATE.toFloat()))
     }
 }

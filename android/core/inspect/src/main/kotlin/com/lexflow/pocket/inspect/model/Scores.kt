@@ -4,11 +4,11 @@ import com.lexflow.pocket.model.Verdict
 import java.util.Locale
 
 /**
- * 几帧画面或几段声音的分数，0 到 1，越高越像 AI 做的。
+ * 几帧画面的分数，0 到 1，越高越像 AI 做的。
  *
  * 分数没有校准过，不是概率。两条线沿用电脑端的展示区间，中间的不下判断。
  */
-internal class Scores(private val values: List<Double>) {
+class Scores(private val values: List<Double>) {
     val high = values.count { it >= HIGH }
     val low = values.count { it <= LOW }
 

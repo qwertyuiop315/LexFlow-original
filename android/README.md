@@ -107,7 +107,7 @@ android/tools/evaluate/build/install/evaluate/bin/evaluate screens /tmp/screens
 android/tools/evaluate/build/install/evaluate/bin/evaluate privacy /tmp/screens
 ```
 
-测三个鉴别模型。先把材料备好，来源和许可见 `evaluation/inspect/README.md`：
+测两个鉴别模型。先把材料备好，来源和许可见 `evaluation/inspect/README.md`：
 
 ```bash
 android/tools/evaluate/build/install/evaluate/bin/evaluate models /tmp/inspect/samples.json

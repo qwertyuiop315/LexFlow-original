@@ -21,9 +21,6 @@ class ReadingsTest {
 
     private fun video(vararg scores: Double) = PictureReading(scores.mapIndexed { index, score -> FrameScore(score, index * 10.0) })
 
-    private fun recording(vararg scores: Double?) =
-        VoiceReading(scores.size * 4.0, scores.mapIndexed { index, score -> VoiceSegment(index * 4.0, index * 4.0 + 4, score, "声音太轻".takeIf { score == null }) })
-
     @Test
     fun `中位数到了线上才下结论，中间的说不准`() {
         assertEquals(Verdict.CLUES, video(0.8, 0.8, 0.5).verdict)
@@ -43,23 +40,7 @@ class ReadingsTest {
     }
 
     @Test
-    fun `录音能打分的时间不到一半，算没听成，分数再高也不下结论`() {
-        val reading = recording(0.99, null, null)
-        assertFalse(reading.enough)
-        assertNull(reading.verdict)
-        assertTrue(reading.card.observation, "33%" in reading.card.observation)
-        assertEquals("0:04 到 0:08 没有打分，声音太轻", reading.card.details[1])
-        assertEquals("刚好一半算够", Verdict.CLUES, recording(0.99, null).verdict)
-    }
-
-    @Test
-    fun `重叠的两段只算一次时间`() {
-        val reading = VoiceReading(12.0, listOf(VoiceSegment(0.0, 4.0, 0.9), VoiceSegment(2.0, 6.0, 0.9), VoiceSegment(8.0, 12.0, null, "爆音太多")))
-        assertEquals(0.5, reading.coverage, 1e-9)
-    }
-
-    @Test
-    fun `画面太小、录音不到一秒，都不打分`() {
+    fun `画面太小就不打分`() {
         val untouched =
             object : TensorModel {
                 override fun run(input: FloatBuffer, shape: LongArray): Tensor = error("不该运行")
@@ -71,27 +52,22 @@ class ReadingsTest {
                 override fun close() = Unit
             }
         assertNull(PictureModel(untouched).score(RgbImage(31, 400, IntArray(31 * 400))))
-        val reading = VoiceModel(SpeechFinder(untouched), untouched).read(Recording(FloatArray(15_999)))
-        assertNull(reading.verdict)
-        assertTrue(reading.card.observation, "不到 1 秒" in reading.card.observation)
     }
 
     @Test
     fun `没打成分的读数不下结论，不会盖住别的依据`() {
-        listOf(PictureReading(emptyList()), recording(null, null), WritingReading(12, null)).forEach { assertNull("$it", it.verdict) }
-        assertEquals(Verdict.NOTHING, Judge.decide(listOf(PictureReading(listOf(FrameScore(0.01))), recording(null, null)), Arrival.SHARED).verdict)
-    }
-
-    @Test
-    fun `录音太长只听了前面的，卡片上写明`() {
-        assertTrue("只听了前 5 分钟" in recording(0.5).copy(whole = false).card.limit)
-        assertFalse("只听了前 5 分钟" in recording(0.5).card.limit)
+        val unscored = listOf(PictureReading(emptyList()), WritingReading(12, null))
+        unscored.forEach {
+            assertNull("$it", it.verdict)
+            assertEquals("没有模型分数的卡不算模型估计", Basis.QUALITY, it.card.basis)
+        }
+        assertEquals(Verdict.NOTHING, Judge.decide(unscored + PictureReading(listOf(FrameScore(0.01))), Arrival.SHARED).verdict)
     }
 
     @Test
     fun `每张卡都说明分数不是概率，没看出来也不说是真的`() {
-        val nothing = listOf(PictureReading(listOf(FrameScore(0.01))), video(0.01, 0.02), recording(0.01, 0.02), WritingReading(200, 0.01))
-        val others = listOf(PictureReading(emptyList()), PictureReading(listOf(FrameScore(0.9))), recording(null, null), recording(0.5, 0.6), WritingReading(200, 0.9), WritingReading(12, null))
+        val nothing = listOf(PictureReading(listOf(FrameScore(0.01))), video(0.01, 0.02), WritingReading(200, 0.01))
+        val others = listOf(PictureReading(listOf(FrameScore(0.9))), video(0.5, 0.6), WritingReading(200, 0.9))
         nothing.forEach { reading ->
             assertEquals(Verdict.NOTHING, reading.verdict)
             assertTrue(reading.card.support, "不等于" in reading.card.support || "说明不了什么" in reading.card.support)

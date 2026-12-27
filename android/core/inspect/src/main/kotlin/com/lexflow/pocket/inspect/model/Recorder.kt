@@ -6,9 +6,14 @@ import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** 解码好的录音，16 kHz 单声道。[whole] 为假表示录音太长，只取了前面 [VoiceModel.LONGEST_SECONDS] 秒。 */
+/** 解码好的录音，16 kHz 单声道。[whole] 为假表示录音太长，只取了前面 [LONGEST_SECONDS] 秒。 */
 class Recording(val samples: FloatArray, val whole: Boolean = true) {
-    val seconds: Double get() = samples.size.toDouble() / VoiceModel.RATE
+    val seconds: Double get() = samples.size.toDouble() / RATE
+
+    companion object {
+        const val RATE = 16_000
+        const val LONGEST_SECONDS = 300
+    }
 }
 
 /**
@@ -19,9 +24,9 @@ class Recording(val samples: FloatArray, val whole: Boolean = true) {
  */
 class Recorder(private val rate: Int) {
     // 每 [phases] 个输出对应 [stride] 个输入，输出落在两个输入之间的位置只有 [phases] 种。
-    private val phases = VoiceModel.RATE / common(rate, VoiceModel.RATE)
-    private val stride = rate / common(rate, VoiceModel.RATE)
-    private val cutoff = min(1.0, CUTOFF * VoiceModel.RATE / rate)
+    private val phases = Recording.RATE / common(rate, Recording.RATE)
+    private val stride = rate / common(rate, Recording.RATE)
+    private val cutoff = min(1.0, CUTOFF * Recording.RATE / rate)
     private val length = ceil(TAPS / cutoff).toInt()
     private val center = (length - 1) / 2
     private val filters = Array(phases) { filter(it.toDouble() / phases) }
@@ -29,14 +34,14 @@ class Recorder(private val rate: Int) {
     /** 最近听到的 [length] 个采样点，循环使用。 */
     private val recent = FloatArray(length)
     private var heard = 0L
-    private var kept = FloatArray(VoiceModel.RATE)
+    private var kept = FloatArray(Recording.RATE)
     private var size = 0
 
     /** 攒够了，后面的不用再解。 */
     val full: Boolean get() = size >= MOST
 
     fun add(sample: Float) {
-        if (rate == VoiceModel.RATE) return keep(sample)
+        if (rate == Recording.RATE) return keep(sample)
         recent[(heard++ % length).toInt()] = sample
         // 一个输出要用到前后各一半的输入，后一半到齐了才能算。
         while (size.toLong() * stride / phases + length - center <= heard) {
@@ -80,7 +85,7 @@ class Recorder(private val rate: Int) {
     }
 
     private companion object {
-        const val MOST = VoiceModel.LONGEST_SECONDS * VoiceModel.RATE
+        const val MOST = Recording.LONGEST_SECONDS * Recording.RATE
 
         /** ffmpeg 重采样的默认参数。 */
         const val TAPS = 32

@@ -1,7 +1,7 @@
 """用电脑端原有的 Python 代码，算出手机端单元测试里的期望值。
 
 测试样本由程序生成，公式和 android/core/inspect 测试里的 Samples.kt 相同，要改两边一起改。
-权重就是随安装包发布的那几份。声音要用 ffmpeg 解码。
+权重就是随安装包发布的那几份。
 
 用法：
     uv run --no-project --python 3.12 --with onnxruntime==1.23.2 --with "numpy<2" --with pillow==11.3.0 python evaluation/inspect/reference.py
@@ -10,11 +10,9 @@
 from __future__ import annotations
 
 import hashlib
-import io
 import json
 import math
 import sys
-import wave
 from pathlib import Path
 
 import numpy as np
@@ -73,18 +71,9 @@ def pictures() -> None:
 
 def voices() -> None:
     detector = local_audio.AudioDetector()
-    local_audio.MODEL_DIR = WEIGHTS  # 装载时按 backend 里的清单核对指纹，和电脑端是同样的文件
-    for seconds, spoken in [(8.2, 4.5), (2.0, 2.0)]:
-        samples = voice(seconds, spoken)
-        file = io.BytesIO()
-        with wave.open(file, "wb") as out:
-            out.setparams((1, 2, 16000, 0, "NONE", ""))
-            out.writeframes(samples.tobytes())
-        result = detector.analyze(file.getvalue())
-        talking = detector.speech_mask(samples.astype(np.float32) / 32768)
-        print(f"声音 {seconds} 秒：覆盖 {result['summary']['coverage']}，说话的把握 {[round(float(p), 4) for p in talking[::20]]}")
-        for part in result["segments"]:
-            print(f"  {part['start']}–{part['end']}：{part['score']} {part['excluded_reason']}")
+    detector.vad = onnxruntime.InferenceSession(WEIGHTS / "silero_vad.onnx")
+    talking = detector.speech_mask(voice(8.2, 4.5).astype(np.float32) / 32768)
+    print(f"说话的把握 {[round(float(p), 4) for p in talking[::20]]}")
 
 
 def writings() -> None:

@@ -6,10 +6,6 @@ import com.lexflow.pocket.image.RgbImage
 import com.lexflow.pocket.inspect.model.FrameScore
 import com.lexflow.pocket.inspect.model.PictureModel
 import com.lexflow.pocket.inspect.model.PictureReading
-import com.lexflow.pocket.inspect.model.Recording
-import com.lexflow.pocket.inspect.model.SpeechFinder
-import com.lexflow.pocket.inspect.model.VoiceModel
-import com.lexflow.pocket.inspect.model.VoiceReading
 import com.lexflow.pocket.inspect.model.WritingModel
 import com.lexflow.pocket.inspect.model.WritingReading
 import com.lexflow.pocket.language.Likeness
@@ -74,7 +70,6 @@ class OnDeviceReader(private val asset: (String) -> InputStream) {
     private val eyes = Kept(::openEyes)
     private val ears = Kept(::openEars)
     private val pictures = Kept { PictureModel(open("picture")) }
-    private val voices = Kept { VoiceModel(SpeechFinder(open("speech")), open("voice")) }
     private val writings by lazy { JSON.decodeFromString<WritingModel>(weights("writing").decodeToString()) }
 
     val models: List<ModelEntry> by lazy { asset("models/manifest.json").use { JSON.decodeFromString<ModelManifest>(it.readBytes().decodeToString()).models } }
@@ -110,21 +105,10 @@ class OnDeviceReader(private val asset: (String) -> InputStream) {
         }
     }
 
-    /** 听说话声像不像合成的，每听完一段报一次。几分钟的录音要听一会儿，中途取消会马上停下。 */
-    suspend fun voice(recording: Recording, onHeard: (done: Int, total: Int) -> Unit = { _, _ -> }): VoiceReading {
-        val context = currentCoroutineContext()
-        return work {
-            voices.get().read(recording) { done, total ->
-                context.ensureActive()
-                onHeard(done, total)
-            }
-        }
-    }
-
     /** 看中文的写作风格像不像 AI。 */
     suspend fun writing(text: String): WritingReading = work { writings.read(text) }
 
-    suspend fun release() = working.withLock { listOf(eyes, ears, pictures, voices).forEach { it.release() } }
+    suspend fun release() = working.withLock { listOf(eyes, ears, pictures).forEach { it.release() } }
 
     private suspend fun <T> work(block: () -> T): T = withContext(Dispatchers.Default) { working.withLock { block() } }
 

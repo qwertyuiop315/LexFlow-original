@@ -50,14 +50,6 @@
       "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3"
     },
     {
-      "role": "voice",
-      "file": "aasist.onnx",
-      "purpose": "听说话声是不是合成或变声的",
-      "source": "AASIST，github.com/clovaai/aasist 版本 a04c9863，导出为 ONNX",
-      "license": "MIT",
-      "sha256": "d9bafb4e49f6e74cd045dbbe347bf2d5caf8a940e3e67318dedfae09f2b461b7"
-    },
-    {
       "role": "writing",
       "file": "cn.json",
       "purpose": "看中文文章的用字习惯像不像 AI 写的",

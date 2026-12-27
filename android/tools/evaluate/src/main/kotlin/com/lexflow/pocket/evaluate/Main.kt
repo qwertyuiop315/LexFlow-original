@@ -1,6 +1,8 @@
 package com.lexflow.pocket.evaluate
 
 import com.lexflow.pocket.chat.ChatLayoutReader
+import com.lexflow.pocket.inspect.model.PictureModel
+import com.lexflow.pocket.inspect.model.WritingModel
 import com.lexflow.pocket.model.Box
 import com.lexflow.pocket.model.Transcript
 import com.lexflow.pocket.ocr.DetectorConfig
@@ -20,7 +22,8 @@ private const val USAGE = """
   screens <截图目录>    测文字识别与版面还原
   privacy <截图目录>    测打码：文字和截图里的号码遮全了没有（截图用 render.mjs --private 1 生成）
   laws <测评题.json>    测用大白话找法条，比较只看字面、只看意思和两者结合
-    --weights 目录      识别权重所在目录，默认 backend/models/ocr
+  models <材料.json>    测看画面和看写作风格的模型（材料用 evaluation/inspect/prepare.py 备好）
+    --weights 目录      识别权重所在目录，默认 backend/models/ocr；鉴别权重固定用仓库里的
     --short 736         检测时短边缩放到多少像素
     --threads 4         推理线程数
     --confidence 0.5    低于这个把握的行不要
@@ -39,6 +42,7 @@ fun main(arguments: Array<String>) {
         command == "read" && target != null -> read(target, options)
         command == "laws" && target != null ->
             LawBenchmark(File(options["knowledge"] ?: "backend/app/data/everyday"), options.has("verbose")).run(target).forEach(::println)
+        command == "models" && target != null -> models(target, options)
         else -> {
             println(USAGE.trim())
             exitProcess(2)
@@ -47,7 +51,7 @@ fun main(arguments: Array<String>) {
 }
 
 private fun reader(options: Options): TextReader {
-    val weights = OcrWeights(File(options["weights"] ?: "backend/models/ocr"))
+    val weights = Weights(File(options["weights"] ?: "backend/models/ocr"))
     val config = DetectorConfig(shortSide = options["short"]?.toInt() ?: DetectorConfig().shortSide)
     return weights.reader(options["threads"]?.toInt() ?: 4, config, options["confidence"]?.toFloat() ?: 0.5f)
 }
@@ -79,6 +83,16 @@ private fun privacy(directory: File, options: Options) {
     scores.forEach { (label, score) -> println("$label  ${score.summary()}") }
     println(harm.summary())
     options.report(scores)
+}
+
+private fun models(list: File, options: Options) {
+    val writing = Json.decodeFromString<WritingModel>(File("services/ai-origin/models/cn.json").readText())
+    val report = PictureModel(Weights(File("android/platform/models")).model("picture", options["threads"]?.toInt() ?: 4)).use { ModelBenchmark(it, writing).run(list) }
+    report.versions.forEach { println("%s %s  AUC %.3f  AI：%s  真：%s  结论变了 %d  平均差 %.3f".format(it.kind, it.version, it.auc, it.ai, it.real, it.changed, it.drift)) }
+    report.videos.forEach { println("${it.group}（${if (it.ai) "AI" else "真"}）  ${it.tally}  ${it.medians.map { median -> "%.2f".format(median) }}") }
+    report.differences.forEach { println("${it.kind} 和${it.against}比 ${it.count} 个分数，平均差 %.6f，最大差 %.6f".format(it.mean, it.max)) }
+    println("每帧、每篇用时（毫秒，中位数）：${report.millis}")
+    options.report(report)
 }
 
 private class Options(private val arguments: List<String>) {

@@ -161,7 +161,7 @@ fun TrustScreen(settings: Settings, photos: Access?, checked: String?, actions: 
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 40.dp), Arrangement.spacedBy(22.dp)) {
             Card(color = Look.colors.confirmed.soft) {
                 Text("你的内容只在这台手机上", color = Look.colors.confirmed.text, style = Look.text.titleLarge)
-                Text("查标识、看画面、听声音、比办法、写稿子都在手机里完成。存盘前用系统密钥库里的钥匙加密，不需要注册账号。", color = Look.colors.confirmed.text, style = Look.text.bodyMedium)
+                Text("查标识、看画面、比办法、写稿子都在手机里完成。存盘前用系统密钥库里的钥匙加密，不需要注册账号。", color = Look.colors.confirmed.text, style = Look.text.bodyMedium)
             }
             Section("主动帮忙（默认都关着）") {
                 SwitchRow("替我留意新截图", screenshotDetail(photos), settings.watchScreenshots, onChange = actions.watchScreenshots)
