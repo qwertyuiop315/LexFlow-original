@@ -9,7 +9,7 @@ from .. import schemas
 from ..database import get_db
 from ..presenters import serialize_memory
 from ..services import memory
-from ..services.lookup import require_work_unit_and_case
+from ..services.lookup import require_memory, require_work_unit_and_case
 
 router = APIRouter()
 
@@ -22,4 +22,4 @@ def create_memory_candidate(work_unit_id: int, db: Session = Depends(get_db)):
 
 @router.post("/memory/{memory_id}/decision", response_model=schemas.MemoryOut)
 def decide_memory(memory_id: int, payload: schemas.MemoryDecision, db: Session = Depends(get_db)):
-    return serialize_memory(memory.decide_memory(db, memory_id, payload))
+    return serialize_memory(memory.decide_memory(db, require_memory(db, memory_id), payload))

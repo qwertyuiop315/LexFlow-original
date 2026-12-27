@@ -4,6 +4,7 @@ Covers the contract that CaseStatusBar / EvidenceManager rely on:
 - /cases/{id}/stage  -> actionable workflow state, blockers, next_steps
 - /cases/{id}/evidences -> case-scoped evidence list
 - PATCH /evidences/{id} -> allowed field update + single event
+- /cases/{id}/workflow/run-evidence -> regenerate without losing what the lawyer changed
 - /cases/{id}/evidence-gaps -> empty / with-evidence / missing case
 - /cases/{id}/evidence-proof-chain -> fact-evidence-issue linkage
 """
@@ -18,6 +19,7 @@ from sqlalchemy.pool import StaticPool
 
 from app import main, models
 from app.database import get_db
+from app.utils import log_event
 
 
 @pytest.fixture()
@@ -151,6 +153,47 @@ def test_evidence_patch_updates_field_and_writes_single_event(
     assert len(evs) == 1
 
 
+def test_evidence_patch_rejects_a_case_in_the_recycle_bin(client: TestClient, db: Session) -> None:
+    case = _make_case(db)
+    ev = _make_evidence(db, case, "合同", "high")
+    db.commit()
+    assert client.delete(f"/cases/{case.id}").status_code == 200
+
+    assert client.patch(f"/evidences/{ev.id}", json={"strength": "low"}).status_code == 404
+    db.refresh(ev)
+    assert ev.strength == "high"
+
+
+def test_regenerating_evidence_keeps_what_the_lawyer_changed(
+    client: TestClient, db: Session
+) -> None:
+    case = _make_case(db)
+    # 没有材料时系统只会生成一条「案件材料摘要」，和律师改过的这条同名。
+    edited = _make_evidence(db, case, "案件材料摘要", "low")
+    _make_evidence(db, case, "没有改过的旧条目", "low")
+    db.commit()
+    client.patch(f"/evidences/{edited.id}", json={"strength": "high", "notes": "原件在律师处"})
+
+    response = client.post(f"/cases/{case.id}/workflow/run-evidence")
+    assert response.status_code == 200
+    assert [(row["id"], row["strength"], row["notes"]) for row in response.json()] == [
+        (edited.id, "high", "原件在律师处")
+    ]
+
+
+def test_old_edit_record_does_not_protect_a_reused_evidence_id(
+    client: TestClient, db: Session
+) -> None:
+    case = _make_case(db)
+    # 旧版本重新生成时会删掉改过的条目，它的编号可能又给了后来生成的条目。
+    log_event(db, case.id, "evidence_updated", "律师更新证据信息", {"evidence_id": 1})
+    assert _make_evidence(db, case, "后来生成的条目").id == 1
+    db.commit()
+
+    rows = client.post(f"/cases/{case.id}/workflow/run-evidence").json()
+    assert [row["name"] for row in rows] == ["案件材料摘要"]
+
+
 def test_evidence_patch_missing_404(client: TestClient) -> None:
     r = client.patch("/evidences/999999", json={"strength": "low"})
     assert r.status_code == 404
@@ -237,3 +280,28 @@ def test_evidence_proof_chain_links_fact_to_evidence(client: TestClient, db: Ses
     # surface the confirmed issue in linked_issues (fact.category in issue.title).
     linked = [row for row in rows if any(i["issue_id"] == issue.id for i in row["linked_issues"])]
     assert linked, "expected fact to link to the confirmed issue (three-layer chain)"
+
+
+@pytest.mark.parametrize("field", ["related_fact_ids", "related_facts"])
+def test_proof_chain_uses_the_links_the_lawyer_filled_in(
+    client: TestClient, db: Session, field: str
+) -> None:
+    case = _make_case(db)
+    fact = models.CaseFact(
+        case_id=case.id,
+        category="付款",
+        # 引号在库里是转义过的，拿整串 JSON 直接比对会漏掉。
+        ai_fact='甲方称"款项已经付清"',
+        status="已确认",
+        fact_version=case.fact_version,
+    )
+    db.add(fact)
+    db.commit()
+    value = str(fact.id) if field == "related_fact_ids" else fact.ai_fact
+    issue = client.post(
+        f"/cases/{case.id}/issues",
+        json={"title": "违约责任", "reason": "律师补充", field: [value]},
+    ).json()
+
+    [row] = client.get(f"/cases/{case.id}/evidence-proof-chain").json()
+    assert row["linked_issues"] == [{"issue_id": issue["id"], "issue_title": "违约责任"}]

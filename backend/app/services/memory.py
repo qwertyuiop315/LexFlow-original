@@ -39,13 +39,13 @@ def create_memory_candidate(
     output = from_json(unit.output_json, {})
     memory = models.LegalMemory(
         title=f"{unit.title}：{case.title}",
-        scenario=case.summary[:500] or f"{case.claimant} 与 {case.employer} 的劳动争议",
+        scenario=case.summary[:500] or f"{case.claimant} 与 {case.employer} 的{case.case_type}",
         legal_issue=unit.title,
         rule_summary=str(
             output.get("summary") or output.get("instruction") or "人工批准的工作单元结论"
         ),
         decision_pattern=json.dumps(output, ensure_ascii=False)[:1200],
-        tags=join_tags(["候选知识", unit.title, "劳动仲裁"]),
+        tags=join_tags(["候选知识", unit.title, case.case_type]),
         source_work_unit_id=unit.id,
         category="案件经验",
         status="候选",
@@ -71,11 +71,8 @@ def create_memory_candidate(
 
 
 def decide_memory(
-    db: Session, memory_id: int, payload: schemas.MemoryDecision
+    db: Session, memory: models.LegalMemory, payload: schemas.MemoryDecision
 ) -> models.LegalMemory:
-    memory = db.query(models.LegalMemory).filter(models.LegalMemory.id == memory_id).first()
-    if not memory:
-        raise HTTPException(status_code=404, detail="未找到 Legal Memory")
     unit = (
         db.query(models.WorkUnit).filter(models.WorkUnit.id == memory.source_work_unit_id).first()
     )

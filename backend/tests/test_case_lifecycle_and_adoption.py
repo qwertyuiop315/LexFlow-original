@@ -13,9 +13,11 @@ from app import main, models, schemas
 from app.api import cases as cases_api
 from app.api import facts as facts_api
 from app.api import issues as issues_api
+from app.api import memory_candidates as memory_candidates_api
 from app.database import get_db
 from app.services import document_intake
 from app.services import documents as document_service
+from app.services import memory as memory_service
 from app.services.cases import intake
 from app.services.facts import publishing as fact_publishing
 from app.services.facts.publishing import FACT_VERSION_PUBLISHED_EVENT
@@ -288,6 +290,55 @@ def test_every_request_commits_the_event_it_logged(
         "document_uploaded",
         "document_deleted",
     }
+
+
+def add_case_with_memories(db: Session, **fields) -> tuple[models.Case, list[models.LegalMemory]]:
+    """两条知识：一条来自已批准的工作单元，一条来自决策留痕。"""
+    case = models.Case(title="知识来源案件", claimant="甲", employer="乙", **fields)
+    db.add(case)
+    db.flush()
+    unit = models.WorkUnit(
+        case_id=case.id, code="integrated_argument", title="综合论证", sequence=1, status="已批准"
+    )
+    trace = models.DecisionTrace(
+        case_id=case.id, ai_suggestion="原文", human_revision="改后", revision_reason="更准确"
+    )
+    db.add_all([unit, trace])
+    db.commit()
+    return case, [
+        memory_service.create_memory_candidate(db, case, unit),
+        memory_service.create_memory_from_trace(db, case, trace),
+    ]
+
+
+def test_memory_is_labelled_with_the_type_of_its_case() -> None:
+    db = make_db()
+    try:
+        _, memories = add_case_with_memories(db, case_type="合同纠纷")
+        for memory in memories:
+            assert "合同纠纷" in memory.tags
+            assert "合同纠纷" in memory.scenario
+            assert "劳动" not in memory.tags + memory.scenario + memory.legal_issue
+    finally:
+        db.close()
+
+
+def test_memory_cannot_be_decided_while_its_case_is_in_the_recycle_bin() -> None:
+    db = make_db()
+    try:
+        case, memories = add_case_with_memories(db)
+        cases_api.delete_case(case.id, db)
+        for memory in memories:
+            status = memory.status
+            with pytest.raises(HTTPException) as exc_info:
+                memory_candidates_api.decide_memory(
+                    memory.id, schemas.MemoryDecision(action="忽略", reason="不再需要"), db
+                )
+            assert exc_info.value.status_code == 404
+            db.refresh(memory)
+            assert memory.status == status
+    finally:
+        db.close()
 
 
 def test_failed_upload_keeps_the_events_of_the_files_before_it(
