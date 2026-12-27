@@ -1,0 +1,47 @@
+package com.lexflow.pocket.inspect
+
+import com.lexflow.pocket.model.Box
+import com.lexflow.pocket.model.Verdict
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LabelReaderTest {
+    private fun verdict(text: String, edge: Boolean = true) = LabelReader.read(listOf(SeenText(text, edge = edge)))?.verdict
+
+    @Test
+    fun `符合国家标准的提示语都认得，识别把 I 认成 l 也不怕`() {
+        listOf("AI生成", "内容由AI生成", "作者声明：内容由 AI 生成", "人工智能合成", "Al生成，请仔细甄别", "本视频由人工智能生成合成", "AI-generated", "Made with AI").forEach {
+            assertEquals(it, Verdict.DECLARED, verdict(it))
+        }
+    }
+
+    @Test
+    fun `平台说疑似的，只算线索`() {
+        assertEquals(Verdict.CLUES, verdict("疑似使用了AI生成技术，请谨慎甄别"))
+        assertEquals("画面边上的工具水印", Verdict.CLUES, verdict("即梦AI"))
+        assertNull("正文中间提到工具名不算", verdict("即梦AI", edge = false))
+    }
+
+    @Test
+    fun `评论里的猜测、新闻标题和否认都不算提示`() {
+        listOf("一看就是AI生成的", "这是AI生成的吗", "警惕AI合成谣言", "如何用AI生成图片", "本人实拍，非AI生成", "没有使用AI合成", "今天天气不错", "人工智能生成合成内容标识办法").forEach {
+            assertNull(it, verdict(it))
+        }
+    }
+
+    @Test
+    fun `说清在视频的哪几处看到、原话是什么`() {
+        val lines = listOf(SeenText("AI生成", 0.0), SeenText("全场包邮", 0.0), SeenText("AI生成", 5.2), SeenText("内容由AI合成", 65.0))
+        val card = LabelReader.read(lines)!!.cards.single()
+        assertEquals("视频 0:00、0:05 的画面上写着「AI生成」。", card.observation)
+        assertEquals(listOf("还写着「内容由AI合成」"), card.details)
+    }
+
+    @Test
+    fun `贴着边和角的才算在边上`() {
+        assertTrue(SeenText.of("即梦AI", Box(880, 1850, 1060, 1900), 1080, 1920).edge)
+        assertTrue(!SeenText.of("即梦AI", Box(400, 900, 600, 950), 1080, 1920).edge)
+    }
+}
