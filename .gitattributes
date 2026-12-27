@@ -1,4 +1,7 @@
 backend/models/**/*.onnx filter=lfs diff=lfs merge=lfs -text
+# Preserve the exact bytes of the hashed preprocessing configs.
+backend/models/aigc/siglip/preprocessor_config.json -text
+backend/models/aigc/community/preprocessor_config.json -text
 backend/models/**/*.safetensors filter=lfs diff=lfs merge=lfs -text
 *.pptx binary
 *.docx binary
