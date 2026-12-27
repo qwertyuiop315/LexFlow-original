@@ -1,33 +1,51 @@
-/** 手机交来的材料和电脑送回的意见。字段和手机端 Packets.kt 一致，手机没有的内容不会带上那个字段。 */
+import { ARRIVAL, VERDICT, type Arrival, type Card, type Inspection, type Media, type Verdict } from "./inspection.ts";
+
+/** 手机交来的材料和电脑送回的意见。字段和手机端 Packets.kt 一致，等于默认值的字段手机不会带。 */
+
+export const VERSION = 2;
 
 export type Draft = { id: string; title: string; text: string; laws?: string[] };
-export type CasePacket = {
-  schema_version?: number;
+export type Material = {
+  id: string;
   title: string;
-  playbook: string;
+  media?: Media;
+  arrival: Arrival;
+  sha256?: string;
+  text?: string;
+  inspection?: Inspection;
+  /** 有值说明原文件也加密传过来，大小按加密前算。 */
+  attachment?: { type: string; bytes: number };
+};
+export type CasePacket = {
+  schema_version: number;
+  title: string;
+  playbook?: string;
   playbook_title: string;
-  summary: string;
-  amount?: string;
-  due_date?: string;
+  facts: { label: string; value: string }[];
+  materials: Material[];
   timeline: { day: string; who: string; text: string }[];
   elements: { title: string; proven: boolean; materials: string[]; missing: string[] }[];
-  evidence: { id: string; title: string; kind: string; text?: string }[];
   drafts: Draft[];
-  questions?: string[];
+  questions: string[];
   ask: string;
 };
 
+/** 工作台对一份原文件的复核。指纹和手机上的一样，手机才收。 */
+export type Review = { material: string; sha256: string; verdict: Verdict; cards: Card[]; engine: string[]; note?: string };
 export type Advice = {
-  schema_version: 1;
+  schema_version: number;
   comment: string;
   laws: string[];
+  reviews: Review[];
   draft_edits: { id: string; text: string; reason: string }[];
   evidence_requests: string[];
 };
 
 export function readPacket(text: string): CasePacket {
-  const packet = JSON.parse(text) as CasePacket;
-  if ((packet.schema_version ?? 1) !== 1) throw new Error("手机上的 LexFlow 比工作台新");
+  const packet = { facts: [], timeline: [], elements: [], drafts: [], questions: [], ...JSON.parse(text) } as CasePacket;
+  if (packet.schema_version !== VERSION) throw new Error("手机和工作台的版本对不上");
+  const known = packet.materials.every(({ arrival, inspection }) => arrival in ARRIVAL && (!inspection || inspection.verdict in VERDICT));
+  if (!known) throw new Error("材料里有工作台不认识的结论");
   return packet;
 }
 
@@ -58,34 +76,4 @@ export function aliasChanges(before: string, after: string, known: Set<string>) 
     lost: Array.from(aliases(before)).filter((alias) => !kept.has(alias)),
     unknown: Array.from(kept).filter((alias) => !known.has(alias)),
   };
-}
-
-const CASE_TYPES: Record<string, string> = { wage: "劳动争议", other: "其他" };
-
-/** 把材料写成工作台建案要的样子：经过写成一篇，带文字的材料和稿子各存一份文本。 */
-export function caseForm(packet: CasePacket) {
-  const list = (title: string, lines: string[] = []) => lines.length ? `${title}\n${lines.map((line) => `- ${line}`).join("\n")}` : "";
-  const facts = [
-    packet.summary,
-    list("经过", packet.timeline.map(({ day, who, text }) => `${day} ${WHO[who] ?? who}：${text}`)),
-    list("要证明的事（「你」指求助人）", packet.elements.map((element) => [
-      `${element.title}：${proof(element)}`,
-      element.materials.length ? `（${element.materials.join("、")}）` : "",
-      !element.proven && element.missing.length ? `，可以补${element.missing.join("、")}` : "",
-    ].join(""))),
-    list("材料（原件留在手机上）", packet.evidence.map(({ title, kind }) => `${title}（${kind}）`)),
-    list("求助人还没回答的", packet.questions),
-    `想请人看的\n${packet.ask}`,
-  ].filter(Boolean).join("\n\n");
-
-  const form = new FormData();
-  form.append("title", packet.title);
-  form.append("case_type", CASE_TYPES[packet.playbook] ?? "合同纠纷");
-  form.append("claims", packet.amount ? `要回 ${packet.amount}` : "");
-  form.append("fact_text", facts);
-  const texts = new Map<string, string>(); // 建案接口不收两份一样的内容，用正文去重
-  for (const { title, text } of packet.evidence) if (text?.trim()) texts.set(text, `材料-${title}`);
-  for (const { title, text } of packet.drafts) if (text.trim()) texts.set(text, `稿子-${title}`);
-  texts.forEach((name, text) => form.append("files", new File([text], `${name.replace(/[\\/:*?"<>|]/g, " ")}.txt`, { type: "text/plain" })));
-  return form;
 }

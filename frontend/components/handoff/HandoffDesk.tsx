@@ -17,7 +17,7 @@ const ENDINGS: Record<EndReason, { title: string; text: string; again: string }>
   done: { title: "都删掉了", text: "服务器上的材料和意见、这台电脑上的钥匙，都已经删掉。", again: "接下一件" },
   gone: { title: "这次移交已经结束", text: "手机那边结束了，或者已经过了 72 小时。材料和钥匙也一起删掉了。", again: "接下一件" },
   mismatch: { title: "已经断开", text: "两边数字不一样，中间可能有人插手。材料没有打开，已经删掉。请换个网络再扫一次；还是不一样，就先别用。", again: "重新扫码" },
-  broken: { title: "材料打不开", text: "可能在路上被改动过，也可能是手机上的 LexFlow 比工作台新。材料已经删掉，请更新工作台后再扫一次。", again: "重新扫码" },
+  broken: { title: "材料打不开", text: "可能在路上被改动过，也可能是手机上的 LexFlow 和工作台版本对不上。材料已经删掉，请把两边都更新到最新，再扫一次。", again: "重新扫码" },
 };
 
 /** 走到第几步。四步都办完是 4。 */
@@ -63,7 +63,7 @@ export function HandoffDesk() {
         <p>{ENDINGS[state.because].text}</p>
         <div className="acts">
           <button type="button" className="button-primary" onClick={start}><QrCode />{ENDINGS[state.because].again}</button>
-          {state.caseId && <Link className="button-secondary" href={`/cases/${state.caseId}`}>去看转成的案件<ArrowRight /></Link>}
+          {state.casePath && <Link className="button-secondary" href={state.casePath}>去看转成的案件<ArrowRight /></Link>}
         </div>
       </div>}
     </section>

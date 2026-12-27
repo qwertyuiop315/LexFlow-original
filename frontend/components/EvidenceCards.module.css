@@ -14,6 +14,7 @@
 .card[open] > summary svg { transform: rotate(180deg); }
 .card dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.4rem; padding: .2rem 1.1rem 1rem; }
 .card dt { color: var(--ink3); font-size: var(--t-sm); }
+.details { max-height: 14rem; margin: 0 1.1rem 1rem; padding-top: .7rem; border-top: 1px solid var(--line2); overflow: auto; color: var(--ink2); font-size: var(--t-sm); overflow-wrap: anywhere; }
 .advice { width: 100%; padding: .85rem 1.1rem .95rem; border-radius: 1rem; background: var(--near1); color: var(--near2); }
 .action { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }
 .action small { color: var(--ink3); font-size: var(--t-sm); }

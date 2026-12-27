@@ -25,7 +25,7 @@ export function LawPicker({ book, chosen, cited, onChange }: { book: LawBook; ch
     ...found.filter(({ id }) => !chosen.includes(id)).slice(0, SHOWN),
   ];
   return <div className="hf-laws">
-    <label className="find"><Search /><input type="search" aria-label="搜法条" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜法条，如：押金、违约金" /></label>
+    <label className="find"><Search /><input type="search" aria-label="搜法条" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜法条，如：肖像、欺诈" /></label>
     <p className="hf-hint" role="status">{words.length ? found.length ? `找到 ${found.length} 条${found.length > SHOWN ? "，再写具体一点" : ""}` : "没有找到，换个词试试" : found.length ? "稿子里用到的" : ""}</p>
     <ul>{shown.map((article) => <li key={article.id}>
       <label>

@@ -5,13 +5,24 @@ import { ApiError, apiErrorMessage, isNetworkError } from "@/lib/api";
 import { encodePublicKey, newKeys, openChannel, type Channel, type Sealed } from "@/lib/handoff";
 import { readPacket, type Advice, type CasePacket } from "@/lib/handoff-packet";
 import { forgetHandoff, savedHandoffs, saveHandoff, updateHandoff, type SavedHandoff } from "@/lib/handoff-store";
+import type { Verdict } from "@/lib/inspection";
 import { closeHandoff, handoffStatus, openHandoff, sendAdvice } from "@/lib/pocket";
+import type { Checkup } from "@/lib/deep-review";
 
-/** 写到一半的意见。requests 一行一样，edits 按稿子的编号存。 */
-export type AdviceDraft = { comment: string; laws: string[]; requests: string[]; edits: Record<string, { text: string; reason: string }> };
+/** 一份材料的复核：工作台跑出来的结果，帮手定的结论，勾了哪几张证据卡。 */
+export type ReviewDraft = Checkup & { sha256: string; suggested: Verdict; verdict: Verdict; note: string; chosen: string[] };
+/** 写到一半的意见。requests 一行一样，edits 按稿子的编号存，reviews 按材料的编号存。 */
+export type AdviceDraft = {
+  comment: string;
+  laws: string[];
+  requests: string[];
+  edits: Record<string, { text: string; reason: string }>;
+  reviews: Record<string, ReviewDraft>;
+};
 export type EndReason = "done" | "mismatch" | "gone" | "broken";
 
-type Received = { handoff: SavedHandoff; channel: Channel; phoneKey: string; sealed: Sealed; expiresAt: string };
+/** arrived 是手机已经传完的原文件，按材料的编号。 */
+type Received = { handoff: SavedHandoff; channel: Channel; phoneKey: string; sealed: Sealed; expiresAt: string; arrived: string[] };
 export type Checking = Received & { step: "checking" };
 export type Working = Received & { step: "working"; packet: CasePacket; sent: Advice[]; draft: AdviceDraft | null };
 export type HandoffState =
@@ -21,7 +32,7 @@ export type HandoffState =
   | { step: "waiting"; handoff: SavedHandoff }
   | Checking
   | Working
-  | { step: "ended"; because: EndReason; caseId?: number };
+  | { step: "ended"; because: EndReason; casePath?: string };
 
 /** 上次没办完的接着办，没有就开一次新的。 */
 async function resume(): Promise<HandoffState> {
@@ -48,7 +59,9 @@ async function currentStep(handoff: SavedHandoff): Promise<HandoffState | null> 
   }
   if (status.status === "waiting") return { step: "waiting", handoff };
   const channel = await openChannel(handoff.session, handoff.keys, status.phone_key);
-  const received = { handoff, channel, phoneKey: status.phone_key, sealed: status.sealed, expiresAt: status.expires_at };
+  const received = {
+    handoff, channel, phoneKey: status.phone_key, sealed: status.sealed, expiresAt: status.expires_at, arrived: status.files.map(({ id }) => id),
+  };
   return handoff.checkedKey === status.phone_key ? unpack(received) : { step: "checking", ...received };
 }
 
@@ -72,7 +85,20 @@ async function unpack(received: Received): Promise<HandoffState> {
 async function finish(handoff: SavedHandoff, because: EndReason): Promise<HandoffState> {
   await closeHandoff(handoff);
   await forgetHandoff(handoff.session);
-  return { step: "ended", because, caseId: handoff.caseId };
+  return { step: "ended", because, casePath: handoff.casePath };
+}
+
+/** 打开以后只看两件事：手机那边有没有结束，原文件又到了几份。没变化就还是原来那份。 */
+async function refresh(working: Working | Checking): Promise<HandoffState> {
+  const status = await handoffStatus(working.handoff);
+  if (status?.status !== "received") return finish(working.handoff, "gone");
+  const arrived = status.files.map(({ id }) => id);
+  return arrived.length === working.arrived.length ? working : { ...working, arrived };
+}
+
+/** 还有原文件在路上。 */
+export function awaitingFiles({ packet, arrived }: Working) {
+  return packet.materials.some(({ id, attachment }) => attachment && !arrived.includes(id));
 }
 
 /** 一次移交从扫码到结束。联网、加解密和存取都在这里，界面只管显示。 */
@@ -99,8 +125,8 @@ export function useHandoff() {
     void start();
   }, [start]);
 
-  // 等手机的时候、断网的时候勤问；接上以后只留意手机那边有没有结束。页面不在眼前就不问。
-  const often = state.step === "waiting" || offline;
+  // 等手机、等原文件、断网的时候勤问；都到齐了只留意手机那边有没有结束。页面不在眼前就不问。
+  const often = state.step === "waiting" || offline || state.step === "working" && awaitingFiles(state);
   useEffect(() => {
     if (!("handoff" in state)) return;
     let left = false, asking = false;
@@ -108,12 +134,12 @@ export function useHandoff() {
       if (asking || document.hidden) return;
       asking = true;
       try {
-        const next = state.step === "waiting" ? await currentStep(state.handoff)
-          : await handoffStatus(state.handoff) ? state : await finish(state.handoff, "gone");
+        const waiting = state.step === "waiting";
+        const next = waiting ? await currentStep(state.handoff) : await refresh(state);
         if (left) return;
         setOffline(false);
         if (!next) void start(); // 二维码过期了，换一张新的
-        else if (next.step !== state.step) setState(next);
+        else if (!waiting || next.step !== "waiting") setState(next);
       } catch {
         if (!left) setOffline(true);
       } finally {
@@ -145,12 +171,12 @@ export function useHandoff() {
     if (!await sendAdvice(handoff, sealed)) return end(handoff, "gone");
     const sent = [...(handoff.sent ?? []), sealed];
     await updateHandoff(handoff.session, { sent, draft: undefined });
-    setState({ ...working, handoff: { ...handoff, sent }, sent: [...working.sent, advice] });
+    setState((now) => now.step === "working" ? { ...now, handoff: { ...now.handoff, sent }, sent: [...now.sent, advice] } : now);
   }
 
-  async function linkCase(working: Working, caseId: number) {
-    await updateHandoff(working.handoff.session, { caseId });
-    setState({ ...working, handoff: { ...working.handoff, caseId } });
+  async function linkCase({ handoff }: Working, casePath: string) {
+    await updateHandoff(handoff.session, { casePath });
+    setState((now) => now.step === "working" ? { ...now, handoff: { ...now.handoff, casePath } } : now);
   }
 
   return { state, offline, start, accept, end, send, linkCase };

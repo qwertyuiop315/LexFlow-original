@@ -3,7 +3,7 @@
 推荐生产拓扑采用同域多服务部署：
 
 - Vercel Services：在一个项目内同时部署 `frontend/` 的 Next.js 前端与 `backend/` 的 FastAPI 后端，后端统一挂载在 `/api`。
-- Neon Postgres：保存案件、审计记录和加密后的服务凭据；数据库必须先迁移到 `0018_pocket_handoffs`。
+- Neon Postgres：保存案件、审计记录和加密后的服务凭据；数据库必须先迁移到 `0019_pocket_files`。
 - Vercel Private Blob：持久保存上传的案件材料，生产环境使用 `STORAGE_PROVIDER=vercel_blob`。
 - Vercel Deployment Protection：当前版本必须启用团队登录保护；在应用完成用户登录、租户隔离和对象级授权前，不得把生产域名无保护地公开。
 
@@ -45,7 +45,7 @@ shasum -a 256 -c lexflow-production-<version>.tar.gz.sha256
 
 1. 在 Vercel 项目设置中将 Framework Preset 设为 `Services`，项目根目录保持仓库根目录。
 2. 连接 Neon，确认生产环境存在 `DATABASE_URL`。生产或 Vercel 环境缺少该变量时，后端会拒绝以临时 SQLite 启动。
-3. 在受控终端中使用生产 `DATABASE_URL` 执行 `alembic -c backend/alembic.ini upgrade 0018_pocket_handoffs`，并用 `current` 确认唯一 head。
+3. 在受控终端中使用生产 `DATABASE_URL` 执行 `alembic -c backend/alembic.ini upgrade 0019_pocket_files`，并用 `current` 确认唯一 head。
 4. 创建 Private Blob 并连接到项目，确认生产环境存在 `BLOB_READ_WRITE_TOKEN`，设置 `STORAGE_PROVIDER=vercel_blob`。
 5. 配置后端 Secret：`LEXFLOW_ACCESS_TOKEN`、`ADMIN_SETTINGS_TOKEN`、`API_KEY_ENCRYPTION_SECRET`；两个访问口令均不得少于 24 个字符，加密主密钥必须是有效 Fernet Key。配置普通变量：`LEXFLOW_ENV=production`、`ALLOW_LOCAL_AI_FALLBACK=false`、`LLM_PROVIDER=deepseek`、`DEEPSEEK_MODEL=deepseek-chat`、`LEXFLOW_SEED_DEMO=false`、`NEXT_PUBLIC_API_BASE=/api`。
 6. 启用 Vercel Authentication/Deployment Protection。未登录请求 `/api/cases` 不得返回业务数据。
@@ -67,25 +67,25 @@ shasum -a 256 -c lexflow-production-<version>.tar.gz.sha256
    - Claude / DeepSeek / Kimi：分别配置 `ANTHROPIC_API_KEY`、`DEEPSEEK_API_KEY`、`MOONSHOT_API_KEY`；当前已验证的 DeepSeek 默认模型为 `deepseek-chat`；可在“服务接入”页面在线切换账户已开通的其他模型。
    - 智谱默认使用 `https://open.bigmodel.cn/api/paas/v4/`；只有在使用专属网关时才设置 `ZHIPU_BASE_URL`。
 7. Blueprint 默认设置 `ALLOW_LOCAL_AI_FALLBACK=false`、`LLM_PROVIDER=deepseek` 和 `LEGAL_RESEARCH_PROVIDER=pkulaw`。法律推理与通用 AI 任务共享统一模型设置；调用失败会作为失败返回，不会伪装成真实模型结果。北大法宝法规和案例 MCP 地址已填入官方地址，Token 必须作为服务端 Secret 配置；缺失或调用失败时不会回退到 fake Provider。
-8. Render 容器启动时先执行 `alembic upgrade head`，再启动 Uvicorn。全新 Blueprint 可直接初始化；已有生产数据库仍须先按下方 Runbook 备份、迁移并验证到 `0018_pocket_handoffs`，不要把首次自动升级当作备份替代品。
+8. Render 容器启动时先执行 `alembic upgrade head`，再启动 Uvicorn。全新 Blueprint 可直接初始化；已有生产数据库仍须先按下方 Runbook 备份、迁移并验证到 `0019_pocket_files`，不要把首次自动升级当作备份替代品。
 9. 部署完成后，确认 `https://<render-service>.onrender.com/health` 返回正常结果。
 
 ## 1.1 PostgreSQL 迁移
 
-当前迁移链只有一个 head：`0018_pocket_handoffs`，顺序为 `0001_baseline` → … → `0011_issue_quality` → `0012_legal_reasoning_engine` → `0013_llm_gateway` → `0014_skill_audit` → `0015_legal_research_intelligence` → `0016_skill_execution_policy_audit` → `0017_evidence_artifacts` → `0018_pocket_handoffs`。迁移命令应在 Render 后端实例或使用同一 `DATABASE_URL` 的受控终端中执行，工作目录为 `/app`。生产 Runbook 使用明确 revision，避免未来新增 migration 后旧 Runbook 意外越过已验证边界。
+当前迁移链只有一个 head：`0019_pocket_files`，顺序为 `0001_baseline` → … → `0011_issue_quality` → `0012_legal_reasoning_engine` → `0013_llm_gateway` → `0014_skill_audit` → `0015_legal_research_intelligence` → `0016_skill_execution_policy_audit` → `0017_evidence_artifacts` → `0018_pocket_handoffs` → `0019_pocket_files`。迁移命令应在 Render 后端实例或使用同一 `DATABASE_URL` 的受控终端中执行，工作目录为 `/app`。生产 Runbook 使用明确 revision，避免未来新增 migration 后旧 Runbook 意外越过已验证边界。
 
 ### 全新 PostgreSQL
 
 ```bash
 cd /app
-alembic -c alembic.ini upgrade 0018_pocket_handoffs
+alembic -c alembic.ini upgrade 0019_pocket_files
 alembic -c alembic.ini current
 ```
 
 预期当前版本为：
 
 ```text
-0018_pocket_handoffs (head)
+0019_pocket_files (head)
 ```
 
 ### 已有 MVP 1 PostgreSQL
@@ -107,7 +107,7 @@ alembic -c alembic.ini current
 
 ```bash
 alembic -c alembic.ini stamp 0001_baseline
-alembic -c alembic.ini upgrade 0018_pocket_handoffs
+alembic -c alembic.ini upgrade 0019_pocket_files
 alembic -c alembic.ini current
 ```
 
@@ -146,7 +146,7 @@ WHERE tablename IN (
 ORDER BY tablename, indexname;
 ```
 
-`alembic current` 与 `SELECT version_num` 均必须显示 `0018_pocket_handoffs`。另外确认 `ai_execution_logs` 的 Skill 版本、输入输出摘要和复核状态字段，以及法律支撑计划与槽位表、法规排序审计字段、五张法律推理表、案件回收站与争点质量字段、脱敏、类案研究、分析及报告版本谱系表和索引完整。
+`alembic current` 与 `SELECT version_num` 均必须显示 `0019_pocket_files`。另外确认 `ai_execution_logs` 的 Skill 版本、输入输出摘要和复核状态字段，以及法律支撑计划与槽位表、法规排序审计字段、五张法律推理表、案件回收站与争点质量字段、脱敏、类案研究、分析及报告版本谱系表和索引完整。
 
 ### 回滚边界
 
@@ -262,7 +262,7 @@ alembic -c alembic.ini current
 
 ## 1.2 生产迁移到 0016 Runbook
 
-以下步骤适用于生产 PostgreSQL 从未登记 Alembic 的 MVP 1 结构，或从迁移链上的任一旧 revision 升级到当前唯一 head `0018_pocket_handoffs`。执行人必须同时具备 Render 服务管理权限、数据库备份权限和数据库连接权限。整个迁移窗口内不要进行其他应用或数据库部署。
+以下步骤适用于生产 PostgreSQL 从未登记 Alembic 的 MVP 1 结构，或从迁移链上的任一旧 revision 升级到当前唯一 head `0019_pocket_files`。执行人必须同时具备 Render 服务管理权限、数据库备份权限和数据库连接权限。整个迁移窗口内不要进行其他应用或数据库部署。
 
 ### 步骤 1：备份生产 PostgreSQL
 
@@ -310,7 +310,7 @@ psql "$DATABASE_URL" -v schema_name=public \
   | tee "../migration-backups/production-schema-before.txt"
 ```
 
-确认 `missing_mvp1_table` 没有返回记录，且关键检查全部为 `t`。如果已经存在 `alembic_version`，先确认其值：如果是 `0018_pocket_handoffs`，不要重复 stamp 或 upgrade，转到步骤 7；如果是迁移链上的已知旧 revision，不要 stamp，继续执行步骤 6；如果是其他 revision、出现多个 revision 或结构包含未记录的手工改动，停止迁移并先做差异评审。
+确认 `missing_mvp1_table` 没有返回记录，且关键检查全部为 `t`。如果已经存在 `alembic_version`，先确认其值：如果是 `0019_pocket_files`，不要重复 stamp 或 upgrade，转到步骤 7；如果是迁移链上的已知旧 revision，不要 stamp，继续执行步骤 6；如果是其他 revision、出现多个 revision 或结构包含未记录的手工改动，停止迁移并先做差异评审。
 
 将线上结构与 `0001_baseline` 比对时，在**另一个临时 PostgreSQL 数据库**执行：
 
@@ -343,15 +343,15 @@ alembic -c alembic.ini current
 **前置条件**：应用写入已停止，当前版本已确认是 `0001_baseline` 至 `0011_issue_quality` 迁移链上的已知 revision；未登记 Alembic 的 MVP 1 旧库必须先完成步骤 5。
 
 ```bash
-alembic -c alembic.ini upgrade 0018_pocket_handoffs
+alembic -c alembic.ini upgrade 0019_pocket_files
 alembic -c alembic.ini current
 ```
 
-预期为 `0018_pocket_handoffs (head)`。若命令失败，不要启动新版本应用，也不要反复执行未知状态的命令；先保存完整日志，运行只读审计确认事务是否已回滚。PostgreSQL DDL 在本迁移中应随事务回滚，确认版本仍为升级前已记录的 revision 后再定位错误。
+预期为 `0019_pocket_files (head)`。若命令失败，不要启动新版本应用，也不要反复执行未知状态的命令；先保存完整日志，运行只读审计确认事务是否已回滚。PostgreSQL DDL 在本迁移中应随事务回滚，确认版本仍为升级前已记录的 revision 后再定位错误。
 
 ### 步骤 7：验证迁移和回填
 
-**前置条件**：`upgrade 0018_pocket_handoffs` 成功，或步骤 4 已确认数据库原本就在 `0018_pocket_handoffs`。
+**前置条件**：`upgrade 0019_pocket_files` 成功，或步骤 4 已确认数据库原本就在 `0019_pocket_files`。
 
 再次运行审计脚本，并执行：
 
@@ -411,7 +411,7 @@ WHERE connamespace = 'public'::regnamespace
 ORDER BY conrelid::regclass::text, conname;
 ```
 
-确认 `version_num` 为 `0018_pocket_handoffs`，并确认 `ai_execution_logs` 包含 `skill_version`、`input_digest`、`output_digest` 和 `review_status`；法律支撑计划与槽位表、法规排序审计字段、五张法律推理表及既有版本谱系表和索引均存在。确认文件名、MIME、状态和时间回填符合规则，无法推断的 size/checksum/storage_key 为 `NULL`；已有案件的 `deleted_at` 必须为 `NULL`，迁移不得把现有案件移入回收站。对迁移前后各业务表执行 `SELECT count(*)`，记录数量并核对无意外减少。任何版本、结构或数据不一致都应停止部署并进入恢复流程。
+确认 `version_num` 为 `0019_pocket_files`，并确认 `ai_execution_logs` 包含 `skill_version`、`input_digest`、`output_digest` 和 `review_status`；法律支撑计划与槽位表、法规排序审计字段、五张法律推理表及既有版本谱系表和索引均存在。确认文件名、MIME、状态和时间回填符合规则，无法推断的 size/checksum/storage_key 为 `NULL`；已有案件的 `deleted_at` 必须为 `NULL`，迁移不得把现有案件移入回收站。对迁移前后各业务表执行 `SELECT count(*)`，记录数量并核对无意外减少。任何版本、结构或数据不一致都应停止部署并进入恢复流程。
 
 ### 步骤 8：部署应用
 
@@ -419,9 +419,9 @@ ORDER BY conrelid::regclass::text, conname;
 
 部署记录的 commit，确认 Render 构建日志中依赖安装成功。暂时保持 Auto-Deploy 关闭，以便出现问题时能够控制回滚。应用启动后先只访问健康检查，不立即开放前端写入。
 
-应用本身不会执行 `create_all()`、动态补字段或隐式 migration。Render Docker 启动命令会显式运行 `alembic upgrade head`，随后 Uvicorn 的 revision guard 再确认数据库为 `0018_pocket_handoffs`；已有生产库仍应先完成第 6 步和备份验证，不依赖容器启动时首次发现迁移错误。
+应用本身不会执行 `create_all()`、动态补字段或隐式 migration。Render Docker 启动命令会显式运行 `alembic upgrade head`，随后 Uvicorn 的 revision guard 再确认数据库为 `0019_pocket_files`；已有生产库仍应先完成第 6 步和备份验证，不依赖容器启动时首次发现迁移错误。
 
-如果应用启动失败，优先保留数据库在 `0018_pocket_handoffs`，回滚到兼容该 schema 的前一个已验证应用 commit；不要在应用仍读取法律支撑计划、法律推理、类案研究或版本谱系字段时 downgrade 数据库。
+如果应用启动失败，优先保留数据库在 `0019_pocket_files`，回滚到兼容该 schema 的前一个已验证应用 commit；不要在应用仍读取法律支撑计划、法律推理、类案研究或版本谱系字段时 downgrade 数据库。
 
 ### 步骤 9：冒烟测试
 
@@ -440,7 +440,7 @@ FROM decision_traces ORDER BY id DESC LIMIT 20;
 
 ### 步骤 10：恢复策略
 
-**优先策略：应用回滚**。如果 0016 已成功且数据完整，但新应用有问题，部署兼容 `0018_pocket_handoffs` 的已验证 commit；不要删除新表或新字段。
+**优先策略：应用回滚**。如果 0016 已成功且数据完整，但新应用有问题，部署兼容 `0019_pocket_files` 的已验证 commit；不要删除新表或新字段。
 
 如果必须回滚 0008 或 0007，使用 1.1 节的逐级 downgrade，并接受对应法律研究数据或脱敏元数据被删除。只有应用已同步回滚到兼容目标 revision 的版本时才能执行；当前应用的启动 guard 不接受 0007 或更早 revision。
 

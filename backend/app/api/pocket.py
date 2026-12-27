@@ -13,16 +13,19 @@ import re
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from datetime import UTC
+from tempfile import SpooledTemporaryFile
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Path, Request, Response
 from fastapi.exceptions import RequestValidationError
+from fastapi.responses import StreamingResponse
 from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 from starlette.types import Message
 
 from ..database import get_db
-from ..services.pocket import handoffs, knowledge, network
+from ..services.pocket import files, handoffs, knowledge, network
 from ..services.pocket.polish import Polished, PolishRequest, polish
 from ..services.pocket.schemas import (
     AdviceBox,
@@ -41,6 +44,9 @@ MAX_BODY_BYTES = 3 * 1024 * 1024
 class PocketRoute(APIRoute):
     """限制请求大小，并把「格式不对」也变成一句看得懂的话。"""
 
+    max_bytes = MAX_BODY_BYTES
+    too_big = "发来的内容太大了，请少选一些再试。"
+
     def get_route_handler(self) -> Callable:
         handle = super().get_route_handler()
 
@@ -51,8 +57,8 @@ class PocketRoute(APIRoute):
                 nonlocal received
                 message = await request.receive()
                 received += len(message.get("body", b""))
-                if received > MAX_BODY_BYTES:
-                    raise HTTPException(413, "发来的内容太大了，请少选一些再试。")
+                if received > self.max_bytes:
+                    raise HTTPException(413, self.too_big)
                 return message
 
             try:
@@ -66,6 +72,13 @@ class PocketRoute(APIRoute):
         return answer
 
 
+class FileRoute(PocketRoute):
+    """原文件比别的内容大得多，单独放宽。"""
+
+    max_bytes = files.MAX_FILE_BYTES
+    too_big = "原文件不能超过 30 MB。请换一份小一点的，或者截一段再传。"
+
+
 @asynccontextmanager
 async def _clearing(_: FastAPI) -> AsyncIterator[None]:
     task = asyncio.create_task(handoffs.keep_clearing())
@@ -74,6 +87,7 @@ async def _clearing(_: FastAPI) -> AsyncIterator[None]:
 
 
 router = APIRouter(prefix="/pocket", tags=["pocket"], route_class=PocketRoute, lifespan=_clearing)
+file_router = APIRouter(prefix="/handoffs/{session}/files/{material}", route_class=FileRoute)
 
 
 def _shorten_session(record: logging.LogRecord) -> bool:
@@ -119,6 +133,7 @@ def _cached(request: Request, content: bytes) -> Response:
 
 
 SessionId = Annotated[str, Depends(_session)]
+MaterialId = Annotated[str, Path(pattern="^[A-Za-z0-9_-]{1,64}$")]
 Token = Annotated[str, Depends(_token)]
 Hops = Annotated[list[str], Depends(_hops)]
 Database = Annotated[Session, Depends(get_db)]
@@ -139,7 +154,7 @@ def open_handoff(request: Request, hops: Hops, db: Database) -> HandoffOpened:
 
 @router.get("/handoffs/{session}")
 def handoff_status(session: SessionId, token: Token, db: Database) -> HandoffStatus:
-    """电脑查进展：等手机、已收到（带密文）、已过期。"""
+    """电脑查进展：等手机、已收到（带密文和收全了的原文件）、已过期。"""
     return handoffs.status(db, session, token)
 
 
@@ -147,6 +162,30 @@ def handoff_status(session: SessionId, token: Token, db: Database) -> HandoffSta
 def receive_case(session: SessionId, delivery: CaseDelivery, db: Database) -> PhoneReceipt:
     """手机交材料，只收一次。"""
     return PhoneReceipt(phone_token=handoffs.receive_case(db, session, delivery))
+
+
+@file_router.put("", status_code=204)
+async def receive_file(
+    request: Request, session: SessionId, material: MaterialId, token: Token, db: Database
+):
+    """手机传一份加密的原文件：先认人再收，边收边数大小，收全了才存。"""
+    await run_in_threadpool(files.check, db, session, token, material)
+    with SpooledTemporaryFile(files.PIECE_BYTES) as sealed:
+        async for chunk in request.stream():
+            sealed.write(chunk)
+        await run_in_threadpool(files.add, db, session, token, material, sealed)
+
+
+@file_router.get("")
+def send_file(
+    session: SessionId, material: MaterialId, token: Token, db: Database
+) -> StreamingResponse:
+    """电脑取回一份原文件的密文。"""
+    pieces = files.read(db, session, token, material)
+    return StreamingResponse(pieces, media_type="application/octet-stream")
+
+
+router.include_router(file_router)
 
 
 @router.post("/handoffs/{session}/advice", status_code=201)

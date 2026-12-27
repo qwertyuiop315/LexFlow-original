@@ -53,7 +53,8 @@
 .hf-card > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; }
 .hf-card > header p { color: var(--ink2); } .hf-card > header b { font: 700 1.9rem/1 var(--serif); color: var(--ink); }
 .hf-card h3, .hf-advice h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; }
-.hf-lead { max-width: 46em; margin-top: .7rem; line-height: 1.75; }
+.hf-facts { display: grid; gap: .5rem; margin-top: .8rem; }
+.hf-facts > div { display: grid; grid-template-columns: minmax(6rem, 14rem) minmax(0, 1fr); gap: .2rem 1rem; } .hf-facts dt { color: var(--ink2); }
 
 .hf-timeline { display: grid; margin-top: 1.2rem; }
 .hf-timeline li { position: relative; display: grid; grid-template-columns: 6.4rem 4rem minmax(0, 1fr); gap: 0 1rem; padding: .55rem 0 .55rem 1.5rem; }
@@ -75,13 +76,28 @@
 .hf-missing button:hover { background: var(--fill2); color: var(--ink); }
 .hf-missing button[aria-pressed="true"] { background: var(--ok1); color: var(--ok2); }
 
-.hf-evidence { display: grid; gap: .5rem; margin-top: 1rem; }
-.hf-evidence summary, .hf-evidence li > div { display: flex; align-items: center; gap: .8rem; min-height: 3rem; padding: .5rem 1.1rem; border-radius: var(--r-sm); background: var(--sunk); }
-.hf-evidence summary { list-style: none; transition: background .2s; } .hf-evidence summary::-webkit-details-marker { display: none; }
-.hf-evidence summary:hover { background: var(--fill2); }
-.hf-evidence strong { min-width: 0; font-weight: 500; } .hf-evidence small { margin-left: auto; color: var(--ink3); font-size: var(--t-sm); white-space: nowrap; }
-.hf-evidence .chip { background: var(--card); }
-.hf-evidence details p { padding: .8rem 1.1rem 1rem; line-height: 1.75; white-space: pre-wrap; }
+/* 一份材料：上面是原文件，下面手机初查和工作台复核并排，放不下就上下排。 */
+.hf-material { container-type: inline-size; display: grid; gap: .9rem; margin-top: 1.1rem; }
+.hf-material + .hf-material { margin-top: 1.6rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.hf-material > header { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .5rem; } .hf-material h3 { margin-right: .4rem; overflow-wrap: anywhere; }
+.hf-media { max-width: 100%; max-height: 22rem; border-radius: var(--r); background: var(--sunk); } audio.hf-media { width: 100%; background: none; }
+.hf-print summary, .hf-text summary { color: var(--ink2); font-size: var(--t-sm); }
+.hf-print code { display: block; margin-top: .3rem; color: var(--ink3); font-size: var(--t-sm); word-break: break-all; }
+.hf-text p { margin-top: .4rem; padding: .8rem 1.1rem .9rem; border-radius: var(--r-sm); background: var(--sunk); line-height: 1.75; white-space: pre-wrap; }
+.hf-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; }
+.hf-compare[data-single="true"] { grid-template-columns: minmax(0, 1fr); }
+.hf-result { container-type: inline-size; display: grid; align-content: start; justify-items: start; gap: .7rem; min-width: 0; padding: 1rem 1.1rem 1.1rem; border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--line2); overflow-wrap: anywhere; }
+.hf-result > * { max-width: 100%; } .hf-result > details, .hf-result > .ban, .hf-result > .field, .hf-pick, .hf-checks { width: 100%; }
+.hf-result h4 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem 1rem; width: 100%; font-weight: 600; }
+.hf-result h4 span { display: inline-flex; align-items: center; gap: .5rem; }
+.hf-result .ban ul { display: grid; gap: .25rem; width: 100%; font-weight: 400; } .hf-result q { margin-left: .5rem; opacity: .85; }
+.hf-pick { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .7rem; } .hf-pick > input { margin-top: 1rem; }
+.hf-returned { display: flex; align-items: center; gap: .5rem; color: var(--ink3); font-size: var(--t-sm); }
+.hf-checks { display: grid; gap: .5rem; } .hf-checks li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .1rem .7rem; } .hf-checks small { grid-column: 2; color: var(--ink3); font-size: var(--t-sm); }
+.hf-running { display: flex; align-items: center; gap: .8rem; color: var(--ink2); }
+.hf-ask-for { justify-self: start; min-height: 2rem; } .hf-ask-for svg { width: .95rem; height: .95rem; }
+.hf-ask-for[aria-pressed="true"] { background: var(--ok1); color: var(--ok2); }
+@container (max-width: 40rem) { .hf-compare { grid-template-columns: minmax(0, 1fr); } }
 
 .hf-draft { display: grid; gap: .9rem; margin-top: 1.1rem; }
 .hf-draft + .hf-draft { padding-top: 1.3rem; border-top: 1px solid var(--line); }

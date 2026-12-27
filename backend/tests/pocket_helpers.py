@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from app.database import SessionLocal
 from app.main import app
-from app.models import PocketAdvice, PocketHandoff
+from app.models import PocketAdvice, PocketFile, PocketHandoff
 
 client = TestClient(app)
 
@@ -51,6 +51,12 @@ class Handoff:
             self.phone = bearer(answer.json()["phone_token"])
         return answer
 
+    def send_file(self, material: str, content: bytes):
+        return client.put(f"{self.url}/files/{material}", content=content, headers=self.phone)
+
+    def take_file(self, material: str):
+        return client.get(f"{self.url}/files/{material}", headers=self.desktop)
+
     def status(self) -> dict:
         return client.get(self.url, headers=self.desktop).json()
 
@@ -59,3 +65,8 @@ class Handoff:
         with SessionLocal() as db:
             row = db.get(PocketHandoff, self.opened["session"])
             return row, db.query(PocketAdvice).filter_by(session=self.opened["session"]).count()
+
+    def stored_pieces(self) -> int:
+        """数据库里现在还有几段原文件。"""
+        with SessionLocal() as db:
+            return db.query(PocketFile).filter_by(session=self.opened["session"]).count()

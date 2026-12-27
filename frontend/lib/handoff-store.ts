@@ -16,7 +16,8 @@ export type SavedHandoff = {
   checkedKey?: string;
   draft?: Sealed;
   sent?: Sealed[];
-  caseId?: number;
+  /** 转成的案件或核验任务，在工作台里的地址。 */
+  casePath?: string;
 };
 
 function done<T>(request: IDBRequest<T>) {

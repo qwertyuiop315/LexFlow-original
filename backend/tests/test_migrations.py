@@ -10,7 +10,7 @@ import pytest
 from sqlalchemy import create_engine
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
-HEAD_REVISION = "0018_pocket_handoffs"
+HEAD_REVISION = "0019_pocket_files"
 
 
 def test_head_revision_fits_widened_alembic_version_column() -> None:
@@ -76,6 +76,7 @@ def test_fresh_sqlite_upgrade_head(tmp_path: Path) -> None:
             "evidence_artifacts",
             "pocket_handoffs",
             "pocket_advice",
+            "pocket_files",
         } <= tables
         assert (
             connection.execute("SELECT version_num FROM alembic_version").fetchone()[0]
