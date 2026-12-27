@@ -18,9 +18,9 @@ import com.lexflow.pocket.platform.reading.Frame
 import com.lexflow.pocket.platform.reading.Images
 import com.lexflow.pocket.platform.reading.OnDeviceReader
 import com.lexflow.pocket.platform.reading.Sounds
-import com.lexflow.pocket.platform.reading.UnreadableImage
 import com.lexflow.pocket.platform.reading.UriSource
 import com.lexflow.pocket.platform.reading.Videos
+import com.lexflow.pocket.platform.reading.openStream
 import java.io.IOException
 import java.security.MessageDigest
 import java.time.Clock
@@ -117,8 +117,7 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
         private fun fingerprint(): String {
             val file = specimen.file ?: return sha256(specimen.sample?.picture ?: specimen.words.orEmpty().toByteArray())
             val hash = MessageDigest.getInstance("SHA-256")
-            val input = context.contentResolver.openInputStream(file) ?: throw UnreadableImage("读不到这份内容，可能已经被删除")
-            input.use {
+            openStream(context.contentResolver, file).use {
                 val piece = ByteArray(PIECE)
                 while (true) {
                     val count = it.read(piece)

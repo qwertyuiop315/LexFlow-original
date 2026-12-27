@@ -33,7 +33,7 @@ object Images {
     fun load(resolver: ContentResolver, uri: Uri): LoadedImage {
         val name = displayName(resolver, uri)
         val original =
-            resolver.openInputStream(uri)?.use { input ->
+            openStream(resolver, uri).use { input ->
                 val buffer = ByteArrayOutputStream()
                 val chunk = ByteArray(1 shl 16)
                 while (true) {
@@ -43,7 +43,7 @@ object Images {
                     if (buffer.size() > LARGEST_FILE) throw UnreadableImage("图片超过 40 MB，太大了")
                 }
                 buffer.toByteArray()
-            } ?: throw UnreadableImage("读不到这张图片，可能已经被删除")
+            }
         val exif = runCatching { ExifInterface(original.inputStream()) }.getOrNull()
         val takenAt = CaptureTime.fromName(name) ?: exif?.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL)?.let { CaptureTime.fromName(it.replace(":", "-")) }
         return LoadedImage(name, original, decode(original, exif?.rotationDegrees ?: 0), takenAt)

@@ -37,7 +37,7 @@ class StorageTest {
     private val context: Context = RuntimeEnvironment.getApplication()
     private val box = SecretBox(SecretKeySpec(ByteArray(32) { it.toByte() }, "AES"))
     private val database = PocketDatabase.inMemory(context)
-    private var now = Instant.ofEpochMilli(1_800_000_000_000)
+    private var now = Instant.ofEpochSecond(1_800_000_000, 123_456_789)
     private val store = MatterStore(database.records(), box) { now.also { now = now.plusSeconds(1) } }
 
     private val opened = MatterEvent.Opened("脸被人拿去卖货", counterpart = "示例鲜果旗舰店")

@@ -40,7 +40,7 @@ class Specimen(
 
         fun file(resolver: ContentResolver, uri: Uri, arrival: Arrival): Specimen {
             val (name, bytes) = describe(resolver, uri)
-            val media = mediaOf(resolver.getType(uri), name) ?: throw UnreadableImage("这种文件看不了。图片、视频、录音和文字都可以")
+            val media = mediaOf(runCatching { resolver.getType(uri) }.getOrNull(), name) ?: throw UnreadableImage("这种文件看不了。图片、视频、录音和文字都可以")
             return Specimen(media, if (SCREEN.containsMatchIn(name)) Arrival.SCREENSHOT else arrival, name, uri, bytes)
         }
 

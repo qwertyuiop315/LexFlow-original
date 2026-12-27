@@ -7,6 +7,7 @@ import com.lexflow.pocket.inspect.ByteSource
 import java.io.Closeable
 import java.io.EOFException
 import java.io.IOException
+import java.io.InputStream
 import java.nio.ByteBuffer
 
 /** 文件、视频或录音读不了时的说明，直接给用户看。 */
@@ -30,16 +31,22 @@ class UriSource(resolver: ContentResolver, uri: Uri) : ByteSource, Closeable {
     override fun close() = stream.close()
 }
 
+/** 从头到尾读一遍的，不用能跳着读。 */
+fun openStream(resolver: ContentResolver, uri: Uri): InputStream = fromOther { resolver.openInputStream(uri) }
+
+/** 内容是别的应用提供的，它那边出什么错都会原样抛过来。一律当作读不到，不能跟着闪退。 */
+private fun <T> fromOther(open: () -> T?): T =
+    try {
+        open()
+    } catch (e: IOException) {
+        throw UnreadableMedia(GONE, e)
+    } catch (e: RuntimeException) {
+        throw UnreadableMedia(GONE, e)
+    } ?: throw UnreadableMedia(GONE)
+
 /** 只打开手机里的文件。系统的播放器还认网址，直接把 Uri 交给它，别的应用就能让 LexFlow 去联网。 */
 internal fun openFile(resolver: ContentResolver, uri: Uri): ParcelFileDescriptor {
-    val file =
-        try {
-            resolver.openFileDescriptor(uri, "r")
-        } catch (e: IOException) {
-            throw UnreadableMedia(GONE, e)
-        } catch (e: SecurityException) {
-            throw UnreadableMedia(GONE, e)
-        } ?: throw UnreadableMedia(GONE)
+    val file = fromOther { resolver.openFileDescriptor(uri, "r") }
     // 网盘一类的应用给的是边下边读的管道，不能跳着读。
     if (file.statSize < 0) {
         file.close()

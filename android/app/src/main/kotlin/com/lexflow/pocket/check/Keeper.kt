@@ -13,6 +13,7 @@ import com.lexflow.pocket.model.Ploy
 import com.lexflow.pocket.model.PloySign
 import com.lexflow.pocket.model.Speaker
 import com.lexflow.pocket.platform.inspect.Examined
+import com.lexflow.pocket.platform.reading.openStream
 import com.lexflow.pocket.platform.storage.EvidenceFiles
 import java.time.LocalDateTime
 import java.util.UUID
@@ -50,7 +51,7 @@ class Keeper(private val resolver: ContentResolver, private val files: EvidenceF
                     specimen.words != null -> files.save(specimen.words.orEmpty().toByteArray())
                     specimen.sample != null -> files.save(checkNotNull(specimen.sample).picture)
                     specimen.bytes > LARGEST -> null
-                    else -> resolver.openInputStream(checkNotNull(specimen.file))?.use { files.save(it, digest) }
+                    else -> openStream(resolver, checkNotNull(specimen.file)).use { files.save(it, digest) }
                 }
             evidence.copy(file = file, preview = examined.preview?.let { files.save(it) })
         }

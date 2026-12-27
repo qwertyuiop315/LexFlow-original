@@ -37,14 +37,22 @@ data class Incoming(
         private const val EXTRA_PICKED = "picked"
         const val MOST_FILES = 9
 
-        fun from(activity: Activity): Incoming {
+        /** 这一页对别的应用开放，送来的东西什么样都有可能。读不通的当作什么都没送。 */
+        fun from(activity: Activity): Incoming =
+            try {
+                read(activity)
+            } catch (_: RuntimeException) {
+                Incoming()
+            }
+
+        private fun read(activity: Activity): Incoming {
             val intent = activity.intent
             val base =
                 Incoming(
                     arrival = if (intent.getBooleanExtra(EXTRA_PICKED, false)) Arrival.PICKED else Arrival.SHARED,
                     from = AppNames.of(activity.referrer?.host),
                     matter = intent.getStringExtra(ShortcutManagerCompat.EXTRA_SHORTCUT_ID) ?: intent.getStringExtra(EXTRA_MATTER),
-                    into = intent.getStringArrayExtra(EXTRA_INTO)?.let { (element, slot) -> element to slot },
+                    into = intent.getStringArrayExtra(EXTRA_INTO)?.takeIf { it.size == 2 }?.let { (element, slot) -> element to slot },
                     sampled = intent.getBooleanExtra(EXTRA_SAMPLED, false),
                     sample = Samples.entries.find { it.name == intent.getStringExtra(EXTRA_SAMPLE) },
                 )

@@ -3,9 +3,11 @@ package com.lexflow.pocket
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationManager
+import android.content.Intent
 import android.content.IntentFilter
 import androidx.core.content.ContextCompat
 import androidx.test.core.app.ActivityScenario
+import com.lexflow.pocket.check.CheckActivity
 import com.lexflow.pocket.entry.ReminderActions
 import com.lexflow.pocket.matter.MatterEvent
 import com.lexflow.pocket.matter.Outcome
@@ -82,6 +84,12 @@ class EntryTest : ScreenTest() {
             see("写明是 AI 生成")
             shot("28-selected-text")
         }
+    }
+
+    @Test
+    fun `别的应用送来的参数不对，也只是说没有收到内容`() {
+        val broken = Intent(app, CheckActivity::class.java).setAction(Intent.ACTION_SEND).putExtra("into", arrayOf("只有一半"))
+        ActivityScenario.launch<CheckActivity>(broken).use { see("没有收到能看的内容") }
     }
 
     @Test

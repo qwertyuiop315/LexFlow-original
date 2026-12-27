@@ -1,8 +1,16 @@
 package com.lexflow.pocket.platform
 
+import android.content.ContentProvider
+import android.content.ContentValues
+import android.database.Cursor
 import android.net.Uri
+import android.os.ParcelFileDescriptor
+import com.lexflow.pocket.model.Arrival
+import com.lexflow.pocket.model.Media
+import com.lexflow.pocket.platform.inspect.Specimen
 import com.lexflow.pocket.platform.reading.UnreadableMedia
 import com.lexflow.pocket.platform.reading.UriSource
+import com.lexflow.pocket.platform.reading.openStream
 import java.io.EOFException
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -11,6 +19,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
@@ -39,6 +48,32 @@ class UriSourceTest {
                 assertThrows("$offset $length", EOFException::class.java) { source.read(offset, length) }
             }
         }
+    }
+
+    /** 别的应用提供的内容，问什么都出错。 */
+    class Rude : ContentProvider() {
+        override fun onCreate() = true
+
+        override fun query(uri: Uri, projection: Array<String>?, selection: String?, args: Array<String>?, order: String?): Cursor = error("不给看")
+
+        override fun getType(uri: Uri): String = error("不告诉你")
+
+        override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor = throw UnsupportedOperationException("打不开")
+
+        override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+
+        override fun delete(uri: Uri, selection: String?, args: Array<String>?) = 0
+
+        override fun update(uri: Uri, values: ContentValues?, selection: String?, args: Array<String>?) = 0
+    }
+
+    @Test
+    fun `别的应用给的内容怎么出错，都只说读不到，不跟着闪退`() {
+        Robolectric.buildContentProvider(Rude::class.java).create("com.example.rude")
+        val photo = Uri.parse("content://com.example.rude/photo.jpg")
+        assertThrows(UnreadableMedia::class.java) { UriSource(resolver, photo) }
+        assertThrows(UnreadableMedia::class.java) { openStream(resolver, photo) }
+        assertEquals("问不出类型就看扩展名", Media.IMAGE, Specimen.file(resolver, photo, Arrival.SHARED).media)
     }
 
     @Test

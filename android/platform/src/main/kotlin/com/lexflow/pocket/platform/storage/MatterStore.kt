@@ -5,6 +5,7 @@ import com.lexflow.pocket.matter.LogRecord
 import com.lexflow.pocket.matter.Matter
 import com.lexflow.pocket.matter.MatterEvent
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
@@ -45,7 +46,8 @@ class MatterStore(private val records: RecordDao, private val box: SecretBox, pr
             var last = records.of(matter).lastOrNull()?.let(::open)
             val rows =
                 events.map { event ->
-                    val record = LogChain.append(matter, last, event, clock())
+                    // 数据库里的时间只到毫秒，指纹也按毫秒算，不然存进去再读出来就对不上。
+                    val record = LogChain.append(matter, last, event, clock().truncatedTo(ChronoUnit.MILLIS))
                     last = record
                     RecordRow(matter, record.sequence, record.at.toEpochMilli(), box.seal(record.payload.toByteArray(), matter), record.previous, record.digest)
                 }

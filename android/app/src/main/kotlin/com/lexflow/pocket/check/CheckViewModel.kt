@@ -24,11 +24,13 @@ import com.lexflow.pocket.semantics.ExampleStances
 import java.io.IOException
 import java.time.LocalDateTime
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** 送来的一份内容看到哪了。 */
 data class CheckItem(val specimen: Specimen, val steps: List<Step> = emptyList(), val examined: Examined? = null, val problem: String? = null) {
@@ -73,7 +75,7 @@ class CheckViewModel(private val graph: Graph) : ViewModel() {
         viewModelScope.launch {
             val specimens =
                 try {
-                    if (incoming.sampled) listOfNotNull(graph.takeSample()) else incoming.specimens(graph.context)
+                    if (incoming.sampled) listOfNotNull(graph.takeSample()) else withContext(Dispatchers.IO) { incoming.specimens(graph.context) }
                 } catch (unreadable: IOException) {
                     return@launch state.update { it.copy(problem = unreadable.message) }
                 }
@@ -92,8 +94,6 @@ class CheckViewModel(private val graph: Graph) : ViewModel() {
             Usage.update(graph.notes) { it.checked((examined.inspection.millis / 1000).toInt()) }
         } catch (unreadable: IOException) {
             change { it.copy(problem = unreadable.message ?: "这份内容打不开") }
-        } catch (_: SecurityException) {
-            change { it.copy(problem = "没有权限读这份内容，请重新分享一次") }
         }
     }
 
