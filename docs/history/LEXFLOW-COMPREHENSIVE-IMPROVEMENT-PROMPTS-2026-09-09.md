@@ -2,7 +2,7 @@
 
 日期：2026-09-09
 
-适用项目：`/Users/bytedance/Documents/trae_projects/prompt/LexFlow-v7-Showcase-MultiProvider-2026-08-16`
+适用项目：`./LexFlow-v7-Showcase-MultiProvider-2026-08-16`
 
 ## 一、审查结论
 
@@ -33,7 +33,7 @@
 ```text
 你是 LexFlow 项目的高级产品工程师、法律科技架构师和前端负责人。请直接在以下代码库完成一次端到端产品升级，不要只输出设计稿或建议：
 
-/Users/bytedance/Documents/trae_projects/prompt/LexFlow-v7-Showcase-MultiProvider-2026-08-16
+./LexFlow-v7-Showcase-MultiProvider-2026-08-16
 
 技术栈：
 - Python 3.12、FastAPI、SQLAlchemy、SQLite/PostgreSQL 兼容

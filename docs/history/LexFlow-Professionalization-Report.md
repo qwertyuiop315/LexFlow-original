@@ -179,13 +179,13 @@
 生产构建和完整测试均已通过。构建后尝试重新绑定本地 `8000/3001` 端口时，当前 Codex 执行环境拒绝端口绑定权限，因此本轮最终没有保持本地开发服务运行；这是执行环境权限限制，不是应用构建失败。可在普通终端中分别运行：
 
 ```bash
-cd /Users/lijiaxing/Documents/Codex/2026-07-10/lexflow-mvp-ai-fastapi-next-js/backend
+cd backend
 source .venv/bin/activate
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 ```bash
-cd /Users/lijiaxing/Documents/Codex/2026-07-10/lexflow-mvp-ai-fastapi-next-js/frontend
+cd frontend
 pnpm dev --port 3001
 ```
 

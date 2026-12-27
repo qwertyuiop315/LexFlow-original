@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DIRECTORIES = ("backend/app", "backend/alembic", "backend/models", "backend/tests",
                "frontend/app", "frontend/components", "frontend/lib", "frontend/public",
                "frontend/scripts", "frontend/e2e", "scripts", "deploy")
-ROOT_FILES = {"README.md", "DEPLOYMENT.md", "LOCAL-WINDOWS.md", "LOCAL-ACCEPTANCE.md",
+ROOT_FILES = {"README.md", "DEPLOYMENT.md", "LOCAL-WINDOWS.md",
               "RECORDING-GUIDE.md", "THIRD-PARTY-NOTICE.md", "CLOUD-DEPLOYMENT.md", "LICENSE",
               "Dockerfile", ".dockerignore", "compose.yaml", "render.yaml", "vercel.json",
               "启动本地工作台.cmd", "停止本地工作台.cmd", "打包本地工作台.cmd"}

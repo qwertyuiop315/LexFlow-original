@@ -34,7 +34,7 @@ down_revision: 0013_llm_gateway
 
 ## 2. 合同纠纷端到端闭环测试
 
-使用 Demo 合同案件（[Demo] 甲公司与乙公司软件开发合同纠纷）完成全流程审计，输出 [contract_full_flow_audit.md](/Users/lijiaxing/Documents/Codex/2026-07-10/lexflow-mvp-ai-fastapi-next-js/contract_full_flow_audit.md)。
+使用 Demo 合同案件（[Demo] 甲公司与乙公司软件开发合同纠纷）完成全流程审计，输出 [contract_full_flow_audit.md](contract_full_flow_audit.md)。
 
 验证项：
 - **案件创建**：Case ID=2，type=合同纠纷，workflow_mode=ai_case
