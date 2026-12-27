@@ -1,8 +1,16 @@
 import copy
+from types import SimpleNamespace
 
 import pytest
 
-from app.services.evidence_cards import adopted_lines, cards_for, edition, suggest_edition
+from app.services.evidence_cards import (
+    FIRST,
+    adopted_lines,
+    cards_for,
+    edition,
+    suggest_edition,
+    verified_base,
+)
 
 
 def record(kind="audio"):
@@ -81,3 +89,25 @@ def test_model_can_only_select_suggestion():
 def test_running_record_refused():
     with pytest.raises(ValueError):
         cards_for({**record(), "state": "running"})
+
+
+@pytest.mark.parametrize("version", [FIRST, None])
+def test_archived_cards_are_checked_in_their_own_wording(version):
+    r = record()
+    r["summary"] = {"band": "high", "high": 3, "low": 0, "uncertain": 0}
+    stored = cards_for(r, version) if version else cards_for(r)
+    artifact = SimpleNamespace(source_sha256="source", derived_sha256="result")
+    payload = {"run_id": "run1", "evidence_cards": stored}
+    assert verified_base(artifact, payload, r) == stored
+    first = stored["cards"][0]
+    assert ("提示合成线索" in first["support"]) == (version == FIRST)
+    assert ("检测档位 high" in first["observation"]) == (version == FIRST)
+
+    stored["cards"][0] = {**first, "support": "能证明是 AI 做的。"}
+    with pytest.raises(ValueError, match="不一致"):
+        verified_base(artifact, payload, r)
+
+
+def test_unknown_card_version_refused():
+    with pytest.raises(ValueError, match="版本"):
+        cards_for(record(), "lexflow.evidence-cards.v9")

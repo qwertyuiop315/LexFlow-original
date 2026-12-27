@@ -3,7 +3,10 @@
 import hashlib
 import json
 
-VERSION = "lexflow.evidence-cards.v1"
+# 归档时会把证据卡一起存下，之后逐字核对。措辞要改就加一个版本，旧记录仍按当时的措辞核对。
+FIRST = "lexflow.evidence-cards.v1"
+VERSION = "lexflow.evidence-cards.v2"
+BANDS = {"high": "偏高", "low": "偏低", "uncertain": "说不准", "insufficient": "样本不够"}
 TIPS = {
     "source": "先核对原件来源和检测范围，再阅读模型分数。",
     "limits": "先复查未覆盖、排除或不一致的样本，再决定是否需要补充材料。",
@@ -19,7 +22,9 @@ def digest(value):
     ).hexdigest()
 
 
-def cards_for(result):
+def cards_for(result, version=VERSION):
+    if version not in (FIRST, VERSION):
+        raise ValueError("不认识的证据卡版本")
     if result.get("state") != "complete":
         raise ValueError("仅可解释已完成的记录")
     cards = []
@@ -86,11 +91,14 @@ def cards_for(result):
             if audio
             else "不能证明素材真实，也不能判断授权或侵权。"
         )
-        if audio and summary.get("band") in ("high", "low"):
-            # 真人录音也常得高分，所以声音的分数偏哪边都不算线索。
-            bands = dict.fromkeys(bands, "支持不了任何一边：真人录音也常得高分。")
+        band = summary.get("band")
+        if version != FIRST:
+            band = BANDS.get(band, band)
+            if audio:
+                # 真人录音也常得高分，所以声音的分数偏哪边都不算线索。
+                bands |= dict.fromkeys(("high", "low"), "支持不了任何一边：真人录音也常得高分。")
         card(
-            f"检测档位 {show(summary.get('band'))}；高分 {show(summary.get('high'))}，低分 {show(summary.get('low'))}，待定 {show(summary.get('uncertain'))}。",
+            f"检测档位 {show(band)}；高分 {show(summary.get('high'))}，低分 {show(summary.get('low'))}，待定 {show(summary.get('uncertain'))}。",
             bands.get(summary.get("band"), "档位未知，须查阅原记录。"),
             limit,
         )
@@ -131,7 +139,7 @@ def cards_for(result):
                 "最多列出三个定位点，不代表完整时间线。",
             )
     return {
-        "schema": VERSION,
+        "schema": version,
         "run_id": result["id"],
         "result_sha256": result["result_sha256"],
         "original_sha256": originals,
@@ -158,8 +166,9 @@ def verified_base(artifact, payload, result=None):
         or result["result_sha256"] != artifact.derived_sha256
     ):
         raise ValueError("检测记录与归档不一致")
-    base = cards_for(result)
-    if base != payload["evidence_cards"]:
+    stored = payload["evidence_cards"]
+    base = cards_for(result, stored["schema"])
+    if base != stored:
         raise ValueError("证据卡与检测记录不一致")
     return base
 

@@ -78,9 +78,9 @@
 .matter-finding { display: grid; align-content: start; justify-items: start; gap: .9rem; min-width: 0; padding: .3rem .4rem; }
 .matter-finding h2 { overflow-wrap: anywhere; font-size: max(1.5rem, 19px); }
 .matter-conclusion { font-size: max(1.2rem, 16px); line-height: 1.65; }
-.matter-finding dl { display: grid; width: 100%; border-top: 1px solid var(--line); }
-.matter-finding dl > div { display: grid; grid-template-columns: 8.2rem minmax(0, 1fr); gap: .8rem; padding: .6rem 0; border-bottom: 1px solid var(--line); }
-.matter-finding dt { color: var(--ink3); } .matter-finding dd { overflow-wrap: anywhere; }
+.matter-finding > dl { display: grid; width: 100%; border-top: 1px solid var(--line); }
+.matter-finding > dl > div { display: grid; grid-template-columns: 8.2rem minmax(0, 1fr); gap: .8rem; padding: .6rem 0; border-bottom: 1px solid var(--line); }
+.matter-finding > dl dt { color: var(--ink3); } .matter-finding > dl dd { overflow-wrap: anywhere; }
 .matter-export { display: flex; flex-wrap: wrap; gap: .6rem; }
 .matter-note { display: flex; flex-direction: column; min-height: 20rem; font-size: var(--t-lg); animation: stick .7s .15s var(--out) backwards; }
 .matter-note > p { white-space: pre-wrap; overflow-wrap: anywhere; }
