@@ -22,6 +22,7 @@ async function handOver(page: Page, request: APIRequestContext) {
   expect(answer.status()).toBe(200);
   const headers = { Authorization: `Bearer ${(await answer.json()).phone_token}` };
   return {
+    server,
     phone,
     /** 手机去取意见。结束以后取不到，返回空。 */
     async readAdvice() {
@@ -73,7 +74,7 @@ test.beforeEach(({ page }) => {
 test("从扫码到结束走一遍", async ({ page, request }) => {
   const bodies: string[] = [];
   page.on("request", (sent) => bodies.push(sent.postData() ?? ""));
-  const { phone, readAdvice } = await handOver(page, request);
+  const { server, phone, readAdvice } = await handOver(page, request);
   await openMaterials(page, phone);
   await expect(page.getByTitle("真名只在对方手机上").first()).toHaveText("【自然人_001】");
   await expect(page.locator("#hf-proof")).toContainText("2 / 4 件有材料");
@@ -117,7 +118,10 @@ test("从扫码到结束走一遍", async ({ page, request }) => {
   await page.getByRole("button", { name: "转成案件" }).click();
   await expect(page.getByRole("alertdialog")).toContainText("不再加密");
   await page.getByRole("alertdialog").getByRole("button", { name: "转成案件" }).click();
-  await expect(page.getByRole("link", { name: "打开转成的案件" })).toHaveAttribute("href", /^\/cases\/\d+$/);
+  const created = page.getByRole("link", { name: "打开转成的案件" });
+  await expect(created).toHaveAttribute("href", /^\/cases\/\d+$/);
+  // 移入回收站：留在列表里，跑多了会把别的测试要找的案件挤到第二页。
+  expect((await request.delete(`${server}${await created.getAttribute("href")}`)).ok()).toBe(true);
 
   await page.getByRole("button", { name: "结束", exact: true }).click();
   await page.getByRole("button", { name: "结束并删掉" }).click();
