@@ -5,9 +5,10 @@ data class Rendered(val text: String, val used: Map<String, String>)
 
 /**
  * 文稿模板，支持 Mustache 的一个小子集：`{{变量}}`、有值才显示的 `{{#变量}}…{{/变量}}`、
- * 没有值才显示的 `{{^变量}}…{{/变量}}`。段落可以嵌套，同名段落不能嵌套。
+ * 没有值才显示的 `{{^变量}}…{{/变量}}`。段落可以嵌套，同名段落不能嵌套。没有值的变量留一道横线，等用户填。
  */
 object Template {
+    private const val BLANK = "＿＿＿＿"
     private val TAG = Regex("""\{\{([#^/]?)\s*([a-z_]+)\s*\}\}""")
 
     fun render(source: String, values: Map<String, String?>): Rendered {
@@ -25,10 +26,8 @@ object Template {
             val (mark, name) = tag.destructured
             val value = values[name]?.takeIf { it.isNotBlank() }
             if (mark.isEmpty()) {
-                value?.let {
-                    out.append(it)
-                    used[name] = it
-                }
+                out.append(value ?: BLANK)
+                value?.let { used[name] = it }
                 at = tag.range.last + 1
                 continue
             }

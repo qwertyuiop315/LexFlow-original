@@ -1,0 +1,143 @@
+{
+ "id": "goods",
+ "title": "买的东西和宣传不一样",
+ "subject": "商品与宣传不符",
+ "summary": "……",
+ "counterparty": "商家",
+ "signals": {
+  "keywords": [
+   {
+    "text": "下单",
+    "weight": 3
+   },
+   {
+    "text": "包邮",
+    "weight": 2
+   }
+  ],
+  "media": {},
+  "ploys": {
+   "profit": 1,
+   "endorsement": 2
+  }
+ },
+ "nature": [
+  {
+   "title": "七天内可以退",
+   "text": "……",
+   "laws": [
+    "consumer-25"
+   ]
+  }
+ ],
+ "roles": [
+  {
+   "verdicts": [
+    "declared"
+   ],
+   "title": "能说明宣传图是合成的",
+   "text": "……"
+  },
+  {
+   "verdicts": [
+    "clues"
+   ],
+   "title": "只能提示宣传图可能是合成的",
+   "text": "……"
+  },
+  {
+   "verdicts": [
+    "captured",
+    "nothing",
+    "unclear"
+   ],
+   "title": "要靠实物对比",
+   "text": "……"
+  }
+ ],
+ "facts": [
+  {
+   "id": "received_on",
+   "label": "收到货的日子",
+   "kind": "date",
+   "why": "七天从第二天算"
+  },
+  {
+   "id": "price",
+   "label": "付了多少钱",
+   "kind": "money",
+   "why": "退多少"
+  }
+ ],
+ "elements": [
+  {
+   "id": "differs",
+   "title": "实物和宣传不一样",
+   "why": "……",
+   "weight": 3,
+   "evidence": [
+    {
+     "id": "compare",
+     "title": "宣传图和实物的对比照片",
+     "how": "……",
+     "strength": "strong",
+     "kinds": [
+      "photo",
+      "screenshot"
+     ],
+     "hints": [
+      "色差"
+     ]
+    }
+   ]
+  }
+ ],
+ "positions": [
+  {
+   "id": "refund",
+   "title": "退货退款",
+   "laws": [
+    "consumer-25"
+   ]
+  }
+ ],
+ "options": [
+  {
+   "id": "return",
+   "title": "在平台申请退货",
+   "stage": 3,
+   "action": "open",
+   "cost": "免费",
+   "effort": "十分钟",
+   "wait_days": 3,
+   "channel": "platform",
+   "fit": [
+    {
+     "when": {
+      "days_to_limit_lt": {
+       "limit": "seven-days",
+       "days": 8
+      }
+     },
+     "score": 50,
+     "because": "还在七天内"
+    },
+    {
+     "when": {
+      "fact_missing": "received_on"
+     },
+     "score": 20,
+     "because": "先在平台走退货"
+    }
+   ]
+  }
+ ],
+ "time_limits": [
+  {
+   "id": "seven-days",
+   "title": "七天退货",
+   "from": "received_on",
+   "days": 7
+  }
+ ]
+}

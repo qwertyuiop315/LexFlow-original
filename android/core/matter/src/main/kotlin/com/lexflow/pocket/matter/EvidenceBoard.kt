@@ -4,15 +4,17 @@ import com.lexflow.pocket.knowledge.Element
 import com.lexflow.pocket.knowledge.EvidenceKind
 import com.lexflow.pocket.knowledge.EvidenceSlot
 import com.lexflow.pocket.knowledge.Playbook
+import com.lexflow.pocket.knowledge.Strength
 import com.lexflow.pocket.language.Likeness
+import com.lexflow.pocket.model.Verdict
 
-data class SlotStatus(val slot: EvidenceSlot, val evidence: List<Evidence>) {
+data class SlotStatus(val slot: EvidenceSlot, val evidence: List<Evidence>, val strength: Strength = slot.strength) {
     val filled: Boolean get() = evidence.isNotEmpty()
 }
 
 data class ElementStatus(val element: Element, val slots: List<SlotStatus>) {
     /** 几份材料互相印证时逐步接近 1，但一份弱材料顶不上一份强材料。 */
-    val coverage: Double get() = 1 - slots.filter { it.filled }.fold(1.0) { left, status -> left * (1 - status.slot.strength.share) }
+    val coverage: Double get() = 1 - slots.filter { it.filled }.fold(1.0) { left, status -> left * (1 - status.strength.share) }
     val proven: Boolean get() = coverage >= ENOUGH
 
     companion object {
@@ -34,31 +36,32 @@ data class EvidenceBoard(val elements: List<ElementStatus>) {
 
     val missing: Set<String> get() = elements.filter { !it.proven }.map { it.element.id }.toSet()
 
-    /** 缺口按「会不会消失、重不重要、管不管用」排序。 */
+    /** 缺口按「会不会消失、重不重要、管不管用」排序。鉴别结果不是能去补的材料，不列。 */
     val gaps: List<Gap>
         get() =
             elements
                 .filter { !it.proven }
-                .flatMap { status -> status.slots.filter { !it.filled }.map { status to it.slot } }
+                .flatMap { status -> status.slots.filter { !it.filled && EvidenceKind.FINDING !in it.slot.kinds }.map { status to it.slot } }
                 .sortedWith(
                     compareByDescending<Pair<ElementStatus, EvidenceSlot>> { (status, slot) -> slot.perishable != null && status.element.weight >= 2 }
                         .thenByDescending { (status, slot) -> status.element.weight * (1 - status.coverage) * slot.strength.share },
                 ).map { (status, slot) -> Gap(status.element, slot, slot.perishable ?: "用来说明「${status.element.title}」") }
 
     companion object {
-        fun of(playbook: Playbook, matter: Matter): EvidenceBoard {
-            val byId = matter.evidence.associateBy { it.id }
-            return EvidenceBoard(
-                playbook.elements.map { element ->
-                    ElementStatus(
-                        element,
-                        element.evidence.map { slot ->
-                            val placed = matter.placements.filter { it.element == element.id && it.slot == slot.id }
-                            SlotStatus(slot, placed.mapNotNull { byId[it.evidence] })
-                        },
-                    )
-                },
-            )
+        fun of(playbook: Playbook, matter: Matter): EvidenceBoard =
+            EvidenceBoard(playbook.elements.map { element -> ElementStatus(element, element.evidence.map { status(element, it, matter) }) })
+
+        private fun status(element: Element, slot: EvidenceSlot, matter: Matter): SlotStatus {
+            if (EvidenceKind.FINDING in slot.kinds) return finding(slot, matter)
+            val placed = matter.placements.filter { it.element == element.id && it.slot == slot.id }.map { it.evidence }
+            return SlotStatus(slot, matter.evidence.filter { it.id in placed })
+        }
+
+        /** 写明是 AI 的照剧本定的力度算；只有模型线索的，无论剧本怎么写都算较弱；别的结论证明不了什么，不放。 */
+        private fun finding(slot: EvidenceSlot, matter: Matter): SlotStatus {
+            val declared = matter.findings.filter { it.verdict == Verdict.DECLARED }.map { it.evidence }
+            val clues = matter.findings.filter { it.verdict == Verdict.CLUES }.map { it.evidence }
+            return if (declared.isNotEmpty()) SlotStatus(slot, declared) else SlotStatus(slot, clues, Strength.WEAK)
         }
     }
 }
@@ -68,13 +71,12 @@ data class PlacementGuess(val element: Element, val slot: EvidenceSlot, val scor
 
 /** 按材料里的文字猜它能说明什么。只给建议，放不放由用户点。 */
 class EvidenceSorter(private val likeness: Likeness) {
-    /** [promised] 表示材料里有对方答应的话，这时先放进「当时怎么说的」那一格，不按提到的词猜。 */
-    fun guess(playbook: Playbook, kind: EvidenceKind, text: String, promised: Boolean = false, limit: Int = 3): List<PlacementGuess> {
+    fun guess(playbook: Playbook, kind: EvidenceKind, text: String, limit: Int = 3): List<PlacementGuess> {
         val lines = text.lines().filter { it.length >= SHORTEST_LINE }
         return playbook.elements
             .flatMap { element -> element.evidence.map { element to it } }
             .filter { (_, slot) -> kind in slot.kinds }
-            .mapNotNull { (element, slot) -> if (promised && slot.holdsPromise) PlacementGuess(element, slot, CERTAIN, "里面有对方答应的话") else judge(element, slot, text, lines) }
+            .mapNotNull { (element, slot) -> judge(element, slot, text, lines) }
             .sortedByDescending { it.score }
             .distinctBy { it.element.id }
             .take(limit)
@@ -95,6 +97,5 @@ class EvidenceSorter(private val likeness: Likeness) {
         const val SHORTEST_LINE = 4
         const val CLOSE = 0.65f
         const val MOST_VALUE = 10.0
-        const val CERTAIN = 100.0
     }
 }

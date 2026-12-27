@@ -5,9 +5,6 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 enum class ReminderKind {
-    /** 约定的日子到了，问兑现没有。 */
-    DUE,
-
     /** 发出去之后等的日子到了，对方还没回。 */
     NO_REPLY,
 
@@ -28,29 +25,17 @@ object ReminderPlan {
 
     fun of(assessment: Assessment): List<Reminder> {
         val matter = assessment.matter
-        if (matter.outcome != null) return emptyList()
-        val planned =
-            listOfNotNull(due(assessment).takeIf { !matter.pursuing }, noReply(assessment)) +
-                assessment.deadlines.filter { matter.pursuing && !it.met }.flatMap { deadline(matter, it) }
+        if (matter.phase != Phase.WORKING) return emptyList()
+        val planned = listOfNotNull(noReply(assessment)) + assessment.deadlines.filter { !it.met }.flatMap { deadline(matter, it) }
         val quietUntil = matter.snoozedUntil?.atTime(HOUR)
         return planned.map { if (quietUntil != null && it.at < quietUntil) it.copy(at = quietUntil) else it }.sortedBy { it.at }
     }
 
-    private fun due(assessment: Assessment): Reminder? {
-        val matter = assessment.matter
-        val promise = matter.promise ?: return null
-        val due = promise.due ?: return null
-        val what = listOfNotNull(promise.what, matter.outstanding?.toString()).joinToString(" ")
-        // 关机错过、过后补弹的，不能还说「今天」。
-        val day = if (assessment.today > due) " ${due.monthValue} 月 ${due.dayOfMonth} 日" else "今天"
-        return Reminder(matter.id, ReminderKind.DUE, due.atTime(HOUR), "${matter.counterpart}答应$day$what", "兑现了吗？")
-    }
-
     private fun noReply(assessment: Assessment): Reminder? {
         val matter = assessment.matter
-        val action = matter.pending?.takeIf { matter.pursuing && matter.unansweredReply == null } ?: return null
+        val action = matter.pending?.takeIf { matter.unansweredReply == null } ?: return null
         val until = action.waitUntil ?: return null
-        val title = if (action.direct) "${matter.counterpart}一直没有回复" else "「${assessment.playbook.option(action.option)?.title}」有结果了吗？"
+        val title = if (action.direct) "${matter.counterpart ?: assessment.playbook.counterparty}一直没有回复" else "「${assessment.playbook.option(action.option)?.title}」有结果了吗？"
         return Reminder(matter.id, ReminderKind.NO_REPLY, until.atTime(HOUR), title, "「${matter.title}」等的日子到了，看看下一步怎么办")
     }
 

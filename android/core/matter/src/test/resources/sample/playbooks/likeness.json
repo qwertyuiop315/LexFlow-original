@@ -1,0 +1,400 @@
+{
+ "id": "likeness",
+ "title": "我的脸或声音被 AI 用了",
+ "subject": "肖像或声音被盗用",
+ "summary": "……",
+ "counterparty": "发布者",
+ "signals": {
+  "keywords": [
+   {
+    "text": "我的脸",
+    "weight": 4
+   },
+   {
+    "text": "换脸",
+    "weight": 3
+   }
+  ],
+  "media": {
+   "video": 1
+  },
+  "ploys": {}
+ },
+ "nature": [
+  {
+   "title": "没经你同意就不能用",
+   "text": "……",
+   "laws": [
+    "civil-1019"
+   ]
+  },
+  {
+   "title": "写明是 AI，也不等于可以用你的脸",
+   "text": "……",
+   "when": {
+    "verdict_in": [
+     "declared"
+    ]
+   }
+  }
+ ],
+ "roles": [
+  {
+   "verdicts": [
+    "declared"
+   ],
+   "title": "能说明是合成的",
+   "text": "……"
+  },
+  {
+   "verdicts": [
+    "clues"
+   ],
+   "title": "只能提示可能是合成的",
+   "text": "……"
+  },
+  {
+   "verdicts": [
+    "captured",
+    "nothing",
+    "unclear"
+   ],
+   "title": "不影响你主张肖像权",
+   "text": "……"
+  }
+ ],
+ "cases": [
+  "sample-face"
+ ],
+ "facts": [
+  {
+   "id": "link",
+   "label": "视频地址",
+   "kind": "link",
+   "why": "平台要按地址找"
+  },
+  {
+   "id": "found_on",
+   "label": "发现的日子",
+   "kind": "date",
+   "why": "三年从这天算"
+  },
+  {
+   "id": "loss",
+   "label": "损失",
+   "kind": "money",
+   "why": "决定要多少赔偿"
+  }
+ ],
+ "questions": [
+  {
+   "id": "allowed",
+   "text": "你答应过对方使用吗？",
+   "options": [
+    {
+     "id": "no",
+     "label": "没有"
+    },
+    {
+     "id": "yes",
+     "label": "答应过"
+    }
+   ],
+   "why": "答应过就要看答应了什么",
+   "first": true
+  },
+  {
+   "id": "selling",
+   "text": "对方拿它卖东西吗？",
+   "options": [
+    {
+     "id": "yes",
+     "label": "是"
+    },
+    {
+     "id": "no",
+     "label": "不是"
+    }
+   ],
+   "why": "带货的赔偿更高"
+  }
+ ],
+ "elements": [
+  {
+   "id": "is-me",
+   "title": "里面的人是你",
+   "why": "……",
+   "weight": 3,
+   "laws": [
+    "civil-1019"
+   ],
+   "evidence": [
+    {
+     "id": "own-photo",
+     "title": "你自己的原照片或原视频",
+     "how": "……",
+     "strength": "strong",
+     "kinds": [
+      "photo",
+      "video",
+      "file"
+     ],
+     "hints": [
+      "自拍",
+      "本人"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "used",
+   "title": "对方公开用了",
+   "why": "……",
+   "weight": 3,
+   "evidence": [
+    {
+     "id": "page",
+     "title": "带网址和时间的页面录屏",
+     "how": "……",
+     "strength": "strong",
+     "kinds": [
+      "screenshot",
+      "video"
+     ],
+     "hints": [
+      "发布于",
+      "关注",
+      "评论"
+     ],
+     "perishable": "对方随时可能删掉"
+    },
+    {
+     "id": "notary",
+     "title": "公证或时间戳",
+     "how": "……",
+     "strength": "strong",
+     "kinds": [
+      "file"
+     ],
+     "hints": [
+      "公证"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fake",
+   "title": "内容是合成的",
+   "why": "……",
+   "weight": 1,
+   "evidence": [
+    {
+     "id": "finding",
+     "title": "鉴别结果",
+     "how": "……",
+     "strength": "strong",
+     "kinds": [
+      "finding"
+     ],
+     "hints": []
+    }
+   ]
+  }
+ ],
+ "positions": [
+  {
+   "id": "delete",
+   "title": "立即删除并停止使用",
+   "requires": [
+    "used"
+   ],
+   "laws": [
+    "civil-1195"
+   ]
+  },
+  {
+   "id": "sorry",
+   "title": "公开道歉",
+   "requires": [
+    "is-me",
+    "used"
+   ],
+   "laws": [
+    "civil-1019"
+   ]
+  }
+ ],
+ "options": [
+  {
+   "id": "keep",
+   "title": "先把页面存下来",
+   "stage": 0,
+   "action": "keep",
+   "cost": "免费",
+   "effort": "十分钟",
+   "wait_days": 0,
+   "fit": [
+    {
+     "when": {
+      "element_missing": "used",
+      "not_tried": "keep"
+     },
+     "score": 50,
+     "because": "对方随时可能删掉"
+    }
+   ]
+  },
+  {
+   "id": "message",
+   "title": "先联系发布者",
+   "stage": 1,
+   "action": "message",
+   "cost": "免费",
+   "effort": "十分钟",
+   "wait_days": 3,
+   "direct": true,
+   "draft": "ask",
+   "fit": [
+    {
+     "when": {
+      "element_ready": "used",
+      "not_tried": "message"
+     },
+     "score": 30,
+     "because": "有的人提醒一下就删"
+    },
+    {
+     "when": {
+      "reply": "REFUSE"
+     },
+     "score": -40,
+     "because": "对方已经明确不删"
+    }
+   ]
+  },
+  {
+   "id": "notice",
+   "title": "给平台发侵权通知",
+   "stage": 3,
+   "action": "document",
+   "cost": "免费",
+   "effort": "十分钟",
+   "wait_days": 7,
+   "channel": "platform",
+   "draft": "notice",
+   "laws": [
+    "civil-1195"
+   ],
+   "fit": [
+    {
+     "when": {
+      "element_ready": "used"
+     },
+     "score": 20,
+     "because": "平台收到合格的通知必须处理"
+    },
+    {
+     "when": {
+      "reply": "REFUSE"
+     },
+     "score": 20,
+     "because": "对方不肯删，可以让平台删"
+    },
+    {
+     "when": {
+      "tried": "notice"
+     },
+     "score": -30,
+     "because": "已经通知过平台"
+    }
+   ]
+  },
+  {
+   "id": "court",
+   "title": "去法院起诉",
+   "stage": 5,
+   "action": "visit",
+   "cost": "免费",
+   "effort": "十分钟",
+   "wait_days": 30,
+   "channel": "court",
+   "fit": [
+    {
+     "when": {
+      "reply_times_gte": {
+       "act": "REFUSE",
+       "times": 2
+      }
+     },
+     "score": 60,
+     "because": "谈了两次都不肯"
+    },
+    {
+     "when": {
+      "days_to_limit_lt": {
+       "limit": "three-years",
+       "days": 60
+      }
+     },
+     "score": 70,
+     "because": "再不起诉就过期了"
+    },
+    {
+     "when": {
+      "evidence_ready_lt": 0.6
+     },
+     "score": -20,
+     "because": "材料还不够"
+    }
+   ]
+  }
+ ],
+ "time_limits": [
+  {
+   "id": "three-years",
+   "title": "向法院起诉的期限",
+   "from": "found_on",
+   "years": 3,
+   "laws": [
+    "civil-188"
+   ],
+   "restarts_on": [
+    "demand",
+    "agree"
+   ]
+  }
+ ],
+ "drafts": [
+  {
+   "id": "ask",
+   "title": "联系发布者",
+   "form": "message",
+   "tones": {
+    "gentle": "你好，{{#link}}{{link}} {{/link}}这条内容用了我的样子，我没有同意过，麻烦今天内删掉。",
+    "firm": "{{other}}：你未经同意使用我的肖像，请在 {{deadline_date}} 前删除。"
+   }
+  },
+  {
+   "id": "notice",
+   "title": "侵权通知",
+   "form": "document",
+   "tones": {
+    "firm": "侵权通知\n\n通知人：{{me}}\n联系方式：{{contact}}\n侵权内容：{{link}}\n{{#found_on}}发现时间：{{found_on}}\n{{/found_on}}{{#finding}}鉴别情况：{{finding}}\n{{/finding}}{{#findings}}可以核对的依据：\n{{findings}}\n{{/findings}}要求：\n{{positions}}\n依据：\n{{law_list}}\n附件：\n{{evidence_list}}\n\n{{today}}"
+   }
+  }
+ ],
+ "replies": [
+  {
+   "act": "REFUSE",
+   "meaning": "对方不肯删",
+   "advice": "不用再争，转去通知平台",
+   "suggest": "notice"
+  }
+ ],
+ "cautions": [
+  "别去评论区骂人"
+ ],
+ "prevention": [
+  "发照片时去掉原图信息"
+ ]
+}

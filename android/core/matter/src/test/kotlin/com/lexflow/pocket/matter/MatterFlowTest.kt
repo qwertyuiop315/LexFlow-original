@@ -1,174 +1,151 @@
 package com.lexflow.pocket.matter
 
-import com.lexflow.pocket.knowledge.StartPoint
-import com.lexflow.pocket.model.Money
-import com.lexflow.pocket.model.SpeechAct
-import java.time.LocalDate
+import com.lexflow.pocket.knowledge.EvidenceKind
+import com.lexflow.pocket.model.Basis
+import com.lexflow.pocket.model.Stance
+import com.lexflow.pocket.model.Verdict
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 从「对方答应」到「了结」走一遍，看每一步的状态和建议。 */
+/** 一件事从送检走到了结，每一步该给出什么。 */
 class MatterFlowTest {
     @Test
-    fun `到期前只等着，到期才问，没兑现才开始办`() {
-        val story = rentStory()
-        assertEquals(NextStep.WaitForDue(DUE), story.assess(START).next)
-        assertEquals(Phase.DUE_TODAY, story.matter.phase(DUE))
-        assertEquals(NextStep.AskOutcome(DUE), story.assess(DUE.plusDays(1)).next)
-        story.add(MatterEvent.PursuitStarted)
-        assertEquals(Phase.WORKING, story.matter.phase(DUE.plusDays(1)))
-        assertEquals("刚过期，先提醒", 1, story.assess(DUE.plusDays(1)).best!!.option.stage)
+    fun `只是看看的不催办，选了处境先问最要紧的问题`() {
+        val story = Story(MatterEvent.Opened("带货视频"), MatterEvent.EvidenceAdded(video()))
+        assertEquals(Phase.LOOKED, story.matter.phase)
+        assertEquals(NextStep.ChooseSituation, story.assess().next)
+        story.add(MatterEvent.SituationChosen("likeness", "肖像被盗用"))
+        assertEquals("allowed", (story.assess().next as NextStep.Answer).question.id)
+        story.add(MatterEvent.QuestionAnswered("allowed", "no"))
+        assertEquals("先存证", "keep", story.option())
     }
 
     @Test
-    fun `对方反应不同，推荐的办法跟着变，并说得出原因`() {
-        val today = DUE.plusDays(1)
-        val story = rentStory().withEvidence().add(MatterEvent.PursuitStarted)
-        assertEquals("remind", story.assess(today).best!!.option.id)
-        val before = story.add(acted("remind", today)).assess(today)
-        val after = story.add(reply(SpeechAct.REFUSE, "押金不退的", today)).assess(today)
-        assertTrue(after.next is NextStep.AnswerReply)
-        assertTrue("拒绝之后不再推荐提醒：${after.best!!.option.title}", after.best!!.option.id != "remind")
-        val change = Impact.between(before, after).single { "推荐的办法" in it.title }
-        assertTrue(change.because, change.because.isNotBlank())
+    fun `存好页面、联系发布者、被拒绝，建议跟着换到平台通知`() {
+        val story = faceStory().withPage()
+        story.add(MatterEvent.QuestionAnswered("selling", "yes"))
+        assertEquals("message", story.option())
+        story.takes("message", START)
+        assertEquals(START.plusDays(3), (story.assess().next as NextStep.WaitForReply).until)
+        val before = story.assess(START.plusDays(1))
+        story.add(reply(Stance.REFUSE, "不删，随便告", START.plusDays(1)))
+        val after = story.assess(START.plusDays(1))
+        assertEquals("notice", (after.next as NextStep.AnswerReply).guide?.suggest)
+        val changes = Impact.between(before, after)
+        assertTrue("$changes", changes.none { "期限" in it.title })
+        assertEquals("notice", after.best?.option?.id)
+        story.takes("notice", START.plusDays(1))
+        assertTrue(story.assess(START.plusDays(2)).next is NextStep.WaitForReply)
+        story.add(MatterEvent.Settled(Outcome.SOLVED, START.plusDays(5)))
+        assertEquals(NextStep.Nothing, story.assess(START.plusDays(6)).next)
     }
 
     @Test
-    fun `对方只肯给一部分，就从提醒换成要扣款明细`() {
-        val sent = DUE.plusDays(1)
-        val story = rentStory().add(MatterEvent.PursuitStarted).add(acted("remind", sent))
-        val before = story.assess(sent.plusDays(1))
-        val after = story.add(reply(SpeechAct.PARTIAL, "墙面有点脏，要扣800保洁费，剩下的过几天再说吧", sent.plusDays(1))).assess(sent.plusDays(1))
-        assertEquals("ask-breakdown", after.best!!.option.id)
-        val change = Impact.between(before, after).single { "推荐的办法" in it.title }
-        assertEquals("推荐的办法从「先提醒一次」换成「让对方把扣的钱一笔一笔说清楚」", change.title)
-        assertEquals("对方只肯给一部分，要谈的是数，光提醒没有用；对方要扣钱，先请对方把每一笔说清楚、拿出单据", change.because)
+    fun `拒绝两次就建议起诉，并说得出为什么`() {
+        val story = faceStory().withPage().place("is-me", "own-photo").takes("message", START)
+        val before = story.add(reply(Stance.REFUSE, "不删", START.plusDays(1))).assess(START.plusDays(1))
+        val after = story.add(reply(Stance.REFUSE, "别烦我", START.plusDays(2))).assess(START.plusDays(2))
+        val change = Impact.between(before, after).single()
+        assertEquals("推荐的办法从「给平台发侵权通知」换成「去法院起诉」", change.title)
+        assertEquals("谈了两次都不肯", change.because)
     }
 
     @Test
-    fun `对方给了新日期就回到等待，再次食言记得住`() {
-        val story =
-            rentStory().add(MatterEvent.PursuitStarted).add(acted("remind", DUE.plusDays(1)))
-                .add(reply(SpeechAct.PROMISE, "下周三一定转", DUE.plusDays(1)))
-                .add(MatterEvent.PromiseRecorded(promise("p2", LocalDate.of(2026, 12, 9))))
-        assertEquals(Phase.WAITING, story.matter.phase(LocalDate.of(2026, 12, 6)))
-        assertEquals(Phase.OVERDUE, story.matter.phase(LocalDate.of(2026, 12, 10)))
-        assertEquals(2, story.matter.promises.size)
-        assertEquals(1, story.assess(LocalDate.of(2026, 12, 10)).situation.replyCounts[SpeechAct.PROMISE])
+    fun `起诉期限从发现那天算，联系过对方就重新算`() {
+        val story = faceStory().withPage()
+        assertEquals("three-years", Deadlines.unknown(LIKENESS_BOOK, story.matter).single().id)
+        story.add(MatterEvent.FactNoted("found_on", "2026-12-01"))
+        val first = story.assess().deadlines.single()
+        assertEquals(START.plusYears(3), first.endsOn)
+        assertEquals("从发现的日子（2026 年 12 月 1 日）起算", first.because)
+        val again = story.takes("message", START.plusDays(10)).assess(START.plusDays(10)).deadlines.single()
+        assertEquals(START.plusDays(10).plusYears(3), again.endsOn)
+        assertTrue(again.because.startsWith("你向对方提过要求"))
+        assertFalse("找对方要不算已经起诉", again.met)
+        val late = story.assess(again.endsOn.minusDays(5))
+        assertEquals("three-years", (late.next as NextStep.MindDeadline).deadline.limit.id)
+        assertEquals("快到期时起诉排到最前", "court", late.best?.option?.id)
     }
 
     @Test
-    fun `发出后没回复，过了等待期就建议下一步`() {
-        val sent = DUE.plusDays(1)
-        val story = rentStory().add(MatterEvent.PursuitStarted).add(acted("remind", sent))
-        val waiting = story.assess(sent.plusDays(1))
-        assertTrue("${waiting.next}", waiting.next is NextStep.WaitForReply)
-        assertEquals(8, story.assess(sent.plusDays(8)).situation.silentDays)
+    fun `七天退货在期限内申请了，就不再催`() {
+        val story = Story(MatterEvent.Opened("地垫", "goods", "某某旗舰店"), MatterEvent.FactNoted("received_on", "2026-12-01"))
+        assertTrue(story.assess().next is NextStep.MindDeadline)
+        story.takes("return", START.plusDays(2))
+        assertTrue(story.assess(START.plusDays(3)).deadlines.single().met)
+        assertTrue(story.assess(START.plusDays(3)).next is NextStep.WaitForReply)
     }
 
     @Test
-    fun `容易丢的材料一直提醒到存下或者说明拿不到`() {
-        val story = rentStory()
-        val soon = checkNotNull(story.assess(START).saveSoon)
-        assertTrue(soon.because, soon.because == soon.slot.perishable)
-        val next = story.add(MatterEvent.SlotSkipped(soon.element.id, soon.slot.id)).assess(START).saveSoon
-        assertTrue("说过拿不到的不再提", next?.slot?.id != soon.slot.id)
-        assertNull("了结了就不提了", story.add(MatterEvent.Settled(Outcome.KEPT, DUE)).assess(DUE).saveSoon)
+    fun `工作台复核过的，以复核为准；指纹对不上的不收`() {
+        val story = faceStory()
+        val before = story.assess()
+        assertEquals(Verdict.CLUES, story.matter.finding?.verdict)
+        fun review(sha: String) = MatterEvent.AdviceReceived("王律师", "复核了原文件", reviews = listOf(Review("v1", sha, Verdict.DECLARED, listOf(card(Basis.MARK)))))
+        assertEquals("不是同一个文件", Verdict.CLUES, story.add(review("b".repeat(64))).matter.finding?.verdict)
+        val after = story.add(review(SHA)).assess()
+        assertEquals(Verdict.DECLARED, after.matter.finding?.verdict)
+        val change = Impact.between(before, after).first()
+        assertEquals("鉴别结果从「有 AI 线索」变为「写明是 AI 生成」", change.title)
+        assertEquals("工作台复核过原文件", change.because)
     }
 
     @Test
-    fun `收到一部分钱，还差多少会重新算`() {
-        val story = rentStory().add(MatterEvent.PaymentReceived(Money.yuan(1000), DUE))
-        assertEquals(Money.yuan(1800), story.matter.outstanding)
-        assertEquals("对方只肯退一部分，不等于你同意少要", Money.yuan(2800), story.add(MatterEvent.PromiseRecorded(promise("p2", amount = 1500, partial = true))).matter.amount)
+    fun `鉴别结果放进不同的处境，作用和说法不一样`() {
+        val declared = faceStory(video(Verdict.DECLARED, Basis.MARK)).assess()
+        assertEquals("能说明是合成的", declared.role?.title)
+        assertEquals(2, declared.nature.size)
+        val clues = faceStory().assess()
+        assertEquals("只能提示可能是合成的", clues.role?.title)
+        assertEquals("没写明是 AI 的，不显示那一条", 1, clues.nature.size)
     }
 
     @Test
-    fun `了结之后不再催，重新打开又回到在办`() {
-        val story = rentStory().add(MatterEvent.Settled(Outcome.KEPT, DUE))
-        assertEquals(NextStep.Nothing, story.assess(DUE.plusDays(3)).next)
-        assertEquals(Phase.WORKING, story.add(MatterEvent.Reopened).matter.phase(DUE.plusDays(3)))
+    fun `模型估计默认不写进文书，用户勾了才写`() {
+        val story = faceStory(video(Verdict.CLUES, Basis.VISIBLE, Basis.MODEL))
+        assertTrue(story.matter.adoptedCards(story.matter.finding!!).isEmpty())
+        story.add(MatterEvent.CardsAdopted("v1", setOf("model")))
+        assertEquals(listOf("model"), story.matter.adoptedCards(story.matter.finding!!).map { it.id })
+        val marked = faceStory(video(Verdict.DECLARED, Basis.MARK, Basis.MODEL)).matter
+        assertEquals("能当场核对的默认写", listOf("mark"), marked.adoptedCards(marked.finding!!).map { it.id })
     }
 
     @Test
-    fun `期限从催过那天重新起算，并说明原因`() {
-        val limited = RENT.timeLimits.first { it.id == "limitation" }
-        val story = rentStory()
-        val first = Deadlines.of(RENT, story.matter, DUE).first { it.limit.id == limited.id }
-        assertEquals(DUE.plusYears(3), first.endsOn)
-        val later = Deadlines.of(RENT, story.add(acted("remind", DUE.plusDays(20))).matter, DUE.plusDays(20)).first { it.limit.id == limited.id }
-        assertEquals(DUE.plusDays(20).plusYears(3), later.endsOn)
-        assertTrue(later.because, "你催过" in later.because)
+    fun `会消失的材料提醒先存，说了拿不到就不再催`() {
+        val story = faceStory()
+        assertEquals("page", story.assess().saveSoon?.slot?.id)
+        story.add(MatterEvent.SlotSkipped("used", "page"))
+        assertNull(story.assess().saveSoon)
     }
 
     @Test
-    fun `打电话咨询不算催过对方，也不算应对了回复`() {
-        val today = DUE.plusDays(1)
-        val story = rentStory().add(MatterEvent.PursuitStarted).add(reply(SpeechAct.DENY, "没有押金这回事", today)).takes("legal-advice", today)
-        assertTrue("对方的回复还等着应对", story.assess(today).next is NextStep.AnswerReply)
-        assertNull("没有直接找过对方", story.assess(today.plusDays(9)).situation.silentDays)
-        val limit = Deadlines.of(RENT, story.matter, today).first { it.limit.id == "limitation" }
-        assertTrue("咨询不会让期限重新算：${limit.because}", "你催过" !in limit.because)
+    fun `换一类处境，材料和事实还在，问题重新问`() {
+        val story = faceStory().withPage().add(MatterEvent.FactNoted("found_on", "2026-12-01")).add(MatterEvent.SituationChosen("goods", "买到假货"))
+        assertEquals(2, story.matter.evidence.size)
+        assertEquals("2026-12-01", story.matter.facts["found_on"])
+        assertTrue(story.matter.answers.isEmpty() && story.matter.placements.isEmpty())
     }
 
     @Test
-    fun `咨询完了，原来等的那一步还接着等`() {
-        val sent = DUE.plusDays(1)
-        val story = rentStory().add(MatterEvent.PursuitStarted).takes("written-notice", sent).takes("legal-advice", sent.plusDays(1))
-        val next = story.assess(sent.plusDays(2)).next as NextStep.WaitForReply
-        assertEquals("written-notice", next.action.option)
-        assertTrue(next.action.direct)
+    fun `记录被改过能查出来`() {
+        val story = faceStory()
+        assertNull(LogChain.firstBroken(story.records))
+        val changed = story.records.toMutableList().also { it[1] = it[1].copy(at = Instant.ofEpochSecond(1)) }
+        assertEquals("从被改的那条起就对不上", 2, LogChain.firstBroken(changed))
     }
 
     @Test
-    fun `能办的都办过、没有合适的办法时先等结果`() {
-        val today = DUE.plusDays(80)
-        val story = rentStory().add(MatterEvent.PursuitStarted)
-        RENT.questions.forEach { story.add(MatterEvent.QuestionAnswered(it.id, it.options.last().id)) }
-        RENT.options.forEach { story.takes(it.id, DUE.plusDays(10)) }
-        val assessment = story.assess(today)
-        assertNull("不硬推一个：${assessment.ranked.first().option.title}", assessment.best)
-        assertEquals(NextStep.WaitForResult, assessment.next)
+    fun `核对过的材料才算数，鉴别结果按结论定力度`() {
+        fun share(verdict: Verdict) = faceStory(video(verdict)).assess().board.elements.single { it.element.id == "fake" }.coverage
+        assertEquals(0.85, share(Verdict.DECLARED), 1e-9)
+        assertEquals("只有线索，剧本写得再有力也只算较弱", 0.3, share(Verdict.CLUES), 1e-9)
+        assertEquals(0.0, share(Verdict.NOTHING), 1e-9)
+        assertTrue(faceStory().assess().board.gaps.none { EvidenceKind.FINDING in it.slot.kinds })
     }
 
-    @Test
-    fun `签收那天不知道就不算期限，填了才算，赶上了就不再催`() {
-        val refund = PACK.playbook("refund")!!
-        val today = DUE.plusDays(1)
-        val story = Story(MatterEvent.Opened("退款", "某某旗舰店", "refund"), MatterEvent.PromiseRecorded(promise())).add(MatterEvent.PursuitStarted)
-        assertEquals(listOf("return-window"), Deadlines.unknown(refund, story.matter).map { it.id })
-        assertTrue(Deadlines.of(refund, story.matter, today).none { it.limit.id == "return-window" })
-
-        story.add(MatterEvent.DateNoted(StartPoint.RECEIVED_DATE, DUE))
-        val near = story.assess(DUE.plusDays(5))
-        assertEquals("从签收第二天数起，满七天那天截止", DUE.plusDays(7), near.deadlines.first { it.limit.id == "return-window" }.endsOn)
-        assertTrue(near.next is NextStep.MindDeadline)
-
-        val applied = story.takes("platform", DUE.plusDays(5)).assess(DUE.plusDays(5))
-        assertTrue(applied.deadlines.first { it.limit.id == "return-window" }.met)
-        assertTrue("${applied.next}", applied.next is NextStep.WaitForReply)
-        assertTrue(ReminderPlan.of(applied).none { it.kind == ReminderKind.DEADLINE && "七天" in it.title })
-    }
-
-    @Test
-    fun `过了的期限不算快到了`() {
-        val story = Story(MatterEvent.Opened("退款", "某某旗舰店", "refund"), MatterEvent.PromiseRecorded(promise()))
-            .add(MatterEvent.PursuitStarted).add(MatterEvent.DateNoted(StartPoint.RECEIVED_DATE, DUE.minusDays(30)))
-        val assessment = story.assess(DUE.plusDays(1))
-        assertTrue(assessment.next !is NextStep.MindDeadline)
-        assertTrue(assessment.ranked.flatMap { it.reasons }.none { "七天退货的期限快到了" in it.text })
-    }
-
-    @Test
-    fun `存档被改动能发现`() {
-        val records = rentStory().add(MatterEvent.PursuitStarted).records
-        assertNull(LogChain.firstBroken(records))
-        val changed = records.toMutableList().also { it[1] = it[1].copy(payload = it[1].payload.replace("280000", "380000")) }
-        assertEquals(2, LogChain.firstBroken(changed))
-        assertEquals("删掉中间一条也能发现", 2, LogChain.firstBroken(listOf(records[0], records[2])))
-        assertFalse(records[1].digest == records[2].digest)
-    }
+    private fun Story.option() = (assess().next as NextStep.Act).choice.option.id
 }

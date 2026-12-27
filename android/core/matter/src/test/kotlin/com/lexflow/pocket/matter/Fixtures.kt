@@ -2,19 +2,25 @@ package com.lexflow.pocket.matter
 
 import com.lexflow.pocket.knowledge.EvidenceKind
 import com.lexflow.pocket.knowledge.KnowledgePack
-import com.lexflow.pocket.model.Money
-import com.lexflow.pocket.model.Speaker
-import com.lexflow.pocket.model.SpeechAct
+import com.lexflow.pocket.model.Arrival
+import com.lexflow.pocket.model.Basis
+import com.lexflow.pocket.model.EvidenceCard
+import com.lexflow.pocket.model.Inspection
+import com.lexflow.pocket.model.Media
+import com.lexflow.pocket.model.PloySign
+import com.lexflow.pocket.model.Stance
+import com.lexflow.pocket.model.Verdict
 import com.lexflow.pocket.semantics.MeaningLikeness
 import com.lexflow.pocket.semantics.OnnxSentenceEncoder
 import com.lexflow.pocket.semantics.WordPieceTokenizer
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalDateTime
 
-/** 测试直接用随应用发布的那份知识包，剧本改坏了这里也会发现。 */
-internal val PACK: KnowledgePack = KnowledgePack.load { checkNotNull(Story::class.java.getResource("/$it")).readText() }
-internal val RENT = PACK.playbook("rent-deposit")!!
+/** 引擎的规则用一个小剧本来测，正式剧本改了内容不会牵连这里。 */
+internal val PACK: KnowledgePack = pack("/sample")
+internal val LIKENESS_BOOK = PACK.playbook("likeness")!!
+
+internal fun pack(folder: String): KnowledgePack = KnowledgePack.load { checkNotNull(Story::class.java.getResource("$folder/$it")) { "缺少 $it" }.readText() }
 
 private fun model(name: String) = checkNotNull(Story::class.java.getResourceAsStream("/$name")) { "缺少模型文件 $name" }
 
@@ -24,15 +30,18 @@ internal val LIKENESS =
         OnnxSentenceEncoder(model("bge-small-zh-v1.5-q.onnx").readBytes(), WordPieceTokenizer.read(model("bge-small-zh-v1.5-q-tokenizer.json")), threads = 2),
     )
 
-/** 2026 年 12 月 1 日，星期二。 */
+/** 发现内容的那天：2026 年 12 月 1 日，星期二。 */
 internal val START: LocalDate = LocalDate.of(2026, 12, 1)
-internal val DUE: LocalDate = LocalDate.of(2026, 12, 4)
 
-internal fun promise(id: String = "p1", due: LocalDate? = DUE, amount: Long? = 2800, partial: Boolean = false) =
-    Promise(
-        id = id, by = Speaker.OTHER, what = "退押金", amount = amount?.let(Money::yuan), due = due, duePhrase = "周五前",
-        quote = "周五前把2800押金退你", saidAt = LocalDateTime.of(2026, 12, 1, 14, 32), partial = partial,
-    )
+internal val SHA = "a".repeat(64)
+
+internal fun card(basis: Basis, id: String = basis.name.lowercase()) = EvidenceCard(id, basis, "${basis.label}：看到的内容", "能支持的", "不能判断的")
+
+internal fun inspection(verdict: Verdict, vararg bases: Basis, media: Media = Media.VIDEO, signs: List<PloySign> = emptyList()) =
+    Inspection(media, Arrival.SHARED, verdict, bases.map { card(it) }, signs, listOf("规则 1"), Instant.ofEpochSecond(1_800_000_000), 1200)
+
+internal fun video(verdict: Verdict = Verdict.CLUES, vararg bases: Basis = arrayOf(Basis.MODEL), id: String = "v1", text: String? = null) =
+    Evidence(id, "带货视频", EvidenceKind.VIDEO, "短视频", sha256 = SHA, text = text, inspection = inspection(verdict, *bases))
 
 /** 按顺序写入事件，得到最后的状态和全部记录。 */
 internal class Story(vararg events: MatterEvent) {
@@ -48,23 +57,26 @@ internal class Story(vararg events: MatterEvent) {
         records += LogChain.append("m1", records.lastOrNull(), event, Instant.ofEpochSecond(1_800_000_000L + records.size))
     }
 
-    fun assess(today: LocalDate, playbook: String = matter.playbook) = Assessment(PACK.playbook(playbook)!!, matter, today)
+    fun assess(today: LocalDate = START) = Assessment(matter.playbook?.let(PACK::playbook) ?: PACK.general, matter, today)
 }
 
-internal fun rentStory() =
-    Story(MatterEvent.Opened("押金", "房东李姐", "rent-deposit"), MatterEvent.PromiseRecorded(promise()))
+/** 有人把我的脸换进带货视频：看过、选了处境、答了第一个问题。 */
+internal fun faceStory(evidence: Evidence = video()) =
+    Story(
+        MatterEvent.Opened("带货视频", counterpart = "某某好物"),
+        MatterEvent.EvidenceAdded(evidence),
+        MatterEvent.SituationChosen("likeness", "肖像被盗用"),
+        MatterEvent.QuestionAnswered("allowed", "no"),
+    )
 
-/** 每个要证明的事实都放进一份材料。 */
-internal fun Story.withEvidence() = apply {
-    RENT.elements.forEach { element ->
-        add(MatterEvent.EvidenceAdded(Evidence("e-${element.id}", element.title, EvidenceKind.SCREENSHOT, "相册")))
-        add(MatterEvent.EvidencePlaced("e-${element.id}", element.id, element.evidence.first().id))
-    }
+internal fun Story.place(element: String, slot: String) = apply {
+    add(MatterEvent.EvidenceAdded(Evidence("e-$slot", slot, EvidenceKind.SCREENSHOT, "相册")))
+    add(MatterEvent.EvidencePlaced("e-$slot", element, slot))
 }
 
-internal fun reply(act: SpeechAct, text: String, on: LocalDate, id: String = "r-$on") = MatterEvent.ReplyReceived(Reply(id, text, act, on))
+internal fun Story.withPage() = place("used", "page")
 
-internal fun acted(option: String, on: LocalDate, wait: Int = 3) = MatterEvent.ActionTaken(option, on, "微信", waitUntil = on.plusDays(wait.toLong()))
+internal fun reply(act: Stance, text: String, on: LocalDate, id: String = "r-$on") = MatterEvent.ReplyReceived(Reply(id, text, act, on))
 
 /** 照剧本办一步，等几天、算不算找过对方都由剧本定。 */
-internal fun Story.takes(option: String, on: LocalDate) = add(PACK.playbook(matter.playbook)!!.option(option)!!.taken(on, "测试"))
+internal fun Story.takes(option: String, on: LocalDate) = add(PACK.playbook(matter.playbook!!)!!.option(option)!!.taken(on, "测试"))

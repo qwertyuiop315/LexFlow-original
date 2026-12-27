@@ -99,7 +99,7 @@ enum class Ploy(val label: String) {
 
     @SerialName("profit") PROFIT("许诺稳赚或返利"),
 
-    @SerialName("authority") AUTHORITY("自称领导、客服或公检法"),
+    @SerialName("authority") AUTHORITY("自称熟人、领导、客服或公检法"),
 
     @SerialName("endorsement") ENDORSEMENT("搬出名人、专家或神效"),
 }

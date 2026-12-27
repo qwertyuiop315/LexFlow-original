@@ -3,6 +3,7 @@ package com.lexflow.pocket.matter
 import com.lexflow.pocket.model.TextSpan
 import java.time.Instant
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -11,7 +12,7 @@ import org.junit.Test
 class ConfirmationGateTest {
     private var now = Instant.ofEpochSecond(1_800_000_000)
     private val gate = ConfirmationGate { now }
-    private val message = ExternalAction.SendText("李姐您好，想问下押金的事", "微信")
+    private val message = ExternalAction.SendText("你好，这条视频用了我的样子", "微信")
 
     @Test
     fun `凭证限时，而且只能用一次`() {
@@ -30,10 +31,16 @@ class ConfirmationGateTest {
 
     @Test
     fun `有必须改的问题时不能继续`() {
-        val finding = Finding(TextSpan(0, 2), Severity.MUST_FIX, "法规库里查不到")
-        val preview = gate.preview(message, listOf(finding))
+        val issue = Issue(TextSpan(0, 2), Severity.MUST_FIX, "法规库里查不到")
+        val preview = gate.preview(message, listOf(issue))
         assertEquals(listOf("法规库里查不到"), preview.blockers)
         assertNull(gate.approve(preview, message.content))
+    }
+
+    @Test
+    fun `带哪些原文件也算在确认的内容里`() {
+        val handoff = ExternalAction.HandOff("材料", "{}", "电脑", files = listOf("v1"))
+        assertNotEquals(gate.preview(handoff).digest, gate.preview(handoff.copy(files = listOf("v1", "v2"))).digest)
     }
 
     @Test

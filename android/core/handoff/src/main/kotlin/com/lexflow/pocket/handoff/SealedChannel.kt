@@ -39,6 +39,7 @@ enum class Direction(internal val label: String) { TO_DESKTOP("phone-to-desktop"
  */
 class SealedChannel private constructor(private val session: String, secret: ByteArray, transcript: ByteArray) {
     private val keys = Direction.entries.associateWith { hkdf(secret, transcript, "lexflow-handoff/${it.label}", KEY_BYTES) }
+    private val fileKey = hkdf(secret, transcript, "lexflow-handoff/file", KEY_BYTES)
 
     /** 两边屏幕显示的四位核对码，一样才说明没有被人插在中间。 */
     val checkCode: String =
@@ -54,11 +55,17 @@ class SealedChannel private constructor(private val session: String, secret: Byt
             throw TamperedException()
         }
 
-    private fun cipher(mode: Int, direction: Direction, nonce: ByteArray): Cipher =
+    /** 原文件单独加密，返回随机数和密文连在一起的一段。 */
+    fun sealFile(material: String, content: ByteArray, nonce: ByteArray = randomBytes(NONCE_BYTES)): ByteArray =
+        nonce + cipher(Cipher.ENCRYPT_MODE, fileKey, "file/$material", nonce).doFinal(content)
+
+    private fun cipher(mode: Int, direction: Direction, nonce: ByteArray): Cipher = cipher(mode, keys.getValue(direction), direction.label, nonce)
+
+    private fun cipher(mode: Int, key: ByteArray, place: String, nonce: ByteArray): Cipher =
         Cipher.getInstance("AES/GCM/NoPadding").apply {
-            init(mode, SecretKeySpec(keys.getValue(direction), "AES"), GCMParameterSpec(TAG_BITS, nonce))
-            // 会话号和方向也纳入校验，密文换个地方就打不开。
-            updateAAD("$session/${direction.label}".toByteArray())
+            init(mode, SecretKeySpec(key, "AES"), GCMParameterSpec(TAG_BITS, nonce))
+            // 会话号和用途也纳入校验，密文换个地方就打不开。
+            updateAAD("$session/$place".toByteArray())
         }
 
     companion object {

@@ -1,0 +1,18 @@
+{
+ "channels": [
+  {
+   "id": "platform",
+   "title": "平台投诉入口",
+   "scope": "各平台",
+   "cost": "免费",
+   "source_url": "https://example.invalid/p"
+  },
+  {
+   "id": "court",
+   "title": "人民法院",
+   "scope": "全国",
+   "cost": "按标的额",
+   "source_url": "https://example.invalid/c"
+  }
+ ]
+}

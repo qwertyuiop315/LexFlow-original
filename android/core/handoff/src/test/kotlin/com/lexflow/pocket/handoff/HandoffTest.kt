@@ -26,9 +26,9 @@ class HandoffTest {
     @Test
     fun `两边算出同样的核对码，内容能互相打开`() {
         assertEquals(phoneSide.checkCode, desktopSide.checkCode)
-        val text = "【自然人_001】答应周五前退押金"
+        val text = "【自然人_001】用了我的脸"
         val sealed = phoneSide.seal(Direction.TO_DESKTOP, text.toByteArray())
-        assertTrue("密文里看不到原文", "押金" !in String(SealedChannel.decode(sealed.ciphertext)))
+        assertTrue("密文里看不到原文", "我的脸" !in String(SealedChannel.decode(sealed.ciphertext)))
         assertEquals(text, String(desktopSide.open(Direction.TO_DESKTOP, sealed)))
         assertEquals("可以", String(phoneSide.open(Direction.TO_PHONE, desktopSide.seal(Direction.TO_PHONE, "可以".toByteArray()))))
     }
