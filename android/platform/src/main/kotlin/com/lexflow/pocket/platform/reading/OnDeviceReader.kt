@@ -3,22 +3,29 @@ package com.lexflow.pocket.platform.reading
 import com.lexflow.pocket.chat.ReadScreens
 import com.lexflow.pocket.chat.ScreenshotReader
 import com.lexflow.pocket.image.RgbImage
+import com.lexflow.pocket.inspect.model.FrameScore
+import com.lexflow.pocket.inspect.model.PictureModel
+import com.lexflow.pocket.inspect.model.PictureReading
+import com.lexflow.pocket.inspect.model.Recording
+import com.lexflow.pocket.inspect.model.SpeechFinder
+import com.lexflow.pocket.inspect.model.VoiceModel
+import com.lexflow.pocket.inspect.model.VoiceReading
+import com.lexflow.pocket.inspect.model.WritingModel
+import com.lexflow.pocket.inspect.model.WritingReading
 import com.lexflow.pocket.language.Likeness
-import com.lexflow.pocket.language.PromiseExtractor
-import com.lexflow.pocket.language.Reading
 import com.lexflow.pocket.matter.sha256
-import com.lexflow.pocket.model.Transcript
 import com.lexflow.pocket.ocr.OnDeviceTextReader
 import com.lexflow.pocket.ocr.OnnxModel
 import com.lexflow.pocket.ocr.TextDetector
 import com.lexflow.pocket.ocr.TextRecognizer
-import com.lexflow.pocket.semantics.ExampleClassifier
 import com.lexflow.pocket.semantics.MeaningLikeness
 import com.lexflow.pocket.semantics.OnnxSentenceEncoder
 import com.lexflow.pocket.semantics.WordPieceTokenizer
 import java.io.InputStream
 import java.time.LocalDateTime
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -39,21 +46,36 @@ data class ReadingTime(val loadingMillis: Long, val readingMillis: Long, val ima
  * 手机上的识别和理解，全程不联网。
  *
  * 模型随安装包附带，用到时才装载，内存紧张时释放。
- * 同一时间只处理一批图片，避免几个入口同时触发时抢占处理器。
+ * 同一时间只做一件事，避免几个入口同时触发时抢占处理器。
  */
 class OnDeviceReader(private val asset: (String) -> InputStream) {
-    private class Eyes(val reader: ScreenshotReader, private val models: List<OnnxModel>) {
-        fun close() = models.forEach(OnnxModel::close)
+    private class Eyes(val reader: ScreenshotReader, private val models: List<OnnxModel>) : AutoCloseable {
+        override fun close() = models.forEach(OnnxModel::close)
     }
 
-    private class Ears(val likeness: Likeness, private val encoder: OnnxSentenceEncoder) {
-        fun close() = encoder.close()
+    private class Ears(val likeness: Likeness, private val encoder: OnnxSentenceEncoder) : AutoCloseable {
+        override fun close() = encoder.close()
+    }
+
+    /** 用到时才装载的一组模型，释放以后还能再装。 */
+    private class Kept<T : AutoCloseable>(private val load: () -> T) {
+        private var value: T? = null
+
+        fun get(): T = value ?: load().also { value = it }
+
+        fun release() {
+            value?.close()
+            value = null
+        }
     }
 
     private val threads = Runtime.getRuntime().availableProcessors().coerceIn(2, 4)
     private val working = Mutex()
-    private var eyes: Eyes? = null
-    private var ears: Ears? = null
+    private val eyes = Kept(::openEyes)
+    private val ears = Kept(::openEars)
+    private val pictures = Kept { PictureModel(open("picture")) }
+    private val voices = Kept { VoiceModel(SpeechFinder(open("speech")), open("voice")) }
+    private val writings by lazy { JSON.decodeFromString<WritingModel>(weights("writing").decodeToString()) }
 
     val models: List<ModelEntry> by lazy { asset("models/manifest.json").use { JSON.decodeFromString<ModelManifest>(it.readBytes().decodeToString()).models } }
 
@@ -65,34 +87,50 @@ class OnDeviceReader(private val asset: (String) -> InputStream) {
     suspend fun read(images: List<RgbImage>, capturedAt: LocalDateTime, onRead: (Int) -> Unit = {}): ReadScreens =
         work {
             val started = System.nanoTime()
-            val loaded = eyes ?: openEyes().also { eyes = it }
+            val loaded = eyes.get()
             val ready = System.nanoTime()
             loaded.reader.read(images, capturedAt, onRead).also {
                 lastTime = ReadingTime((ready - started) / NANOS, (System.nanoTime() - ready) / NANOS, images.size)
             }
         }
 
-    /** 从对话里找出谁答应了什么。 */
-    suspend fun understand(transcript: Transcript, subject: String?): Reading = work { PromiseExtractor(ExampleClassifier(meaning())).read(transcript, subject) }
-
     /** 需要按意思比较时用它：归类材料、找法条、认出是哪件事。 */
-    suspend fun <T> compare(block: (Likeness) -> T): T = work { block(meaning()) }
+    suspend fun <T> compare(block: (Likeness) -> T): T = work { block(ears.get().likeness) }
 
-    suspend fun release() =
-        working.withLock {
-            eyes?.close()
-            ears?.close()
-            eyes = null
-            ears = null
+    /** 看画面像不像 AI 图，每看完一帧报一次。太小的画面看不了，跳过。 */
+    suspend fun picture(frames: List<Frame>, onSeen: (done: Int) -> Unit = {}): PictureReading {
+        val context = currentCoroutineContext()
+        return work {
+            val scores =
+                frames.mapIndexedNotNull { index, frame ->
+                    context.ensureActive()
+                    pictures.get().score(frame.image).also { onSeen(index + 1) }?.let { FrameScore(it, frame.seconds) }
+                }
+            PictureReading(scores)
         }
+    }
+
+    /** 听说话声像不像合成的，每听完一段报一次。几分钟的录音要听一会儿，中途取消会马上停下。 */
+    suspend fun voice(recording: Recording, onHeard: (done: Int, total: Int) -> Unit = { _, _ -> }): VoiceReading {
+        val context = currentCoroutineContext()
+        return work {
+            voices.get().read(recording) { done, total ->
+                context.ensureActive()
+                onHeard(done, total)
+            }
+        }
+    }
+
+    /** 看中文的写作风格像不像 AI。 */
+    suspend fun writing(text: String): WritingReading = work { writings.read(text) }
+
+    suspend fun release() = working.withLock { listOf(eyes, ears, pictures, voices).forEach { it.release() } }
 
     private suspend fun <T> work(block: () -> T): T = withContext(Dispatchers.Default) { working.withLock { block() } }
 
-    private fun meaning(): Likeness = (ears ?: openEars().also { ears = it }).likeness
-
     private fun openEyes(): Eyes {
-        val detection = OnnxModel(weights("detection"), threads)
-        val recognition = OnnxModel(weights("recognition"), threads)
+        val detection = open("detection")
+        val recognition = open("recognition")
         return Eyes(ScreenshotReader(OnDeviceTextReader(TextDetector(detection), TextRecognizer(recognition))), listOf(detection, recognition))
     }
 
@@ -100,6 +138,8 @@ class OnDeviceReader(private val asset: (String) -> InputStream) {
         val encoder = OnnxSentenceEncoder(weights("sentence"), WordPieceTokenizer.read(weights("tokenizer").inputStream()), threads)
         return Ears(MeaningLikeness(encoder), encoder)
     }
+
+    private fun open(role: String) = OnnxModel(weights(role), threads)
 
     /** 每次装载都核对指纹，安装包被改过就不用。 */
     private fun weights(role: String): ByteArray {

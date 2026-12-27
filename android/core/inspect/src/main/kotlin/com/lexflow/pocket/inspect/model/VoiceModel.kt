@@ -7,11 +7,6 @@ import kotlin.math.exp
 import kotlin.math.min
 import kotlin.math.sqrt
 
-/** 解码好的录音，16 kHz 单声道。[whole] 为假表示录音太长，只取了前面 [VoiceModel.LONGEST_SECONDS] 秒。 */
-class Recording(val samples: FloatArray, val whole: Boolean = true) {
-    val seconds: Double get() = samples.size.toDouble() / VoiceModel.RATE
-}
-
 /**
  * 听声音的模型 AASIST，分辨说话声是不是合成或变声的。
  *

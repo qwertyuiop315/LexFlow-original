@@ -97,6 +97,7 @@ androidComponents {
 }
 
 dependencies {
+    api(project(":core:inspect"))
     api(project(":core:perception"))
     api(project(":core:semantics"))
     api(project(":core:matter"))
