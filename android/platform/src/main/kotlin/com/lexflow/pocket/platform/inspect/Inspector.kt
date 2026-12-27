@@ -168,6 +168,7 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
         private suspend fun words(frames: List<Frame>): Seen? {
             specimen.words?.let { words ->
                 val label = LabelReader.read(words.lines().map { SeenText(it) })?.also(readings::add)
+                if (LINK.containsMatchIn(words) && words.replace(LINK, "").trim().length < SHORTEST) readings += OnlyLink
                 return Seen(words, null, label?.cards?.first()?.observation)
             }
             if (frames.isEmpty()) return null
@@ -207,7 +208,26 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
             )
     }
 
+    /** 只有一个网址，内容本身还没拿到。应用不会替用户去打开它。 */
+    private object OnlyLink : Reading {
+        override val verdict: Verdict? = null
+        override val cards =
+            listOf(
+                EvidenceCard(
+                    id = "only-link",
+                    basis = Basis.QUALITY,
+                    observation = "这里只有一个链接，没有内容本身。",
+                    support = "链接会记下来，通知平台和报警时用得上。",
+                    limit = "LexFlow 不会自己去打开链接。请打开以后下载原文件再送检，或者放着它，下拉点「看看这个」。",
+                ),
+            )
+    }
+
     private companion object {
+        val LINK = Regex("""https?://[^\s\u3000-\u9fff\uff00-\uffef]+""")
+
+        /** 除了链接，剩下的字比这还少，就当没有内容。 */
+        const val SHORTEST = 8
         const val FRAMES = 6
         const val PIECE = 1 shl 16
         const val SHOWN = 8

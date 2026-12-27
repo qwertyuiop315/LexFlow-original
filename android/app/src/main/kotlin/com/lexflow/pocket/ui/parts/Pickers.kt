@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.lexflow.pocket.R
 import com.lexflow.pocket.check.CheckActivity
 import com.lexflow.pocket.check.Incoming
-import com.lexflow.pocket.entry.SampleActivity
+import com.lexflow.pocket.ui.home.AddTileButton
 import com.lexflow.pocket.ui.theme.Look
 import kotlinx.coroutines.launch
 
@@ -43,6 +43,7 @@ class Pickers(val media: () -> Unit, val sound: () -> Unit, val words: () -> Uni
 fun rememberPickers(matter: String? = null, into: Pair<String, String>? = null): Pickers {
     val context = LocalContext.current
     var typing by rememberSaveable { mutableStateOf(false) }
+    var explaining by rememberSaveable { mutableStateOf(false) }
     val current by rememberUpdatedState(matter to into)
 
     fun send(files: List<Uri> = emptyList(), words: String? = null) {
@@ -58,15 +59,34 @@ fun rememberPickers(matter: String? = null, into: Pair<String, String>? = null):
             send(words = it)
         }
     }
+    if (explaining) ScreenSteps { explaining = false }
     return remember {
         Pickers(
             media = { media.launch(PickVisualMediaRequest(PickVisualMedia.ImageAndVideo)) },
             sound = { sound.launch(arrayOf("audio/*")) },
             words = { typing = true },
-            screen = { context.startActivity(Intent(context, SampleActivity::class.java)) },
+            screen = { explaining = true },
         )
     }
 }
+
+/** 看屏幕要从别的应用上面开始：在这里直接取，拍到的只会是 LexFlow 自己。 */
+@Composable
+private fun ScreenSteps(onDismiss: () -> Unit) =
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Look.colors.card,
+        title = { Text("看正在放的视频、直播", style = Look.text.titleLarge) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                listOf("打开那个视频或直播，让它放着", "从屏幕顶上往下拉，点「看看这个」", "系统会问要不要共享屏幕，同意以后看几秒就停").forEachIndexed { index, step ->
+                    Text("${index + 1}. $step", style = Look.text.bodyLarge)
+                }
+                AddTileButton()
+            }
+        },
+        confirmButton = { PlainButton("知道了", onClick = onDismiss) },
+    )
 
 /** 粘贴文字。剪贴板里有的先填上，用户看得到要送什么。 */
 @Composable
