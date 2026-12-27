@@ -55,7 +55,7 @@ class JourneyTest : ScreenTest() {
             see("这个结果在这件事里管什么用")
             shot("05-analysis")
             tap("办法")
-            see("办法是按这些排的")
+            see("现在推荐")
             shot("06-ways")
             tap("材料")
             see("证据拼图")

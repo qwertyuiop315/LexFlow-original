@@ -65,7 +65,11 @@ android {
     }
     testOptions.unitTests {
         isIncludeAndroidResources = true
-        all { it.systemProperty("robolectric.graphicsMode", "NATIVE") }
+        all {
+            it.systemProperty("robolectric.graphicsMode", "NATIVE")
+            // 模型和画面占的是堆外内存，几个测试类攒在一个进程里会涨到 3 GB 以上，所以一类一个进程。
+            it.setForkEvery(1)
+        }
     }
 }
 
