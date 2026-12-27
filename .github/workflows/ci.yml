@@ -106,6 +106,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/android
+        with:
+          # 界面测试要从 Maven 仓库下载几百兆的安卓系统，存着，下次不用再下。
+          cache: maven
       - name: 静态检查、核心测试、界面测试、打包
         working-directory: android
         run: ./gradlew :app:lintRelease test -x testReleaseUnitTest :app:assembleRelease
@@ -192,6 +195,7 @@ jobs:
           uv sync --no-dev --directory backend
           uv venv --python 3.12 "$RUNNER_TEMP/origin"
           uv pip install --python "$RUNNER_TEMP/origin" -r services/ai-origin/requirements.txt
+          bash services/ai-origin/install-reader.sh
           cd frontend
           pnpm install --frozen-lockfile
           pnpm exec playwright install --with-deps chromium

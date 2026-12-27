@@ -1,6 +1,11 @@
 name: 准备安卓构建环境
 description: 装好 Java、Gradle 缓存和文字识别权重
 
+inputs:
+  cache:
+    description: 要存的依赖目录，按 setup-java 的写法
+    default: ""
+
 runs:
   using: composite
   steps:
@@ -8,6 +13,8 @@ runs:
       with:
         distribution: temurin
         java-version: 21
+        cache: ${{ inputs.cache }}
+        cache-dependency-path: android/gradle/libs.versions.toml
     # 默认只有主分支会写缓存，其他分支每次都要重新下载全部依赖，容易被依赖仓库限流。
     - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       with:

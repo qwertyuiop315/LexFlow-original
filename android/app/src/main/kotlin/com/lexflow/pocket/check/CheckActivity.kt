@@ -21,6 +21,7 @@ import com.lexflow.pocket.graph
 import com.lexflow.pocket.matter.ExternalAction
 import com.lexflow.pocket.model.PloySign
 import com.lexflow.pocket.platform.actions.ResultCard
+import com.lexflow.pocket.pocket
 import com.lexflow.pocket.ui.check.CheckActions
 import com.lexflow.pocket.ui.check.CheckScreen
 import com.lexflow.pocket.ui.draft.GateSheet
@@ -28,13 +29,12 @@ import com.lexflow.pocket.ui.theme.PocketTheme
 
 /** 内容送进来时打开的浮层。背后的应用还看得见，处理完就回到原来的地方。 */
 class CheckActivity : ComponentActivity() {
-    private val model: CheckViewModel by viewModels { viewModelFactory { initializer { CheckViewModel(graph) } } }
+    private val model: CheckViewModel by viewModels { viewModelFactory { initializer { CheckViewModel(pocket) } } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val incoming = Incoming.from(this)
-        if (incoming.sampled) graph.notifier.clearSampled()
         model.start(incoming)
         incoming.matter?.let { DirectShare.used(this, it) }
         setContent { PocketTheme { Content() } }
@@ -48,7 +48,7 @@ class CheckActivity : ComponentActivity() {
         LaunchedEffect(view.saved) { view.saved?.takeIf { it.openNow }?.let { open(it.matter) } }
         CheckScreen(
             view,
-            model.pack,
+            { model.pack },
             CheckActions(
                 close = ::finish,
                 show = model::show,

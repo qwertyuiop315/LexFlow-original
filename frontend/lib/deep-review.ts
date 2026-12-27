@@ -33,7 +33,8 @@ export async function readiness(): Promise<Readiness> {
       ["general", "community"].every((id) => engines.some((engine) => engine.id === id && engine.bytes > 0)) ? null : NOT_INSTALLED)),
     ready(forensicRequest<{ models: { installed: boolean }[] }>("/audio/status").then(({ models }) =>
       models.every(({ installed }) => installed) ? null : NOT_INSTALLED)),
-    ready(api<{ available: boolean }>("/v1/ai-origin/capabilities").then(({ available }) => available ? null : "来源分析服务没启动，没法复核")),
+    ready(api<{ available: boolean; reason?: string }>("/v1/ai-origin/capabilities").then(({ available, reason }) =>
+      available ? null : reason ?? "来源分析服务里没装读标识的程序，没法复核")),
   ]);
   return { picture, voice, origin };
 }

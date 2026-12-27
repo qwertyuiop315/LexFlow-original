@@ -19,12 +19,12 @@
 
 ## 部署与关闭
 
-当前 Windows 机器已安装服务虚拟环境和约 22 MiB 的 AICheck。新机器上需单独安装，下列命令从项目根目录执行。Python 需 3.11 或更高版本。WSL Ubuntu 需要 Python 3、libseccomp.so.2、timeout、Git、Rust 工具链、C 编译器、make 和 Perl。构建需要联网，AICheck 子进程禁止建立网络连接。其他发行版可通过 LEXFLOW_AIC_DISTRO 指定。
+当前 Windows 机器已安装服务虚拟环境和约 22 MiB 的 AICheck。新机器上需单独安装，下列命令从项目根目录执行。Python 需 3.11 或更高版本。WSL Ubuntu 需要 Python 3、libseccomp.so.2、timeout、Git、Rust 工具链、C 编译器、make 和 Perl。构建需要联网，AICheck 子进程禁止建立网络连接。其他发行版可通过 LEXFLOW_AIC_DISTRO 指定。在 Linux 上直接运行 `bash services/ai-origin/install-reader.sh`。
 
 ```powershell
 python -m venv .local-tools/ai-origin/env
 .local-tools/ai-origin/env/Scripts/python.exe -m pip install -r services/ai-origin/requirements.txt
-wsl -d Ubuntu -- bash -lc 'set -e; dest="$PWD/.local-tools/ai-origin"; src=$(mktemp -d); git clone https://github.com/MatrixA/aicheck.git "$src"; cd "$src"; git checkout --detach 407b055f69c688fbbfc71f8834e24fd0fa55b8b4; CARGO_PROFILE_RELEASE_OPT_LEVEL=1 CARGO_PROFILE_RELEASE_STRIP=true cargo build --locked --release -j 4; cp target/release/aic "$dest/aic"; cd "$dest"; sha256sum aic | cut -c1-64 > aic.sha256'
+wsl -d Ubuntu -- bash services/ai-origin/install-reader.sh
 ```
 
 完成原工作台自身的环境安装后运行 `scripts/start-local-windows.ps1`。启动脚本将随机凭据仅交给服务与主后端。设置 `$env:LEXFLOW_ORIGIN_DISABLED='1'` 后启动可停用此模块。服务只启动一个 worker，绑定 127.0.0.1 的 8791 端口。引擎校验失败或端口被占用时不应影响其他业务。主后端不导入检测库。

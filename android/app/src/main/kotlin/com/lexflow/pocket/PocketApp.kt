@@ -12,11 +12,15 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 open class PocketApp : Application() {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     open val graph: Graph by lazy { Graph(this) }
+
+    /** 组装要读完法规库、开密钥，要几百毫秒。界面先画出来，再在这里等，不让主线程干等。 */
+    suspend fun ready(): Graph = withContext(Dispatchers.Default) { graph }
 
     override fun onCreate() {
         super.onCreate()
@@ -41,4 +45,6 @@ open class PocketApp : Application() {
     }
 }
 
-val Context.graph: Graph get() = (applicationContext as PocketApp).graph
+val Context.pocket: PocketApp get() = applicationContext as PocketApp
+
+val Context.graph: Graph get() = pocket.graph

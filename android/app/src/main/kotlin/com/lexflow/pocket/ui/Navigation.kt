@@ -24,6 +24,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.lexflow.pocket.Entry
 import com.lexflow.pocket.Graph
+import com.lexflow.pocket.PocketApp
 import com.lexflow.pocket.ui.draft.DraftRoute
 import com.lexflow.pocket.ui.home.HomeRoute
 import com.lexflow.pocket.ui.law.ArticleRoute
@@ -88,7 +89,9 @@ sealed interface Page {
 }
 
 /** 各页面共用的东西：去哪里、怎么回来、底部弹一句话。 */
-class Frame(val graph: Graph, private val controller: NavController, val messages: SnackbarHostState) {
+class Frame(val app: PocketApp, private val controller: NavController, val messages: SnackbarHostState) {
+    val graph: Graph by app::graph
+
     fun go(page: Page) = controller.navigate(page)
 
     fun back() {
@@ -105,9 +108,9 @@ class Frame(val graph: Graph, private val controller: NavController, val message
 inline fun <reified M : ViewModel> model(key: String? = null, noinline create: () -> M): M = viewModel(key = key, factory = viewModelFactory { initializer { create() } })
 
 @Composable
-fun PocketNavigation(graph: Graph, entry: MutableStateFlow<Entry?>) {
+fun PocketNavigation(app: PocketApp, entry: MutableStateFlow<Entry?>) {
     val controller = rememberNavController()
-    val frame = remember(controller) { Frame(graph, controller, SnackbarHostState()) }
+    val frame = remember(controller) { Frame(app, controller, SnackbarHostState()) }
     val opening by entry.collectAsStateWithLifecycle()
     LaunchedEffect(opening) {
         when (val target = opening) {

@@ -18,15 +18,33 @@ adb uninstall "$app" >/dev/null 2>&1
 adb uninstall "$app.test" >/dev/null 2>&1
 
 # 正式包：冷启动十次取中位数，量内存。锁屏挡着时界面不会画出来，先解开。
+# 每次记两个数：首页画出来（送检的入口能点），和存着的事也读出来。
+start_ten() {
+  for _ in $(seq 10); do
+    adb shell am force-stop "$app"
+    adb logcat -c
+    first=$(adb shell am start -W -n "$app/.MainActivity" | tr -d '\r' | awk '/TotalTime/{print $2}')
+    sleep 3
+    whole=$(adb logcat -d -s ActivityTaskManager ActivityManager | grep -o 'Fully drawn [^+]*+[0-9smh]*' | head -1 | sed 's/.*+//; s/ms$//; s/s/ /' | awk '{print NF == 2 ? $1 * 1000 + $2 : $1}')
+    echo "$first $whole"
+  done > "$1"
+}
+
+middle() {
+  awk -v column="$2" '{print $column}' "$1" | sort -n | sed -n '5p'
+}
+
 install "$apk/release/app-$(cpu)-release.apk"
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
-for _ in $(seq 10); do
-  adb shell am force-stop "$app"
-  adb shell am start -W -n "$app/.MainActivity" | tr -d '\r' | awk '/TotalTime/{print $2}'
-  sleep 1
-done | sort -n > "$out/cold-start.txt"
+start_ten "$out/cold-start.txt"
 adb shell dumpsys meminfo "$app" | tr -d '\r' > "$out/meminfo.txt"
+# 装好以后，系统会在手机空闲时照应用给的清单提前编译。这里让它马上编译，再量一遍。
+adb shell am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE "$app/androidx.profileinstaller.ProfileInstallReceiver"
+sleep 2
+adb shell am force-stop "$app"
+adb shell cmd package compile -f -m speed-profile "$app"
+start_ten "$out/cold-start-compiled.txt"
 adb uninstall "$app"
 
 # 测试包：全部测试跑一遍，再放慢录一遍完整流程。
@@ -49,7 +67,8 @@ adb pull "$reports/." "$out" >/dev/null
   echo "### $(adb shell getprop ro.product.model | tr -d '\r')，安卓 $(adb shell getprop ro.build.version.release | tr -d '\r')"
   echo
   echo "- 测试：$(grep -E '^(OK|FAILURES|Tests run)' "$out/tests.txt" | tail -1)"
-  echo "- 冷启动中位数：$(sed -n '5p' "$out/cold-start.txt") 毫秒"
+  echo "- 刚装好时冷启动中位数：首页画出来 $(middle "$out/cold-start.txt" 1) 毫秒，存着的事读出来 $(middle "$out/cold-start.txt" 2) 毫秒"
+  echo "- 系统编译过以后：$(middle "$out/cold-start-compiled.txt" 1) 毫秒，$(middle "$out/cold-start-compiled.txt" 2) 毫秒"
   echo "- 刚打开时占用内存：$(awk '/^ *TOTAL +[0-9]/{print $2; exit}' "$out/meminfo.txt") KB"
   echo "- 从送检到了结的联网流量（系统统计）：$(cat "$out/flow-traffic.txt")"
   echo '- 性能自检：'

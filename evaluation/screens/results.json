@@ -1,0 +1,171 @@
+{
+  "截图": {
+    "全部": {
+      "screens": 120,
+      "expected": 1157,
+      "matched": 1156,
+      "extra": 1,
+      "rightSpeaker": 1156,
+      "exactText": 1145,
+      "characters": 19825,
+      "characterErrors": 16,
+      "titles": 98,
+      "rightTitles": 98,
+      "names": 94,
+      "rightNames": 94,
+      "milliseconds": 181888
+    },
+    "有压缩": {
+      "screens": 52,
+      "expected": 499,
+      "matched": 498,
+      "extra": 1,
+      "rightSpeaker": 498,
+      "exactText": 492,
+      "characters": 8355,
+      "characterErrors": 9,
+      "titles": 38,
+      "rightTitles": 38,
+      "names": 15,
+      "rightNames": 15,
+      "milliseconds": 75292
+    },
+    "样式 blue": {
+      "screens": 20,
+      "expected": 167,
+      "matched": 167,
+      "rightSpeaker": 167,
+      "exactText": 166,
+      "characters": 2918,
+      "characterErrors": 1,
+      "titles": 14,
+      "rightTitles": 14,
+      "names": 25,
+      "rightNames": 25,
+      "milliseconds": 26230
+    },
+    "样式 green": {
+      "screens": 20,
+      "expected": 200,
+      "matched": 200,
+      "rightSpeaker": 200,
+      "exactText": 197,
+      "characters": 3589,
+      "characterErrors": 3,
+      "titles": 17,
+      "rightTitles": 17,
+      "names": 23,
+      "rightNames": 23,
+      "milliseconds": 34238
+    },
+    "样式 green-dark": {
+      "screens": 20,
+      "expected": 194,
+      "matched": 194,
+      "rightSpeaker": 194,
+      "exactText": 191,
+      "characters": 3381,
+      "characterErrors": 3,
+      "titles": 18,
+      "rightTitles": 18,
+      "names": 22,
+      "rightNames": 22,
+      "milliseconds": 32747
+    },
+    "样式 message": {
+      "screens": 20,
+      "expected": 226,
+      "matched": 226,
+      "extra": 1,
+      "rightSpeaker": 226,
+      "exactText": 225,
+      "characters": 3805,
+      "characterErrors": 2,
+      "titles": 15,
+      "rightTitles": 15,
+      "milliseconds": 32681
+    },
+    "样式 office": {
+      "screens": 20,
+      "expected": 215,
+      "matched": 214,
+      "rightSpeaker": 214,
+      "exactText": 212,
+      "characters": 3662,
+      "characterErrors": 5,
+      "titles": 18,
+      "rightTitles": 18,
+      "names": 18,
+      "rightNames": 18,
+      "milliseconds": 31343
+    },
+    "样式 shop": {
+      "screens": 20,
+      "expected": 155,
+      "matched": 155,
+      "rightSpeaker": 155,
+      "exactText": 154,
+      "characters": 2470,
+      "characterErrors": 2,
+      "titles": 16,
+      "rightTitles": 16,
+      "names": 6,
+      "rightNames": 6,
+      "milliseconds": 24649
+    },
+    "群聊": {
+      "screens": 21,
+      "expected": 185,
+      "matched": 185,
+      "rightSpeaker": 185,
+      "exactText": 183,
+      "characters": 3311,
+      "characterErrors": 2,
+      "titles": 16,
+      "rightTitles": 16,
+      "names": 94,
+      "rightNames": 94,
+      "milliseconds": 33634
+    },
+    "长截图": {
+      "screens": 13,
+      "expected": 359,
+      "matched": 358,
+      "rightSpeaker": 358,
+      "exactText": 354,
+      "characters": 6491,
+      "characterErrors": 8,
+      "titles": 10,
+      "rightTitles": 10,
+      "names": 28,
+      "rightNames": 28,
+      "milliseconds": 51876
+    }
+  },
+  "号码和地址": {
+    "全部": {
+      "total": 235
+    },
+    "固定电话": {
+      "total": 38
+    },
+    "地址": {
+      "total": 27
+    },
+    "微信号": {
+      "total": 45
+    },
+    "手机号": {
+      "total": 34
+    },
+    "身份证号": {
+      "total": 24
+    },
+    "邮箱": {
+      "total": 36
+    },
+    "银行卡": {
+      "total": 31
+    }
+  }
+}

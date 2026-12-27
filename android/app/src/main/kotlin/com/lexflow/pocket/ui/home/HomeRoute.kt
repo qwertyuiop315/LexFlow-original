@@ -2,6 +2,7 @@ package com.lexflow.pocket.ui.home
 
 import android.Manifest
 import android.os.Build
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.runtime.Composable
@@ -13,8 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import com.lexflow.pocket.Graph
-import com.lexflow.pocket.matter.Assessment
+import com.lexflow.pocket.PocketApp
 import com.lexflow.pocket.matter.Phase
 import com.lexflow.pocket.ui.Frame
 import com.lexflow.pocket.ui.Page
@@ -24,20 +24,27 @@ import com.lexflow.pocket.ui.model
 import com.lexflow.pocket.ui.parts.rememberPickers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class HomeViewModel(graph: Graph) : ViewModel() {
-    val steps = StepRunner(graph, viewModelScope)
+class HomeViewModel(private val app: PocketApp) : ViewModel() {
+    val steps by lazy { StepRunner(app.graph, viewModelScope) }
 
-    /** 还没读完存档时为空，避免先闪一下「没有记录」。 */
-    val board: StateFlow<List<Assessment>?> = graph.desk.board.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    /** 还没读完存档时为空：先画送检的几个入口，也免得闪一下「没有记录」。 */
+    val shelf: StateFlow<Shelf?> =
+        flow {
+            val graph = app.ready()
+            emitAll(graph.desk.board.map { Shelf(it, graph.desk.today, graph.files) })
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
 @Composable
 fun HomeRoute(frame: Frame, pick: Boolean) {
-    val model = model { HomeViewModel(frame.graph) }
-    val board by model.board.collectAsStateWithLifecycle()
+    val model = model { HomeViewModel(frame.app) }
+    val shelf by model.shelf.collectAsStateWithLifecycle()
     val pickers = rememberPickers()
     var picked by rememberSaveable { mutableStateOf(!pick) }
     LaunchedEffect(Unit) {
@@ -46,12 +53,10 @@ fun HomeRoute(frame: Frame, pick: Boolean) {
             pickers.media()
         }
     }
-    val assessments = board ?: return
-    AskToRemind(frame, assessments.any { it.matter.phase == Phase.WORKING })
+    ReportDrawnWhen { shelf != null }
+    shelf?.let { ready -> AskToRemind(frame, ready.board.any { it.matter.phase == Phase.WORKING }) }
     HomeScreen(
-        assessments,
-        frame.graph.desk.today,
-        frame.graph.files,
+        shelf,
         pickers,
         HomeActions(
             open = { frame.go(Page.Matter(it)) },

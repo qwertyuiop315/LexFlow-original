@@ -62,9 +62,13 @@ class HomeActions(
     val trust: () -> Unit,
 )
 
-/** 首页：先能送检，再看最该做的一件事，然后是在办的事和看过的内容。 */
+/** 存着的事，和画它们要用到的。 */
+class Shelf(val board: List<Assessment>, val today: Day, val files: EvidenceFiles)
+
+/** 首页：先能送检，再看最该做的一件事，然后是在办的事和看过的内容。[shelf] 还没读出来时，送检照样能用。 */
 @Composable
-fun HomeScreen(board: List<Assessment>, today: Day, files: EvidenceFiles, pickers: Pickers, actions: HomeActions) {
+fun HomeScreen(shelf: Shelf?, pickers: Pickers, actions: HomeActions) {
+    val board = shelf?.board.orEmpty()
     val byPhase = board.groupBy { it.matter.phase }
     val working = byPhase[Phase.WORKING].orEmpty().sortedBy { !it.needsYou }
     val looked = byPhase[Phase.LOOKED].orEmpty()
@@ -72,8 +76,10 @@ fun HomeScreen(board: List<Assessment>, today: Day, files: EvidenceFiles, picker
     var allLooked by rememberSaveable { mutableStateOf(false) }
     var showClosed by rememberSaveable { mutableStateOf(false) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { Masthead(today, actions) }
+        item { Masthead(shelf?.today, actions) }
         item { Ask(pickers) }
+        if (shelf == null) return@LazyColumn
+        val files = shelf.files
         if (board.isEmpty()) {
             item { TrySample(pickers) }
             item { FromElsewhere() }
@@ -94,11 +100,11 @@ fun HomeScreen(board: List<Assessment>, today: Day, files: EvidenceFiles, picker
 private const val SHOWN = 5
 
 @Composable
-private fun Masthead(today: Day, actions: HomeActions) =
+private fun Masthead(today: Day?, actions: HomeActions) =
     Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text("LexFlow", Modifier.semantics { heading() }, style = Look.text.headlineSmall)
-            Hint("${today.monthValue} 月 ${today.dayOfMonth} 日 ${weekday(today)}")
+            Hint(today?.run { "$monthValue 月 $dayOfMonth 日 ${weekday(this)}" }.orEmpty())
         }
         GlyphButton(R.drawable.ic_book, "查法条和案例", onClick = actions.laws)
         GlyphButton(R.drawable.ic_shield, "隐私与授权", onClick = actions.trust)

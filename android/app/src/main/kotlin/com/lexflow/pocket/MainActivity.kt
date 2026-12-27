@@ -28,19 +28,31 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) entry.value = entryOf(intent)
-        setContent { PocketTheme { PocketNavigation(graph, entry) } }
+        if (savedInstanceState == null) go(intent)
+        setContent { PocketTheme { PocketNavigation(pocket, entry) } }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        entry.value = entryOf(intent)
+        go(intent)
+    }
+
+    /** 首页以外的页面都要用到存着的事和法规库，等它们读好再过去。 */
+    private fun go(intent: Intent) {
+        val target = entryOf(intent) ?: return
+        lifecycleScope.launch {
+            pocket.ready()
+            entry.value = target
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        graph.desk.refreshDay()
-        lifecycleScope.launch { graph.reminders.fire() }
+        lifecycleScope.launch {
+            val graph = pocket.ready()
+            graph.desk.refreshDay()
+            graph.reminders.fire()
+        }
     }
 
     private fun entryOf(intent: Intent): Entry? {

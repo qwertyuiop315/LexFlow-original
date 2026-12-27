@@ -2,7 +2,7 @@ package com.lexflow.pocket.check
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.lexflow.pocket.Graph
+import com.lexflow.pocket.PocketApp
 import com.lexflow.pocket.desk.Usage
 import com.lexflow.pocket.desk.toTheEnd
 import com.lexflow.pocket.knowledge.KnowledgePack
@@ -60,7 +60,8 @@ data class CheckView(
     val finished: Boolean get() = items.isNotEmpty() && items.all { it.finished }
 }
 
-class CheckViewModel(private val graph: Graph) : ViewModel() {
+class CheckViewModel(private val app: PocketApp) : ViewModel() {
+    private val graph by app::graph
     private val state = MutableStateFlow(CheckView())
     val view: StateFlow<CheckView> = state.asStateFlow()
     val pack: KnowledgePack get() = graph.desk.pack
@@ -73,6 +74,8 @@ class CheckViewModel(private val graph: Graph) : ViewModel() {
         started = true
         this.incoming = incoming
         viewModelScope.launch {
+            app.ready()
+            if (incoming.sampled) graph.notifier.clearSampled()
             val specimens =
                 try {
                     if (incoming.sampled) listOfNotNull(graph.takeSample()) else withContext(Dispatchers.IO) { incoming.specimens(graph.context) }

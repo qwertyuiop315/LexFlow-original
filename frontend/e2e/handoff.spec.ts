@@ -160,7 +160,7 @@ test("原文件：传完自动解开核对；没装模型的如实说，不让�
 
   await expect(clip).toContainText("这台工作台没装这个模型，没法复核");
   await expect(clip).toContainText("本地视觉引擎未启用");
-  await expect(clip).toContainText("来源分析服务没启动，没法复核");
+  await expect(clip).toContainText("来源分析服务里没装读标识的程序，没法复核");
   await expect(clip.getByRole("button", { name: "用工作台复核" })).toBeDisabled();
 });
 

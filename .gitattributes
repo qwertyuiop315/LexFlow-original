@@ -21,3 +21,6 @@ backend/app/data/ai-law-sources/*.html -text
 # Preserve frozen AI Origin model and policy fingerprints.
 services/ai-origin/models/*.json -text
 services/ai-origin/release_policy.json -text
+
+# 脚本要在 WSL 和 Linux 上跑，在 Windows 上取出来也不换行尾。
+*.sh text eol=lf

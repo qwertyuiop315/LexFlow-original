@@ -104,7 +104,7 @@ class CheckActions(
 
 /** 送检浮层。上面留出一截，能看到原来的应用。 */
 @Composable
-fun CheckScreen(view: CheckView, pack: KnowledgePack, actions: CheckActions) {
+fun CheckScreen(view: CheckView, pack: () -> KnowledgePack, actions: CheckActions) {
     var choosing by rememberSaveable { mutableStateOf(false) }
     Box(Modifier.fillMaxSize(), Alignment.BottomCenter) {
         // 点背景关掉。它和面板并排放，不套在外面：套在外面，读屏会把整个面板当成一个按钮，一口气念完。
@@ -121,8 +121,8 @@ fun CheckScreen(view: CheckView, pack: KnowledgePack, actions: CheckActions) {
                 when {
                     saved != null -> SavedView(saved, actions)
                     view.problem != null -> Failed(view.problem, actions.close)
-                    following != null -> FollowView(following, view.saving, pack, actions)
-                    choosing -> SituationView(view, pack, actions) { choosing = false }
+                    following != null -> FollowView(following, view.saving, pack(), actions)
+                    choosing -> SituationView(view, pack(), actions) { choosing = false }
                     current != null -> ItemView(view, current, actions) { choosing = true }
                     else -> SheetHeader("正在打开", actions.close)
                 }
