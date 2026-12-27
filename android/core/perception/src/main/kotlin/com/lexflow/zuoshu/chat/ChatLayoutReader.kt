@@ -193,14 +193,35 @@ internal class Bubble(val color: Int, val left: Int, val right: Int, val lines: 
             lines.forEachIndexed { index, line ->
                 append(line.text)
                 val next = lines.getOrNull(index + 1) ?: return@forEachIndexed
-                val filled = widest - line.box.right < line.box.height * 1.6
-                val latin = line.text.last().isAsciiWord() && next.text.first().isAsciiWord()
-                if (!filled) append('\n') else if (latin && !line.text.last().isDigit()) append(' ')
+                append(if (wraps(line, next, widest - line.box.right)) glue(line.text, next.text) else "\n")
             }
         }
     }
 
-    private fun Char.isAsciiWord() = this in 'a'..'z' || this in 'A'..'Z' || isDigit()
+    /** 写满了，或者剩下的地方放不下后面那个词、那串号码，都是自动折行。 */
+    private fun wraps(line: TextLine, next: TextLine, room: Int): Boolean {
+        if (room < line.box.height * 1.6) return true
+        val word = next.text.takeWhile(::printable)
+        return word.isNotEmpty() && box.width > line.box.height * WRAPS_FROM && room < next.boxOf(0, word.length).width
+    }
+
+    /** 英文单词之间、四位一组的卡号之间补上空格。邮箱、网址和账号不能补，补了就断成两截，脱敏时也认不出来。 */
+    private fun glue(before: String, after: String): String {
+        if (after.first().isDigit() && GROUPED_DIGITS.containsMatchIn(before)) return " "
+        if (!before.last().isLatin() || !(after.first().isLatin() || after.first().isDigit())) return ""
+        return if (UNBROKEN.containsMatchIn(before.takeLastWhile(::printable) + after.takeWhile(::printable))) "" else " "
+    }
+
+    private fun Char.isLatin() = this in 'a'..'z' || this in 'A'..'Z'
+
+    private fun printable(char: Char) = char.code in 33..126
+
+    private companion object {
+        /** 会自动折行的气泡，一行至少有这么多个字宽。 */
+        const val WRAPS_FROM = 8
+        val GROUPED_DIGITS = Regex("""\d \d{4}$""")
+        val UNBROKEN = Regex("""[@_]|://|www\.""")
+    }
 }
 
 /**

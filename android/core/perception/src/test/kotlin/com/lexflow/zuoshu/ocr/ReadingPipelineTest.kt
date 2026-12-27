@@ -85,7 +85,7 @@ class ReadingPipelineTest {
         val cases =
             mapOf(
                 "原物?5465.00" to "原物¥5465.00", "五百—十八条" to "五百一十八条", "（—）押金" to "（一）押金", "5.858元" to "5,858元",
-                "你确定吗?" to "你确定吗?", "2026-12-01" to "2026-12-01", "单号20O6l8" to "单号200618",
+                "你确定吗?" to "你确定吗?", "2026-12-01" to "2026-12-01", "单号20O6l8" to "单号200618", "demo@example.c0m，谢谢" to "demo@example.com，谢谢",
             )
         cases.forEach { (wrong, right) ->
             assertEquals(right, MisreadFixes.apply(wrong))

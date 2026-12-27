@@ -17,6 +17,8 @@ internal object MisreadFixes {
             // 夹在数字中间的字母 O 和 l。
             Regex("""(?<=\d)[oO](?=\d)""") to "0",
             Regex("""(?<=\d)[lI|](?=\d)""") to "1",
+            // 邮箱和网址结尾的「.c0m」。
+            Regex("""(?<=[a-z0-9]\.c)0(?=m(?![a-z0-9]))""") to "o",
         )
 
     fun apply(text: String): String = FIXES.fold(text) { fixed, (pattern, replacement) -> pattern.replace(fixed, replacement) }

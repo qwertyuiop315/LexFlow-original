@@ -61,6 +61,15 @@ class ChatLayoutReaderTest {
     }
 
     @Test
+    fun `邮箱和号码折行时接得上，英文单词之间留空格，自己换行的还是换行`() {
+        fun said(vararg rows: String) = Screen().bubble(60, 940, 380, WHITE, *rows).read().messages.single().text
+        assertEquals("发票寄邮箱demo_541@example.com", said("发票寄邮箱demo_541@exam", "ple.com"))
+        assertEquals("卡号6222 0200 0000 0000 018", said("卡号6222 0200 0000", "0000 018"))
+        assertEquals("ok see you tomorrow", said("ok see you", "tomorrow"))
+        assertEquals("第一\n第二条写的是违约金", said("第一", "第二条写的是违约金"))
+    }
+
+    @Test
     fun `占满整行的长消息靠同色气泡一起判断`() {
         val transcript =
             Screen()
