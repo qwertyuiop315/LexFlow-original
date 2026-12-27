@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadEvidenceCards } from "@/components/EvidenceCards";
 import { loadCaseOverviews } from "@/lib/case-overviews";
 import { preferredMatterId } from "@/lib/content-matters";
 
@@ -294,6 +295,8 @@ export function VideoRightsWorkbench() {
           <div className="ev-mix push" aria-hidden="true">{([["miss", current.ai_analysis.summary.high], ["near", current.ai_analysis.summary.uncertain], ["ok", current.ai_analysis.summary.low]] as const).map(([tone, count]) => count > 0 && <i key={tone} data-tone={tone} style={{ "--g": count } as CSSProperties} />)}</div>
           <div className="ev-keys"><span>高分 <b>{current.ai_analysis.summary.high}</b></span><span>需复核 <b>{current.ai_analysis.summary.uncertain}</b></span><span>低分 <b>{current.ai_analysis.summary.low}</b></span></div></section>}
       </div>}
+
+      <section className="ev-records" aria-label="证据解释"><LoadEvidenceCards key={complete.id} path={`/vision/comparisons/runs/${complete.id}/explanation`} /></section>
 
       <section className="ev-stage rights-legal"><header className="ev-head"><div><h2>法律研判与取证</h2></div><Link className="btn quiet sm" href={`/legal-docs?reference=cn-shanghai-ai-face-copyright&comparison=${complete.id}${matterId ? `&matter=${matterId}` : ""}`}>换脸短视频参考判例<ArrowUpRight /></Link></header>
         <div className="rights-legal-grid" data-report={Boolean(report)}>

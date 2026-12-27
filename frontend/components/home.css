@@ -76,7 +76,9 @@
 .desk-tools > header, .desk-recent > header { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; min-height: 3.4rem; margin-bottom: .6rem; }
 .desk-tools > header h2, .desk-recent > header h2 { font-size: max(1.9rem, 22px); }
 .desk-tools > header .btn, .desk-recent > header .btn { margin-left: auto; }
-.desk-tools > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; }
+/* 七个工具排成四加三，两行都铺满 */
+.desk-tools > div { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .75rem; }
+.desk-row { grid-column: span 3; } .desk-row:nth-child(n+5) { grid-column: span 4; }
 .desk-row { display: grid; grid-template-rows: auto 1fr auto; gap: .3rem; min-height: 12.5rem; padding: 1.15rem 1.3rem 1.2rem; overflow: hidden; isolation: isolate; transition: transform .5s var(--back), box-shadow .3s, color .3s; }
 .desk-row strong { font: 900 max(1.42rem, 18px)/1.24 var(--serif); }
 .desk-row small { color: var(--ink3); font-size: var(--t-sm); line-height: 1.5; transition: color .3s; }
@@ -91,7 +93,6 @@
 @media (max-width: 1080px) {
   .ov { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .ov-r { height: auto; aspect-ratio: 1; width: min(100%, 44rem); justify-self: center; }
-  .desk-tools > div { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
   .desk-row { min-height: 9.5rem; }
 }
 @media (max-width: 760px) {
@@ -102,6 +103,7 @@
   .facts { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }
   .facts a { grid-template-columns: minmax(0, 1fr) auto; } .facts b { grid-area: 1 / 2 / span 2; align-self: center; }
   .desk-tools > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .desk-row:nth-child(n) { grid-column: auto; } .desk-row:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .desk-row { padding: 1rem; min-height: 9rem; }
   .desk-row svg { width: 2rem; height: 2rem; }
   .target .tip { max-width: 46vw; }

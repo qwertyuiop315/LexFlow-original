@@ -1,0 +1,7 @@
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: .8rem; }
+.side { display: flex; flex-direction: column; gap: .8rem; min-width: 0; padding: 1.1rem 1.2rem 1.2rem; border-radius: 1.1rem; background: var(--sunk); }
+.focus { display: grid; gap: .15rem; padding: .9rem 1.1rem; border-radius: 1rem; background: var(--card); }
+.focus strong { font: 600 var(--t-lg)/1.4 var(--mono); }
+.timeline { display: grid; gap: 1rem; margin-left: .4rem; padding-left: 1.3rem; border-left: 2px solid var(--line2); }
+.timeline li { position: relative; }
+.timeline li::before { content: ""; position: absolute; left: calc(-1.3rem - 1px); top: .45rem; width: .8rem; height: .8rem; border-radius: 50%; background: var(--ok); transform: translateX(-50%); }

@@ -1,0 +1,9 @@
+**
+!requirements-software.txt
+!requirements-software-native.txt
+!app/services/software_worker.py
+!app/services/software_lineage.py
+!app/services/software_p0/flow.py
+!app/services/software_p1/binary.py
+!app/services/software_p3/correspondence.py
+!app/services/software_p7/*.py

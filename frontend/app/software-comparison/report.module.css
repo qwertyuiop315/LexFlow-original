@@ -1,0 +1,16 @@
+/* 比较报告：左边色块给结论，右边按章节翻。 */
+.report { display: grid; grid-template-columns: minmax(0, 20.5rem) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.sources { display: grid; gap: .6rem; padding-top: 1rem; border-top: 1px solid var(--side-line); }
+.sources li { display: grid; grid-template-columns: 2.8rem minmax(0, 1fr); }
+.sources small { display: block; color: var(--side-soft) !important; }
+.stage { gap: 1.4rem; min-height: 100%; padding: 1.4rem 1.5rem 1.7rem; scroll-margin-top: calc(var(--top) + .5rem); }
+.stage > .nav { align-self: flex-start; }
+.lead { display: grid; justify-items: start; gap: .6rem; padding-bottom: 1.3rem; border-bottom: 1px solid var(--line); }
+.lead h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
+.lead p, .lead ul { max-width: 48rem; }
+.lead ul { padding-left: 1.2rem; color: var(--ink2); list-style: disc; }
+.review { display: grid; gap: 1rem; padding-top: 1.3rem; border-top: 1px solid var(--line); }
+.review > header { display: flex; align-items: center; gap: .8rem; }
+.export { padding-bottom: .4rem; }
+@media (max-width: 1080px) { .report { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .stage { padding: 1.1rem 1rem 1.3rem; } }

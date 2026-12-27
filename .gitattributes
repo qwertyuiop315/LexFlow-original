@@ -10,3 +10,10 @@ backend/models/**/*.safetensors filter=lfs diff=lfs merge=lfs -text
 *.jpg binary
 *.jpeg binary
 *.png binary
+
+# Preserve the exact bytes of the hashed legal source snapshots.
+backend/app/data/ai-law-sources/*.html -text
+
+# Preserve frozen AI Origin model and policy fingerprints.
+services/ai-origin/models/*.json -text
+services/ai-origin/release_policy.json -text
