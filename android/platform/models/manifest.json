@@ -50,6 +50,30 @@
       "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3"
     },
     {
+      "role": "dictation-encoder",
+      "file": "zipformer-zh-encoder.onnx",
+      "purpose": "把录音里的普通话写成字",
+      "source": "k2-fsa 流式 zipformer 中文 14M，取自 github.com/k2-fsa/sherpa-onnx 发布的 sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23，由 android/scripts/build_speech_model.py 把权重改存成 16 位",
+      "license": "Apache-2.0",
+      "sha256": "9f37d92a2253d9c9ec0597ccef5a3d6e4dbe808ab7be231ca5fc6acaa6b91883"
+    },
+    {
+      "role": "dictation-decoder",
+      "file": "zipformer-zh-decoder.onnx",
+      "purpose": "把录音里的普通话写成字",
+      "source": "k2-fsa 流式 zipformer 中文 14M，取自 github.com/k2-fsa/sherpa-onnx 发布的 sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23，由 android/scripts/build_speech_model.py 把权重改存成 16 位",
+      "license": "Apache-2.0",
+      "sha256": "f9fb3325aab1b672eb0311d0bcb39606344dc078b7aa948152c3113b8a81d60e"
+    },
+    {
+      "role": "dictation-joiner",
+      "file": "zipformer-zh-joiner.onnx",
+      "purpose": "把录音里的普通话写成字",
+      "source": "k2-fsa 流式 zipformer 中文 14M，取自 github.com/k2-fsa/sherpa-onnx 发布的 sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23，由 android/scripts/build_speech_model.py 把权重改存成 16 位",
+      "license": "Apache-2.0",
+      "sha256": "44949fb5334b48b716b3f0cb074ea3724d63e7f4d1fa4e18d50626cced078d8a"
+    },
+    {
       "role": "writing",
       "file": "cn.json",
       "purpose": "看中文文章的用字习惯像不像 AI 写的",

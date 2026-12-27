@@ -140,12 +140,20 @@ fun EvidenceScreen(evidence: Evidence, finding: Finding?, opened: OpenedFile?, a
             Preview(evidence, opened, playing, actions.play)
             opened?.let { Integrity(evidence, it.intact) }
             finding?.let { Findings(it, adopted, actions) }
-            evidence.text?.takeIf { it.isNotBlank() && evidence.inspection?.media != Media.AUDIO }?.let { text ->
-                Section(if (evidence.inspection?.media == Media.TEXT) "全文" else "画面上的字") { SelectionContainer { Text(text, color = Look.colors.inkSoft, style = Look.text.bodyMedium) } }
+            evidence.text?.takeIf { it.isNotBlank() }?.let { text ->
+                Section(contents(evidence.inspection?.media)) { SelectionContainer { Text(text, color = Look.colors.inkSoft, style = Look.text.bodyMedium) } }
             }
             Hint(listOfNotNull(evidence.origin, evidence.happenedAt?.toLocalDate()?.let(::readable)).joinToString(" · "))
             Hint("真要打官司，请保留原来的手机、聊天记录和原文件，不要删，也不要重新导出。")
         }
+    }
+
+private fun contents(media: Media?): String =
+    when (media) {
+        Media.TEXT -> "全文"
+        Media.AUDIO -> "听出来的话，以录音为准"
+        Media.VIDEO -> "画面上的字和听出来的话"
+        Media.IMAGE, null -> "画面上的字"
     }
 
 @Composable

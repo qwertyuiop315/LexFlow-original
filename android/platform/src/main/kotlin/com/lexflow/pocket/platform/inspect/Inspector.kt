@@ -7,7 +7,7 @@ import com.lexflow.pocket.inspect.LabelReader
 import com.lexflow.pocket.inspect.Reading
 import com.lexflow.pocket.inspect.SeenText
 import com.lexflow.pocket.inspect.file.FileMarks
-import com.lexflow.pocket.language.PloyReader
+import com.lexflow.pocket.inspect.model.SpokenReading
 import com.lexflow.pocket.matter.sha256
 import com.lexflow.pocket.model.Basis
 import com.lexflow.pocket.model.EvidenceCard
@@ -17,6 +17,7 @@ import com.lexflow.pocket.model.Verdict
 import com.lexflow.pocket.platform.reading.Frame
 import com.lexflow.pocket.platform.reading.Images
 import com.lexflow.pocket.platform.reading.OnDeviceReader
+import com.lexflow.pocket.platform.reading.Sounds
 import com.lexflow.pocket.platform.reading.UnreadableImage
 import com.lexflow.pocket.platform.reading.UriSource
 import com.lexflow.pocket.platform.reading.Videos
@@ -33,6 +34,7 @@ enum class Stage(val label: String, val media: Set<Media>) {
     MARKS("查文件里的标识和凭证", setOf(Media.IMAGE, Media.VIDEO, Media.AUDIO)),
     WORDS("找写明「AI 生成」的字", setOf(Media.IMAGE, Media.VIDEO, Media.TEXT)),
     PICTURE("看画面里的痕迹", setOf(Media.IMAGE, Media.VIDEO)),
+    SOUND("听听说了什么", setOf(Media.VIDEO, Media.AUDIO)),
     WRITING("看文字的写法", setOf(Media.TEXT)),
 }
 
@@ -40,19 +42,6 @@ enum class StepState { WAITING, WORKING, DONE, FAILED }
 
 /** 界面上逐条亮起来的一步。[note] 是这一步看到了什么，或者为什么没看成，[millis] 是用了多久。 */
 data class Step(val stage: Stage, val state: StepState = StepState.WAITING, val note: String? = null, val millis: Long = 0)
-
-/** 一份内容鉴别完的全部结果，还没有存。 */
-class Examined(
-    val specimen: Specimen,
-    val sha256: String,
-    val inspection: Inspection,
-    val text: String?,
-    val screens: ReadScreens?,
-    /** 列表里显示的小图。 */
-    val preview: ByteArray?,
-    /** 文件自己记着的拍摄或截图时间。 */
-    val takenAt: LocalDateTime?,
-)
 
 /** 把一份内容从头到尾看一遍。全程在手机上完成，不联网；哪一步没看成就写明原因，别的照样看。 */
 class Inspector(private val context: Context, private val reader: OnDeviceReader, private val clock: Clock) {
@@ -73,6 +62,8 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
             val frames = frames()
             val seen = step(Stage.WORDS, { it.note }) { words(frames.orEmpty()) }
             if (frames != null) step(Stage.PICTURE, ::brief) { if (seen?.screens?.isChat == true) ChatScreen else picture(frames) }
+            val spoken = step(Stage.SOUND, ::brief) { sound() }
+            spoken?.let { LabelReader.heard(it.text) }?.let(readings::add)
             if (Stage.WRITING.runs) step(Stage.WRITING, ::brief) { if (OnlyLink in readings) null else reader.writing(specimen.words.orEmpty()).also { used("writing") } }
             val judgement = Judge.decide(readings, specimen.arrival)
             val inspection =
@@ -81,12 +72,12 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
                     arrival = specimen.arrival,
                     verdict = judgement.verdict,
                     cards = judgement.cards,
-                    signs = seen?.told?.let(PloyReader::read).orEmpty(),
+                    signs = Examined.signs(seen?.told, spoken),
                     engine = engine,
                     at = at,
                     millis = (System.nanoTime() - started) / NANOS,
                 )
-            return Examined(specimen, digest, inspection, seen?.text, seen?.screens, frames?.let { Images.thumbnail(it[it.size / 2].image) }, takenAt)
+            return Examined(specimen, digest, inspection, seen?.text, seen?.told, spoken, seen?.screens, frames?.let { Images.thumbnail(it[it.size / 2].image) }, takenAt)
         }
 
         /** 做一步，把进展告诉界面。读不了的写成一张卡片，免得用户以为看过了。 */
@@ -180,6 +171,12 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
         }
 
         private suspend fun picture(frames: List<Frame>): Reading = reader.picture(frames).also { used("picture") }
+
+        /** 视频可能没有声音，屏幕取样也可能没录到，这时返回空。 */
+        private suspend fun sound(): SpokenReading? {
+            val recording = if (specimen.sample != null) specimen.sample.sound else specimen.file?.let { Sounds.decode(context, it) }
+            return recording?.let { reader.listen(it) }?.also { listOf("speech", "dictation-encoder", "dictation-decoder", "dictation-joiner").forEach(::used) }
+        }
     }
 
     private class Seen(val text: String, val screens: ReadScreens?, val note: String?) {

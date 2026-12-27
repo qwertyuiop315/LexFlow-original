@@ -13,6 +13,7 @@ private val BLACK = RgbImage.OPAQUE_BLACK
 
 private class FakeModel(private val characters: String? = null, private val answer: (LongArray) -> Tensor) : TensorModel {
     val shapes = mutableListOf<List<Long>>()
+    override val inputs = emptyMap<String, LongArray>()
 
     override fun run(input: FloatBuffer, shape: LongArray): Tensor = answer(shape.also { shapes += it.toList() })
 

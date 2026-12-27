@@ -6,6 +6,7 @@ import com.lexflow.pocket.matter.Evidence
 import com.lexflow.pocket.matter.Matter
 import com.lexflow.pocket.matter.MatterEvent
 import com.lexflow.pocket.matter.readable
+import com.lexflow.pocket.model.EvidenceCard
 import com.lexflow.pocket.model.Inspection
 import com.lexflow.pocket.privacy.AliasBook
 import java.time.LocalDate
@@ -64,10 +65,10 @@ class CasePacker(private val aliases: AliasBook, private val names: Collection<S
             attachment = choice.attachments[evidence.id],
         )
 
-    /** 话术原句出自材料里的文字，没选带文字就不带。 */
+    /** 话术原句和听出来的话都是材料里的原文，没选带文字就不带。 */
     private fun Inspection.masked(withText: Boolean): Inspection =
         copy(
-            cards = cards.map { it.copy(observation = mask(it.observation), details = it.details.map(::mask)) },
+            cards = cards.filter { withText || it.id != EvidenceCard.SPOKEN }.map { it.copy(observation = mask(it.observation), details = it.details.map(::mask)) },
             signs = signs.map { it.copy(quote = if (withText) mask(it.quote) else "") },
         )
 

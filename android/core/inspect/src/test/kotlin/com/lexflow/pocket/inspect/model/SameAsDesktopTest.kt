@@ -6,12 +6,13 @@ import java.nio.ByteOrder
 import java.nio.FloatBuffer
 import java.security.MessageDigest
 import kotlinx.serialization.json.Json
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * 手机端和电脑端对同一份材料要给出同样的分数。
+ * 手机端和电脑端对同一份材料要给出同样的分数，听写要和官方程序写得一样。
  *
  * 权重就是随安装包发布的那几份，期望值由 evaluation/inspect/reference.py 用电脑端原有的 Python 代码算出。
  */
@@ -39,6 +40,28 @@ class SameAsDesktopTest {
             val expected = floatArrayOf(0.0633f, 0.9831f, 0.9654f, 0.8938f, 0.8606f, 0.6469f, 0.7699f, 0.7243f, 0.0214f, 0.0151f, 0.0077f, 0.0042f, 0.0025f)
             expected.forEachIndexed { index, value -> assertEquals("第 $index 个", value, talking[index * 20], 1e-3f) }
         }
+
+    @Test
+    fun `听写：每一格、每个音高的响度都和官方算法一致`() {
+        val expected = Json.decodeFromString<Map<String, List<Float>>>(resource("spectrum.json").decodeToString())
+        val spectrum = Spectrum.of(Samples.voice(seconds = 0.7, spoken = 0.5))
+        val moments = spectrum.map { it.average().toFloat() }
+        val bands = List(Spectrum.BANDS) { band -> spectrum.map { it[band] }.average().toFloat() }
+        assertArrayEquals(expected.getValue("格").toFloatArray(), moments.toFloatArray(), 1e-3f)
+        assertArrayEquals(expected.getValue("音高").toFloatArray(), bands.toFloatArray(), 1e-3f)
+    }
+
+    @Test
+    fun `听写：一句真人录音，写出来的字和官方程序相同，时间也对得上`() {
+        val spoken = Samples.speech(resource("speech.wav"))
+        val quiet = FloatArray(2 * Recording.RATE)
+        val reading =
+            Dictation(SpeechFinder(model("silero_vad.onnx")), SpeechModel(model("zipformer-zh-encoder.onnx"), model("zipformer-zh-decoder.onnx"), model("zipformer-zh-joiner.onnx")))
+                .use { it.listen(Recording(quiet + spoken + quiet)) }
+        assertEquals("我只是要您知道我爱您如果有下辈子我仍愿意做您儿子", reading.text.replace("\n", ""))
+        assertEquals("前面空了两秒", 2.0, reading.lines.first().from, 0.6)
+        assertEquals("说到末尾", 8.2, reading.lines.last().until, 0.6)
+    }
 
     @Test
     fun `文字：每一条的分数都相同，字数不够的不打分`() {

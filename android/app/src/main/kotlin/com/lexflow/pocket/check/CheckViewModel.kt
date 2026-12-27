@@ -44,7 +44,7 @@ data class Saved(val matter: String, val title: String, val changes: List<Change
 data class CheckView(
     val items: List<CheckItem> = emptyList(),
     val showing: Int = 0,
-    /** 语音和视频里说了什么，手机听不懂，由用户点出来。 */
+    /** 语音和视频里说了什么，手机会听错、听漏，用户听到的在这里补上。 */
     val heard: Set<Ploy> = emptySet(),
     val proposal: Proposal? = null,
     val following: Following? = null,
@@ -111,6 +111,10 @@ class CheckViewModel(private val graph: Graph) : ViewModel() {
     fun show(index: Int) = state.update { it.copy(showing = index) }
 
     fun heard(ploy: Ploy, on: Boolean) = state.update { it.copy(heard = if (on) it.heard + ploy else it.heard - ploy) }
+
+    /** 听写有错字，用户改好以后，提醒和材料都按改好的来。 */
+    fun correct(words: String) =
+        state.update { view -> view.copy(items = view.items.mapIndexed { index, item -> if (index == view.showing) item.copy(examined = item.examined?.corrected(words)) else item }) }
 
     fun follow(matter: Matter) {
         viewModelScope.launch {

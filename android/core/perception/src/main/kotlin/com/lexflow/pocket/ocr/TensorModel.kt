@@ -15,6 +15,9 @@ class Tensor(val shape: LongArray, val data: FloatArray)
 
 /** 在本机推理的模型。测试里可以换成假的实现。 */
 interface TensorModel : AutoCloseable {
+    /** 每个输入的形状，按模型里的顺序。-1 表示一次放几份由调用方定。 */
+    val inputs: Map<String, LongArray>
+
     /** 单输入单输出的模型。 */
     fun run(input: FloatBuffer, shape: LongArray): Tensor
 
@@ -38,6 +41,8 @@ class OnnxModel(bytes: ByteArray, threads: Int) : TensorModel {
     private val declared = session.inputInfo
     private val metadata = session.metadata.customMetadata
 
+    override val inputs = declared.mapValues { (_, input) -> (input.info as TensorInfo).shape }
+
     override fun run(input: FloatBuffer, shape: LongArray): Tensor =
         OnnxTensor.createTensor(environment, input, shape).use { infer(mapOf(declared.keys.single() to it)).single() }
 
@@ -54,12 +59,15 @@ class OnnxModel(bytes: ByteArray, threads: Int) : TensorModel {
         session.run(tensors, returnMemory).use { result ->
             result.map { (_, value) ->
                 val output = value as OnnxTensor
-                val buffer = output.floatBuffer
-                Tensor(output.info.shape, FloatArray(buffer.remaining()).also(buffer::get))
+                Tensor(output.info.shape, if (output.info.type == OnnxJavaType.INT64) output.longBuffer.floats() else output.floatBuffer.floats())
             }
         }
 
-    /** 模型要整数的输入（如采样率），在这里转。 */
+    private fun FloatBuffer.floats() = FloatArray(remaining()).also(::get)
+
+    private fun LongBuffer.floats() = FloatArray(remaining()) { get(it).toFloat() }
+
+    /** 有的模型用整数记采样率、长度和字的编号，都不大，进出时在这里和浮点数互换。 */
     private fun tensorOf(name: String, value: Tensor): OnnxTensor =
         if ((declared.getValue(name).info as TensorInfo).type == OnnxJavaType.INT64) {
             OnnxTensor.createTensor(environment, LongBuffer.wrap(LongArray(value.data.size) { value.data[it].toLong() }), value.shape)

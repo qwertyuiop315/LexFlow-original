@@ -161,7 +161,7 @@ fun TrustScreen(settings: Settings, photos: Access?, checked: String?, actions: 
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 40.dp), Arrangement.spacedBy(22.dp)) {
             Card(color = Look.colors.confirmed.soft) {
                 Text("你的内容只在这台手机上", color = Look.colors.confirmed.text, style = Look.text.titleLarge)
-                Text("查标识、看画面、比办法、写稿子都在手机里完成。存盘前用系统密钥库里的钥匙加密，不需要注册账号。", color = Look.colors.confirmed.text, style = Look.text.bodyMedium)
+                Text("查标识、看画面、听写录音、比办法、写稿子都在手机里完成。存盘前用系统密钥库里的钥匙加密，不需要注册账号。", color = Look.colors.confirmed.text, style = Look.text.bodyMedium)
             }
             Section("主动帮忙（默认都关着）") {
                 SwitchRow("替我留意新截图", screenshotDetail(photos), settings.watchScreenshots, onChange = actions.watchScreenshots)
@@ -169,7 +169,7 @@ fun TrustScreen(settings: Settings, photos: Access?, checked: String?, actions: 
                 if (settings.cloudAssist) ServerField(settings, actions)
             }
             Section("看屏幕上的内容") {
-                Hint("不能分享的视频、直播，下拉快捷开关点「看看这个」，取几秒画面和声音。每次系统都会问你同不同意，取完就停，应用记不住这个许可")
+                Hint("不能分享的视频、直播，下拉快捷开关点「看看这个」，取几秒画面和声音，声音只用来听写说了什么。每次系统都会问你同不同意，取完就停，应用记不住这个许可")
                 AddTileButton()
             }
             Section("离开过手机的内容") {

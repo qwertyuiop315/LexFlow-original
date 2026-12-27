@@ -51,6 +51,15 @@ class LabelReaderTest {
     }
 
     @Test
+    fun `录音里念出来的提示也认，说话时随口提到的不算`() {
+        listOf("本音频由人工智能生成", "大家好\n以下内容由人工智能合成\n欢迎收听", "人工智能生成").forEach {
+            assertEquals(it, Verdict.DECLARED, LabelReader.heard(it)?.verdict)
+        }
+        assertEquals("录音里说「本音频由人工智能生成」。", LabelReader.heard("本音频由人工智能生成")!!.cards.single().observation)
+        listOf("现在人工智能生成的视频越来越多", "你这个是不是人工智能生成的", "我是你领导").forEach { assertNull(it, LabelReader.heard(it)) }
+    }
+
+    @Test
     fun `贴着边和角的才算在边上`() {
         assertTrue(SeenText.of("即梦AI", Box(880, 1850, 1060, 1900), 1080, 1920).edge)
         assertTrue(!SeenText.of("即梦AI", Box(400, 900, 600, 950), 1080, 1920).edge)

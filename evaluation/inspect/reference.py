@@ -4,7 +4,8 @@
 权重就是随安装包发布的那几份。
 
 用法：
-    uv run --no-project --python 3.12 --with onnxruntime==1.23.2 --with "numpy<2" --with pillow==11.3.0 python evaluation/inspect/reference.py
+    uv run --no-project --python 3.12 --with onnxruntime==1.23.2 --with "numpy<2" --with pillow==11.3.0 \\
+        --with sherpa-onnx==2.0.4 --with kaldi-native-fbank==1.24.0 python evaluation/inspect/reference.py
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ import math
 import sys
 from pathlib import Path
 
+import kaldi_native_fbank
 import numpy as np
 import onnxruntime
 from PIL import Image
@@ -26,8 +28,10 @@ sys.path += [str(ROOT / "backend"), str(ROOT / "services/ai-origin")]
 import style_model  # noqa: E402
 from app.services import local_audio  # noqa: E402
 from app.services.aigc_preprocessing import prepare_pixels, synthetic_score  # noqa: E402
+from speech import Official, sound  # noqa: E402
 
-TEXTS = json.loads((ROOT / "android/core/inspect/src/test/resources/writing.json").read_text("utf-8"))
+TESTS = ROOT / "android/core/inspect/src/test/resources"
+TEXTS = json.loads((TESTS / "writing.json").read_text("utf-8"))
 VOWELS = [(730, 1090, 2440), (270, 2290, 3010), (300, 870, 2240)]
 
 
@@ -76,6 +80,21 @@ def voices() -> None:
     print(f"说话的把握 {[round(float(p), 4) for p in talking[::20]]}")
 
 
+def dictation() -> None:
+    """听写没有电脑端可比，和官方的特征提取、官方的识别程序比。"""
+    options = kaldi_native_fbank.FbankOptions()
+    options.frame_opts.dither, options.frame_opts.snip_edges = 0, False
+    options.mel_opts.num_bins, options.mel_opts.high_freq = 80, -400
+    fbank = kaldi_native_fbank.OnlineFbank(options)
+    fbank.accept_waveform(16000, (voice(0.7, 0.5).astype(np.float32) / 32768).tolist())
+    fbank.input_finished()
+    spectrum = np.array([fbank.get_frame(i) for i in range(fbank.num_frames_ready)])
+    # 每一格、每个音高各取平均，差一处都看得出来，又不用存几千个数
+    averages = {"格": spectrum.mean(1), "音高": spectrum.mean(0)}
+    (TESTS / "spectrum.json").write_text(json.dumps({name: [round(float(v), 4) for v in values] for name, values in averages.items()}, ensure_ascii=False) + "\n", "utf-8")
+    print(f"真人录音：{Official().write(sound(TESTS / 'speech.wav'))}")
+
+
 def writings() -> None:
     model, _ = style_model.load("cn")
     for name, text in TEXTS.items():
@@ -85,4 +104,5 @@ def writings() -> None:
 if __name__ == "__main__":
     pictures()
     voices()
+    dictation()
     writings()

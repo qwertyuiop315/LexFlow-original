@@ -80,7 +80,12 @@ data class EvidenceCard(
     val limit: String,
     /** 展开后能逐条核对的细节，如字段原文、每一段的分数。 */
     val details: List<String> = emptyList(),
-)
+) {
+    companion object {
+        /** 这张卡里写着录音的原话。用户没选带文字时，不能跟着别的卡一起发出去。 */
+        const val SPOKEN = "spoken"
+    }
+}
 
 /** 话里值得警惕的地方。和内容是不是 AI 做的无关，所以单独提醒，不受鉴别结论影响。 */
 @Serializable

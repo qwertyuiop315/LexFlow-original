@@ -3,9 +3,14 @@ package com.lexflow.pocket.platform.reading
 import com.lexflow.pocket.chat.ReadScreens
 import com.lexflow.pocket.chat.ScreenshotReader
 import com.lexflow.pocket.image.RgbImage
+import com.lexflow.pocket.inspect.model.Dictation
 import com.lexflow.pocket.inspect.model.FrameScore
 import com.lexflow.pocket.inspect.model.PictureModel
 import com.lexflow.pocket.inspect.model.PictureReading
+import com.lexflow.pocket.inspect.model.Recording
+import com.lexflow.pocket.inspect.model.SpeechFinder
+import com.lexflow.pocket.inspect.model.SpeechModel
+import com.lexflow.pocket.inspect.model.SpokenReading
 import com.lexflow.pocket.inspect.model.WritingModel
 import com.lexflow.pocket.inspect.model.WritingReading
 import com.lexflow.pocket.language.Likeness
@@ -70,6 +75,7 @@ class OnDeviceReader(private val asset: (String) -> InputStream) {
     private val eyes = Kept(::openEyes)
     private val ears = Kept(::openEars)
     private val pictures = Kept { PictureModel(open("picture")) }
+    private val dictations = Kept { Dictation(SpeechFinder(open("speech")), SpeechModel(open("dictation-encoder"), open("dictation-decoder"), open("dictation-joiner"))) }
     private val writings by lazy { JSON.decodeFromString<WritingModel>(weights("writing").decodeToString()) }
 
     val models: List<ModelEntry> by lazy { asset("models/manifest.json").use { JSON.decodeFromString<ModelManifest>(it.readBytes().decodeToString()).models } }
@@ -105,10 +111,16 @@ class OnDeviceReader(private val asset: (String) -> InputStream) {
         }
     }
 
+    /** 把录音里的普通话写成字，按时间分句，没人说话就一句也没有。长录音要听一会儿，中途取消，写完手上这一句就停。 */
+    suspend fun listen(recording: Recording): SpokenReading {
+        val context = currentCoroutineContext()
+        return work { dictations.get().listen(recording) { context.ensureActive() } }
+    }
+
     /** 看中文的写作风格像不像 AI。 */
     suspend fun writing(text: String): WritingReading = work { writings.read(text) }
 
-    suspend fun release() = working.withLock { listOf(eyes, ears, pictures).forEach { it.release() } }
+    suspend fun release() = working.withLock { listOf(eyes, ears, pictures, dictations).forEach { it.release() } }
 
     private suspend fun <T> work(block: () -> T): T = withContext(Dispatchers.Default) { working.withLock { block() } }
 

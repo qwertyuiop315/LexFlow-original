@@ -1,13 +1,16 @@
 package com.lexflow.pocket.inspect.model
 
 import com.lexflow.pocket.image.RgbImage
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import javax.sound.sampled.AudioSystem
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-/** 测试用的画面和声音都由程序生成。公式和 evaluation/inspect/reference.py 相同，要改两边一起改。 */
+/** 测试用的画面和声音，除了一句真人录音，都由程序生成。公式和 evaluation/inspect/reference.py 相同，要改两边一起改。 */
 internal object Samples {
     private val VOWELS = listOf(intArrayOf(730, 1090, 2440), intArrayOf(270, 2290, 3010), intArrayOf(300, 870, 2240))
 
@@ -24,6 +27,13 @@ internal object Samples {
             }
         return RgbImage(width, height, pixels)
     }
+
+    /** 读 16 kHz 单声道的 WAV。 */
+    fun speech(wav: ByteArray): FloatArray =
+        AudioSystem.getAudioInputStream(wav.inputStream()).use { sound ->
+            val samples = ByteBuffer.wrap(sound.readBytes()).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+            FloatArray(samples.remaining()) { samples[it] / 32_768f }
+        }
 
     /** 声带脉冲加一点气声，过三个共振峰，每 0.1 秒换一个元音；说到 [spoken] 秒为止。 */
     fun voice(seconds: Double, spoken: Double): FloatArray {

@@ -53,6 +53,7 @@ class CheckActivity : ComponentActivity() {
                 close = ::finish,
                 show = model::show,
                 heard = model::heard,
+                correct = model::correct,
                 pursue = model::pursue,
                 follow = model::follow,
                 edit = model::edit,
