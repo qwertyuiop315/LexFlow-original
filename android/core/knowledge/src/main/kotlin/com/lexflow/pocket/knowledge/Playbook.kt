@@ -65,9 +65,9 @@ data class Nature(val title: String, val text: String, val laws: List<String> = 
 @Serializable
 data class FindingRole(val verdicts: List<Verdict>, val title: String, val text: String, val laws: List<String> = emptyList())
 
-/** 办这件事要用到的一个事实。写稿、算期限、给办法排序都从这里取。 */
+/** 办这件事要用到的一个事实。写稿、算期限、给办法排序都从这里取。[other] 表示问的多半就是对方。 */
 @Serializable
-data class FactField(val id: String, val label: String, val kind: FactKind, val why: String, val hint: String? = null, val holds: Holds? = null)
+data class FactField(val id: String, val label: String, val kind: FactKind, val why: String, val hint: String? = null, val holds: Holds? = null, val other: Boolean = false)
 
 /** 填的是谁的名字或者哪个账号。出手机前整个换成代号，光看写法认不出来。 */
 @Serializable
@@ -236,8 +236,9 @@ enum class Restart(val label: String) {
     @SerialName("agree") AGREE("对方答应过处理"),
 }
 
+/** [laws] 是这份文书本身要引的条文，比如给平台的通知要引「通知以后平台必须处理」那一条。 */
 @Serializable
-data class DraftTemplate(val id: String, val title: String, val form: DraftForm, val tones: Map<Tone, String>)
+data class DraftTemplate(val id: String, val title: String, val form: DraftForm, val tones: Map<Tone, String>, val laws: List<String> = emptyList())
 
 @Serializable
 enum class DraftForm {

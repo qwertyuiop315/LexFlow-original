@@ -144,7 +144,7 @@ class KnowledgePack private constructor(
         playbooks.flatMap { book ->
             val laws =
                 book.nature.flatMap { it.laws } + book.roles.flatMap { it.laws } + book.elements.flatMap { it.laws } + book.positions.flatMap { it.laws } +
-                    book.options.flatMap { it.laws } + book.timeLimits.flatMap { it.laws }
+                    book.options.flatMap { it.laws } + book.timeLimits.flatMap { it.laws } + book.drafts.flatMap { it.laws }
             val elements = book.elements.map { it.id }.toSet()
             val told = book.roles.flatMap { it.verdicts }
             laws.filter { it !in articles }.map { "${book.id} 引用了不存在的条文 $it" } +

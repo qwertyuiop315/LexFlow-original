@@ -184,6 +184,8 @@ python -m pytest tests/test_everyday_knowledge.py
 - 最高分不大于 0，说明眼下没有新的办法值得推荐，应当提示“先等结果”，不要硬推第一名。
 - `wait_days` 是 0 的办法办完不用等，马上看下一步。写了 `direct` 的才算直接找过对方，对方几天没回从那天算起。
 
+- 对方刚回话时，`replies` 里 `suggest` 指的那个办法加 20 分，办过的除外；没有写 `suggest` 的，照平时的分数排。
+
 ### 期限
 
 `from` 指向 `facts` 里的一个日期。`restarts_on` 写什么情况会重新算：`demand` 你向对方要过并留有记录，`agree` 对方答应处理。只有法律写明会重新计算的才写，依据的条文也在同一项的 `laws` 里。
@@ -193,6 +195,7 @@ python -m pytest tests/test_everyday_knowledge.py
 - 模板只有三种写法：`{{变量}}`、`{{#变量}}有值才出现{{/变量}}`、`{{^变量}}没有值才出现{{/变量}}`。
 - 程序给的变量：`me` `contact` `my_address` `today` `deadline_date` `other` `subject` `positions` `evidence_list` `law_list` `finding` `findings` `quotes`，再加上本剧本 `facts` 里的每个 id。日期和对方称呼一定有，其他的都可能缺，缺了也要读得通。
 - `{{#变量}}` 后面、`{{/变量}}` 前面不要留空格。`＿＿＿＿` 是留给用户自己填的，程序不要替用户猜。
+- `law_list` 由程序拼：先列支撑各项要求的条文，再列模板自己的 `laws`。给平台的通知写上《民法典》第一千一百九十五条，平台收到以后就有义务处理。
 - 写到鉴别结果的地方，要说明是手机初查，不是司法鉴定。脚本会查。
 - 短消息不超过 200 个字。交给法院的文书，末尾有一句使用人工智能的说明，提交前由用户核对。
 

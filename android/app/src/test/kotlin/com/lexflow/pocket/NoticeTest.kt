@@ -53,6 +53,10 @@ class NoticeTest : ScreenTest() {
             compose.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("示例视频平台")) }
             tap("记下来")
             see("平台：示例视频平台")
+            tap("发布者的账号")
+            see("先填了你说过的对方，不对就改。")
+            tap("记下来")
+            see("发布账号：示例鲜果旗舰店")
             tap("存成 PDF")
             see("把这份文件发出去？")
             shot("21-notice-confirm")

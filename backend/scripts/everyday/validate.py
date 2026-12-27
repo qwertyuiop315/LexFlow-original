@@ -91,7 +91,8 @@ def _missing(wanted: list[str], known: set[str], where: str) -> list[str]:
 
 def laws_used(book: dict) -> list[str]:
     parts = ("nature", "roles", "elements", "positions", "options", "time_limits")
-    return [law for part in parts for item in book[part] for law in item["laws"]]
+    drafts = [law for draft in book["drafts"] for law in draft.get("laws", ())]
+    return [law for part in parts for item in book[part] for law in item["laws"]] + drafts
 
 
 def check_references(pack: Pack) -> list[str]:

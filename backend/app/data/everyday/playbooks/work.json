@@ -222,7 +222,8 @@
       "label": "发布者的账号",
       "kind": "text",
       "holds": "person",
-      "why": "要记下名称和编号，账号可能改名"
+      "why": "要记下名称和编号，账号可能改名",
+      "other": true
     },
     {
       "id": "real_name",
@@ -1539,6 +1540,10 @@
       "id": "platform-notice",
       "title": "给平台的侵权通知",
       "form": "document",
+      "laws": [
+        "netcopy-14",
+        "civil-1195"
+      ],
       "tones": {
         "firm": "侵犯著作权的通知\n\n通知人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿＿＿{{/me}}\n联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿{{/contact}}\n地址：{{#my_address}}{{my_address}}{{/my_address}}{{^my_address}}＿＿＿＿＿＿{{/my_address}}\n\n一、我的作品\n名称：{{#work_name}}{{work_name}}{{/work_name}}{{^work_name}}＿＿＿＿＿＿{{/work_name}}\n做完或者首次发布的日期：{{#made_on}}{{made_on}}{{/made_on}}{{^made_on}}＿＿＿＿＿＿{{/made_on}}\n首次发布的链接：{{#work_link}}{{work_link}}{{/work_link}}{{^work_link}}＿＿＿＿＿＿{{/work_link}}\n\n二、要处理的内容\n平台：{{#platform}}{{platform}}{{/platform}}{{^platform}}＿＿＿＿＿＿{{/platform}}\n链接：{{#link}}{{link}}{{/link}}{{^link}}＿＿＿＿＿＿{{/link}}\n发布账号：{{#poster}}{{poster}}{{/poster}}{{^poster}}＿＿＿＿＿＿{{/poster}}\n\n三、为什么侵权\n上面的内容使用了我的作品，我没有同意过。对方改动了一部分，主要内容仍然和我的作品一样，具体见附上的对比图。\n{{#finding}}\n对方那份我用手机初查过，结果：{{finding}}。这只是初查，不是司法鉴定。\n{{/finding}}\n\n四、请你们做的事\n1. 删除或者断开这条内容，相同内容一起处理；\n2. 把这份通知转给发布者；\n3. 保存发布者的注册信息和收入记录；\n4. 在{{deadline_date}}以前告诉我处理结果。\n\n五、依据\n{{law_list}}{{^law_list}}＿＿＿＿＿＿{{/law_list}}\n\n六、附上的材料\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}\n\n我保证以上内容真实，愿意承担通知错误的责任。\n\n通知人（签名）：＿＿＿＿＿＿\n日期：{{today}}"
       }

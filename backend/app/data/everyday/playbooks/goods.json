@@ -239,7 +239,8 @@
       "label": "店铺或直播间名称",
       "kind": "text",
       "why": "投诉要写清是哪一家",
-      "hint": "订单详情和营业执照上有"
+      "hint": "订单详情和营业执照上有",
+      "other": true
     },
     {
       "id": "goods_name",

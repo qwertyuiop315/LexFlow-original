@@ -184,7 +184,8 @@
       "label": "发布者的账号",
       "kind": "text",
       "holds": "person",
-      "why": "举报时要写清是谁发的"
+      "why": "举报时要写清是谁发的",
+      "other": true
     },
     {
       "id": "found_on",

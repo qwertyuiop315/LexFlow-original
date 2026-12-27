@@ -215,7 +215,8 @@
       "kind": "text",
       "holds": "person",
       "why": "有些账号会改名，要记下名称和编号",
-      "hint": "写账号名和主页上的编号"
+      "hint": "写账号名和主页上的编号",
+      "other": true
     },
     {
       "id": "real_name",
@@ -1648,6 +1649,9 @@
       "id": "platform-notice",
       "title": "给平台的侵权通知",
       "form": "document",
+      "laws": [
+        "civil-1195"
+      ],
       "tones": {
         "firm": "侵权通知\n\n通知人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿＿＿{{/me}}\n联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿{{/contact}}\n（身份证明附在后面，仅供这次投诉使用）\n\n一、要处理的内容\n平台：{{#platform}}{{platform}}{{/platform}}{{^platform}}＿＿＿＿＿＿{{/platform}}\n链接：{{#link}}{{link}}{{/link}}{{^link}}＿＿＿＿＿＿{{/link}}\n发布账号：{{#poster}}{{poster}}{{/poster}}{{^poster}}＿＿＿＿＿＿{{/poster}}\n\n二、为什么侵权\n这条内容使用了我的肖像或者声音，别人能认出是我。我没有同意过。\n{{#source_clip}}被拿去用的是我的原素材：{{source_clip}}。{{/source_clip}}\n{{#finding}}\n我用手机初查过这份内容，结果：{{finding}}。这只是初查，不是司法鉴定。\n{{/finding}}\n不管内容是不是 AI 做的，没有经过我同意就使用我的肖像或者声音，都侵害我的权利。\n\n三、请你们做的事\n1. 删除或者断开这条内容，相同内容一起处理；\n2. 把这份通知转给发布者；\n3. 保存发布者的注册信息和发布记录；\n4. 在{{deadline_date}}以前告诉我处理结果。\n\n四、依据\n{{law_list}}{{^law_list}}＿＿＿＿＿＿{{/law_list}}\n\n五、附上的材料\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}\n\n我保证以上内容真实，愿意承担通知错误的责任。\n\n通知人（签名）：＿＿＿＿＿＿\n日期：{{today}}"
       }

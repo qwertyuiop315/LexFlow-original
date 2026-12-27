@@ -192,7 +192,8 @@
       "label": "顾客的昵称",
       "kind": "text",
       "holds": "person",
-      "why": "申诉时要写清是哪一位，不用写真名"
+      "why": "申诉时要写清是哪一位，不用写真名",
+      "other": true
     },
     {
       "id": "goods_name",

@@ -25,8 +25,8 @@ class Drafting(private val pack: KnowledgePack, private val playbook: Playbook) 
         positions: List<Position> = suggestedPositions(matter),
         replyWithin: Int = 7,
     ): Draft {
-        // 只列支撑这些要求的条文，怎么办手续的规定不写进文书；短消息里堆法条会显得生硬，也不列。
-        val laws = if (template.form == DraftForm.DOCUMENT) positions.flatMap { it.laws }.distinct() else emptyList()
+        // 只列支撑这些要求的条文，和这份文书本身要引的那几条。怎么办手续的规定不写进文书；短消息里堆法条会显得生硬，也不列。
+        val laws = if (template.form == DraftForm.DOCUMENT) (positions.flatMap { it.laws } + template.laws).distinct() else emptyList()
         // 消息里说今年的日子不用带年份，正式文书要写全。
         val date = { day: Day -> if (template.form == DraftForm.DOCUMENT || day.year != today.year) readable(day) else "${day.monthValue} 月 ${day.dayOfMonth} 日" }
         val facts = facts(matter, playbook, date)

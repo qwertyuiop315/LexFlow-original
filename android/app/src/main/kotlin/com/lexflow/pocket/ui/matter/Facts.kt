@@ -72,13 +72,15 @@ fun FactDialog(fact: FactField, assessment: Assessment, onDismiss: () -> Unit, o
         return
     }
     val before = if (fact == COUNTERPART) matter.counterpart else matter.facts[fact.id]
-    var text by rememberSaveable(fact.id) { mutableStateOf(before.orEmpty()) }
+    // 说过对方是谁的，先带上。用户看过、点了「记下来」才算。
+    val known = matter.counterpart.takeIf { before == null && fact.other }
+    var text by rememberSaveable(fact.id) { mutableStateOf(before ?: known.orEmpty()) }
     val value = text.trim().takeIf { it.isNotEmpty() && (fact.kind != FactKind.MONEY || amount(it) != null) }
     fun save() = onSave(if (fact == COUNTERPART) MatterEvent.CounterpartNamed(value.orEmpty()) else MatterEvent.FactNoted(fact.id, value.orEmpty()))
     InputDialog(fact.label, "记下来", value != null, onDismiss, ::save) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Field(text, if (fact.kind == FactKind.MONEY) "多少元" else fact.hint ?: fact.label, singleLine = fact.kind != FactKind.TEXT) { text = it }
-            Hint(fact.why)
+            Hint(if (known != null && text == known) "先填了你说过的对方，不对就改。${fact.why}" else fact.why)
         }
     }
 }
