@@ -1,4 +1,4 @@
-"""手机「作数」用的接口：移交。
+"""手机「作数」用的接口：移交、法规库下发。
 
 手机没有工作台口令，移交靠会话号和令牌，所以只有电脑上建移交要口令（见 main.py）。
 报错一律是 {"detail": "一句话"}，手机会原样显示给用户。
@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
 import re
 from collections.abc import AsyncIterator, Callable
@@ -21,7 +22,7 @@ from sqlalchemy.orm import Session
 from starlette.types import Message
 
 from ..database import get_db
-from ..services.pocket import handoffs, network
+from ..services.pocket import handoffs, knowledge, network
 from ..services.pocket.schemas import (
     AdviceBox,
     AdviceCount,
@@ -100,6 +101,15 @@ def _hops(request: Request) -> list[str]:
     return [*(part.strip() for part in forwarded.split(",") if part.strip()), nearest]
 
 
+def _cached(request: Request, content: bytes) -> Response:
+    """内容没变就回 304，手机不用再下一遍。"""
+    etag = f'"{hashlib.sha256(content).hexdigest()}"'
+    headers = {"ETag": etag, "Cache-Control": "no-cache"}
+    if etag in request.headers.get("If-None-Match", ""):
+        return Response(status_code=304, headers=headers)
+    return Response(content, media_type="application/json", headers=headers)
+
+
 Token = Annotated[str, Depends(_token)]
 Hops = Annotated[list[str], Depends(_hops)]
 Database = Annotated[Session, Depends(get_db)]
@@ -146,3 +156,18 @@ def take_advice(session: str, token: Token, db: Database) -> AdviceBox:
 def close_handoff(session: str, token: Token, db: Database):
     """哪一方都能结束，密文立刻删掉。"""
     handoffs.close(db, session, token)
+
+
+@router.get("/knowledge", response_model=knowledge.Pack)
+def knowledge_pack(request: Request) -> Response:
+    """法规库的版本和每个文件的指纹。"""
+    return _cached(request, knowledge.pack().model_dump_json().encode())
+
+
+@router.get("/knowledge/files/{path:path}")
+def knowledge_file(path: str, request: Request) -> Response:
+    """法规库里一个文件的原文。"""
+    content = knowledge.files().get(path)
+    if content is None:
+        raise HTTPException(404, "法规库里没有这个文件。")
+    return _cached(request, content)

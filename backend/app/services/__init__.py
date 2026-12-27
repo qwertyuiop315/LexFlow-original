@@ -16,7 +16,7 @@
   legal_reasoning/ 受控推理。
 - 本机识别：local_ocr 文字，local_audio 音频，local_vision 与 aigc_* 图像，
   video_comparison 视频比对，forensic_runs 检测记录。
-- 手机「作数」：pocket/ 移交。
+- 手机「作数」：pocket/ 移交、法规库下发。
 - 共用：lookup 按编号取对象，decision_traces 人工决策留痕，memory 知识沉淀，llm/ 模型调用，
   access_control 访问口令，startup_checks 启动检查，demo_data 演示数据。
 

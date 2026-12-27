@@ -312,6 +312,7 @@ def test_only_opening_a_handoff_needs_the_workspace_password(
     assert caller.get(url, headers=bearer(opened["desktop_token"])).status_code == 200
     assert caller.get(f"{url}/advice", headers=phone).status_code == 200
     assert caller.delete(url, headers=phone).status_code == 204
+    assert caller.get(f"{pocket}/knowledge").status_code == 200
 
 
 # ---- 局域网地址 ----
