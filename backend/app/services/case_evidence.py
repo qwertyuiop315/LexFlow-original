@@ -26,16 +26,15 @@ def regenerate_evidences(db: Session, case: models.Case) -> list[models.Evidence
     for item in generated:
         db.add(models.Evidence(case_id=case_id, **item))
     case.status = "evidence_ready"
-    db.commit()
-    evidences = list_evidences(db, case_id)
     log_event(
         db,
         case_id,
         "evidence_generated",
         "证据表已生成",
-        {"count": len(evidences), "skill": "evidence_analysis_skill_v1"},
+        {"count": len(generated), "skill": "evidence_analysis_skill_v1"},
     )
-    return evidences
+    db.commit()
+    return list_evidences(db, case_id)
 
 
 def update_evidence(
@@ -46,11 +45,11 @@ def update_evidence(
         raise HTTPException(status_code=404, detail="未找到证据记录")
     for key, val in payload.model_dump(exclude_unset=True).items():
         setattr(evidence, key, val)
-    db.commit()
-    db.refresh(evidence)
     log_event(
         db, evidence.case_id, "evidence_updated", "律师更新证据信息", {"evidence_id": evidence.id}
     )
+    db.commit()
+    db.refresh(evidence)
     return evidence
 
 

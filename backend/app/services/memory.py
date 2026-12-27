@@ -117,9 +117,10 @@ def create_memory_from_trace(
     payload = memory_from_trace(trace, case)
     memory = models.LegalMemory(source_trace_id=trace.id, **payload)
     db.add(memory)
+    db.flush()
+    log_event(db, case.id, "memory_created", "已从决策留痕沉淀法律知识", {"memory_id": memory.id})
     db.commit()
     db.refresh(memory)
-    log_event(db, case.id, "memory_created", "已从决策留痕沉淀法律知识", {"memory_id": memory.id})
     return memory
 
 

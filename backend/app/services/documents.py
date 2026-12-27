@@ -110,6 +110,7 @@ def delete_document(
                 source="document_delete",
                 operation_id=operation_id,
             )
+        log_event(db, case_id, "document_deleted", f"已删除材料：{filename}")
         db.commit()
     except Exception:
         db.rollback()
@@ -123,4 +124,3 @@ def delete_document(
     finally:
         if backup_path:
             backup_path.unlink(missing_ok=True)
-    log_event(db, case_id, "document_deleted", f"已删除材料：{filename}")

@@ -81,9 +81,9 @@ def update_case_management(
         )
     elif case_type_changed:
         LegalResearchService(db).mark_stale(case.id, "case_type_changed")
+    log_event(db, case.id, "case_management_updated", "案件管理信息已更新")
     db.commit()
     db.refresh(case)
-    log_event(db, case.id, "case_management_updated", "案件管理信息已更新")
     return case
 
 
@@ -101,9 +101,9 @@ def add_work_record(
 ) -> models.CaseWorkRecord:
     record = models.CaseWorkRecord(case_id=case_id, **payload.model_dump())
     db.add(record)
+    log_event(db, case_id, "work_record_added", "已新增工作记录")
     db.commit()
     db.refresh(record)
-    log_event(db, case_id, "work_record_added", "已新增工作记录")
     return record
 
 
@@ -119,18 +119,18 @@ def list_todos(db: Session, case_id: int) -> list[models.CaseTodo]:
 def add_todo(db: Session, case_id: int, payload: schemas.TodoCreate) -> models.CaseTodo:
     todo = models.CaseTodo(case_id=case_id, **payload.model_dump())
     db.add(todo)
+    log_event(db, case_id, "todo_added", f"已新增待办：{todo.title}")
     db.commit()
     db.refresh(todo)
-    log_event(db, case_id, "todo_added", f"已新增待办：{todo.title}")
     return todo
 
 
 def set_todo_completed(db: Session, todo: models.CaseTodo, completed: bool) -> models.CaseTodo:
     todo.completed = completed
+    message = f"已完成待办：{todo.title}" if completed else f"已恢复待办：{todo.title}"
+    log_event(db, todo.case_id, "todo_updated", message)
     db.commit()
     db.refresh(todo)
-    message = f"已完成待办：{todo.title}" if todo.completed else f"已恢复待办：{todo.title}"
-    log_event(db, todo.case_id, "todo_updated", message)
     return todo
 
 
@@ -154,7 +154,7 @@ def add_follow_up(
     if payload.follow_up_at:
         case.next_follow_up_at = payload.follow_up_at
     db.add(follow_up)
+    log_event(db, case.id, "follow_up_added", "已记录案件跟进")
     db.commit()
     db.refresh(follow_up)
-    log_event(db, follow_up.case_id, "follow_up_added", "已记录案件跟进")
     return follow_up

@@ -15,10 +15,12 @@ from app.api import facts as facts_api
 from app.api import issues as issues_api
 from app.database import get_db
 from app.services import documents as document_service
+from app.services.cases import intake
+from app.services.facts import publishing as fact_publishing
 from app.services.facts.publishing import FACT_VERSION_PUBLISHED_EVENT
 from app.services.issues.publishing import ISSUE_VERSION_PUBLISHED_EVENT
 from app.services.lookup import require_case
-from app.services.storage import LocalStorageService
+from app.services.storage import LocalStorageService, StorageError
 
 
 def make_db() -> Session:
@@ -162,6 +164,158 @@ def test_adopt_facts_is_one_transaction_and_idempotent() -> None:
         )
     finally:
         db.close()
+
+
+def test_adopt_facts_undoes_everything_when_a_later_step_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    db = make_db()
+    try:
+        case = models.Case(
+            title="事实采用中断",
+            claimant="甲",
+            employer="乙",
+            workflow_mode="ai_case",
+            material_version=1,
+            fact_version=0,
+        )
+        db.add(case)
+        db.flush()
+        fact = models.CaseFact(
+            case_id=case.id, ai_fact="AI 事实", status="待确认", material_version=1, fact_version=0
+        )
+        db.add(fact)
+        db.commit()
+
+        def fail(*_args) -> None:
+            raise RuntimeError("模拟后续步骤失败")
+
+        # 失败发生在记下「可以开始争点识别」之后：记事件不能顺手把前面的改动提交掉。
+        monkeypatch.setattr(fact_publishing, "reconcile_ai_case_workflow", fail)
+        with pytest.raises(RuntimeError, match="模拟后续步骤失败"):
+            facts_api.adopt_facts(
+                case.id,
+                schemas.FactPublishRequest(operation_id="facts-adopt-3", reason="律师采用"),
+                db,
+                idempotency_key="facts-adopt-3",
+            )
+
+        db.refresh(case)
+        db.refresh(fact)
+        assert case.fact_version == 0
+        assert fact.status == "待确认"
+        assert db.query(models.WorkflowEvent).count() == 0
+    finally:
+        db.close()
+
+
+@pytest.fixture()
+def client(tmp_path):
+    """和线上一样每个请求各用一个会话：没提交的改动，下一个请求看不到。"""
+    engine = create_engine(
+        f"sqlite:///{tmp_path / 'requests.db'}", connect_args={"check_same_thread": False}
+    )
+    models.Base.metadata.create_all(engine)
+    sessions = sessionmaker(bind=engine, autoflush=False)
+
+    def one_session_per_request():
+        with sessions() as db:
+            yield db
+
+    main.app.dependency_overrides[get_db] = one_session_per_request
+    try:
+        yield TestClient(main.app)
+    finally:
+        main.app.dependency_overrides.clear()
+        engine.dispose()
+
+
+def call(client: TestClient, method: str, path: str, **kwargs):
+    response = client.request(method, path, **kwargs)
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_every_request_commits_the_event_it_logged(
+    client: TestClient, tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("STORAGE_PROVIDER", "local")
+    monkeypatch.setenv("UPLOAD_DIR", str(tmp_path / "objects"))
+    created = call(
+        client, "POST", "/cases", json={"title": "事件留存", "claimant": "甲", "employer": "乙"}
+    )
+    case_path = f"/cases/{created['id']}"
+    call(client, "PATCH", f"{case_path}/management", json={"handler": "承办人"})
+    call(client, "POST", f"{case_path}/work-records", json={"content": "已核对材料"})
+    todo = call(client, "POST", f"{case_path}/todos", json={"title": "补充流水"})
+    call(client, "PATCH", f"/todos/{todo['id']}", json={"completed": True})
+    call(client, "POST", f"{case_path}/follow-ups", json={"progress": "已联系当事人"})
+    trace = call(
+        client,
+        "POST",
+        f"{case_path}/traces",
+        json={"ai_suggestion": "原文", "human_revision": "改后", "revision_reason": "更准确"},
+    )
+    call(client, "POST", f"/memory/from-trace/{trace['id']}")
+    evidence = call(client, "POST", f"{case_path}/workflow/run-evidence")[0]
+    call(client, "PATCH", f"/evidences/{evidence['id']}", json={"strength": "high"})
+    for step in ("run-analysis", "run-draft", "run-risk"):
+        call(client, "POST", f"{case_path}/workflow/{step}")
+    document = call(
+        client,
+        "POST",
+        f"{case_path}/documents/upload",
+        files={"file": ("说明.txt", "虚构材料".encode(), "text/plain")},
+    )
+    call(client, "DELETE", f"{case_path}/documents/{document['id']}")
+
+    logged = {item["event_type"] for item in call(client, "GET", f"{case_path}/workflow/events")}
+    assert logged >= {
+        "case_created",
+        "case_management_updated",
+        "work_record_added",
+        "todo_added",
+        "todo_updated",
+        "follow_up_added",
+        "decision_trace_created",
+        "memory_created",
+        "evidence_generated",
+        "evidence_updated",
+        "analysis_generated",
+        "draft_generated",
+        "risk_generated",
+        "document_uploaded",
+        "document_deleted",
+    }
+
+
+def test_failed_upload_keeps_the_events_of_the_files_before_it(
+    client: TestClient, tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class RejectsSecondFile(LocalStorageService):
+        def put(self, key, source, content_type):
+            if key.endswith("第二份.txt"):
+                raise StorageError("模拟上传失败")
+            return super().put(key, source, content_type)
+
+    storage = RejectsSecondFile(tmp_path / "objects")
+    monkeypatch.setattr(intake, "get_storage_service", lambda: storage)
+    created = call(
+        client,
+        "POST",
+        "/ai-cases",
+        data={"title": "两份材料"},
+        files=[
+            ("files", ("第一份.txt", "虚构材料一".encode(), "text/plain")),
+            ("files", ("第二份.txt", "虚构材料二".encode(), "text/plain")),
+        ],
+    )
+
+    events = call(client, "GET", f"/cases/{created['id']}/workflow/events")
+    logged = [item["event_type"] for item in events]
+    assert logged.count("document_uploaded") == 1
+    assert logged.count("document_upload_failed") == 1
+    assert logged.count("ai_case_created") == 1
 
 
 def test_permanent_delete_removes_stored_case_files(

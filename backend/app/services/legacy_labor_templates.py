@@ -173,9 +173,9 @@ def run_analysis(db: Session, case: models.Case) -> models.AIOutput:
     )
     case.status = "analysis_ready"
     db.add(output)
+    log_event(db, case.id, "analysis_generated", "AI 法律分析已生成")
     db.commit()
     db.refresh(output)
-    log_event(db, output.case_id, "analysis_generated", "AI 法律分析已生成")
     return output
 
 
@@ -200,9 +200,9 @@ def run_draft(db: Session, case: models.Case) -> models.AIOutput:
     )
     case.status = "draft_ready"
     db.add(output)
+    log_event(db, case.id, "draft_generated", "劳动仲裁申请书初稿已生成")
     db.commit()
     db.refresh(output)
-    log_event(db, output.case_id, "draft_generated", "劳动仲裁申请书初稿已生成")
     return output
 
 
@@ -217,7 +217,7 @@ def run_risk(db: Session, case: models.Case) -> models.AIOutput:
         content=result["content"],
     )
     db.add(output)
+    log_event(db, case.id, "risk_generated", "风险提示已生成")
     db.commit()
     db.refresh(output)
-    log_event(db, output.case_id, "risk_generated", "风险提示已生成")
     return output

@@ -69,8 +69,6 @@ def detect_redaction(
             reason="已确认脱敏版本重新进入检测，旧版本失效",
             source="redaction_redetect",
         )
-    db.commit()
-    db.refresh(record)
     log_event(
         db,
         record.case_id,
@@ -84,6 +82,7 @@ def detect_redaction(
         },
     )
     db.commit()
+    db.refresh(record)
     return record
 
 

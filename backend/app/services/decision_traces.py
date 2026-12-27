@@ -66,6 +66,8 @@ def add_trace(db: Session, case_id: int, payload: schemas.TraceCreate) -> models
     log_event(
         db, case_id, "decision_trace_created", "已记录人工修改与决策原因", {"trace_id": trace.id}
     )
+    db.commit()
+    db.refresh(trace)
     return trace
 
 

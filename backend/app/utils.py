@@ -43,6 +43,7 @@ def join_tags(tags: list[str] | str | None) -> str:
 def log_event(
     db: Session, case_id: int, event_type: str, message: str, payload: Any = None
 ) -> models.WorkflowEvent:
+    """记一条流程事件，由调用方提交：事件要和它描述的改动一起成功，或一起撤销。"""
     event = models.WorkflowEvent(
         case_id=case_id,
         event_type=event_type,
@@ -50,6 +51,5 @@ def log_event(
         payload_json=to_json(payload or {}),
     )
     db.add(event)
-    db.commit()
-    db.refresh(event)
+    db.flush()
     return event
