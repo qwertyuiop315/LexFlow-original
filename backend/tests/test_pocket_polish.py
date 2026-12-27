@@ -71,7 +71,7 @@ def test_a_good_draft_comes_back_with_notes(model: Callable[..., Model]) -> None
     [
         "【自然人_001】您好，请把押金退给我，电话 13800000000",
         "请打到银行卡 6222 0000 0000 0000 000",
-        "身份证号 310101199001011234",
+        "身份证号 110101190001010000",
     ],
 )
 def test_exposed_numbers_never_reach_the_model(model: Callable[..., Model], text: str) -> None:
