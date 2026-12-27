@@ -139,7 +139,7 @@ export function AudioStudio() {
         {busy ? <ProcessingStatus active progress={progress} kind="audio">
           <button type="button" className="btn" onClick={() => controller.current?.abort()}><Square />停止等待</button>
         </ProcessingStatus> : run ? <aside key={run.id} className="ev-side" data-tone={bandTone(summary?.band)} aria-label="音频检测报告" data-result-ready={Boolean(summary)}>
-          <h2>{summary?.band === "high" ? "检出 AI 语音线索" : summary?.band === "low" ? "未检出 AI 语音线索" : summary?.band === "uncertain" ? "需要复核" : summary?.title || (run.state === "failed" ? "本次未生成检测结论" : run.state === "running" ? "正在检测" : "待检测")}</h2>
+          <h2>{summary?.band === "high" ? "分数偏高，不能当作线索" : summary?.band === "low" ? "分数偏低，不能排除仿声" : summary?.band === "uncertain" ? "需要复核" : summary?.title || (run.state === "failed" ? "本次未生成检测结论" : run.state === "running" ? "正在检测" : "待检测")}</h2>
           {summary ? <>
             <p className="ev-score"><b>{summary.median === null ? "—" : summary.median.toFixed(3)}</b><span>中位分数</span></p>
             <div className="grid gap-2.5">
@@ -183,7 +183,7 @@ export function AudioStudio() {
               style={{ "--h": segment.score ?? 0, "--i": index } as React.CSSProperties} onClick={() => { setSelectedSegment(index); playFrom(segment.start); }}>
               <span><b>{segment.score === null ? "—" : segment.score.toFixed(2)}</b><i /></span><small>{seconds(segment.start)}</small>
             </button>)}</div>
-            <p className="audio-read" role="status">{chosen ? <><b>{seconds(chosen.start)} – {seconds(chosen.end)}</b><span>{chosen.excluded_reason || (chosen.band === "high" ? "合成线索较强" : chosen.band === "low" ? "未见稳定信号" : "信号不足")}</span><span>语音 {Math.round(chosen.speech_fraction * 100)}%</span><span>{chosen.rms_dbfs} dBFS</span>{chosen.repeated_padding && <span>短片段重复补齐</span>}</> : "点一段，从那里开始听"}</p>
+            <p className="audio-read" role="status">{chosen ? <><b>{seconds(chosen.start)} – {seconds(chosen.end)}</b><span>{chosen.excluded_reason || (chosen.band === "high" ? "分数高" : chosen.band === "low" ? "分数低" : "分数居中")}</span><span>语音 {Math.round(chosen.speech_fraction * 100)}%</span><span>{chosen.rms_dbfs} dBFS</span>{chosen.repeated_padding && <span>短片段重复补齐</span>}</> : "点一段，从那里开始听"}</p>
           </div> : busy ? <div className="audio-lane"><div className="audio-cols is-wait" aria-hidden="true">{Array.from({ length: progress?.total && progress.total <= 40 ? progress.total : 12 }, (_, index) => <button type="button" tabIndex={-1} key={index} disabled style={{ "--h": .35, "--i": index } as React.CSSProperties}><span><i /></span></button>)}</div></div> : null}
         </section>
       </>}

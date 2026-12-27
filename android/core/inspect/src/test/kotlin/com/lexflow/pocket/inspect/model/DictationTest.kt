@@ -40,7 +40,7 @@ class DictationTest {
         val card = spoken.cards.single()
         assertEquals("听出来的话：「我是你领导，先转五万块钱过来」", card.observation)
         assertEquals(listOf("0:01 我是你领导", "1:05 先转五万块钱过来"), card.details)
-        assertTrue(card.limit, "以原录音为准" in card.limit && "听不出声音是不是合成的" in card.limit)
+        assertTrue(card.limit, "可能有错字" in card.limit && "以原录音为准" in card.limit && "听不出声音是不是合成的" in card.limit)
         val picture = PictureReading(listOf(FrameScore(0.01)))
         assertEquals(Verdict.NOTHING, Judge.decide(listOf(picture, spoken), Arrival.SHARED).verdict)
         assertEquals("只有录音，没有别的依据", Verdict.UNCLEAR, Judge.decide(listOf(spoken), Arrival.SHARED).verdict)
@@ -54,5 +54,13 @@ class DictationTest {
         val silent = SpokenReading(emptyList(), 12.0, whole = true).cards.single()
         assertEquals("没听出有人说普通话。", silent.observation)
         assertEquals(emptyList<String>(), silent.details)
+    }
+
+    @Test
+    fun `用户改过的以用户为准，机器原来写的留在细节里`() {
+        val fixed = SpokenReading(listOf(Spoken(2.0, 4.0, "先赚五万块钱过来")), 5.0).copy(corrected = "先转五万块钱过来")
+        assertEquals("先转五万块钱过来", fixed.text)
+        assertEquals("里面说的话，你改过或补过：「先转五万块钱过来」", fixed.cards.single().observation)
+        assertEquals(listOf("0:02 先赚五万块钱过来"), fixed.cards.single().details)
     }
 }

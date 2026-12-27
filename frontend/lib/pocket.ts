@@ -8,7 +8,7 @@ export type HandoffStatus =
   | { status: "waiting"; expires_at: string }
   | { status: "received"; expires_at: string; advice_sent: number; phone_key: string; sealed: Sealed; files: { id: string; bytes: number }[] };
 export type Law = { id: string; title: string };
-export type Article = { id: string; law: string; label: string; text: string; plain: string };
+export type Article = { id: string; law: string; label: string; text: string; plain: string; asked?: string[] };
 export type LawBook = { laws: Law[]; articles: Article[] };
 
 type Ticket = { session: string; token: string };

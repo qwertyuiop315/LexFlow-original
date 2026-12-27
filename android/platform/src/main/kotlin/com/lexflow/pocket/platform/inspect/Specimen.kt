@@ -9,13 +9,13 @@ import com.lexflow.pocket.model.Media
 import com.lexflow.pocket.platform.reading.Frame
 import com.lexflow.pocket.platform.reading.UnreadableImage
 
-/** 从屏幕上取的样：几帧画面，可能还有一段声音。 */
-class Sample(val frames: List<Frame>, val sound: Recording?)
+/** 从屏幕上取的样：几帧画面，可能还有一段声音。[picture] 是其中一帧的图，用来存档和算指纹。 */
+class Sample(val frames: List<Frame>, val sound: Recording?, val picture: ByteArray)
 
 /**
  * 送检的一份内容。
  *
- * [file] 是原文件，复制来的文字没有；[sample] 是屏幕取样时看到、听到的东西，这时 [file] 是其中一帧的图。
+ * 分享来的、自己选的带着原文件 [file]，复制来的带着文字 [words]，屏幕取样的带着 [sample]，三样只有一样。
  */
 class Specimen(
     val media: Media,

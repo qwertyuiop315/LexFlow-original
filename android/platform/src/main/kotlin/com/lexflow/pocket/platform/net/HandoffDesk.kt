@@ -38,6 +38,8 @@ data class HandoffTicket(
     val confirmed: Boolean = false,
     /** 收到的意见，已经换回真名。服务器上的删掉以后，手机上还看得到。 */
     val advice: List<AdvicePacket> = emptyList(),
+    /** 用户确认过要带、还没传到的原文件。 */
+    val unsent: List<String> = emptyList(),
 )
 
 @Serializable
@@ -56,17 +58,16 @@ class HandoffDesk(
     private val runner: ActionRunner,
     private val clock: () -> Instant,
 ) {
-    /** 发出已经确认过的材料，再逐个传勾选了的原文件。[original] 按材料编号取出原件。凭证失效时返回空。 */
-    suspend fun deliver(approval: Approval, pairing: Pairing, matter: String, aliases: AliasBook, original: suspend (String) -> ByteArray): HandoffTicket? =
+    /** 发出已经确认过的材料。勾选了的原文件先记下，两边核对过四位数再传。凭证失效时返回空。 */
+    suspend fun deliver(approval: Approval, pairing: Pairing, matter: String, aliases: AliasBook): HandoffTicket? =
         runner.perform(approval) { action ->
             val (_, payload, _, files) = action as ExternalAction.HandOff
             val keys = SealedChannel.newKeyPair()
             val channel = SealedChannel.onPhone(pairing.session, keys, pairing.desktopKey)
             val phoneKey = SealedChannel.encode(keys.public)
             val delivery = Delivery(phoneKey, channel.seal(Direction.TO_DESKTOP, payload.toByteArray()))
-            val place = "/pocket/handoffs/${pairing.session}"
-            val receipt = http.put(pairing.server, "$place/case", PURPOSE, Delivery.serializer() to delivery, Receipt.serializer())
-            val ticket =
+            val receipt = http.put(pairing.server, "/pocket/handoffs/${pairing.session}/case", PURPOSE, Delivery.serializer() to delivery, Receipt.serializer())
+            keep(
                 HandoffTicket(
                     matter = matter,
                     server = pairing.server.url,
@@ -78,11 +79,25 @@ class HandoffDesk(
                     checkCode = channel.checkCode,
                     aliases = aliases,
                     sentAt = clock(),
-                )
-            keep(ticket)
-            files.forEach { http.upload(pairing.server, "$place/files/$it", "传加密后的原文件", channel.sealFile(it, original(it)), ticket.token) }
-            ticket
+                    unsent = files,
+                ),
+            )
         }
+
+    /**
+     * 逐个传还没传到的原文件，[original] 按材料编号取出原件。传到一份记一份，断了可以接着传。
+     *
+     * 脸和声音没法打码，所以要等用户比对过核对码，确定只有那台电脑能打开，才离开手机。
+     */
+    suspend fun sendFiles(ticket: HandoffTicket, original: suspend (String) -> ByteArray): HandoffTicket {
+        check(ticket.confirmed) { "还没有比对核对码" }
+        val server = checkNotNull(ServerAddress.parse(ticket.server)) { "存根里的地址不对" }
+        val channel = SealedChannel.onPhone(ticket.session, ticket.keys(), ticket.desktopKey)
+        return ticket.unsent.fold(ticket) { latest, id ->
+            http.upload(server, "/pocket/handoffs/${ticket.session}/files/$id", "传加密后的原文件", channel.sealFile(id, original(id)), ticket.token)
+            keep(latest.copy(unsent = latest.unsent - id))
+        }
+    }
 
     suspend fun ticket(matter: String): HandoffTicket? = notes.get(key(matter), HandoffTicket.serializer())
 

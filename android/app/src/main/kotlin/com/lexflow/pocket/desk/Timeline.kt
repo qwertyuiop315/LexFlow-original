@@ -34,7 +34,7 @@ class Timeline(private val pack: KnowledgePack, private val playbook: Playbook, 
             is MatterEvent.AdviceReceived -> note("${event.from}送回了${if (event.reviews.isEmpty()) "意见" else "复核结果和意见"}", event.text)
             is MatterEvent.Settled -> note(event.outcome.label, event.note)
             is MatterEvent.Reopened -> note("重新打开")
-            is MatterEvent.Opened, is MatterEvent.EvidencePlaced, is MatterEvent.SlotSkipped, is MatterEvent.QuestionAnswered, is MatterEvent.FactNoted,
+            is MatterEvent.Opened, is MatterEvent.EvidencePlaced, is MatterEvent.EvidenceTakenOut, is MatterEvent.SlotSkipped, is MatterEvent.QuestionAnswered, is MatterEvent.FactNoted,
             is MatterEvent.CounterpartNamed, is MatterEvent.CardsAdopted, is MatterEvent.DraftSaved, is MatterEvent.Snoozed,
             -> null
         }

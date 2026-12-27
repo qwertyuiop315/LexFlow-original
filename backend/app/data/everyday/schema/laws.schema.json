@@ -40,13 +40,21 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "law", "label", "text", "plain"],
+        "required": ["id", "law", "label", "text", "plain", "asked"],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9]+-[1-9][0-9]*(-[1-9])?$" },
           "law": { "type": "string", "minLength": 1 },
           "label": { "type": "string", "pattern": "^第[零一二三四五六七八九十百千]+条(之[一二三四五六七八九十])?$" },
           "text": { "type": "string", "minLength": 10, "description": "条文全文，从官网快照逐字抽取" },
-          "plain": { "type": "string", "minLength": 10, "maxLength": 180 }
+          "plain": { "type": "string", "minLength": 10, "maxLength": 180 },
+          "asked": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 4, "maxLength": 24 },
+            "description": "普通人碰到这件事会怎么问，只用来找条文，不给用户看"
+          }
         }
       }
     }

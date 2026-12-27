@@ -11,9 +11,10 @@ export type Check = "picture" | "voice" | "origin";
 export type Readiness = Record<Check, string | null>;
 export type Checkup = { findings: Finding[]; skipped: { check: Check; reason: string }[] };
 
-type Watcher = { onProgress: (text: string) => void; onSaved: (run: string) => void };
+/** 为哪次移交做的。检测记录和原文件归在它名下，它一结束，服务器就一起删。 */
+type Purpose = { handoff: string; onProgress: (text: string) => void };
 
-export const CHECKS: Record<Check, string> = { picture: "看画面，两个模型各看一遍", voice: "听声音", origin: "查文件里的标识和凭证" };
+export const CHECKS: Record<Check, string> = { picture: "看画面，两个模型各看一遍", voice: "给声音打分，只供参考", origin: "查文件里的标识和凭证" };
 
 /** 视频的画面和声音分开看：换了脸不一定换了声音。 */
 export function checksFor(media?: Media): Check[] {
@@ -37,11 +38,11 @@ export async function readiness(): Promise<Readiness> {
   return { picture, voice, origin };
 }
 
-/** 一样一样跑：这台工作台同一时间只跑一个模型。原文件一存进工作台就报出记录编号，好在结束时删掉。 */
-export async function checkUp(media: Media, file: File, ready: Readiness, { onProgress, onSaved }: Watcher): Promise<Checkup> {
+/** 一样一样跑：这台工作台同一时间只跑一个模型。 */
+export async function checkUp(media: Media, file: File, ready: Readiness, { handoff, onProgress }: Purpose): Promise<Checkup> {
   const run: Record<Check, () => Promise<Finding>> = {
-    picture: async () => pictureFinding(await detect<PictureRun>(file, { kind: media, engine: "verify", frames: "12" }, { onProgress, onSaved })),
-    voice: async () => voiceFinding(await detect<VoiceRun>(file, { kind: "audio" }, { onProgress, onSaved })),
+    picture: async () => pictureFinding(await detect<PictureRun>(file, { handoff, kind: media, engine: "verify", frames: "12" }, onProgress)),
+    voice: async () => voiceFinding(await detect<VoiceRun>(file, { handoff, kind: "audio" }, onProgress)),
     origin: async () => originFinding(await findOrigin(file)),
   };
   const done: Checkup = { findings: [], skipped: [] };
@@ -57,12 +58,11 @@ export async function checkUp(media: Media, file: File, ready: Readiness, { onPr
   return done;
 }
 
-function detect<T extends { id: string; state: string }>(file: File, options: Record<string, string>, { onProgress, onSaved }: Watcher) {
+function detect<T extends { id: string; state: string }>(file: File, options: Record<string, string>, onProgress: Purpose["onProgress"]) {
   const form = new FormData();
   form.append("file", file);
   for (const [name, value] of Object.entries(options)) form.append(name, value);
   return submitDetection<T>(form, {
-    onSaved,
     onProgress: ({ label, completed, total }) => onProgress(total ? `${label}，${completed} / ${total}` : label),
   });
 }
@@ -77,6 +77,11 @@ async function findOrigin(file: File) {
     await new Promise((resolve) => window.setTimeout(resolve, 400));
     run = await api(`${base}/runs/${run.id}`);
   }
-  if (run.state !== "completed") throw new Error("来源分析没有跑完，请再试一次。");
-  return api<OriginResult>(`${base}/runs/${run.id}/results`);
+  try {
+    if (run.state !== "completed") throw new Error("来源分析没有跑完，请再试一次。");
+    return await api<OriginResult>(`${base}/runs/${run.id}/results`);
+  } finally {
+    // 结果拿到就删原文件。没删成也不要紧，那边隔天自己会清。
+    await api(`${base}/runs/${run.id}`, { method: "DELETE" }).catch(() => undefined);
+  }
 }

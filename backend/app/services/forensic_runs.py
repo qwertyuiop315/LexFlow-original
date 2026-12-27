@@ -22,6 +22,8 @@ from .storage import safe_filename
 _run_lock = threading.Lock()
 # Left in the folder of a run that somebody asked to delete while it was still being analysed.
 DISCARD = "discard"
+# Left in the folder of a run made for a phone handoff: whose handoff it is. The run ends with it.
+HANDOFF = "handoff"
 _review_lock = threading.Lock()
 
 
@@ -146,6 +148,18 @@ def delete_run(run_id: str):
             _sweep(directory)
         finally:
             _run_lock.release()
+
+
+def keep_run(run_id: str):
+    """Once a run is evidence in a case it no longer ends with the handoff it was made for."""
+    (run_dir(run_id) / HANDOFF).unlink(missing_ok=True)
+
+
+def end_handoffs(alive: set[str]):
+    """Remove the runs made for handoffs that are over, whether or not a browser is still open."""
+    for owner in root_dir().glob(f"*/{HANDOFF}"):
+        if owner.read_text(encoding="utf-8") not in alive:
+            delete_run(owner.parent.name)
 
 
 def _sweep(directory: Path):
@@ -449,13 +463,15 @@ def analyze_visual(data: bytes, kind: str, engine: str, frames_count: int, progr
     }
 
 
-def start_run(data: bytes, filename: str, kind: str, engine: str = "general", frames: int = 6):
+def start_run(data: bytes, filename: str, kind: str, handoff: str | None = None):
     if not _run_lock.acquire(blocking=False):
         raise VisionError("本地检测工作台正在处理另一个原件，请稍后重试。", 429)
     try:
         run_id = str(uuid.uuid4())
         directory = run_dir(run_id)
         directory.mkdir(parents=True)
+        if handoff:
+            (directory / HANDOFF).write_text(handoff, encoding="utf-8")
         source_hash = hashlib.sha256(data).hexdigest()
         (directory / "original.media").write_bytes(data)
         base = {
@@ -555,8 +571,15 @@ def finish_run(run_id: str, engine: str = "general", frames: int = 6, raise_erro
         _run_lock.release()
 
 
-def create_run(data: bytes, filename: str, kind: str, engine: str = "general", frames: int = 6):
-    result = start_run(data, filename, kind, engine, frames)
+def create_run(
+    data: bytes,
+    filename: str,
+    kind: str,
+    engine: str = "general",
+    frames: int = 6,
+    handoff: str | None = None,
+):
+    result = start_run(data, filename, kind, handoff)
     return finish_run(result["id"], engine, frames, raise_errors=True)
 
 

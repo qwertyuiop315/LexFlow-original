@@ -12,26 +12,36 @@ data class LawHit(val article: Article, val score: Float)
 class LawSearch(
     pack: KnowledgePack,
     private val likeness: Likeness,
-    /** 意思占多大比重，其余看用词。取值依据见 evaluation/laws。 */
-    private val meaningShare: Float = MEANING_SHARE,
+    private val shares: Shares = Shares(),
     /** 低于这个分数就当作没找到。 */
     private val minimum: Float = MINIMUM,
 ) {
     private val articles = pack.lawList.flatMap(pack::articlesOf)
-    private val wording = Wording(articles.map { it.plain + it.text })
+    private val wording = Wording(articles.map { (it.asked + it.plain + it.text).joinToString("\n") })
 
     fun search(question: String, limit: Int = 5): List<LawHit> {
         val shared = wording.shared(question)
         return articles
-            .mapIndexed { index, article -> LawHit(article, likeness.answers(question, article.plain) * meaningShare + shared[index] * (1 - meaningShare)) }
+            .mapIndexed { index, article -> LawHit(article, meaning(question, article) + shared[index] * shares.wording) }
             .filter { it.score >= minimum }
             .sortedByDescending { it.score }
             .take(limit)
     }
 
+    /** 条文的白话说明答不答得上，加上和常见问法里最接近的那一句像不像。旧版法规库没有常见问法，就只看说明。 */
+    private fun meaning(question: String, article: Article): Float {
+        val answering = if (shares.plain == 0f) 0f else likeness.answers(question, article.plain)
+        val asking = if (shares.asked == 0f) 0f else article.asked.maxOfOrNull { likeness.between(question, it) } ?: answering
+        return answering * shares.plain + asking * shares.asked
+    }
+
+    /** 白话说明和常见问法各占多大比重，剩下的看用词。取值依据见 evaluation/laws。 */
+    data class Shares(val plain: Float = 0.5f, val asked: Float = 0.4f) {
+        val wording: Float get() = 1 - plain - asked
+    }
+
     companion object {
-        const val MEANING_SHARE = 0.9f
-        const val MINIMUM = 0.5f
+        const val MINIMUM = 0.53f
     }
 }
 

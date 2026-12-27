@@ -117,6 +117,11 @@ sealed interface MatterEvent {
     @SerialName("evidence-placed")
     data class EvidencePlaced(val evidence: String, val element: String, val slot: String) : MatterEvent
 
+    /** 放错了格子，从这一格拿出来。材料还在。 */
+    @Serializable
+    @SerialName("evidence-taken-out")
+    data class EvidenceTakenOut(val evidence: String, val element: String, val slot: String) : MatterEvent
+
     @Serializable
     @SerialName("evidence-removed")
     data class EvidenceRemoved(val evidence: String) : MatterEvent

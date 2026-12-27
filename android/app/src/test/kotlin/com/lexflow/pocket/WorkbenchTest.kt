@@ -52,6 +52,9 @@ class WorkbenchTest : ScreenTest() {
         val files = mutableMapOf<String, ByteArray>()
         var deleted = false
 
+        /** 前几次传文件都断在半路。 */
+        var dropped = 0
+
         /** 意见的明文，默认只有几句话和改过的稿子。 */
         var advice = ADVICE
 
@@ -61,6 +64,7 @@ class WorkbenchTest : ScreenTest() {
         override fun dispatch(request: RecordedRequest): MockResponse =
             when (if (ended) "ENDED" else request.method) {
                 "ENDED" -> MockResponse.Builder().code(404).body("""{"detail":"这次移交已经结束或过期"}""").build()
+                "PUT" if "/files/" in request.target && dropped-- > 0 -> MockResponse.Builder().code(503).build()
                 "PUT" if "/files/" in request.target -> MockResponse.Builder().code(204).build().also { files[request.target.substringAfterLast('/')] = request.body!!.toByteArray() }
                 "PUT" -> {
                     val body = Json.parseToJsonElement(request.body!!.utf8()).jsonObject
@@ -106,8 +110,14 @@ class WorkbenchTest : ScreenTest() {
             see("电脑上显示的是这四位数吗？")
             see(desktop.channel.checkCode.toList().joinToString(" "))
             shot("26-check-code")
+            assertTrue("没比对之前，原文件不离开手机", desktop.files.isEmpty())
+            desktop.dropped = 1
             tap("一样")
+            see("还有 1 份原文件没传到")
+            tap("接着传")
+            waitFor("原文件传到") { desktop.files.isNotEmpty() }
             see("工作台复核")
+            waitFor("刚才没传完的提示收起来") { compose.onAllNodesWithText("原文件没传完", substring = true).fetchSemanticsNodes().isEmpty() }
             shot("27-advice")
             reach("用这一版")
             tap("用这一版")
@@ -205,7 +215,7 @@ class WorkbenchTest : ScreenTest() {
             val gate = app.graph.gate
             val action = ExternalAction.HandOff("一件事的材料", "{}", "工作台")
             val aliases = AliasBook().apply { mask("示例鲜果旗舰店", listOf("示例鲜果旗舰店")) }
-            app.graph.handoff.matched(checkNotNull(app.graph.handoff.deliver(checkNotNull(gate.approve(gate.preview(action), action.content)), pairing, id, aliases) { error("没有要传的原文件") }))
+            app.graph.handoff.matched(checkNotNull(app.graph.handoff.deliver(checkNotNull(gate.approve(gate.preview(action), action.content)), pairing, id, aliases)))
         }
 
     private fun openWorkbench(id: String): ActivityScenario<MainActivity> =

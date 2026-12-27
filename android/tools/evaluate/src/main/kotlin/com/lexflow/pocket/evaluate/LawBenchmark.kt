@@ -1,7 +1,9 @@
 package com.lexflow.pocket.evaluate
 
 import com.lexflow.pocket.knowledge.KnowledgePack
+import com.lexflow.pocket.language.TextSimilarity
 import com.lexflow.pocket.matter.LawSearch
+import com.lexflow.pocket.matter.LawSearch.Shares
 import com.lexflow.pocket.semantics.MeaningLikeness
 import com.lexflow.pocket.semantics.OnnxSentenceEncoder
 import com.lexflow.pocket.semantics.WordPieceTokenizer
@@ -32,21 +34,29 @@ fun sentenceLikeness(threads: Int): MeaningLikeness {
 /** 检验「用大白话找法条」：正确的条文排在第几位，无关的问题会不会乱给。 */
 class LawBenchmark(knowledge: File, private val verbose: Boolean) {
     private val pack = KnowledgePack.load { knowledge.resolve(it).readText() }
+    private val asked = pack.lawList.flatMap(pack::articlesOf).flatMap { it.asked }.map(TextSimilarity::pairs)
     private val likeness = sentenceLikeness(threads = 4)
 
     fun run(file: File): List<String> {
-        val questions = JSON.decodeFromString<LawQuestions>(file.readText()).questions
-        return questions.groupBy { it.split }.toSortedMap().flatMap { (split, part) ->
+        val (known, fresh) = JSON.decodeFromString<LawQuestions>(file.readText()).questions.partition(::alreadyKnown)
+        val skipped = "去掉 ${known.size} 道和条文的常见问法太像的题，剩 ${fresh.size} 道"
+        return listOf(skipped) + fresh.groupBy { it.split }.toSortedMap().flatMap { (split, part) ->
             val (related, unrelated) = part.partition { it.relevant.isNotEmpty() }
-            SHARES.map { (label, share) -> score(label, split, related.map { rank(share, it) }).toString() } + refusals(split, related, unrelated)
+            SHARES.map { (label, shares) -> score(label, split, related.map { rank(shares, it) }).toString() } + refusals(split, related, unrelated)
         }
     }
 
+    /** 条文带着常见问法，题目要是和其中一句差不多，答对了也说明不了什么。 */
+    private fun alreadyKnown(question: LawQuestion): Boolean {
+        val words = TextSimilarity.pairs(question.question)
+        return asked.any { phrase -> words.intersect(phrase).size >= TOO_CLOSE * words.union(phrase).size }
+    }
+
     /** 正确条文的名次，从 1 开始；没找到为空。 */
-    private fun rank(share: Float, question: LawQuestion): Int? {
-        val hits = LawSearch(pack, likeness, share, minimum = 0f).search(question.question, limit = DEPTH).map { it.article.id }
+    private fun rank(shares: Shares, question: LawQuestion): Int? {
+        val hits = LawSearch(pack, likeness, shares, minimum = 0f).search(question.question, limit = DEPTH).map { it.article.id }
         val rank = hits.indexOfFirst { it in question.relevant }.takeIf { it >= 0 }?.plus(1)
-        if (verbose && share == LawSearch.MEANING_SHARE && rank != 1) println("  ${question.question} 应为 ${question.relevant}，第 $rank 位，前三条是 ${hits.take(3)}")
+        if (verbose && shares == Shares() && rank != 1) println("  ${question.question} 应为 ${question.relevant}，第 $rank 位，前三条是 ${hits.take(3)}")
         return rank
     }
 
@@ -69,6 +79,13 @@ class LawBenchmark(knowledge: File, private val verbose: Boolean) {
     private companion object {
         val JSON = Json { ignoreUnknownKeys = true }
         const val DEPTH = 20
-        val SHARES = listOf("只看字面" to 0f, "意思 50%" to 0.5f, "意思 70%" to 0.7f, "意思 90%" to 0.9f, "只看意思" to 1f)
+        const val TOO_CLOSE = 0.3
+        val SHARES =
+            listOf(
+                "只看用词" to Shares(0f, 0f),
+                "不看常见问法" to Shares(0.9f, 0f),
+                "只看常见问法" to Shares(0f, 1f),
+                "正式的做法" to Shares(),
+            )
     }
 }

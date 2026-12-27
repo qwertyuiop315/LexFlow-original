@@ -170,6 +170,12 @@ async def status(request: Request, id: UUID):
     return await bridge(request, f"/runs/{id}")
 
 
+@router.delete("/runs/{id}")
+async def forget(request: Request, id: UUID):
+    """Results already read: the original does not have to stay for the daily cleanup."""
+    return await bridge(request, f"/runs/{id}")
+
+
 async def checked(request, id, db):
     report = await bridge(request, f"/runs/{id}/results")
     path = None

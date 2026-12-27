@@ -68,12 +68,12 @@ class Graph(
     val notifier = Notifier(context)
     val reminders = ReminderSchedule(context, desk, database.notes(), notifier, clock)
 
-    private val sample = AtomicReference<Specimen?>()
+    private val sample = AtomicReference<Result<Specimen>?>()
 
-    /** 屏幕取样的画面和声音，等着结果页来取。只在内存里放着，取走就没了。 */
-    fun offerSample(specimen: Specimen) = sample.set(specimen)
+    /** 屏幕取样的画面和声音，等着结果页来取。只在内存里放着，取走就没了。没取成的话，取的时候说明原因。 */
+    fun offerSample(taken: Result<Specimen>) = sample.set(taken)
 
-    fun takeSample(): Specimen? = sample.getAndSet(null)
+    fun takeSample(): Specimen? = sample.getAndSet(null)?.getOrThrow()
 
     /** 删掉一件事：交给工作台的那份、记录、原图和提醒。别的事还在用的原图留着。 */
     suspend fun erase(matter: Matter) =

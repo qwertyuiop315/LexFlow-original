@@ -89,6 +89,8 @@ class CheckActions(
     val close: () -> Unit,
     val show: (Int) -> Unit,
     val heard: (Ploy, Boolean) -> Unit,
+    /** 改听写的错字。 */
+    val correct: (String) -> Unit,
     val pursue: (Playbook) -> Unit,
     val follow: (Matter) -> Unit,
     val edit: (Following?) -> Unit,
@@ -244,7 +246,7 @@ private fun Result(view: CheckView, examined: Examined, actions: CheckActions) {
     if (isRisky(signs)) StopFirst(signs, actions.hotline)
     VerdictPanel(inspection.verdict)
     Section("依据") { inspection.cards.forEachIndexed { index, card -> EvidenceCardView(card, open = index == 0) } }
-    if (inspection.media == Media.VIDEO || inspection.media == Media.AUDIO) Heard(view.heard, actions.heard)
+    if (inspection.media == Media.VIDEO || inspection.media == Media.AUDIO) Heard(examined.spoken?.text.orEmpty(), view.heard, actions)
 }
 
 /** 像骗局时先拦一下。它排在鉴别结论前面，因为不管是不是 AI 做的，都不该先转钱。 */
@@ -267,16 +269,18 @@ private fun StopFirst(signs: List<PloySign>, onHotline: () -> Unit) {
 
 private const val MOST_SIGNS = 4
 
-/** 手机会听错、听漏，请用户补上。 */
+/** 手机会听错、听漏，请用户改过来、补上。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Heard(heard: Set<Ploy>, onHeard: (Ploy, Boolean) -> Unit) =
-    Section("里面有没有让你做这些？") {
-        Hint("手机听写会有错漏，方言和嘈杂的地方尤其多。你听到了就点一下")
+private fun Heard(words: String, heard: Set<Ploy>, actions: CheckActions) {
+    Section("里面说了什么？") { Field(words, "听写出来的话", hint = "这是手机听写的，可能有错字。放一遍听听，不对就直接改", singleLine = false, onChange = actions.correct) }
+    Section("有没有让你做这些？") {
+        Hint("手机没找出来，你听到了的，点一下")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ASKED.forEach { ploy -> ToggleChip(ploy.label, ploy in heard) { onHeard(ploy, it) } }
+            ASKED.forEach { ploy -> ToggleChip(ploy.label, ploy in heard) { actions.heard(ploy, it) } }
         }
     }
+}
 
 private val ASKED = listOf(Ploy.MONEY, Ploy.SECRET, Ploy.HURRY, Ploy.HUSH, Ploy.NEW_CONTACT, Ploy.PROFIT, Ploy.ENDORSEMENT)
 

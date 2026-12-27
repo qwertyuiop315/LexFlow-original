@@ -1,6 +1,5 @@
 package com.lexflow.pocket.check
 
-import android.content.ContentResolver
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lexflow.pocket.Graph
@@ -67,14 +66,14 @@ class CheckViewModel(private val graph: Graph) : ViewModel() {
     private var incoming = Incoming()
     private var started = false
 
-    fun start(incoming: Incoming, resolver: ContentResolver) {
+    fun start(incoming: Incoming) {
         if (started) return
         started = true
         this.incoming = incoming
         viewModelScope.launch {
             val specimens =
                 try {
-                    if (incoming.sampled) listOfNotNull(graph.takeSample()) else incoming.specimens(resolver)
+                    if (incoming.sampled) listOfNotNull(graph.takeSample()) else incoming.specimens(graph.context)
                 } catch (unreadable: IOException) {
                     return@launch state.update { it.copy(problem = unreadable.message) }
                 }
@@ -112,6 +111,10 @@ class CheckViewModel(private val graph: Graph) : ViewModel() {
     fun show(index: Int) = state.update { it.copy(showing = index) }
 
     fun heard(ploy: Ploy, on: Boolean) = state.update { it.copy(heard = if (on) it.heard + ploy else it.heard - ploy) }
+
+    /** 听写有错字，用户改好以后，提醒和材料都按改好的来。 */
+    fun correct(words: String) =
+        state.update { view -> view.copy(items = view.items.mapIndexed { index, item -> if (index == view.showing) item.copy(examined = item.examined?.corrected(words)) else item }) }
 
     fun follow(matter: Matter) {
         viewModelScope.launch {

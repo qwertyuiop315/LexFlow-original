@@ -59,19 +59,20 @@ test("图片不提抽帧和时间", () => {
 
 const voiceRun = (summary, segments) => ({ id: "run-2", state: "complete", result_sha256: "00ff", model: { name: "丙", revision: "9876543210" }, summary, segments });
 
-test("声音：说话声不够就不判断，跳过的写明原因", () => {
+test("声音：分数再高也不参与结论，跳过的写明原因", () => {
   const quiet = voiceFinding(voiceRun(
     { band: "insufficient", median: null, high: 0, low: 0, uncertain: 0, coverage: 0.25 },
     [{ start: 0, end: 4, score: null, excluded_reason: "可识别语音不足" }],
   ));
-  assert.equal(quiet.reading, "unsure");
+  assert.equal(quiet.reading, null);
   assert.match(quiet.card.observation, /只有 25% 的时间能打分/);
   assert.equal(quiet.card.details[0], "0:00 到 0:04，没有打分，可识别语音不足");
   const synthetic = voiceFinding(voiceRun(
     { band: "high", median: 0.93, high: 1, low: 0, uncertain: 0, coverage: 1 },
     [{ start: 0, end: 4, score: 0.93, excluded_reason: "" }],
   ));
-  assert.equal(synthetic.reading, "high");
+  assert.equal(synthetic.reading, null);
+  assert.match(synthetic.card.limit, /真人录音/);
 });
 
 const signal = (changes) => ({ source: "xmp", kind: "declaration", field: "XMP.DigitalSourceType", description: "trainedAlgorithmicMedia", validation: "unknown", ingredient: false, ...changes });

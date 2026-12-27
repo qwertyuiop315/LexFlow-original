@@ -56,13 +56,17 @@ export function pictureFinding(run: PictureRun): Finding {
   };
 }
 
-/** 声音：约 4 秒听一段。能听清的说话声太少，就不下判断。 */
+/**
+ * 声音：分数只列出来，不拿它下结论。
+ *
+ * 拿 30 段公开的真人录音试过，22 段也得了 0.8 分以上，和合成语音分不开，见 evaluation/inspect。
+ */
 export function voiceFinding(run: VoiceRun): Finding {
   const { band, median, high, low, coverage = 0 } = run.summary!;
   const segments = run.segments ?? [];
   const scored = segments.filter(({ score }) => score !== null).length;
   return {
-    reading: READINGS[band] ?? "unsure",
+    reading: null,
     engine: [named(run.model)],
     run: run.id,
     card: {
@@ -71,12 +75,8 @@ export function voiceFinding(run: VoiceRun): Finding {
       observation: band === "insufficient" || median === null
         ? `每 4 秒左右听一段，只有 ${Math.round(coverage * 100)}% 的时间能打分，其余听不清有人说话。`
         : `每 4 秒左右听一段，给 ${scored} 段打了分，中位数是 ${points(median)}，${high} 段在 0.8 分以上，${low} 段在 0.2 分以下。${SCALE} 合成或变声。`,
-      support: {
-        high: "声音里有和合成、变声录音相似的痕迹，可以作为进一步核实的理由。",
-        low: "没听出合成或变声的痕迹。这不等于是本人说的：新的仿声工具，它可能听不出来。",
-        insufficient: "能听清的说话声不够，支持不了任何判断。",
-      }[band] ?? "有的段高，有的段低，支持不了任何一边。可以先听分数高的那几段。",
-      limit: "这是模型给的分数，不是概率。它是用英文合成语音训练的，对中文、电话录音和转发压缩过的声音没有充分验证。不能单独说明是 AI 仿声，也听不出说话的是谁。",
+      support: "支持不了任何一边，不参与结论。可以按分数挑几段，请人对着本人的录音听。",
+      limit: "我们拿 30 段真人录音试过，22 段也得了 0.8 分以上。开头有没有一段安静，就能让分数差出很多。真要证明是仿声，请找司法鉴定机构比对声音。",
       details: [
         ...segments.map(({ start, end, score, excluded_reason }) => `${clock(start)} 到 ${clock(end)}，${score === null ? `没有打分，${excluded_reason}` : points(score)}`),
         ...record(run),

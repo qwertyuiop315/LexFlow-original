@@ -169,7 +169,7 @@ fun TrustScreen(settings: Settings, photos: Access?, checked: String?, actions: 
                 if (settings.cloudAssist) ServerField(settings, actions)
             }
             Section("看屏幕上的内容") {
-                Hint("不能分享的视频、直播，下拉快捷开关点「看看这个」，取几秒画面和声音。每次系统都会问你同不同意，取完就停，应用记不住这个许可")
+                Hint("不能分享的视频、直播，下拉快捷开关点「看看这个」，取几秒画面和声音，声音只用来听写说了什么。每次系统都会问你同不同意，取完就停，应用记不住这个许可")
                 AddTileButton()
             }
             Section("离开过手机的内容") {

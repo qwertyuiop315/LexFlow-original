@@ -75,7 +75,7 @@
     "article": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "label", "plain"],
+      "required": ["id", "label", "plain", "asked"],
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z0-9]+-[1-9][0-9]*(-[1-9])?$" },
         "label": { "$ref": "#/$defs/label" },
@@ -89,6 +89,14 @@
           "minLength": 10,
           "maxLength": 180,
           "description": "帮助理解的说明，不是法律原文；不能漏掉原文里的限制条件"
+        },
+        "asked": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 4, "maxLength": 24 },
+          "description": "普通人碰到这件事会怎么问，只用来找条文，不给用户看"
         }
       }
     }

@@ -95,9 +95,8 @@ class OutboundTest {
             val aliases = AliasBook()
             val text = aliases.mask("林小雨的脸被拿去卖货", listOf("林小雨"))
             server.enqueue(MockResponse.Builder().body("""{"phone_token":"t1"}""").build())
-            server.enqueue(MockResponse.Builder().code(204).build())
             val desk = HandoffDesk(http, NoteStore(database.notes(), box), runner) { now }
-            val ticket = checkNotNull(desk.deliver(approve(ExternalAction.HandOff(text, text, "电脑", listOf("e1"))), pairing, "m1", aliases) { "原文件 $it".toByteArray() })
+            val ticket = checkNotNull(desk.deliver(approve(ExternalAction.HandOff(text, text, "电脑", listOf("e1", "e2"))), pairing, "m1", aliases))
 
             val delivered = Json.parseToJsonElement(server.takeRequest().body!!.utf8()).jsonObject
             assertFalse("卖货" in delivered.toString() || "小雨" in delivered.toString())
@@ -105,14 +104,25 @@ class OutboundTest {
             val sealed = Json.decodeFromJsonElement(Sealed.serializer(), delivered.getValue("sealed"))
             assertEquals(text, String(channel.open(Direction.TO_DESKTOP, sealed)))
             assertEquals(channel.checkCode, ticket.checkCode)
+            assertThrows("没比对核对码，原文件不传", IllegalStateException::class.java) { runBlocking { desk.sendFiles(ticket) { ByteArray(1) } } }
+            assertEquals(1, server.requestCount)
+            desk.matched(ticket)
+            // 第一份传到了，第二份断在半路：记住还差哪份，下次只传那一份。
+            server.enqueue(MockResponse.Builder().code(204).build())
+            server.enqueue(MockResponse.Builder().code(503).build())
+            assertThrows(ServerException::class.java) { runBlocking { desk.sendFiles(checkNotNull(desk.ticket("m1"))) { "原文件 $it".toByteArray() } } }
+            assertEquals(listOf("e2"), checkNotNull(desk.ticket("m1")).unsent)
+            server.enqueue(MockResponse.Builder().code(204).build())
+            assertEquals(emptyList<String>(), desk.sendFiles(checkNotNull(desk.ticket("m1"))) { "原文件 $it".toByteArray() }.unsent)
             val upload = server.takeRequest()
+            assertEquals(listOf("e2", "e2"), List(2) { server.takeRequest().target.substringAfterLast('/') })
             assertTrue(upload.target, upload.target.endsWith("/files/e1"))
             val content = upload.body!!.toByteArray()
             assertArrayEquals("和电脑端用同一把钥匙加密", channel.sealFile("e1", "原文件 e1".toByteArray(), nonce = content.copyOf(12)), content)
 
             val advice = channel.seal(Direction.TO_PHONE, """{"comment":"请【自然人_001】先通知平台"}""".toByteArray())
             server.enqueue(MockResponse.Builder().body("""{"advice":[${Json.encodeToString(Sealed.serializer(), advice)}]}""").build())
-            assertEquals("请林小雨先通知平台", desk.collect(desk.matched(ticket)).advice.single().comment)
+            assertEquals("请林小雨先通知平台", desk.collect(checkNotNull(desk.ticket("m1"))).advice.single().comment)
             assertEquals("Bearer t1", server.takeRequest().headers["Authorization"])
 
             // 第二条到了，只接在后面；手机上一直留着，对方先结束了也看得到。
@@ -128,7 +138,7 @@ class OutboundTest {
     private suspend fun HandoffDesk.handOver(matter: String): HandoffTicket {
         val desktop = SealedChannel.encode(SealedChannel.newKeyPair().public)
         server.enqueue(MockResponse.Builder().body("""{"phone_token":"t1"}""").build())
-        return checkNotNull(deliver(approve(ExternalAction.HandOff("一件事", "一件事", "电脑")), Pairing(address, "s-0123456789abcdef", desktop, now.plusSeconds(300)), matter, AliasBook()) { error("没有要传的原文件") })
+        return checkNotNull(deliver(approve(ExternalAction.HandOff("一件事", "一件事", "电脑")), Pairing(address, "s-0123456789abcdef", desktop, now.plusSeconds(300)), matter, AliasBook()))
     }
 
     @Test

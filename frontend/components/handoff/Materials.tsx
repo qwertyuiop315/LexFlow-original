@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useConfirmation } from "@/components/ConfirmationProvider";
 import { checkUp, readiness, type Readiness } from "@/lib/deep-review";
 import type { Material, Review } from "@/lib/handoff-packet";
-import { addRun } from "@/lib/handoff-store";
 import { conclude } from "@/lib/review-rules";
 import { MaterialCard } from "./MaterialCard";
 import type { ReviewDraft, Working } from "./useHandoff";
@@ -34,7 +33,7 @@ export function Materials({ working, reviews, returned, requests, onReview, onRe
     })) return;
     const report = (now: string) => setRunning({ id, now });
     report("正在准备");
-    const checkup = await checkUp(media, file, ready, { onProgress: report, onSaved: (run) => void addRun(working.handoff.session, run) });
+    const checkup = await checkUp(media, file, ready, { handoff: working.handoff.session, onProgress: report });
     const verdict = conclude(checkup.findings.flatMap(({ reading }) => reading ?? []));
     onReview(id, { ...checkup, sha256, suggested: verdict, verdict, note: "", chosen: [] });
     setRunning(null);

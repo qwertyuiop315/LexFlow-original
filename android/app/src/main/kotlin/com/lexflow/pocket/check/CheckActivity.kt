@@ -35,7 +35,7 @@ class CheckActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val incoming = Incoming.from(this)
         if (incoming.sampled) graph.notifier.clearSampled()
-        model.start(incoming, contentResolver)
+        model.start(incoming)
         incoming.matter?.let { DirectShare.used(this, it) }
         setContent { PocketTheme { Content() } }
     }
@@ -53,6 +53,7 @@ class CheckActivity : ComponentActivity() {
                 close = ::finish,
                 show = model::show,
                 heard = model::heard,
+                correct = model::correct,
                 pursue = model::pursue,
                 follow = model::follow,
                 edit = model::edit,

@@ -30,6 +30,9 @@ data class LabelReading(override val verdict: Verdict, override val cards: List<
  */
 object LabelReader {
     private const val LONGEST = 26
+
+    /** 「人工智能生成内容」这样光秃秃的一句，不会比这更长。 */
+    private const val SHORTEST_LABEL = 9
     private const val AI = """(?:A[Il1|]|人工智能|AIGC)"""
     private const val MADE = """(?:生成|合成|创作|制作|generated|made)"""
     private val LABEL = Regex("$AI.{0,8}$MADE|$MADE.{0,6}$AI|(?:made|created|generated)\\s*(?:with|by)\\s*AI", RegexOption.IGNORE_CASE)
@@ -48,12 +51,31 @@ object LabelReader {
     /** 长段文字里，只有说自己的那一句才算，如「本文由 AI 生成」。 */
     private val SENTENCE = Regex("""[^。！？!?；;]+[！？!?]?""")
     private val SELF =
-        Regex("""^\W*(?:(?:注|声明|提示|说明)\s*[:：]\s*)?(?:(?:本|以上|该|此|全)\s*(?:篇|段|条)?\s*(?:文|内容|回答|回复|稿|作品|图|视频|音频|材料|报告)|内容(?:由|为))""")
+        Regex("""^\W*(?:(?:注|声明|提示|说明)\s*[:：]\s*)?(?:(?:本|以上|以下|该|此|全)\s*(?:篇|段|条)?\s*(?:文|内容|回答|回复|稿|作品|图|视频|音频|材料|报告)|内容(?:由|为))""")
     private val TOOL = Regex("""^\W*(?:即梦|可灵|豆包|海螺|通义万相|文心一格|清影|Vidu|Sora|Kling|Dreamina)\s*(?:$AI)?\W*$""", RegexOption.IGNORE_CASE)
 
     /** 读一段文字。整行就是提示的照样认，长行里再逐句找。 */
     fun read(words: String): LabelReading? =
         read(words.lines().flatMap { line -> if (line.trim().length <= LONGEST) listOf(line) else SENTENCE.findAll(line).map { it.value }.filter(SELF::containsMatchIn).toList() }.map { SeenText(it) })
+
+    /**
+     * 录音里念出来的提示，标准也认，如「本音频由人工智能生成」。
+     *
+     * 说话时随口也会提到 AI 生成，所以除了很短的一句，只认说的是这份内容自己。
+     */
+    fun heard(words: String): LabelReading? {
+        val found = words.lines().filter { (it.length <= SHORTEST_LABEL || SELF.containsMatchIn(it)) && LABEL.containsMatchIn(it) && !TALK.containsMatchIn(it) && !UNSURE.containsMatchIn(it) }
+        if (found.isEmpty()) return null
+        val card =
+            EvidenceCard(
+                id = "spoken-label",
+                basis = Basis.VISIBLE,
+                observation = "录音里说「${found.first()}」。",
+                support = "录音里说明了是 AI 生成。国家标准允许用语音做提示，这句的说法也符合。",
+                limit = "这句话是手机听写的，请放一遍录音，核对原话和是谁说的。",
+            )
+        return LabelReading(Verdict.DECLARED, listOf(card))
+    }
 
     fun read(lines: List<SeenText>): LabelReading? {
         val labels = lines.filter { it.text.trim().length <= LONGEST && LABEL.containsMatchIn(it.text) && !TALK.containsMatchIn(it.text.replace(ADVICE, "")) }

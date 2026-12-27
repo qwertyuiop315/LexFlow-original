@@ -27,7 +27,7 @@ class SpeedOnPhoneTest : PhoneTest() {
     }
 
     private companion object {
-        /** 模拟器比真机慢得多，这里只防止突然慢好几倍。真机的目标是 3 秒以内。 */
+        /** 模拟器比真机慢得多，这里只防止突然慢好几倍。真机的目标是 5 秒以内。 */
         const val SLOWEST = 20_000L
         val PRETTY = Json { prettyPrint = true }
     }

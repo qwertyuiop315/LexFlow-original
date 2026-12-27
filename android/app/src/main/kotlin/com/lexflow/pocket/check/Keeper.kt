@@ -48,6 +48,7 @@ class Keeper(private val resolver: ContentResolver, private val files: EvidenceF
             val file =
                 when {
                     specimen.words != null -> files.save(specimen.words.orEmpty().toByteArray())
+                    specimen.sample != null -> files.save(checkNotNull(specimen.sample).picture)
                     specimen.bytes > LARGEST -> null
                     else -> resolver.openInputStream(checkNotNull(specimen.file))?.use { files.save(it, digest) }
                 }

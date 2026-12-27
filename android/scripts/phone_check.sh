@@ -66,7 +66,7 @@ adb pull "$reports/." "$out" >/dev/null
   echo "- 测试：$(grep -E '^(OK|FAILURES|Tests run)' "$out/tests.txt" | tail -1)"
   echo "- 冷启动中位数：$(sed -n '5p' "$out/cold-start.txt") 毫秒"
   echo "- 刚打开时占用内存：$(awk '/^ *TOTAL +[0-9]/{print $2; exit}' "$out/meminfo.txt") KB"
-  echo "- 从留底到了结的联网流量（系统统计）：$(cat "$out/flow-traffic.txt")"
+  echo "- 从送检到了结的联网流量（系统统计）：$(cat "$out/flow-traffic.txt")"
   echo '- 性能自检：'
   echo
   echo '```json'

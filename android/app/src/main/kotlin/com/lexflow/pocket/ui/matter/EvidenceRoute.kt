@@ -38,6 +38,7 @@ import com.lexflow.pocket.matter.Finding
 import com.lexflow.pocket.matter.MatterEvent
 import com.lexflow.pocket.matter.Phase
 import com.lexflow.pocket.matter.readable
+import com.lexflow.pocket.model.Arrival
 import com.lexflow.pocket.model.Media
 import com.lexflow.pocket.platform.actions.ResultCard
 import com.lexflow.pocket.ui.Frame
@@ -173,7 +174,8 @@ private fun Preview(evidence: Evidence, opened: OpenedFile?, playing: File?, onP
             )
         picture != null -> Image(picture, evidence.title, Modifier.fillMaxWidth().clip(Look.shapes.medium), contentScale = ContentScale.FillWidth)
     }
-    if (playing == null && evidence.file != null && (media == Media.VIDEO || media == Media.AUDIO)) {
+    // 屏幕取样只存了其中一帧的图，没有可以播放的文件。
+    if (playing == null && evidence.file != null && evidence.arrival != Arrival.SCREEN && (media == Media.VIDEO || media == Media.AUDIO)) {
         SecondaryButton(if (media == Media.VIDEO) "播放原视频" else "播放录音", icon = if (media == Media.VIDEO) R.drawable.ic_video else R.drawable.ic_sound, onClick = onPlay)
     }
 }

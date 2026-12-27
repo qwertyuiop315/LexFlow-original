@@ -8,7 +8,6 @@ import com.lexflow.pocket.inspect.Reading
 import com.lexflow.pocket.inspect.SeenText
 import com.lexflow.pocket.inspect.file.FileMarks
 import com.lexflow.pocket.inspect.model.SpokenReading
-import com.lexflow.pocket.language.PloyReader
 import com.lexflow.pocket.matter.sha256
 import com.lexflow.pocket.model.Basis
 import com.lexflow.pocket.model.EvidenceCard
@@ -44,20 +43,6 @@ enum class StepState { WAITING, WORKING, DONE, FAILED }
 /** 界面上逐条亮起来的一步。[note] 是这一步看到了什么，或者为什么没看成，[millis] 是用了多久。 */
 data class Step(val stage: Stage, val state: StepState = StepState.WAITING, val note: String? = null, val millis: Long = 0)
 
-/** 一份内容鉴别完的全部结果，还没有存。 */
-class Examined(
-    val specimen: Specimen,
-    val sha256: String,
-    val inspection: Inspection,
-    /** 画面上认出来的字，加上录音里听出来的话。 */
-    val text: String?,
-    val screens: ReadScreens?,
-    /** 列表里显示的小图。 */
-    val preview: ByteArray?,
-    /** 文件自己记着的拍摄或截图时间。 */
-    val takenAt: LocalDateTime?,
-)
-
 /** 把一份内容从头到尾看一遍。全程在手机上完成，不联网；哪一步没看成就写明原因，别的照样看。 */
 class Inspector(private val context: Context, private val reader: OnDeviceReader, private val clock: Clock) {
     suspend fun inspect(specimen: Specimen, onStep: (List<Step>) -> Unit = {}): Examined = withContext(Dispatchers.Default) { Examination(specimen, onStep).run() }
@@ -78,8 +63,8 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
             val seen = step(Stage.WORDS, { it.note }) { words(frames.orEmpty()) }
             if (frames != null) step(Stage.PICTURE, ::brief) { if (seen?.screens?.isChat == true) ChatScreen else picture(frames) }
             val spoken = step(Stage.SOUND, ::brief) { sound() }
+            spoken?.let { LabelReader.heard(it.text) }?.let(readings::add)
             if (Stage.WRITING.runs) step(Stage.WRITING, ::brief) { if (OnlyLink in readings) null else reader.writing(specimen.words.orEmpty()).also { used("writing") } }
-            val text = listOfNotNull(seen?.text, spoken?.text).filter { it.isNotEmpty() }.joinToString("\n").ifEmpty { null }
             val judgement = Judge.decide(readings, specimen.arrival)
             val inspection =
                 Inspection(
@@ -87,12 +72,12 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
                     arrival = specimen.arrival,
                     verdict = judgement.verdict,
                     cards = judgement.cards,
-                    signs = text?.let(PloyReader::read).orEmpty(),
+                    signs = Examined.signs(seen?.told, spoken),
                     engine = engine,
                     at = at,
                     millis = (System.nanoTime() - started) / NANOS,
                 )
-            return Examined(specimen, digest, inspection, text, seen?.screens, frames?.let { Images.thumbnail(it[it.size / 2].image) }, takenAt)
+            return Examined(specimen, digest, inspection, seen?.text, seen?.told, spoken, seen?.screens, frames?.let { Images.thumbnail(it[it.size / 2].image) }, takenAt)
         }
 
         /** 做一步，把进展告诉界面。读不了的写成一张卡片，免得用户以为看过了。 */
@@ -130,7 +115,7 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
         }
 
         private fun fingerprint(): String {
-            val file = specimen.file ?: return sha256(specimen.words.orEmpty().toByteArray())
+            val file = specimen.file ?: return sha256(specimen.sample?.picture ?: specimen.words.orEmpty().toByteArray())
             val hash = MessageDigest.getInstance("SHA-256")
             val input = context.contentResolver.openInputStream(file) ?: throw UnreadableImage("读不到这份内容，可能已经被删除")
             input.use {
@@ -146,7 +131,7 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
 
         private fun marks(): Reading? {
             // 屏幕取样的图是我们自己存的，里面不会有原来的标识。
-            val file = specimen.file?.takeIf { specimen.sample == null } ?: return null
+            val file = specimen.file ?: return null
             return UriSource(context.contentResolver, file).use { FileMarks.read(it, specimen.arrival.original) }
         }
 
@@ -182,8 +167,7 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
             used("recognition")
             val lines = read.zip(screens.screens).flatMap { (frame, screen) -> screen.lines.map { SeenText.of(it.text, it.box, frame.image.width, frame.image.height, frame.seconds) } }
             val label = LabelReader.read(lines)?.also(readings::add)
-            val text = lines.map { it.text }.distinct().joinToString("\n")
-            return Seen(text, screens, label?.cards?.first()?.observation ?: if (text.isEmpty()) "画面上没有字" else "认出 ${text.lines().size} 行字，没有这样的提示")
+            return Seen(screens.text, screens, label?.cards?.first()?.observation ?: if (lines.isEmpty()) "画面上没有字" else "认出 ${lines.distinctBy { it.text }.size} 行字，没有这样的提示")
         }
 
         private suspend fun picture(frames: List<Frame>): Reading = reader.picture(frames).also { used("picture") }
@@ -195,7 +179,10 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
         }
     }
 
-    private class Seen(val text: String, val screens: ReadScreens?, val note: String?)
+    private class Seen(val text: String, val screens: ReadScreens?, val note: String?) {
+        /** 找骗局话术只看别人说的话。 */
+        val told: String get() = screens?.told ?: text
+    }
 
     /** 这一步没看成。如实写出来，不影响别的依据。 */
     private class Unread(stage: Stage, reason: String) : Reading {

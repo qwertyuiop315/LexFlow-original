@@ -309,7 +309,7 @@ async function installContentVerificationFixture(page: Page) {
     uploads.push(audio ? "audio" : "image");
     const base = { id, filename: file.name, created: now, state: "complete", source_sha256: createHash("sha256").update(file.buffer).digest("hex"), result_sha256: digest, processing_ms: 12, model, reviews: [] };
     runs.set(id, audio ? { ...base, kind: "audio", duration: 2,
-      summary: { title: "检出 AI 语音线索", band: "high", median: .912, high: 1, low: 1, uncertain: 0, excluded: 0, coverage: 1 },
+      summary: { title: "分数偏高，不能当作线索", band: "high", median: .912, high: 1, low: 1, uncertain: 0, excluded: 0, coverage: 1 },
       segments: [[0, 1, .912, "high"], [1, 2, .104, "low"]].map(([start, end, score, band]) => ({ start, end, score, band, speech_fraction: 1, rms_dbfs: -20, clipping_fraction: 0, excluded_reason: "", repeated_padding: false, pcm_sha256: digest })),
     } : { ...base, kind: "image", engine: "general", complete: true, duration: 0,
       sampling: { requested: 1, strategy: "single_image", preview_sha256: digest, preview_is_derived: false },
@@ -445,7 +445,7 @@ test("AI content verification exposes video, identity and audio workbenches", as
   await page.getByRole("button", { name: "开始本地检测" }).click();
   const audioReport = page.getByRole("complementary", { name: "音频检测报告" });
   await expect(audioReport).toHaveAttribute("data-result-ready", "true");
-  await expect(audioReport.getByRole("heading", { name: "检出 AI 语音线索" })).toBeVisible();
+  await expect(audioReport.getByRole("heading", { name: "分数偏高，不能当作线索" })).toBeVisible();
   await expect(audioReport.locator(".ev-score")).toContainText("0.912");
   await expect(page.getByRole("group", { name: "分段检测线索" }).getByRole("button")).toHaveCount(2);
   const audioDownload = page.waitForEvent("download");
