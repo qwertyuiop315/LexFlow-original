@@ -66,3 +66,6 @@ internal fun Story.withEvidence() = apply {
 internal fun reply(act: SpeechAct, text: String, on: LocalDate, id: String = "r-$on") = MatterEvent.ReplyReceived(Reply(id, text, act, on))
 
 internal fun acted(option: String, on: LocalDate, wait: Int = 3) = MatterEvent.ActionTaken(option, on, "微信", waitUntil = on.plusDays(wait.toLong()))
+
+/** 照剧本办一步，等几天、算不算找过对方都由剧本定。 */
+internal fun Story.takes(option: String, on: LocalDate) = add(PACK.playbook(matter.playbook)!!.option(option)!!.taken(on, "测试"))

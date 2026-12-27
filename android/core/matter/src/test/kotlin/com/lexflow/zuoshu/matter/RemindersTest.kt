@@ -1,5 +1,6 @@
 package com.lexflow.zuoshu.matter
 
+import com.lexflow.zuoshu.knowledge.StartPoint
 import com.lexflow.zuoshu.model.Money
 import com.lexflow.zuoshu.model.SpeechAct
 import org.junit.Assert.assertEquals
@@ -24,6 +25,24 @@ class RemindersTest {
         assertEquals(DUE.plusDays(4).atTime(10, 0), plan(story).first { it.kind == ReminderKind.NO_REPLY }.at)
         assertTrue(plan(story).none { it.kind == ReminderKind.DUE })
         assertTrue(plan(story.add(reply(SpeechAct.DELAY, "再等等", DUE.plusDays(2)))).none { it.kind == ReminderKind.NO_REPLY })
+    }
+
+    @Test
+    fun `投诉之后问的是有没有结果，不是对方回没回`() {
+        val sent = DUE.plusDays(20)
+        val story = rentStory().add(MatterEvent.PursuitStarted).takes("housing-complaint", sent)
+        val asked = ReminderPlan.of(story.assess(sent)).first { it.kind == ReminderKind.NO_REPLY }
+        assertEquals("「向当地房产管理部门反映」有结果了吗？", asked.title)
+        assertEquals(sent.plusDays(10).atTime(10, 0), asked.at)
+        assertTrue("只是打电话咨询，不用等谁", ReminderPlan.of(rentStory().add(MatterEvent.PursuitStarted).takes("legal-advice", sent).assess(sent)).none { it.kind == ReminderKind.NO_REPLY })
+    }
+
+    @Test
+    fun `期限本身只有几天的，不提醒起算以前的日子`() {
+        val story = Story(MatterEvent.Opened("退款", "某某旗舰店", "refund"), MatterEvent.PromiseRecorded(promise()))
+            .add(MatterEvent.PursuitStarted).add(MatterEvent.DateNoted(StartPoint.RECEIVED_DATE, DUE))
+        val days = ReminderPlan.of(story.assess(DUE)).filter { it.kind == ReminderKind.DEADLINE && "七天" in it.title }.map { it.at.toLocalDate() }
+        assertEquals(listOf(DUE.plusDays(6)), days)
     }
 
     @Test

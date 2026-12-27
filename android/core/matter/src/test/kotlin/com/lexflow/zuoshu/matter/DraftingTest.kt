@@ -1,9 +1,11 @@
 package com.lexflow.zuoshu.matter
 
 import com.lexflow.zuoshu.knowledge.DraftForm
+import com.lexflow.zuoshu.knowledge.EvidenceKind
 import com.lexflow.zuoshu.knowledge.Tone
 import com.lexflow.zuoshu.model.Money
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -50,6 +52,40 @@ class DraftingTest {
         val draft = drafting.compose(document, rentStory().matter, Tone.FIRM, today)
         assertTrue(draft.laws.isNotEmpty() && draft.laws.all { PACK.article(it) != null })
         assertTrue(drafting.compose(RENT.draft("remind")!!, rentStory().matter, Tone.GENTLE, today).laws.isEmpty())
+    }
+
+    @Test
+    fun `文书只列支撑要求的法条，不列办手续的规定`() {
+        PACK.playbooks.forEach { book ->
+            val story = Story(MatterEvent.Opened(book.subject, "对方", book.id), MatterEvent.PromiseRecorded(promise()))
+            book.drafts.filter { it.form == DraftForm.DOCUMENT }.forEach { template ->
+                val draft = Drafting(PACK, book).compose(template, story.matter, Tone.FIRM, today, positions = book.positions)
+                assertEquals("${book.id}/${template.id}", book.positions.flatMap { it.laws }.toSet(), draft.laws.toSet())
+            }
+        }
+    }
+
+    @Test
+    fun `事情发生的地方和自己的住址各填各的`() {
+        val notice = RENT.draft("written-notice")!!
+        val lawsuit = RENT.draft("lawsuit")!!
+        val story = rentStory().add(MatterEvent.PlaceNoted("示例路 1 号 301 室"))
+        val me = Author("我", "电话见聊天", "学苑路 5 号")
+        assertTrue(Drafting.needsPlace(notice))
+        assertTrue("示例路1号301室" in drafting.compose(notice, story.matter, Tone.FIRM, today, me).text)
+        val text = drafting.compose(lawsuit, story.matter, Tone.FIRM, today, me).text
+        assertTrue(text, "学苑路" in text && "示例路" in text)
+        assertTrue("没填就留空，不拿别的地址顶上", "＿＿＿＿" in drafting.compose(lawsuit, rentStory().matter, Tone.FIRM, today).text)
+    }
+
+    @Test
+    fun `从合同里认出房屋地址，双方自己的住址不算`() {
+        fun found(text: String) = PlaceFinder.find(rentStory().add(MatterEvent.EvidenceAdded(Evidence("e1", "房屋租赁合同", EvidenceKind.PHOTO, "相册", text = text))).matter)
+        val contract = "甲方（出租方）住址：示例市甲路 9 号\n一、房屋坐落：示例市示例区示例路 1 号 2 单元 301 室。\n二、租期"
+        assertEquals(FoundPlace("示例市示例区示例路 1 号 2 单元 301 室", "房屋租赁合同"), found(contract))
+        assertEquals("示例区创业路 8 号二楼", found("工作地点：示例区创业路 8 号二楼，每天四小时")?.place)
+        assertNull("只有双方的住址", found("甲方住址：示例市甲路 9 号\n乙方住址：示例市乙路 3 号"))
+        assertNull("说的不是具体地方", found("工作地点：由甲方根据需要统一安排"))
     }
 
     @Test

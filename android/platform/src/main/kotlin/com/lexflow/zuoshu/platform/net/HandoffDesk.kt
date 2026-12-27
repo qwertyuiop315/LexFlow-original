@@ -9,6 +9,7 @@ import com.lexflow.zuoshu.handoff.SealedChannel
 import com.lexflow.zuoshu.handoff.ServerAddress
 import com.lexflow.zuoshu.handoff.restored
 import com.lexflow.zuoshu.matter.Approval
+import com.lexflow.zuoshu.matter.ExternalAction
 import com.lexflow.zuoshu.model.Timestamp
 import com.lexflow.zuoshu.platform.actions.ActionRunner
 import com.lexflow.zuoshu.platform.storage.NoteStore
@@ -55,10 +56,11 @@ class HandoffDesk(
     /** 发出已经确认过的材料。凭证失效时返回空。 */
     suspend fun deliver(approval: Approval, pairing: Pairing, matter: String, aliases: AliasBook): HandoffTicket? =
         runner.perform(approval) { action ->
+            val payload = (action as ExternalAction.HandOff).payload
             val keys = SealedChannel.newKeyPair()
             val channel = SealedChannel.onPhone(pairing.session, keys, pairing.desktopKey)
             val phoneKey = SealedChannel.encode(keys.public)
-            val delivery = Delivery(phoneKey, channel.seal(Direction.TO_DESKTOP, action.content.toByteArray()))
+            val delivery = Delivery(phoneKey, channel.seal(Direction.TO_DESKTOP, payload.toByteArray()))
             val receipt = http.put(pairing.server, "/pocket/handoffs/${pairing.session}/case", PURPOSE, Delivery.serializer() to delivery, Receipt.serializer())
             HandoffTicket(
                 matter = matter,

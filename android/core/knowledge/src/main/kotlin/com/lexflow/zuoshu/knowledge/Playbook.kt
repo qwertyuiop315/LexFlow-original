@@ -12,6 +12,8 @@ data class Playbook(
     val summary: String,
     val subject: String,
     val counterparty: String,
+    /** 文书里要写的地点在这类事里指什么，如「房屋地址」。用不到的为空。 */
+    val place: String? = null,
     val keywords: List<Keyword>,
     @SerialName("promise_examples") val promiseExamples: List<String> = emptyList(),
     val questions: List<Question> = emptyList(),
@@ -114,7 +116,13 @@ data class ActionOption(
     val pros: List<String> = emptyList(),
     val cons: List<String> = emptyList(),
     val fit: List<FitRule> = emptyList(),
-)
+) {
+    /** 直接找对方说的。咨询、投诉、调解、起诉找的是别人，不能算「催过对方」。 */
+    val direct: Boolean get() = channel == null && action in setOf(ActionKind.MESSAGE, ActionKind.DOCUMENT, ActionKind.CALL)
+
+    /** 赶在某个期限前办了它，就不算过期，如七天退货的期限前在平台提交申请。 */
+    fun meets(limit: TimeLimit): Boolean = fit.any { it.score > 0 && it.`when`.limit == limit.id }
+}
 
 @Serializable
 enum class ActionKind {
@@ -149,11 +157,13 @@ data class TimeLimit(
 
 @Serializable
 enum class StartPoint(val label: String) {
-    @SerialName("due_date") DUE_DATE("约定的兑现日"),
+    @SerialName("due_date") DUE_DATE("说好的日子"),
 
-    @SerialName("purchase_date") PURCHASE_DATE("购买日"),
+    @SerialName("purchase_date") PURCHASE_DATE("付款那天"),
 
-    @SerialName("end_date") END_DATE("结束日"),
+    @SerialName("received_date") RECEIVED_DATE("签收那天"),
+
+    @SerialName("end_date") END_DATE("不干了那天"),
 
     @SerialName("aware_date") AWARE_DATE("知道权益受损那天"),
 }

@@ -1,5 +1,6 @@
 package com.lexflow.zuoshu.matter
 
+import com.lexflow.zuoshu.knowledge.StartPoint
 import com.lexflow.zuoshu.model.Money
 import com.lexflow.zuoshu.model.SpeechAct
 import java.time.LocalDate
@@ -52,8 +53,18 @@ class MatterFlowTest {
         val sent = DUE.plusDays(1)
         val story = rentStory().add(MatterEvent.PursuitStarted).add(acted("remind", sent))
         val waiting = story.assess(sent.plusDays(1))
-        assertTrue("${waiting.next}", waiting.next is NextStep.WaitForReply || waiting.next is NextStep.SaveEvidence)
+        assertTrue("${waiting.next}", waiting.next is NextStep.WaitForReply)
         assertEquals(8, story.assess(sent.plusDays(8)).situation.silentDays)
+    }
+
+    @Test
+    fun `容易丢的材料一直提醒到存下或者说明拿不到`() {
+        val story = rentStory()
+        val soon = checkNotNull(story.assess(START).saveSoon)
+        assertTrue(soon.because, soon.because == soon.slot.perishable)
+        val next = story.add(MatterEvent.SlotSkipped(soon.element.id, soon.slot.id)).assess(START).saveSoon
+        assertTrue("说过拿不到的不再提", next?.slot?.id != soon.slot.id)
+        assertNull("了结了就不提了", story.add(MatterEvent.Settled(Outcome.KEPT, DUE)).assess(DUE).saveSoon)
     }
 
     @Test
@@ -79,6 +90,64 @@ class MatterFlowTest {
         val later = Deadlines.of(RENT, story.add(acted("remind", DUE.plusDays(20))).matter, DUE.plusDays(20)).first { it.limit.id == limited.id }
         assertEquals(DUE.plusDays(20).plusYears(3), later.endsOn)
         assertTrue(later.because, "你催过" in later.because)
+    }
+
+    @Test
+    fun `打电话咨询不算催过对方，也不算应对了回复`() {
+        val today = DUE.plusDays(1)
+        val story = rentStory().add(MatterEvent.PursuitStarted).add(reply(SpeechAct.DENY, "没有押金这回事", today)).takes("legal-advice", today)
+        assertTrue("对方的回复还等着应对", story.assess(today).next is NextStep.AnswerReply)
+        assertNull("没有直接找过对方", story.assess(today.plusDays(9)).situation.silentDays)
+        val limit = Deadlines.of(RENT, story.matter, today).first { it.limit.id == "limitation" }
+        assertTrue("咨询不会让期限重新算：${limit.because}", "你催过" !in limit.because)
+    }
+
+    @Test
+    fun `咨询完了，原来等的那一步还接着等`() {
+        val sent = DUE.plusDays(1)
+        val story = rentStory().add(MatterEvent.PursuitStarted).takes("written-notice", sent).takes("legal-advice", sent.plusDays(1))
+        val next = story.assess(sent.plusDays(2)).next as NextStep.WaitForReply
+        assertEquals("written-notice", next.action.option)
+        assertTrue(next.action.direct)
+    }
+
+    @Test
+    fun `能办的都办过、没有合适的办法时先等结果`() {
+        val today = DUE.plusDays(80)
+        val story = rentStory().add(MatterEvent.PursuitStarted)
+        RENT.questions.forEach { story.add(MatterEvent.QuestionAnswered(it.id, it.options.last().id)) }
+        RENT.options.forEach { story.takes(it.id, DUE.plusDays(10)) }
+        val assessment = story.assess(today)
+        assertNull("不硬推一个：${assessment.ranked.first().option.title}", assessment.best)
+        assertEquals(NextStep.WaitForResult, assessment.next)
+    }
+
+    @Test
+    fun `签收那天不知道就不算期限，填了才算，赶上了就不再催`() {
+        val refund = PACK.playbook("refund")!!
+        val today = DUE.plusDays(1)
+        val story = Story(MatterEvent.Opened("退款", "某某旗舰店", "refund"), MatterEvent.PromiseRecorded(promise())).add(MatterEvent.PursuitStarted)
+        assertEquals(listOf("return-window"), Deadlines.unknown(refund, story.matter).map { it.id })
+        assertTrue(Deadlines.of(refund, story.matter, today).none { it.limit.id == "return-window" })
+
+        story.add(MatterEvent.DateNoted(StartPoint.RECEIVED_DATE, DUE))
+        val near = story.assess(DUE.plusDays(5))
+        assertEquals("从签收第二天数起，满七天那天截止", DUE.plusDays(7), near.deadlines.first { it.limit.id == "return-window" }.endsOn)
+        assertTrue(near.next is NextStep.MindDeadline)
+
+        val applied = story.takes("platform", DUE.plusDays(5)).assess(DUE.plusDays(5))
+        assertTrue(applied.deadlines.first { it.limit.id == "return-window" }.met)
+        assertTrue("${applied.next}", applied.next is NextStep.WaitForReply)
+        assertTrue(ReminderPlan.of(applied).none { it.kind == ReminderKind.DEADLINE && "七天" in it.title })
+    }
+
+    @Test
+    fun `过了的期限不算快到了`() {
+        val story = Story(MatterEvent.Opened("退款", "某某旗舰店", "refund"), MatterEvent.PromiseRecorded(promise()))
+            .add(MatterEvent.PursuitStarted).add(MatterEvent.DateNoted(StartPoint.RECEIVED_DATE, DUE.minusDays(30)))
+        val assessment = story.assess(DUE.plusDays(1))
+        assertTrue(assessment.next !is NextStep.MindDeadline)
+        assertTrue(assessment.ranked.flatMap { it.reasons }.none { "七天退货的期限快到了" in it.text })
     }
 
     @Test

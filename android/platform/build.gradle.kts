@@ -94,7 +94,8 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.exifinterface)
     implementation(libs.androidx.room.ktx)
-    implementation(libs.androidx.room.runtime)
+    // 数据库对象由 app 组装，父类要看得见。
+    api(libs.androidx.room.runtime)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.okhttp)
     implementation(libs.onnxruntime.android)

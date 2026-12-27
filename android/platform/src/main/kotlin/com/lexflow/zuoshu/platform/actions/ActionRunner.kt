@@ -2,6 +2,7 @@ package com.lexflow.zuoshu.platform.actions
 
 import android.content.Context
 import android.content.Intent
+import android.content.IntentSender
 import android.net.Uri
 import android.provider.CalendarContract
 import androidx.core.content.FileProvider
@@ -19,7 +20,13 @@ import java.time.ZoneId
  * 整个应用只有这里会把内容交到外面，而且必须拿着确认凭证来。
  * 每次执行都先记进对外账本，再动手。
  */
-class ActionRunner(private val context: Context, private val gate: ConfirmationGate, private val ledger: OutboundLedger) {
+class ActionRunner(
+    private val context: Context,
+    private val gate: ConfirmationGate,
+    private val ledger: OutboundLedger,
+    /** 用户在分享面板里选了哪个应用，通过它得知。 */
+    private val onChosen: IntentSender? = null,
+) {
     /** 返回要打开的系统界面。凭证过期或用过时返回空，需要重新确认。 */
     suspend fun open(approval: Approval): Intent? = perform(approval, ::intent)
 
@@ -36,12 +43,12 @@ class ActionRunner(private val context: Context, private val gate: ConfirmationG
             is ExternalAction.ShareFiles -> chooser(shareFiles(action), action)
             // 只打开拨号界面，要不要拨出去由用户按。
             is ExternalAction.Dial -> Intent(Intent.ACTION_DIAL, "tel:${action.number}".toUri())
-            is ExternalAction.OpenSite -> Intent(Intent.ACTION_VIEW, action.url.toUri().also { require(it.scheme == "https") { "只打开加密的网址" } })
+            is ExternalAction.OpenSite -> Intent(Intent.ACTION_VIEW, action.url.toUri().also { require(it.scheme in WEB) { "只打开网址" } })
             is ExternalAction.AddToCalendar -> calendar(action)
             is ExternalAction.HandOff, is ExternalAction.AskCloud -> error("联网动作要用 perform")
         }
 
-    private fun chooser(intent: Intent, action: ExternalAction): Intent = Intent.createChooser(intent, action.destination)
+    private fun chooser(intent: Intent, action: ExternalAction): Intent = Intent.createChooser(intent, action.destination, onChosen)
 
     private fun shareFiles(action: ExternalAction.ShareFiles): Intent {
         val uris: List<Uri> = action.files.map { FileProvider.getUriForFile(context, "${context.packageName}.files", File(it)) }
@@ -61,6 +68,9 @@ class ActionRunner(private val context: Context, private val gate: ConfirmationG
 
     companion object {
         private const val REMIND_HOUR = 10
+
+        /** 交给浏览器打开。法院的在线服务网站登记的是没加密的地址，不能只认 https。 */
+        private val WEB = setOf("https", "http")
 
         /** 账本里显示的动作名称。 */
         fun label(action: ExternalAction): String =

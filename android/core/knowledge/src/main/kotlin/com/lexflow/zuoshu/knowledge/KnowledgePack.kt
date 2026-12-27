@@ -18,6 +18,8 @@ data class Law(
     val url: String,
     val sha256: String,
     @SerialName("retrieved_at") val retrievedAt: String,
+    /** 需要告诉用户的来历，如「官网只有修改前的全文，已用修改决定核对」。 */
+    val note: String? = null,
 )
 
 /** 一条法规条文。[text] 是从官网快照逐字抽取的原文，[plain] 是帮助理解的解释，界面上分开标明。 */

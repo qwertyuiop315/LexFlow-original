@@ -75,11 +75,12 @@ class OutboundTest {
         }
 
     @Test
-    fun `打电话只到拨号界面，写日历也由用户按保存`() =
+    fun `打电话只到拨号界面，写日历也由用户按保存，打开的只能是网址`() =
         runBlocking {
             assertEquals(Intent.ACTION_DIAL, runner.open(approve(ExternalAction.Dial("12333", "人社热线")))!!.action)
             assertEquals(Intent.ACTION_INSERT, runner.open(approve(ExternalAction.AddToCalendar("押金到期", LocalDate.of(2026, 12, 4))))!!.action)
-            assertThrows(IllegalArgumentException::class.java) { runBlocking { runner.open(approve(ExternalAction.OpenSite("http://example.com", "网站"))) } }
+            assertEquals(Intent.ACTION_VIEW, runner.open(approve(ExternalAction.OpenSite("http://zxfw.court.gov.cn", "人民法院在线服务")))!!.action)
+            assertThrows(IllegalArgumentException::class.java) { runBlocking { runner.open(approve(ExternalAction.OpenSite("content://com.example/secret", "网站"))) } }
             Unit
         }
 
@@ -92,7 +93,7 @@ class OutboundTest {
             val text = aliases.mask("房东李姐答应退押金", listOf("房东李姐"))
             server.enqueue(MockResponse.Builder().body("""{"phone_token":"t1"}""").build())
             val desk = HandoffDesk(http, NoteStore(database.notes(), box), runner) { now }
-            val ticket = checkNotNull(desk.deliver(approve(ExternalAction.HandOff(text, "电脑")), pairing, "m1", aliases))
+            val ticket = checkNotNull(desk.deliver(approve(ExternalAction.HandOff(text, text, "电脑")), pairing, "m1", aliases))
 
             val delivered = Json.parseToJsonElement(server.takeRequest().body!!.utf8()).jsonObject
             assertFalse("押金" in delivered.toString() || "李姐" in delivered.toString())

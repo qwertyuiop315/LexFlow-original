@@ -31,13 +31,14 @@ interface Circumstances {
     val amount: Money?
     val tried: Set<String>
 
+    /** 离某个期限还有几天；已经过了的为负数，不算「快到了」。 */
     fun daysToLimit(limit: String): Int?
 }
 
-/** 知识包里 `when` 的内容：几个条件同时满足才算数。 */
+/** 知识包里 `when` 的内容：几个条件同时满足才算数。[limit] 是它看的那个期限，没有就为空。 */
 @Serializable(with = ConditionSerializer::class)
-class Condition internal constructor(internal val tests: Map<String, (Circumstances) -> Boolean>) {
-    fun holds(now: Circumstances): Boolean = tests.values.all { it(now) }
+class Condition internal constructor(private val tests: List<(Circumstances) -> Boolean>, val limit: String?) {
+    fun holds(now: Circumstances): Boolean = tests.all { it(now) }
 }
 
 internal object ConditionSerializer : KSerializer<Condition> {
@@ -46,7 +47,7 @@ internal object ConditionSerializer : KSerializer<Condition> {
     override fun deserialize(decoder: Decoder): Condition {
         val rule = (decoder as JsonDecoder).decodeJsonElement().jsonObject
         if (rule.isEmpty()) throw SerializationException("when 不能为空")
-        return Condition(rule.mapValues { (name, value) -> test(name, value) })
+        return Condition(rule.map { (name, value) -> test(name, value) }, rule[NEAR_LIMIT]?.jsonObject?.getValue("limit")?.jsonPrimitive?.content)
     }
 
     override fun serialize(encoder: Encoder, value: Condition) = throw SerializationException("知识包只读")
@@ -75,13 +76,15 @@ internal object ConditionSerializer : KSerializer<Condition> {
                 val expected = value.jsonObject.getValue("is").jsonPrimitive.content
                 ({ now -> now.answers[question] == expected })
             }
-            "days_to_limit_lt" -> {
+            NEAR_LIMIT -> {
                 val limit = value.jsonObject.getValue("limit").jsonPrimitive.content
                 val days = value.jsonObject.getValue("days").jsonPrimitive.int
-                ({ now -> now.daysToLimit(limit)?.let { it < days } ?: false })
+                ({ now -> now.daysToLimit(limit)?.let { it in 0..<days } ?: false })
             }
             else -> throw SerializationException("不认识的条件：$name")
         }
+
+    private const val NEAR_LIMIT = "days_to_limit_lt"
 
     private fun act(value: JsonElement): SpeechAct = SpeechAct.valueOf(value.jsonPrimitive.content)
 

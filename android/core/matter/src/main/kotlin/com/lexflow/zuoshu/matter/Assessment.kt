@@ -20,20 +20,20 @@ sealed interface NextStep {
     /** 对方有了新回复，先看怎么应对。 */
     data class AnswerReply(val reply: Reply, val guide: ReplyGuide?) : NextStep
 
-    /** 已经发出去了，等对方到某天。 */
-    data class WaitForReply(val until: Day) : NextStep
+    /** 已经办了一步，等对方或者等结果到某天。 */
+    data class WaitForReply(val until: Day, val action: MatterEvent.ActionTaken) : NextStep
 
     /** 有个期限快到了。 */
     data class MindDeadline(val deadline: Deadline) : NextStep
-
-    /** 有份材料可能会消失，先存下来。 */
-    data class SaveEvidence(val gap: Gap) : NextStep
 
     /** 回答一个会影响办法选择的问题。 */
     data class Answer(val question: Question) : NextStep
 
     /** 按推荐的办法做。 */
     data class Act(val choice: RankedOption) : NextStep
+
+    /** 能办的都办了，先等结果。 */
+    data object WaitForResult : NextStep
 
     data object Nothing : NextStep
 }
@@ -44,15 +44,24 @@ class Assessment(val playbook: Playbook, val matter: Matter, val today: Day) {
     val board: EvidenceBoard get() = situation.board
     val deadlines: List<Deadline> get() = situation.deadlines
     val ranked: List<RankedOption> = Planner.rank(playbook, situation)
-    val best: RankedOption? get() = ranked.firstOrNull()
+
+    /** 眼下最合适的办法。没有一个合适时为空：该等结果就等，不硬推一个。 */
+    val best: RankedOption? get() = ranked.firstOrNull()?.takeIf { it.score > 0 }
     val next: NextStep by lazy(::decide)
+
+    /** 有份要紧的材料以后可能拿不到了，提醒用户趁早存下。它不挡着「下一步」。 */
+    val saveSoon: Gap?
+        get() {
+            if (matter.outcome != null) return null
+            return board.gaps.firstOrNull { it.slot.perishable != null && it.element.weight >= 2 && (it.element.id to it.slot.id) !in matter.skipped }
+        }
 
     /** 还没回答、又会改变办法排序的问题。 */
     val openQuestions: List<Question> get() = playbook.questions.filter { it.id !in matter.answers }
 
     private fun decide(): NextStep {
         val due = matter.due
-        val urgent = deadlines.firstOrNull { it.daysLeft in 0..URGENT_DAYS }
+        val urgent = deadlines.firstOrNull { !it.met && it.daysLeft in 0..URGENT_DAYS }
         return when (matter.phase(today)) {
             Phase.CLOSED -> NextStep.Nothing
             Phase.NO_DATE -> NextStep.AskForDate
@@ -64,15 +73,14 @@ class Assessment(val playbook: Playbook, val matter: Matter, val today: Day) {
 
     private fun whileWorking(): NextStep {
         val reply = matter.unansweredReply
-        val waiting = matter.lastAction?.waitUntil?.takeIf { it > today && reply == null }
-        val perishable = board.gaps.firstOrNull { it.slot.perishable != null && it.element.weight >= 2 }
+        val waiting = matter.pending?.takeIf { reply == null }
+        val until = waiting?.waitUntil?.takeIf { it > today }
         val question = openQuestions.firstOrNull().takeIf { matter.actions.isNotEmpty() || board.ready >= HALF }
         return when {
             reply != null -> NextStep.AnswerReply(reply, playbook.replies.find { it.act == reply.act })
-            waiting != null && perishable == null -> NextStep.WaitForReply(waiting)
-            perishable != null -> NextStep.SaveEvidence(perishable)
+            waiting != null && until != null -> NextStep.WaitForReply(until, waiting)
             question != null -> NextStep.Answer(question)
-            else -> best?.let(NextStep::Act) ?: NextStep.Nothing
+            else -> best?.let(NextStep::Act) ?: NextStep.WaitForResult
         }
     }
 

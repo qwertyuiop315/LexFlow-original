@@ -27,7 +27,24 @@ data class CasePacket(
     val questions: List<String> = emptyList(),
     /** 请帮手看什么。 */
     val ask: String,
-)
+) {
+    /** 同一份内容的可读版本，确认页上给用户看，每个字段都会出现。 */
+    fun readable(): String =
+        listOfNotNull(
+            "$playbookTitle · $title",
+            summary,
+            amount?.let { "还差：$it" },
+            dueDate?.let { "约定的日子：$it" },
+            "想请你看：$ask",
+            section("经过", timeline.map { "${it.day} ${it.who}：${it.text}" }),
+            section("材料", elements.map { "${it.title}：${if (it.proven) "够了" else "还缺 ${it.missing.joinToString("、")}"}${it.materials.joinToString("、").ifEmpty { "" }.let { list -> if (list.isEmpty()) "" else "（已有 $list）" }}" }),
+            section("材料清单", evidence.map { "${it.title}（${it.kind}${it.sha256?.let { digest -> "，指纹 ${digest.take(12)}" }.orEmpty()}）${it.text?.let { text -> "\n$text" }.orEmpty()}" }),
+            section("稿子", drafts.map { "《${it.title}》\n${it.text}" }),
+            section("还没确认的事", questions),
+        ).joinToString("\n\n")
+
+    private fun section(title: String, lines: List<String>): String? = lines.takeIf { it.isNotEmpty() }?.joinToString("\n", prefix = "【$title】\n")
+}
 
 @Serializable
 data class TimelineEntry(val day: Day, val who: String, val text: String)

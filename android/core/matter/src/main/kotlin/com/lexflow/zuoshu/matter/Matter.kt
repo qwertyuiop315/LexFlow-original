@@ -31,8 +31,12 @@ data class Matter(
     val payments: List<MatterEvent.PaymentReceived> = emptyList(),
     val evidence: List<Evidence> = emptyList(),
     val placements: Set<Placement> = emptySet(),
+    /** 用户说拿不到的材料，按「要件/格子」记。 */
+    val skipped: Set<Pair<String, String>> = emptySet(),
     val answers: Map<String, String> = emptyMap(),
     val dates: Map<StartPoint, Day> = emptyMap(),
+    /** 事情发生的地方。 */
+    val place: String? = null,
     val drafts: List<Draft> = emptyList(),
     val actions: List<MatterEvent.ActionTaken> = emptyList(),
     val replies: List<Reply> = emptyList(),
@@ -57,7 +61,9 @@ data class Matter(
     val due: Day? get() = promise?.due
     val unansweredReply: Reply? get() = replies.lastOrNull().takeIf { replies.size > repliesAnswered }
     val lastReply: Reply? get() = replies.lastOrNull()
-    val lastAction: MatterEvent.ActionTaken? get() = actions.lastOrNull()
+
+    /** 最近办的、要等结果的那一步。只是去打听的不算。 */
+    val pending: MatterEvent.ActionTaken? get() = actions.lastOrNull { it.waitUntil != null }
 
     fun phase(today: Day): Phase {
         val due = due
@@ -83,12 +89,16 @@ data class Matter(
             is MatterEvent.EvidencePlaced -> copy(placements = placements + Placement(event.evidence, event.element, event.slot))
             is MatterEvent.EvidenceRemoved ->
                 copy(evidence = evidence.filter { it.id != event.evidence }, placements = placements.filter { it.evidence != event.evidence }.toSet())
+            is MatterEvent.SlotSkipped -> copy(skipped = skipped + (event.element to event.slot))
             is MatterEvent.QuestionAnswered -> copy(answers = answers + (event.question to event.choice))
             is MatterEvent.DateNoted -> copy(dates = dates + (event.point to event.day))
-            is MatterEvent.PlaybookChanged -> copy(playbook = event.playbook, placements = emptySet(), answers = emptyMap())
+            is MatterEvent.PlaceNoted -> copy(place = event.place)
+            is MatterEvent.PlaybookChanged -> copy(playbook = event.playbook, placements = emptySet(), skipped = emptySet(), answers = emptyMap())
             is MatterEvent.PursuitStarted -> copy(pursuing = true, snoozedUntil = null)
             is MatterEvent.DraftSaved -> copy(drafts = drafts.filter { it.id != event.draft.id } + event.draft)
-            is MatterEvent.ActionTaken -> copy(actions = actions + event, repliesAnswered = replies.size, pursuing = true, snoozedUntil = null)
+            // 只是去打听的（不用等结果），不算已经应对了对方的回复。
+            is MatterEvent.ActionTaken ->
+                copy(actions = actions + event, repliesAnswered = if (event.waitUntil == null) repliesAnswered else replies.size, pursuing = true, snoozedUntil = null)
             is MatterEvent.ReplyReceived -> copy(replies = replies + event.reply)
             is MatterEvent.HandedOff -> this
             is MatterEvent.AdviceReceived -> copy(advice = advice + event)

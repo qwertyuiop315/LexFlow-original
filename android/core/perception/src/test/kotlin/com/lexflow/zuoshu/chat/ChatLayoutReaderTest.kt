@@ -97,6 +97,15 @@ class ChatLayoutReaderTest {
     }
 
     @Test
+    fun `合同这类两侧贴边的纸面不当成聊天`() {
+        val transcript =
+            Screen(page = rgb(0xD9D4CA))
+                .bubble(70, 1010, 100, WHITE, "房屋租赁合同", "出租方（甲方）：李某", "押金：乙方向甲方支付押金2800元")
+                .read()
+        assertTrue(transcript.messages.isEmpty())
+    }
+
+    @Test
     fun `居中的提示不算任何人说的话，输入栏不算消息`() {
         val transcript =
             Screen()

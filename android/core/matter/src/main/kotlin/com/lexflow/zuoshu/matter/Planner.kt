@@ -18,7 +18,7 @@ class Situation(playbook: Playbook, private val matter: Matter, private val toda
     override val replyCounts: Map<SpeechAct, Int> = matter.replies.groupingBy { it.act }.eachCount()
     override val silentDays: Int?
         get() {
-            val asked = matter.lastAction?.on ?: return null
+            val asked = matter.actions.lastOrNull { it.direct }?.on ?: return null
             return if (matter.unansweredReply != null) null else ChronoUnit.DAYS.between(asked, today).toInt()
         }
     override val evidenceReady: Double get() = board.ready
@@ -27,7 +27,7 @@ class Situation(playbook: Playbook, private val matter: Matter, private val toda
     override val amount: Money? get() = matter.outstanding ?: matter.amount
     override val tried: Set<String> = matter.actions.map { it.option }.toSet()
 
-    override fun daysToLimit(limit: String): Int? = deadlines.find { it.limit.id == limit }?.daysLeft
+    override fun daysToLimit(limit: String): Int? = deadlines.find { it.limit.id == limit && !it.met }?.daysLeft
 }
 
 data class Reason(val score: Int, val text: String)

@@ -6,6 +6,7 @@ import com.lexflow.zuoshu.model.Speaker
 import com.lexflow.zuoshu.model.SpeechAct
 import com.lexflow.zuoshu.model.Transcript
 import java.time.Duration
+import java.time.LocalDate
 
 /** 逐条判断的结果，和原消息一一对应。 */
 data class ReadMessage(val index: Int, val message: ChatMessage, val judgement: ActJudgement)
@@ -43,8 +44,12 @@ class PromiseExtractor(private val classifier: ActClassifier = CueClassifier) {
             }
         val settled =
             read.filter { it.message.speaker == Speaker.OTHER && SETTLED.containsMatchIn(it.message.text) }.map { it.index }
-        return Reading(read, mergeRepeated(promises), settled)
+        return Reading(read, mergeRepeated(promises.filter(::worthAsking)), settled)
     }
+
+    /** 没说钱也没说日子的话，对方说得够明确才提；自己随口说的不提，免得问用户一堆不相干的。 */
+    private fun worthAsking(promise: PromiseCandidate): Boolean =
+        promise.due != null || promise.amount != null || promise.by == Speaker.OTHER && promise.confidence >= CLEAR_ENOUGH
 
     private fun fromStatement(
         item: ReadMessage,
@@ -66,7 +71,7 @@ class PromiseExtractor(private val classifier: ActClassifier = CueClassifier) {
             what = describe(text, nearby + contextBefore(item, all), subject),
             amount = amount?.money,
             due = due,
-            condition = CONDITION.find(text)?.let { it.groupValues[1].trim('，', ',', ' ') },
+            condition = condition(text, base.toLocalDate()),
             partial = partial,
             quote = text,
             messageIndex = item.index,
@@ -74,6 +79,11 @@ class PromiseExtractor(private val classifier: ActClassifier = CueClassifier) {
             confidence = item.judgement.confidence * if (due?.certainty == null) WITHOUT_DATE else 1f,
         )
     }
+
+    /** 「你把钥匙寄回来我就退」「没问题的话」。「周五的话」说的是时间，不算前提。 */
+    private fun condition(text: String, saidOn: LocalDate): String? =
+        CONDITION.find(text)?.let { it.groupValues[1].trim('，', ',', ' ') }
+            ?: SUPPOSING.find(text)?.groupValues?.get(1)?.takeIf { DueDateParser.parse(it, saidOn).isEmpty() }
 
     /** 你提出了时间，对方回「可以」，也算答应了，但要让用户看清是由同意推出来的。 */
     private fun fromAgreement(
@@ -144,11 +154,13 @@ class PromiseExtractor(private val classifier: ActClassifier = CueClassifier) {
         val BURST: Duration = Duration.ofMinutes(5)
         const val CONTEXT_MESSAGES = 6
         const val WITHOUT_DATE = 0.85f
+        const val CLEAR_ENOUGH = 0.45f
         const val AGREEMENT_CONFIDENCE = 0.7f
         val FRAGMENT_ACTS = setOf(SpeechAct.INFORM, SpeechAct.CHAT, SpeechAct.AGREE, SpeechAct.PROMISE)
 
         val SETTLED = Regex("""已经?[^，。,.]{0,4}(?:转|退|付|打|还|补)|(?:转|退|打)(?:过去|给你|你)了|(?:钱|款)?(?:你)?(?:查收|收一下|看看到(?:账|没))""")
         val CONDITION = Regex("""^(?:只要|等|如果|要是)?((?:你|您)[^，。,.]{2,24}?)(?:的话)?[，,\s]*(?:我(?:们)?|这边)?(?:就|再|才|马上)""")
+        val SUPPOSING = Regex("""(?:^|[，,。.!！\s])(?:如果|要是|只要)?([^，。,.!！\s]{2,16}?)的话[，,\s]""")
         val DEDUCTION_BEFORE = Regex("""(?:扣|减|抵)[^，。,.]{0,6}$""")
         val THINGS =
             Regex("""押金|定金|订金|保证金|工资|薪水|提成|加班费|奖金|报酬|学费|培训费|会员费|会费|余额|卡费|货款|退款|运费|差价|房租|租金|水电费|借款|赔偿|钥匙|发票|快递|合同|证明|材料|作业|部分|报告""")

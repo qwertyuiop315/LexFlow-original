@@ -30,8 +30,8 @@ object ReminderPlan {
         val matter = assessment.matter
         if (matter.outcome != null) return emptyList()
         val planned =
-            listOfNotNull(due(matter).takeIf { !matter.pursuing }, noReply(matter)) +
-                assessment.deadlines.takeIf { matter.pursuing }.orEmpty().flatMap { deadline(matter, it) }
+            listOfNotNull(due(matter).takeIf { !matter.pursuing }, noReply(assessment)) +
+                assessment.deadlines.filter { matter.pursuing && !it.met }.flatMap { deadline(matter, it) }
         val quietUntil = matter.snoozedUntil?.atTime(HOUR)
         return planned.map { if (quietUntil != null && it.at < quietUntil) it.copy(at = quietUntil) else it }.sortedBy { it.at }
     }
@@ -43,14 +43,17 @@ object ReminderPlan {
         return Reminder(matter.id, ReminderKind.DUE, due.atTime(HOUR), "${matter.counterpart}答应今天$what", "兑现了吗？")
     }
 
-    private fun noReply(matter: Matter): Reminder? {
-        val until = matter.lastAction?.waitUntil?.takeIf { matter.pursuing && matter.unansweredReply == null } ?: return null
-        return Reminder(matter.id, ReminderKind.NO_REPLY, until.atTime(HOUR), "${matter.counterpart}一直没有回复", "「${matter.title}」等的日子到了，看看下一步怎么办")
+    private fun noReply(assessment: Assessment): Reminder? {
+        val matter = assessment.matter
+        val action = matter.pending?.takeIf { matter.pursuing && matter.unansweredReply == null } ?: return null
+        val until = action.waitUntil ?: return null
+        val title = if (action.direct) "${matter.counterpart}一直没有回复" else "「${assessment.playbook.option(action.option)?.title}」有结果了吗？"
+        return Reminder(matter.id, ReminderKind.NO_REPLY, until.atTime(HOUR), title, "「${matter.title}」等的日子到了，看看下一步怎么办")
     }
 
     private fun deadline(matter: Matter, deadline: Deadline): List<Reminder> =
-        DEADLINE_DAYS.map { days ->
-            val on: Day = deadline.endsOn.minusDays(days.toLong())
+        // 期限本身就短的（如七天退货），起算以前的那几次不提醒。
+        DEADLINE_DAYS.map { days -> days to deadline.endsOn.minusDays(days.toLong()) }.filter { (_, on) -> on > deadline.startsOn }.map { (days, on) ->
             Reminder(matter.id, ReminderKind.DEADLINE, on.atTime(HOUR), "${deadline.limit.title}还剩 $days 天", "「${matter.title}」${deadline.because}")
         }
 }

@@ -147,11 +147,12 @@ object DueDateParser {
         val prefix = match.groupValues[1]
         val target = "一二三四五六日天".indexOf(match.groupValues[2]).let { DayOfWeek.of(if (it >= 6) 7 else it + 1) }
         val inThisWeek = base.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).with(TemporalAdjusters.nextOrSame(target))
+        val name = "周${match.groupValues[2]}"
         return when {
-            prefix == "下下" -> exact(inThisWeek.plusWeeks(2), "下下周")
-            prefix.startsWith("下") -> exact(inThisWeek.plusWeeks(1), "下一周")
-            inThisWeek < base -> exact(inThisWeek.plusWeeks(1), "本周的已经过了，按下周算")
-            else -> exact(inThisWeek, "本周")
+            prefix == "下下" -> exact(inThisWeek.plusWeeks(2), "下下$name")
+            prefix.startsWith("下") -> exact(inThisWeek.plusWeeks(1), "下$name")
+            inThisWeek < base -> exact(inThisWeek.plusWeeks(1), "下$name，因为本$name 已经过了")
+            else -> exact(inThisWeek, "本$name")
         }
     }
 

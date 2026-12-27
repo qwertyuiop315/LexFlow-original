@@ -40,7 +40,7 @@ class ConfirmationGateTest {
     fun `交给云端或电脑的内容露出号码会被拦下，自己发消息只提醒`() {
         val text = "我的电话 13800000000"
         assertTrue(gate.preview(ExternalAction.AskCloud(text, "云端")).blockers.isNotEmpty())
-        assertTrue(gate.preview(ExternalAction.HandOff(text, "电脑")).blockers.isNotEmpty())
+        assertTrue(gate.preview(ExternalAction.HandOff(text, text, "电脑")).blockers.isNotEmpty())
         val own = gate.preview(ExternalAction.SendText(text, "微信"))
         assertTrue(own.blockers.isEmpty() && own.warnings.isNotEmpty())
         assertNotNull(gate.approve(own, text))

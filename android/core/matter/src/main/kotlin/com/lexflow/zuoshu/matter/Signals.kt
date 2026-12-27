@@ -36,5 +36,5 @@ object SignalReader {
         return open.find { sender.isNotEmpty() && TextSimilarity.normalized(it.counterpart) == sender && it.awaitsReply }?.let(Signal::NewMessage)
     }
 
-    private val Matter.awaitsReply: Boolean get() = pursuing && lastAction != null && unansweredReply == null
+    private val Matter.awaitsReply: Boolean get() = pursuing && pending != null && unansweredReply == null
 }

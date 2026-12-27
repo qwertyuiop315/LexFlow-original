@@ -28,7 +28,7 @@ class ChatLayoutReader {
         val footerTop = placed.filter { PLACEHOLDER.matches(it.line.text) && it.line.box.top > rows.last - screenHeight / 5 }
             .minOfOrNull { it.line.box.top } ?: Int.MAX_VALUE
         val (bubbled, plain) = placed.filter { it.line.box.top < footerTop }.partition { !backdrop.isPage(it.color) }
-        val bubbles = groupIntoBubbles(bubbled, backdrop)
+        val bubbles = groupIntoBubbles(bubbled, backdrop).takeIf { looksLikeChat(it, image.width) }.orEmpty()
         val sides = SideJudge(image.width).judge(bubbles)
         val names = plain.filter { !isCentred(it.line.box, image.width) }
 
@@ -65,6 +65,13 @@ class ChatLayoutReader {
             capturedAt = capturedAt,
             group = group != null || messages.any { it.second.name != null },
         )
+    }
+
+    /** 气泡总有一侧要让出头像或对方的位置；合同、订单里的文字块两侧都贴着边。 */
+    private fun looksLikeChat(bubbles: List<Bubble>, width: Int): Boolean {
+        fun size(some: List<Bubble>) = some.sumOf { bubble -> bubble.lines.sumOf { it.text.length } }
+        val speech = bubbles.filter { maxOf(it.left, width - it.right) >= width * SPEECH_MARGIN }
+        return size(speech) * 2 >= size(bubbles)
     }
 
     /** 时间条只管它下面的消息；紧跟着的第一条最准，后面的只知道「不早于」。 */
@@ -162,6 +169,7 @@ class ChatLayoutReader {
         const val STATUS_BAR_SHARE = 0.05
         const val HEADER_SHARE = 0.075
         const val SAME_BUBBLE = 12
+        const val SPEECH_MARGIN = 0.12
         val STATUS_CLOCK = Regex("""^\D{0,2}([01]?\d|2[0-3])[:：]\d{2}""")
         val GROUP_TITLE = Regex("""^(.+?)\s*[(（]\s*\d{1,3}\s*[)）]$""")
         val PLACEHOLDER = Regex("""^(?:发(?:消息|信息|送消息)|请?输入.{0,6}|按住.{0,3}说话|说点什么|信息|短信|文字信息|[iI]?Message|想说点什么)[.…·。]*$""")

@@ -1,5 +1,6 @@
 package com.lexflow.zuoshu.matter
 
+import com.lexflow.zuoshu.knowledge.ActionOption
 import com.lexflow.zuoshu.knowledge.EvidenceKind
 import com.lexflow.zuoshu.knowledge.StartPoint
 import com.lexflow.zuoshu.knowledge.Tone
@@ -65,6 +66,18 @@ data class Draft(
     val editedByUser: Boolean = false,
 )
 
+/** 办了一步：等几天、是不是直接找对方，都照剧本来。 */
+fun ActionOption.taken(on: Day, via: String, draft: Draft? = null) =
+    MatterEvent.ActionTaken(
+        option = id,
+        on = on,
+        via = via,
+        draft = draft?.id,
+        digest = draft?.let { sha256(it.text.toByteArray()) },
+        waitUntil = if (waitDays > 0) on.plusDays(waitDays.toLong()) else null,
+        direct = direct,
+    )
+
 @Serializable
 enum class Outcome(val label: String) {
     @SerialName("kept") KEPT("已兑现"),
@@ -110,6 +123,11 @@ sealed interface MatterEvent {
     @SerialName("evidence-removed")
     data class EvidenceRemoved(val evidence: String) : MatterEvent
 
+    /** 用户说这份材料拿不到，以后不再催着补。 */
+    @Serializable
+    @SerialName("slot-skipped")
+    data class SlotSkipped(val element: String, val slot: String) : MatterEvent
+
     @Serializable
     @SerialName("question-answered")
     data class QuestionAnswered(val question: String, val choice: String) : MatterEvent
@@ -117,6 +135,11 @@ sealed interface MatterEvent {
     @Serializable
     @SerialName("date-noted")
     data class DateNoted(val point: StartPoint, val day: Day) : MatterEvent
+
+    /** 这件事发生在哪里，如租的房子、干活的店。文书里要写。 */
+    @Serializable
+    @SerialName("place-noted")
+    data class PlaceNoted(val place: String) : MatterEvent
 
     @Serializable
     @SerialName("playbook-changed")
@@ -131,7 +154,7 @@ sealed interface MatterEvent {
     @SerialName("draft-saved")
     data class DraftSaved(val draft: Draft) : MatterEvent
 
-    /** 用户确认并执行了一步。[digest] 是发出内容的指纹。 */
+    /** 用户确认并执行了一步。[digest] 是发出内容的指纹，[direct] 表示直接找对方说的。 */
     @Serializable
     @SerialName("action-taken")
     data class ActionTaken(
@@ -141,6 +164,7 @@ sealed interface MatterEvent {
         val draft: String? = null,
         val digest: String? = null,
         val waitUntil: Day? = null,
+        val direct: Boolean = true,
     ) : MatterEvent
 
     @Serializable
