@@ -102,6 +102,9 @@ def check_references(pack: Pack) -> list[str]:
     }
     used: dict[str, set[str]] = {name: set() for name in known}
     found = duplicates(ids(pack.laws["laws"]), "laws.json")
+    found += duplicates(
+        [asked for article in pack.laws["articles"] for asked in article["asked"]], "常见问法"
+    )
     for name, items in known.items():
         found += duplicates(items, name)
     if pack.index["general"] not in pack.index["playbooks"]:

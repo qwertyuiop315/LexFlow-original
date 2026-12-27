@@ -10,7 +10,8 @@ class UnderstandingTest {
     fun `用大白话能找到对应的法条`() {
         val search = LawSearch(PACK, LIKENESS)
         assertEquals("civil-1019", search.search("我的照片被人拿去换脸，能告吗").first().article.id)
-        assertEquals("consumer-25", search.search("网购几天之内能退").first().article.id)
+        assertEquals("说明里没提到脸，靠常见问法找到", "civil-1019", search.search("别人用我的脸做视频").first().article.id)
+        assertEquals("没写常见问法的条文，只看说明", "consumer-25", search.search("网购几天之内能退").first().article.id)
         assertTrue(search.search("明天降温吗").isEmpty())
     }
 

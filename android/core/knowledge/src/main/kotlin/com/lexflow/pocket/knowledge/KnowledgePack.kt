@@ -25,9 +25,12 @@ data class Law(
     val note: String? = null,
 )
 
-/** 一条法规条文。[text] 是从官网快照逐字抽取的原文，[plain] 是帮助理解的解释，界面上分开标明。 */
+/**
+ * 一条法规条文。[text] 是从官网快照逐字抽取的原文，[plain] 是帮助理解的解释，界面上分开标明。
+ * [asked] 是普通人碰到这件事会怎么问，只用来找条文，不显示。
+ */
 @Serializable
-data class Article(val id: String, val law: String, val label: String, val text: String, val plain: String)
+data class Article(val id: String, val law: String, val label: String, val text: String, val plain: String, val asked: List<String> = emptyList())
 
 @Serializable
 data class Channel(

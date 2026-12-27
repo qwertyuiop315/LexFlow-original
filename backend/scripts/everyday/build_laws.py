@@ -101,6 +101,7 @@ def build(sources: dict, data: Path = DATA) -> dict:
                 "label": article["label"],
                 "text": texts[article["id"]],
                 "plain": article["plain"],
+                "asked": article["asked"],
             }
             for article in source["articles"]
         ]

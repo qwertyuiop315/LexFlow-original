@@ -18,7 +18,7 @@ export function LawPicker({ book, chosen, cited, onChange }: { book: LawBook; ch
   if (!book.articles.length) return <p className="hf-hint">法条没有读到，刷新页面再试。写好的意见不会丢。</p>;
   const words = query.trim().split(/\s+/).filter(Boolean);
   const found = book.articles.filter((article) => words.length
-    ? words.every((word) => `${cite(book, article)}${article.plain}${article.text}`.includes(word))
+    ? words.every((word) => `${cite(book, article)}${article.plain}${article.text}${article.asked?.join("") ?? ""}`.includes(word))
     : cited.includes(article.id));
   const shown = [
     ...book.articles.filter(({ id }) => chosen.includes(id)),
