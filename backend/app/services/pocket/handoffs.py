@@ -1,7 +1,7 @@
 """移交：在电脑和手机之间转交密文。
 
 服务器只经手密文，令牌只存 SHA-256。二维码 5 分钟内有效，配上以后最多留 72 小时；
-到期或者任何一方结束，材料和意见的密文都真的删掉，不是只做标记。
+到期或者任何一方结束，材料、原文件和意见的密文都真的删掉，不是只做标记。
 """
 
 from __future__ import annotations
@@ -21,8 +21,8 @@ from starlette.concurrency import run_in_threadpool
 
 from ...clock import utc_now
 from ...database import SessionLocal
-from ...models import PocketAdvice, PocketHandoff
-from .schemas import CaseDelivery, HandoffStatus, Sealed
+from ...models import PocketAdvice, PocketFile, PocketHandoff
+from .schemas import CaseDelivery, HandoffStatus, Sealed, StoredFile
 
 logger = logging.getLogger(__name__)
 
@@ -94,19 +94,25 @@ def status(db: Session, session: str, token: str) -> HandoffStatus:
         advice_sent=_count_advice(db, session),
         phone_key=handoff.phone_key,
         sealed=Sealed(nonce=handoff.nonce, ciphertext=handoff.ciphertext),
+        files=stored_files(db, session),
     )
+
+
+def stored_files(db: Session, session: str) -> list[StoredFile]:
+    """已经收全的原文件，按收到的先后。"""
+    rows = db.execute(
+        select(PocketFile.material, func.sum(func.length(PocketFile.content)))
+        .where(PocketFile.session == session)
+        .group_by(PocketFile.material)
+        .order_by(func.min(PocketFile.id))
+    )
+    return [StoredFile(id=material, bytes=size) for material, size in rows]
 
 
 def add_advice(db: Session, session: str, token: str, sealed: Sealed) -> int:
     """追加一条意见，返回一共送回了几条。"""
-    # 先占住这次移交，再看它还在不在：另一方正好来结束，这一条也不会漏删；两条一起到，先后也不会乱。
-    # SQLite 没有 FOR UPDATE，所以用一次不改内容的写入来占。
-    db.execute(
-        update(PocketHandoff)
-        .where(PocketHandoff.session == session)
-        .values(expires_at=PocketHandoff.expires_at)
-    )
-    handoff = _find_live(db, session, token, "desktop")
+    hold(db, session)
+    handoff = find_live(db, session, token, "desktop")
     if not handoff.ciphertext:
         raise HTTPException(409, "手机还没有把材料交过来，现在不能送意见。")
     if sealed.size > MAX_ADVICE_BYTES:
@@ -121,7 +127,7 @@ def add_advice(db: Session, session: str, token: str, sealed: Sealed) -> int:
 
 def take_advice(db: Session, session: str, token: str) -> list[Sealed]:
     """手机取意见。每次都从第一条给起：手机按条数跳过取过的，所以顺序不能变，也不能少。"""
-    _find_live(db, session, token, "phone")
+    find_live(db, session, token, "phone")
     rows = db.scalars(
         select(PocketAdvice).where(PocketAdvice.session == session).order_by(PocketAdvice.id)
     )
@@ -139,14 +145,15 @@ def close(db: Session, session: str, token: str) -> None:
 def clear_expired(db: Session) -> None:
     """删掉到期移交的全部密文。没等到手机的整条删掉；配上过的留下空壳，再按 SHELL_TIME 删。"""
     now = utc_now()
-    # 先清移交，再删意见：有一条意见正在送的话，会等它送完再一起删。
+    # 先清移交，再删意见和原文件：有一条正在送的话，会等它送完再一起删。
     db.execute(
         update(PocketHandoff)
         .where(PocketHandoff.expires_at <= now, PocketHandoff.ciphertext.is_not(None))
         .values(phone_key=None, nonce=None, ciphertext=None)
     )
     expired = select(PocketHandoff.session).where(PocketHandoff.expires_at <= now)
-    db.execute(delete(PocketAdvice).where(PocketAdvice.session.in_(expired)))
+    for table in (PocketAdvice, PocketFile):
+        db.execute(delete(table).where(table.session.in_(expired)))
     never_paired = PocketHandoff.phone_token_hash.is_(None)
     shell_is_old = PocketHandoff.expires_at <= now - SHELL_TIME
     db.execute(
@@ -180,7 +187,20 @@ def _find(db: Session, session: str, token: str, *sides: str) -> PocketHandoff:
     return handoff
 
 
-def _find_live(db: Session, session: str, token: str, side: str) -> PocketHandoff:
+def hold(db: Session, session: str) -> None:
+    """往移交里添东西之前先占住它，再看它还在不在。
+
+    另一方正好来结束，新添的也不会漏删；两份一起到，先后也不会乱。
+    SQLite 没有 FOR UPDATE，所以用一次不改内容的写入来占。
+    """
+    db.execute(
+        update(PocketHandoff)
+        .where(PocketHandoff.session == session)
+        .values(expires_at=PocketHandoff.expires_at)
+    )
+
+
+def find_live(db: Session, session: str, token: str, side: str) -> PocketHandoff:
     handoff = _find(db, session, token, side)
     if handoff.expires_at <= utc_now():
         raise not_found()

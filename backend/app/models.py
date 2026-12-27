@@ -9,6 +9,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -1706,3 +1707,17 @@ class PocketAdvice(Base):
     )
     nonce = Column(String(16), nullable=False)
     ciphertext = Column(Text, nullable=False)
+
+
+class PocketFile(Base):
+    """手机一起交来的原文件，只有密文。切成小段存，编号从小到大接起来就是一整份。"""
+
+    __tablename__ = "pocket_files"
+    __table_args__ = (Index("ix_pocket_files_session_material", "session", "material"),)
+
+    id = Column(Integer, primary_key=True)
+    session = Column(
+        String(64), ForeignKey("pocket_handoffs.session", ondelete="CASCADE"), nullable=False
+    )
+    material = Column(String(64), nullable=False)
+    content = Column(LargeBinary, nullable=False)

@@ -16,7 +16,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
-HEAD_REVISION = "0018_pocket_handoffs"
+HEAD_REVISION = "0019_pocket_files"
 REASONING_TABLES = {
     "legal_reasoning_snapshots",
     "reasoning_claims",

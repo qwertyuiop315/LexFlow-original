@@ -76,12 +76,20 @@ class HandoffOpened(BaseModel):
     addresses: list[str]
 
 
+class StoredFile(BaseModel):
+    """一份收全了的原文件。编号就是材料编号，大小按密文算。"""
+
+    id: str
+    bytes: int
+
+
 class HandoffStatus(BaseModel):
     status: Literal["waiting", "received", "expired"]
     expires_at: datetime
     advice_sent: int = 0
     phone_key: str | None = None
     sealed: Sealed | None = None
+    files: list[StoredFile] = []
 
 
 class AdviceCount(BaseModel):
