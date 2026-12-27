@@ -9,7 +9,7 @@ internal class MerkleBinding(private val source: ByteSource) {
     fun check(payloads: List<Atom>, trees: List<Any?>, algorithm: String?): Check {
         if (payloads.size != trees.size) return Check.mismatch("文件的结构和签名时不一样了")
         for ((payload, tree) in payloads.zip(trees)) {
-            val hash = digestOf(tree.text("alg") ?: algorithm) ?: return Check.unchecked("用的是不认识的哈希算法")
+            val hash = (tree.text("alg") ?: algorithm).let { digestOf(it) ?: return Check.unknownHash(it) }
             val row = tree.list("hashes")
             val cuts = cuts(payload, tree) ?: return Check.unchecked("视频数据切块的写法读不懂")
             var level = cuts.zipWithNext { from, to -> hash.also { source.digest(it, from, to) }.digest() }

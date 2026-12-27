@@ -54,7 +54,7 @@ internal data class AigcLabel(val place: String, val entries: List<Pair<String, 
         private fun parse(text: String): JsonObject? {
             var rest = Xmp.unescape(text)
             repeat(3) {
-                val element = json(if (rest.startsWith('"')) rest else rest.substring(rest.indexOf('{').coerceAtLeast(0), rest.lastIndexOf('}') + 1))
+                val element = json(if (rest.startsWith('"')) rest else rest.dropWhile { it != '{' }.dropLastWhile { it != '}' })
                 val inner = (element as? JsonObject)?.let { it[NAME] ?: return it } ?: element
                 if (inner is JsonObject) return inner
                 rest = (inner as? JsonPrimitive)?.content ?: return null

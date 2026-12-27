@@ -31,7 +31,7 @@ internal class BoxBinding(private val source: ByteSource, private val format: Fi
             if (names.isEmpty() || found.map { it.name } != names) return Check.mismatch("文件的结构和签名时不一样了")
             next += names.size
             if (names == listOf(OWN)) continue
-            val hash = digestOf(group.text("alg") ?: algorithm) ?: return Check.unchecked("用的是不认识的哈希算法")
+            val hash = (group.text("alg") ?: algorithm).let { digestOf(it) ?: return Check.unknownHash(it) }
             source.digest(hash, found.first().start, found.last().end)
             if (!hash.digest().contentEquals(group.bytes("hash"))) return Check.mismatch(Binding.CHANGED)
         }

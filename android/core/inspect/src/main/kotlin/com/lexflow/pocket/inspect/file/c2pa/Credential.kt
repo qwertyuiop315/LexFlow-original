@@ -1,6 +1,6 @@
 package com.lexflow.pocket.inspect.file.c2pa
 
-import com.lexflow.pocket.inspect.file.Origin
+import com.lexflow.pocket.inspect.file.Field
 import com.lexflow.pocket.inspect.file.SourceType
 import java.time.Instant
 
@@ -11,14 +11,17 @@ internal data class Signer(val name: String, val issuer: String, val from: Insta
 internal class Statement(
     val generator: String,
     val signer: Signer?,
-    /** 可信时间戳写的签名时间。没有就只能拿现在的时间去看证书过没过期。 */
-    val signedAt: Instant?,
+    val stamp: Stamp?,
     val signature: Check,
     val assertions: Check,
     val actions: List<Action>,
     val sources: List<SourceType>,
 ) {
-    val intact: Boolean get() = signature.state == State.MATCH && assertions.state == State.MATCH
+    /** 名单里的机构证明过的签名时间。没有就只能拿现在的时间去看证书过没过期。 */
+    val signedAt: Instant? get() = stamp?.takeIf { it.listed }?.time
+
+    /** 签名或说明对不上，这一份写的什么都不能信。 */
+    val refuted: Boolean get() = signature.state == State.MISMATCH || assertions.state == State.MISMATCH
 }
 
 /**
@@ -34,8 +37,11 @@ internal class Credential(val active: Statement, val earlier: List<Statement>, v
     val broken: Boolean = checks.any { it.state == State.MISMATCH }
     val verified: Boolean = checks.all { it.state == State.MATCH }
 
-    /** 前几个版本的凭证要自己也对得上，才采信它写的来源。 */
-    val sources: List<SourceType> = (active.sources + earlier.filter { it.intact }.flatMap { it.sources }).distinct()
+    /** 之前的版本和素材自己也要对得上，才采信它写的来源。 */
+    val sources: List<SourceType> = (active.sources + earlier.filter { !it.refuted }.flatMap { it.sources }).distinct()
+
+    /** 凭证里写着用过的软件。有的 AI 工具只写自己的名字，不写来源类型。 */
+    val agents: List<Field> = (listOf(active) + earlier).filter { !it.refuted }.flatMap { it.actions }.mapNotNull { it.software }.distinct().map { Field("内容凭证", "softwareAgent", it) }
 
     val current: Boolean = active.signer?.let { (active.signedAt ?: now) in it.from..it.until } ?: false
 

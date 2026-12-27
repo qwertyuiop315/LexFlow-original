@@ -27,6 +27,7 @@ internal class TrustLists(val signers: TrustList, val timeStampers: TrustList) {
 internal class TrustList(pem: String) {
     private val anchors: List<X509Certificate> = PEM.findAll(pem).map { certificate(Base64.getMimeDecoder().decode(it.groupValues[1])) }.toList()
     private val issuers = anchors.map { it.subjectX500Principal }.toSet()
+    val size: Int get() = anchors.size
 
     /**
      * 证书能不能一级级连到名单上，并且写明了可以用来做 [purpose]。

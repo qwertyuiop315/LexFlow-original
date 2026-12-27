@@ -47,7 +47,7 @@ internal class Manifest(val box: Jumbf) {
     val links: List<Link> = listOf("assertions", "created_assertions", "gathered_assertions").flatMap(claim::list).map { Link(it, algorithm) }
 
     /** 断言盒里有、声明里却没登记的，是签名管不到的内容。 */
-    val undeclared: List<String> get() = store.boxes.mapNotNull { it.label } - links.mapNotNull { it.inside.lastOrNull() }.toSet()
+    val undeclared: List<String> get() = store.boxes.map { it.label } - links.mapNotNull { it.inside.lastOrNull() }.toSet()
 
     val generator: String =
         (claim["claim_generator_info"].let { (it as? List<*>)?.firstOrNull() ?: it } ?: claim).run { listOfNotNull(text("name") ?: text("claim_generator"), text("version")) }.joinToString(" ")

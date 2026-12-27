@@ -31,7 +31,7 @@ internal class Traces(fields: List<Field>) {
 
         /**
          * 前面九种开源工具的写法，对照了它们写元数据的源码和 sd-metadata 项目收集的真实成品；
-         * Google、Ideogram、Suno 三种对照了真实成品；Midjourney 照的是公开资料里的格式。
+         * Google、Ideogram、Suno、Dreamina 对照了真实成品；Midjourney 照的是公开资料里的格式。
          * 顺序有讲究：几种工具都沿用了第一种的写法，再加自己的记号，所以有记号的排在前面。
          */
         val RULES =
@@ -49,6 +49,7 @@ internal class Traces(fields: List<Field>) {
                 rule("Google AI", "^(Made|Edited) with Google AI", "photoshop:Credit", "Credit"),
                 rule("Ideogram", "^Ideogram AI", "Make"),
                 rule("Suno", "^made with suno", "COMM"),
+                rule("Dreamina", "^Dreamina/", "softwareAgent"),
             )
 
         val SHOOTING =

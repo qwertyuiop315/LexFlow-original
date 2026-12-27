@@ -9,7 +9,7 @@ internal class Findings(contents: Contents, val credential: Credential?) {
 
     /** IPTC 的来源类型。2025.1 版新加的两个字段专门写用了什么 AI、提示词是什么，写了就等于写明用了 AI。 */
     val sources: List<Field> = contents.fields.filter { it.name in SOURCE_FIELDS || it.name in AI_FIELDS }.distinctBy { it.name to it.value }
-    val traces = Traces(contents.fields)
+    val traces = Traces(contents.fields + credential?.agents.orEmpty())
 
     /** 凭证也可以不放在文件里，只写一个网址。这里不联网，只告诉用户有这回事。 */
     val remote: String? = contents.fields.firstOrNull { it.name == "dcterms:provenance" }?.value
@@ -29,7 +29,7 @@ internal class Findings(contents: Contents, val credential: Credential?) {
             labels.any { it.level == AigcLabel.Level.IS } || sourceSaysAi -> Verdict.DECLARED
             credential?.captured == true -> Verdict.CAPTURED
             labels.isNotEmpty() || traces.generators.isNotEmpty() -> Verdict.CLUES
-            credential?.active?.intact == true && credential.sources.any { it.ai } -> Verdict.CLUES
+            credential?.active?.refuted == false && credential.sources.any { it.ai } -> Verdict.CLUES
             else -> null
         }
 

@@ -14,6 +14,8 @@ internal data class Check(val state: State, val note: String = "") {
 
         fun unchecked(note: String) = Check(State.UNCHECKED, note)
 
+        fun unknownHash(name: String?) = unchecked(if (name == null) "没有写明用的哪种哈希算法" else "用的是不认识的哈希算法 $name")
+
         fun of(expected: ByteArray?, actual: ByteArray, note: String): Check = if (expected != null && expected.contentEquals(actual)) MATCH else mismatch(note)
     }
 }

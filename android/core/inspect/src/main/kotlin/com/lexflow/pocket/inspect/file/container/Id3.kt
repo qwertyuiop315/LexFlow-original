@@ -32,18 +32,18 @@ internal object Id3 {
         val tag = if (padded && version == 3) Cursor(unpad(raw.bytes)) else raw
         if (flags and 0x40 != 0) tag.u32().let { tag.skip((if (version == 4) synchsafe(it) - 4 else it).toInt()) }
         while (tag.left > HEADER && tag.bytes[tag.at].toInt() != 0) {
-            val at = start + tag.at
             val name = tag.code()
             val size = tag.u32().let { if (version == 4) synchsafe(it) else it }
             val frameFlags = tag.u16()
+            val at = start + tag.at
             val frame = tag.take(size.toInt())
             // 压缩和加密过的帧读不了，不当作文字硬读。
             if (frameFlags and (if (version == 4) 0x0C else 0xC0) != 0) continue
-            into.attempt { frame(name, Cursor(if (padded && version == 4) unpad(frame) else frame), Block(name, at, size + HEADER), into) }
+            into.attempt { frame(name, Cursor(if (padded && version == 4) unpad(frame) else frame), at, into) }
         }
     }
 
-    private fun frame(name: String, body: Cursor, block: Block, into: Contents) {
+    private fun frame(name: String, body: Cursor, start: Long, into: Contents) {
         when {
             name == "TXXX" -> Text(body).let { text -> into.add("ID3", "TXXX:${text.next()}", text.rest()) }
             name.startsWith("T") -> into.add("ID3", name, Text(body).rest())
@@ -53,7 +53,7 @@ internal object Id3 {
                 val text = Text(body)
                 val mime = body.untilZero().loose()
                 repeat(2) { text.next() } // 文件名和说明
-                if (mime in STORE_TYPES) into.addStore(body.take(), block)
+                if (mime in STORE_TYPES) Block(name, start + body.at, body.left.toLong()).let { into.addStore(body.take(), it) }
             }
         }
     }

@@ -23,7 +23,7 @@ internal class Binding(private val source: ByteSource, private val format: FileF
         val assertion = found.singleOrNull() ?: return Check.unchecked(if (found.isEmpty()) "凭证里没有这个文件内容的哈希" else "凭证里有好几份文件内容的哈希")
         val body = Cbor.decode(assertion.content("cbor") ?: return Check.unchecked("读不懂文件内容的哈希"))
         val algorithm = body.text("alg") ?: manifest.algorithm
-        val hash = digestOf(algorithm) ?: return Check.unchecked("用的是不认识的哈希算法 $algorithm")
+        val hash = digestOf(algorithm) ?: return Check.unknownHash(algorithm)
         return when {
             "data" in assertion.label -> bytes(body, hash, updated)
             "boxes" in assertion.label -> BoxBinding(source, format, store).check(body, algorithm)

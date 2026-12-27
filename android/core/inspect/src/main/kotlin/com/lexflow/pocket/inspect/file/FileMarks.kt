@@ -46,12 +46,7 @@ object FileMarks {
         var format: FileFormat? = null
         contents.attempt {
             format = FileFormat.of(metered.read(0, minOf(FileFormat.HEAD.toLong(), metered.size).toInt()))
-            format?.let { walk(metered, it, contents) }
-            // FLAC 带内容凭证时前面会多一个 ID3 标签，看起来像 MP3，要跳过标签再认一次。
-            if (format == FileFormat.MP3) {
-                val audio = Id3.read(metered, 0, contents)
-                if (FileFormat.of(metered.read(audio, 4)) == FileFormat.FLAC) format = FileFormat.FLAC.also { Flac.read(metered, audio, contents) }
-            }
+            format = format?.let { walk(metered, it, contents) }
         }
         val credential =
             try {
@@ -64,15 +59,23 @@ object FileMarks {
         return FileReading(format, contents.width, contents.height, contents.seconds, findings.verdict, FileCards(findings, format, original).all())
     }
 
-    private fun walk(source: ByteSource, format: FileFormat, into: Contents) {
+    /** 返回真正的格式：FLAC 带内容凭证时前面会多一个 ID3 标签，看开头像 MP3，跳过标签才知道。 */
+    private fun walk(source: ByteSource, format: FileFormat, into: Contents): FileFormat {
         when (format) {
             FileFormat.JPEG -> Jpeg.read(source, into)
             FileFormat.PNG -> Png.read(source, into)
             FileFormat.GIF -> Gif.read(source, into)
             FileFormat.WEBP, FileFormat.WAV, FileFormat.AVI -> Riff(source, into).read()
             FileFormat.HEIF, FileFormat.AVIF, FileFormat.MP4, FileFormat.MOV, FileFormat.M4A -> Bmff(source, into).read()
-            FileFormat.MP3 -> Id3.read(source, 0, into)
             FileFormat.FLAC -> Flac.read(source, 0, into)
+            FileFormat.MP3 -> {
+                val audio = Id3.read(source, 0, into)
+                if (audio + 4 <= source.size && FileFormat.of(source.read(audio, 4)) == FileFormat.FLAC) {
+                    Flac.read(source, audio, into)
+                    return FileFormat.FLAC
+                }
+            }
         }
+        return format
     }
 }

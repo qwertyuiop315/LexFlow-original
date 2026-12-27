@@ -57,7 +57,7 @@ internal class FileCards(private val found: Findings, private val format: FileFo
             basis = Basis.TRACE,
             observation = "文件里留着 $tools 的记录。",
             support = "$tools 是 AI 生成工具，导出文件时会自动写进这样的内容。",
-            limit = "这不是正式的标识，能改、能抄。有的工具也能只做放大、裁剪，所以说明不了整个画面都是 AI 生成的。",
+            limit = "这不是正式的标识，能改、能抄。有的工具也能只做放大、裁剪这类处理，说明不了内容全是 AI 生成的。",
             details = traces.map { line(it.field) },
         )
     }

@@ -66,11 +66,11 @@ internal class CredentialReader(
         } catch (_: GeneralSecurityException) {
             null
         }
-        val signedAt = cose?.signedAt(manifest.claimBytes, trust.timeStampers)
+        val stamp = cose?.stamp(manifest.claimBytes, trust.timeStampers)
         return Statement(
             generator = manifest.generator,
-            signer = cose?.let { signer(it, signedAt) },
-            signedAt = signedAt,
+            signer = cose?.let { signer(it, stamp?.takeIf(Stamp::listed)?.time ?: now) },
+            stamp = stamp,
             signature = cose?.verify(manifest.claimBytes) ?: Check.unchecked("读不懂签名或证书"),
             assertions = if (member.link == Check.MATCH) assertions(manifest, redacted) else member.link,
             actions = manifest.actions,
@@ -78,12 +78,12 @@ internal class CredentialReader(
         )
     }
 
-    private fun signer(cose: Cose, signedAt: Instant?): Signer {
+    private fun signer(cose: Cose, at: Instant): Signer {
         val certificate = cose.chain.first()
         val from = certificate.notBefore.toInstant()
         val until = certificate.notAfter.toInstant()
         // 在不在名单里和过没过期是两回事：过期的证书按它有效的时候去查名单。
-        val listed = trust.signers.covers(cose.chain, TrustList.SIGNING, (signedAt ?: now).coerceIn(from, maxOf(from, until)))
+        val listed = trust.signers.covers(cose.chain, TrustList.SIGNING, at.coerceIn(from, maxOf(from, until)))
         return Signer(Der.name(certificate.subjectX500Principal), Der.name(certificate.issuerX500Principal), from, until, listed)
     }
 
@@ -95,7 +95,7 @@ internal class CredentialReader(
             if (link.inside in removed) continue
             val name = link.inside.lastOrNull().orEmpty()
             val box = manifest.find(link) ?: return Check.mismatch("少了一条说明：$name")
-            val hash = box.digest(link.algorithm) ?: return Check.unchecked("用的是不认识的哈希算法 ${link.algorithm}")
+            val hash = box.digest(link.algorithm) ?: return Check.unknownHash(link.algorithm)
             if (!hash.contentEquals(link.hash)) return Check.mismatch("这条说明被改过：$name")
         }
         return Check.MATCH

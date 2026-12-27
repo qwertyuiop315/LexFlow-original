@@ -45,7 +45,7 @@ internal class CredentialCard(private val credential: Credential) {
 
     private fun broken(): EvidenceCard {
         val reasons = listOf(active.signature, active.assertions, credential.content).filter { it.state == State.MISMATCH }.joinToString("，") { it.note }
-        val clue = if (active.intact && credential.sources.any { it.ai }) "凭证里写的是 AI 生成，可以当作线索，不能当作写明。" else ""
+        val clue = if (!active.refuted && credential.sources.any { it.ai }) "凭证里写的是 AI 生成，可以当作线索，不能当作写明。" else ""
         return EvidenceCard(
             id = "credential-broken",
             basis = Basis.CREDENTIAL,
@@ -74,8 +74,8 @@ internal class CredentialCard(private val credential: Credential) {
         val signer = statement.signer ?: return listOf("签名单位：读不出来")
         return listOf(
             "签名单位：${signer.name}，证书由 ${signer.issuer} 签发，${day(signer.from)} 到 ${day(signer.until)} 有效",
-            "官方信任名单：${if (signer.listed) "在名单里" else "不在名单里"}",
-            "签名时间：${statement.signedAt?.let { "${day(it)}，有时间戳证明" } ?: "没有可信的时间戳"}",
+            "官方信任名单：证书${if (signer.listed) "在" else "不在"}名单里",
+            "签名时间：${statement.stamp?.let { "${day(it.time)}，${if (it.listed) "有时间戳证明" else "但是盖时间戳的机构不在官方名单里"}" } ?: "没有时间戳"}",
         )
     }
 
@@ -83,7 +83,7 @@ internal class CredentialCard(private val credential: Credential) {
         statement.actions.map { action -> "操作：${listOfNotNull(action.name, action.software, action.source?.let { "${it.code}（${it.meaning}）" }).joinToString("，")}" }.distinct()
 
     private fun earlier(number: Int, statement: Statement): List<String> {
-        val state = if (statement.intact) "签名对得上" else "核对不上，不采信"
+        val state = if (statement.refuted) "核对不上，不采信" else "签名${statement.signature.state.label}"
         return listOf("之前的版本或素材 $number：${statement.signer?.name ?: "签名单位读不出来"}，$state") + history(statement).map { "之前的版本或素材 $number 的$it" }
     }
 

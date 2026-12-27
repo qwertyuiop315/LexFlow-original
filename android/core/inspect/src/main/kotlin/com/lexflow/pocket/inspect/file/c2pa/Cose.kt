@@ -13,7 +13,6 @@ import java.security.cert.X509Certificate
 import java.security.spec.MGF1ParameterSpec
 import java.security.spec.PSSParameterSpec
 import java.security.spec.RSAPublicKeySpec
-import java.time.Instant
 
 /** 清单上的签名，格式是 COSE_Sign1（RFC 9052）：受保护的头、不受保护的头、空着的内容和签名。 */
 internal class Cose(box: ByteArray) {
@@ -46,10 +45,10 @@ internal class Cose(box: ByteArray) {
         }
     }
 
-    /** 时间戳盖在签名上（新写法）或者盖在声明上（旧写法）。没有、验不过或者盖章的机构不在名单里，都当作没有。 */
-    fun signedAt(claim: ByteArray, trust: TrustList): Instant? = stamp("sigTst2", Cbor.bytes(signature), trust) ?: stamp("sigTst", claim, trust)
+    /** 时间戳盖在签名上（新写法）或者盖在声明上（旧写法）。 */
+    fun stamp(claim: ByteArray, trust: TrustList): Stamp? = stamp("sigTst2", Cbor.bytes(signature), trust) ?: stamp("sigTst", claim, trust)
 
-    private fun stamp(name: String, content: ByteArray, trust: TrustList): Instant? =
+    private fun stamp(name: String, content: ByteArray, trust: TrustList): Stamp? =
         openHeader[name].list("tstTokens").singleOrNull().bytes("val")?.let { TimeStamp.verify(it, signed("CounterSignature", content), trust) }
 
     /** 实际被签名的是这四样拼起来的一段：用途、受保护的头、一个空字节串和要签的内容。 */
