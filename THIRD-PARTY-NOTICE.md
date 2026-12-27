@@ -6,15 +6,18 @@
 
 ### 随安装包发布的模型
 
-全部是第三方开源权重，只用来推理，没有训练或微调。打包时按 `android/platform/models/manifest.json` 逐个核对 SHA-256。
+下表都是第三方开源权重，只用来推理，没有训练或微调；后三个的许可全文随安装包发布，见 `android/platform/models/licenses/`。看中文写作风格的 `cn.json` 是团队自己用公开数据训练的逻辑回归，和网页工作台用同一份。打包时按 `android/platform/models/manifest.json` 逐个核对 SHA-256。
 
 | 用途 | 模型 | 许可 | 从哪里取 |
 | --- | --- | --- | --- |
 | 找出图片里的每一行字 | PaddleOCR PP-OCRv4 检测 | Apache-2.0 | `rapidocr-onnxruntime` 1.4.4 |
 | 把一行字认成文字 | PaddleOCR PP-OCRv4 识别 | Apache-2.0 | `rapidocr-onnxruntime` 1.4.4 |
 | 比较两句话意思是否接近 | BAAI bge-small-zh-v1.5，ONNX 量化版 | MIT | Maven 包 `langchain4j-embeddings-bge-small-zh-v15-q`，只取模型和词表 |
+| 看画面有没有 AI 图的痕迹 | Community Forensics ViT-S/16，自己转成 INT8 | MIT | Hugging Face `buildborderless/CommunityForensics-DeepfakeDet-ViT`，转换用 `android/scripts/build_picture_model.py` |
+| 找出录音里的说话声 | Silero VAD | MIT | GitHub `snakers4/silero-vad` |
+| 听说话声是不是合成的 | AASIST，导出为 ONNX | MIT | GitHub `clovaai/aasist` |
 
-模型之外的部分是自己写的：检测框后处理、切行、字典解码、中文分词、聊天版面还原、截图拼接、线索规则和例句归类。
+模型之外的部分是自己写的：检测框后处理、切行、字典解码、中文分词、聊天版面还原、截图拼接、图片缩放、声音分段、线索规则和例句归类。
 
 ### 字体
 
