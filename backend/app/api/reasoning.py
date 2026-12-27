@@ -37,18 +37,6 @@ def generate_reasoning_snapshot(
 
 @router.get("/cases/{case_id}/reasoning-snapshots/latest", response_model=dict)
 def get_latest_reasoning_snapshot(case_id: int, db: Session = Depends(get_db)):
+    """还没生成过时 active_snapshot 为空。读取出错照常报错，不能说成没生成过。"""
     require_case(db, case_id)
-    review_service = LegalReasoningReviewService(db)
-    try:
-        return review_service.get_workspace(case_id)
-    except Exception:
-        # no snapshot yet → return empty workspace shape
-        db.rollback()
-        return {
-            "case_id": case_id,
-            "active_snapshot": None,
-            "snapshots": [],
-            "claims": [],
-            "elements": [],
-            "issue_nodes": [],
-        }
+    return LegalReasoningReviewService(db).get_workspace(case_id)
