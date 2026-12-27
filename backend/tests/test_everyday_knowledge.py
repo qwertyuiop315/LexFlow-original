@@ -30,6 +30,8 @@ from scripts.everyday.ranking import Situation, rank, suggest
 from scripts.everyday.rules import STANCES, VERDICTS, openings, walk
 from scripts.everyday.templates import ALWAYS_GIVEN, TemplateError, render, sample_values
 
+QUESTIONS = Path(__file__).resolve().parents[2] / "evaluation" / "laws" / "questions.json"
+
 PACK = Pack.load()
 BOOKS = {book["id"]: book for book in PACK.playbooks}
 SOURCES = {source["id"]: source for source in PACK.sources["sources"]}
@@ -359,6 +361,19 @@ def test_不知道的事不拿来当理由(book: dict) -> None:
     for best in rank(book, Situation()):
         for rule in best.reasons:
             assert set(rule["when"]) <= known, (best.option["id"], rule)
+
+
+# ---- 找法条的测评题 ----
+
+
+def test_测评题的答案都在库里而且两半都有() -> None:
+    questions = json.loads(QUESTIONS.read_text(encoding="utf-8"))["questions"]
+    assert {article for item in questions for article in item["relevant"]} <= set(ARTICLES)
+    assert len({item["question"] for item in questions}) == len(questions)
+    for split in ("dev", "test"):
+        part = [item for item in questions if item["split"] == split]
+        assert sum(bool(item["relevant"]) for item in part) >= 40
+        assert sum(not item["relevant"] for item in part) >= 5
 
 
 # ---- 故意改坏，检查要能发现 ----
