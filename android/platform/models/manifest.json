@@ -37,9 +37,9 @@
       "role": "picture",
       "file": "community-forensics-int8.onnx",
       "purpose": "看画面里有没有和 AI 图相似的痕迹",
-      "source": "Community Forensics ViT-S/16，huggingface.co/buildborderless/CommunityForensics-DeepfakeDet-ViT 版本 ac6ee457，由 android/scripts/build_picture_model.py 换成 INT8",
+      "source": "Community Forensics ViT-S/16，huggingface.co/buildborderless/CommunityForensics-DeepfakeDet-ViT 版本 ac6ee457，由 android/scripts/build_picture_model.py 把权重改存成 INT8",
       "license": "MIT",
-      "sha256": "d7c1ce5e3d6cbd8294d293684b297cc11055e9f5de42218ebcec5ae3064257b8"
+      "sha256": "b725c024597f53ff10e8ee4a03d6cd2d8dd6ffbf928c3b811e82b898b2db75db"
     },
     {
       "role": "speech",

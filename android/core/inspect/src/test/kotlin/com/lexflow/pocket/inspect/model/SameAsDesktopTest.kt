@@ -20,15 +20,15 @@ class SameAsDesktopTest {
     fun `画面：缩放和取整逐位相同，分数也相同`() =
         PictureModel(model("community-forensics-int8.onnx")).use { model ->
             listOf(
-                Picture(1000, 700, 5, 0.993538, "46c2e51767dd52304f7d6588d4641d7e23ba364b567dc9c341393b961d172d51"),
-                Picture(640, 480, 5, 0.433535, "82552a8d188a8d300b2fd9903d15ff0bce3beeae2036267e56d7e39db624cb9b"),
-                Picture(300, 420, 2, 0.187542, "8fa1a14582289e986381cf37371980f199c9ca62a005a70540f89727db65e8c8"),
-                Picture(3000, 4000, 9, 0.000935, "145f3b95507f1bcc27bc7d958a8a63e89a1596364d4331b7d71e8b61d9c1dd76"),
-                Picture(1500, 40, 1, 0.026673, "d05b712440191e62383b3aabee22b8a1a40637d608e6b768f31cab68f751b315"),
+                Picture(1000, 700, 5, 0.972921, "46c2e51767dd52304f7d6588d4641d7e23ba364b567dc9c341393b961d172d51"),
+                Picture(640, 480, 5, 0.122643, "82552a8d188a8d300b2fd9903d15ff0bce3beeae2036267e56d7e39db624cb9b"),
+                Picture(300, 420, 2, 0.289963, "8fa1a14582289e986381cf37371980f199c9ca62a005a70540f89727db65e8c8"),
+                Picture(3000, 4000, 9, 0.000958, "145f3b95507f1bcc27bc7d958a8a63e89a1596364d4331b7d71e8b61d9c1dd76"),
+                Picture(1500, 40, 1, 0.000949, "d05b712440191e62383b3aabee22b8a1a40637d608e6b768f31cab68f751b315"),
             ).forEach { expected ->
                 val image = Samples.pattern(expected.width, expected.height, expected.scale)
                 assertEquals("$expected", expected.prepared, digest(model.prepared(image)))
-                assertEquals("$expected", expected.score, checkNotNull(model.score(image)), 0.01)
+                assertEquals("$expected", expected.score, checkNotNull(model.score(image)), 1e-4)
             }
         }
 
