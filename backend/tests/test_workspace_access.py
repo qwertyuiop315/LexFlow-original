@@ -147,3 +147,12 @@ def test_the_same_paths_stay_open_when_mounted_under_api(monkeypatch: pytest.Mon
     assert client.get("/api/health").status_code == 200
     assert client.get("/api/access/status").json() == {"required": True}
     assert client.get("/api/cases/overview").status_code == 401
+
+
+@pytest.mark.parametrize("host", ["x/health?", "x/pocket/knowledge?"])
+def test_a_forged_host_does_not_open_the_door(host: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LEXFLOW_ACCESS_TOKEN", "deployment-secret")
+    client = TestClient(main.app)
+
+    assert client.get("/cases/overview", headers={"Host": host}).status_code == 401
+    assert client.post("/pocket/handoffs", headers={"Host": host}).status_code == 401
