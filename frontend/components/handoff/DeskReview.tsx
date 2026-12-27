@@ -17,7 +17,7 @@ const WAITING: Record<Exclude<Original["step"], "ready" | "failed">, string> = {
   changed: "这个文件和手机上记的指纹对不上，不是同一个文件，不能拿它复核。请求助人重新交一次。",
 };
 
-/** 工作台复核：能跑的都跑一遍，和手机初查并排放着，帮手勾选要写进意见的证据卡，再定结论。 */
+/** 工作台复核：能跑的都跑一遍，和手机初查并排放着，复核人勾选要写进意见的证据卡，再定结论。 */
 export function DeskReview({ material, original, ready, review, returned, running, busy, onRun, onReview }: {
   material: Material;
   original: Original;

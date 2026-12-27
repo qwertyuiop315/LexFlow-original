@@ -13,6 +13,11 @@ export type Original =
   | { step: "failed"; message: string; retry: () => void }
   | { step: "ready"; file: File; url: string };
 
+/** 起文件名用。和类型的后半截写得不一样的才列在这里。 */
+const EXTENSION: Record<string, string> = {
+  "image/jpeg": "jpg", "video/quicktime": "mov", "video/x-msvideo": "avi", "audio/mpeg": "mp3", "audio/mp4": "m4a", "text/plain": "txt",
+};
+
 /** 原文件一到就取回来解密，核对指纹。只留在这一页的内存里，关掉就没了。 */
 export function useOriginal({ handoff: { session, token }, channel, arrived }: Working, { id, title, sha256, attachment }: Material): Original {
   const [original, setOriginal] = useState<Original>({ step: "opening" });
@@ -30,7 +35,7 @@ export function useOriginal({ handoff: { session, token }, channel, arrived }: W
       const same = await fingerprint(content) === sha256;
       if (left) return;
       if (!same) return setOriginal({ step: "changed" });
-      const file = new File([content], `${title}.${type.split("/")[1]}`, { type });
+      const file = new File([content], `${title}.${EXTENSION[type] ?? type.split("/")[1]}`, { type });
       url = URL.createObjectURL(file);
       setOriginal({ step: "ready", file, url });
     })().catch((error) => {

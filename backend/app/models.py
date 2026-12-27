@@ -1694,7 +1694,7 @@ class PocketHandoff(Base):
 
 
 class PocketAdvice(Base):
-    """帮手送回手机的一条意见，同样只有密文。编号从小到大就是先后顺序。"""
+    """复核人送回手机的一条意见，同样只有密文。编号从小到大就是先后顺序。"""
 
     __tablename__ = "pocket_advice"
 

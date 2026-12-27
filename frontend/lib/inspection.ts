@@ -34,7 +34,7 @@ export const ARRIVAL: Record<Arrival, { label: string; caution?: string }> = {
 
 /** 只说依据到了什么程度，没有「这是真的」这一档。 */
 export const VERDICT: Record<Verdict, { label: string; tone: Tone }> = {
-  declared: { label: "写明是 AI 生成", tone: "miss" },
+  declared: { label: "写明是 AI 生成", tone: "ok" },
   clues: { label: "有 AI 线索", tone: "near" },
   captured: { label: "有拍摄凭证", tone: "ok" },
   nothing: { label: "没看出 AI 痕迹", tone: "none" },
@@ -42,7 +42,7 @@ export const VERDICT: Record<Verdict, { label: string; tone: Tone }> = {
 };
 
 export const BASIS: Record<Basis, string> = {
-  credential: "签名凭证", mark: "文件标识", trace: "文件痕迹", visible: "画面上的字", model: "模型估计", quality: "材料情况",
+  credential: "签名凭证", mark: "文件标识", trace: "文件痕迹", visible: "文字提示", model: "模型估计", quality: "材料情况",
 };
 
 export const PLOY: Record<Ploy, string> = {

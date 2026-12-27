@@ -23,7 +23,7 @@ import { keepDraft, type AdviceDraft, type EndReason, type ReviewDraft, type Wor
 
 const EMPTY: AdviceDraft = { comment: "", laws: [], requests: [], edits: {}, reviews: {} };
 
-/** 送回手机的复核：只带帮手勾选的证据卡和用到的模型，结论改过的才带理由。 */
+/** 送回手机的复核：只带复核人勾选的证据卡和用到的模型，结论改过的才带理由。 */
 function adopted(material: string, { sha256, suggested, verdict, findings, chosen, note }: ReviewDraft): Review {
   const picked = findings.filter(({ card }) => chosen.includes(card.id));
   return {

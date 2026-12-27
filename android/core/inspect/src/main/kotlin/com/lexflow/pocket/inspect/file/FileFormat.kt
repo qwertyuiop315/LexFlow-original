@@ -3,20 +3,20 @@ package com.lexflow.pocket.inspect.file
 import com.lexflow.pocket.model.Media
 
 /** 认得出的格式。只看文件开头，不信扩展名：改个后缀不该让标识读不出来。 */
-enum class FileFormat(val label: String, val media: Media) {
-    JPEG("JPEG", Media.IMAGE),
-    PNG("PNG", Media.IMAGE),
-    GIF("GIF", Media.IMAGE),
-    WEBP("WebP", Media.IMAGE),
-    HEIF("HEIF", Media.IMAGE),
-    AVIF("AVIF", Media.IMAGE),
-    MP4("MP4", Media.VIDEO),
-    MOV("MOV", Media.VIDEO),
-    AVI("AVI", Media.VIDEO),
-    M4A("M4A", Media.AUDIO),
-    MP3("MP3", Media.AUDIO),
-    WAV("WAV", Media.AUDIO),
-    FLAC("FLAC", Media.AUDIO),
+enum class FileFormat(val label: String, val media: Media, val mime: String) {
+    JPEG("JPEG", Media.IMAGE, "image/jpeg"),
+    PNG("PNG", Media.IMAGE, "image/png"),
+    GIF("GIF", Media.IMAGE, "image/gif"),
+    WEBP("WebP", Media.IMAGE, "image/webp"),
+    HEIF("HEIF", Media.IMAGE, "image/heif"),
+    AVIF("AVIF", Media.IMAGE, "image/avif"),
+    MP4("MP4", Media.VIDEO, "video/mp4"),
+    MOV("MOV", Media.VIDEO, "video/quicktime"),
+    AVI("AVI", Media.VIDEO, "video/x-msvideo"),
+    M4A("M4A", Media.AUDIO, "audio/mp4"),
+    MP3("MP3", Media.AUDIO, "audio/mpeg"),
+    WAV("WAV", Media.AUDIO, "audio/wav"),
+    FLAC("FLAC", Media.AUDIO, "audio/flac"),
     ;
 
     companion object {

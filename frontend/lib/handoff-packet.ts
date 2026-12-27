@@ -49,7 +49,7 @@ export function readPacket(text: string): CasePacket {
   return packet;
 }
 
-/** 手机里写的「我」和「对方」，到了帮手眼前要换个说法，免得分不清是谁。 */
+/** 手机里写的「我」和「对方」，到了复核人眼前要换个说法，免得分不清是谁。 */
 export const WHO: Record<string, string> = { 我: "求助人", 对方: "另一方" };
 
 /** 一件要证明的事，手上的材料够不够。 */

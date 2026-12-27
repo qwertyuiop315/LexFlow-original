@@ -1,4 +1,4 @@
-"""LexFlow 手机端的移交：一次移交的材料密文，和帮手送回的意见密文。
+"""LexFlow 手机端的移交：一次移交的材料密文，和复核人送回的意见密文。
 
 Revision ID: 0018_pocket_handoffs
 Revises: 0017_evidence_artifacts

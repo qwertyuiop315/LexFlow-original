@@ -117,6 +117,7 @@ class WorkbenchTest : ScreenTest() {
             waitFor("服务器上的密文删掉") { desktop.deleted }
         }
         assertFalse("真名不能离开手机", "鲜果" in desktop.received)
+        assertTrue("工作台靠完整的类型才知道怎么打开", "\"image/jpeg\"" in desktop.received)
         val sealed = checkNotNull(desktop.files["e1"])
         assertArrayEquals("原文件加密后才传", desktop.channel.sealFile("e1", app.graph.files.read(poster), sealed.copyOf(12)), sealed)
         assertEquals("示例鲜果旗舰店你好，请在 12 月 4 日以前删掉这条内容。", matter(id).drafts.single().text)

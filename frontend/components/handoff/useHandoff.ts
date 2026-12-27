@@ -9,7 +9,7 @@ import type { Verdict } from "@/lib/inspection";
 import { closeHandoff, handoffStatus, openHandoff, sendAdvice } from "@/lib/pocket";
 import type { Checkup } from "@/lib/deep-review";
 
-/** 一份材料的复核：工作台跑出来的结果，帮手定的结论，勾了哪几张证据卡。 */
+/** 一份材料的复核：工作台跑出来的结果，复核人定的结论，勾了哪几张证据卡。 */
 export type ReviewDraft = Checkup & { sha256: string; suggested: Verdict; verdict: Verdict; note: string; chosen: string[] };
 /** 写到一半的意见。requests 一行一样，edits 按稿子的编号存，reviews 按材料的编号存。 */
 export type AdviceDraft = {

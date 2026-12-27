@@ -12,6 +12,7 @@ import com.lexflow.pocket.handoff.Packets
 import com.lexflow.pocket.handoff.PackingChoice
 import com.lexflow.pocket.handoff.Pairing
 import com.lexflow.pocket.handoff.TamperedException
+import com.lexflow.pocket.inspect.file.FileFormat
 import com.lexflow.pocket.matter.Approval
 import com.lexflow.pocket.matter.Assessment
 import com.lexflow.pocket.matter.ExternalAction
@@ -176,19 +177,26 @@ class WorkbenchViewModel(private val graph: Graph, private var matter: String?) 
 
     private suspend fun waiting(ticket: HandoffTicket) = WorkbenchState.Waiting(ticket, graph.store.get(ticket.matter))
 
-    /** 手机里存着原文件的材料，和它们的大小。 */
+    /** 手机里存着原文件的图片、视频和录音，和它们的大小。自己写的文字不在内：里面有真名，要换成代号才能交。 */
     private suspend fun originals(matter: Matter): Map<String, Attachment> =
         withContext(Dispatchers.IO) {
-            matter.evidence.mapNotNull { item -> item.file?.let { item.id to Attachment(typeOf(item.inspection?.media), graph.files.size(it)) } }.filter { (_, it) -> it.bytes <= LARGEST }.toMap()
+            val found =
+                matter.evidence.mapNotNull { item ->
+                    val file = item.file ?: return@mapNotNull null
+                    typeOf(file, item.inspection?.media)?.let { item.id to Attachment(it, graph.files.size(file)) }
+                }
+            found.filter { (_, original) -> original.bytes <= LARGEST }.toMap()
         }
 
-    private fun typeOf(media: Media?): String =
-        when (media) {
-            Media.IMAGE -> "image"
-            Media.VIDEO -> "video"
-            Media.AUDIO -> "audio"
-            Media.TEXT, null -> "text"
-        }
+    /** 看文件开头认格式，工作台靠它决定怎么播放。 */
+    private fun typeOf(file: String, media: Media?): String? =
+        FileFormat.of(graph.files.head(file, FileFormat.HEAD))?.mime
+            ?: when (media) {
+                Media.IMAGE -> "image/*"
+                Media.VIDEO -> "video/*"
+                Media.AUDIO -> "audio/*"
+                Media.TEXT, null -> null
+            }
 
     private suspend fun original(matter: Matter, evidence: String): ByteArray =
         withContext(Dispatchers.IO) { graph.files.read(checkNotNull(matter.evidence.first { it.id == evidence }.file)) }
@@ -229,6 +237,6 @@ class WorkbenchViewModel(private val graph: Graph, private var matter: String?) 
         const val POLL_MILLIS = 5_000L
 
         /** 和服务器收的上限一样。 */
-        const val LARGEST = 100L * 1024 * 1024
+        const val LARGEST = 30L * 1024 * 1024
     }
 }

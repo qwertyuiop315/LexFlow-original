@@ -97,6 +97,7 @@ class StorageTest {
             val digest = files.save(video)
             assertArrayEquals(video, files.read(digest))
             assertEquals("不用解密就知道有多大", size.toLong(), files.size(digest))
+            assertArrayEquals("只解开头一段", video.copyOf(16), files.head(digest, 16))
         }
         val digest = files.save(Random(1).nextBytes(3 shl 20))
         val stored = folder.root.resolve("evidence/$digest.bin")

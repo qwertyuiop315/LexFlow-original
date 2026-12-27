@@ -136,6 +136,9 @@ private fun ChooseView(matters: List<Matter>, onChoose: (Matter) -> Unit) =
         matters.forEach { LinkRow(iconOf(it.finding?.evidence?.inspection?.media), it.title, it.finding?.verdict?.label) { onChoose(it) } }
     }
 
+/** 服务器一次最多收这么多份。 */
+private const val MOST_ORIGINALS = 5
+
 private val ASKS = listOf("请复核是不是 AI 做的", "材料还缺什么？", "稿子这样写行不行？", "下一步该怎么走？")
 
 @Composable
@@ -155,11 +158,16 @@ fun PackingView(state: WorkbenchState.Packing, onPack: (PackingChoice) -> Unit) 
     }
     if (state.originals.isNotEmpty()) {
         Section("要不要连同原文件") {
-            Hint("默认不带。带上原文件，工作台才能重新鉴别；它会先在手机上加密，只有那台电脑打得开，结束或过三天就删")
+            Hint("默认不带。带上原文件，工作台才能重新鉴别；它会先在手机上加密，只有那台电脑打得开，结束或过三天就删。每份不超过 30 MB，最多带 $MOST_ORIGINALS 份")
             Card {
                 state.originals.forEach { (id, attachment) ->
                     val title = matter.evidence.first { it.id == id }.title
-                    SwitchRow(title, size(attachment.bytes), id in originals) { on -> if (on) originals[id] = attachment else originals -= id }
+                    SwitchRow(title, size(attachment.bytes), id in originals) { on ->
+                        when {
+                            !on -> originals -= id
+                            originals.size < MOST_ORIGINALS -> originals[id] = attachment
+                        }
+                    }
                 }
             }
         }

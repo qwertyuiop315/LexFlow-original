@@ -57,6 +57,13 @@ class EvidenceFiles(private val directory: File, private val exposed: File, priv
             }
         }
 
+    /** 开头的 [length] 个字节，不用把整个文件解开。 */
+    fun head(digest: String, length: Int): ByteArray =
+        DataInputStream(fileOf(digest).inputStream().buffered()).use { input ->
+            val first = ByteArray(input.readInt()).also(input::readFully)
+            box.open(first, purpose(digest, 0, last = input.read() < 0)).copyOf(length)
+        }
+
     fun read(digest: String): ByteArray = ByteArrayOutputStream().also { copyTo(digest, it) }.toByteArray()
 
     /** 原来有多大。存盘时每段前面多 4 个字节的长度，段里多 12 字节随机数和 16 字节校验。 */

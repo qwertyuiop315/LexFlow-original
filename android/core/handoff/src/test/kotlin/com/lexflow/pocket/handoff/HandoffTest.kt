@@ -88,5 +88,7 @@ class HandoffTest {
         assertEquals(text("check_code"), channel.checkCode)
         val sealed = channel.seal(Direction.TO_DESKTOP, text("plaintext").toByteArray(), SealedChannel.decode(text("nonce")))
         assertEquals(text("ciphertext"), sealed.ciphertext)
+        val file = channel.sealFile(text("file_material"), SealedChannel.decode(text("file_content")), SealedChannel.decode(text("file_nonce")))
+        assertEquals("原文件：随机数接在密文前面", text("file_nonce") + text("file_ciphertext"), SealedChannel.encode(file))
     }
 }

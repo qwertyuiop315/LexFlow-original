@@ -7,7 +7,7 @@ export type Reading = "declared" | "high" | "low" | "unsure";
  * 按固定的规则定复核结论，不算总分，也不取平均。
  *
  * 文件写明是 AI 的，以文件为准；有一项偏高，就是有线索；每一项都偏低，才说没看出；其余都没法判断。
- * 「有拍摄凭证」工作台给不出来，要帮手看过凭证自己选。
+ * 「有拍摄凭证」工作台给不出来，要复核人看过凭证自己选。
  */
 export function conclude(readings: Reading[]): Verdict {
   if (readings.includes("declared")) return "declared";
