@@ -15,6 +15,6 @@ dependencies {
 }
 
 application {
-    mainClass = "com.lexflow.zuoshu.evaluate.MainKt"
+    mainClass = "com.lexflow.pocket.evaluate.MainKt"
     applicationDefaultJvmArgs = listOf("-Dstdout.encoding=UTF-8", "-Dfile.encoding=UTF-8")
 }

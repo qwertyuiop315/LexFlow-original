@@ -10,7 +10,7 @@ plugins {
 }
 
 android {
-    namespace = "com.lexflow.zuoshu.platform"
+    namespace = "com.lexflow.pocket.platform"
     compileSdk = libs.versions.compileSdk.get().toInt()
     defaultConfig {
         minSdk = libs.versions.minSdk.get().toInt()

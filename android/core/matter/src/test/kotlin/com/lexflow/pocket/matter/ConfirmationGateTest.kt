@@ -1,0 +1,48 @@
+package com.lexflow.pocket.matter
+
+import com.lexflow.pocket.model.TextSpan
+import java.time.Instant
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ConfirmationGateTest {
+    private var now = Instant.ofEpochSecond(1_800_000_000)
+    private val gate = ConfirmationGate { now }
+    private val message = ExternalAction.SendText("李姐您好，想问下押金的事", "微信")
+
+    @Test
+    fun `凭证限时，而且只能用一次`() {
+        val approval = gate.approve(gate.preview(message), shown = message.content)!!
+        assertEquals(message, gate.redeem(approval))
+        assertNull("同一次确认不能发两回", gate.redeem(approval))
+        val stale = gate.approve(gate.preview(message), shown = message.content)!!
+        now = now.plusSeconds(600)
+        assertNull("过了 5 分钟要重新确认", gate.redeem(stale))
+    }
+
+    @Test
+    fun `屏幕上显示的和要发的不一样，就不放行`() {
+        assertNull(gate.approve(gate.preview(message), shown = "别的内容"))
+    }
+
+    @Test
+    fun `有必须改的问题时不能继续`() {
+        val finding = Finding(TextSpan(0, 2), Severity.MUST_FIX, "法规库里查不到")
+        val preview = gate.preview(message, listOf(finding))
+        assertEquals(listOf("法规库里查不到"), preview.blockers)
+        assertNull(gate.approve(preview, message.content))
+    }
+
+    @Test
+    fun `交给云端或电脑的内容露出号码会被拦下，自己发消息只提醒`() {
+        val text = "我的电话 13800000000"
+        assertTrue(gate.preview(ExternalAction.AskCloud(text, "云端")).blockers.isNotEmpty())
+        assertTrue(gate.preview(ExternalAction.HandOff(text, text, "电脑")).blockers.isNotEmpty())
+        val own = gate.preview(ExternalAction.SendText(text, "微信"))
+        assertTrue(own.blockers.isEmpty() && own.warnings.isNotEmpty())
+        assertNotNull(gate.approve(own, text))
+    }
+}

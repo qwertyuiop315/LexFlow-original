@@ -162,7 +162,7 @@ test("数字不一样，就删掉材料重新来", async ({ page, request }) => 
   await expect(page.getByRole("heading", { name: "已经断开" })).toBeVisible();
   expect(await readAdvice()).toBeNull();
   await page.getByRole("button", { name: "重新扫码" }).click();
-  await expect(page.getByRole("heading", { name: "用手机上的「作数」扫这个码" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "用手机上的 LexFlow 扫这个码" })).toBeVisible();
 });
 
 test("手机那边先结束，电脑也收起来", async ({ page, request }) => {

@@ -24,7 +24,7 @@ export function PairingCard({ handoff, offline }: { handoff: SavedHandoff; offli
         : <p>填好地址，二维码就出来了</p>}
     </div>
     <div className="hf-pair-copy">
-      <h2 id="hf-now">用手机上的「作数」扫这个码</h2>
+      <h2 id="hf-now">用手机上的 LexFlow 扫这个码</h2>
       <p className="hf-wait">
         <span role="status"><Pip tone={offline ? "miss" : "near"} />{offline ? "连不上服务器，正在重试" : "正在等手机"}</span>
         {!offline && <small>{left ? `还有 ${Math.floor(left / 60)} 分 ${left % 60} 秒，到时自动换新的` : "正在换一张新的"}</small>}

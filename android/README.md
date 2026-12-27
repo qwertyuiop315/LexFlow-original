@@ -1,4 +1,4 @@
-# 作数（安卓端）
+# LexFlow 手机端
 
 把聊天里别人答应你的事记下来：到期提醒，没兑现就陪你一步步办到底。识别、理解、规划都在手机上完成，断网可用。
 
@@ -39,7 +39,7 @@ python backend/scripts/install_ocr_models.py
 ./gradlew :app:assembleRelease
 ```
 
-打包时逐个核对模型指纹，对不上就停下。没有配置正式签名时用调试签名；正式签名从环境变量读：`ZUOSHU_KEYSTORE`、`ZUOSHU_KEYSTORE_PASSWORD`、`ZUOSHU_KEY_ALIAS`、`ZUOSHU_KEY_PASSWORD`。
+打包时逐个核对模型指纹，对不上就停下。没有配置正式签名时用调试签名；正式签名从环境变量读：`POCKET_KEYSTORE`、`POCKET_KEYSTORE_PASSWORD`、`POCKET_KEY_ALIAS`、`POCKET_KEY_PASSWORD`。
 
 ## 测试
 
@@ -55,7 +55,7 @@ python backend/scripts/install_ocr_models.py
 ./gradlew :app:lintRelease
 ```
 
-接上手机或模拟器后，从别的应用分享截图开始，把整个流程点一遍，同时量冷启动、内存和识别用时。手机上已有的「作数」会先卸载：
+接上手机或模拟器后，从别的应用分享截图开始，把整个流程点一遍，同时量冷启动、内存和识别用时。手机上已有的 LexFlow 会先卸载：
 
 ```bash
 ./gradlew :app:assembleRelease :app:assembleDebug :app:assembleDebugAndroidTest

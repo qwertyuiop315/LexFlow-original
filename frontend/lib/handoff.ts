@@ -1,5 +1,5 @@
 /**
- * 和手机「作数」之间的加密。协议和手机端 android/core/handoff 的 SealedChannel.kt 完全一致，
+ * 和 LexFlow 手机端之间的加密。协议和手机端 android/core/handoff 的 SealedChannel.kt 完全一致，
  * 要改就两边一起改，再用 contracts/handoff-vector.json 核对。
  *
  * 电脑的公钥印在二维码里，手机的公钥由服务器转来。两边各自算出同样的密钥和四位核对码，
@@ -34,7 +34,7 @@ export async function openChannel(session: string, keys: CryptoKeyPair, phoneKey
   const seed = await crypto.subtle.importKey("raw", secret, "HKDF", false, ["deriveKey", "deriveBits"]);
   // 会话号和两把公钥都参与推算：换掉任何一个，密钥和核对码都会变。
   const salt = utf8(`${session}|${phoneKey}|${await encodePublicKey(keys)}`);
-  const purpose = (name: string) => ({ name: "HKDF", hash: "SHA-256", salt, info: utf8(`zuoshu-handoff/${name}`) });
+  const purpose = (name: string) => ({ name: "HKDF", hash: "SHA-256", salt, info: utf8(`lexflow-handoff/${name}`) });
   const keyFor = (direction: Direction) =>
     crypto.subtle.deriveKey(purpose(direction), seed, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
   const cipherKeys = {
@@ -61,7 +61,7 @@ export async function openChannel(session: string, keys: CryptoKeyPair, phoneKey
 
 /** 二维码里的内容。手机按 & 和 = 拆开，不做网址解码，所以这里也不编码。 */
 export function pairingText(server: string, session: string, desktopKey: string, expiresAt: string) {
-  return `zuoshu://handoff?v=1&s=${server}&i=${session}&k=${desktopKey}&e=${Math.floor(Date.parse(expiresAt) / 1000)}`;
+  return `lexflow://handoff?v=1&s=${server}&i=${session}&k=${desktopKey}&e=${Math.floor(Date.parse(expiresAt) / 1000)}`;
 }
 
 const NEARBY = /^(?:localhost|127\.0\.0\.1|10\.0\.2\.2|(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))(?:\.\d{1,3}){2,3})$/;

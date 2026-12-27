@@ -20,7 +20,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "zuoshu"
+rootProject.name = "lexflow"
 
 // core 是纯 Kotlin，不依赖安卓，可以直接在电脑上测试和测评。
 include(":core:model")

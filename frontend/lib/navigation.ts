@@ -7,7 +7,7 @@ export const NAVIGATION: NavigationGroup[] = [
   { id: "workspace", label: "工作空间", icon: BriefcaseBusiness, items: [
     { href: "/", label: "工作台", description: "常用工具与最近案件", keywords: "home 首页 待办", icon: LayoutDashboard },
     { href: "/cases", label: "案件管理", short: "案件", description: "查找和继续办理案件", keywords: "case 全部 案件 工作区", icon: BriefcaseBusiness },
-    { href: "/handoff", label: "接手一件事", short: "接手", description: "手机扫码，把「作数」里的一件事交过来", keywords: "作数 手机 扫码 二维码 移交 交接 帮忙 押金 工资 退款 handoff", icon: Handshake },
+    { href: "/handoff", label: "接手一件事", short: "接手", description: "手机扫码，把 LexFlow 里的一件事交过来", keywords: "LexFlow 手机 扫码 二维码 移交 交接 帮忙 押金 工资 退款 handoff", icon: Handshake },
     { href: "/content-matters", label: "内容核验任务", short: "核验", description: "核验记录与任务材料", keywords: "任务 场景 版权 仿声 换脸 核验", icon: ShieldCheck },
     { href: "/legal-docs", label: "法律文书", short: "文书", description: "从案件生成和审阅法律意见", keywords: "文书 报告 意见书 documents", icon: FileText },
     { href: "/counsel", label: "律师建议与初稿", short: "建议", description: "从已采纳证据研判缺口并起草文书", keywords: "补证 律师函 起诉状 答辩状 备忘录 counsel", icon: FilePenLine },

@@ -20,7 +20,7 @@ export class Phone {
     this.publicKey = keys.getPublicKey("base64url");
     const secret = keys.computeSecret(desktopKey, "base64url");
     const salt = `${session}|${this.publicKey}|${desktopKey}`;
-    this.derive = (purpose, length) => Buffer.from(hkdfSync("sha256", secret, salt, `zuoshu-handoff/${purpose}`, length));
+    this.derive = (purpose, length) => Buffer.from(hkdfSync("sha256", secret, salt, `lexflow-handoff/${purpose}`, length));
     this.checkCode = String(this.derive("check", 4).readUInt32BE() % 10_000).padStart(4, "0");
   }
 

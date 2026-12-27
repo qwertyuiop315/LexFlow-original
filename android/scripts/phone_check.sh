@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # 在连着的手机或模拟器上跑一遍：核心逻辑、完整流程、用时，再录一段流程视频。
 # 用法：先 ./gradlew :app:assembleRelease :app:assembleDebug :app:assembleDebugAndroidTest，再 bash scripts/phone_check.sh 结果目录
-# 会先卸载手机上的「作数」，里面的内容会清空。
+# 会先卸载手机上的 LexFlow，里面的内容会清空。
 set -uo pipefail
 
 out=$(mkdir -p "$1" && cd "$1" && pwd)
 apk="$(cd "$(dirname "$0")/.." && pwd)/app/build/outputs/apk"
-app=com.lexflow.zuoshu
+app=com.lexflow.pocket
 runner="$app.test/$app.PhoneRunner"
 reports=/sdcard/Android/media/$app/report
 failed=0

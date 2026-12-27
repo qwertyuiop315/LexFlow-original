@@ -1675,7 +1675,7 @@ class EvidenceLink(Base):
 
 
 class PocketHandoff(Base):
-    """手机「作数」交给电脑的一次移交。
+    """LexFlow 手机端交给电脑的一次移交。
 
     服务器只经手密文；令牌只存 SHA-256。到期或结束以后，密文清空，只留下令牌指纹。
     """

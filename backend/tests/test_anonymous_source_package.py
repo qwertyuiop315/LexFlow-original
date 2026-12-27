@@ -48,17 +48,17 @@ def repository(tmp_path):
 
 def test_only_committed_files_without_history_or_account_links(packer, repository, tmp_path):
     root, _ = repository
-    target = tmp_path / "作数-源代码.zip"
+    target = tmp_path / "LexFlow-源代码.zip"
 
     assert packer.pack(target, {"某某大学"}, root)["files"] == 2
 
     with ZipFile(target) as archive:
-        assert sorted(archive.namelist()) == ["zuoshu/README.md", "zuoshu/run.sh"]
+        assert sorted(archive.namelist()) == ["lexflow/README.md", "lexflow/run.sh"]
         assert (
-            archive.read("zuoshu/README.md").decode("utf-8")
+            archive.read("lexflow/README.md").decode("utf-8")
             == "资源包在发布页下载。\n\n- 部署：[说明](deployment.md)\n"
         )
-        assert archive.getinfo("zuoshu/run.sh").external_attr >> 16 & 0o100
+        assert archive.getinfo("lexflow/run.sh").external_attr >> 16 & 0o100
 
 
 @pytest.mark.parametrize(
@@ -85,7 +85,7 @@ def test_stops_when_the_author_can_still_be_recognised(
     (root / name).write_text(content, encoding="utf-8")
     git("add", name)
     git("commit", "-m", "带上了身份")
-    target = tmp_path / "作数-源代码.zip"
+    target = tmp_path / "LexFlow-源代码.zip"
 
     with pytest.raises(packer.IdentityFound, match=found.split("：", 1)[1]) as stopped:
         packer.pack(target, {"某某大学"}, root)

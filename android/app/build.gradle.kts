@@ -7,26 +7,26 @@ plugins {
 }
 
 android {
-    namespace = "com.lexflow.zuoshu"
+    namespace = "com.lexflow.pocket"
     compileSdk = libs.versions.compileSdk.get().toInt()
     defaultConfig {
-        applicationId = "com.lexflow.zuoshu"
+        applicationId = "com.lexflow.pocket"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0.0"
-        testInstrumentationRunner = "com.lexflow.zuoshu.PhoneRunner"
+        testInstrumentationRunner = "com.lexflow.pocket.PhoneRunner"
         // 手机用 arm64，模拟器用 x86_64；其余架构不打包，安装包小一半。
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
 
-    val keystore = providers.environmentVariable("ZUOSHU_KEYSTORE").orNull
+    val keystore = providers.environmentVariable("POCKET_KEYSTORE").orNull
     if (keystore != null) {
         signingConfigs.create("release") {
             storeFile = file(keystore)
-            storePassword = providers.environmentVariable("ZUOSHU_KEYSTORE_PASSWORD").get()
-            keyAlias = providers.environmentVariable("ZUOSHU_KEY_ALIAS").get()
-            keyPassword = providers.environmentVariable("ZUOSHU_KEY_PASSWORD").get()
+            storePassword = providers.environmentVariable("POCKET_KEYSTORE_PASSWORD").get()
+            keyAlias = providers.environmentVariable("POCKET_KEY_ALIAS").get()
+            keyPassword = providers.environmentVariable("POCKET_KEY_PASSWORD").get()
         }
     }
     buildTypes {

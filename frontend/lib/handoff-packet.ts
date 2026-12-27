@@ -27,7 +27,7 @@ export type Advice = {
 
 export function readPacket(text: string): CasePacket {
   const packet = JSON.parse(text) as CasePacket;
-  if ((packet.schema_version ?? 1) !== 1) throw new Error("手机上的「作数」比工作台新");
+  if ((packet.schema_version ?? 1) !== 1) throw new Error("手机上的 LexFlow 比工作台新");
   return packet;
 }
 

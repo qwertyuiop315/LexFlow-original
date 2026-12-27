@@ -17,7 +17,7 @@ const ENDINGS: Record<EndReason, { title: string; text: string; again: string }>
   done: { title: "都删掉了", text: "服务器上的材料和意见、这台电脑上的钥匙，都已经删掉。", again: "接下一件" },
   gone: { title: "这次移交已经结束", text: "手机那边结束了，或者已经过了 72 小时。材料和钥匙也一起删掉了。", again: "接下一件" },
   mismatch: { title: "已经断开", text: "两边数字不一样，中间可能有人插手。材料没有打开，已经删掉。请换个网络再扫一次；还是不一样，就先别用。", again: "重新扫码" },
-  broken: { title: "材料打不开", text: "可能在路上被改动过，也可能是手机上的「作数」比工作台新。材料已经删掉，请更新工作台后再扫一次。", again: "重新扫码" },
+  broken: { title: "材料打不开", text: "可能在路上被改动过，也可能是手机上的 LexFlow 比工作台新。材料已经删掉，请更新工作台后再扫一次。", again: "重新扫码" },
 };
 
 /** 走到第几步。四步都办完是 4。 */
@@ -47,7 +47,7 @@ export function HandoffDesk() {
   return <div className="hf-desk">
     <aside className={`hf-side ${state.step === "checking" ? "block-near" : "block-ok"}`}>
       <Title>接手一件事</Title>
-      <p>别人把「作数」里的一件事交给你看。真名和号码已经换成代号，服务器看不到内容。</p>
+      <p>别人把 LexFlow 里的一件事交给你看。真名和号码已经换成代号，服务器看不到内容。</p>
       <ol aria-label="进度">{STEPS.map((label, index) => <li key={label} aria-current={index === at ? "step" : undefined}>
         <span>{index < at ? <Check aria-label="已完成" /> : index + 1}</span><b className={index === at ? "" : "max-[760px]:sr-only"}>{label}</b>
       </li>)}</ol>

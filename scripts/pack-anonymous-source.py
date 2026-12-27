@@ -3,7 +3,7 @@
 只装已经提交的文件，不带提交历史和旧报告；指向代码仓库账号的链接只留文字。
 打完再找一遍提交者的名字、邮箱、仓库账号和 --forbid 给的词，找到就列出位置并停下，不产出文件。
 
-    python scripts/pack-anonymous-source.py 作数-源代码.zip --forbid 队员姓名 --forbid 学校名
+    python scripts/pack-anonymous-source.py LexFlow-源代码.zip --forbid 队员姓名 --forbid 学校名
 """
 
 import argparse
@@ -18,7 +18,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 LEFT_OUT = ("docs/history/",)
 # 解压出来的目录名。安卓的构建工具在 Windows 上不接受中文路径
-FOLDER = "zuoshu"
+FOLDER = "lexflow"
 # 提交记录里的工具和平台，不是人
 NOT_PEOPLE = {"claude", "github"}
 
@@ -123,7 +123,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("target", type=Path, help="压缩包放哪里，例如 作数-源代码.zip")
+    parser.add_argument("target", type=Path, help="压缩包放哪里，例如 LexFlow-源代码.zip")
     parser.add_argument(
         "--forbid",
         action="append",

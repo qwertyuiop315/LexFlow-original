@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">作数</string>
+    <string name="app_name">LexFlow</string>
     <string name="capture_label">留个底</string>
     <string name="tile_label">留个底</string>
-    <string name="watcher_label">作数 · 留意到账和回复</string>
+    <string name="watcher_label">LexFlow · 留意到账和回复</string>
     <string name="widget_label">最该做的一件事</string>
     <string name="widget_description">在桌面上看到谁答应的事到期了</string>
     <string name="channel_reminders">到日子的提醒</string>

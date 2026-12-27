@@ -1,7 +1,7 @@
 import { ApiError, api } from "./api";
 import type { Sealed } from "./handoff";
 
-/** 手机「作数」用的后端接口里，电脑这一侧要调的几个。 */
+/** LexFlow 手机端用的后端接口里，电脑这一侧要调的几个。 */
 
 export type OpenedHandoff = { session: string; expires_at: string; desktop_token: string; addresses: string[] };
 export type HandoffStatus =
