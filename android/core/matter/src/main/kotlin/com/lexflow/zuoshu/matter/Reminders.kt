@@ -30,17 +30,20 @@ object ReminderPlan {
         val matter = assessment.matter
         if (matter.outcome != null) return emptyList()
         val planned =
-            listOfNotNull(due(matter).takeIf { !matter.pursuing }, noReply(assessment)) +
+            listOfNotNull(due(assessment).takeIf { !matter.pursuing }, noReply(assessment)) +
                 assessment.deadlines.filter { matter.pursuing && !it.met }.flatMap { deadline(matter, it) }
         val quietUntil = matter.snoozedUntil?.atTime(HOUR)
         return planned.map { if (quietUntil != null && it.at < quietUntil) it.copy(at = quietUntil) else it }.sortedBy { it.at }
     }
 
-    private fun due(matter: Matter): Reminder? {
+    private fun due(assessment: Assessment): Reminder? {
+        val matter = assessment.matter
         val promise = matter.promise ?: return null
         val due = promise.due ?: return null
         val what = listOfNotNull(promise.what, matter.outstanding?.toString()).joinToString(" ")
-        return Reminder(matter.id, ReminderKind.DUE, due.atTime(HOUR), "${matter.counterpart}答应今天$what", "兑现了吗？")
+        // 关机错过、过后补弹的，不能还说「今天」。
+        val day = if (assessment.today > due) " ${due.monthValue} 月 ${due.dayOfMonth} 日" else "今天"
+        return Reminder(matter.id, ReminderKind.DUE, due.atTime(HOUR), "${matter.counterpart}答应$day$what", "兑现了吗？")
     }
 
     private fun noReply(assessment: Assessment): Reminder? {

@@ -1,6 +1,5 @@
 package com.lexflow.zuoshu.handoff
 
-import java.io.File
 import java.math.BigInteger
 import java.security.KeyFactory
 import java.security.KeyPair
@@ -81,7 +80,7 @@ class HandoffTest {
     /** 与网页端 frontend/tests 用同一组数据，保证两种实现算出的结果一样。 */
     @Test
     fun `和网页端的实现对得上`() {
-        val vector = Json.parseToJsonElement(File("../../../contracts/handoff-vector.json").readText()).jsonObject
+        val vector = Json.parseToJsonElement(checkNotNull(javaClass.getResource("/handoff-vector.json")).readText()).jsonObject
         fun text(key: String) = vector.getValue(key).jsonPrimitive.content
         val public = SealedChannel.decodePublicKey(text("phone_public")) as ECPublicKey
         val private = KeyFactory.getInstance("EC").generatePrivate(ECPrivateKeySpec(BigInteger(text("phone_private_hex"), 16), public.params))

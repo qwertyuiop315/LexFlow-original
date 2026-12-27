@@ -1,6 +1,5 @@
 package com.lexflow.zuoshu.privacy
 
-import java.io.File
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
@@ -11,7 +10,7 @@ import org.junit.Test
 
 /** 与 backend/tests/test_privacy_contract.py 用同一组用例。 */
 class PrivacyContractTest {
-    private val cases = Json.parseToJsonElement(File("../../../contracts/privacy-cases.json").readText()).jsonObject
+    private val cases = Json.parseToJsonElement(checkNotNull(javaClass.getResource("/privacy-cases.json")).readText()).jsonObject
 
     private fun each(group: String, check: (JsonObject) -> Unit) = cases.getValue(group).jsonArray.forEach { check(it.jsonObject) }
 

@@ -20,6 +20,12 @@ class RemindersTest {
     }
 
     @Test
+    fun `关机错过、第二天补弹的，不说「今天」`() {
+        val late = ReminderPlan.of(rentStory().assess(DUE.plusDays(1))).single()
+        assertEquals("房东李姐答应 ${DUE.monthValue} 月 ${DUE.dayOfMonth} 日退押金 2800 元", late.title)
+    }
+
+    @Test
     fun `开始处理之后，等到期没回复才提醒；回复了就不再提醒`() {
         val story = rentStory().add(MatterEvent.PursuitStarted).add(acted("remind", DUE.plusDays(1), wait = 3))
         assertEquals(DUE.plusDays(4).atTime(10, 0), plan(story).first { it.kind == ReminderKind.NO_REPLY }.at)

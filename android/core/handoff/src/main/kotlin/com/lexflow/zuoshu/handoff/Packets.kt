@@ -1,5 +1,6 @@
 package com.lexflow.zuoshu.handoff
 
+import com.lexflow.zuoshu.matter.readable
 import com.lexflow.zuoshu.model.Day
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -34,10 +35,10 @@ data class CasePacket(
             "$playbookTitle · $title",
             summary,
             amount?.let { "还差：$it" },
-            dueDate?.let { "约定的日子：$it" },
+            dueDate?.let { "约定的日子：${readable(it)}" },
             "想请你看：$ask",
-            section("经过", timeline.map { "${it.day} ${it.who}：${it.text}" }),
-            section("材料", elements.map { "${it.title}：${if (it.proven) "够了" else "还缺 ${it.missing.joinToString("、")}"}${it.materials.joinToString("、").ifEmpty { "" }.let { list -> if (list.isEmpty()) "" else "（已有 $list）" }}" }),
+            section("经过", timeline.map { "${readable(it.day)} ${it.who}：${it.text}" }),
+            section("要说明的事实", elements.map(ElementEntry::readable)),
             section("材料清单", evidence.map { "${it.title}（${it.kind}${it.sha256?.let { digest -> "，指纹 ${digest.take(12)}" }.orEmpty()}）${it.text?.let { text -> "\n$text" }.orEmpty()}" }),
             section("稿子", drafts.map { "《${it.title}》\n${it.text}" }),
             section("还没确认的事", questions),
@@ -50,7 +51,13 @@ data class CasePacket(
 data class TimelineEntry(val day: Day, val who: String, val text: String)
 
 @Serializable
-data class ElementEntry(val title: String, val proven: Boolean, val materials: List<String>, val missing: List<String>)
+data class ElementEntry(val title: String, val proven: Boolean, val materials: List<String>, val missing: List<String>) {
+    fun readable(): String {
+        val have = materials.takeIf { it.isNotEmpty() }?.let { "已有 ${it.joinToString("、")}" }
+        val more = missing.takeIf { !proven && it.isNotEmpty() }?.let { "能补的有 ${it.joinToString("、")}" }
+        return listOfNotNull("$title：${if (proven) "材料够了" else "材料还不够"}", have, more).joinToString("，")
+    }
+}
 
 @Serializable
 data class EvidenceEntry(val id: String, val title: String, val kind: String, val sha256: String? = null, val text: String? = null)

@@ -8,16 +8,15 @@ import com.lexflow.zuoshu.model.SpeechAct
 import com.lexflow.zuoshu.semantics.MeaningLikeness
 import com.lexflow.zuoshu.semantics.OnnxSentenceEncoder
 import com.lexflow.zuoshu.semantics.WordPieceTokenizer
-import java.io.File
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 
 /** 测试直接用随应用发布的那份知识包，剧本改坏了这里也会发现。 */
-internal val PACK: KnowledgePack = KnowledgePack.load { File("../../../backend/app/data/everyday", it).readText() }
+internal val PACK: KnowledgePack = KnowledgePack.load { checkNotNull(Story::class.java.getResource("/$it")).readText() }
 internal val RENT = PACK.playbook("rent-deposit")!!
 
-private fun model(name: String) = checkNotNull(Story::class.java.classLoader.getResourceAsStream(name)) { "缺少模型文件 $name" }
+private fun model(name: String) = checkNotNull(Story::class.java.getResourceAsStream("/$name")) { "缺少模型文件 $name" }
 
 /** 随应用发布的句向量模型。 */
 internal val LIKENESS =

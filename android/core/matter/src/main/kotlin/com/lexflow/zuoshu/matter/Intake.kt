@@ -84,9 +84,10 @@ class Intake(private val pack: KnowledgePack, private val matcher: MatterMatcher
         return ReplyCandidate(recent.joinToString("\n") { it.message.text }, clearest.judgement.act, clearest.judgement.reasons)
     }
 
+    /** 存过的材料、回复和承诺原话里已经有的，就不是新说的。 */
     private fun Matter.remembers(text: String): Boolean {
         val wanted = TextSimilarity.normalized(text)
-        return (evidence.mapNotNull { it.text } + replies.map { it.text }).any { wanted in TextSimilarity.normalized(it) }
+        return (evidence.mapNotNull { it.text } + replies.map { it.text } + promises.mapNotNull { it.quote }).any { wanted in TextSimilarity.normalized(it) }
     }
 
     companion object {

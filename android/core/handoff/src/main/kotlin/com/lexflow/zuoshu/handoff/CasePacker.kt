@@ -3,6 +3,7 @@ package com.lexflow.zuoshu.handoff
 import com.lexflow.zuoshu.matter.Assessment
 import com.lexflow.zuoshu.matter.Matter
 import com.lexflow.zuoshu.matter.MatterEvent
+import com.lexflow.zuoshu.matter.readable
 import com.lexflow.zuoshu.model.Speaker
 import com.lexflow.zuoshu.privacy.AliasBook
 import java.time.LocalDate
@@ -47,9 +48,10 @@ class CasePacker(private val aliases: AliasBook, private val names: Collection<S
 
     private fun summary(matter: Matter): String {
         val promise = matter.promise ?: return matter.title
-        val date = promise.saidAt?.toLocalDate()?.let { "$it，" }.orEmpty()
-        val due = promise.due?.let { "，约定 $it 之前" }.orEmpty()
-        return "$date${matter.counterpart}答应${promise.what}${matter.amount?.let { " $it" }.orEmpty()}$due。原话：「${promise.quote ?: "没有留下原话"}」"
+        val date = promise.saidAt?.toLocalDate()?.let { "${readable(it)}，" }.orEmpty()
+        val due = promise.due?.let { "，约定 ${readable(it)}之前" }.orEmpty()
+        val quote = promise.quote?.let { "原话：「$it」" } ?: "没有留下原话。"
+        return "$date${matter.counterpart}答应${promise.what}${matter.amount?.let { " $it" }.orEmpty()}$due。$quote"
     }
 
     private fun timeline(matter: Matter): List<TimelineEntry> {

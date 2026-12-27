@@ -24,7 +24,7 @@ class DraftChecker(private val pack: KnowledgePack) {
         (blanks(text) + amounts(text, matter) + dates(text, matter, today) + laws(text) + risks(text)).sortedBy { it.span.start }
 
     private fun blanks(text: String): List<Finding> =
-        BLANK.findAll(text).map { Finding(it.span(), Severity.WARNING, "这里还没填") }.toList()
+        BLANK.findAll(text).map { Finding(it.span(), Severity.WARNING, "画横线的地方还没填，打印出来手写也行") }.toList()
 
     private fun amounts(text: String, matter: Matter): List<Finding> {
         val known =

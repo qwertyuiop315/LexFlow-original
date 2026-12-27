@@ -111,7 +111,7 @@ data class Matter(
         fun replay(id: String, records: List<LogRecord>): Matter =
             records.fold(Matter(id)) { matter, record -> matter.apply(record.event, record.at) }
 
-        /** 对方这样回，说明他认这笔账。 */
+        /** 这样回，说明对方认这笔账。 */
         val ACKNOWLEDGING = setOf(SpeechAct.PROMISE, SpeechAct.ADMIT, SpeechAct.PARTIAL, SpeechAct.AGREE)
     }
 }
