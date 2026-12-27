@@ -8,7 +8,10 @@ runs:
       with:
         distribution: temurin
         java-version: 21
+    # 默认只有主分支会写缓存，其他分支每次都要重新下载全部依赖，容易被依赖仓库限流。
     - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      with:
+        cache-read-only: ${{ github.event_name == 'pull_request' }}
     - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         enable-cache: false
