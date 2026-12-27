@@ -18,8 +18,6 @@ android {
         versionCode = 1
         versionName = "1.0.0"
         testInstrumentationRunner = "com.lexflow.pocket.PhoneRunner"
-        // 手机用 arm64，模拟器用 x86_64；其余架构不打包，安装包小一半。
-        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
 
     val keystore = providers.environmentVariable("POCKET_KEYSTORE").orNull
@@ -39,6 +37,12 @@ android {
             // 没有配置正式签名时用调试签名，方便直接装到手机上试用。
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
+    }
+    // 手机装 arm64 的包，模拟器装 x86_64 的。推理引擎一种处理器二十多兆，合在一起手机上白占地方。
+    splits.abi {
+        isEnable = true
+        reset()
+        include("arm64-v8a", "x86_64")
     }
     buildFeatures.compose = true
     // 模型文件不压缩，读取时不用先解压到内存。

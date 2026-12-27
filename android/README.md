@@ -47,6 +47,8 @@ python backend/scripts/install_ocr_models.py
 ./gradlew :app:assembleRelease
 ```
 
+手机装 `app-arm64-v8a-release.apk`，电脑上的模拟器装 `app-x86_64-release.apk`。
+
 打包时逐个核对模型指纹，对不上就停下。没有配置正式签名时用调试签名；正式签名从环境变量读：`POCKET_KEYSTORE`、`POCKET_KEYSTORE_PASSWORD`、`POCKET_KEY_ALIAS`、`POCKET_KEY_PASSWORD`。
 
 ## 测试

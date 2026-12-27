@@ -33,7 +33,8 @@ adb uninstall "$app" >/dev/null 2>&1
 adb uninstall "$app.test" >/dev/null 2>&1
 
 # 正式包：冷启动十次取中位数，量内存。锁屏挡着时界面不会画出来，先解开。
-install "$apk/release/app-release.apk"
+cpu=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
+install "$apk/release/app-$cpu-release.apk"
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 for _ in $(seq 10); do
@@ -45,7 +46,7 @@ adb shell dumpsys meminfo "$app" | tr -d '\r' > "$out/meminfo.txt"
 adb uninstall "$app"
 
 # 测试包：全部测试跑一遍，再放慢录一遍完整流程。
-install "$apk/debug/app-debug.apk"
+install "$apk/debug/app-$cpu-debug.apk"
 install "$apk/androidTest/debug/app-debug-androidTest.apk"
 adb shell mkdir -p "$reports"
 adb shell am instrument -w -e additionalTestOutputDir "$reports" "$runner" | tr -d '\r' | tee "$out/tests.txt"
