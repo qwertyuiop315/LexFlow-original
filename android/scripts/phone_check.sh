@@ -11,12 +11,21 @@ runner="$app.test/$app.PhoneRunner"
 reports=/sdcard/Android/media/$app/report
 failed=0
 
+# 刚开机时安装服务常常还没准备好，装不上就等一会儿再试。
+install() {
+  for _ in 1 2 3 4 5 6; do
+    adb install -r --no-streaming "$1" && return
+    sleep 10
+  done
+  exit 1
+}
+
 adb wait-for-device
 adb uninstall "$app" >/dev/null 2>&1
 adb uninstall "$app.test" >/dev/null 2>&1
 
 # 正式包：冷启动十次取中位数，量内存。
-adb install -r "$apk/release/app-release.apk" || exit 1
+install "$apk/release/app-release.apk"
 for _ in $(seq 10); do
   adb shell am force-stop "$app"
   adb shell am start -W -n "$app/.MainActivity" | tr -d '\r' | awk '/TotalTime/{print $2}'
@@ -26,8 +35,8 @@ adb shell dumpsys meminfo "$app" | tr -d '\r' > "$out/meminfo.txt"
 adb uninstall "$app"
 
 # 测试包：全部测试跑一遍，再放慢录一遍完整流程。
-adb install -r "$apk/debug/app-debug.apk" || exit 1
-adb install -r "$apk/androidTest/debug/app-debug-androidTest.apk" || exit 1
+install "$apk/debug/app-debug.apk"
+install "$apk/androidTest/debug/app-debug-androidTest.apk"
 adb shell mkdir -p "$reports"
 adb shell am instrument -w -e additionalTestOutputDir "$reports" "$runner" | tr -d '\r' | tee "$out/tests.txt"
 grep -q '^OK (' "$out/tests.txt" || failed=1
