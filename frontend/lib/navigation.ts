@@ -1,4 +1,4 @@
-import { AudioLines, BookOpen, BookOpenCheck, BriefcaseBusiness, FileText, Film, Gauge, Handshake, LayoutDashboard, Map, ScanFace, ScanSearch, ScanText, Scale, SearchCheck, Settings, ShieldCheck, type LucideIcon } from "lucide-react";
+import { AudioLines, BookOpen, BookOpenCheck, BriefcaseBusiness, FileCode2, FilePenLine, FileText, Fingerprint, Film, Gauge, Handshake, LayoutDashboard, Map, ScanFace, ScanSearch, ScanText, Scale, SearchCheck, Settings, ShieldCheck, type LucideIcon } from "lucide-react";
 
 export type NavigationItem = { href: string; label: string; short?: string; description: string; keywords: string; icon: LucideIcon };
 export type NavigationGroup = { id: string; label: string; icon: LucideIcon; items: NavigationItem[] };
@@ -10,6 +10,7 @@ export const NAVIGATION: NavigationGroup[] = [
     { href: "/handoff", label: "接手一件事", short: "接手", description: "手机扫码，把「作数」里的一件事交过来", keywords: "作数 手机 扫码 二维码 移交 交接 帮忙 押金 工资 退款 handoff", icon: Handshake },
     { href: "/content-matters", label: "内容核验任务", short: "核验", description: "核验记录与任务材料", keywords: "任务 场景 版权 仿声 换脸 核验", icon: ShieldCheck },
     { href: "/legal-docs", label: "法律文书", short: "文书", description: "从案件生成和审阅法律意见", keywords: "文书 报告 意见书 documents", icon: FileText },
+    { href: "/counsel", label: "律师建议与初稿", short: "建议", description: "从已采纳证据研判缺口并起草文书", keywords: "补证 律师函 起诉状 答辩状 备忘录 counsel", icon: FilePenLine },
     { href: "/ai-case-map", label: "AI 法律案例地图", short: "地图", description: "浏览司法判例与监管案例", keywords: "AI case map 案例 地图 图谱", icon: Map },
   ] },
   { id: "evidence", label: "证据工具", icon: ScanSearch, items: [
@@ -18,6 +19,8 @@ export const NAVIGATION: NavigationGroup[] = [
     { href: "/copyright/video-verification", label: "视频二创比对", short: "二创比对", description: "比对相似片段与权利线索", keywords: "video copyright 视频 二创 版权 侵权 相似度 比对", icon: Film },
     { href: "/audio", label: "音频仿声检测", short: "仿声检测", description: "逐段检查语音合成与转换线索", keywords: "音频 仿声 录音 voice audio spoof AASIST 克隆", icon: AudioLines },
     { href: "/vision", label: "视频证据定位", short: "视频定位", description: "定位人物、目标与关键画面", keywords: "YOLO 人脸 追踪 证据 定位 video face tracking", icon: ScanFace },
+    { href: "/ai-origin", label: "AI 生成来源分析", short: "来源分析", description: "核对媒体、中文文本与源码的生成线索", keywords: "AI 来源 生成 标识 C2PA 元数据 origin", icon: Fingerprint },
+    { href: "/software-comparison", label: "软件作品技术比较", short: "软件比较", description: "比较两份源码与共同上游，定位对应行", keywords: "软件 代码 源码 指纹 比对 知识产权 著作权 software", icon: FileCode2 },
   ] },
   { id: "research", label: "研究资料", icon: BookOpen, items: [
     { href: "/research", label: "法律研究", description: "检索法律依据与类案参考", keywords: "research 法律 研究 检索 法规 类案", icon: Scale },

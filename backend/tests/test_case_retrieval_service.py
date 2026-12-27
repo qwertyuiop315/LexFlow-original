@@ -52,6 +52,65 @@ def test_privacy_guard_rejects_raw_text_and_identifiers() -> None:
     assert error.value.code == PRIVACY_BOUNDARY_VIOLATION
 
 
+@pytest.mark.parametrize(
+    "fact",
+    [
+        "【自然人_001】电话【手机号_001】。",
+        "联系电话 【手机号_001】",
+        "联系电话：【手机号_001】、【手机号_002】，双方于2024-01-15签约，欠付1200000元。",
+        "手机号码为【手机号_1000】，身份证号码：【身份证号_001】。",
+        "银行账号【银行账户_001】，银行卡号：【银行卡_001】。",
+    ],
+)
+def test_privacy_guard_allows_redaction_placeholders(fact: str) -> None:
+    assert guarded_payload(CaseSearchRequest(abstract_facts=[fact]))["abstract_facts"] == [fact]
+
+
+@pytest.mark.parametrize(
+    "fact",
+    [
+        "原告电话13800138000",
+        "身份证号 310101199001011234",
+        "联系电话：010-88886666",
+        "银行账号 6222020200112233445",
+        "联系电话 张三处留存",
+        "联系电话 【手机号_001】13800138000",
+        "13800138000【手机号_001】",
+        "联系电话 【手机号_001】，身份证 31010119900101123X",
+        "联系电话 【手机号_001】，备用 010-88886666",
+        "固话 010-88886666，联系电话 【手机号_001】",
+        "联系电话 【手机号_001】（138 0013 8000）",
+        "联系电话 【手机号_001】（138****8000）",
+        "银行账号【银行账户_001】，另有6222020200112233445",
+        "联系电话 【手机号_001】，手机号 一三八零零一三八零零零",
+        "联系电话 【手机号_13800138000】",
+        "联系电话 【手机号_8888666】",
+        "联系电话 【张三_001】",
+    ],
+)
+def test_privacy_guard_blocks_real_identifiers_even_beside_placeholders(fact: str) -> None:
+    with pytest.raises(CaseRetrievalError) as error:
+        guarded_payload(CaseSearchRequest(abstract_facts=[fact]))
+    assert error.value.code == PRIVACY_BOUNDARY_VIOLATION
+    assert error.value.status_code == 422
+
+
+def test_case_with_redacted_phone_completes_retrieval(db: Session) -> None:
+    case, issue = _ready_case(db)
+    fact = db.query(models.CaseFact).filter_by(case_id=case.id).first()
+    fact.human_fact = "【自然人_001】联系电话 【手机号_001】。"
+    db.flush()
+    add_published_research(db, case, issue)
+    service = CaseRetrievalService(db)
+    run = service.generate_queries(case, reason="生成", operation_id="redacted-phone:generate")
+    query = run.queries[0]
+    assert "【手机号_001】" in query.abstract_facts_json
+    service.confirm_query(case, query.id, reason="确认", operation_id="redacted-phone:confirm")
+    service.run_query(case, query.id, operation_id="redacted-phone:run")
+    assert query.status == "executed"
+    assert query.result_count > 0
+
+
 def test_fake_provider_query_revision_and_citation_review_closure(db: Session) -> None:
     case, issue = _ready_case(db)
     service = CaseRetrievalService(db)

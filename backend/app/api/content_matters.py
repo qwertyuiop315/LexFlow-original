@@ -15,6 +15,7 @@ from .. import models, schemas
 from ..database import get_db
 from ..services import forensic_runs, video_comparison
 from ..services.cases.intake import create_case
+from ..services.evidence_cards import edition, verified_base
 from ..services.local_vision import VisionError
 from ..services.material_scope import is_derived_document, source_documents
 from ..utils import from_json
@@ -129,9 +130,16 @@ def verified_records(db, case, scenario):
     records, unavailable = [], []
     seen = set()
     for artifact in rows:
+        # Other modules store their own run identifiers in the shared evidence table.
+        if artifact.engine in {"lexflow-origin-v1", "os-compare-v1"}:
+            continue
         payload = from_json(artifact.payload, {})
-        run_id = payload.get("run_id")
-        if not run_id or artifact.artifact_type not in {"detection", "comparison"}:
+        run_id = payload.get("run_id") if isinstance(payload, dict) else None
+        if (
+            not isinstance(run_id, str)
+            or not run_id
+            or artifact.artifact_type not in {"detection", "comparison"}
+        ):
             continue
         comparison = payload.get("schema_version") == "lexflow.video-comparison.v1"
         if comparison != (scenario["kind"] == "comparison"):
@@ -151,19 +159,37 @@ def verified_records(db, case, scenario):
                 or source != artifact.source_sha256
             ):
                 raise VisionError("原件或记录与归档不一致。", 409)
-        except (VisionError, KeyError, TypeError, ValueError):
+            review = max(
+                artifact.reviews, key=lambda item: (item.reviewed_at, item.id), default=None
+            )
+            base = verified_base(artifact, payload, value) if "evidence_cards" in payload else None
+            reviewed = (
+                payload.get("explanation_reviews", {}).get(str(review.id))
+                if review and base
+                else None
+            )
+            explanation = edition(base, reviewed["tip"] if reviewed else "locate") if base else None
+            adopted = bool(
+                explanation
+                and reviewed
+                and review.decision == "confirmed"
+                and explanation["sha256"] == reviewed["sha256"]
+            )
+        except (VisionError, KeyError, TypeError, ValueError, OSError, AttributeError):
             unavailable.append(artifact.id)
             continue
         if run_id in seen:
             continue
         seen.add(run_id)
-        review = max(artifact.reviews, key=lambda item: (item.reviewed_at, item.id), default=None)
+        status = "pending_review" if base and not adopted else artifact.status
         records.append(
             {
+                "explanation": explanation,
+                "explanation_adopted": adopted,
                 "id": artifact.id,
                 "run_id": run_id,
                 "title": artifact.title,
-                "status": artifact.status,
+                "status": status,
                 "latest_review": {
                     key: getattr(review, key)
                     for key in ("decision", "reviewer", "note", "reviewed_at")

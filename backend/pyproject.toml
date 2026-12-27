@@ -34,6 +34,25 @@ dev = [
     "pytest-xdist==3.9.0",
     "ruff==0.17.8",
 ]
+# 软件作品比较用的语法解析库。不装时比较功能照样能用，结构比例显示「不适用」。
+# 版本和 requirements-software.txt 一致。
+software = [
+    "tree-sitter==0.26.0",
+    "tree-sitter-c==0.24.2",
+    "tree-sitter-cpp==0.23.4",
+    "tree-sitter-rust==0.24.2",
+    "tree-sitter-python==0.25.0",
+    "tree-sitter-java==0.23.5",
+    "tree-sitter-javascript==0.25.0",
+    "tree-sitter-typescript==0.23.2",
+    "tree-sitter-go==0.25.0",
+    "tree-sitter-c-sharp==0.24.0",
+    "openpyxl==3.1.5",
+    "PyMuPDF==1.28.2",
+    "pefile==2024.8.26",
+    "pyelftools==0.33",
+    "psutil==7.2.2",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -55,6 +74,9 @@ ignore = ["B008", "E501", "UP042"]
 # 脚本要先把后端目录加进导入路径，测试要先设好环境，导入语句只能在其后。
 "scripts/*" = ["E402"]
 "tests/*" = ["E402"]
+# 这几个文件在单独的进程里运行，或者打包给复核人离线用，也要先加导入路径。
+"app/services/software_p0/worker.py" = ["E402"]
+"app/services/software_p2/*" = ["E402"]
 # 这里返回打开着的文件流，由调用方负责关闭。
 "app/services/storage.py" = ["SIM115"]
 "app/services/document_files.py" = ["SIM115"]

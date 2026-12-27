@@ -6,6 +6,7 @@ import { preferredMatterId } from "@/lib/content-matters";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Archive, Check, Download, FileText, RotateCw, Save, Scale } from "lucide-react";
+import { LoadEvidenceCards } from "@/components/EvidenceCards";
 import { bandTone } from "@/components/EvidenceWorkspaceUI";
 import { Count, Nil, Pip, Trio } from "@/components/ui/Display";
 import { ErrorState, LoadingState } from "@/components/ui/ReasoningUI";
@@ -60,6 +61,7 @@ export function ForensicReview({ run, onChange, reviewOnly = false }: {
         setArchiveOpen(false); setMessage(`已归档为证据 #${archived.id}，待人工确认。`);
       })}><Check />确认归档</button><button type="button" className="button-ghost" onClick={() => setArchiveOpen(false)}>取消</button></div>}
     {error && <ErrorState message={error} />}{message && <p role="status" className="ban ok"><Check />{message}</p>}
+    {run.state === "complete" && <LoadEvidenceCards key={run.id} path={`/vision/forensics/runs/${run.id}/explanation`} />}
     <details className="ev-more" open={reviewOnly || undefined}><summary>人工复核与记录 {run.reviews?.length ? `（${run.reviews.length} 条）` : ""}</summary>
       <div className="ev-review-form">
         <div><label className="field"><span>复核人</span><input value={reviewer} maxLength={100} onChange={(event) => setReviewer(event.target.value)} placeholder="姓名或内部编号" /></label>

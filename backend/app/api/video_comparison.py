@@ -16,6 +16,7 @@ from .. import models
 from ..database import get_db
 from ..services import video_comparison as service
 from ..services.decision_traces import record_human_trace
+from ..services.evidence_cards import cards_for, edition
 from ..services.forensic_runs import canonical, root_dir
 from ..services.lookup import require_case
 from ..services.versioning import advance_material_version
@@ -77,6 +78,14 @@ async def create_run(
 @router.get("/runs/{run_id}")
 def get_run(run_id: str):
     return guarded(service.read_result, run_id)
+
+
+@router.get("/runs/{run_id}/explanation")
+def explain_run(run_id: str):
+    result = guarded(service.read_result, run_id, True)
+    if result["state"] != "complete":
+        raise HTTPException(409, "检测未完成，不能生成解释")
+    return edition(cards_for(result))
 
 
 @router.get("/runs/{run_id}/original")
@@ -172,6 +181,7 @@ def archive(run_id: str, body: Archive, db: Session = Depends(get_db)):
             payload=to_json(
                 {
                     "schema_version": "lexflow.video-comparison.v1",
+                    "evidence_cards": cards_for(result),
                     "operation_id": run_id,
                     "run_id": run_id,
                     "execution": result["execution"],

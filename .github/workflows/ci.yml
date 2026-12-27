@@ -28,7 +28,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: 安装依赖和文字识别权重
         run: |
-          uv sync
+          uv sync --group software
           uv run python scripts/install_ocr_models.py
       - name: 静态检查和格式
         run: |
@@ -63,6 +63,41 @@ jobs:
         run: pnpm test
       - name: 构建
         run: pnpm build
+
+  browser:
+    name: 浏览器里走一遍
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      UV_FROZEN: "1"
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: 安装依赖和浏览器
+        run: |
+          uv sync --no-dev --directory ../backend
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+      # 其余几个文件要用本机的检测模型和媒体样例，不在这里跑。
+      - name: 手机移交、案件工作台和证据页面
+        run: pnpm test:e2e workspace.spec.ts evidence-pages.spec.ts handoff.spec.ts --trace off
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: 浏览器测试截图
+          path: frontend/test-results
+          if-no-files-found: ignore
 
   android:
     name: 安卓

@@ -121,6 +121,7 @@ def build_document(
     comparison_run_id=None,
     forensic_run_id=None,
     rights_status="unknown",
+    adopted_explanations=(),
 ):
     data = catalog()
     case = reference_case(reference_id)
@@ -326,6 +327,21 @@ def build_document(
             + "、"
             + re.sub(r"^[一二三四五六七八九十]+、", "", section["title"])
         )
+    if adopted_explanations:
+        from .evidence_cards import adopted_lines
+
+        current_records = {(record["id"], record["sha256"]) for record in records}
+        if any(
+            (item["run_id"], item["result_sha256"]) not in current_records
+            for item in adopted_explanations
+        ):
+            raise VisionError("技术记录与已采纳的解释版本不一致，请重新复核。", 409)
+        sections.append(
+            {
+                "title": "人工采纳的技术解释",
+                "items": [line for exp in adopted_explanations for line in adopted_lines(exp)],
+            }
+        )
     report = {
         "id": str(uuid.uuid4()),
         "title": template["title"],
@@ -348,6 +364,8 @@ def build_document(
             "facts": facts,
         },
     }
+    if adopted_explanations:
+        report["adopted_explanations"] = adopted_explanations
     report["sha256"] = hashlib.sha256(canonical(report)).hexdigest()
     path = root_dir().parent / "legal-reports" / report["id"]
     path.mkdir(parents=True, exist_ok=False)

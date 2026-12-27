@@ -12,6 +12,7 @@ from starlette.concurrency import run_in_threadpool
 from .. import models
 from ..database import get_db
 from ..services import forensic_runs as runs
+from ..services.evidence_cards import cards_for, edition
 from ..services.local_vision import VisionError
 from ..utils import to_json
 from .local_vision import require_local
@@ -83,6 +84,14 @@ async def create_run(
 @router.get("/runs/{run_id}")
 def get_run(run_id: str):
     return guarded(runs.get_run, run_id)
+
+
+@router.get("/runs/{run_id}/explanation")
+def explain_run(run_id: str):
+    result = guarded(runs.get_run, run_id, verify_original=True)
+    if result["state"] != "complete":
+        raise HTTPException(409, "检测未完成，不能生成解释")
+    return edition(cards_for(result))
 
 
 @router.get("/runs/{run_id}/original")
@@ -176,6 +185,7 @@ def _archive(run_id: str, body: Archive, db: Session):
         return {"id": existing.id, "status": existing.status, "run_id": run_id}
     payload = {
         "schema_version": "lexflow.forensics.archive.v1",
+        "evidence_cards": cards_for(result),
         "operation_id": run_id,
         "run_id": run_id,
         "result_sha256": result["result_sha256"],

@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import shutil
 import socket
@@ -51,6 +52,15 @@ for _name in ("HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY", "https_proxy", "http_pro
     os.environ.pop(_name, None)
 
 _LOOPBACK = {"127.0.0.1", "::1", "localhost", "testserver"}
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    if importlib.util.find_spec("tree_sitter"):
+        return
+    missing = pytest.mark.skip(reason="没装语法解析库，先运行 uv sync --group software")
+    for item in items:
+        if item.path.name.startswith("test_software_"):
+            item.add_marker(missing)
 
 
 class ExternalNetworkBlocked(OSError):

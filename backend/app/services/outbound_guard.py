@@ -7,8 +7,10 @@
 2. 再逐条查找真实号码。每条文字单独检查，避免把上一条末尾的「手机号」
    和下一条开头的日期拼在一起。
 
-只认脱敏模块真正会生成的占位符前缀，所以 ``【13800000000_001】`` 这类
-把号码塞进占位符的写法仍会被拦下。
+只认脱敏模块真正会生成的占位符：固定的前缀，加三到四位序号。把号码塞进占位符的
+写法，如 ``【13800000000_001】`` 和 ``【手机号_13800000000】``，仍会被拦下。
+
+规则和手机端的 ``OutboundCheck`` 一致，用 ``contracts/privacy-cases.json`` 核对。
 """
 
 from __future__ import annotations
@@ -21,7 +23,7 @@ from typing import Any
 from .redaction import ENTITY_POLICIES
 
 PLACEHOLDER = re.compile(
-    "【(?:{})_\\d{{3,}}】".format(
+    "【(?:{})_\\d{{3,4}}】".format(
         "|".join(
             sorted(
                 {re.escape(policy.alias_prefix) for policy in ENTITY_POLICIES.values()},
@@ -44,10 +46,13 @@ _IDENTIFIER_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"\+?\(?\d[\d*Xx() -]{5,}"
         ),
     ),
+    ("固定电话", re.compile(r"(?<![\d.-])0\d{2,3}[ -]\d{7,8}(?!\d)")),
     (
         "银行账号",
         re.compile(
             r"(?:银行账号|银行账户|银行卡号|银行卡|账户|账号|卡号)\s*[为是:]?\s*\d(?:[ -]?\d){11,23}"
+            # 62 开头的是银联卡，前面没写「卡号」也算。
+            r"|(?<!\d)62\d{2}(?:[ -]?\d{4}){3}(?:[ -]?\d{1,3})?(?!\d)"
         ),
     ),
 )
