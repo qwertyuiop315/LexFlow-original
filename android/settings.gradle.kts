@@ -28,6 +28,7 @@ include(":core:knowledge")
 include(":core:language")
 include(":core:semantics")
 include(":core:perception")
+include(":core:inspect")
 include(":core:matter")
 include(":core:handoff")
 
