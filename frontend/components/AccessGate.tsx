@@ -4,7 +4,7 @@ import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { ArrowRight, LoaderCircle, RefreshCw } from "lucide-react";
 import { Logo } from "@/components/shell/Logo";
 import { Trio } from "@/components/ui/Display";
-import { api, apiErrorMessage, getApiAccessToken, setApiAccessToken } from "@/lib/api";
+import { api, apiErrorMessage, getApiAccessToken, headerToken, setApiAccessToken } from "@/lib/api";
 
 type GateState = "checking" | "locked" | "unlocked" | "error";
 
@@ -32,7 +32,7 @@ export function AccessGate({ children }: { children: ReactNode }) {
       try {
         await api<{ verified: boolean }>("/access/verify", {
           method: "POST",
-          headers: { "X-LexFlow-Access": stored },
+          headers: { "X-LexFlow-Access": headerToken(stored) },
         });
         setState("unlocked");
       } catch {
@@ -72,7 +72,7 @@ export function AccessGate({ children }: { children: ReactNode }) {
     try {
       await api<{ verified: boolean }>("/access/verify", {
         method: "POST",
-        headers: { "X-LexFlow-Access": candidate },
+        headers: { "X-LexFlow-Access": headerToken(candidate) },
       });
       setApiAccessToken(candidate);
       setToken("");

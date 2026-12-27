@@ -137,3 +137,66 @@ def test_workspace_access_middleware_protects_business_routes(
     assert denied.status_code == 401
     assert denied.json()["detail"]["code"] == "WORKSPACE_ACCESS_REQUIRED"
     assert allowed.status_code == 200
+
+
+def test_workspace_access_token_may_contain_chinese(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LEXFLOW_ACCESS_TOKEN", "办公室访问口令")
+    client = TestClient(main.app)
+
+    def verify(token: str) -> int:
+        # 请求头里只能放字节，页面把口令按 UTF-8 发送。
+        return client.post(
+            "/access/verify", headers={"X-LexFlow-Access": token.encode()}
+        ).status_code
+
+    assert verify("办公室访问口令") == 200
+    assert verify("记错的口令") == 401
+    assert verify("deployment-secret") == 401
+
+
+@pytest.mark.parametrize("configured", ["deployment-secret", "管理后台口令"])
+def test_admin_token_with_chinese_is_checked_not_crashed(
+    configured: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ADMIN_SETTINGS_TOKEN", configured)
+    client = TestClient(main.app)
+
+    refused = client.get("/admin/integrations", headers={"X-Admin-Token": "记错的口令".encode()})
+    allowed = client.get("/admin/integrations", headers={"X-Admin-Token": configured.encode()})
+
+    assert refused.status_code == 403
+    assert allowed.status_code == 200
+
+
+def test_browser_can_read_why_it_was_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LEXFLOW_ACCESS_TOKEN", "deployment-secret")
+
+    denied = TestClient(main.app).get(
+        "/cases/overview", headers={"Origin": "http://localhost:3000"}
+    )
+
+    assert denied.status_code == 401
+    # 少了这个头，浏览器不让页面读到 401，用户看到的是网络错误。
+    assert denied.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+
+@pytest.mark.parametrize(
+    ("environment", "origin"),
+    [
+        ({}, "http://localhost:3001"),
+        ({"CORS_ORIGINS": "https://a.example.com https://b.example.com"}, "https://b.example.com"),
+        ({"CORS_ORIGIN_REGEX": r"https://.*\.example\.com"}, "https://preview.example.com"),
+    ],
+)
+def test_local_engine_allows_the_same_origins_as_the_api(
+    environment: dict[str, str], origin: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("LEXFLOW_LOCAL_VISION", "true")
+    monkeypatch.delenv("CORS_ORIGINS", raising=False)
+    for name, value in environment.items():
+        monkeypatch.setenv(name, value)
+    client = TestClient(main.app)
+
+    assert client.get("/vision/status", headers={"Origin": origin}).status_code == 200
+    stranger = client.get("/vision/status", headers={"Origin": "https://stranger.invalid"})
+    assert stranger.status_code == 403
