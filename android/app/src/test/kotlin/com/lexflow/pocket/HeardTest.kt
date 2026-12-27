@@ -83,7 +83,7 @@ class HeardTest : ScreenTest() {
             reach("手机没找出来，你听到了的，点一下")
             shot("50-heard")
             compose.onNode(hasSetTextAction()).performTextReplacement("我是你们领导\n急用你先转五万块钱过来")
-            see("先停一停，别转钱、别给验证码")
+            see("这些话像骗局。先别转钱，页面最上面写了怎么核实")
             see("自称熟人、领导、客服或公检法：「我是你们领导」")
             reach("先停一停，别转钱、别给验证码")
             shot("51-corrected")

@@ -12,9 +12,9 @@ class Dictation(private val finder: SpeechFinder, private val model: SpeechModel
                 beforeEach()
                 val from = max(0, steps.first * SpeechFinder.STEP - MARGIN)
                 val until = min(recording.samples.size, (steps.last + 1) * SpeechFinder.STEP + MARGIN)
-                Spoken(from.toDouble() / Recording.RATE, until.toDouble() / Recording.RATE, digits(model.write(recording.samples.copyOfRange(from, until))))
+                Spoken(from.toDouble() / Recording.RATE, until.toDouble() / Recording.RATE, model.write(recording.samples.copyOfRange(from, until)))
             }
-        return SpokenReading(lines.filter { it.text.isNotEmpty() }, recording.seconds, recording.whole)
+        return SpokenReading(joined(lines.filter { it.text.isNotEmpty() }).map { it.copy(text = digits(it.text)) }, recording.seconds, recording.whole)
     }
 
     override fun close() = listOf(finder, model).forEach(AutoCloseable::close)
@@ -28,11 +28,23 @@ class Dictation(private val finder: SpeechFinder, private val model: SpeechModel
         /** 前后各多听 0.2 秒，字头字尾的轻声不会被切掉。 */
         private const val MARGIN = Recording.RATE / 5
 
+        private const val DIGITS = "零一二三四五六七八九幺"
+
         /** 五个以上连着念的数字才是号码，「三四个人」「二零二六年」不动。 */
-        private val NUMBER = Regex("[零幺一二三四五六七八九]{5,}")
+        private val NUMBER = Regex("[$DIGITS]{5,}")
+
+        /** 报号码的人常常念几位停一下。前一句末尾和后一句开头都是数字，又隔得不久，就接起来，免得半截号码漏过脱敏。 */
+        private const val DICTATING = 2.0
+
+        internal fun joined(lines: List<Spoken>): List<Spoken> =
+            lines.fold(emptyList()) { found, line ->
+                val last = found.lastOrNull()
+                val same = last != null && last.text.last() in DIGITS && line.text.first() in DIGITS && line.from - last.until <= DICTATING
+                if (last == null || !same) found + line else found.dropLast(1) + Spoken(last.from, line.until, last.text + line.text)
+            }
 
         /** 念出来的手机号、验证码写成阿拉伯数字：看得清楚，分享前脱敏也认得出来。 */
-        internal fun digits(text: String): String = NUMBER.replace(text) { found -> found.value.map { if (it == '幺') 1 else "零一二三四五六七八九".indexOf(it) }.joinToString("") }
+        internal fun digits(text: String): String = NUMBER.replace(text) { found -> found.value.map { if (it == '幺') 1 else DIGITS.indexOf(it) }.joinToString("") }
 
         /** 按每一步有人说话的把握 [chances] 分句，返回每句的头一步和末一步。 */
         internal fun sentences(chances: FloatArray): List<IntRange> {

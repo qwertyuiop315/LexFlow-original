@@ -34,6 +34,15 @@ class DictationTest {
     }
 
     @Test
+    fun `念号码时停一下，前后接成一个号码；不是号码的不接`() {
+        val phone = listOf(Spoken(0.0, 2.0, "我的号码是幺三八零零"), Spoken(2.6, 4.0, "幺三八零零零"), Spoken(6.5, 8.0, "三天内打给我"))
+        assertEquals(listOf("我的号码是幺三八零零幺三八零零零", "三天内打给我"), Dictation.joined(phone).map { it.text })
+        assertEquals(0.0 to 4.0, Dictation.joined(phone).first().let { it.from to it.until })
+        val talk = listOf(Spoken(0.0, 1.0, "先转五万"), Spoken(1.6, 3.0, "三天就还"))
+        assertEquals(talk, Dictation.joined(talk))
+    }
+
+    @Test
     fun `听写不支持任何结论，只把话写进卡片，并说明会听错`() {
         val spoken = SpokenReading(listOf(Spoken(1.0, 3.0, "我是你领导"), Spoken(65.0, 68.0, "先转五万块钱过来")), 70.0, whole = true)
         assertEquals("我是你领导\n先转五万块钱过来", spoken.text)

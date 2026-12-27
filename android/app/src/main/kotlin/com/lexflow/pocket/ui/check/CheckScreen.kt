@@ -241,7 +241,7 @@ private fun Result(view: CheckView, examined: Examined, actions: CheckActions) {
     if (isRisky(signs)) StopFirst(signs, actions.hotline)
     VerdictPanel(inspection.verdict)
     Section("依据") { inspection.cards.forEachIndexed { index, card -> EvidenceCardView(card, open = index == 0) } }
-    if (inspection.media == Media.VIDEO || inspection.media == Media.AUDIO) Heard(examined.spoken?.text.orEmpty(), view.heard, actions)
+    if (inspection.media == Media.VIDEO || inspection.media == Media.AUDIO) Heard(examined.spoken?.text.orEmpty(), view.heard, isRisky(signs), actions)
 }
 
 /** 像骗局时先拦一下。它排在鉴别结论前面，因为不管是不是 AI 做的，都不该先转钱。 */
@@ -264,12 +264,15 @@ private fun StopFirst(signs: List<PloySign>, onHotline: () -> Unit) {
 
 private const val MOST_SIGNS = 4
 
-/** 手机会听错、听漏，请用户改过来、补上。 */
+/** 手机会听错、听漏，请用户改过来、补上。这里离页面顶上的提醒远，[risky] 时在手边再说一句。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Heard(words: String, heard: Set<Ploy>, actions: CheckActions) {
+private fun Heard(words: String, heard: Set<Ploy>, risky: Boolean, actions: CheckActions) {
     Section("里面说了什么？") { Field(words, "听写出来的话", hint = "这是手机听写的，可能有错字。放一遍听听，不对就直接改", singleLine = false, onChange = actions.correct) }
     Section("有没有让你做这些？") {
+        if (risky) {
+            Text("这些话像骗局。先别转钱，页面最上面写了怎么核实", Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Look.colors.urgent.text, style = Look.text.titleSmall)
+        }
         Hint("手机没找出来，你听到了的，点一下")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ASKED.forEach { ploy -> ToggleChip(ploy.label, ploy in heard) { actions.heard(ploy, it) } }
