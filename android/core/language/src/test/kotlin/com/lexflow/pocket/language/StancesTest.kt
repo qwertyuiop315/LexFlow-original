@@ -22,7 +22,24 @@ class StancesTest {
                 "您的投诉不予受理" to Stance.REFUSE,
                 "您好，在的" to Stance.INFORM,
             )
-        expected.forEach { (text, stance) -> assertEquals("$text → ${StanceCues.judge(text).reasons}", stance, StanceCues.judge(text).stance) }
+        check(expected)
+    }
+
+    @Test
+    fun `一半答应一半不答应的，算只处理一部分，不当成拒绝也不当成让你等`() {
+        val expected =
+            mapOf(
+                "您好，直播间那条先帮您下架，别的过几天再说，赔偿我们不考虑" to Stance.PARTIAL,
+                "只删这条，不赔" to Stance.PARTIAL,
+                "已经删了一条，其他的不删" to Stance.PARTIAL,
+                "不赔钱，最多把视频删了" to Stance.PARTIAL,
+                "赔偿我们不考虑" to Stance.REFUSE,
+                "只有本人投诉才能处理，其他人不受理" to Stance.REFUSE,
+                "已经处理了，其他问题请联系客服" to Stance.DONE,
+                "马上处理您这条，其他的也会处理" to Stance.AGREE,
+                "先提交材料，我们三个工作日内处理" to Stance.DELAY,
+            )
+        check(expected)
     }
 
     @Test
@@ -32,4 +49,7 @@ class StancesTest {
         assertTrue("${mixed.confidence} < ${clear.confidence}", mixed.confidence < clear.confidence)
         assertEquals(listOf("明确说了不办"), clear.reasons)
     }
+
+    private fun check(expected: Map<String, Stance>) =
+        expected.forEach { (text, stance) -> assertEquals("$text → ${StanceCues.judge(text).reasons}", stance, StanceCues.judge(text).stance) }
 }
