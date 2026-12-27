@@ -22,7 +22,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-local-windows.
 
 安装脚本在项目目录内安装 Python 3.12、后端虚拟环境、前端依赖及生产构建。运行中的本项目服务会先停止，安装后可再双击启动。默认前端端口 8784、后端端口 8785；前端构建固定代理到 8785。
 
-发布包已附带经过校验的运行模型，不需要 Git 或 Git LFS。直接克隆仓库但缺少权重时才需要 Git LFS 拉取。安装过程需要联网；源码与模型包不是免安装离线程序。录屏流程见 [RECORDING-GUIDE.md](RECORDING-GUIDE.md)。
+发布包已附带经过校验的运行模型，不需要 Git 或 Git LFS。直接克隆仓库但缺少权重时才需要 Git LFS 拉取。安装过程需要联网；源码与模型包不是免安装离线程序。录屏流程见 [录屏说明](recording-guide.md)。
 
 ## 真实模型
 

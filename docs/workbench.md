@@ -1,0 +1,186 @@
+# 工作台 LexFlow
+
+给律师和法务用的案件工作台：材料脱敏、事实与争点确认、法律依据核验、类案比较、逐项分析、意见书和法律记忆。手机端「作数」的服务端和「接手一件事」页面建立在它上面。
+
+系统把模型写出来的内容都当草稿。只有人确认过的事实、争点、法条、类案和分析才能进入正式版本；采用、修改、驳回和发布都留下输入摘要、版本和理由。
+
+目前适合自己用或小范围内部使用，靠一个部署级口令保护。要公开给多人用，还得补上用户身份、数据隔离和逐项授权。
+
+## 里面有什么
+
+- **案件**：登记、阶段、承办人、待办、工作记录和跟进；删除先进回收站。
+- **证据工具**：图片和扫描件认字、图片与视频的生成痕迹检测、仿声检测、视频二创比对、人物与目标定位。都用本地模型，原件、结果和人工复核一起留存，可以导出 PDF、ZIP 或归档到案件。
+- **研究资料**：法规与类案检索、知识库、法律记忆、模型评测、AI 法律案例地图。
+- **法律文书**：从已确认的记录起草，归档后可以继续修改，导出 PDF 或 DOCX。
+- **接手一件事**：接收手机「作数」扫码送来的材料，写好意见送回手机。
+
+企业法务和执业律师是两个入口，用的是同一批案件和记录。
+
+## 一件案子怎么走
+
+1. 新建案件，粘贴事实，或上传 PDF、DOCX、TXT。
+2. 提取摘要、主体、关键事实和时间线，由人确认、修改或驳回。
+3. 识别争点。类型、构成要件、举证责任或关联事实不合格的结果直接判失败，不会往下传。
+4. 争点确认后生成研究草稿。检索词、来源和类案都要人看过才能发布。
+5. 每个争点单独分析，记下当时用的事实版本和争点版本。补了材料，旧结果会标成过期。
+6. 只用当前已确认的内容生成意见书。人工改过的地方，可以沉淀成法律记忆，留给以后的案件参考。
+
+## 跑起来
+
+后端：
+
+```bash
+cd backend
+uv sync --frozen --python 3.12
+uv run alembic -c alembic.ini upgrade head
+LEXFLOW_SEED_DEMO=true ALLOW_LOCAL_AI_FALLBACK=true uv run uvicorn app.main:app --reload --port 8000
+```
+
+表结构只由 Alembic 管理。启动时会核对版本，没升级就不启动。`LEXFLOW_SEED_DEMO=true` 写入示例案件，不设就是空库。接口说明在 <http://localhost:8000/docs>。
+
+网页，另开一个终端：
+
+```bash
+cd frontend
+corepack enable
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+打开 <http://localhost:3000>。网页默认访问 `http://localhost:8000`；和后端部署在同一个域名下时，设 `NEXT_PUBLIC_API_BASE=/api`。
+
+Windows 上可以双击 `启动本地工作台.cmd`，安装步骤见 [local-windows.md](local-windows.md)。检测模型和演示素材不在仓库里，从[发布页](https://github.com/qwertyuiop315/LexFlow-original/releases/tag/v2026.10.23)下载资源包，把 `LexFlow-workbench/` 里的文件按相对路径放到仓库根目录。
+
+## 配置
+
+都写在后端的环境变量里，模板是 `backend/.env.example`。密钥不进仓库，也不给前端。
+
+### 大模型
+
+所有调用走同一个网关，支持 OpenAI、Claude、智谱 GLM、DeepSeek 和 Kimi，返回结果都按约定的结构校验。
+
+```bash
+LLM_PROVIDER=glm
+ZHIPU_API_KEY=你的密钥
+ZHIPU_MODEL=glm-4-flash-250414
+```
+
+没配密钥时，本地默认用规则生成基础结构，页面标明「备用解析」。正式使用请设 `ALLOW_LOCAL_AI_FALLBACK=false`，这样没有密钥或调用失败会直接报错，不会悄悄换成备用结果。
+
+### 法规和类案
+
+| 取值 | 用途 |
+| --- | --- |
+| `verified_catalog` | 本地的官方资料，每条核对过来源快照。Windows 启动脚本默认用它 |
+| `pkulaw` | 北大法宝的检索服务，需要自己的账号 |
+| `fake` | 只给自动化测试用 |
+
+法规用 `LEGAL_RESEARCH_PROVIDER` 选，类案用 `CASE_RETRIEVAL_PROVIDER` 选。接北大法宝：
+
+```bash
+LEGAL_RESEARCH_PROVIDER=pkulaw
+PKULAW_MCP_URL=https://apim-gateway.pkulaw.com/mcp-law-search-service/mcp
+PKULAW_MCP_TOKEN=你的令牌
+CASE_RETRIEVAL_PROVIDER=pkulaw
+PKULAW_CASE_MCP_URL=https://apim-gateway.pkulaw.com/mcp-case-search-service
+PKULAW_CASE_MCP_TOKEN=你的令牌
+```
+
+外部服务缺配置、返回不完整或调用失败时直接报错，不会用示例内容顶替。
+
+### 文件存储
+
+本地默认存到 `UPLOAD_DIR`。正式环境必须用私有对象存储，没配好就不启动：
+
+```bash
+STORAGE_PROVIDER=r2
+S3_ENDPOINT_URL=https://<account-id>.r2.cloudflarestorage.com
+S3_ACCESS_KEY_ID=<access-key>
+S3_SECRET_ACCESS_KEY=<secret>
+S3_BUCKET_NAME=lexflow-private
+S3_REGION=auto
+```
+
+`STORAGE_PROVIDER` 还可以是 `s3` 或 `vercel_blob`。只收扩展名、类型和文件头都对得上的 PDF、DOCX、TXT；下载地址最长五分钟有效。
+
+### 示例案件和外部服务自检
+
+写入 5 宗完整的示例案件，不联网，重复运行不会重复添加：
+
+```bash
+cd backend
+uv run python scripts/seed_showcase.py --env-file .env.local
+```
+
+用虚构内容试一次模型和北大法宝，结果里不含密钥和正文：
+
+```bash
+uv run python scripts/validate_external_integrations.py --env-file .env.local --output ../artifacts/provider-validation/summary.json
+```
+
+## 数据库升级和回滚
+
+升级前先备份，再执行 `alembic -c alembic.ini upgrade head`。
+
+最早的版本没有用 Alembic 管理。已经有 `cases`、`documents`、`case_facts` 这些表、但没有版本记录的库，先登记再升级：
+
+```bash
+uv run alembic -c alembic.ini stamp 0001_baseline
+uv run alembic -c alembic.ini upgrade head
+```
+
+回滚用 `alembic -c alembic.ini downgrade <版本>`。回滚会删数据，程序也要同时换回对应的版本。
+
+| 从哪一版往回退 | 会删掉什么 |
+| --- | --- |
+| 0017 | 证据原件、加工记录、复核和关联四张表 |
+| 0016 | 技能调用记录里的版本、输入输出摘要和复核状态 |
+| 0015 | 法律支持方案、支持点，以及排序说明 |
+| 0014 | 技能名称和执行方式 |
+| 0013 | 系统设置和模型调用记录 |
+| 0012 | 推理快照、请求权、要件、事实关联和争点节点 |
+| 0011 | 争点的类型、要件和举证责任，案件的诉求、抗辩和程序阶段 |
+| 0010 | 回收站状态 |
+| 0009 | 全部类案检索数据 |
+| 0008 | 全部法律研究数据 |
+| 0007 | 脱敏的策略、风险、检测方式和错误信息 |
+| 0006 | 意见书的版本和摘要 |
+| 0005 | 分析的版本 |
+| 0004 | 材料和事实的版本 |
+| 0003 | 全部脱敏记录 |
+| 0002 | 事实来源，以及材料的校验值、存储位置和处理状态 |
+
+## 打包和部署
+
+```bash
+./scripts/package-release.sh 20261227
+```
+
+在 `dist/` 生成压缩包和校验文件，不上传。数据库、上传材料、环境文件、凭据和缓存都不会打进去，打包前还会扫一遍常见的密钥格式。
+
+- 云端部署：[deployment.md](deployment.md)、[cloud-deployment.md](cloud-deployment.md)
+- 本地视觉模型：[local-vision.md](local-vision.md)
+- 录屏：[recording-guide.md](recording-guide.md)
+- 以前的报告：[history/](history/README.md)
+
+## 代码怎么分
+
+```text
+backend/app/
+  main.py            启动检查、跨域和口令、注册路由
+  api/               取参数、查权限、给响应，每个文件管一块业务
+  services/          业务逻辑，不依赖 api/，分工见 services/__init__.py
+  agents/ skills/    生成事实、争点、分析等内容，以及输入输出约束和审计
+  presenters.py      把数据库对象整理成响应
+  schemas.py         请求和响应的结构
+  models.py          数据库表
+  data/              官方资料、法规库和剧本
+backend/alembic/     数据库升级脚本
+backend/models/      本地识别模型
+frontend/app/        页面
+frontend/components/ 组件
+frontend/lib/        接口调用和公用函数
+deploy/ scripts/     部署、打包和本地启动
+```
+
+一次请求依次经过：`main.py` 的路由、`api/`、`services/`，最后由 `presenters.py` 或 `schemas.py` 整理成响应。
