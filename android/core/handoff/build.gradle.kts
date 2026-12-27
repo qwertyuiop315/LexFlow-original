@@ -4,7 +4,7 @@ plugins {
 }
 
 dependencies {
-    api(project(":core:model"))
+    api(project(":core:matter"))
     api(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)
 }

@@ -12,6 +12,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -56,14 +57,26 @@ class HandoffTest {
     @Test
     fun `二维码能还原，过期或不安全的会说明原因`() {
         val now = Instant.ofEpochSecond(1_800_000_000)
-        val pairing = Pairing("https://desk.example.com", session, SealedChannel.encode(desktop.public), now.plusSeconds(300))
+        val pairing = Pairing(address("https://desk.example.com"), session, SealedChannel.encode(desktop.public), now.plusSeconds(300))
         assertEquals(pairing, Pairing.parse(pairing.encode(), now).getOrThrow())
         fun reason(text: String, at: Instant = now) = Pairing.parse(text, at).exceptionOrNull()?.message
         assertEquals("二维码已经过期，请在电脑上刷新", reason(pairing.encode(), now.plusSeconds(301)))
-        assertEquals("二维码里的地址不安全", reason(pairing.copy(server = "http://desk.example.com").encode()))
-        assertEquals("这不是作数的移交二维码", reason("https://example.com"))
-        assertTrue(Pairing.parse(pairing.copy(server = "http://192.168.1.8:8000").encode(), now).isSuccess)
+        assertEquals("二维码里的地址不安全", reason(pairing.encode().replace("https", "http")))
+        assertEquals("这不是「作数」的移交二维码", reason("https://example.com"))
+        assertTrue(Pairing.parse(pairing.copy(server = address("http://192.168.1.8:8000")).encode(), now).isSuccess)
     }
+
+    @Test
+    fun `公网地址必须加密，局域网可以不加密`() {
+        assertEquals("https://desk.example.com", address("https://desk.example.com/").url)
+        assertNull(ServerAddress.parse("http://desk.example.com"))
+        assertNull("地址里不能夹带账号", ServerAddress.parse("https://a:b@desk.example.com"))
+        assertNull(ServerAddress.parse("随便写的"))
+        assertNull("192.168 开头的域名不是局域网地址", ServerAddress.parse("http://192.168.1.8.example.com"))
+        address("http://10.0.2.2:8000")
+    }
+
+    private fun address(text: String) = checkNotNull(ServerAddress.parse(text))
 
     /** 与网页端 frontend/tests 用同一组数据，保证两种实现算出的结果一样。 */
     @Test

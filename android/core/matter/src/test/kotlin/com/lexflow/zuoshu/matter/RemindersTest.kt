@@ -1,0 +1,41 @@
+package com.lexflow.zuoshu.matter
+
+import com.lexflow.zuoshu.model.Money
+import com.lexflow.zuoshu.model.SpeechAct
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class RemindersTest {
+    private fun plan(story: Story) = ReminderPlan.of(story.assess(START))
+
+    @Test
+    fun `到期那天提醒一次，推迟后改到那天`() {
+        val due = plan(rentStory()).single()
+        assertEquals(DUE.atTime(10, 0), due.at)
+        assertEquals("房东李姐答应今天退押金 2800 元", due.title)
+        assertEquals(DUE.plusDays(1).atTime(10, 0), plan(rentStory().add(MatterEvent.Snoozed(DUE.plusDays(1)))).single().at)
+    }
+
+    @Test
+    fun `开始处理之后，等到期没回复才提醒；回复了就不再提醒`() {
+        val story = rentStory().add(MatterEvent.PursuitStarted).add(acted("remind", DUE.plusDays(1), wait = 3))
+        assertEquals(DUE.plusDays(4).atTime(10, 0), plan(story).first { it.kind == ReminderKind.NO_REPLY }.at)
+        assertTrue(plan(story).none { it.kind == ReminderKind.DUE })
+        assertTrue(plan(story.add(reply(SpeechAct.DELAY, "再等等", DUE.plusDays(2)))).none { it.kind == ReminderKind.NO_REPLY })
+    }
+
+    @Test
+    fun `了结之后不再打扰`() = assertTrue(plan(rentStory().add(MatterEvent.Settled(Outcome.KEPT, DUE))).isEmpty())
+
+    @Test
+    fun `到账和新消息的通知能对上，付款和无关的通知不理会`() {
+        val matters = listOf(rentStory().add(MatterEvent.PursuitStarted).add(acted("remind", DUE.plusDays(1))).matter)
+        assertEquals(Money.yuan(2800), (SignalReader.read("支付宝", "李**向你转账2800.00元", matters) as Signal.LooksPaid).amount)
+        assertTrue(SignalReader.read("房东李姐", "在忙，晚点说", matters) is Signal.NewMessage)
+        assertNull(SignalReader.read("支付宝", "付款成功，支出2800.00元", matters))
+        assertNull(SignalReader.read("天气", "明天降温", matters))
+        assertNull("还没开始处理时，对方发消息不提醒", SignalReader.read("房东李姐", "早", listOf(rentStory().matter)))
+    }
+}

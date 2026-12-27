@@ -1,0 +1,130 @@
+package com.lexflow.zuoshu.platform
+
+import android.content.Context
+import android.content.Intent
+import com.lexflow.zuoshu.handoff.Direction
+import com.lexflow.zuoshu.handoff.Pairing
+import com.lexflow.zuoshu.handoff.Sealed
+import com.lexflow.zuoshu.handoff.SealedChannel
+import com.lexflow.zuoshu.handoff.ServerAddress
+import com.lexflow.zuoshu.matter.Approval
+import com.lexflow.zuoshu.matter.ConfirmationGate
+import com.lexflow.zuoshu.matter.ExternalAction
+import com.lexflow.zuoshu.platform.actions.ActionRunner
+import com.lexflow.zuoshu.platform.net.CloudAssist
+import com.lexflow.zuoshu.platform.net.HandoffDesk
+import com.lexflow.zuoshu.platform.net.MeteredHttp
+import com.lexflow.zuoshu.platform.net.ServerException
+import com.lexflow.zuoshu.platform.storage.NoteStore
+import com.lexflow.zuoshu.platform.storage.OutboundLedger
+import com.lexflow.zuoshu.platform.storage.SecretBox
+import com.lexflow.zuoshu.platform.storage.ZuoShuDatabase
+import com.lexflow.zuoshu.privacy.AliasBook
+import java.time.Instant
+import java.time.LocalDate
+import javax.crypto.spec.SecretKeySpec
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+/** 离开手机的每一条路：必须先确认、都要记账、服务器拿不到明文。 */
+@RunWith(RobolectricTestRunner::class)
+class OutboundTest {
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val box = SecretBox(SecretKeySpec(ByteArray(32) { 7 }, "AES"))
+    private val database = ZuoShuDatabase.inMemory(context)
+    private val now = Instant.ofEpochSecond(1_800_000_000)
+    private val ledger = OutboundLedger(database.outbound(), box) { now }
+    private val gate = ConfirmationGate { now }
+    private val runner = ActionRunner(context, gate, ledger)
+    private val http = MeteredHttp(ledger)
+    private val server = MockWebServer().apply { start() }
+    private val address = checkNotNull(ServerAddress.parse("http://127.0.0.1:${server.port}"))
+
+    @After
+    fun close() {
+        server.close()
+        database.close()
+    }
+
+    private fun approve(action: ExternalAction): Approval = checkNotNull(gate.approve(gate.preview(action), action.content))
+
+    @Test
+    fun `确认过才能打开系统界面，一次凭证只能用一次，并且留下记录`() =
+        runBlocking {
+            val approval = approve(ExternalAction.SendText("李姐您好", "发给房东李姐"))
+            val intent = checkNotNull(runner.open(approval))
+            assertEquals(Intent.ACTION_CHOOSER, intent.action)
+            assertNull(runner.open(approval))
+            val entry = ledger.entries.first().single()
+            assertEquals(listOf("发送文字", "发给房东李姐", "李姐您好"), listOf(entry.action, entry.destination, entry.content))
+        }
+
+    @Test
+    fun `打电话只到拨号界面，写日历也由用户按保存`() =
+        runBlocking {
+            assertEquals(Intent.ACTION_DIAL, runner.open(approve(ExternalAction.Dial("12333", "人社热线")))!!.action)
+            assertEquals(Intent.ACTION_INSERT, runner.open(approve(ExternalAction.AddToCalendar("押金到期", LocalDate.of(2026, 12, 4))))!!.action)
+            assertThrows(IllegalArgumentException::class.java) { runBlocking { runner.open(approve(ExternalAction.OpenSite("http://example.com", "网站"))) } }
+            Unit
+        }
+
+    @Test
+    fun `移交时服务器只看得到密文，电脑能解开，意见回来换成真名`() =
+        runBlocking {
+            val desktop = SealedChannel.newKeyPair()
+            val pairing = Pairing(address, "s-0123456789abcdef", SealedChannel.encode(desktop.public), now.plusSeconds(300))
+            val aliases = AliasBook()
+            val text = aliases.mask("房东李姐答应退押金", listOf("房东李姐"))
+            server.enqueue(MockResponse.Builder().body("""{"phone_token":"t1"}""").build())
+            val desk = HandoffDesk(http, NoteStore(database.notes(), box), runner) { now }
+            val ticket = checkNotNull(desk.deliver(approve(ExternalAction.HandOff(text, "电脑")), pairing, "m1", aliases))
+
+            val delivered = Json.parseToJsonElement(server.takeRequest().body!!.utf8()).jsonObject
+            assertFalse("押金" in delivered.toString() || "李姐" in delivered.toString())
+            val channel = SealedChannel.onDesktop(pairing.session, desktop, delivered.getValue("phone_key").jsonPrimitive.content)
+            val sealed = Json.decodeFromJsonElement(Sealed.serializer(), delivered.getValue("sealed"))
+            assertEquals(text, String(channel.open(Direction.TO_DESKTOP, sealed)))
+            assertEquals(channel.checkCode, ticket.checkCode)
+
+            val advice = channel.seal(Direction.TO_PHONE, """{"comment":"可以先问【自然人_001】退款日期"}""".toByteArray())
+            server.enqueue(MockResponse.Builder().body("""{"advice":[${Json.encodeToString(Sealed.serializer(), advice)}]}""").build())
+            assertEquals("可以先问房东李姐退款日期", desk.collect(checkNotNull(desk.ticket("m1"))).single().comment)
+            assertEquals("Bearer t1", server.takeRequest().headers["Authorization"])
+            assertEquals("取过的意见不重复取", 1, desk.ticket("m1")!!.received)
+        }
+
+    @Test
+    fun `云端改写弄丢了占位符就不采用，流量和失败都有记录`() =
+        runBlocking {
+            val assist = CloudAssist(http, runner)
+            val aliases = AliasBook()
+            val masked = aliases.mask("请给我回电话 13800000000")
+            fun ask() = approve(ExternalAction.AskCloud(masked, "云端"))
+            server.enqueue(MockResponse.Builder().body("""{"text":"方便时请回电【手机号_001】。","notes":["语气更客气"]}""").build())
+            assertEquals("方便时请回电13800000000。", assist.polish(ask(), address, "gentle", aliases)!!.text)
+            server.enqueue(MockResponse.Builder().body("""{"text":"请尽快回电。"}""").build())
+            assertThrows(ServerException::class.java) { runBlocking { assist.polish(ask(), address, "gentle", aliases) } }
+            server.enqueue(MockResponse.Builder().code(429).body("""{"detail":"今天用得太多了，明天再试"}""").build())
+            val refused = assertThrows(ServerException::class.java) { runBlocking { assist.polish(ask(), address, "gentle", aliases) } }
+            assertEquals("今天用得太多了，明天再试", refused.message)
+            val traffic = ledger.traffic.first()
+            assertEquals(listOf(false, true, true), traffic.map { it.succeeded })
+            assertTrue(traffic.all { it.sent > 0 && it.received > 0 && it.purpose == "云端润色" })
+            assertFalse("13800000000" in server.takeRequest().body!!.utf8())
+        }
+}

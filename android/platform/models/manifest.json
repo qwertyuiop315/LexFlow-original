@@ -1,0 +1,37 @@
+{
+  "说明": "随安装包发布的模型。全部是第三方开源权重，前后处理和使用方式为自行实现。打包时逐个核对指纹。",
+  "models": [
+    {
+      "role": "detection",
+      "file": "ch_PP-OCRv4_det_infer.onnx",
+      "purpose": "找出图片里每一行字的位置",
+      "source": "PaddleOCR PP-OCRv4，经 rapidocr-onnxruntime 1.4.4 转换",
+      "license": "Apache-2.0",
+      "sha256": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9"
+    },
+    {
+      "role": "recognition",
+      "file": "ch_PP-OCRv4_rec_infer.onnx",
+      "purpose": "把一行字的图片认成文字",
+      "source": "PaddleOCR PP-OCRv4，经 rapidocr-onnxruntime 1.4.4 转换",
+      "license": "Apache-2.0",
+      "sha256": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b"
+    },
+    {
+      "role": "sentence",
+      "file": "bge-small-zh-v1.5-q.onnx",
+      "purpose": "把一句话变成向量，用来比较意思是否接近",
+      "source": "BAAI bge-small-zh-v1.5 量化版，取自 Maven 包 langchain4j-embeddings-bge-small-zh-v15-q",
+      "license": "MIT",
+      "sha256": "15b717c382bcb518ba457b93ea6850ede7f4f1cd8937454aa06972366cd19bcc"
+    },
+    {
+      "role": "tokenizer",
+      "file": "bge-small-zh-v1.5-q-tokenizer.json",
+      "purpose": "句向量模型的词表",
+      "source": "同上",
+      "license": "MIT",
+      "sha256": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26"
+    }
+  ]
+}

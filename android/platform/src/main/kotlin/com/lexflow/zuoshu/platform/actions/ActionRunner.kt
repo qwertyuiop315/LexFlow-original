@@ -1,0 +1,77 @@
+package com.lexflow.zuoshu.platform.actions
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.CalendarContract
+import androidx.core.content.FileProvider
+import androidx.core.net.toUri
+import com.lexflow.zuoshu.matter.Approval
+import com.lexflow.zuoshu.matter.ConfirmationGate
+import com.lexflow.zuoshu.matter.ExternalAction
+import com.lexflow.zuoshu.platform.storage.OutboundLedger
+import java.io.File
+import java.time.ZoneId
+
+/**
+ * 执行用户确认过的对外动作。
+ *
+ * 整个应用只有这里会把内容交到外面，而且必须拿着确认凭证来。
+ * 每次执行都先记进对外账本，再动手。
+ */
+class ActionRunner(private val context: Context, private val gate: ConfirmationGate, private val ledger: OutboundLedger) {
+    /** 返回要打开的系统界面。凭证过期或用过时返回空，需要重新确认。 */
+    suspend fun open(approval: Approval): Intent? = perform(approval, ::intent)
+
+    /** 需要联网的动作：核销凭证、记账之后才执行 [block]。 */
+    suspend fun <T> perform(approval: Approval, block: suspend (ExternalAction) -> T): T? {
+        val action = gate.redeem(approval) ?: return null
+        ledger.record(label(action), action.destination, action.content, approval.digest)
+        return block(action)
+    }
+
+    private suspend fun intent(action: ExternalAction): Intent =
+        when (action) {
+            is ExternalAction.SendText -> chooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, action.content), action)
+            is ExternalAction.ShareFiles -> chooser(shareFiles(action), action)
+            // 只打开拨号界面，要不要拨出去由用户按。
+            is ExternalAction.Dial -> Intent(Intent.ACTION_DIAL, "tel:${action.number}".toUri())
+            is ExternalAction.OpenSite -> Intent(Intent.ACTION_VIEW, action.url.toUri().also { require(it.scheme == "https") { "只打开加密的网址" } })
+            is ExternalAction.AddToCalendar -> calendar(action)
+            is ExternalAction.HandOff, is ExternalAction.AskCloud -> error("联网动作要用 perform")
+        }
+
+    private fun chooser(intent: Intent, action: ExternalAction): Intent = Intent.createChooser(intent, action.destination)
+
+    private fun shareFiles(action: ExternalAction.ShareFiles): Intent {
+        val uris: List<Uri> = action.files.map { FileProvider.getUriForFile(context, "${context.packageName}.files", File(it)) }
+        return Intent(Intent.ACTION_SEND_MULTIPLE)
+            .setType("*/*")
+            .putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+            .putExtra(Intent.EXTRA_TEXT, action.content)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+
+    private fun calendar(action: ExternalAction.AddToCalendar): Intent {
+        val begin = action.on.atTime(REMIND_HOUR, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        return Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)
+            .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin)
+            .putExtra(CalendarContract.Events.TITLE, action.content)
+    }
+
+    companion object {
+        private const val REMIND_HOUR = 10
+
+        /** 账本里显示的动作名称。 */
+        fun label(action: ExternalAction): String =
+            when (action) {
+                is ExternalAction.SendText -> "发送文字"
+                is ExternalAction.ShareFiles -> "分享文件"
+                is ExternalAction.Dial -> "打电话"
+                is ExternalAction.OpenSite -> "打开网站"
+                is ExternalAction.AddToCalendar -> "写入日历"
+                is ExternalAction.HandOff -> "交给电脑上的帮手"
+                is ExternalAction.AskCloud -> "请云端润色"
+            }
+    }
+}
