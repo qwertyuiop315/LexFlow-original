@@ -17,6 +17,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 LEFT_OUT = ("docs/history/",)
+# 解压出来的目录名。安卓的构建工具在 Windows 上不接受中文路径
+FOLDER = "zuoshu"
 # 提交记录里的工具和平台，不是人
 NOT_PEOPLE = {"claude", "github"}
 
@@ -106,7 +108,7 @@ def pack(target: Path, forbidden: set[str], root: Path = ROOT) -> dict:
     )
     with ZipFile(target, "w", ZIP_DEFLATED) as archive:
         for name, content, executable in files:
-            entry = ZipInfo(f"{target.stem}/{name}", when)
+            entry = ZipInfo(f"{FOLDER}/{name}", when)
             entry.compress_type = ZIP_DEFLATED
             entry.external_attr = (0o755 if executable else 0o644) << 16
             archive.writestr(entry, content)

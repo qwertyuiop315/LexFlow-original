@@ -53,12 +53,12 @@ def test_only_committed_files_without_history_or_account_links(packer, repositor
     assert packer.pack(target, {"某某大学"}, root)["files"] == 2
 
     with ZipFile(target) as archive:
-        assert sorted(archive.namelist()) == ["作数-源代码/README.md", "作数-源代码/run.sh"]
+        assert sorted(archive.namelist()) == ["zuoshu/README.md", "zuoshu/run.sh"]
         assert (
-            archive.read("作数-源代码/README.md").decode("utf-8")
+            archive.read("zuoshu/README.md").decode("utf-8")
             == "资源包在发布页下载。\n\n- 部署：[说明](deployment.md)\n"
         )
-        assert archive.getinfo("作数-源代码/run.sh").external_attr >> 16 & 0o100
+        assert archive.getinfo("zuoshu/run.sh").external_attr >> 16 & 0o100
 
 
 @pytest.mark.parametrize(
