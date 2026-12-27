@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 分享面板里直接出现「房东李姐」这样的头像，点一下就记到那件事里。 -->
+    <share-target android:targetClass="com.lexflow.zuoshu.capture.CaptureActivity">
+        <data android:mimeType="image/*" />
+        <data android:mimeType="text/plain" />
+        <category android:name="com.lexflow.zuoshu.category.MATTER" />
+    </share-target>
+</shortcuts>

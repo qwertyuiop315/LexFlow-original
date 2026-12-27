@@ -1,0 +1,100 @@
+package com.lexflow.zuoshu.entry
+
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import com.lexflow.zuoshu.ZuoShuApp
+import com.lexflow.zuoshu.desk.Desk
+import com.lexflow.zuoshu.desk.keptEvents
+import com.lexflow.zuoshu.graph
+import com.lexflow.zuoshu.matter.MatterEvent
+import com.lexflow.zuoshu.matter.Reminder
+import com.lexflow.zuoshu.matter.ReminderPlan
+import com.lexflow.zuoshu.platform.storage.NoteDao
+import com.lexflow.zuoshu.platform.storage.RemindedRow
+import java.time.Clock
+import java.time.Duration
+import java.time.LocalDateTime
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+/** 只排最近的一条提醒，弹完再排下一条。不常驻后台，不需要精确闹钟权限。 */
+class ReminderSchedule(private val context: Context, private val desk: Desk, private val notes: NoteDao, private val notifier: Notifier, private val clock: Clock) {
+    suspend fun plan() {
+        val next = upcoming().firstOrNull { it.at > now() }
+        if (next == null) {
+            WorkManager.getInstance(context).cancelUniqueWork(WORK)
+        } else {
+            val request = OneTimeWorkRequestBuilder<ReminderWorker>().setInitialDelay(Duration.between(now(), next.at)).build()
+            WorkManager.getInstance(context).enqueueUniqueWork(WORK, ExistingWorkPolicy.REPLACE, request)
+        }
+    }
+
+    /** 弹出到点的提醒。关机错过的，开机后补弹最近三天的。 */
+    suspend fun fire(): List<Reminder> {
+        desk.refreshDay()
+        val due = upcoming().filter { it.at <= now() && it.at >= now().minusDays(CATCH_UP_DAYS) }
+        val fresh = due.filter { notes.markReminded(RemindedRow(it.key, clock.millis())) >= 0 }
+        fresh.groupBy { it.matter }.values.forEach { own -> notifier.remind(own.last()) }
+        plan()
+        return fresh
+    }
+
+    private suspend fun upcoming(): List<Reminder> = desk.board.first().flatMap(ReminderPlan::of).sortedBy { it.at }
+
+    private fun now() = LocalDateTime.now(clock)
+
+    private companion object {
+        const val WORK = "next-reminder"
+        const val CATCH_UP_DAYS = 3L
+    }
+}
+
+class ReminderWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
+    override suspend fun doWork(): Result {
+        applicationContext.graph.reminders.fire()
+        return Result.success()
+    }
+}
+
+/** 通知上的按钮，不用打开应用就能回答。 */
+class ReminderActions : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val matter = intent.getStringExtra(EXTRA_MATTER) ?: return
+        val graph = context.graph
+        val pending = goAsync()
+        (context.applicationContext as ZuoShuApp).scope.launch {
+            try {
+                val assessment = graph.desk.assess(matter) ?: return@launch
+                when (intent.action) {
+                    KEPT -> graph.desk.record(matter, *assessment.keptEvents())
+                    TOMORROW -> graph.desk.record(matter, MatterEvent.Snoozed(graph.desk.today.plusDays(1)))
+                }
+                graph.notifier.cancel(matter)
+                graph.reminders.plan()
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
+    companion object {
+        const val KEPT = "com.lexflow.zuoshu.KEPT"
+        const val TOMORROW = "com.lexflow.zuoshu.TOMORROW"
+        private const val EXTRA_MATTER = "matter"
+
+        fun intent(context: Context, action: String, matter: String): PendingIntent =
+            PendingIntent.getBroadcast(
+                context,
+                (matter + action).hashCode(),
+                Intent(context, ReminderActions::class.java).setAction(action).putExtra(EXTRA_MATTER, matter),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+    }
+}

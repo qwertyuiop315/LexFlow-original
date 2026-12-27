@@ -1,4 +1,41 @@
-# 模型与示例素材来源
+# 第三方组件、模型与素材
+
+第一部分是手机端「作数」用到的，第二部分是网页工作台用到的。除下面列出的以外，仓库里的代码都是自己写的。
+
+## 一、手机端
+
+### 随安装包发布的模型
+
+全部是第三方开源权重，只用来推理，没有训练或微调。打包时按 `android/platform/models/manifest.json` 逐个核对 SHA-256。
+
+| 用途 | 模型 | 许可 | 从哪里取 |
+| --- | --- | --- | --- |
+| 找出图片里的每一行字 | PaddleOCR PP-OCRv4 检测 | Apache-2.0 | `rapidocr-onnxruntime` 1.4.4 |
+| 把一行字认成文字 | PaddleOCR PP-OCRv4 识别 | Apache-2.0 | `rapidocr-onnxruntime` 1.4.4 |
+| 比较两句话意思是否接近 | BAAI bge-small-zh-v1.5，ONNX 量化版 | MIT | Maven 包 `langchain4j-embeddings-bge-small-zh-v15-q`，只取模型和词表 |
+
+模型之外的部分是自己写的：检测框后处理、切行、字典解码、中文分词、聊天版面还原、截图拼接、线索规则和例句归类。
+
+### 字体
+
+标题字是思源宋体（Noto Serif SC）的子集，SIL Open Font License 1.1，许可全文随安装包发布，见 `android/app/src/main/assets/licenses/`。
+
+### 程序库
+
+| 库 | 许可 |
+| --- | --- |
+| Kotlin 标准库、kotlinx.coroutines、kotlinx.serialization | Apache-2.0 |
+| AndroidX：Compose、Navigation、Room、WorkManager、Glance、CameraX 等 | Apache-2.0 |
+| ONNX Runtime | MIT |
+| OkHttp、Okio | Apache-2.0 |
+| ZXing core | Apache-2.0 |
+| 只在测试时用：JUnit 4（EPL-1.0）、Robolectric（MIT）、Roborazzi（Apache-2.0）、UI Automator（Apache-2.0） | 见左 |
+
+### 法规和官方渠道
+
+`backend/app/data/everyday` 里的条文取自中国政府网和最高人民法院网站，原文一字未改，来源网址、抓取日期和网页指纹记在 `sources.json`。白话解释、办事剧本和文书是自己写的。
+
+## 二、网页工作台
 
 本地版加载固定 ONNX 权重。各模型目录的 manifest.json 记录来源、版本与 SHA-256；模型卡和随附 LICENSE / NOTICE 保留在发布包中。SigLIP 和 Deep Fake Detector v2 上游声明 Apache-2.0；Community Forensics、AASIST、Silero VAD 声明 MIT；OCR 与目标定位模型请查看相应目录的许可说明。
 

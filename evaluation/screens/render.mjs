@@ -2,7 +2,8 @@
 /**
  * 合成聊天截图，并写出标准答案，用来测文字识别和版面还原。
  *
- * 用法：node evaluation/screens/render.mjs --out 输出目录 [--count 120] [--seed 2027] [--fonts node_modules 所在目录]
+ * 用法：node evaluation/screens/render.mjs --out 输出目录 [--count 120] [--seed 2027] [--script 剧本.json] [--fonts node_modules 所在目录]
+ * 不给剧本就按种子随机生成；给了剧本就照着画，流程测试和演示用的截图都是这样来的。
  * 依赖：playwright、@fontsource/noto-sans-sc（缺少时退回系统字体）。
  * 界面样式只模仿常见布局和配色，不含任何应用的图标或素材。
  */
@@ -100,14 +101,30 @@ function scenario(index) {
   };
 }
 
+/** 剧本里没写的，用一部常见手机的样子补齐。 */
+const staged = (scene) => ({
+  skinName: "green", group: false, long: false, width: 393, height: 851, scale: 2.75, fontSize: 17, weight: 400,
+  jpeg: null, header: true, footer: true, scrolled: false, ...scene, skin: SKINS[scene.skinName ?? "green"],
+});
+
 const escape = (text) => text.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 
+/** 合同、收据这类纸面材料。 */
+const paper = (s) => `<!doctype html><meta charset="utf-8"><style>
+    @import url("http://fonts.local/400.css"); @import url("http://fonts.local/500.css");
+    *{box-sizing:border-box;margin:0}
+    body{width:${s.width}px;min-height:${s.height}px;background:#d9d4ca;padding:34px 26px;font:400 14px/2 "Noto Sans SC","WenQuanYi Zen Hei",sans-serif;color:#1c1c1c}
+    main{background:#fdfcf8;padding:34px 26px 60px;min-height:${s.height - 68}px;box-shadow:0 2px 14px #0003}
+    h1{font-size:20px;font-weight:500;text-align:center;margin-bottom:18px} p{text-align:justify}
+  </style><body><main><h1 data-i="0">${escape(s.title)}</h1>${s.items.map((item, i) => `<p data-i="${i}">${escape(item.text)}</p>`).join("")}</main>`;
+
 function html(s) {
+  if (s.paper) return paper(s);
   const { skin } = s;
   const muted = skin.muted ?? "#9a9a9a";
   const row = (item, i) => {
     if (item.type !== "message") return `<div class="centre" data-i="${i}">${escape(item.text)}</div>`;
-    const avatar = skin.avatar === "none" ? "" : `<i class="avatar" style="background:hsl(${(i * 67) % 360} 45% 62%)"></i>`;
+    const avatar = skin.avatar === "none" ? "" : `<i class="avatar" style="background:hsl(${s.name ? (item.speaker === "me" ? 205 : 24) : (i * 67) % 360} 45% 62%)"></i>`;
     const name = item.name ? `<em>${escape(item.name)}</em>` : "";
     return `<div class="row ${item.speaker}">${avatar}<div class="column">${name}<p data-i="${i}">${escape(item.text)}</p></div></div>`;
   };
@@ -131,7 +148,7 @@ function html(s) {
     footer i{width:26px;height:26px;border-radius:50%;border:1.5px solid ${muted};flex:none}
     footer b{flex:1;height:38px;border-radius:6px;background:${s.skinName.endsWith("dark") ? "#2c2c2c" : s.skinName === "green" ? "#fff" : "#f2f3f5"};font-weight:400;font-size:14px;color:${muted};line-height:38px;padding-left:10px}
   </style><body>
-  ${s.header ? `<div class="status"><span>${clock()}</span><span>5G  ${between(12, 99)}%</span></div><header>${escape(s.title)}${s.group ? `(${between(3, 40)})` : ""}</header>` : ""}
+  ${s.header ? `<div class="status"><span>${s.time ?? clock()}</span><span>5G  ${s.battery ?? between(12, 99)}%</span></div><header>${escape(s.title)}${s.group ? `(${between(3, 40)})` : ""}</header>` : ""}
   <main>${s.items.map(row).join("")}</main>
   ${s.footer ? `<footer><i></i><b>${chance(0.4) ? "发消息…" : ""}</b><i></i><i></i></footer>` : ""}`;
 }
@@ -139,8 +156,8 @@ function html(s) {
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 const index = [];
-for (let i = 0; i < count; i += 1) {
-  const s = scenario(i);
+const scenes = options.script ? JSON.parse(readFileSync(resolve(options.script), "utf8")).scenes.map(staged) : Array.from({ length: count }, (_, i) => scenario(i));
+for (const [i, s] of scenes.entries()) {
   const page = await browser.newPage({ viewport: { width: s.width, height: s.height }, deviceScaleFactor: s.scale });
   await page.route("http://fonts.local/**", (route) => {
     const file = join(fontRoot, "node_modules/@fontsource/noto-sans-sc", new URL(route.request().url()).pathname);
@@ -156,7 +173,7 @@ for (let i = 0; i < count; i += 1) {
       return { i: Number(node.dataset.i), box: [box.left, box.top, box.right, box.bottom], share: Math.max(0, visible) / box.height };
     });
   });
-  const name = `screen-${String(i).padStart(3, "0")}`;
+  const name = s.name ?? `screen-${String(i).padStart(3, "0")}`;
   const file = `${name}.${s.jpeg ? "jpg" : "png"}`;
   await page.screenshot({ path: join(out, file), fullPage: s.long, ...(s.jpeg ? { type: "jpeg", quality: s.jpeg } : {}) });
   await page.close();

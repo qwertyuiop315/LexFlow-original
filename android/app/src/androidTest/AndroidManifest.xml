@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 测试包里的聊天应用替身，用来走一遍真实的跨应用分享。 -->
+    <application android:label="聊天（测试用）">
+        <activity
+            android:name="com.lexflow.zuoshu.stand.ChatActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <provider
+            android:name="com.lexflow.zuoshu.stand.PictureProvider"
+            android:authorities="com.lexflow.zuoshu.stand"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>
