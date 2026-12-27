@@ -32,6 +32,7 @@ export NEXT_PUBLIC_API_BASE="/api"
 export LEXFLOW_BACKEND_PROXY="http://127.0.0.1:$BACK_PORT"
 export NEXT_TELEMETRY_DISABLED=1
 cd "$ROOT/backend"
+.venv/bin/python -m alembic upgrade head
 nohup .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port "$BACK_PORT" \
   >"$STATE/logs/backend.log" 2>&1 </dev/null &
 BACK_PID=$!
