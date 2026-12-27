@@ -39,6 +39,13 @@ export class Phone {
     return { nonce, ciphertext: Buffer.concat([cipher.update(text, "utf8"), cipher.final(), cipher.getAuthTag()]).toString("base64url") };
   }
 
+  /** 加密一份要一起交过去的原文件：随机数接在密文前面。 */
+  sealFile(material: string, content: Uint8Array, nonce: Buffer = randomBytes(12)): Buffer {
+    const cipher = createCipheriv("aes-256-gcm", this.derive("file", 32), nonce);
+    cipher.setAAD(Buffer.from(`${this.session}/file/${material}`));
+    return Buffer.concat([nonce, cipher.update(content), cipher.final(), cipher.getAuthTag()]);
+  }
+
   /** 解开电脑送回的意见。 */
   open({ nonce, ciphertext }: Sealed): string {
     const raw = Buffer.from(ciphertext, "base64url");

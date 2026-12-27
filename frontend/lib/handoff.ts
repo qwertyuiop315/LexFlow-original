@@ -15,6 +15,8 @@ export type Channel = {
   seal: (direction: Direction, text: string) => Promise<Sealed>;
   /** 内容被改过，或者不是这次移交的，就会抛错。 */
   open: (direction: Direction, sealed: Sealed) => Promise<string>;
+  /** 手机另外传来的原文件：前 12 个字节是随机数，后面是密文。 */
+  openFile: (material: string, sealed: ArrayBuffer) => Promise<ArrayBuffer>;
 };
 
 const CURVE = { name: "ECDH", namedCurve: "P-256" };
@@ -35,12 +37,13 @@ export async function openChannel(session: string, keys: CryptoKeyPair, phoneKey
   // 会话号和两把公钥都参与推算：换掉任何一个，密钥和核对码都会变。
   const salt = utf8(`${session}|${phoneKey}|${await encodePublicKey(keys)}`);
   const purpose = (name: string) => ({ name: "HKDF", hash: "SHA-256", salt, info: utf8(`lexflow-handoff/${name}`) });
-  const keyFor = (direction: Direction) =>
-    crypto.subtle.deriveKey(purpose(direction), seed, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  const keyFor = (name: string) =>
+    crypto.subtle.deriveKey(purpose(name), seed, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
   const cipherKeys = {
     "phone-to-desktop": await keyFor("phone-to-desktop"),
     "desktop-to-phone": await keyFor("desktop-to-phone"),
   };
+  const fileKey = await keyFor("file");
   // 会话号和方向也纳入校验，密文换个地方就打不开。
   const cipher = (direction: Direction, iv: Uint8Array) => ({ name: "AES-GCM", iv, additionalData: utf8(`${session}/${direction}`) });
   const check = await crypto.subtle.deriveBits(purpose("check"), seed, 32);
@@ -56,7 +59,16 @@ export async function openChannel(session: string, keys: CryptoKeyPair, phoneKey
       const text = await crypto.subtle.decrypt(cipher(direction, decode(sealed.nonce)), cipherKeys[direction], decode(sealed.ciphertext));
       return new TextDecoder().decode(text);
     },
+    openFile(material, sealed) {
+      const iv = new Uint8Array(sealed, 0, 12);
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv, additionalData: utf8(`${session}/file/${material}`) }, fileKey, new Uint8Array(sealed, 12));
+    },
   };
+}
+
+/** 文件的 SHA-256，写法和手机上一样：小写十六进制。 */
+export async function fingerprint(content: ArrayBuffer) {
+  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", content)), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 /** 二维码里的内容。手机按 & 和 = 拆开，不做网址解码，所以这里也不编码。 */
