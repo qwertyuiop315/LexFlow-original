@@ -84,6 +84,11 @@ export function parseLegalResearchError(error: unknown): LegalResearchProblem {
   }
 }
 
+/** 这一轮里有检索没成功的原因（多条失败时是最近一条的）。 */
+export function researchFailureMessage(run: LegalResearchRun) {
+  return (run.error_code && ERROR_MESSAGES[run.error_code]) || run.error_message || "原因未记录。";
+}
+
 export function latestQueriesByIssue(run: LegalResearchRun | null | undefined) {
   const result = new Map<number, LegalSearchQuery>();
   for (const query of run?.queries || []) {

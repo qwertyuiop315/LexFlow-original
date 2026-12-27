@@ -111,6 +111,44 @@ class LegalResearchService:
                 status_code=422,
                 details={"redaction_code": error.code},
             ) from error
+        # 先把各争点的检索计划都定下来再写库：中途失败时不留半轮研究，也不作废上一轮。
+        planned = []
+        for item in built:
+            context = LegalSupportPlanContext(
+                case_id=case.id,
+                case_type=case.case_type,
+                issue_id=item.issue_id,
+                issue_title=item.issue_title_snapshot,
+                issue_description=item.issue_description_snapshot,
+                issue_type=item.issue_type,
+                elements=item.elements,
+                burden_of_proof=item.burden_of_proof,
+                confirmed_facts=item.request.abstract_facts,
+                claim_types=[term for term in item.base_terms if term and term != case.case_type][
+                    :4
+                ],
+                analysis_goal=item.analysis_goal,
+            )
+            skill = get_default_registry().resolve("legal_research/legal_support_planning@v1")
+            from ...skills.runtime import SkillExecutionContext, SkillRuntime
+
+            execution = SkillRuntime().execute(
+                skill,
+                context,
+                provider=self.intelligence_provider,
+                runtime_context=SkillExecutionContext(case_id=case.id, db=self.db),
+            )
+            if not execution.success or execution.output is None:
+                raise LegalResearchError(
+                    SUPPORT_PLAN_FAILED,
+                    "法律支撑计划生成失败，未创建检索请求。",
+                    status_code=502,
+                    retryable=True,
+                    entity_type="issue",
+                    entity_ids=[item.issue_id],
+                    details={"skill_error": execution.invocation.error_code},
+                )
+            planned.append((item, context, skill, execution.output))
         unit = self._ensure_work_unit(case)
         generation = (
             int(
@@ -151,42 +189,7 @@ class LegalResearchService:
         support_plan_ids: list[int] = []
         evidence_requirements: list[dict[str, Any]] = []
         query_count = 0
-        for item in built:
-            context = LegalSupportPlanContext(
-                case_id=case.id,
-                case_type=case.case_type,
-                issue_id=item.issue_id,
-                issue_title=item.issue_title_snapshot,
-                issue_description=item.issue_description_snapshot,
-                issue_type=item.issue_type,
-                elements=item.elements,
-                burden_of_proof=item.burden_of_proof,
-                confirmed_facts=item.request.abstract_facts,
-                claim_types=[term for term in item.base_terms if term and term != case.case_type][
-                    :4
-                ],
-                analysis_goal=item.analysis_goal,
-            )
-            skill = get_default_registry().resolve("legal_research/legal_support_planning@v1")
-            from ...skills.runtime import SkillExecutionContext, SkillRuntime
-
-            execution = SkillRuntime().execute(
-                skill,
-                context,
-                provider=self.intelligence_provider,
-                runtime_context=SkillExecutionContext(case_id=case.id, db=self.db),
-            )
-            if not execution.success or execution.output is None:
-                raise LegalResearchError(
-                    SUPPORT_PLAN_FAILED,
-                    "法律支撑计划生成失败，未创建检索请求。",
-                    status_code=502,
-                    retryable=True,
-                    entity_type="issue",
-                    entity_ids=[item.issue_id],
-                    details={"skill_error": execution.invocation.error_code},
-                )
-            result = execution.output
+        for item, context, skill, result in planned:
             input_digest = canonical_hash(asdict(context))
             output_digest = canonical_hash(
                 {
@@ -391,7 +394,7 @@ class LegalResearchService:
             self._validate_human_support_plan(next_requirement, next_slots)
             plan.review_status = "stale"
             for query in run.queries:
-                if query.issue_id == plan.issue_id and query.status not in {"cancelled", "failed"}:
+                if query.issue_id == plan.issue_id and query.status != "cancelled":
                     query.status = "stale"
                     query.phase = "stale"
             target = models.LegalSupportPlan(
@@ -588,7 +591,7 @@ class LegalResearchService:
         self._assert_run_current(case, run)
         original = self._query_payload(query)
         target = query
-        if query.status in {"confirmed", "executed"}:
+        if query.status in {"confirmed", "executed", "failed"}:
             query.status = "stale"
             query.phase = "stale"
             target = models.LegalSearchQuery(
@@ -717,7 +720,15 @@ class LegalResearchService:
         query = self._require_query(case.id, query_id)
         run = self._require_run(case.id, query.run_id)
         self._assert_run_current(case, run)
-        if query.status != "confirmed":
+        if run.status == "published":
+            raise LegalResearchError(
+                RUN_STALE,
+                "这一版法律依据已经发布，需要补充检索请重新准备推荐。",
+                entity_type="run",
+                entity_ids=[run.id],
+            )
+        # 没成功的检索早已确认过条件，可以直接重跑。
+        if query.status not in {"confirmed", "failed"}:
             raise LegalResearchError(
                 QUERY_NOT_CONFIRMED,
                 "检索条件尚未人工确认。",
@@ -821,13 +832,16 @@ class LegalResearchService:
             query.status = "executed"
             query.phase = "completed"
             query.executed_at = utc_now()
-            latest = self._latest_queries(run.id)
-            if latest and all(item.status == "executed" for item in latest.values()):
+            latest = self._latest_queries(run.id).values()
+            if all(item.status == "executed" for item in latest):
                 run.status = "completed"
                 run.phase = "completed"
             else:
                 run.status = "awaiting_review"
                 run.phase = "awaiting_review"
+            if not any(item.status == "failed" for item in latest):
+                run.error_code = None
+                run.error_message = None
             self._event(
                 case.id,
                 "LEGAL_RESEARCH_QUERY_EXECUTED",
@@ -865,10 +879,11 @@ class LegalResearchService:
             self.db.flush()
             return query
         except LegalResearchError as error:
+            # 只有这一条没成功：其余结果照常可审，这一条可以单独重跑。
             query.status = "failed"
             query.phase = "failed"
-            run.status = "failed"
-            run.phase = "failed"
+            run.status = "awaiting_review"
+            run.phase = "awaiting_review"
             run.error_code = error.code
             run.error_message = str(error)[:500]
             self._event(
@@ -928,6 +943,8 @@ class LegalResearchService:
             )
 
         queries = sorted(self._latest_queries(run.id).values(), key=lambda item: item.id)
+        succeeded = 0
+        failure: LegalResearchError | None = None
         for query in queries:
             if query.status == "draft":
                 request = self._request_from_query(query)
@@ -947,15 +964,24 @@ class LegalResearchService:
                         "operation_id": f"{operation_id}:validate:{query.id}",
                     },
                 )
-            if query.status == "confirmed":
-                self.run_query(case, query.id, operation_id=f"{operation_id}:run:{query.id}")
-            elif query.status == "executed" and query.ranking_status not in {
-                "completed",
-                "deterministic",
-            }:
-                self.rank_query_sources(
-                    case, query.id, operation_id=f"{operation_id}:rank:{query.id}"
-                )
+            try:
+                if query.status in {"confirmed", "failed"}:
+                    self.run_query(case, query.id, operation_id=f"{operation_id}:run:{query.id}")
+                elif query.status == "executed" and query.ranking_status not in {
+                    "completed",
+                    "deterministic",
+                }:
+                    self.rank_query_sources(
+                        case, query.id, operation_id=f"{operation_id}:rank:{query.id}"
+                    )
+                else:
+                    continue
+                succeeded += 1
+            except LegalResearchError as error:
+                # 失败已经记在这一条上；其余照常检索，下次准备只补没成功的。
+                failure = failure or error
+        if failure and not succeeded:
+            raise failure
 
         self._event(
             case.id,
@@ -2113,7 +2139,7 @@ class LegalResearchService:
                 entity_ids=[run.id],
                 details={"stale_reason": reason},
             )
-        if run.status in {"stale", "cancelled", "failed"}:
+        if run.status in {"stale", "cancelled"}:
             raise LegalResearchError(
                 RUN_STALE, "法律研究运行不可继续使用。", entity_type="run", entity_ids=[run.id]
             )
