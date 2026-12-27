@@ -12,7 +12,7 @@
 - **证据工具**：图片和扫描件认字、图片与视频的生成痕迹检测、仿声检测、视频二创比对、人物与目标定位。都用本地模型，原件、结果和人工复核一起留存，可以导出 PDF、ZIP 或归档到案件。
 - **研究资料**：法规与类案检索、知识库、法律记忆、模型评测、AI 法律案例地图。
 - **法律文书**：从已确认的记录起草，归档后可以继续修改，导出 PDF 或 DOCX。
-- **接手一件事**：接收手机「作数」扫码送来的材料，写好意见送回手机。
+- **[接手一件事](#接手一件事)**：接收手机「作数」扫码送来的材料，写好意见送回手机。
 
 企业法务和执业律师是两个入口，用的是同一批案件和记录。
 
@@ -50,6 +50,41 @@ pnpm dev
 打开 <http://localhost:3000>。网页默认访问 `http://localhost:8000`；和后端部署在同一个域名下时，设 `NEXT_PUBLIC_API_BASE=/api`。
 
 Windows 上可以双击 `启动本地工作台.cmd`，安装步骤见 [local-windows.md](local-windows.md)。检测模型和演示素材不在仓库里，从[发布页](https://github.com/qwertyuiop315/LexFlow-original/releases/tag/v2026.10.23)下载资源包，把 `LexFlow-workbench/` 里的文件按相对路径放到仓库根目录。
+
+## 接手一件事
+
+手机「作数」的用户想请人帮忙看一件事时：
+
+1. 帮手在工作台打开「接手一件事」，求助的人用手机扫二维码。真名和号码在手机上已经换成代号，加密以后才发出来。
+2. 两边屏幕显示同样的四位数字，才打开材料。
+3. 帮手看完写意见、改稿子、引法条、列要补的材料，加密发回手机，可以发多次。需要长期办理时，可以「转成案件」，脱敏后的内容这时才存进工作台。
+4. 点「结束」，服务器上的密文和浏览器里的密钥都删掉。忘了点，密文 72 小时后也会自动删，密钥在下次打开这一页时删。
+
+服务器只转交密文，看不到内容。加密写在 `frontend/lib/handoff.ts`，和手机端的 `android/core/handoff` 必须一致，改了要用 `contracts/handoff-vector.json` 核对（在 `frontend/` 里跑 `pnpm test`）。
+
+### 让手机连得上
+
+后端平时只对本机开放，手机连不上。要在本地试，让手机和电脑连同一个 Wi-Fi，再让后端对局域网开放。开放以后，同一个网络里的人都能访问后端，所以要同时设一个访问口令；网页第一次打开会问，手机不用填。
+
+```bash
+cd backend
+LEXFLOW_ACCESS_TOKEN="自己定的口令" uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+用启动脚本的，先停掉正在运行的服务，再设两个变量启动。macOS：
+
+```bash
+LEXFLOW_BACKEND_HOST=0.0.0.0 LEXFLOW_ACCESS_TOKEN="自己定的口令" bash scripts/start-local-vision.sh
+```
+
+Windows（PowerShell）：
+
+```powershell
+$env:LEXFLOW_BACKEND_HOST = "0.0.0.0"; $env:LEXFLOW_ACCESS_TOKEN = "自己定的口令"
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-local-windows.ps1
+```
+
+电脑上仍然用 `http://localhost:…/handoff` 打开网页：浏览器只在 localhost 和 https 地址下允许网页加密。二维码里的地址会自动填好；系统问要不要放行网络连接时，选允许。部署到公网时用 https 地址，不用另外设置。
 
 ## 配置
 
@@ -133,6 +168,7 @@ uv run alembic -c alembic.ini upgrade head
 
 | 从哪一版往回退 | 会删掉什么 |
 | --- | --- |
+| 0018 | 手机移交过来的密文和还没取走的意见 |
 | 0017 | 证据原件、加工记录、复核和关联四张表 |
 | 0016 | 技能调用记录里的版本、输入输出摘要和复核状态 |
 | 0015 | 法律支持方案、支持点，以及排序说明 |

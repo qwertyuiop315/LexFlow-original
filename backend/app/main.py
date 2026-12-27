@@ -35,6 +35,7 @@ from .api import (
     local_vision,
     memory_candidates,
     memory_library,
+    pocket,
     reasoning,
     redactions,
     system,
@@ -54,6 +55,8 @@ from .services.video_comparison import recover_interrupted
 
 # 不带访问口令也能打开的路径：部署平台的健康检查，以及输入口令之前的两步。
 PUBLIC_PATHS = {"/health", "/access/status", "/access/verify"}
+# 手机没有口令，靠会话号和令牌。电脑建移交的 /pocket/handoffs 不在里面，要口令。
+PHONE_PATHS = ("/pocket/handoffs/", "/pocket/knowledge", "/pocket/assist/")
 
 # 顺序就是匹配优先级，也决定接口文档里的排列；调整前先确认没有互相遮挡的路径。
 ROUTE_MODULES = (
@@ -86,6 +89,7 @@ ROUTE_MODULES = (
     memory_library,
     legal_research,
     case_history,
+    pocket,
 )
 
 
@@ -108,13 +112,16 @@ for module in ROUTE_MODULES:
     app.include_router(module.router)
 
 
+def opens_without_token(request: Request) -> bool:
+    # 不能用 request.url：它是拿请求里的 Host 拼的，写个怪的 Host 就能冒充公开的路径。
+    # 整个应用挂在 /api 下运行时，路径前面多一段，去掉再比。
+    path = request.scope["path"].removeprefix(request.scope.get("root_path", ""))
+    return path in PUBLIC_PATHS or path.startswith(PHONE_PATHS)
+
+
 @app.middleware("http")
 async def enforce_workspace_access(request: Request, call_next):
-    if (
-        not configured_access_token()
-        or request.method == "OPTIONS"
-        or request.url.path in PUBLIC_PATHS
-    ):
+    if not configured_access_token() or request.method == "OPTIONS" or opens_without_token(request):
         return await call_next(request)
     if not access_token_matches(request.headers.get("X-LexFlow-Access")):
         return JSONResponse(

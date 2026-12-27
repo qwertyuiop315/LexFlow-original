@@ -1672,3 +1672,37 @@ class EvidenceLink(Base):
     )
 
     artifact = relationship("EvidenceArtifact", back_populates="links")
+
+
+class PocketHandoff(Base):
+    """手机「作数」交给电脑的一次移交。
+
+    服务器只经手密文；令牌只存 SHA-256。到期或结束以后，密文清空，只留下令牌指纹。
+    """
+
+    __tablename__ = "pocket_handoffs"
+
+    session = Column(String(64), primary_key=True)
+    desktop_token_hash = Column(String(64), nullable=False)
+    # 下面四列要等手机交来材料才有。
+    phone_token_hash = Column(String(64), nullable=True)
+    phone_key = Column(String(87), nullable=True)
+    nonce = Column(String(16), nullable=True)
+    ciphertext = Column(Text, nullable=True)
+    expires_at = Column(DateTime, nullable=False, index=True)
+
+
+class PocketAdvice(Base):
+    """帮手送回手机的一条意见，同样只有密文。编号从小到大就是先后顺序。"""
+
+    __tablename__ = "pocket_advice"
+
+    id = Column(Integer, primary_key=True)
+    session = Column(
+        String(64),
+        ForeignKey("pocket_handoffs.session", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    nonce = Column(String(16), nullable=False)
+    ciphertext = Column(Text, nullable=False)

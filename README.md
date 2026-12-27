@@ -60,7 +60,7 @@ pnpm dev
 | --- | --- | --- |
 | 后端 | `backend/` | `uv run ruff check . && uv run pytest -q -n auto` |
 | 法规库和剧本 | `backend/` | `uv run python scripts/everyday/validate.py` |
-| 网页 | `frontend/` | `pnpm lint && pnpm build` |
+| 网页 | `frontend/` | `pnpm lint && pnpm test && pnpm build` |
 | 手机端 | `android/` | `./gradlew :app:lintRelease test -x testReleaseUnitTest` |
 | 手机或模拟器上走完整流程 | `android/` | `bash scripts/phone_check.sh build/phone` |
 

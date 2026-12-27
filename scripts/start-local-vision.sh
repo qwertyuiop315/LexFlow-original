@@ -4,6 +4,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 STATE="$ROOT/.local-vision"
 FRONT_PORT="${LEXFLOW_FRONTEND_PORT:-8784}"
 BACK_PORT="${LEXFLOW_BACKEND_PORT:-8785}"
+# 平时只给本机用。手机要扫码接入时设成 0.0.0.0，做法见 docs/workbench.md 的「让手机连得上」。
+BACK_HOST="${LEXFLOW_BACKEND_HOST:-127.0.0.1}"
 mkdir -p "$STATE/logs"
 
 if curl -fsS "http://127.0.0.1:$BACK_PORT/vision/status" >/dev/null 2>&1 &&
@@ -32,7 +34,8 @@ export NEXT_PUBLIC_API_BASE="/api"
 export LEXFLOW_BACKEND_PROXY="http://127.0.0.1:$BACK_PORT"
 export NEXT_TELEMETRY_DISABLED=1
 cd "$ROOT/backend"
-nohup .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port "$BACK_PORT" \
+.venv/bin/python -m alembic upgrade head
+nohup .venv/bin/python -m uvicorn app.main:app --host "$BACK_HOST" --port "$BACK_PORT" \
   >"$STATE/logs/backend.log" 2>&1 </dev/null &
 BACK_PID=$!
 printf '%s\n' "$BACK_PID" > "$STATE/backend.pid"

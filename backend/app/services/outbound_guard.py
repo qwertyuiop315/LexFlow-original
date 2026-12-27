@@ -20,7 +20,7 @@ from typing import Any
 
 from .redaction import ENTITY_POLICIES
 
-_PLACEHOLDER = re.compile(
+PLACEHOLDER = re.compile(
     "【(?:{})_\\d{{3,}}】".format(
         "|".join(
             sorted(
@@ -72,7 +72,7 @@ def exposed_identifiers(texts: Iterable[str]) -> list[str]:
     found: list[str] = []
     for text in texts:
         # 全角数字和全角冒号先转成半角，避免换个写法就绕过检查。
-        cleaned = _PLACEHOLDER.sub(" ", unicodedata.normalize("NFKC", text))
+        cleaned = PLACEHOLDER.sub(" ", unicodedata.normalize("NFKC", text))
         for kind, pattern in _IDENTIFIER_RULES:
             if kind not in found and pattern.search(cleaned):
                 found.append(kind)

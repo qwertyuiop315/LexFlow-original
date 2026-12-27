@@ -10,7 +10,7 @@ from sqlalchemy import inspect, text
 from ..database import engine
 from .secret_store import SecretStoreError, validate_encryption_secret
 
-EXPECTED_ALEMBIC_REVISION = "0017_evidence_artifacts"
+EXPECTED_ALEMBIC_REVISION = "0018_pocket_handoffs"
 
 
 def verify_runtime_configuration(environment: dict[str, str] | None = None) -> None:

@@ -5,6 +5,7 @@ from cryptography.fernet import Fernet
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
+import main as mounted
 from app import main
 from app.api import system as system_api
 from app.services.startup_checks import verify_runtime_configuration
@@ -137,6 +138,24 @@ def test_workspace_access_middleware_protects_business_routes(
     assert denied.status_code == 401
     assert denied.json()["detail"]["code"] == "WORKSPACE_ACCESS_REQUIRED"
     assert allowed.status_code == 200
+
+
+def test_the_same_paths_stay_open_when_mounted_under_api(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LEXFLOW_ACCESS_TOKEN", "deployment-secret")
+    client = TestClient(mounted.app)
+
+    assert client.get("/api/health").status_code == 200
+    assert client.get("/api/access/status").json() == {"required": True}
+    assert client.get("/api/cases/overview").status_code == 401
+
+
+@pytest.mark.parametrize("host", ["x/health?", "x/pocket/knowledge?"])
+def test_a_forged_host_does_not_open_the_door(host: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LEXFLOW_ACCESS_TOKEN", "deployment-secret")
+    client = TestClient(main.app)
+
+    assert client.get("/cases/overview", headers={"Host": host}).status_code == 401
+    assert client.post("/pocket/handoffs", headers={"Host": host}).status_code == 401
 
 
 def test_workspace_access_token_may_contain_chinese(monkeypatch: pytest.MonkeyPatch) -> None:

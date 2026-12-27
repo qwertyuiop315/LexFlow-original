@@ -1,4 +1,4 @@
-import { AudioLines, BookOpen, BookOpenCheck, BriefcaseBusiness, FileText, Film, Gauge, LayoutDashboard, Map, ScanFace, ScanSearch, ScanText, Scale, SearchCheck, Settings, ShieldCheck, type LucideIcon } from "lucide-react";
+import { AudioLines, BookOpen, BookOpenCheck, BriefcaseBusiness, FileText, Film, Gauge, Handshake, LayoutDashboard, Map, ScanFace, ScanSearch, ScanText, Scale, SearchCheck, Settings, ShieldCheck, type LucideIcon } from "lucide-react";
 
 export type NavigationItem = { href: string; label: string; short?: string; description: string; keywords: string; icon: LucideIcon };
 export type NavigationGroup = { id: string; label: string; icon: LucideIcon; items: NavigationItem[] };
@@ -7,6 +7,7 @@ export const NAVIGATION: NavigationGroup[] = [
   { id: "workspace", label: "工作空间", icon: BriefcaseBusiness, items: [
     { href: "/", label: "工作台", description: "常用工具与最近案件", keywords: "home 首页 待办", icon: LayoutDashboard },
     { href: "/cases", label: "案件管理", short: "案件", description: "查找和继续办理案件", keywords: "case 全部 案件 工作区", icon: BriefcaseBusiness },
+    { href: "/handoff", label: "接手一件事", short: "接手", description: "手机扫码，把「作数」里的一件事交过来", keywords: "作数 手机 扫码 二维码 移交 交接 帮忙 押金 工资 退款 handoff", icon: Handshake },
     { href: "/content-matters", label: "内容核验任务", short: "核验", description: "核验记录与任务材料", keywords: "任务 场景 版权 仿声 换脸 核验", icon: ShieldCheck },
     { href: "/legal-docs", label: "法律文书", short: "文书", description: "从案件生成和审阅法律意见", keywords: "文书 报告 意见书 documents", icon: FileText },
     { href: "/ai-case-map", label: "AI 法律案例地图", short: "地图", description: "浏览司法判例与监管案例", keywords: "AI case map 案例 地图 图谱", icon: Map },
@@ -32,7 +33,7 @@ export function isNavigationActive(href: string, path: string) {
   return href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
 }
 
-/** 顶部导航：前五项直接到达，后两组展开成面板；组内各页由底部轨道互相切换。 */
+/** 顶部导航：第一组直接到达，后两组展开成面板；组内各页由底部轨道互相切换。 */
 export const PRIMARY_NAV = NAVIGATION[0].items;
 export const GROUPED_NAV = NAVIGATION.slice(1);
 /** 法律研究下的三个案件入口只出现在轨道和检索里，不占顶部面板。 */

@@ -59,6 +59,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: 类型检查
         run: pnpm lint
+      - name: 测试
+        run: pnpm test
       - name: 构建
         run: pnpm build
 
