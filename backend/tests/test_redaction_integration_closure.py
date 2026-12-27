@@ -150,6 +150,93 @@ def test_confirmed_edit_creates_revision_and_preserves_confirmed_history(db: Ses
     assert blocked.value.code == "REDACTION_NOT_REVIEWED"
 
 
+@pytest.fixture()
+def client(db: Session):
+    main.app.dependency_overrides[get_db] = lambda: db
+    yield TestClient(main.app)
+    main.app.dependency_overrides.clear()
+
+
+REVIEW_STATUS_CASES = [
+    ("待确认", True),
+    ("已确认", True),
+    ("已接受", True),
+    ("人工新增", True),
+    ("已保留", True),
+    ("已驳回", True),
+    ("已移除", True),
+    ("差不多了", False),
+    ("", False),
+    (None, False),
+]
+
+
+@pytest.mark.parametrize(("status", "accepted"), REVIEW_STATUS_CASES)
+def test_changing_a_sensitive_item_only_takes_known_statuses(
+    db: Session, client: TestClient, status: str | None, accepted: bool
+) -> None:
+    case, document = add_ai_case(db, "张三电话13800138000。")
+    record = create_redaction_record(db, case, document)
+    db.commit()
+    item = record.items[0]
+
+    response = client.patch(
+        f"/redactions/{record.id}/items/{item.id}", json={"review_status": status}
+    )
+
+    db.refresh(item)
+    assert response.status_code == (200 if accepted else 422)
+    assert item.review_status == (status if accepted else "待确认")
+
+
+@pytest.mark.parametrize(("status", "accepted"), REVIEW_STATUS_CASES)
+def test_adding_a_sensitive_item_only_takes_known_statuses(
+    db: Session, client: TestClient, status: str | None, accepted: bool
+) -> None:
+    case, document = add_ai_case(db, "代号甲乙丙参与了项目。")
+    record = create_redaction_record(db, case, document)
+    db.commit()
+
+    response = client.post(
+        f"/redactions/{record.id}/items",
+        json={
+            "start_offset": 2,
+            "end_offset": 5,
+            "entity_type": "自然人姓名",
+            "review_status": status,
+        },
+    )
+
+    db.refresh(record)
+    assert response.status_code == (200 if accepted else 422)
+    assert [item.review_status for item in record.items] == ([status] if accepted else [])
+
+
+@pytest.mark.parametrize(
+    ("body", "accepted"),
+    [
+        ({}, True),
+        ({"review_status": "已接受"}, True),
+        ({"review_status": "已驳回"}, False),
+        ({"review_status": "差不多了"}, False),
+    ],
+)
+def test_batch_accept_can_only_mark_items_as_accepted(
+    db: Session, client: TestClient, body: dict[str, str], accepted: bool
+) -> None:
+    case, document = add_ai_case(db, "张三电话13800138000。")
+    record = create_redaction_record(db, case, document)
+    db.commit()
+
+    response = client.post(f"/redactions/{record.id}/items/batch-accept", json=body)
+
+    db.refresh(record)
+    assert response.status_code == (200 if accepted else 422)
+    statuses = {item.review_status for item in record.items}
+    assert ("已接受" in statuses) is accepted
+    assert statuses <= {"待确认", "已接受"}
+
+
 def test_case_create_materializes_text_and_creates_review_record(db: Session) -> None:
     def override_db():
         yield db

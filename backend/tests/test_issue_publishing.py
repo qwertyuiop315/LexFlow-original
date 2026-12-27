@@ -262,6 +262,40 @@ def test_single_issue_update_does_not_advance_version(db: Session) -> None:
     assert issue.title == "律师修改后的争点"
 
 
+@pytest.mark.parametrize(
+    ("status", "accepted"),
+    [
+        ("AI建议", True),
+        ("待确认", True),
+        ("待人工复核", True),
+        ("人工确认", True),
+        ("分析中", True),
+        ("已完成", True),
+        ("已驳回", True),
+        ("差不多了", False),
+        ("", False),
+        (None, False),
+    ],
+)
+def test_issue_status_only_takes_the_values_in_use(
+    db: Session, status: str | None, accepted: bool
+) -> None:
+    case = add_case(db)
+    issue = add_issue(db, case, fact_version=case.fact_version)
+    main.app.dependency_overrides[get_db] = lambda: db
+    try:
+        response = TestClient(main.app).patch(
+            f"/issues/{issue.id}",
+            json={"title": "律师修改后的争点", "reason": "调整状态", "status": status},
+        )
+    finally:
+        main.app.dependency_overrides.clear()
+
+    db.refresh(issue)
+    assert response.status_code == (200 if accepted else 422)
+    assert issue.status == (status if accepted else "人工确认")
+
+
 def test_single_issue_confirmation_does_not_advance_version(db: Session) -> None:
     case = add_case(db)
     issue = add_issue(db, case, status="AI建议", fact_version=case.fact_version)
