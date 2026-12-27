@@ -69,7 +69,7 @@ internal object Gif {
         when {
             // XMP 不拆小块，整段写在后面，再垫 258 个字节让老软件能跳过去。
             app == "XMP DataXMP" -> Xmp.read(source.cursor(block.start + 14, block.size - 14 - 258).take().loose(), into)
-            app.startsWith("C2PA_GIF") -> into.addStore(chain(source, block, 14), block)
+            app.startsWith("C2PA_GIF") -> into.addStore(chain(source, block, 14), listOf(block))
         }
     }
 

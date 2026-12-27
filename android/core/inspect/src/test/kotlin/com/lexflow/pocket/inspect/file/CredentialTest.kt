@@ -142,6 +142,65 @@ class CredentialTest {
         assertTrue(reading.details().contains("核对不上，不采信"))
     }
 
+    /** 签名和声明原样不动，把 [labels] 这几条说明换成 [forged] 里同名的。 */
+    private fun swapped(forged: Draft, binding: Binding, vararg labels: String): (Map<String, ByteArray>) -> Map<String, ByteArray> {
+        var fakes = emptyMap<String, ByteArray>()
+        samples.manifest(Draft(forged.label, forged.actions, forged.ingredients, change = { all -> all.also { fakes = it } }), binding)
+        return { all -> all.mapValues { (label, body) -> if (labels.any { label.startsWith(it) }) fakes.getValue(label) else body } }
+    }
+
+    private fun redacting(target: String, vararg labels: String) = labels.map { "self#jumbf=/c2pa/$target/c2pa.assertions/$it" }
+
+    @Test
+    fun `塞一份假清单，说真凭证的说明都删掉了，不能借此换上自己写的`() {
+        val lie = redacting("urn:c2pa:test", "c2pa.actions.v2", "c2pa.ingredient.v3", "c2pa.hash.data")
+        val file =
+            samples.jpeg { binding ->
+                val fake = samples.manifest(Draft("urn:c2pa:fake", redacted = lie), binding)
+                val ingredients = listOf(ingredient("urn:c2pa:fake", fake))
+                val forged = Draft(actions = listOf(action("c2pa.created", "digitalCapture")), ingredients = ingredients)
+                val elsewhere = "c2pa.hash.data" to mapOf("alg" to "sha256", "hash" to ByteArray(32))
+                listOf(fake, samples.manifest(Draft(actions = listOf(action("c2pa.edited")), ingredients = ingredients, change = swapped(forged, binding, "c2pa.actions", "c2pa.hash")), elsewhere))
+            }
+        val reading = samples.read(file)
+        assertNull(reading.verdict)
+        assertTrue(reading.card("credential-broken").observation.contains("这条说明被改过"))
+    }
+
+    @Test
+    fun `后来的版本按规定删掉旧版本的说明，不算缺；自己说删掉自己的、说删了却还留着的，都不行`() {
+        fun chain(removed: List<String>, change: (Map<String, ByteArray>) -> Map<String, ByteArray>) =
+            samples.read(
+                samples.jpeg { binding ->
+                    val note = listOf(ingredient("urn:c2pa:none", null, parent = false))
+                    val first = samples.manifest(Draft("urn:c2pa:first", ingredients = note, change = change), binding)
+                    listOf(first, samples.manifest(Draft(actions = listOf(action("c2pa.opened")), ingredients = listOf(ingredient("urn:c2pa:first", first)), redacted = removed), binding))
+                },
+            )
+        val dropped = redacting("urn:c2pa:first", "c2pa.ingredient.v3")
+        val allowed = chain(dropped) { it - "c2pa.ingredient.v3" }
+        assertEquals(Verdict.DECLARED, allowed.verdict)
+        assertTrue(chain(emptyList()) { it - "c2pa.ingredient.v3" }.details().contains("核对不上，不采信"))
+        assertTrue(chain(dropped) { it }.details().contains("核对不上，不采信"))
+        assertTrue(chain(redacting("urn:c2pa:first", "c2pa.actions.v2")) { it - "c2pa.actions.v2" }.details().contains("核对不上，不采信"))
+
+        val own = samples.read(samples.jpeg(Draft(redacted = redacting("urn:c2pa:test", "c2pa.ingredient.v3"), ingredients = listOf(ingredient("urn:c2pa:none", null)), change = { it - "c2pa.ingredient.v3" })))
+        assertTrue(own.card("credential-broken").observation.contains("少了一条说明：c2pa.ingredient.v3"))
+    }
+
+    @Test
+    fun `信不过的素材，它再往下指着的也不信`() {
+        val file =
+            samples.jpeg { binding ->
+                val deep = samples.manifest(Draft("urn:c2pa:deep"), binding)
+                val fake = samples.manifest(Draft("urn:c2pa:fake", actions = listOf(action("c2pa.opened")), ingredients = listOf(ingredient("urn:c2pa:deep", deep))), binding)
+                listOf(deep, fake, samples.manifest(Draft(actions = listOf(action("c2pa.opened")), ingredients = listOf(ingredient("urn:c2pa:fake", null))), binding))
+            }
+        val reading = samples.read(file)
+        assertNull("真图的凭证里换掉一份素材，不能把它说成 AI 图", reading.verdict)
+        assertEquals(2, reading.card("credential").details.count { "核对不上，不采信" in it })
+    }
+
     @Test
     fun `清单互相指着，也只各看一次`() {
         val file =
@@ -203,6 +262,17 @@ class CredentialTest {
         assertEquals(Verdict.DECLARED, samples.read(file).verdict)
         file[file.size - 14]++
         assertTrue(samples.read(file).card("credential-broken").observation.contains("文件内容和签名时不一样了"))
+    }
+
+    @Test
+    fun `凭证拆成两处，夹在中间的图像没有人管，所以不认`() {
+        val png = Samples.png()
+        val (head, rest) = png.copyOf(33) to png.copyOfRange(33, png.size)
+        val boxes = listOf(mapOf("names" to listOf("PNGh", "IHDR"), "hash" to sha256(head)), mapOf("names" to listOf("C2PA"), "hash" to ByteArray(1)), mapOf("names" to listOf("IDAT", "IEND"), "hash" to sha256(rest)))
+        val store = Samples.chunk("caBX", CredentialSamples.store(listOf(samples.manifest(Draft(), "c2pa.hash.boxes" to mapOf("alg" to "sha256", "boxes" to boxes)))))
+        val reading = samples.read(head + store + Samples.chunk("IDAT", "换上去的图像".toByteArray()) + store + rest)
+        assertTrue(reading.card("credential-broken").observation.contains("凭证被拆成了几处"))
+        assertEquals(Verdict.CLUES, reading.verdict)
     }
 
     private fun part(name: String, bytes: ByteArray): Map<String, Any> = mapOf("names" to listOf(name), "hash" to sha256(bytes))

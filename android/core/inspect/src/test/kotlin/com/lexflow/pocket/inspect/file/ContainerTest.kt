@@ -105,14 +105,7 @@ class ContainerTest {
 
     @Test
     fun `HEIF 的条目里能找到 XMP 和 EXIF`() {
-        val exif = bytes { writeInt(6); write("Exif\u0000\u0000".latin()) } + Samples.exif(0x9286 to """{"AIGC":$label}""".toByteArray())
-        for ((kind, item, place) in listOf(Triple("mime", asElement.toByteArray(), "XMP"), Triple("Exif", exif, "EXIF"))) {
-            val about = "application/rdf+xml\u0000".latin().takeIf { kind == "mime" } ?: ByteArray(0)
-            val entry = Samples.box("infe", byteArrayOf(2, 0, 0, 0, 0, 7, 0, 0), kind.latin(), byteArrayOf(0), about)
-            // 条目放在 idat 盒里，iloc 用第 1 版、第 1 种放法指过去。
-            val place1 = Samples.box("iloc", byteArrayOf(1, 0, 0, 0, 0x44, 0, 0, 1, 0, 7, 0, 1, 0, 0, 0, 1), bytes { writeInt(0); writeInt(item.size) })
-            val size = Samples.box("iprp", Samples.box("ipco", Samples.box("ispe", ByteArray(4), bytes { writeInt(640); writeInt(480) })))
-            val file = Samples.box("ftyp", "heic".latin(), ByteArray(4)) + Samples.box("meta", ByteArray(4), Samples.box("iinf", byteArrayOf(0, 0, 0, 0, 0, 1), entry), place1, size, Samples.box("idat", item))
+        for ((file, place) in listOf(Samples.heic("mime", asElement.toByteArray()) to "XMP", Samples.heicExif(0x9286 to """{"AIGC":$label}""".toByteArray()) to "EXIF")) {
             found(file, FileFormat.HEIF, place)
             assertEquals(640 to 480, read(file).run { width to height })
         }

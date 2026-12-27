@@ -114,7 +114,8 @@ internal class Xmp private constructor(private val xml: String, private val into
             return buildString(text.length) {
                 var at = 0
                 while (at < text.length) {
-                    val end = if (text[at] == '&') text.indexOf(';', at).takeIf { it in at..at + 10 } else null
+                    // 只在后面几个字里找分号：全是「&」的一大段，每个都一路找到头就卡死了。
+                    val end = if (text[at] == '&') (at + 1..minOf(at + 10, text.length - 1)).firstOrNull { text[it] == ';' } else null
                     val char = end?.let { entity(text.substring(at + 1, it)) }
                     append(char ?: text[at])
                     at = if (char == null) at + 1 else end + 1

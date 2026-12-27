@@ -4,6 +4,7 @@ import com.lexflow.pocket.inspect.ByteSource
 import com.lexflow.pocket.inspect.file.BadFile
 import com.lexflow.pocket.inspect.file.Contents
 import com.lexflow.pocket.inspect.file.Cursor
+import com.lexflow.pocket.inspect.file.MOST_METADATA
 import com.lexflow.pocket.inspect.file.cursor
 import com.lexflow.pocket.inspect.file.join
 import com.lexflow.pocket.inspect.file.loose
@@ -14,10 +15,12 @@ internal class HeifItems(private val source: ByteSource, private val meta: List<
         find("iprp")?.let { sizes(it) }
         val kinds = find("iinf")?.let(::kinds).orEmpty()
         if (kinds.isEmpty()) return
-        val places = find("iloc")?.let { places(source.cursor(it.body, it.end - it.body)) }.orEmpty()
+        val places = find("iloc")?.let { places(source.cursor(it.body, it.end - it.body), kinds.keys) }.orEmpty()
         for ((id, kind) in kinds) {
             into.attempt {
-                val bytes = places[id].orEmpty().map { (at, size) -> source.cursor(at, size).take() }.join()
+                val pieces = places[id].orEmpty()
+                if (pieces.any { (_, size) -> size !in 0..MOST_METADATA } || pieces.sumOf { (_, size) -> size } > MOST_METADATA) throw BadFile("这一段太长")
+                val bytes = pieces.map { (at, size) -> source.cursor(at, size).take() }.join()
                 if (kind == "Exif") Cursor(bytes).let { body -> Exif.read(body.skip(body.length()).take(), into) } else Xmp.read(bytes.loose(), into)
             }
         }
@@ -46,22 +49,33 @@ internal class HeifItems(private val source: ByteSource, private val meta: List<
         }.toMap()
     }
 
-    /** 每个条目分成几截，各在文件的什么位置。 */
-    private fun places(body: Cursor): Map<Long, List<Pair<Long, Long>>> {
+    /** [wanted] 这几个条目分成几截，各在文件的什么位置。个数都是文件自己写的，所以用不着的只跳过，用得着的也有上限。 */
+    private fun places(body: Cursor, wanted: Set<Long>): Map<Long, List<Pair<Long, Long>>> {
         val version = body.u8()
         val sizes = body.skip(3).u16()
         val (offsetSize, lengthSize, baseSize, indexSize) = List(4) { sizes shr 12 - it * 4 and 0xF }
         val inside = find("idat")?.body ?: 0
         val wide = if (version == 2) 4 else 2
-        return List(body.number(wide).toInt()) {
+        val found = mutableMapOf<Long, MutableList<Pair<Long, Long>>>()
+        for (item in 0 until body.number(wide)) {
             val id = body.number(wide)
             val method = if (version > 0) body.u16() and 0xF else 0
             if (method > 1) throw BadFile("条目放在别的条目里")
             val base = body.skip(2).number(baseSize) + if (method == 1) inside else 0
-            id to List(body.u16()) {
+            val pieces = body.u16()
+            // 一截没写在哪里、也没写多长，就是整个文件，不会有第二截；不拦的话，几个字节就能让这里转上几十亿圈。
+            if (pieces > (if (offsetSize + lengthSize == 0) 1 else MOST_PIECES)) throw BadFile("一个条目分成的截太多")
+            repeat(pieces) {
                 if (version > 0) body.skip(indexSize)
-                base + body.number(offsetSize) to body.number(lengthSize)
+                val piece = base + body.number(offsetSize) to body.number(lengthSize)
+                if (id in wanted) found.getOrPut(id, ::mutableListOf) += piece
             }
-        }.toMap()
+        }
+        return found
+    }
+
+    private companion object {
+        /** 一般只有一截，编辑过的会多几截。 */
+        const val MOST_PIECES = 1000
     }
 }

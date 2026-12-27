@@ -30,6 +30,7 @@ internal class CredentialSamples(private val algorithm: Signing.Algorithm = Sign
         val old: Boolean = false,
         val number: Int? = null,
         val stampedAt: Instant? = null,
+        val redacted: List<String> = emptyList(),
         val change: (Map<String, ByteArray>) -> Map<String, ByteArray> = { it },
     )
 
@@ -45,7 +46,7 @@ internal class CredentialSamples(private val algorithm: Signing.Algorithm = Sign
             if (draft.old) {
                 cbor(mapOf("alg" to "sha256", "claim_generator" to "测试相机/1.0", "signature" to "self#jumbf=c2pa.signature", "assertions" to links))
             } else {
-                cbor(mapOf("alg" to "sha256", "claim_generator_info" to mapOf("name" to "测试相机", "version" to "1.0"), "signature" to "self#jumbf=c2pa.signature", "created_assertions" to links))
+                cbor(mapOf("alg" to "sha256", "claim_generator_info" to mapOf("name" to "测试相机", "version" to "1.0"), "signature" to "self#jumbf=c2pa.signature", "created_assertions" to links) + if (draft.redacted.isEmpty()) emptyMap() else mapOf("redacted_assertions" to draft.redacted))
             }
         return superbox(
             draft.kind,

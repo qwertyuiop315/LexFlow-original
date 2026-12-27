@@ -44,11 +44,11 @@ internal class Contents {
         fields += Field(place, LOCATION, "有")
     }
 
-    fun addStore(bytes: ByteArray, block: Block) {
+    fun addStore(bytes: ByteArray, blocks: List<Block>) {
         // 开头是 `jumb` 盒，里面第一个是写着类型的 `jumd` 盒。别的用途的 JUMBF 不算。
         if (bytes.size < 20 || String(bytes, 4, 16, Charsets.ISO_8859_1).let { it.take(4) != "jumb" || it.takeLast(4) != "c2pa" }) return
         stores += bytes
-        storeBlocks += block
+        storeBlocks += blocks
     }
 
     /** 一个文件里常有好几个尺寸（缩略图、封面），取最大的。 */

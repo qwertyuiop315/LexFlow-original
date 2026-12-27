@@ -21,6 +21,9 @@ internal class Jumbf private constructor(
     /** 同名的有两个时说不清指的是哪一个，当作没找到。 */
     fun find(label: String): Jumbf? = byLabel[label]?.singleOrNull()
 
+    /** 里面的内容已经抹成了 0。按规定删掉一条说明时，有的工具连盒子一起去掉，有的只抹掉内容。 */
+    val blank: Boolean get() = boxes.isEmpty() && contents.values.all { body -> (body.at until body.end).all { body.bytes[it].toInt() == 0 } }
+
     fun content(type: String): ByteArray? = contents[type]?.let { it.bytes.copyOfRange(it.at, it.end) }
 
     /** 按规范，超盒的哈希不包括它自己开头 8 个字节的盒头。算过的记着，免得坏文件上万次地指向同一个大盒子。 */

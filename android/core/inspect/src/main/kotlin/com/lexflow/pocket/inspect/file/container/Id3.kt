@@ -53,7 +53,7 @@ internal object Id3 {
                 val text = Text(body)
                 val mime = body.untilZero().loose()
                 repeat(2) { text.next() } // 文件名和说明
-                if (mime in STORE_TYPES) Block(name, start + body.at, body.left.toLong()).let { into.addStore(body.take(), it) }
+                if (mime in STORE_TYPES) Block(name, start + body.at, body.left.toLong()).let { into.addStore(body.take(), listOf(it)) }
             }
         }
     }

@@ -78,14 +78,14 @@ internal object Jpeg {
                         body.eat(XMP) -> Xmp.read(body.take().loose(), into)
                         body.eat(XMP_MORE) -> moreXmp[body.skip(GUID + 4).u32()] = body.take()
                         body.eat(PHOTOSHOP) -> Iptc.read(body, into)
-                        block.name == "APP11" && body.eat("JP") -> jumbf.getOrPut(body.u16()) { Jumbf(block.start) }.add(body, block)
+                        block.name == "APP11" && body.eat("JP") -> jumbf.getOrPut(body.u16(), ::Jumbf).add(body, block)
                         block.name.startsWith("APP") -> stray(block.name, body.take().loose(), into)
                     }
                 }
             }
         }
         if (moreXmp.isNotEmpty()) into.attempt { Xmp.read(moreXmp.values.join().loose(), into) }
-        jumbf.values.forEach { into.addStore(it.bytes(), it.block()) }
+        jumbf.values.forEach { into.addStore(it.bytes(), it.blocks) }
     }
 
     /** 有的平台把国家标准的标识直接写进空闲的 APP 段，不套外壳。 */
@@ -98,19 +98,17 @@ internal object Jpeg {
         (left >= prefix.length && prefix.indices.all { bytes[at + it].toInt() == prefix[it].code }).also { if (it) skip(prefix.length) }
 
     /** 一段最多 64 KB，放不下的盒子要拆进好几个 APP11，每一段都重复一遍 8 个字节的盒头。 */
-    private class Jumbf(private val start: Long) {
+    private class Jumbf {
         private val parts = sortedMapOf<Long, ByteArray>()
-        private var end = start
+        val blocks = mutableListOf<Block>()
 
         fun add(body: Cursor, block: Block) {
             val order = body.u32()
             parts[order] = if (parts.isEmpty()) body.take() else body.skip(8).take()
-            end = block.end
+            blocks += block
         }
 
         fun bytes(): ByteArray = parts.values.join()
-
-        fun block() = Block("C2PA", start, end - start)
     }
 
     private const val GUID = 32

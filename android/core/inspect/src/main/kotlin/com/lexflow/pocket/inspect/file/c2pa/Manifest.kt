@@ -38,7 +38,9 @@ internal class Manifest(val box: Jumbf) {
     val claimBytes: ByteArray = only("c2cl").content("cbor") ?: throw BadFile("凭证里没有声明")
     val signature: ByteArray get() = only("c2cs").content("cbor") ?: throw BadFile("凭证里没有签名")
     private val claim = Cbor.decode(claimBytes)
-    private val store = only("c2as")
+
+    /** 断言从这个盒子里读，核对时按名字找，名字不对就成了读的是一份、核对的是另一份。 */
+    private val store = only("c2as").also { if (it.label != "c2pa.assertions") throw BadFile("凭证缺了必要的部分") }
 
     val algorithm = claim.text("alg")
     val redacted: List<Link> = claim.list("redacted_assertions").map { Link(mapOf("url" to it), algorithm) }

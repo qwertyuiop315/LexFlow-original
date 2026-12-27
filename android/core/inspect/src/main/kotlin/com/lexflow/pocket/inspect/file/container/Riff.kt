@@ -36,7 +36,7 @@ internal class Riff(private val source: ByteSource, private val into: Contents) 
         when (block.name) {
             "EXIF" -> Exif.read(body().take(), into)
             "XMP ", "_PMX" -> Xmp.read(body().take().loose(), into)
-            "C2PA" -> into.addStore(body().take(), Block("C2PA", block.start - 8, block.size + 8 + block.size % 2))
+            "C2PA" -> into.addStore(body().take(), listOf(Block("C2PA", block.start - 8, block.size + 8 + block.size % 2)))
             "id3 ", "ID3 " -> Id3.read(source, block.start, into)
             "VP8X" -> body().skip(4).let { into.size(it.number(3).toInt() + 1, it.number(3).toInt() + 1) }
             "VP8 " -> little(block.start + 6, 4).let { into.size(it.u16() and 0x3FFF, it.u16() and 0x3FFF) }

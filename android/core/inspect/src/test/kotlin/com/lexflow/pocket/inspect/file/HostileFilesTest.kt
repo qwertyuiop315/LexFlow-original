@@ -33,6 +33,8 @@ class HostileFilesTest {
             "MP4 元数据" to Samples.mp4(Samples.box("udta", Samples.mdta("AIGC" to label))),
             "WAV" to Samples.riff("WAVE", Samples.riffChunk("AIGC", label.toByteArray()), Samples.riffChunk("data", ByteArray(200))),
             "MP3" to Samples.mp3(Samples.txxx("AIGC", label)),
+            "HEIC" to Samples.heicExif(0x010F to "测试厂商", 0x9286 to label.toByteArray()),
+            "HEIC 网址" to Samples.heic("mime", Samples.xmp("<TC260:AIGC>$label</TC260:AIGC>", Samples.TC260_SPACE).toByteArray()),
             "GIF" to "GIF89a".latin() + byteArrayOf(8, 0, 6, 0, 0, 0, 0, 0x21, 0xFE.toByte(), 3, 65, 66, 67, 0, 0x3B),
             "FLAC" to "fLaC".latin() + byteArrayOf(0x84.toByte(), 0, 0, 12) + Samples.little(0, 1, 0),
         )
@@ -62,6 +64,31 @@ class HostileFilesTest {
         assertNull(read("ID3\u0004\u0000\u0000".latin() + byteArrayOf(127, 127, 127, 127) + "TXXX".latin() + ByteArray(20)).verdict)
         val greedy = Samples.png(Samples.chunk("caBX", CredentialSamples.superbox("c2pa", "c2pa", CredentialSamples.box("cbor", byteArrayOf(0x9A.toByte(), 127, -1, -1, -1)))))
         assertNull(read(greedy).verdict)
+    }
+
+    @Test(timeout = 20_000)
+    fun `条目和截数写成几十亿，马上就停，不会占内存也不会空转`() {
+        fun places(vararg numbers: Int) = Samples.heic("Exif", ByteArray(4), Samples.box("iloc", bytes { numbers.forEach { writeShort(it) } }, ByteArray(64)))
+        for (count in listOf(0x8000, 0x7FFF, 0xFFFF)) assertNull(read(places(0x0200, 0, 0x4400, count, 0xFFFF)).verdict)
+        assertNull("每一截都不占地方", read(places(0x0100, 0, 0, 1, 7, 1, 0, 0xFFFF)).verdict)
+        assertNull("每一截都不占地方，条目还特别多", read(Samples.heic("Exif", ByteArray(4), Samples.box("iloc", byteArrayOf(0, 0, 0, 0, 0, 0, -1, -1), ByteArray(1_000_000) { -1 }))).verdict)
+    }
+
+    @Test
+    fun `注释只有七个字节，编码写了一半，照着原样读`() {
+        for (short in listOf("UNICODE", "ASCII\u0000A")) assertNull(read(Samples.jpeg(Samples.exifSegment(0x9286 to short.toByteArray()))).verdict)
+    }
+
+    @Test(timeout = 20_000)
+    fun `一层套一层都写着有几百万项的凭证，不会按写明的个数占内存`() {
+        val greedy = (1..30).map { byteArrayOf(0x9A.toByte()) + bytes { writeInt(12_000_000) } }.reduce(ByteArray::plus) + ByteArray(12_100_000)
+        val store = CredentialSamples.store(listOf(CredentialSamples.superbox("c2ma", "urn:x", CredentialSamples.superbox("c2cl", "c2pa.claim.v2", CredentialSamples.box("cbor", greedy)))))
+        assertNull(read(Samples.png(Samples.chunk("caBX", store))).verdict)
+    }
+
+    @Test(timeout = 20_000)
+    fun `一兆个 & 也很快读完`() {
+        assertNull(read(Samples.png(Samples.iTXt("XML:com.adobe.xmp", Samples.xmp("<dc:title>${"&".repeat(3_000_000)}</dc:title>"), packed = true))).verdict)
     }
 
     @Test

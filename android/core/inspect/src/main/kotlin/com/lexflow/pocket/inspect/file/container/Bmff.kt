@@ -99,7 +99,7 @@ internal class Bmff(private val source: ByteSource, private val into: Contents) 
             XMP -> Xmp.read(body.take().loose(), into)
             C2PA -> {
                 val purpose = body.skip(4).untilZero().loose()
-                if (purpose != "merkle") into.addStore(body.skip(8).take(), Block("C2PA", atom.start, atom.end - atom.start))
+                if (purpose != "merkle") into.addStore(body.skip(8).take(), listOf(Block("C2PA", atom.start, atom.end - atom.start)))
             }
         }
     }

@@ -2,6 +2,7 @@ package com.lexflow.pocket.inspect.file
 
 import com.lexflow.pocket.inspect.ByteSource
 import com.lexflow.pocket.inspect.Reading
+import com.lexflow.pocket.inspect.file.c2pa.Credential
 import com.lexflow.pocket.inspect.file.c2pa.CredentialReader
 import com.lexflow.pocket.inspect.file.c2pa.TrustLists
 import com.lexflow.pocket.inspect.file.container.Bmff
@@ -38,7 +39,13 @@ object FileMarks {
     val ENGINE = listOf("GB 45438-2025 附录 E", "IPTC 数字来源类型 2025.1", "C2PA 2.5，官方信任名单 2026-12-21")
 
     /** 什么文件都能给，坏的、改过的也只会读不出来，不会抛异常。[original] 表示拿到的是不是原文件。 */
-    fun read(source: ByteSource, original: Boolean): FileReading = read(source, original, TrustLists.OFFICIAL, Instant.now())
+    fun read(source: ByteSource, original: Boolean): FileReading =
+        try {
+            read(source, original, TrustLists.OFFICIAL, Instant.now())
+        } catch (_: RuntimeException) {
+            // 送来的文件什么写法都有。万一漏了一种，就说读不通，不能闪退。测试走下面那个，漏了会报出来。
+            result(null, Contents().apply { markDamaged() }, null, original)
+        }
 
     internal fun read(source: ByteSource, original: Boolean, trust: TrustLists, now: Instant): FileReading {
         val contents = Contents()
@@ -55,6 +62,10 @@ object FileMarks {
                 contents.markDamaged()
                 null
             }
+        return result(format, contents, credential, original)
+    }
+
+    private fun result(format: FileFormat?, contents: Contents, credential: Credential?, original: Boolean): FileReading {
         val findings = Findings(contents, credential)
         return FileReading(format, contents.width, contents.height, contents.seconds, findings.verdict, FileCards(findings, format, original).all())
     }

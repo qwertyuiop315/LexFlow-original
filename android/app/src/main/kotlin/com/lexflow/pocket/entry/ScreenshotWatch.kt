@@ -19,6 +19,7 @@ import com.lexflow.pocket.inspect.LabelReader
 import com.lexflow.pocket.inspect.SeenText
 import com.lexflow.pocket.language.PloyReader
 import com.lexflow.pocket.matter.Phase
+import com.lexflow.pocket.model.Verdict
 import com.lexflow.pocket.model.isRisky
 import com.lexflow.pocket.platform.reading.Images
 import java.io.IOException
@@ -62,7 +63,8 @@ class ScreenshotWatch(context: Context, parameters: WorkerParameters) : Coroutin
         val known = screen.stitched.transcript.title?.let { title -> graph.desk.matters().find { it.phase == Phase.WORKING && it.counterpart == title } }
         when {
             isRisky(signs) -> graph.notifier.found(uri, "这段对话像是骗局的套路", signs.take(MOST_SIGNS).joinToString("、") { it.ploy.label } + "。先别照做，点开看看")
-            label != null -> graph.notifier.found(uri, "这张截图里写着是 AI 做的", label.cards.first().observation)
+            // 聊天里提到一句「AI 生成的」不值得打扰人。
+            label?.verdict == Verdict.DECLARED -> graph.notifier.found(uri, "这张截图里写着是 AI 做的", label.cards.first().observation)
             known != null -> graph.notifier.found(uri, "这是「${known.title}」的新消息吧？", "记下来，看看怎么应对")
         }
     }

@@ -77,7 +77,8 @@ internal object Exif {
 
     /** UserComment 前 8 个字节写着编码，也有工具不写，直接放文字。 */
     private fun text(bytes: ByteArray, little: Boolean): String {
-        val head = String(bytes, 0, minOf(8, bytes.size), Charsets.ISO_8859_1)
+        if (bytes.size < 8) return bytes.loose().trimEnd('\u0000')
+        val head = String(bytes, 0, 8, Charsets.ISO_8859_1)
         return when {
             head.startsWith("UNICODE") -> utf16(bytes.copyOfRange(8, bytes.size), little)
             head.startsWith("ASCII\u0000") || head == "\u0000".repeat(8) -> bytes.copyOfRange(8, bytes.size).loose()

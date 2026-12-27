@@ -86,6 +86,16 @@ internal object Samples {
         box("ftyp", "isom".latin(), ByteArray(4), "isom".latin()) + more.fold(ByteArray(0), ByteArray::plus) +
             box("moov", box("mvhd", bytes { write(ByteArray(12)); writeInt(1000); writeInt(2500); write(ByteArray(80)) }), moov) + box("mdat", ByteArray(4096) { it.toByte() })
 
+    /** 一张只有元数据的 HEIC：[item] 放在 idat 盒里，[places] 是 iloc 盒，写着去哪里找。 */
+    fun heic(kind: String, item: ByteArray, places: ByteArray = box("iloc", byteArrayOf(1, 0, 0, 0, 0x44, 0, 0, 1, 0, 7, 0, 1, 0, 0, 0, 1), bytes { writeInt(0); writeInt(item.size) })): ByteArray {
+        val about = "application/rdf+xml\u0000".latin().takeIf { kind == "mime" } ?: ByteArray(0)
+        val entry = box("infe", byteArrayOf(2, 0, 0, 0, 0, 7, 0, 0), kind.latin(), byteArrayOf(0), about)
+        val size = box("iprp", box("ipco", box("ispe", ByteArray(4), bytes { writeInt(640); writeInt(480) })))
+        return box("ftyp", "heic".latin(), ByteArray(4)) + box("meta", ByteArray(4), box("iinf", byteArrayOf(0, 0, 0, 0, 0, 1), entry), places, size, box("idat", item))
+    }
+
+    fun heicExif(vararg tags: Pair<Int, Any>): ByteArray = heic("Exif", bytes { writeInt(6); write("Exif\u0000\u0000".latin()) } + exif(*tags))
+
     /** 视频元数据的写法：`keys` 里登记名字，`ilst` 里按编号放值。 */
     fun mdta(vararg entries: Pair<String, String>): ByteArray =
         box(

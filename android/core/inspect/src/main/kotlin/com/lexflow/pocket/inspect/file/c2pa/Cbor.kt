@@ -40,8 +40,9 @@ internal class Cbor private constructor(private val input: Cursor) {
 
     /** 个数可以不写（31），一直读到结束符。规范不许这样写，但是真有工具这么写。 */
     private fun <T> list(info: Int, item: () -> T): List<T> {
-        if (info != 31) return List(count(info)) { item() }
+        // 写明的个数不可信，读到一项才占一项的地方：一层层都按写明的个数占，几 MB 的凭证就能把内存占光。
         val all = mutableListOf<T>()
+        if (info != 31) return all.apply { repeat(count(info)) { add(item()) } }
         while (input.bytes.getOrNull(input.at) != END) all += item()
         input.skip(1)
         return all

@@ -36,7 +36,7 @@ internal object Png {
                     when (block.name) {
                         "IHDR" -> into.size(body.u32().toInt(), body.u32().toInt())
                         "eXIf" -> Exif.read(body.take(), into)
-                        "caBX" -> into.addStore(body.take(), block)
+                        "caBX" -> into.addStore(body.take(), listOf(block))
                         else -> text(block.name, body, into)
                     }
                 }
