@@ -36,7 +36,8 @@ class PagesTest : ScreenTest() {
             shot("35-about")
             reach("测一下")
             tap("测一下")
-            see("毫秒，最慢")
+            // 要反复读图，电脑忙的时候会慢一些。
+            see("毫秒，最慢", seconds = 240)
             press("返回")
             tap("试用反馈")
             see("我愿意经常用它")
@@ -53,6 +54,10 @@ class PagesTest : ScreenTest() {
     fun `深色模式`() = walk("dark")
 
     @Test
+    @Config(qualifiers = "w320dp-h640dp")
+    fun `小屏手机也放得下`() = walk("small")
+
+    @Test
     fun `字号调大三成也放得下`() {
         RuntimeEnvironment.setFontScale(1.3f)
         walk("large")
@@ -66,7 +71,7 @@ class PagesTest : ScreenTest() {
             shot("40-home-$look")
         }
         openMatter(id).use {
-            see("有哪些办法")
+            see("看看怎么说")
             shot("41-matter-$look")
             scrollTo("经过")
             shot("42-puzzle-$look")

@@ -3,6 +3,7 @@ package com.lexflow.zuoshu.ui.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -104,8 +105,12 @@ private fun MatterRow(assessment: Assessment, onClick: () -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Avatar(matter.counterpart, tone)
             Column(Modifier.weight(1f)) {
-                Text(listOfNotNull(matter.title, matter.outstanding?.takeIf { it.cents > 0 }?.toString()).joinToString("  "), style = Look.text.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Hint(matter.counterpart)
+                Text(matter.title, style = Look.text.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // 金额排不下就换行，不能截断，少看一位数就全错了。
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Hint(matter.counterpart)
+                    matter.outstanding?.takeIf { it.cents > 0 }?.let { Hint("$it") }
+                }
             }
             Tag(assessment.progressText(), tone)
         }

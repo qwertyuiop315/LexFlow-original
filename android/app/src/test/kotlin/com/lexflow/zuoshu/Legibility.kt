@@ -1,6 +1,7 @@
 package com.lexflow.zuoshu
 
 import android.graphics.Bitmap
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -23,7 +24,9 @@ internal object Legibility {
 
     /** 出现最多的颜色当底色，和它差得最远的当字色。滚出屏幕、只露一点边的不量。 */
     private fun contrast(screen: Bitmap, node: SemanticsNode): Double? {
-        val bounds = node.boundsInWindow
+        // 对话框是单独的小窗口，画在屏幕正中，节点的位置却从窗口左上角算起。
+        val window = (node.root as ViewRootForTest).view.rootView
+        val bounds = node.boundsInWindow.translate((screen.width - window.width) / 2f, (screen.height - window.height) / 2f)
         val columns = bounds.left.toInt().coerceAtLeast(0) until bounds.right.toInt().coerceAtMost(screen.width)
         val rows = bounds.top.toInt().coerceAtLeast(0) until bounds.bottom.toInt().coerceAtMost(screen.height)
         if (columns.count() < SLIVER || rows.count() < SLIVER) return null

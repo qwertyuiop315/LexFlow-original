@@ -62,7 +62,7 @@ abstract class ScreenTest {
     @OptIn(ExperimentalRoborazziApi::class)
     private fun capture(name: String) = File("build/shots/$name.png").also { captureScreenRoboImage(it, RoborazziOptions(RoborazziTaskType.Record)) }
 
-    protected fun see(text: String) = waitFor("等「$text」出现") { compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
+    protected fun see(text: String, seconds: Long = 60) = waitFor("等「$text」出现", seconds) { compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
 
     protected fun tap(text: String) {
         see(text)
@@ -106,9 +106,9 @@ abstract class ScreenTest {
      *
      * 一直没等到就把当时的屏幕存下来，看图比看报错快。
      */
-    protected fun waitFor(what: String, condition: () -> Boolean) =
+    protected fun waitFor(what: String, seconds: Long = 60, condition: () -> Boolean) =
         try {
-            compose.waitUntil(what, 60_000) {
+            compose.waitUntil(what, seconds * 1000) {
                 shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
                 condition()
             }
