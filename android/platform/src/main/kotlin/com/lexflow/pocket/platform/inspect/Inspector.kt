@@ -167,7 +167,7 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
 
         private suspend fun words(frames: List<Frame>): Seen? {
             specimen.words?.let { words ->
-                val label = LabelReader.read(words.lines().map { SeenText(it) })?.also(readings::add)
+                val label = LabelReader.read(words)?.also(readings::add)
                 if (LINK.containsMatchIn(words) && words.replace(LINK, "").trim().length < SHORTEST) readings += OnlyLink
                 return Seen(words, null, label?.cards?.first()?.observation)
             }

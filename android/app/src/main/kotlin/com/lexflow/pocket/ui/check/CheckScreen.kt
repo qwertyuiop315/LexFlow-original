@@ -202,7 +202,7 @@ private fun Subject(specimen: Specimen, examined: Examined?) =
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
         Thumb(remember(examined) { examined?.preview?.let(::pictureOf) }, specimen.media, 64.dp)
         Column(Modifier.weight(1f)) {
-            Text(specimen.words?.lineSequence()?.firstOrNull(String::isNotBlank)?.trim() ?: "一份${specimen.media.label}", maxLines = 2, style = Look.text.titleMedium)
+            Text(specimen.words?.lineSequence()?.firstOrNull(String::isNotBlank)?.trim() ?: "一${specimen.media.unit}${specimen.media.label}", maxLines = 2, style = Look.text.titleMedium)
             Hint(listOfNotNull(specimen.arrival.label, specimen.bytes.takeIf { it > 0 && specimen.sample == null }?.let(::size)).joinToString(" · "))
         }
     }

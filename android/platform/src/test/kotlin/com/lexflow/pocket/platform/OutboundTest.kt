@@ -18,8 +18,8 @@ import com.lexflow.pocket.platform.net.MeteredHttp
 import com.lexflow.pocket.platform.net.ServerException
 import com.lexflow.pocket.platform.storage.NoteStore
 import com.lexflow.pocket.platform.storage.OutboundLedger
-import com.lexflow.pocket.platform.storage.SecretBox
 import com.lexflow.pocket.platform.storage.PocketDatabase
+import com.lexflow.pocket.platform.storage.SecretBox
 import com.lexflow.pocket.privacy.AliasBook
 import java.time.Instant
 import java.time.LocalDate
@@ -32,6 +32,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -68,19 +69,19 @@ class OutboundTest {
     @Test
     fun `确认过才能打开系统界面，一次凭证只能用一次，并且留下记录`() =
         runBlocking {
-            val approval = approve(ExternalAction.SendText("李姐您好", "发给房东李姐"))
+            val approval = approve(ExternalAction.SendText("请删掉这条内容", "发给示例鲜果旗舰店"))
             val intent = checkNotNull(runner.open(approval))
             assertEquals(Intent.ACTION_CHOOSER, intent.action)
             assertNull(runner.open(approval))
             val entry = ledger.entries.first().single()
-            assertEquals(listOf("发送文字", "发给房东李姐", "李姐您好"), listOf(entry.action, entry.destination, entry.content))
+            assertEquals(listOf("发送文字", "发给示例鲜果旗舰店", "请删掉这条内容"), listOf(entry.action, entry.destination, entry.content))
         }
 
     @Test
     fun `打电话只到拨号界面，写日历也由用户按保存，打开的只能是网址`() =
         runBlocking {
-            assertEquals(Intent.ACTION_DIAL, runner.open(approve(ExternalAction.Dial("12333", "人社热线")))!!.action)
-            assertEquals(Intent.ACTION_INSERT, runner.open(approve(ExternalAction.AddToCalendar("押金到期", LocalDate.of(2026, 12, 4))))!!.action)
+            assertEquals(Intent.ACTION_DIAL, runner.open(approve(ExternalAction.Dial("96110", "反诈劝阻咨询专线")))!!.action)
+            assertEquals(Intent.ACTION_INSERT, runner.open(approve(ExternalAction.AddToCalendar("看平台处理了没有", LocalDate.of(2026, 12, 4))))!!.action)
             assertEquals(Intent.ACTION_VIEW, runner.open(approve(ExternalAction.OpenSite("http://zxfw.court.gov.cn", "人民法院在线服务")))!!.action)
             assertThrows(IllegalArgumentException::class.java) { runBlocking { runner.open(approve(ExternalAction.OpenSite("content://com.example/secret", "网站"))) } }
             Unit
@@ -92,29 +93,34 @@ class OutboundTest {
             val desktop = SealedChannel.newKeyPair()
             val pairing = Pairing(address, "s-0123456789abcdef", SealedChannel.encode(desktop.public), now.plusSeconds(300))
             val aliases = AliasBook()
-            val text = aliases.mask("房东李姐答应退押金", listOf("房东李姐"))
+            val text = aliases.mask("林小雨的脸被拿去卖货", listOf("林小雨"))
             server.enqueue(MockResponse.Builder().body("""{"phone_token":"t1"}""").build())
+            server.enqueue(MockResponse.Builder().code(204).build())
             val desk = HandoffDesk(http, NoteStore(database.notes(), box), runner) { now }
-            val ticket = checkNotNull(desk.deliver(approve(ExternalAction.HandOff(text, text, "电脑")), pairing, "m1", aliases))
+            val ticket = checkNotNull(desk.deliver(approve(ExternalAction.HandOff(text, text, "电脑", listOf("e1"))), pairing, "m1", aliases) { "原文件 $it".toByteArray() })
 
             val delivered = Json.parseToJsonElement(server.takeRequest().body!!.utf8()).jsonObject
-            assertFalse("押金" in delivered.toString() || "李姐" in delivered.toString())
+            assertFalse("卖货" in delivered.toString() || "小雨" in delivered.toString())
             val channel = SealedChannel.onDesktop(pairing.session, desktop, delivered.getValue("phone_key").jsonPrimitive.content)
             val sealed = Json.decodeFromJsonElement(Sealed.serializer(), delivered.getValue("sealed"))
             assertEquals(text, String(channel.open(Direction.TO_DESKTOP, sealed)))
             assertEquals(channel.checkCode, ticket.checkCode)
+            val upload = server.takeRequest()
+            assertTrue(upload.target, upload.target.endsWith("/files/e1"))
+            val content = upload.body!!.toByteArray()
+            assertArrayEquals("和电脑端用同一把钥匙加密", channel.sealFile("e1", "原文件 e1".toByteArray(), nonce = content.copyOf(12)), content)
 
-            val advice = channel.seal(Direction.TO_PHONE, """{"comment":"可以先问【自然人_001】退款日期"}""".toByteArray())
+            val advice = channel.seal(Direction.TO_PHONE, """{"comment":"请【自然人_001】先通知平台"}""".toByteArray())
             server.enqueue(MockResponse.Builder().body("""{"advice":[${Json.encodeToString(Sealed.serializer(), advice)}]}""").build())
-            assertEquals("可以先问房东李姐退款日期", desk.collect(desk.matched(ticket)).advice.single().comment)
+            assertEquals("请林小雨先通知平台", desk.collect(desk.matched(ticket)).advice.single().comment)
             assertEquals("Bearer t1", server.takeRequest().headers["Authorization"])
 
-            // 第二条到了，只接在后面；手机上一直留着，帮手先结束了也看得到。
-            val later = channel.seal(Direction.TO_PHONE, """{"comment":"补一张房间照片"}""".toByteArray())
+            // 第二条到了，只接在后面；手机上一直留着，对方先结束了也看得到。
+            val later = channel.seal(Direction.TO_PHONE, """{"comment":"补一张自己的原照片"}""".toByteArray())
             server.enqueue(MockResponse.Builder().body("""{"advice":[${listOf(advice, later).joinToString(",") { Json.encodeToString(Sealed.serializer(), it) }}]}""").build())
             desk.collect(checkNotNull(desk.ticket("m1")))
             val kept = checkNotNull(desk.ticket("m1"))
-            assertEquals(listOf("可以先问房东李姐退款日期", "补一张房间照片"), kept.advice.map { it.comment })
+            assertEquals(listOf("请林小雨先通知平台", "补一张自己的原照片"), kept.advice.map { it.comment })
             assertTrue(kept.confirmed)
         }
 
@@ -122,11 +128,11 @@ class OutboundTest {
     private suspend fun HandoffDesk.handOver(matter: String): HandoffTicket {
         val desktop = SealedChannel.encode(SealedChannel.newKeyPair().public)
         server.enqueue(MockResponse.Builder().body("""{"phone_token":"t1"}""").build())
-        return checkNotNull(deliver(approve(ExternalAction.HandOff("押金", "押金", "电脑")), Pairing(address, "s-0123456789abcdef", desktop, now.plusSeconds(300)), matter, AliasBook()))
+        return checkNotNull(deliver(approve(ExternalAction.HandOff("一件事", "一件事", "电脑")), Pairing(address, "s-0123456789abcdef", desktop, now.plusSeconds(300)), matter, AliasBook()) { error("没有要传的原文件") })
     }
 
     @Test
-    fun `帮手先结束了也能收尾，服务器出错就留着存根再试`() =
+    fun `对方先结束了也能收尾，服务器出错就留着存根再试`() =
         runBlocking {
             val desk = HandoffDesk(http, NoteStore(database.notes(), box), runner) { now }
             val ticket = desk.handOver("m1")

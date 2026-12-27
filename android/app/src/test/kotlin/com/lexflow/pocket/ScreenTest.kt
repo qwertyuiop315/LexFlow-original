@@ -118,6 +118,6 @@ abstract class ScreenTest {
 
     protected companion object {
         /** 有人冒用自己的脸卖货，已经选好处境。 */
-        val LIKENESS = arrayOf(MatterEvent.Opened("脸和声音被人用了", "示例鲜果旗舰店"), MatterEvent.SituationChosen("likeness", "脸和声音被人用了"))
+        val LIKENESS = arrayOf(MatterEvent.Opened("脸和声音被人用了", counterpart = "示例鲜果旗舰店"), MatterEvent.SituationChosen("likeness", "脸和声音被人用了"))
     }
 }

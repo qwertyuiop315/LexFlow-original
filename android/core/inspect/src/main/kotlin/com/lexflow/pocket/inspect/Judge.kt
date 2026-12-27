@@ -11,7 +11,7 @@ data class Judgement(val verdict: Verdict, val cards: List<EvidenceCard>)
 /**
  * 把几种依据合成一个结论。
  *
- * 不把分数加权相加：写明了的盖过猜的，能核对的盖过模型估计；模型之间说法不一，就如实说没法判断。
+ * 不把分数加权相加：写明了的盖过猜的，能核对的盖过模型估计。两边说法不一时，把冲突写成一张卡，不藏起来。
  */
 object Judge {
     fun decide(readings: List<Reading>, arrival: Arrival): Judgement {

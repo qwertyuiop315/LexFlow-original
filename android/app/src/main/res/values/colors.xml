@@ -2,4 +2,5 @@
 <resources>
     <color name="background">#F8F9FB</color>
     <color name="brand">#2140FF</color>
+    <color name="launcher">#FFFFFF</color>
 </resources>

@@ -41,10 +41,22 @@ object LabelReader {
             RegexOption.IGNORE_CASE,
         )
     private val UNSURE = Regex("""疑似|可能|或(?:为|由|含)""")
+
+    /** 标准的提示常带半句「请仔细甄别」，不能因为这半句当成讨论。 */
+    private val ADVICE = Regex("""请(?:您|大家)?(?:注意|仔细|谨慎|自行)?(?:甄别|鉴别|辨别|识别)""")
+
+    /** 长段文字里，只有说自己的那一句才算，如「本文由 AI 生成」。 */
+    private val SENTENCE = Regex("""[^。！？!?；;]+[！？!?]?""")
+    private val SELF =
+        Regex("""^\W*(?:(?:注|声明|提示|说明)\s*[:：]\s*)?(?:(?:本|以上|该|此|全)\s*(?:篇|段|条)?\s*(?:文|内容|回答|回复|稿|作品|图|视频|音频|材料|报告)|内容(?:由|为))""")
     private val TOOL = Regex("""^\W*(?:即梦|可灵|豆包|海螺|通义万相|文心一格|清影|Vidu|Sora|Kling|Dreamina)\s*(?:$AI)?\W*$""", RegexOption.IGNORE_CASE)
 
+    /** 读一段文字。整行就是提示的照样认，长行里再逐句找。 */
+    fun read(words: String): LabelReading? =
+        read(words.lines().flatMap { line -> if (line.trim().length <= LONGEST) listOf(line) else SENTENCE.findAll(line).map { it.value }.filter(SELF::containsMatchIn).toList() }.map { SeenText(it) })
+
     fun read(lines: List<SeenText>): LabelReading? {
-        val labels = lines.filter { it.text.trim().length <= LONGEST && LABEL.containsMatchIn(it.text) && !TALK.containsMatchIn(it.text) }
+        val labels = lines.filter { it.text.trim().length <= LONGEST && LABEL.containsMatchIn(it.text) && !TALK.containsMatchIn(it.text.replace(ADVICE, "")) }
         val sure = labels.filter { !UNSURE.containsMatchIn(it.text) }
         val tools = lines.filter { it.edge && TOOL.matches(it.text) }
         return when {
@@ -59,7 +71,7 @@ object LabelReader {
         card(
             found,
             support = "发布的人、平台或工具写明了是 AI 生成。国家标准要求这样的提示要有「AI」或「人工智能」，加上「生成」或「合成」，它符合。",
-            limit = "看清这行字是谁写的：平台或作者标的，和别人后来加上去的，分量不一样。它也不说明画面里哪一部分是 AI 做的。",
+            limit = "看清这行字是谁写的：平台或作者标的，和别人后来加上去的，分量不一样。它也不说明哪一部分是 AI 做的。",
         )
 
     private fun suspected(found: List<SeenText>) =

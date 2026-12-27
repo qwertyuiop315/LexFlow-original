@@ -74,7 +74,7 @@ class CasePackerTest {
     }
 
     @Test
-    fun `帮手的意见换回真名，复核结果原样保留`() {
+    fun `工作台的意见换回真名，复核结果原样保留`() {
         packer.pack(Assessment(pack.playbook("likeness")!!, matter, today), PackingChoice(ask = "看看"))
         val name = aliases.mask("李小美", listOf("李小美"))
         val json = """{"schema_version":2,"comment":"先通知平台，再联系$name","reviews":[{"material":"v1","sha256":"${"a".repeat(64)}","verdict":"clues","cards":[],"note":"$name 的脸有拼接"}]}"""

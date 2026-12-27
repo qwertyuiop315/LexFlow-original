@@ -1,6 +1,6 @@
 # LexFlow 手机端
 
-把聊天里别人答应你的事记下来：到期提醒，没兑现就陪你一步步办到底。识别、理解、规划都在手机上完成，断网可用。
+看到可疑的图片、视频、语音或文字，分享给它：在手机上找出是不是 AI 做的依据，说明在这件事里有什么用，再一步步办下去。断网可用。
 
 ## 模块
 
@@ -8,18 +8,26 @@
 
 | 模块 | 做什么 |
 | --- | --- |
-| `app` | 界面和系统入口：分享、截图、通知、小组件、快捷开关、扫码 |
-| `platform` | 系统能力：加密存储、系统密钥库、端侧推理、对外动作、网络和流量记账 |
-| `core:handoff` | 换到电脑上继续办：配对、端到端加密、案件包 |
+| `app` | 界面和系统入口：分享、选中文字、快捷开关、屏幕取样、通知、小组件、扫码 |
+| `platform` | 系统能力：加密存储、系统密钥库、端侧推理、音视频解码、对外动作、网络和流量记账；把一份内容从头到尾看一遍的 `Inspector` 也在这里 |
+| `core:inspect` | 鉴别：文件标识、内容凭证验签、三个模型的前后处理、把依据合成结论 |
+| `core:handoff` | 交给工作台：配对、端到端加密、材料包和原文件 |
 | `core:matter` | 事项引擎：事件记录、下一步怎么走、期限、材料、文书、确认闸门 |
-| `core:perception` | 截图变成对话：文字检测与识别、气泡还原、长截图拼接 |
-| `core:semantics` | 句向量和按例句归类 |
-| `core:language` | 从对话里找出答应的事：金额、日期、话语作用；脱敏 |
-| `core:knowledge` | 法规、渠道和办事剧本的格式 |
-| `core:model` | 各模块共用的基本类型 |
+| `core:perception` | 认字：检测与识别、聊天气泡还原、长截图拼接 |
+| `core:semantics` | 句向量，按意思找法条 |
+| `core:language` | 话术线索、对方回话的意思、金额和日期、脱敏 |
+| `core:knowledge` | 法规、案例、渠道和剧本的格式 |
+| `core:model` | 各模块共用的基本类型：结论、证据卡、套路 |
 | `tools:evaluate` | 在电脑上跑的测评，和手机用同一份 `core` |
 
-法规和剧本只有一份，放在 `backend/app/data/everyday`，打包时放进安装包。
+法规、案例和剧本只有一份，放在 `backend/app/data/everyday`，打包时放进安装包。
+
+## 几条规矩
+
+- **结论不靠加权。**写明了的盖过猜的，能核对的盖过模型估计，见 `core/inspect` 的 `Judge`。没有「这是真的」这一档。
+- **每张证据卡都要写「不能判断什么」。**写不出局限的依据，不放进来。
+- **推荐哪一步，不看模型分数。**要先办的事对真的和假的都一样合适。
+- **送检的文件不可信。**读每个长度字段都先核对范围；读不懂就写明读不懂，不影响别的依据。
 
 ## 构建
 
@@ -55,7 +63,7 @@ python backend/scripts/install_ocr_models.py
 ./gradlew :app:lintRelease
 ```
 
-接上手机或模拟器后，从别的应用分享截图开始，把整个流程点一遍，同时量冷启动、内存和识别用时。手机上已有的 LexFlow 会先卸载：
+接上手机或模拟器后，从别的应用分享一份内容开始，把整个流程点一遍，同时量冷启动、内存和鉴别用时。手机上已有的 LexFlow 会先卸载：
 
 ```bash
 ./gradlew :app:assembleRelease :app:assembleDebug :app:assembleDebugAndroidTest
@@ -99,6 +107,12 @@ android/tools/evaluate/build/install/evaluate/bin/evaluate screens /tmp/screens
 android/tools/evaluate/build/install/evaluate/bin/evaluate privacy /tmp/screens
 ```
 
+测三个鉴别模型。先把材料备好，来源和许可见 `evaluation/inspect/README.md`：
+
+```bash
+android/tools/evaluate/build/install/evaluate/bin/evaluate models /tmp/inspect/samples.json
+```
+
 测用大白话找法条：
 
 ```bash
@@ -111,3 +125,11 @@ android/tools/evaluate/build/install/evaluate/bin/evaluate laws evaluation/laws/
 - 对外的动作（发送、拨号、共享、上传）只能经过 `ConfirmationGate`，界面拿不到绕过它的入口。
 - 事项的状态不直接改，只追加事件；每条事件带上一条的指纹。
 - 云端默认关闭，打开后每次发送前都要看过内容再确认。
+
+## 自带的样例
+
+`app/src/main/assets/sample/` 里的三份样例都是合成的，界面上也这样写明：
+
+- `picture.jpg`：公开数据集 GenBuster-Bench（MIT）里一段 AI 视频的一帧，由我们按 GB 45438—2025 附录 E 写入隐式标识。
+- `voice.wav`：用 eSpeak NG 合成的普通话。
+- `words.txt`：自己编写的一条催转账消息。

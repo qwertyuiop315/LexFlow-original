@@ -17,7 +17,7 @@
 | 找出录音里的说话声 | Silero VAD | MIT | GitHub `snakers4/silero-vad` |
 | 听说话声是不是合成的 | AASIST，导出为 ONNX | MIT | GitHub `clovaai/aasist` |
 
-模型之外的部分是自己写的：检测框后处理、切行、字典解码、中文分词、聊天版面还原、截图拼接、图片缩放、声音分段、线索规则和例句归类。
+模型之外的部分是自己写的：检测框后处理、切行、字典解码、中文分词、聊天版面还原、截图拼接、图片缩放、视频取帧、声音重采样和分段、话术线索、标识解析和凭证验签。
 
 ### 字体
 
@@ -34,9 +34,17 @@
 | ZXing core | Apache-2.0 |
 | 只在测试时用：JUnit 4（EPL-1.0）、Robolectric（MIT）、Roborazzi（Apache-2.0）、UI Automator（Apache-2.0） | 见左 |
 
-### 法规和官方渠道
+### 内容凭证的信任名单
 
-`backend/app/data/everyday` 里的条文取自中国政府网和最高人民法院网站，原文一字未改，来源网址、抓取日期和网页指纹记在 `sources.json`。白话解释、办事剧本和文书是自己写的。
+`android/core/inspect/src/main/resources/c2pa/` 里是 C2PA 官方公布的签名机构和时间戳机构证书（2026-12-21 版），取自 GitHub `c2pa-org/conformance-public`，许可是 CC BY 4.0（C2PA Conformance Program），只用来判断凭证是谁签的。除文件开头加的几行说明外，内容未改。
+
+### 自带的样例
+
+`android/app/src/main/assets/sample/` 和测试用的海报，画面取自公开数据集 GenBuster-Bench（数据卡写明 MIT；数据集里底层素材的权利没有另行核实），文案和标识是自己加的；声音用 eSpeak NG 合成。
+
+### 法规、案例和官方渠道
+
+`backend/app/data/everyday` 里的条文和案例取自中国政府网和最高人民法院网站。条文原文一字未改；案例是概述，附原页链接。来源网址、抓取日期和网页指纹记在 `sources.json`。白话解释、办事剧本和文书是自己写的。
 
 ## 二、网页工作台
 
@@ -50,11 +58,11 @@ frontend/public 内含研究演示素材和来源元数据，其中部分 HiDF /
 
 界面字体随前端依赖打包，均为 SIL Open Font License 1.1：思源宋体（Noto Serif SC）、思源黑体（Noto Sans SC）、Geist、Tinos。来自 `@fontsource` 与 `@fontsource-variable` 软件包，许可全文在各软件包目录的 LICENSE 文件中。
 
-“接手一件事”的二维码由 qrcode.react 生成，采用 ISC 许可；它内含 Project Nayuki 的 QR Code generator，采用 MIT 许可。版权声明在软件包的 LICENSE 和源码中。
+接收移交页的二维码由 qrcode.react 生成，采用 ISC 许可；它内含 Project Nayuki 的 QR Code generator，采用 MIT 许可。版权声明在软件包的 LICENSE 和源码中。
 
 ### 软件比较、来源分析和律师建议
 
-这几页 LexFlow 不用。解析库要另外安装（`uv sync --group software`），不随作品发布。
+手机端不用这几页。解析库要另外安装（`uv sync --group software`），不随作品发布。
 
 | 组件 | 许可 | 说明 |
 | --- | --- | --- |

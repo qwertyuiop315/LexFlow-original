@@ -3,16 +3,16 @@ package com.lexflow.pocket.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** 送检的内容是哪一种。 */
+/** 送检的内容是哪一种。[unit] 是量词，用来说「这张图片」「一段视频」。 */
 @Serializable
-enum class Media(val label: String) {
-    @SerialName("image") IMAGE("图片"),
+enum class Media(val label: String, val unit: String) {
+    @SerialName("image") IMAGE("图片", "张"),
 
-    @SerialName("video") VIDEO("视频"),
+    @SerialName("video") VIDEO("视频", "段"),
 
-    @SerialName("audio") AUDIO("语音"),
+    @SerialName("audio") AUDIO("语音", "段"),
 
-    @SerialName("text") TEXT("文字"),
+    @SerialName("text") TEXT("文字", "段"),
 }
 
 /**
@@ -59,7 +59,7 @@ enum class Basis(val label: String, val checkable: Boolean) {
 
     @SerialName("trace") TRACE("文件痕迹", true),
 
-    @SerialName("visible") VISIBLE("画面上的字", true),
+    @SerialName("visible") VISIBLE("文字提示", true),
 
     @SerialName("model") MODEL("模型估计", false),
 

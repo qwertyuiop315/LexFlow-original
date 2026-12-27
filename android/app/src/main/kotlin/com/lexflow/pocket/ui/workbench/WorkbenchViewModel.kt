@@ -129,7 +129,10 @@ class WorkbenchViewModel(private val graph: Graph, private var matter: String?) 
                     current.value = waiting(ticket)
                 }
             } catch (failed: ServerException) {
-                problem.value = failed.message
+                // 说明已经到了、只是原文件没传完的，接着往下走，不用从头再来。
+                val sent = graph.handoff.ticket(state.assessment.matter.id)
+                problem.value = if (sent == null) failed.message else "材料交过去了，原文件没传完：${failed.message}"
+                sent?.let { current.value = waiting(it) }
             }
         }
     }

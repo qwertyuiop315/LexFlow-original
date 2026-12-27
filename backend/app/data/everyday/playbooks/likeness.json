@@ -1077,15 +1077,6 @@
         {
           "when": {
             "verdict_in": [
-              "clues"
-            ]
-          },
-          "score": 1,
-          "because": "知道是哪个工具做的才有用"
-        },
-        {
-          "when": {
-            "verdict_in": [
               "nothing",
               "captured",
               "unclear"

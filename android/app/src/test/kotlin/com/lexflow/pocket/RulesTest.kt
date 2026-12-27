@@ -26,14 +26,28 @@ class RulesTest {
     }
 
     @Test
-    fun `不替用户点、不读屏、不把内容写进系统日志`() {
-        assertEquals(emptySet<String>(), filesWith("""AccessibilityService|ACTION_CALL\b|SmsManager|MediaProjection"""))
+    fun `不替用户点、不在背后读屏、不把内容写进系统日志`() {
+        assertEquals(emptySet<String>(), filesWith("""AccessibilityService|ACTION_CALL\b|SmsManager"""))
+        assertEquals("看屏幕只能从系统的同意窗口开始", setOf("SampleActivity.kt", "SampleService.kt", "ScreenSampler.kt"), filesWith("MediaProjection"))
         assertEquals(emptySet<String>(), filesWith("""android\.util\.Log|printStackTrace|println\("""))
     }
 
     @Test
     fun `清单里只有用得到的权限`() {
         val asked = Regex("""uses-permission android:name="android\.permission\.(\w+)""").findAll(File("src/main/AndroidManifest.xml").readText()).map { it.groupValues[1] }.toSet()
-        assertEquals(setOf("INTERNET", "POST_NOTIFICATIONS", "READ_MEDIA_IMAGES", "READ_MEDIA_VISUAL_USER_SELECTED", "READ_EXTERNAL_STORAGE", "CAMERA"), asked)
+        assertEquals(
+            setOf(
+                "INTERNET",
+                "POST_NOTIFICATIONS",
+                "READ_MEDIA_IMAGES",
+                "READ_MEDIA_VISUAL_USER_SELECTED",
+                "READ_EXTERNAL_STORAGE",
+                "CAMERA",
+                "RECORD_AUDIO",
+                "FOREGROUND_SERVICE",
+                "FOREGROUND_SERVICE_MEDIA_PROJECTION",
+            ),
+            asked,
+        )
     }
 }
