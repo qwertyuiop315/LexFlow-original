@@ -8,7 +8,7 @@
 .vision-kinds span { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 .45rem; padding: .5rem .8rem .6rem; border-radius: 1rem; background: rgba(255, 255, 255, .95); color: #0f1014; font-size: var(--t-sm); }
 .vision-kinds i, .vision-target-list i { width: .72rem; height: .72rem; border-radius: 50%; background: var(--k); } .vision-kinds [data-kind="object"] i, .vision-target-list i[data-kind="object"] { border-radius: .16rem; }
 .vision-kinds b { grid-column: 1 / -1; font-size: 1.5rem; font-weight: 620; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.vision-target-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; } .vision-target-head h2 { flex: none; font-size: max(1.3rem, 17px); }
+.vision-target-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; } .vision-targets .vision-target-head h2 { flex: none; font-size: max(1.3rem, 17px); }
 .vision-target-head .find { min-width: 0; flex: 0 1 10rem; min-height: max(2.2rem, 34px); background: var(--side-veil); } .vision-target-head .find > svg { margin-left: .8rem; color: inherit; } .vision-target-head .find input { padding-block: .2rem; color: inherit; } .vision-target-head .find input::placeholder { color: var(--side-soft); opacity: 1; }
 .vision-target-head .find:focus-within { background: #fff; color: #0f1014; } .vision-target-head .find:focus-within input::placeholder { color: #6b6f78; }
 .vision-target-list { flex: 1; min-height: 6rem; margin: 0 -.6rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--side-line) transparent; } .vision-target-list > p { padding: .3rem .6rem; }

@@ -4,6 +4,7 @@
 .page:not([data-state="idle"]) .board { grid-template-columns: minmax(0, 25rem) minmax(0, 1fr); align-items: start; }
 .intake { gap: 1.1rem; padding: 1.4rem 1.5rem 1.5rem; }
 .modes { align-self: flex-start; }
+.modes > button { padding-inline: 1.05rem; }
 .intake :global(.ev-drop) { flex: 1; min-height: 17rem; padding: 1.4rem 1.5rem; background: var(--sunk); box-shadow: none; }
 .art { width: min(11rem, 40%); height: auto; }
 .intake textarea.draft { min-height: 11rem; }

@@ -500,6 +500,6 @@ export default function SoftwareComparisonPage() {
         <em>{item.status === "confirmed" ? "已采纳" : item.decision === "rejected" ? "已驳回" : "待复核"}，词元相似度 {percent(item.report.metrics.similarity)}</em><small>证据 #{item.artifact_id}</small>
       </button>)}</div></section>}
     <SoftwareTools cases={cases} />
-    <details className={`ev-stage ${styles.bench}`}><summary>检测引擎评测</summary><BenchmarkPanel /></details>
+    <details className={`ev-stage ev-more ${styles.bench}`}><summary>检测引擎评测</summary><BenchmarkPanel /></details>
   </div>;
 }

@@ -27,7 +27,7 @@ export function EvidenceCards({ report, action, children }: { report: Explanatio
     <div className={styles.advice}><strong>复核建议</strong><p>{report.suggestion}</p></div>
     {action && <div className={styles.action}>{action}</div>}
     {children}
-    <details className={styles.version}><summary>解释版本 SHA-256</summary><code>{report.sha256}</code></details>
+    <details className={`ev-more ${styles.version}`}><summary>解释版本 SHA-256</summary><code>{report.sha256}</code></details>
   </section>;
 }
 

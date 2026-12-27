@@ -1,5 +1,6 @@
 /* 比较报告：左边色块给结论，右边按章节翻。 */
 .report { display: grid; grid-template-columns: minmax(0, 20.5rem) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.report > aside :global(.ev-facts) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sources { display: grid; gap: .6rem; padding-top: 1rem; border-top: 1px solid var(--side-line); }
 .sources li { display: grid; grid-template-columns: 2.8rem minmax(0, 1fr); }
 .sources small { display: block; color: var(--side-soft) !important; }

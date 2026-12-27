@@ -40,7 +40,7 @@
 .plan > small { padding-top: .5rem; color: var(--ink3); font-size: var(--t-sm); }
 .stages { margin: .3rem 0 .6rem; padding-left: 1.3rem; list-style: decimal; }
 
-.draft .editor, .paper { margin: .4rem 1.1rem 0; border: 0; border-radius: 1.1rem; background: var(--sunk); font: 400 max(1.08rem, 16px)/2 var(--serif); }
+.draft .editor, .paper { margin: .4rem 1.1rem 0; border: 0; border-radius: 1.1rem; background: var(--sunk); font: 400 max(1.06rem, 16px)/1.9 var(--sans); }
 .draft .editor { display: block; min-height: 32rem; height: 62svh; padding: 1.6rem 1.8rem; resize: vertical; transition: box-shadow .2s; }
 .draft .editor:focus-visible { outline: none; box-shadow: var(--focus); }
 .paper { max-height: 70svh; padding: 2.2rem 2.4rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -155,6 +155,7 @@ button.svc:not(:disabled) { background: var(--miss1); color: var(--miss2); }
   .mode.seg > button { padding-inline: .8rem; }
   .tab { padding-inline: .95rem; }
 }
+@media (max-width: 1170px) { .tab { padding-inline: .55rem; } }
 @media (min-width: 1241px) { .mode.seg svg { display: none; } }
 @media (max-width: 1080px) {
   :root { --px: 1.6rem; }
