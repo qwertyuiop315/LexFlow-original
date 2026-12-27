@@ -4,8 +4,10 @@ import shutil
 from PIL import Image
 
 from app.services import local_vision as module
+from tests.assets import VISION_WEIGHTS, needs_weights
 
 
+@needs_weights(*VISION_WEIGHTS)
 def test_real_detectors_load_from_unicode_directory(tmp_path, monkeypatch):
     directory = tmp_path / "中文模型路径"
     directory.mkdir()

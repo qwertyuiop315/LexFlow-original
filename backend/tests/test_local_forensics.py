@@ -2,7 +2,6 @@ from io import BytesIO
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
-from pathlib import Path
 import wave
 from zipfile import ZipFile
 
@@ -21,9 +20,23 @@ from app.database import Base, get_db
 from app.services import forensic_runs as runs
 from app.services.local_audio import AudioDetector, model_input, window_starts
 from app.services.local_vision import VisionError
+from tests.assets import (
+    AIGC_WEIGHTS,
+    PORTRAIT,
+    PUBLIC,
+    VISION_WEIGHTS,
+    VOICE_SAMPLE,
+    VOICE_WEIGHTS,
+    needs_media,
+    needs_weights,
+)
 
-ROOT = Path(__file__).resolve().parents[2]
-SAMPLE = ROOT / "frontend/public/open-source-forensics/multimodal-detector/DF_E_2000027.flac"
+SAMPLE = PUBLIC / VOICE_SAMPLE
+
+
+def needs_voice(test):
+    """要用真实语音样例和仿声检测权重。"""
+    return needs_media(VOICE_SAMPLE)(needs_weights(*VOICE_WEIGHTS)(test))
 
 
 def silence_wav(seconds=2):
@@ -70,6 +83,7 @@ def test_audio_window_contract_covers_tail_and_repeats_short_pcm():
     assert max(b - a for a, b in zip(starts, starts[1:])) <= 32300
 
 
+@needs_weights(*VOICE_WEIGHTS)
 def test_silence_is_excluded_without_fake_authenticity_score(client):
     response = client.post("/vision/forensics/runs", files={"file": ("静音.wav", silence_wav())}, data={"kind": "audio"})
     assert response.status_code == 201
@@ -80,6 +94,7 @@ def test_silence_is_excluded_without_fake_authenticity_score(client):
     assert all(item["score"] is None for item in result["segments"])
 
 
+@needs_voice
 def test_real_audio_inference_is_repeatable_and_server_retains_original(client):
     first, second = audio_run(client), audio_run(client)
     assert first["segments"][0]["score"] is not None
@@ -89,6 +104,7 @@ def test_real_audio_inference_is_repeatable_and_server_retains_original(client):
     assert client.get(f"/vision/forensics/runs/{first['id']}/original").content == SAMPLE.read_bytes()
 
 
+@needs_voice
 def test_immutable_result_review_append_export_checksums_and_archive(client):
     result = audio_run(client)
     for decision in ["needs_more", "confirmed"]:
@@ -115,6 +131,7 @@ def test_immutable_result_review_append_export_checksums_and_archive(client):
     assert client.post(f"/vision/forensics/runs/{result['id']}/archive", json={"case_id": 999, "purpose": "测试"}).status_code == 404
 
 
+@needs_voice
 def test_tampered_original_and_review_history_fail_closed(client):
     result = audio_run(client)
     directory = runs.run_dir(result["id"])
@@ -131,6 +148,7 @@ def test_tampered_original_and_review_history_fail_closed(client):
     assert client.get(f"/vision/forensics/runs/{result['id']}").status_code == 409
 
 
+@needs_voice
 def test_simultaneous_archives_return_one_evidence_artifact(client):
     result = audio_run(client)
     def submit(_):
@@ -142,6 +160,7 @@ def test_simultaneous_archives_return_one_evidence_artifact(client):
     assert len(set(ids)) == 1
 
 
+@needs_voice
 def test_restart_recovers_interrupted_work_without_promoting_a_conclusion(client):
     result = audio_run(client)
     directory = runs.run_dir(result["id"])
@@ -156,6 +175,7 @@ def test_restart_recovers_interrupted_work_without_promoting_a_conclusion(client
     assert client.post(f"/vision/forensics/runs/{result['id']}/archive", json={"case_id": 1, "purpose": "测试"}).status_code == 409
 
 
+@needs_voice
 def test_invalid_media_origin_ids_and_blank_reviews_are_rejected(client):
     assert client.get("/vision/forensics/runs/not-a-uuid").status_code == 422
     assert client.post("/vision/forensics/runs", files={"file": ("a.wav", b"#EXTM3U\nhttps://invalid.example/")}, data={"kind": "audio"}).status_code == 422
@@ -165,6 +185,7 @@ def test_invalid_media_origin_ids_and_blank_reviews_are_rejected(client):
     assert any(row["state"] == "failed" for row in client.get("/vision/forensics/runs?kind=audio").json())
 
 
+@needs_voice
 def test_background_api_acknowledges_saved_original_and_finishes_real_audio(client):
     response = client.post("/vision/forensics/runs", files={"file": ("DF_E_2000027.flac", SAMPLE.read_bytes())},
                            data={"kind": "audio", "background": "true"})
@@ -193,6 +214,7 @@ def test_audio_weight_tamper_and_concurrent_model_use_are_rejected():
         detector.lock.release()
 
 
+@needs_weights(*AIGC_WEIGHTS, *VISION_WEIGHTS)
 @pytest.mark.parametrize("engine", ["general", "community", "face"])
 def test_visual_server_pipeline_and_face_applicability(client, engine):
     buffer = BytesIO()
@@ -213,8 +235,10 @@ def test_visual_server_pipeline_and_face_applicability(client, engine):
     assert client.get(f"/vision/forensics/runs/{result['id']}/report?format=pdf").status_code == 200
 
 
+@needs_weights(*AIGC_WEIGHTS, *VISION_WEIGHTS)
+@needs_media(PORTRAIT)
 def test_face_locator_resizes_large_portraits_and_retains_mapped_crops(client):
-    path = ROOT / "frontend/public/aigc-benchmarks/hidf-c01276_c01230.jpg"
+    path = PUBLIC / PORTRAIT
     response = client.post("/vision/forensics/runs", files={"file": (path.name, path.read_bytes())}, data={"kind": "image", "engine": "face"})
     assert response.status_code == 201, response.text
     result = response.json()

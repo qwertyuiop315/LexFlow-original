@@ -11,6 +11,7 @@ from app.services.aigc_comparison import agreement_band, comparison_summary, ver
 from app.services.aigc_detector import detector
 from app.services.aigc_sampling import decode
 from app.services.local_vision import VisionError
+from tests.assets import AIGC_WEIGHTS, DRAMA_VIDEO, PUBLIC, needs_media, needs_weights
 
 
 @pytest.mark.parametrize("scores,expected", [({"general": .99, "community": .01}, "uncertain"),
@@ -29,6 +30,7 @@ def test_one_conflicting_sample_requires_review_even_with_a_high_primary_median(
     assert result["agreement_samples"] == 2
 
 
+@needs_weights(*AIGC_WEIGHTS)
 def test_job_reserves_slot_retains_original_and_persists_real_stages(tmp_path, monkeypatch):
     monkeypatch.setenv("UPLOAD_DIR", str(tmp_path))
     stream = BytesIO()
@@ -82,10 +84,10 @@ def test_progress_reader_sharing_violation_does_not_destroy_saved_result(tmp_pat
     assert len(attempts) == 2
 
 
+@needs_media(DRAMA_VIDEO)
 def test_fast_sampling_keeps_the_old_read_pipeline_pixels_and_timestamps():
     import cv2
-    root = Path(__file__).resolve().parents[2]
-    source = root / 'frontend/public/sample-videos/github-drama-screen-record.webm'
+    source = PUBLIC / DRAMA_VIDEO
     sampled = decode(str(source), 6)
     cap = cv2.VideoCapture(str(source), cv2.CAP_FFMPEG)
     expected = []

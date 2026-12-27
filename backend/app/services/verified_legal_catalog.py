@@ -5,6 +5,7 @@ import re
 
 from .ai_legal_workbench import DATA,catalog
 from .local_vision import VisionError
+from .source_snapshots import snapshot_digest
 
 
 class SourceText(HTMLParser):
@@ -19,9 +20,8 @@ class SourceText(HTMLParser):
 
 @lru_cache(maxsize=12)
 def source_articles(snapshot,sha256):
-    import hashlib
     payload=(DATA/"ai-law-sources"/snapshot).read_bytes()
-    if hashlib.sha256(payload).hexdigest()!=sha256:raise VisionError("法律来源快照校验失败",409)
+    if snapshot_digest(payload)!=sha256:raise VisionError("法律来源快照校验失败",409)
     parser=SourceText();parser.feed(payload.decode("utf-8"));text="\n".join(parser.parts)
     matches=list(re.finditer(r"(?m)^\s*(第[一二三四五六七八九十百千零〇]+条)",text))
     result={}

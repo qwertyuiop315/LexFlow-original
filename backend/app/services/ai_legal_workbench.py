@@ -10,6 +10,7 @@ from datetime import timezone
 
 from .forensic_runs import atomic_json, canonical, root_dir
 from .local_vision import VisionError
+from .source_snapshots import snapshot_is_intact
 from ..clock import utc_now
 
 DATA = Path(__file__).resolve().parents[1] / "data"
@@ -20,12 +21,12 @@ def catalog():
     for case in result["cases"]:
         for source in case["sources"]:
             path = DATA / "ai-law-sources" / source["snapshot"]
-            if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != source["sha256"]:
+            if not snapshot_is_intact(path, source["sha256"]):
                 raise VisionError("法律资料来源校验失败", 409)
     for law in result["laws"]:
         source = law["source"]
         path = DATA / "ai-law-sources" / source["snapshot"]
-        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != source["sha256"]:
+        if not snapshot_is_intact(path, source["sha256"]):
             raise VisionError("法律依据来源校验失败", 409)
     return result
 

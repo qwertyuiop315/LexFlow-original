@@ -11,6 +11,7 @@ from app.agents.document_parser import parse_document
 from app.services.document_files import prepare_upload
 from app.services.local_ocr import LocalOCR, MAX_PDF_PAGES, MODEL_DIR
 from app.services.local_vision import VisionError
+from tests.assets import OCR_WEIGHTS, needs_weights
 
 
 def test_image_upload_rejects_disguised_binary():
@@ -74,6 +75,7 @@ def test_real_ocr_image_and_scanned_pdf(printed_image, monkeypatch):
     assert scanned["parsed_json"]["pages"][0]["method"] == "ocr"
 
 
+@needs_weights(*OCR_WEIGHTS)
 def test_blank_scan_fails_without_fabricated_text(tmp_path, monkeypatch):
     monkeypatch.setenv("LEXFLOW_LOCAL_OCR", "true")
     path = tmp_path / "blank.pdf"
@@ -84,6 +86,7 @@ def test_blank_scan_fails_without_fabricated_text(tmp_path, monkeypatch):
         parse_document(path)
 
 
+@needs_weights(*OCR_WEIGHTS)
 def test_ocr_api_runs_real_model_and_checks_origin(printed_image, monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient

@@ -20,8 +20,9 @@ from app.services import video_comparison as comparison
 from app.services.aigc_sampling import sample_original
 from app.services.local_vision import VisionError
 from app.services.forensic_runs import read_json
+from tests.assets import MIRRORED_VIDEO,PUBLIC,ROCKET_VIDEO,needs_media
 
-PUBLIC=Path(__file__).resolve().parents[2]/"frontend/public"
+needs_videos=needs_media(ROCKET_VIDEO,MIRRORED_VIDEO)
 
 
 @pytest.fixture
@@ -41,6 +42,7 @@ def files(target):
     return [("source",("rocket.webm",source,"video/webm")),("suspects",("suspect.webm",suspect,"video/webm"))]
 
 
+@needs_videos
 @pytest.mark.parametrize("path",["open-source-forensics/videohash/rocket.webm","open-source-forensics/derived/rights-mirror-crop.webm"])
 def test_vfr_duration_uses_actual_monotone_timestamps(path):
     data=(PUBLIC/path).read_bytes();sampled=sample_original(data,6)
@@ -51,6 +53,7 @@ def test_vfr_duration_uses_actual_monotone_timestamps(path):
     assert sampled["original_sha256"]==hashlib.sha256(data).hexdigest()
 
 
+@needs_videos
 def test_real_mirror_correspondence_exports_archives_and_legal_report(client,tmp_path):
     client,db=client
     response=client.post("/vision/comparisons/runs",files=files("open-source-forensics/derived/rights-mirror-crop.webm"),data={"samples":"96"})
@@ -88,6 +91,7 @@ def test_real_mirror_correspondence_exports_archives_and_legal_report(client,tmp
     assert client.post("/legal-workbench/documents",json={"reference_case_id":"cn-shanghai-ai-face-copyright","template_id":"risk-analysis","comparison_run_id":run_id}).status_code==409
 
 
+@needs_videos
 def test_unrelated_content_has_no_corresponding_frames(client):
     client,db=client
     response=client.post("/vision/comparisons/runs",files=files("aigc-showcase/originals/cog-07.mp4"))

@@ -14,6 +14,7 @@ from app.api.ai_legal_workbench import router
 from app.database import Base, get_db
 from app.services import ai_legal_workbench as workbench
 from app.services.local_vision import VisionError
+from app.services.source_snapshots import snapshot_digest
 
 
 @pytest.fixture
@@ -38,7 +39,7 @@ def test_catalog_has_traceable_sources_and_no_fabricated_case_numbers(legal_clie
         assert set(case["law_ids"]) <= ids
         assert case["sources"] and all(source["sha256"] for source in case["sources"])
         for source in case["sources"]:
-            assert hashlib.sha256((workbench.DATA / "ai-law-sources" / source["snapshot"]).read_bytes()).hexdigest() == source["sha256"]
+            assert snapshot_digest((workbench.DATA / "ai-law-sources" / source["snapshot"]).read_bytes()) == source["sha256"]
         if case["sources"] == [source for source in case["sources"] if source["id"] == "analysis"]:
             assert case["case_number"] == ""
 
