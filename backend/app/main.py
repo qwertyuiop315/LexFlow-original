@@ -125,13 +125,15 @@ app.add_middleware(
 )
 
 
+def opens_without_token(request: Request) -> bool:
+    # 整个应用挂在 /api 下运行时，路径前面多一段，去掉再比。
+    path = request.url.path.removeprefix(request.scope.get("root_path", ""))
+    return path in PUBLIC_PATHS
+
+
 @app.middleware("http")
 async def enforce_workspace_access(request: Request, call_next):
-    if (
-        not configured_access_token()
-        or request.method == "OPTIONS"
-        or request.url.path in PUBLIC_PATHS
-    ):
+    if not configured_access_token() or request.method == "OPTIONS" or opens_without_token(request):
         return await call_next(request)
     if not access_token_matches(request.headers.get("X-LexFlow-Access")):
         return JSONResponse(
