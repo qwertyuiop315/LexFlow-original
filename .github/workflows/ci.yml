@@ -164,3 +164,64 @@ jobs:
         with:
           name: 模拟器 API ${{ matrix.api }}
           path: build/phone
+
+  handoff:
+    name: 手机和工作台联调
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      UV_FROZEN: "1"
+      # 后端和来源分析服务之间的口令，只在这一次任务里有用。
+      LEXFLOW_ORIGIN_KEY: desk-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/android
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: 打包手机应用
+        working-directory: android
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: 准备工作台
+        run: |
+          uv sync --no-dev --directory backend
+          uv venv --python 3.12 "$RUNNER_TEMP/origin"
+          uv pip install --python "$RUNNER_TEMP/origin" -r services/ai-origin/requirements.txt
+          cd frontend
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+      # 画面模型有几百兆，这里不装。海报里写明了是 AI 生成，来源分析服务读得出来。
+      - name: 启动来源分析服务
+        working-directory: services/ai-origin
+        run: |
+          mkdir -p ../../.local-tools/ai-origin/data
+          nohup "$RUNNER_TEMP/origin/bin/python" -m uvicorn main:app --port 8791 > "$RUNNER_TEMP/origin.log" 2>&1 &
+      - name: 允许使用硬件虚拟化
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disk-size: 8G
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            adb root && adb wait-for-device && adb shell 'setprop persist.sys.locale zh-CN; setprop ctl.restart zygote; sleep 5'
+            bash android/scripts/desk_check.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: 联调截图
+          path: frontend/test-results
+          if-no-files-found: ignore

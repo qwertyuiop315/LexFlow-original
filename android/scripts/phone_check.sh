@@ -11,30 +11,14 @@ runner="$app.test/$app.PhoneRunner"
 reports=/sdcard/Android/media/$app/report
 failed=0
 
-# 刚开机或刚换过系统语言时，系统服务会断一阵，这时安装和启动都会失败。连着三次都在，才算准备好。
-ready() {
-  local steady=0
-  for _ in $(seq 60); do
-    if [ "$(adb shell 'getprop sys.boot_completed; for s in package activity window input; do service check $s; done' | tr -d '\r' | grep -c '^1$\|: found$')" = 5 ]; then steady=$((steady + 1)); else steady=0; fi
-    [ "$steady" = 3 ] && return
-    sleep 5
-  done
-  echo '系统一直没有准备好'
-  exit 1
-}
+source "$(dirname "$0")/phone.sh"
 
-install() {
-  adb install -r --no-streaming "$1" || exit 1
-}
-
-adb wait-for-device
 ready
 adb uninstall "$app" >/dev/null 2>&1
 adb uninstall "$app.test" >/dev/null 2>&1
 
 # 正式包：冷启动十次取中位数，量内存。锁屏挡着时界面不会画出来，先解开。
-cpu=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
-install "$apk/release/app-$cpu-release.apk"
+install "$apk/release/app-$(cpu)-release.apk"
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 for _ in $(seq 10); do
@@ -46,7 +30,7 @@ adb shell dumpsys meminfo "$app" | tr -d '\r' > "$out/meminfo.txt"
 adb uninstall "$app"
 
 # 测试包：全部测试跑一遍，再放慢录一遍完整流程。
-install "$apk/debug/app-$cpu-debug.apk"
+install "$apk/debug/app-$(cpu)-debug.apk"
 install "$apk/androidTest/debug/app-debug-androidTest.apk"
 adb shell mkdir -p "$reports"
 adb shell am instrument -w -e additionalTestOutputDir "$reports" "$runner" | tr -d '\r' | tee "$out/tests.txt"

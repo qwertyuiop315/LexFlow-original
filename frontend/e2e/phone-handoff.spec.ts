@@ -6,8 +6,7 @@ import { scan } from "./qr";
 /**
  * 真的手机应用和真的工作台对着走一遍，中间没有替身。
  *
- * 先在手机或模拟器上装好调试包和测试包，再写明手机连得到的后端地址：
- * LEXFLOW_PHONE_SERVER=http://10.0.2.2:8000 pnpm test:e2e phone-handoff --project=desktop-chromium
+ * 用 bash android/scripts/desk_check.sh 来跑，它会装好应用，再写明手机连得到的后端地址。
  */
 const server = process.env.LEXFLOW_PHONE_SERVER;
 const APP = "com.lexflow.pocket";

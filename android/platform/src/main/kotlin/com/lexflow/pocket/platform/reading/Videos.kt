@@ -18,7 +18,7 @@ object Videos {
     /** 和电脑端一样，取出来的画面长边不超过这么多。 */
     private const val LONGEST_SIDE = 1280
 
-    /** 时长，读不出来为空。 */
+    /** 时长，读不出来为空。文件坏了时，旧系统说的是 0。 */
     fun seconds(context: Context, uri: Uri): Double? = runCatching { open(context, uri) { it.seconds() } }.getOrNull()
 
     /** 等间隔取 [count] 帧。第一帧取自开头：国家标准要求显式标识放在起始画面。 */
@@ -30,7 +30,7 @@ object Videos {
             }
         }.ifEmpty { throw UnreadableMedia(UNREADABLE) }
 
-    private fun MediaMetadataRetriever.seconds(): Double? = extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()?.let { it / 1000.0 }
+    private fun MediaMetadataRetriever.seconds(): Double? = extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()?.takeIf { it > 0 }?.let { it / 1000.0 }
 
     /** 安卓 11 起可以要原色的画面。以前的系统按时间取，只给 16 位色，模型的分数会跟着变。 */
     private fun MediaMetadataRetriever.frameAt(micros: Long): Bitmap? =

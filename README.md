@@ -65,6 +65,7 @@ pnpm dev
 | 网页 | `frontend/` | `pnpm lint && pnpm test && pnpm build` |
 | 手机端 | `android/` | `./gradlew :app:lintRelease test -x testReleaseUnitTest` |
 | 手机或模拟器上走完整流程 | `android/` | `bash scripts/phone_check.sh build/phone` |
+| 手机和工作台对着走一遍 | `android/` | `bash scripts/desk_check.sh` |
 
 要交匿名评审的源代码，用下面这条打包。它只装已经提交的文件，去掉提交历史和指向仓库账号的链接；包里还能认出作者就停下：
 

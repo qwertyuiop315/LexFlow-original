@@ -37,7 +37,7 @@ class HandoffOnPhoneTest : PhoneTest() {
         see("看完了")
         tap("看看该怎么办")
         tap("我的脸或声音被 AI 用了")
-        see("记下了")
+        see("你的脸或声音被拿去做什么了？")
         val phoneVerdict = matter().finding?.verdict
 
         // 用系统相机扫码，系统认得出是 LexFlow 的链接，直接打开应用。

@@ -23,18 +23,17 @@ class FlowOnPhoneTest : PhoneTest() {
     fun 脸被拿去卖货_从看依据到对方删掉() {
         val before = transferred()
 
-        // 12 月 1 日晚，同学发来一张用自己的脸卖面膜的海报。
+        // 12 月 1 日晚，同学发来一张用自己的脸卖水果的海报。
         at(1, 20, 15)
         shareFromChat("poster.jpg")
         see("看完了")
         see(Verdict.DECLARED.label)
         tap("看看该怎么办")
         tap("我的脸或声音被 AI 用了")
-        see("记下了")
+        see("你的脸或声音被拿去做什么了？")
         assertEquals(Verdict.DECLARED, matter().finding?.verdict)
 
         // 看这个结果在这件事里管什么用，写一条消息要求删掉。
-        tap("看下一步")
         tap("拿去卖东西、打广告")
         see("这个结果在这件事里管什么用")
         tap("办法")
@@ -80,14 +79,16 @@ class FlowOnPhoneTest : PhoneTest() {
     }
 
     /**
-     * 点快捷开关，在系统的同意窗口里点确定。各个版本的说法不同，确定按钮的编号一直没变。
+     * 拉下快捷设置点「看看这个」，在系统的同意窗口里点确定。各个版本的说法不同，确定按钮的编号一直没变。
      *
-     * 快捷开关刚加上时系统还没连上它，这时点了没有反应，所以没弹出窗口就再点一次。
+     * 系统要等面板拉下来才去连快捷开关，没连上时点了没有反应，所以没弹出窗口就再来一次。
      */
     private fun agreeToSample() {
         val tile = "${app.packageName}/com.lexflow.pocket.entry.CheckTile"
         listOf("remove-tile", "add-tile").forEach { device.executeShellCommand("cmd statusbar $it $tile") }
         repeat(TRIES) {
+            device.openQuickSettings()
+            SystemClock.sleep(SETTLE)
             device.executeShellCommand("cmd statusbar click-tile $tile")
             device.wait(Until.findObject(By.res("android:id/button1")), PATIENCE / TRIES)?.let { return it.click() }
         }
@@ -100,6 +101,7 @@ class FlowOnPhoneTest : PhoneTest() {
 
     private companion object {
         const val TRIES = 4
+        const val SETTLE = 2_000L
 
         /** 系统分享面板所在的包，安卓 14 起独立成一个应用。 */
         val SHARE_SHEET = Regex("""android|.*\.intentresolver""")

@@ -75,6 +75,12 @@ python backend/scripts/install_ocr_models.py
 bash scripts/phone_check.sh build/phone
 ```
 
+让手机和真的工作台对着走一遍：扫码、核对四位数、传原文件、复核、意见回到手机、两边都删掉。后端、网页的依赖和来源分析服务要先备好，写法见流水线里的「手机和工作台联调」：
+
+```bash
+bash scripts/desk_check.sh
+```
+
 测评和应用用同一份 `core`。先编译一次测评工具：
 
 ```bash
