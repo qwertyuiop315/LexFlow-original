@@ -21,6 +21,7 @@ onnxruntime = "1.23.2"
 robolectric = "4.16.1"
 roborazzi = "1.59.0"
 room = "2.8.4"
+sentenceModel = "1.25.0-beta35"
 serialization = "1.9.0"
 testExt = "1.3.0"
 testRunner = "1.7.0"
@@ -64,6 +65,7 @@ onnxruntime-jvm = { module = "com.microsoft.onnxruntime:onnxruntime", version.re
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
+sentence-model = { module = "dev.langchain4j:langchain4j-embeddings-bge-small-zh-v15-q", version.ref = "sentenceModel" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 
 [plugins]

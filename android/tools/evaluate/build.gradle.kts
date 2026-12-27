@@ -6,12 +6,15 @@ plugins {
 
 dependencies {
     implementation(project(":core:perception"))
+    implementation(project(":core:semantics"))
+    implementation(project(":core:matter"))
+    runtimeOnly(libs.sentence.model) { isTransitive = false }
     implementation(libs.onnxruntime.jvm)
     implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)
 }
 
 application {
-    mainClass = "com.lexflow.youju.evaluate.MainKt"
+    mainClass = "com.lexflow.zuoshu.evaluate.MainKt"
     applicationDefaultJvmArgs = listOf("-Dstdout.encoding=UTF-8", "-Dfile.encoding=UTF-8")
 }

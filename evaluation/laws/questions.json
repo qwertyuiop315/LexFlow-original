@@ -1,0 +1,553 @@
+{
+ "说明": "用大白话找法条的测评题。题目由开发者在看到检索结果之前写好；一半（dev）用来定参数，一半（test）只用来报告结果。relevant 为空的是无关问题，应当什么都找不到。",
+ "questions": [
+  {
+   "id": 1,
+   "split": "dev",
+   "question": "房子正常住旧了，房东能扣押金吗",
+   "relevant": [
+    "civil-710",
+    "civil-733",
+    "rental-10"
+   ]
+  },
+  {
+   "id": 2,
+   "split": "test",
+   "question": "合同里没写押金能扣什么，房东说扣就扣行吗",
+   "relevant": [
+    "rental-10"
+   ]
+  },
+  {
+   "id": 3,
+   "split": "dev",
+   "question": "中介说押金放他那里代管可以吗",
+   "relevant": [
+    "rental-25"
+   ]
+  },
+  {
+   "id": 4,
+   "split": "test",
+   "question": "房东把我东西扔出去逼我搬走",
+   "relevant": [
+    "rental-12"
+   ]
+  },
+  {
+   "id": 5,
+   "split": "dev",
+   "question": "没签合同，只是微信上说好的，算数吗",
+   "relevant": [
+    "civil-469"
+   ]
+  },
+  {
+   "id": 6,
+   "split": "test",
+   "question": "欠条上没写还款日期，什么时候能要",
+   "relevant": [
+    "civil-675",
+    "limitation-4"
+   ]
+  },
+  {
+   "id": 7,
+   "split": "dev",
+   "question": "借钱的时候没说利息，现在能要利息吗",
+   "relevant": [
+    "civil-680",
+    "lending-28"
+   ]
+  },
+  {
+   "id": 8,
+   "split": "test",
+   "question": "只有转账记录没有借条，能起诉吗",
+   "relevant": [
+    "lending-16",
+    "lending-2"
+   ]
+  },
+  {
+   "id": 9,
+   "split": "dev",
+   "question": "写了借条但钱一直没给我，算借到了吗",
+   "relevant": [
+    "civil-679"
+   ]
+  },
+  {
+   "id": 10,
+   "split": "test",
+   "question": "利息最高能收多少",
+   "relevant": [
+    "lending-25",
+    "civil-680"
+   ]
+  },
+  {
+   "id": 11,
+   "split": "dev",
+   "question": "钱借出去四年了，还能要回来吗",
+   "relevant": [
+    "civil-188",
+    "civil-195"
+   ]
+  },
+  {
+   "id": 12,
+   "split": "test",
+   "question": "我每个月都发微信催他，期限会重新算吗",
+   "relevant": [
+    "civil-195",
+    "limitation-8",
+    "arbrules-27"
+   ]
+  },
+  {
+   "id": 13,
+   "split": "dev",
+   "question": "他先还了我五百，是不是说明他认账",
+   "relevant": [
+    "limitation-14"
+   ]
+  },
+  {
+   "id": 14,
+   "split": "test",
+   "question": "学生兼职能按劳动合同法保护吗",
+   "relevant": [
+    "labor-7"
+   ]
+  },
+  {
+   "id": 15,
+   "split": "dev",
+   "question": "小时工工资多久结一次",
+   "relevant": [
+    "labor-72"
+   ]
+  },
+  {
+   "id": 16,
+   "split": "test",
+   "question": "单位拖着工资不发，劳动局能让他多赔吗",
+   "relevant": [
+    "labor-85"
+   ]
+  },
+  {
+   "id": 17,
+   "split": "dev",
+   "question": "活干完了老板说以后再结",
+   "relevant": [
+    "wagepay-8"
+   ]
+  },
+  {
+   "id": 18,
+   "split": "test",
+   "question": "离职的时候工资要一次结清吗",
+   "relevant": [
+    "wagepay-9"
+   ]
+  },
+  {
+   "id": 19,
+   "split": "dev",
+   "question": "我打碎了东西，老板从工资里扣行不行",
+   "relevant": [
+    "wagepay-16",
+    "wagepay-15"
+   ]
+  },
+  {
+   "id": 20,
+   "split": "test",
+   "question": "拿着工资欠条能直接去法院吗",
+   "relevant": [
+    "labordispute-15"
+   ]
+  },
+  {
+   "id": 21,
+   "split": "dev",
+   "question": "申请劳动仲裁有时间限制吗",
+   "relevant": [
+    "arbrules-26"
+   ]
+  },
+  {
+   "id": 22,
+   "split": "test",
+   "question": "仲裁要多久出结果",
+   "relevant": [
+    "arbrules-45"
+   ]
+  },
+  {
+   "id": 23,
+   "split": "dev",
+   "question": "考勤记录在公司手里，我拿不到怎么办",
+   "relevant": [
+    "arbrules-13"
+   ]
+  },
+  {
+   "id": 24,
+   "split": "test",
+   "question": "公司不发工资去哪里投诉",
+   "relevant": [
+    "supervision-13",
+    "supervision-9"
+   ]
+  },
+  {
+   "id": 25,
+   "split": "dev",
+   "question": "网上买的东西不喜欢能退吗",
+   "relevant": [
+    "consumer-25"
+   ]
+  },
+  {
+   "id": 26,
+   "split": "test",
+   "question": "商家说特价商品概不退换",
+   "relevant": [
+    "consumerreg-19",
+    "consumer-26",
+    "online-1"
+   ]
+  },
+  {
+   "id": 27,
+   "split": "dev",
+   "question": "拆开试过了，还能无理由退货吗",
+   "relevant": [
+    "return7-9",
+    "return7-7"
+   ]
+  },
+  {
+   "id": 28,
+   "split": "test",
+   "question": "七天无理由从哪天开始算",
+   "relevant": [
+    "return7-10"
+   ]
+  },
+  {
+   "id": 29,
+   "split": "dev",
+   "question": "卖家找不到人了，平台要负责吗",
+   "relevant": [
+    "consumer-44",
+    "return7-24"
+   ]
+  },
+  {
+   "id": 30,
+   "split": "test",
+   "question": "客服让我加微信私下转账，结果出问题了",
+   "relevant": [
+    "online-5"
+   ]
+  },
+  {
+   "id": 31,
+   "split": "dev",
+   "question": "二手平台上的个人卖家坑了我",
+   "relevant": [
+    "online-7"
+   ]
+  },
+  {
+   "id": 32,
+   "split": "test",
+   "question": "商家骗人能要求赔三倍吗",
+   "relevant": [
+    "consumer-55"
+   ]
+  },
+  {
+   "id": 33,
+   "split": "dev",
+   "question": "健身卡没用完能退多少",
+   "relevant": [
+    "prepaid-15",
+    "prepaid-18",
+    "prepaid-19",
+    "prepaid-22"
+   ]
+  },
+  {
+   "id": 34,
+   "split": "test",
+   "question": "刚办卡两天就后悔了",
+   "relevant": [
+    "prepaid-14"
+   ]
+  },
+  {
+   "id": 35,
+   "split": "dev",
+   "question": "店搬到很远的地方去了，卡能退吗",
+   "relevant": [
+    "prepaid-13"
+   ]
+  },
+  {
+   "id": 36,
+   "split": "test",
+   "question": "办卡打了折，退钱时却按原价扣课时费，对吗",
+   "relevant": [
+    "prepaid-18",
+    "prepaid-19"
+   ]
+  },
+  {
+   "id": 37,
+   "split": "dev",
+   "question": "不限次数的年卡，退钱怎么算",
+   "relevant": [
+    "prepaid-22"
+   ]
+  },
+  {
+   "id": 38,
+   "split": "test",
+   "question": "健身房关门跑路了",
+   "relevant": [
+    "prepaid-23"
+   ]
+  },
+  {
+   "id": 39,
+   "split": "dev",
+   "question": "我的卡能不能转给别人用",
+   "relevant": [
+    "prepaid-11",
+    "prepaid-9"
+   ]
+  },
+  {
+   "id": 40,
+   "split": "test",
+   "question": "商家说消费记录丢了，拿不出来",
+   "relevant": [
+    "prepaid-25"
+   ]
+  },
+  {
+   "id": 41,
+   "split": "dev",
+   "question": "聊天记录能当证据吗",
+   "relevant": [
+    "evidence-14",
+    "evidence-15"
+   ]
+  },
+  {
+   "id": 42,
+   "split": "test",
+   "question": "只剩截图，原来的手机已经换了",
+   "relevant": [
+    "evidence-15",
+    "evidence-90"
+   ]
+  },
+  {
+   "id": 43,
+   "split": "dev",
+   "question": "偷偷录的音能用吗",
+   "relevant": [
+    "cplint-106",
+    "evidence-15",
+    "evidence-90"
+   ]
+  },
+  {
+   "id": 44,
+   "split": "test",
+   "question": "起诉要交多少钱",
+   "relevant": [
+    "fees-13"
+   ]
+  },
+  {
+   "id": 45,
+   "split": "dev",
+   "question": "官司打赢了，诉讼费谁出",
+   "relevant": [
+    "fees-29"
+   ]
+  },
+  {
+   "id": 46,
+   "split": "test",
+   "question": "去法院要工资，得先交钱吗",
+   "relevant": [
+    "fees-20"
+   ]
+  },
+  {
+   "id": 47,
+   "split": "dev",
+   "question": "什么情况能申请支付令",
+   "relevant": [
+    "cplint-427",
+    "labor-30"
+   ]
+  },
+  {
+   "id": 48,
+   "split": "test",
+   "question": "对方收到支付令，说自己没钱怎么办",
+   "relevant": [
+    "cplint-436"
+   ]
+  },
+  {
+   "id": 49,
+   "split": "dev",
+   "question": "金额不大，能不能走快一点的程序",
+   "relevant": [
+    "cpl-165",
+    "cpl-168"
+   ]
+  },
+  {
+   "id": 50,
+   "split": "test",
+   "question": "调解好了，对方又反悔不给",
+   "relevant": [
+    "cplint-460",
+    "cpl-205"
+   ]
+  },
+  {
+   "id": 51,
+   "split": "dev",
+   "question": "租房的纠纷去哪个法院告",
+   "relevant": [
+    "cplint-28"
+   ]
+  },
+  {
+   "id": 52,
+   "split": "test",
+   "question": "网购的纠纷在哪里起诉",
+   "relevant": [
+    "cplint-20"
+   ]
+  },
+  {
+   "id": 53,
+   "split": "dev",
+   "question": "向市场监管投诉，多久有回复",
+   "relevant": [
+    "consumerreg-46"
+   ]
+  },
+  {
+   "id": 54,
+   "split": "test",
+   "question": "什么样的投诉不会受理",
+   "relevant": [
+    "complaint-16"
+   ]
+  },
+  {
+   "id": 55,
+   "split": "dev",
+   "question": "商家宣传时答应送的东西，现在不给了",
+   "relevant": [
+    "consumerreg-12"
+   ]
+  },
+  {
+   "id": 56,
+   "split": "test",
+   "question": "合同里写着最终解释权归商家",
+   "relevant": [
+    "online-1",
+    "consumer-26"
+   ]
+  },
+  {
+   "id": 57,
+   "split": "dev",
+   "question": "今天天气怎么样",
+   "relevant": []
+  },
+  {
+   "id": 58,
+   "split": "test",
+   "question": "推荐一部好看的电影",
+   "relevant": []
+  },
+  {
+   "id": 59,
+   "split": "dev",
+   "question": "红烧肉怎么做",
+   "relevant": []
+  },
+  {
+   "id": 60,
+   "split": "test",
+   "question": "明天早上七点叫我起床",
+   "relevant": []
+  },
+  {
+   "id": 61,
+   "split": "dev",
+   "question": "附近哪里有地铁站",
+   "relevant": []
+  },
+  {
+   "id": 62,
+   "split": "test",
+   "question": "帮我写一首关于春天的诗",
+   "relevant": []
+  },
+  {
+   "id": 63,
+   "split": "dev",
+   "question": "英语四级什么时候考",
+   "relevant": []
+  },
+  {
+   "id": 64,
+   "split": "test",
+   "question": "手机没电了怎么办",
+   "relevant": []
+  },
+  {
+   "id": 65,
+   "split": "dev",
+   "question": "怎么减肥最快",
+   "relevant": []
+  },
+  {
+   "id": 66,
+   "split": "test",
+   "question": "周末去哪里玩比较好",
+   "relevant": []
+  },
+  {
+   "id": 67,
+   "split": "dev",
+   "question": "猫一天要喂几次",
+   "relevant": []
+  },
+  {
+   "id": 68,
+   "split": "test",
+   "question": "这道数学题怎么解",
+   "relevant": []
+  }
+ ]
+}
