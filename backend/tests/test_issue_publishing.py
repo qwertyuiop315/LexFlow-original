@@ -296,6 +296,34 @@ def test_issue_status_only_takes_the_values_in_use(
     assert issue.status == (status if accepted else "人工确认")
 
 
+def test_changing_the_title_keeps_what_was_not_submitted(db: Session) -> None:
+    case = add_case(db)
+    issue = add_issue(db, case, fact_version=case.fact_version)
+    issue.importance = "高"
+    issue.issue_type = "合同效力"
+    issue.analysis_hint = "先看有没有书面约定"
+    issue.elements_json = json.dumps(["意思表示真实"], ensure_ascii=False)
+    issue.related_facts = json.dumps(["双方签过补充协议"], ensure_ascii=False)
+    db.commit()
+    before = (issue.importance, issue.issue_type, issue.analysis_hint, issue.elements_json)
+
+    issues_api.update_issue(
+        issue.id,
+        schemas.IssueUpdate(title="律师修改后的争点", description="补充说明", reason="改标题"),
+        db,
+    )
+    db.refresh(issue)
+
+    assert (issue.title, issue.description) == ("律师修改后的争点", "补充说明")
+    assert (
+        issue.importance,
+        issue.issue_type,
+        issue.analysis_hint,
+        issue.elements_json,
+    ) == before
+    assert json.loads(issue.related_facts) == ["双方签过补充协议"]
+
+
 def test_single_issue_confirmation_does_not_advance_version(db: Session) -> None:
     case = add_case(db)
     issue = add_issue(db, case, status="AI建议", fact_version=case.fact_version)

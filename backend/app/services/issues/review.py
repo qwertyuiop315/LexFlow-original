@@ -67,19 +67,20 @@ def add_issue(db: Session, case: models.Case, payload: schemas.IssueCreate) -> m
 def update_issue(
     db: Session, case: models.Case, issue: models.CaseIssue, payload: schemas.IssueUpdate
 ) -> models.CaseIssue:
+    """只改提交了的字段，没提交的保持原样；改过就算人工确认，除非另外写明状态。"""
     original = f"{issue.title}\n{issue.description}"
-    issue.title = payload.title
-    issue.description = payload.description
-    issue.analysis_hint = payload.analysis_hint
-    issue.status = payload.status
-    issue.importance = payload.importance
-    issue.issue_type = payload.issue_type or issue.issue_type or "一般法律争点"
-    if payload.elements:
-        issue.elements_json = to_json(payload.elements)
-    if payload.burden_of_proof:
-        issue.burden_of_proof_json = to_json(payload.burden_of_proof)
-    issue.related_facts = to_json(payload.related_facts)
-    issue.related_fact_ids = to_json(validate_related_fact_ids(case, payload.related_fact_ids, db))
+    changes = payload.model_dump(exclude_unset=True, exclude={"reason"})
+    changes["status"] = payload.status
+    if "related_fact_ids" in changes:
+        changes["related_fact_ids"] = validate_related_fact_ids(case, payload.related_fact_ids, db)
+    for field, column in (
+        ("elements", "elements_json"),
+        ("burden_of_proof", "burden_of_proof_json"),
+    ):
+        if field in changes:
+            changes[column] = changes.pop(field)
+    for field, value in changes.items():
+        setattr(issue, field, to_json(value) if isinstance(value, list) else value)
     record_human_trace(
         db,
         case_id=issue.case_id,
