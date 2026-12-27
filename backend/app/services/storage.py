@@ -136,7 +136,10 @@ class LocalStorageService(StorageService):
 
     def delete(self, key: str) -> None:
         target = self._path_for(key)
-        target.unlink(missing_ok=True)
+        try:
+            target.unlink(missing_ok=True)
+        except OSError as exc:
+            raise StorageError("本地文件删除失败") from exc
         parent = target.parent
         while parent != self.root:
             try:

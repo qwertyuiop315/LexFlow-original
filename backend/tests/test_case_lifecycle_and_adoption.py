@@ -14,6 +14,7 @@ from app.api import cases as cases_api
 from app.api import facts as facts_api
 from app.api import issues as issues_api
 from app.database import get_db
+from app.services import document_intake
 from app.services import documents as document_service
 from app.services.cases import intake
 from app.services.facts import publishing as fact_publishing
@@ -354,6 +355,43 @@ def test_permanent_delete_removes_stored_case_files(
         assert not storage.exists(key)
     finally:
         db.close()
+
+
+def test_permanent_delete_also_removes_files_left_by_deleted_documents(
+    client: TestClient, tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class Undeletable(LocalStorageService):
+        def delete(self, key):
+            raise StorageError("模拟删除失败")
+
+    root = tmp_path / "objects"
+    storages = {"current": LocalStorageService(root)}
+    for module in (document_service, document_intake):
+        monkeypatch.setattr(
+            module, "get_storage_service", lambda _provider=None: storages["current"]
+        )
+    created = call(
+        client, "POST", "/cases", json={"title": "残留原件", "claimant": "甲", "employer": "乙"}
+    )
+    case_path = f"/cases/{created['id']}"
+    document = call(
+        client,
+        "POST",
+        f"{case_path}/documents/upload",
+        files={"file": ("说明.txt", "虚构材料".encode(), "text/plain")},
+    )
+    storages["current"] = Undeletable(root)
+    call(client, "DELETE", f"{case_path}/documents/{document['id']}")
+    call(client, "DELETE", case_path)
+    confirmation = {"confirmation_title": "残留原件", "operation_id": "purge-leftover"}
+
+    blocked = client.request("DELETE", f"{case_path}/permanent", json=confirmation)
+    assert blocked.status_code == 503
+    assert [item["id"] for item in call(client, "GET", "/cases/trash")] == [created["id"]]
+
+    storages["current"] = LocalStorageService(root)
+    call(client, "DELETE", f"{case_path}/permanent", json=confirmation)
+    assert not any(path.is_file() for path in root.rglob("*"))
 
 
 def test_adopt_issues_confirms_and_publishes_once() -> None:

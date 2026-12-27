@@ -182,27 +182,85 @@ def test_parse_failure_keeps_original_object(db_session, tmp_path: Path, monkeyp
     assert storage.exists(document.storage_key)
 
 
-def test_delete_failure_keeps_database_record(db_session, tmp_path: Path, monkeypatch):
-    class FailingDeleteStorage(LocalStorageService):
-        provider_name = "local"
+class UndeletableStorage(LocalStorageService):
+    def delete(self, key):
+        raise StorageError("simulated delete failure")
 
-        def delete(self, key):
-            raise StorageError("simulated delete failure")
 
+def use_storage(monkeypatch: pytest.MonkeyPatch, storage: LocalStorageService) -> None:
+    monkeypatch.setattr(document_service, "get_storage_service", lambda provider=None: storage)
+
+
+def event_types(db, case_id: int) -> list[str]:
+    events = db.query(WorkflowEvent).filter_by(case_id=case_id).order_by(WorkflowEvent.id)
+    return [event.event_type for event in events]
+
+
+def test_original_file_survives_when_recording_the_deletion_fails(
+    db_session, tmp_path: Path, monkeypatch
+):
+    db, case = db_session
+    storage = LocalStorageService(tmp_path / "objects")
+    document = persist_prepared_document(db, case.id, make_prepared(), storage)
+    use_storage(monkeypatch, storage)
+
+    def fail_trace(*_args, **_kwargs):
+        raise RuntimeError("simulated trace failure")
+
+    monkeypatch.setattr(document_service, "record_human_trace", fail_trace)
+    with pytest.raises(RuntimeError, match="simulated trace failure"):
+        delete_document(case.id, document.id, db)
+
+    assert db.query(Document).filter_by(id=document.id).one_or_none() is not None
+    assert storage.exists(document.storage_key)
+
+
+def test_failed_file_delete_is_recorded_and_retried_by_the_next_delete(
+    db_session, tmp_path: Path, monkeypatch
+):
     db, case = db_session
     root = tmp_path / "objects"
     storage = LocalStorageService(root)
-    document = persist_prepared_document(db, case.id, make_prepared(), storage)
-    failing_storage = FailingDeleteStorage(root)
-    monkeypatch.setattr(
-        document_service, "get_storage_service", lambda provider=None: failing_storage
-    )
+    first = persist_prepared_document(db, case.id, make_prepared(b"first"), storage)
+    second = persist_prepared_document(db, case.id, make_prepared(b"second"), storage)
+    first_key, second_key = first.storage_key, second.storage_key
 
-    with pytest.raises(HTTPException) as exc:
-        delete_document(case.id, document.id, db)
-    assert exc.value.status_code == 503
-    assert db.query(Document).filter(Document.id == document.id).one_or_none() is not None
-    assert storage.exists(document.storage_key)
+    use_storage(monkeypatch, UndeletableStorage(root))
+    assert delete_document(case.id, first.id, db) == {"ok": True}
+    assert [item.id for item in db.query(Document)] == [second.id]
+    assert storage.exists(first_key)
+    assert event_types(db, case.id)[-2:] == ["document_deleted", "document_file_delete_failed"]
+
+    use_storage(monkeypatch, storage)
+    delete_document(case.id, second.id, db)
+    assert not storage.exists(first_key)
+    assert not storage.exists(second_key)
+
+
+def test_retry_keeps_a_file_that_was_uploaded_again(db_session, tmp_path: Path, monkeypatch):
+    db, case = db_session
+    root = tmp_path / "objects"
+    storage = LocalStorageService(root)
+    original = persist_prepared_document(db, case.id, make_prepared(b"same"), storage)
+    original_key = original.storage_key
+    use_storage(monkeypatch, UndeletableStorage(root))
+    delete_document(case.id, original.id, db)
+
+    # SQLite 会重用编号，再传同一份文件就回到同一个存储位置。
+    uploaded_again = persist_prepared_document(db, case.id, make_prepared(b"same"), storage)
+    assert uploaded_again.storage_key == original_key
+    other = persist_prepared_document(db, case.id, make_prepared(b"other"), storage)
+    use_storage(monkeypatch, storage)
+    delete_document(case.id, other.id, db)
+
+    assert storage.exists(uploaded_again.storage_key)
+
+
+def test_local_delete_failure_is_reported_as_storage_error(tmp_path: Path):
+    storage = LocalStorageService(tmp_path / "objects")
+    (storage.root / "cases/1/occupied").mkdir(parents=True)
+    with pytest.raises(StorageError):
+        storage.delete("cases/1/occupied")
 
 
 def test_legacy_local_document_remains_readable_without_fake_download(db_session):

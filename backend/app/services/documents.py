@@ -1,19 +1,21 @@
-"""案件材料：列出、取回与删除原件；删除失败时恢复原件，避免记录与文件对不上。"""
+"""案件材料：列出、取回与删除；原件最后才删，没删成的可以再试。"""
 
 from __future__ import annotations
 
-from pathlib import Path
+import logging
 from typing import BinaryIO
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from .. import models
-from ..utils import log_event
+from ..utils import from_json, log_event
 from .decision_traces import record_human_trace
 from .material_scope import is_derived_document
 from .storage import StorageError, StorageService, get_storage_service
 from .versioning import advance_material_version
+
+logger = logging.getLogger(__name__)
 
 
 def list_documents(db: Session, case_id: int) -> list[models.Document]:
@@ -69,38 +71,23 @@ def delete_document(
         raise HTTPException(status_code=404, detail="未找到材料")
     filename = document.original_filename or document.filename
     derived = is_derived_document(document)
-    storage = None
-    backup_path: Path | None = None
+    details = {"filename": filename}
     if document.storage_key and document.storage_provider not in {"legacy_local", "inline_text"}:
-        storage = document_storage(document)
-        try:
-            backup_path = storage.download_to_temp(
-                document.storage_key,
-                suffix=f".{document.file_type}",
-            )
-            storage.delete(document.storage_key)
-        except StorageError as exc:
-            if backup_path:
-                try:
-                    with backup_path.open("rb") as source:
-                        storage.put(document.storage_key, source, document.mime_type)
-                except StorageError:
-                    pass
-                backup_path.unlink(missing_ok=True)
-            raise HTTPException(status_code=503, detail="原始文件删除失败，材料记录未删除") from exc
-    record_human_trace(
-        db,
-        case_id=case_id,
-        action="删除材料",
-        object_type="材料",
-        object_id=document.id,
-        ai_suggestion="无 AI 原始建议",
-        human_revision=filename,
-        reason="人工删除案件材料及其原始文件",
-        tags=["材料", "删除"],
-    )
-    db.delete(document)
+        details["storage_provider"] = document.storage_provider
+        details["storage_key"] = document.storage_key
     try:
+        record_human_trace(
+            db,
+            case_id=case_id,
+            action="删除材料",
+            object_type="材料",
+            object_id=document.id,
+            ai_suggestion="无 AI 原始建议",
+            human_revision=filename,
+            reason="人工删除案件材料及其原始文件",
+            tags=["材料", "删除"],
+        )
+        db.delete(document)
         db.flush()
         if not derived:
             advance_material_version(
@@ -110,17 +97,57 @@ def delete_document(
                 source="document_delete",
                 operation_id=operation_id,
             )
-        log_event(db, case_id, "document_deleted", f"已删除材料：{filename}")
+        log_event(db, case_id, "document_deleted", f"已删除材料：{filename}", details)
         db.commit()
     except Exception:
         db.rollback()
-        if storage and backup_path and document.storage_key:
-            try:
-                with backup_path.open("rb") as source:
-                    storage.put(document.storage_key, source, document.mime_type)
-            except StorageError:
-                pass
         raise
-    finally:
-        if backup_path:
-            backup_path.unlink(missing_ok=True)
+    delete_leftover_originals(db, case_id)
+
+
+def delete_leftover_originals(db: Session, case_id: int) -> bool:
+    """删掉本案已删除材料的原件，返回是否全部删完。
+
+    原件不在数据库的事务里，所以等材料的删除提交以后才动它；没删成的留在事件里，
+    下次在本案删除材料，或永久删除案件时再试。
+    """
+    leftovers: dict[tuple[str, str], dict] = {}
+    events = (
+        db.query(models.WorkflowEvent)
+        .filter(
+            models.WorkflowEvent.case_id == case_id,
+            models.WorkflowEvent.event_type.in_(["document_deleted", "document_file_deleted"]),
+        )
+        .order_by(models.WorkflowEvent.id)
+    )
+    for event in events:
+        details = from_json(event.payload_json, {})
+        if "storage_key" not in details:
+            continue
+        original = (details["storage_provider"], details["storage_key"])
+        if event.event_type == "document_deleted":
+            leftovers[original] = details
+        else:
+            leftovers.pop(original, None)
+
+    # 数据库可能重用材料编号，再传同一份文件会回到同一个位置，那是新材料的原件。
+    for provider, key in db.query(
+        models.Document.storage_provider, models.Document.storage_key
+    ).filter(models.Document.case_id == case_id):
+        leftovers.pop((provider, key), None)
+
+    all_deleted = True
+    for (provider, key), details in leftovers.items():
+        try:
+            get_storage_service(provider).delete(key)
+        except StorageError:
+            logger.warning("Original file could not be deleted case_id=%s", case_id, exc_info=True)
+            all_deleted = False
+            event_type = "document_file_delete_failed"
+            message = "原始文件暂时没能删掉，下次在本案删除材料时会再试"
+        else:
+            event_type = "document_file_deleted"
+            message = "原始文件已删除"
+        log_event(db, case_id, event_type, f"{message}：{details['filename']}", details)
+    db.commit()
+    return all_deleted
