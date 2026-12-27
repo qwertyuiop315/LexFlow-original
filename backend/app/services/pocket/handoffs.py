@@ -99,6 +99,13 @@ def status(db: Session, session: str, token: str) -> HandoffStatus:
 
 def add_advice(db: Session, session: str, token: str, sealed: Sealed) -> int:
     """追加一条意见，返回一共送回了几条。"""
+    # 先占住这次移交，再看它还在不在：另一方正好来结束，这一条也不会漏删；两条一起到，先后也不会乱。
+    # SQLite 没有 FOR UPDATE，所以用一次不改内容的写入来占。
+    db.execute(
+        update(PocketHandoff)
+        .where(PocketHandoff.session == session)
+        .values(expires_at=PocketHandoff.expires_at)
+    )
     handoff = _find_live(db, session, token, "desktop")
     if not handoff.ciphertext:
         raise HTTPException(409, "手机还没有把材料交过来，现在不能送意见。")
@@ -132,13 +139,14 @@ def close(db: Session, session: str, token: str) -> None:
 def clear_expired(db: Session) -> None:
     """删掉到期移交的全部密文。没等到手机的整条删掉；配上过的留下空壳，再按 SHELL_TIME 删。"""
     now = utc_now()
-    expired = select(PocketHandoff.session).where(PocketHandoff.expires_at <= now)
-    db.execute(delete(PocketAdvice).where(PocketAdvice.session.in_(expired)))
+    # 先清移交，再删意见：有一条意见正在送的话，会等它送完再一起删。
     db.execute(
         update(PocketHandoff)
         .where(PocketHandoff.expires_at <= now, PocketHandoff.ciphertext.is_not(None))
         .values(phone_key=None, nonce=None, ciphertext=None)
     )
+    expired = select(PocketHandoff.session).where(PocketHandoff.expires_at <= now)
+    db.execute(delete(PocketAdvice).where(PocketAdvice.session.in_(expired)))
     never_paired = PocketHandoff.phone_token_hash.is_(None)
     shell_is_old = PocketHandoff.expires_at <= now - SHELL_TIME
     db.execute(

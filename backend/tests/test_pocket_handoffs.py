@@ -6,6 +6,7 @@ import base64
 import logging
 import os
 import re
+import threading
 import time
 import traceback
 from collections.abc import Awaitable, Callable
@@ -195,6 +196,27 @@ def test_either_side_can_end_it(side: str) -> None:
     late = client.post(f"{handoff.url}/advice", json=sealed(), headers=handoff.desktop)
     assert late.status_code == 404
     assert handoff.deliver().status_code == 404
+
+
+def test_ending_also_deletes_advice_that_is_still_being_sent(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    handoff = Handoff()
+    handoff.deliver()
+    count = handoffs._count_advice
+    ending = threading.Thread(
+        target=client.delete, args=[handoff.url], kwargs={"headers": handoff.phone}
+    )
+
+    def end_meanwhile(*args: object) -> int:
+        ending.start()
+        ending.join(timeout=0.5)  # 结束的一方要等这一条送完，所以半秒到了还没办成
+        return count(*args)
+
+    monkeypatch.setattr(handoffs, "_count_advice", end_meanwhile)
+    client.post(f"{handoff.url}/advice", json=sealed(), headers=handoff.desktop)
+    ending.join()
+    assert handoff.stored()[1] == 0
 
 
 # ---- 令牌 ----
