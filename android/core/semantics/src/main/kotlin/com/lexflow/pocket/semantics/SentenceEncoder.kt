@@ -62,10 +62,15 @@ class MeaningLikeness(private val encoder: SentenceEncoder) : Likeness {
         return sum.coerceIn(0f, 1f)
     }
 
+    override fun answers(question: String, passage: String): Float = between(ASKING + question, passage)
+
     @Synchronized
     private fun vector(text: String): FloatArray = vectors.getOrPut(text) { encoder.encode(text) }
 
     private companion object {
         const val REMEMBERED = 1000
+
+        /** 这个模型训练时，拿来找资料的提问前面都加了这句话。 */
+        const val ASKING = "为这个句子生成表示以用于检索相关文章："
     }
 }

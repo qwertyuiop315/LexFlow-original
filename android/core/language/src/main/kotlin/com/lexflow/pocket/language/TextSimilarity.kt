@@ -6,17 +6,18 @@ import kotlin.math.min
 /** 两段文字有多接近，0 到 1。可以按字面比，也可以按意思比。 */
 fun interface Likeness {
     fun between(first: String, second: String): Float
+
+    /** [passage] 能不能回答 [question]。提问和条文的说法差得远，有的模型要先告诉它这是在提问。 */
+    fun answers(question: String, passage: String): Float = between(question, passage)
 }
 
 /** 按共同出现的双字组合比较。句向量模型没有就绪时用它顶上。 */
 object SurfaceLikeness : Likeness {
     override fun between(first: String, second: String): Float {
-        val a = pairs(first)
-        val b = pairs(second)
+        val a = TextSimilarity.pairs(first)
+        val b = TextSimilarity.pairs(second)
         return if (a.isEmpty() || b.isEmpty()) 0f else a.intersect(b).size.toFloat() / minOf(a.size, b.size)
     }
-
-    private fun pairs(text: String): Set<String> = TextSimilarity.normalized(text).windowed(2).toSet()
 }
 
 /** 比较两段文字的写法有多像。多图拼接、去重和测评都用它。 */
@@ -25,6 +26,9 @@ object TextSimilarity {
 
     /** 统一全角半角，去掉空白和标点，只比实质内容。 */
     fun normalized(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFKC).replace(IGNORED, "").lowercase()
+
+    /** 挨着的两个字作为一组，不用分词就能比用词。 */
+    fun pairs(text: String): Set<String> = normalized(text).windowed(2).toSet()
 
     /** 从 [a] 变成 [b] 至少要增删改几个字。 */
     fun editDistance(a: String, b: String): Int {

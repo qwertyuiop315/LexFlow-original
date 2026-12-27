@@ -69,6 +69,6 @@ class LawBenchmark(knowledge: File, private val verbose: Boolean) {
     private companion object {
         val JSON = Json { ignoreUnknownKeys = true }
         const val DEPTH = 20
-        val SHARES = listOf("只看字面" to 0f, "意思 50%" to 0.5f, "意思 70%" to 0.7f, "意思 85%" to 0.85f, "只看意思" to 1f)
+        val SHARES = listOf("只看字面" to 0f, "意思 50%" to 0.5f, "意思 70%" to 0.7f, "意思 90%" to 0.9f, "只看意思" to 1f)
     }
 }

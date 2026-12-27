@@ -53,7 +53,7 @@ class PagesTest : ScreenTest() {
     fun `深色模式`() = walk("dark")
 
     @Test
-    @Config(qualifiers = "w320dp-h640dp")
+    @Config(qualifiers = "w320dp-h640dp-xhdpi")
     fun `小屏手机也放得下`() = walk("small")
 
     @Test
