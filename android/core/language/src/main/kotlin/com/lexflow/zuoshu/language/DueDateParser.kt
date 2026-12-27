@@ -10,8 +10,11 @@ import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 
-/** 文字里的一处时间说法。[due] 为空表示说了时间但换算不出日期，如「尽快」「退租后 7 天内」。 */
-data class TimeMention(val span: TextSpan, val phrase: String, val due: DueDate?, val reason: String)
+/**
+ * 文字里的一处时间说法。[due] 为空表示说了时间但换算不出日期，如「尽快」「退租后 7 天内」。
+ * 后一种说清了多久，只是不知道从哪天算起，[bounded] 为真。
+ */
+data class TimeMention(val span: TextSpan, val phrase: String, val due: DueDate?, val reason: String, val bounded: Boolean = due != null)
 
 /**
  * 把口语里的时间说法换算成日期。
@@ -24,7 +27,7 @@ object DueDateParser {
     private const val WEEK = "(?:周|星期|礼拜)"
     private const val BEFORE = "(?:之前|以前|前)?"
 
-    private data class Outcome(val date: LocalDate?, val certainty: Certainty, val reason: String)
+    private data class Outcome(val date: LocalDate?, val certainty: Certainty, val reason: String, val bounded: Boolean = date != null)
 
     private class Rule(pattern: String, val resolve: (MatchResult, LocalDate) -> Outcome?) {
         val regex = Regex(pattern)
@@ -40,7 +43,7 @@ object DueDateParser {
         listOf(
             // 依赖其他事件：先于「N 天内」匹配，避免把起点错当成说话当天。
             Rule("""[\u4e00-\u9fa5]{1,6}(?:后|之后|以后)的?$N(?:-$N)?(?:天|个工作日|小时)(?:之内|以内|内)?""") { m, _ ->
-                if (m.value.startsWith("今") || m.value.startsWith("明")) null else unknown("从「${m.value.substringBefore("后")}」那天起算，起点还不知道")
+                if (m.value.startsWith("今") || m.value.startsWith("明")) null else unknown("从「${m.value.substringBefore("后")}」那天起算，起点还不知道").copy(bounded = true)
             },
             Rule("""(20\d{2})\s*[年./-]\s*(\d{1,2})\s*[月./-]\s*(\d{1,2})\s*[日号]?$BEFORE""") { m, _ ->
                 date(m.int(1), m.int(2), m.int(3))?.let { exact(it, "写明了日期") }
@@ -136,7 +139,7 @@ object DueDateParser {
                 val outcome = if (found.none { it.span.overlaps(span) }) rule.resolve(match, saidOn) else null
                 if (outcome != null) {
                     val due = outcome.date?.let { DueDate(it, match.value, outcome.certainty, outcome.reason) }
-                    found += TimeMention(span, match.value, due, outcome.reason)
+                    found += TimeMention(span, match.value, due, outcome.reason, outcome.bounded)
                 }
             }
         }

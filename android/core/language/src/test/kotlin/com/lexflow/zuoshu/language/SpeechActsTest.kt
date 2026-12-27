@@ -53,9 +53,45 @@ class SpeechActsTest {
     }
 
     @Test
+    fun `提醒对方以前答应过，不算自己答应`() {
+        listOf("说好周五前退的，麻烦您看一下", "不是说好月底结清吗", "上次说的是15号发工资", "说好的押金呢").forEach { assertEquals(it, DEMAND, judge(it, ME).act) }
+        assertEquals("自己定的事还是自己的", PROMISE, judge("我说好了周五把钥匙给你送过去", ME).act)
+    }
+
+    @Test
+    fun `有前提的答应，和只提条件不给话，分得开`() {
+        check(PROMISE, "你先把钥匙还回来，验完房一分不少打给你", "你把钥匙寄回来我就退你", "房子没问题就退", "你先别急，验收完再给你转过去")
+        check(DEMAND, "你先把钥匙还回来", "你把发票寄给我")
+        assertEquals("后半句是拒绝", REFUSE, judge("你先把钥匙还回来，押金不会退给你的").act)
+    }
+
+    @Test
+    fun `没给准日子的场面话算拖延`() {
+        check(DELAY, "这事得看上面怎么定", "我也不知道什么时候能批下来", "最近店里效益不行，大家都体谅一下", "再给我几天时间", "我正在想办法凑钱")
+        check(DELAY, "您的心情我们理解，稍后会有专员跟进", "已经帮您反馈给财务了", "这边给您登记了，请耐心等待")
+        check(PROMISE, "已经给您登记了，明天给您退款", "退款会原路返回，3个工作日内到账")
+    }
+
+    @Test
+    fun `「不」字不一定是拒绝`() {
+        check(PROMISE, "不过周五肯定退给你", "一分不少给你结清")
+        check(REFUSE, "不给退", "这个不能退的", "不可能退给你", "押金不会退给你的", "周五来也不会给你退的")
+        check(DELAY, "周五前退不了", "这个月发不了，下个月再说")
+        check(PROMISE, "周五前押金能退，清洁费不退", "我又不是不给你，月底就转")
+    }
+
+    @Test
     fun `只回了一个日期时，看它在回答什么`() {
         assertEquals(PROMISE, judge("周五", OTHER, previous = "那什么时候能给我").act)
         assertTrue(judge("周五", OTHER, previous = "今天周几来着").act != PROMISE)
+    }
+
+    @Test
+    fun `起点未知的期限也是期限，不用句向量就能认出来`() {
+        listOf("亲，收到退货后48小时内给您退款259元哦", "交房后7天内退押金", "活动结束后三个工作日内给你结工资").map { it to judge(it) }.forEach { (text, judged) ->
+            assertEquals(text, PROMISE, judged.act)
+            assertTrue("$text ${judged.confidence}", judged.confidence >= 0.4f)
+        }
     }
 
     @Test
