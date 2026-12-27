@@ -16,6 +16,9 @@ import kotlinx.serialization.json.Json
 
 private val PRETTY = Json { prettyPrint = true }
 
+/** 鉴别和听写用的权重，就是随安装包发布的那几份。 */
+private val OWN_WEIGHTS = Weights(File("android/platform/models"))
+
 private const val USAGE = """
 用法：
   read <图片>           打印识别到的每一行和还原出的对话
@@ -23,6 +26,7 @@ private const val USAGE = """
   privacy <截图目录>    测打码：文字和截图里的号码遮全了没有（截图用 render.mjs --private 1 生成）
   laws <测评题.json>    测用大白话找法条，比较只看字面、只看意思和两者结合
   models <材料.json>    测看画面和看写作风格的模型（材料用 evaluation/inspect/prepare.py 备好）
+  speech <材料.json>    测听写（材料用 evaluation/inspect/speech.py 备好）
     --weights 目录      识别权重所在目录，默认 backend/models/ocr；鉴别权重固定用仓库里的
     --short 736         检测时短边缩放到多少像素
     --threads 4         推理线程数
@@ -43,6 +47,7 @@ fun main(arguments: Array<String>) {
         command == "laws" && target != null ->
             LawBenchmark(File(options["knowledge"] ?: "backend/app/data/everyday"), options.has("verbose")).run(target).forEach(::println)
         command == "models" && target != null -> models(target, options)
+        command == "speech" && target != null -> speech(target, options)
         else -> {
             println(USAGE.trim())
             exitProcess(2)
@@ -87,11 +92,19 @@ private fun privacy(directory: File, options: Options) {
 
 private fun models(list: File, options: Options) {
     val writing = Json.decodeFromString<WritingModel>(File("services/ai-origin/models/cn.json").readText())
-    val report = PictureModel(Weights(File("android/platform/models")).model("picture", options["threads"]?.toInt() ?: 4)).use { ModelBenchmark(it, writing).run(list) }
+    val report = PictureModel(OWN_WEIGHTS.model("picture", options["threads"]?.toInt() ?: 4)).use { ModelBenchmark(it, writing).run(list) }
     report.versions.forEach { println("%s %s  AUC %.3f  AI：%s  真：%s  结论变了 %d  平均差 %.3f".format(it.kind, it.version, it.auc, it.ai, it.real, it.changed, it.drift)) }
     report.videos.forEach { println("${it.group}（${if (it.ai) "AI" else "真"}）  ${it.tally}  ${it.medians.map { median -> "%.2f".format(median) }}") }
     report.differences.forEach { println("${it.kind} 和${it.against}比 ${it.count} 个分数，平均差 %.6f，最大差 %.6f".format(it.mean, it.max)) }
     println("每帧、每篇用时（毫秒，中位数）：${report.millis}")
+    options.report(report)
+}
+
+private fun speech(list: File, options: Options) {
+    val report = SpeechBenchmark(OWN_WEIGHTS, options["threads"]?.toInt() ?: 4).run(list)
+    report.versions.forEach { println("%s  %d 段 %d 字，错 %d 字，字错率 %.1f%%".format(it.version, it.count, it.characters, it.errors, 100 * it.rate)) }
+    println("和官方程序写得一样的 ${report.same} 段，官方的字错率 %.1f%%".format(100 * report.official))
+    println("听 ${report.seconds} 秒：装载 ${report.loadingMillis} 毫秒，听写 ${report.listeningMillis} 毫秒，多占 ${report.megabytes} MB 内存")
     options.report(report)
 }
 

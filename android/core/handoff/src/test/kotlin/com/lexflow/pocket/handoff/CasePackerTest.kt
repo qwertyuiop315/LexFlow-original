@@ -38,7 +38,11 @@ class CasePackerTest {
                     "v1", "李小美的视频", EvidenceKind.VIDEO, "短视频", Arrival.SHARED, "a".repeat(64), text = "下单找李小美 13800000000",
                     inspection =
                         Inspection(
-                            Media.VIDEO, Arrival.SHARED, Verdict.CLUES, listOf(EvidenceCard("m", Basis.MODEL, "李小美的脸在 3 秒处闪动", "有线索", "不能定论")),
+                            Media.VIDEO, Arrival.SHARED, Verdict.CLUES, 
+                            listOf(
+                                EvidenceCard("m", Basis.MODEL, "李小美的脸在 3 秒处闪动", "有线索", "不能定论"),
+                                EvidenceCard(EvidenceCard.SPOKEN, Basis.QUALITY, "听出来的话：「加我拿内部价」", "能找话术", "会听错", listOf("0:01 加我拿内部价")),
+                            ),
                             listOf(PloySign(Ploy.LEAD_AWAY, "下单加李小美微信")), listOf("规则 1"), Instant.ofEpochSecond(1_800_000_000), 900,
                         ),
                 ),
@@ -59,6 +63,7 @@ class CasePackerTest {
         assertNull(packet.materials.single().text)
         assertNull(packet.materials.single().attachment)
         assertEquals("没选带文字，话术原句也不带", "", packet.materials.single().inspection!!.signs.single().quote)
+        assertTrue("听出来的话也不带", "内部价" !in sent)
         assertEquals("李小美的视频", aliases.restore(packet.materials.single().title))
         assertEquals("""{"schema_version":2,"title":""", sent.take(28))
     }
@@ -70,6 +75,7 @@ class CasePackerTest {
         listOf("损失：5000 元", "发现的日子：2026 年 12 月 1 日", "你答应过对方使用吗？：没有", "手机初查：有 AI 线索", "连同原文件（视频，2000 KB）", "对方：拒绝").forEach {
             assertTrue("$it 不在：\n$shown", it in shown)
         }
+        assertTrue("选了带文字，听出来的话就在", "加我拿内部价" in shown)
         assertEquals("说清是哪份材料，工作台才能核对", "a".repeat(64), packet.materials.single().sha256)
     }
 

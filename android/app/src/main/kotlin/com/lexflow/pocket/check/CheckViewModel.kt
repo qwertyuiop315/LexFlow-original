@@ -45,7 +45,7 @@ data class Saved(val matter: String, val title: String, val changes: List<Change
 data class CheckView(
     val items: List<CheckItem> = emptyList(),
     val showing: Int = 0,
-    /** 语音和视频里说了什么，手机听不懂，由用户点出来。 */
+    /** 语音和视频里说了什么，手机会听错、听漏，用户听到的在这里补上。 */
     val heard: Set<Ploy> = emptySet(),
     val proposal: Proposal? = null,
     val following: Following? = null,

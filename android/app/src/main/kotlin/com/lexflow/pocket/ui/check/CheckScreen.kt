@@ -267,12 +267,12 @@ private fun StopFirst(signs: List<PloySign>, onHotline: () -> Unit) {
 
 private const val MOST_SIGNS = 4
 
-/** 手机听不懂话的内容，请用户点出来。 */
+/** 手机会听错、听漏，请用户补上。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Heard(heard: Set<Ploy>, onHeard: (Ploy, Boolean) -> Unit) =
     Section("里面有没有让你做这些？") {
-        Hint("手机只能听出声音像不像合成的，听不懂说了什么。有的话点一下")
+        Hint("手机听写会有错漏，方言和嘈杂的地方尤其多。你听到了就点一下")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ASKED.forEach { ploy -> ToggleChip(ploy.label, ploy in heard) { onHeard(ploy, it) } }
         }

@@ -43,6 +43,8 @@ class ReadingsTest {
     fun `画面太小就不打分`() {
         val untouched =
             object : TensorModel {
+                override val inputs = emptyMap<String, LongArray>()
+
                 override fun run(input: FloatBuffer, shape: LongArray): Tensor = error("不该运行")
 
                 override fun run(inputs: Map<String, Tensor>): List<Tensor> = error("不该运行")

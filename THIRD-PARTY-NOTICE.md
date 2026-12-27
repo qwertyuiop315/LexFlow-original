@@ -15,8 +15,9 @@
 | 比较两句话意思是否接近 | BAAI bge-small-zh-v1.5，ONNX 量化版 | MIT | Maven 包 `langchain4j-embeddings-bge-small-zh-v15-q`，只取模型和词表 |
 | 看画面有没有 AI 图的痕迹 | Community Forensics ViT-S/16，权重改存成 INT8 | MIT | Hugging Face `buildborderless/CommunityForensics-DeepfakeDet-ViT`，转换用 `android/scripts/build_picture_model.py` |
 | 找出录音里的说话声 | Silero VAD | MIT | GitHub `snakers4/silero-vad` |
+| 把录音里的普通话写成字 | k2-fsa 流式 zipformer 中文 14M，权重改存成 16 位 | Apache-2.0，发布包里的 README 写明；没写用什么数据训练 | GitHub `k2-fsa/sherpa-onnx` 发布的 `sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23`，转换用 `android/scripts/build_speech_model.py` |
 
-模型之外的部分是自己写的：检测框后处理、切行、字典解码、中文分词、聊天版面还原、截图拼接、图片缩放、视频取帧、声音重采样和分段、话术线索、标识解析和凭证验签。
+模型之外的部分是自己写的：检测框后处理、切行、字典解码、中文分词、聊天版面还原、截图拼接、图片缩放、视频取帧、声音重采样、分句、听写的特征提取和解码、话术线索、标识解析和凭证验签。
 
 ### 字体
 
@@ -40,6 +41,8 @@
 ### 自带的样例
 
 `android/app/src/main/assets/sample/` 和测试用的海报，画面取自公开数据集 GenBuster-Bench（数据卡写明 MIT；数据集里底层素材的权利没有另行核实），文案和标识是自己加的；声音用 eSpeak NG 合成。
+
+`android/core/inspect/src/test/resources/speech.wav` 是一句真人录音，只在测试里用，取自清华大学 CSLT 公开的 THCHS-30（Apache-2.0，经 GitHub `langtern/THCHS-30` 提交 06164d1 转存），转成了 16 kHz 单声道。
 
 ### 法规、案例和官方渠道
 
