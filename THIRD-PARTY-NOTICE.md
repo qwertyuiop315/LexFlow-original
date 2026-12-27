@@ -13,7 +13,7 @@
 | 找出图片里的每一行字 | PaddleOCR PP-OCRv4 检测 | Apache-2.0 | `rapidocr-onnxruntime` 1.4.4 |
 | 把一行字认成文字 | PaddleOCR PP-OCRv4 识别 | Apache-2.0 | `rapidocr-onnxruntime` 1.4.4 |
 | 比较两句话意思是否接近 | BAAI bge-small-zh-v1.5，ONNX 量化版 | MIT | Maven 包 `langchain4j-embeddings-bge-small-zh-v15-q`，只取模型和词表 |
-| 看画面有没有 AI 图的痕迹 | Community Forensics ViT-S/16，自己转成 INT8 | MIT | Hugging Face `buildborderless/CommunityForensics-DeepfakeDet-ViT`，转换用 `android/scripts/build_picture_model.py` |
+| 看画面有没有 AI 图的痕迹 | Community Forensics ViT-S/16，权重改存成 INT8 | MIT | Hugging Face `buildborderless/CommunityForensics-DeepfakeDet-ViT`，转换用 `android/scripts/build_picture_model.py` |
 | 找出录音里的说话声 | Silero VAD | MIT | GitHub `snakers4/silero-vad` |
 | 听说话声是不是合成的 | AASIST，导出为 ONNX | MIT | GitHub `clovaai/aasist` |
 
