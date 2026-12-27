@@ -128,14 +128,9 @@ class CheckViewModel(private val graph: Graph) : ViewModel() {
     /** 选了「只想弄清真假」的，只记下看过，不立事。 */
     fun pursue(playbook: Playbook) =
         save(openNow = true) { evidence ->
-            val matter = openedWith(evidence)
             state.value.proposal?.let { guess -> Usage.update(graph.notes) { it.guess(Usage.SITUATION, guess.situations.first().id == playbook.id) } }
-            if (playbook.id != pack.general.id) {
-                val opened = checkNotNull(graph.desk.assess(matter)).matter
-                val events = graph.reader.compare { Intake(pack, it).pursue(opened, playbook) }
-                graph.desk.record(matter, *events.toTypedArray())
-            }
-            matter to emptyList()
+            val chosen = if (playbook.id == pack.general.id) emptyList() else graph.reader.compare { Intake(pack, it).pursue(Matter(id = "", evidence = evidence), playbook) }
+            graph.desk.open(Intake.look(evidence.first().title, evidence) + chosen) to emptyList()
         }
 
     fun attach() {
@@ -147,8 +142,6 @@ class CheckViewModel(private val graph: Graph) : ViewModel() {
             following.matter.id to graph.desk.record(following.matter.id, *events.toTypedArray())
         }
     }
-
-    private suspend fun openedWith(evidence: List<Evidence>): String = graph.desk.open(Intake.look(evidence.first().title, evidence))
 
     /** 原文件、记录和提醒要一起落好。 */
     private fun save(openNow: Boolean, record: suspend (List<Evidence>) -> Pair<String, List<Change>>) {

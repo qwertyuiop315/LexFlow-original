@@ -6,7 +6,6 @@ import com.lexflow.pocket.knowledge.Playbook
 import com.lexflow.pocket.knowledge.Question
 import com.lexflow.pocket.knowledge.ReplyGuide
 import com.lexflow.pocket.model.Day
-import com.lexflow.pocket.model.Verdict
 
 /** 现在最该做的一件事。首页卡片、通知和小组件显示的都是它。 */
 sealed interface NextStep {
@@ -48,8 +47,8 @@ class Assessment(val playbook: Playbook, val matter: Matter, val today: Day) {
     /** 法律上怎么看，只留和现在情况对得上的。 */
     val nature: List<Nature> get() = playbook.nature.filter { it.`when`?.holds(situation) ?: true }
 
-    /** 鉴别结果在这件事里起什么作用。没有鉴别过的（比如只有聊天记录）按没法判断算。 */
-    val role: FindingRole? get() = playbook.role(matter.finding?.verdict ?: Verdict.UNCLEAR)
+    /** 鉴别结果在这件事里起什么作用。还没有鉴别过内容的，没什么可说。 */
+    val role: FindingRole? get() = matter.finding?.let { playbook.role(it.verdict) }
 
     /** 有份要紧的材料以后可能拿不到了，提醒用户趁早存下。它不挡着「下一步」。 */
     val saveSoon: Gap?

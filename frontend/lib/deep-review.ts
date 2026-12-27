@@ -11,6 +11,8 @@ export type Check = "picture" | "voice" | "origin";
 export type Readiness = Record<Check, string | null>;
 export type Checkup = { findings: Finding[]; skipped: { check: Check; reason: string }[] };
 
+type Watcher = { onProgress: (text: string) => void; onSaved: (run: string) => void };
+
 export const CHECKS: Record<Check, string> = { picture: "看画面，两个模型各看一遍", voice: "听声音", origin: "查文件里的标识和凭证" };
 
 /** 视频的画面和声音分开看：换了脸不一定换了声音。 */
@@ -35,11 +37,11 @@ export async function readiness(): Promise<Readiness> {
   return { picture, voice, origin };
 }
 
-/** 一样一样跑：这台工作台同一时间只跑一个模型。 */
-export async function checkUp(media: Media, file: File, ready: Readiness, onProgress: (text: string) => void): Promise<Checkup> {
+/** 一样一样跑：这台工作台同一时间只跑一个模型。原文件一存进工作台就报出记录编号，好在结束时删掉。 */
+export async function checkUp(media: Media, file: File, ready: Readiness, { onProgress, onSaved }: Watcher): Promise<Checkup> {
   const run: Record<Check, () => Promise<Finding>> = {
-    picture: async () => pictureFinding(await detect<PictureRun>(file, { kind: media, engine: "verify", frames: "12" }, onProgress)),
-    voice: async () => voiceFinding(await detect<VoiceRun>(file, { kind: "audio" }, onProgress)),
+    picture: async () => pictureFinding(await detect<PictureRun>(file, { kind: media, engine: "verify", frames: "12" }, { onProgress, onSaved })),
+    voice: async () => voiceFinding(await detect<VoiceRun>(file, { kind: "audio" }, { onProgress, onSaved })),
     origin: async () => originFinding(await findOrigin(file)),
   };
   const done: Checkup = { findings: [], skipped: [] };
@@ -55,11 +57,12 @@ export async function checkUp(media: Media, file: File, ready: Readiness, onProg
   return done;
 }
 
-function detect<T extends { id: string; state: string }>(file: File, options: Record<string, string>, onProgress: (text: string) => void) {
+function detect<T extends { id: string; state: string }>(file: File, options: Record<string, string>, { onProgress, onSaved }: Watcher) {
   const form = new FormData();
   form.append("file", file);
   for (const [name, value] of Object.entries(options)) form.append(name, value);
   return submitDetection<T>(form, {
+    onSaved,
     onProgress: ({ label, completed, total }) => onProgress(total ? `${label}，${completed} / ${total}` : label),
   });
 }

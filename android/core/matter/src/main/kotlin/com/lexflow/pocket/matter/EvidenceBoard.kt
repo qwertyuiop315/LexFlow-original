@@ -66,12 +66,12 @@ data class EvidenceBoard(val elements: List<ElementStatus>) {
     }
 }
 
-/** 一份新材料可能属于哪一格。[because] 说明是怎么看出来的。 */
-data class PlacementGuess(val element: Element, val slot: EvidenceSlot, val score: Double, val because: String)
+/** 一份新材料可能属于哪一格。[because] 说明是怎么看出来的，[sure] 表示材料里有好几处这样的字，不只是意思接近。 */
+data class PlacementGuess(val element: Element, val slot: EvidenceSlot, val score: Double, val because: String, val sure: Boolean)
 
-/** 按材料里的文字猜它能说明什么。只给建议，放不放由用户点。 */
+/** 按材料里的文字猜它能说明什么。先替用户放好，放错了可以改。 */
 class EvidenceSorter(private val likeness: Likeness) {
-    fun guess(playbook: Playbook, kind: EvidenceKind, text: String, limit: Int = 3): List<PlacementGuess> {
+    fun guess(playbook: Playbook, kind: EvidenceKind, text: String): List<PlacementGuess> {
         val lines = text.lines().filter { it.length >= SHORTEST_LINE }
         return playbook.elements
             .flatMap { element -> element.evidence.map { element to it } }
@@ -79,7 +79,6 @@ class EvidenceSorter(private val likeness: Likeness) {
             .mapNotNull { (element, slot) -> judge(element, slot, text, lines) }
             .sortedByDescending { it.score }
             .distinctBy { it.element.id }
-            .take(limit)
     }
 
     private fun judge(element: Element, slot: EvidenceSlot, text: String, lines: List<String>): PlacementGuess? {
@@ -87,8 +86,8 @@ class EvidenceSorter(private val likeness: Likeness) {
         val closest = lines.maxOfOrNull { likeness.between(it, slot.title) } ?: 0f
         val value = (element.weight + slot.strength.share) / MOST_VALUE
         return when {
-            matched.isNotEmpty() -> PlacementGuess(element, slot, matched.size + closest + value, "里面提到「${matched.take(3).joinToString("」「")}」")
-            closest >= CLOSE -> PlacementGuess(element, slot, closest + value, "内容和「${slot.title}」接近")
+            matched.isNotEmpty() -> PlacementGuess(element, slot, matched.size + closest + value, "里面提到「${matched.take(3).joinToString("」「")}」", sure = matched.size >= SURE)
+            closest >= CLOSE -> PlacementGuess(element, slot, closest + value, "内容和「${slot.title}」接近", sure = false)
             else -> null
         }
     }
@@ -96,6 +95,7 @@ class EvidenceSorter(private val likeness: Likeness) {
     private companion object {
         const val SHORTEST_LINE = 4
         const val CLOSE = 0.65f
+        const val SURE = 2
         const val MOST_VALUE = 10.0
     }
 }

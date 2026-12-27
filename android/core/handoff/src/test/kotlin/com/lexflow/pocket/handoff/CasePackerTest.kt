@@ -67,7 +67,7 @@ class CasePackerTest {
     fun `事实、结论和经过都带上，用户在确认页看得到每一项`() {
         val packet = pack(PackingChoice(evidenceText = true, attachments = mapOf("v1" to Attachment("video/mp4", 2_048_000)), ask = "请复核"))
         val shown = packet.readable()
-        listOf("损失：5000 元", "发现的日子：2026 年 12 月 1 日", "你答应过对方使用吗？：没有", "手机初查：有 AI 线索", "连同原文件（video/mp4，2000 KB）", "对方：拒绝").forEach {
+        listOf("损失：5000 元", "发现的日子：2026 年 12 月 1 日", "你答应过对方使用吗？：没有", "手机初查：有 AI 线索", "连同原文件（视频，2000 KB）", "对方：拒绝").forEach {
             assertTrue("$it 不在：\n$shown", it in shown)
         }
         assertEquals("说清是哪份材料，工作台才能核对", "a".repeat(64), packet.materials.single().sha256)

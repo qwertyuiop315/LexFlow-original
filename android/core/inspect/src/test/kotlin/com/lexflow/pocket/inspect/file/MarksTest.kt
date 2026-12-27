@@ -33,7 +33,7 @@ class MarksTest {
         val quoted = plain.replace("\"", "\\\"")
         for (value in listOf(plain, """{"AIGC":$plain}""", """{"AIGC":"$quoted"}""", "\"$quoted\"", plain.replace("\"", "&quot;"), """{"Label":1,"ContentProducer":"测试"}""", "{\n \"Label\": \"1\",\n \"ContentProducer\": \"测试\"}")) {
             val card = aigc(value).card("aigc-label")
-            assertEquals(value, listOf("写在：PNG tEXt", "Label：1", "ContentProducer：测试"), card.details)
+            assertEquals(value, listOf("写在：PNG tEXt", "标签 Label：1（属于）", "生成方 ContentProducer：测试"), card.details)
         }
     }
 

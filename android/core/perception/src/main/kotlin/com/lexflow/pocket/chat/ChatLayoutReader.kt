@@ -28,7 +28,7 @@ class ChatLayoutReader {
         val footerTop = placed.filter { PLACEHOLDER.matches(it.line.text) && it.line.box.top > rows.last - screenHeight / 5 }
             .minOfOrNull { it.line.box.top } ?: Int.MAX_VALUE
         val (bubbled, plain) = placed.filter { it.line.box.top < footerTop }.partition { !backdrop.isPage(it.color) }
-        val bubbles = groupIntoBubbles(bubbled, backdrop).takeIf { looksLikeChat(it, image.width) }.orEmpty()
+        val bubbles = groupIntoBubbles(bubbled, backdrop).takeIf { backdrop.plainEdges && looksLikeChat(it, image.width) }.orEmpty()
         val sides = SideJudge(image.width).judge(bubbles)
         val names = plain.filter { !isCentred(it.line.box, image.width) }
 

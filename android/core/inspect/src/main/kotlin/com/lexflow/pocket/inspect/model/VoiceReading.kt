@@ -38,7 +38,7 @@ data class VoiceReading(val seconds: Double, val segments: List<VoiceSegment>, v
     private fun card() =
         EvidenceCard(
             id = "model-voice",
-            basis = Basis.MODEL,
+            basis = if (enough) Basis.MODEL else Basis.QUALITY,
             observation = observation(),
             support =
                 when {

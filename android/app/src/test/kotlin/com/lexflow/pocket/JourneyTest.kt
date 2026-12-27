@@ -124,6 +124,7 @@ class JourneyTest : ScreenTest() {
             tap("有人冒充熟人、领导或客服找我")
             waitFor("记下了") { runBlocking { desk.matters() }.isNotEmpty() }
         }
+        assertTrue("要钱的原话就在这张截图里，不用再催用户去存", matter().placements.any { it.slot == "ask-money" })
         openMatter(matter().id).use {
             see("钱转出去了吗？")
             shot("17-impostor")

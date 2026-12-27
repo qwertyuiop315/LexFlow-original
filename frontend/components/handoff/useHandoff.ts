@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, apiErrorMessage, isNetworkError } from "@/lib/api";
+import { deleteRun } from "@/lib/forensics";
 import { encodePublicKey, newKeys, openChannel, type Channel, type Sealed } from "@/lib/handoff";
 import { readPacket, type Advice, type CasePacket } from "@/lib/handoff-packet";
 import { forgetHandoff, savedHandoffs, saveHandoff, updateHandoff, type SavedHandoff } from "@/lib/handoff-store";
@@ -54,7 +55,7 @@ async function resume(): Promise<HandoffState> {
 async function currentStep(handoff: SavedHandoff): Promise<HandoffState | null> {
   const status = await handoffStatus(handoff);
   if (!status) {
-    await forgetHandoff(handoff.session);
+    await clear(handoff.session);
     return null;
   }
   if (status.status === "waiting") return { step: "waiting", handoff };
@@ -81,10 +82,17 @@ async function unpack(received: Received): Promise<HandoffState> {
   }
 }
 
-/** 服务器和本机都删掉。服务器没删成会抛错，本机的钥匙先留着，好再试一次。 */
+/** 复核时存进工作台的原文件和检测记录先删，最后才删本机的钥匙：中间断了，下次打开接着删。 */
+async function clear(session: string) {
+  const saved = (await savedHandoffs()).find((one) => one.session === session);
+  for (const run of saved?.runs ?? []) await deleteRun(run);
+  await forgetHandoff(session);
+}
+
+/** 服务器和本机都删掉。没删成会抛错，本机的钥匙先留着，好再试一次。 */
 async function finish(handoff: SavedHandoff, because: EndReason): Promise<HandoffState> {
   await closeHandoff(handoff);
-  await forgetHandoff(handoff.session);
+  await clear(handoff.session);
   return { step: "ended", because, casePath: handoff.casePath };
 }
 

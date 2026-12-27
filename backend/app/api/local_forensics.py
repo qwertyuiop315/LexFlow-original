@@ -86,6 +86,20 @@ def get_run(run_id: str):
     return guarded(runs.get_run, run_id)
 
 
+@router.delete("/runs/{run_id}", status_code=204)
+def delete_run(run_id: str, db: Session = Depends(get_db)):
+    """Delete the original and its results together. A run archived to a case is evidence there."""
+    with _archive_lock:
+        result = guarded(runs.get_run, run_id)
+        archived = db.query(models.EvidenceArtifact.id).filter(
+            models.EvidenceArtifact.derived_sha256 == result["result_sha256"],
+            models.EvidenceArtifact.deleted_at.is_(None),
+        )
+        if archived.first():
+            raise HTTPException(409, "这条检测记录已经归档到案件，不能单独删除。")
+        guarded(runs.delete_run, run_id)
+
+
 @router.get("/runs/{run_id}/explanation")
 def explain_run(run_id: str):
     result = guarded(runs.get_run, run_id, verify_original=True)

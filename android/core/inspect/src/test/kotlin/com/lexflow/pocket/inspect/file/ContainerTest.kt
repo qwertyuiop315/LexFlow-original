@@ -24,7 +24,7 @@ class ContainerTest {
         assertEquals(format, reading.format)
         assertEquals(place, Verdict.DECLARED, reading.verdict)
         val details = reading.card("aigc-label").details
-        assertEquals(listOf("写在：$place", "Label：1", "ContentProducer：测试", "ProduceID：p-1"), details)
+        assertEquals(listOf("写在：$place", "标签 Label：1（属于）", "生成方 ContentProducer：测试", "制作编号 ProduceID：p-1"), details)
     }
 
     @Test

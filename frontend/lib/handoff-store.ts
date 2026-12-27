@@ -16,6 +16,8 @@ export type SavedHandoff = {
   checkedKey?: string;
   draft?: Sealed;
   sent?: Sealed[];
+  /** 复核时存进工作台的检测记录，结束时连原文件一起删。 */
+  runs?: string[];
   /** 转成的案件或核验任务，在工作台里的地址。 */
   casePath?: string;
 };
@@ -51,6 +53,13 @@ export async function updateHandoff(session: string, changes: Partial<SavedHando
   const handoffs = await table("readwrite");
   const saved: SavedHandoff | undefined = await done(handoffs.get(session));
   if (saved) await done(handoffs.put({ ...saved, ...changes }));
+}
+
+/** 复核一开始就记下，页面中途关掉也不会漏。 */
+export async function addRun(session: string, run: string) {
+  const handoffs = await table("readwrite");
+  const saved: SavedHandoff | undefined = await done(handoffs.get(session));
+  if (saved) await done(handoffs.put({ ...saved, runs: [...(saved.runs ?? []), run] }));
 }
 
 export async function forgetHandoff(session: string) {

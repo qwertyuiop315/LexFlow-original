@@ -115,6 +115,15 @@ class ChatLayoutReaderTest {
     }
 
     @Test
+    fun `海报上压着色块的字不当成聊天`() {
+        val poster = Screen(height = 1440)
+        // 照片铺满到边，一行一个颜色，最多的那种也只占四分之一。
+        for (row in 0 until 1440 step 90) poster.fill(Box(0, row, 1080, row + 90), if (row % 360 == 0) WHITE else rgb(0x406080 + row * 5))
+        val transcript = poster.bubble(60, 700, 900, rgb(0xC03020), "我自己家也吃这一款", "高山苹果五斤装").read()
+        assertTrue(transcript.messages.isEmpty())
+    }
+
+    @Test
     fun `居中的提示不算任何人说的话，输入栏不算消息`() {
         val transcript =
             Screen()

@@ -71,7 +71,7 @@ data class MaterialEntry(
 ) {
     fun readable(): String {
         val result = inspection?.let { "\n手机初查：${it.verdict.label}" + it.cards.joinToString("") { card -> "\n· ${card.observation}" } }
-        val original = attachment?.let { "\n连同原文件（${it.type}，${it.bytes / 1024} KB）一起加密交过去" }
+        val original = attachment?.let { "\n连同原文件（${media?.label ?: it.type}，${it.bytes / 1024} KB）一起加密交过去" }
         return "$title（${arrival.label}${sha256?.let { "，指纹 ${it.take(12)}" }.orEmpty()}）${result.orEmpty()}${original.orEmpty()}${text?.let { "\n$it" }.orEmpty()}"
     }
 }
@@ -85,9 +85,9 @@ data class TimelineEntry(val day: Day, val who: String, val text: String)
 @Serializable
 data class ElementEntry(val title: String, val proven: Boolean, val materials: List<String>, val missing: List<String>) {
     fun readable(): String {
-        val have = materials.takeIf { it.isNotEmpty() }?.let { "已有 ${it.joinToString("、")}" }
-        val more = missing.takeIf { !proven && it.isNotEmpty() }?.let { "能补的有 ${it.joinToString("、")}" }
-        return listOfNotNull("$title：${if (proven) "材料够了" else "材料还不够"}", have, more).joinToString("，")
+        val have = materials.takeIf { it.isNotEmpty() }?.let { "已有：${it.joinToString("、")}" }
+        val more = missing.takeIf { !proven && it.isNotEmpty() }?.let { "还可以补：${it.joinToString("、")}" }
+        return listOfNotNull("$title：${if (proven) "材料够了" else "材料还不够"}", have, more).joinToString("；")
     }
 }
 

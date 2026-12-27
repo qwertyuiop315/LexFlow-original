@@ -7,6 +7,7 @@ import hashlib
 import html
 import json
 import os
+import shutil
 import threading
 import time
 import uuid
@@ -19,6 +20,8 @@ from .local_vision import VisionError
 from .storage import safe_filename
 
 _run_lock = threading.Lock()
+# Left in the folder of a run that somebody asked to delete while it was still being analysed.
+DISCARD = "discard"
 _review_lock = threading.Lock()
 
 
@@ -133,10 +136,29 @@ def list_runs(kind: str | None = None):
     return sorted(rows, key=lambda row: row["created"], reverse=True)[:100]
 
 
+def delete_run(run_id: str):
+    """Remove a run with its original. One that is still being analysed goes as soon as it ends."""
+    directory = run_dir(run_id)
+    (directory / DISCARD).touch()
+    # The slot is held for the whole analysis, so a free slot means nothing is reading these files.
+    if _run_lock.acquire(blocking=False):
+        try:
+            _sweep(directory)
+        finally:
+            _run_lock.release()
+
+
+def _sweep(directory: Path):
+    if (directory / DISCARD).exists():
+        shutil.rmtree(directory, ignore_errors=True)
+
+
 def recover_interrupted_runs():
     """Called once on backend startup; never promote incomplete work to a result."""
     if not root_dir().exists():
         return
+    for path in root_dir().glob(f"*/{DISCARD}"):
+        _sweep(path.parent)
     for path in root_dir().glob("*/result.json"):
         try:
             envelope = json.loads(path.read_text(encoding="utf-8"))
@@ -529,6 +551,7 @@ def finish_run(run_id: str, engine: str = "general", frames: int = 6, raise_erro
                 raise
             raise VisionError(message, 503) from exc
     finally:
+        _sweep(directory)
         _run_lock.release()
 
 

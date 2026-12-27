@@ -74,9 +74,9 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
             step(Stage.MARKS, ::brief) { marks() }
             val frames = frames()
             val seen = step(Stage.WORDS, { it.note }) { words(frames.orEmpty()) }
-            if (frames != null) step(Stage.PICTURE, ::brief) { picture(frames) }
+            if (frames != null) step(Stage.PICTURE, ::brief) { if (seen?.screens?.isChat == true) ChatScreen else picture(frames) }
             if (Stage.SOUND.runs) step(Stage.SOUND, ::brief) { sound() }
-            if (Stage.WRITING.runs) step(Stage.WRITING, ::brief) { reader.writing(specimen.words.orEmpty()).also { used("writing") } }
+            if (Stage.WRITING.runs) step(Stage.WRITING, ::brief) { if (OnlyLink in readings) null else reader.writing(specimen.words.orEmpty()).also { used("writing") } }
             val judgement = Judge.decide(readings, specimen.arrival)
             val inspection =
                 Inspection(
@@ -204,6 +204,21 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
                     observation = "「${stage.label}」这一步没做成：$reason。",
                     support = "其余几步的结果照常可用。",
                     limit = "没看成的部分有没有问题，这里说不了。",
+                ),
+            )
+    }
+
+    /** 画面模型是照着照片和图片训练的，给聊天界面打分没有意义，不如说清楚该看什么。 */
+    private object ChatScreen : Reading {
+        override val verdict: Verdict? = null
+        override val cards =
+            listOf(
+                EvidenceCard(
+                    id = "chat-screen",
+                    basis = Basis.QUALITY,
+                    observation = "这是一张聊天截图，看画面的模型没有给它打分。",
+                    support = "能看清谁在什么时候说了什么，可以作为材料存下来。",
+                    limit = "截图能改、能伪造，也看不出聊天里的图片、语音是不是 AI 做的。要看它们，请回到聊天里，把原文件分享过来。",
                 ),
             )
     }

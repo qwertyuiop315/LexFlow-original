@@ -72,7 +72,8 @@ class PagesTest : ScreenTest() {
         }
         val id = runBlocking { desk.matters().single() }.id
         ActivityScenario.launch(MainActivity::class.java).use {
-            see("在办的事")
+            see("这是 AI 做的吗？")
+            scrollTo("在办的事")
             shot("41-home-$look")
         }
         openMatter(id).use {

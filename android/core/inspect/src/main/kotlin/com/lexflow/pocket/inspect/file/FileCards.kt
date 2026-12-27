@@ -22,9 +22,15 @@ internal class FileCards(private val found: Findings, private val format: FileFo
                     null -> "这个字段是专门给 AI 生成合成的内容用的，可以作为进一步核实的理由。"
                 },
             limit = "这段文字没有签名保护，能改、能删，也能抄到别的文件里。它也不说明哪一部分是 AI 做的。",
-            details = listOf("写在：${label.place}") + label.entries.map { (key, value) -> line(key, value) } + listOfNotNull(label.producer, label.propagator).distinct().mapNotNull(::company),
+            details =
+                listOf("写在：${label.place}") +
+                    label.entries.map { (key, value) -> line(title(key), if (key == "Label") "$value${label.level?.let { "（${it.wording}）" }.orEmpty()}" else value) } +
+                    listOfNotNull(label.producer, label.propagator).distinct().mapNotNull(::company),
         )
     }
+
+    /** 前面写中文，后面留着标准里的字段名，方便对照原文件。 */
+    private fun title(key: String): String = LABEL_FIELDS[key]?.let { "$it $key" } ?: key
 
     /** 编码第 5 到 22 位是统一社会信用代码（TC260-PG-20252A）。用户可以自己去查，不替他断定是哪家。 */
     private fun company(code: String): String? =
@@ -109,6 +115,18 @@ internal class FileCards(private val found: Findings, private val format: FileFo
 
     companion object {
         private val COMPANY = Regex("0011([0-9A-Z]{18})[0-9A-Z]{5}")
+
+        private val LABEL_FIELDS =
+            mapOf(
+                "Label" to "标签",
+                "ContentProducer" to "生成方",
+                "ProduceID" to "制作编号",
+                "ContentPropagator" to "传播方",
+                "Propagator" to "传播方",
+                "PropagateID" to "传播编号",
+                "ReservedCode1" to "预留字段",
+                "ReservedCode2" to "预留字段",
+            )
 
         fun line(field: Field): String = "${field.place} ${line(field.name, field.value)}"
 

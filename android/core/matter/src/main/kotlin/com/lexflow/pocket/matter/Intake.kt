@@ -39,8 +39,11 @@ class Intake(private val pack: KnowledgePack, private val matcher: MatterMatcher
         return MatterEvent.FactNoted(fact.id, found)
     }
 
-    private fun place(evidence: Evidence, playbook: Playbook): List<MatterEvent> =
-        sorter.guess(playbook, evidence.kind, evidence.text.orEmpty(), limit = 1).map { MatterEvent.EvidencePlaced(evidence.id, it.element.id, it.slot.id) }
+    /** 一张聊天截图常常既看得出对方冒充谁，又有要钱的原话，所以拿得准的几格都放；都拿不准时，放最像的一格。 */
+    private fun place(evidence: Evidence, playbook: Playbook): List<MatterEvent> {
+        val guesses = sorter.guess(playbook, evidence.kind, evidence.text.orEmpty())
+        return guesses.filterIndexed { index, guess -> index == 0 || guess.sure }.map { MatterEvent.EvidencePlaced(evidence.id, it.element.id, it.slot.id) }
+    }
 
     companion object {
         private val LINK = Regex("""https?://[^\s\u3000-\u9fff\uff00-\uffef]+""")

@@ -7,17 +7,22 @@ import com.lexflow.pocket.model.Box
 
 /** 从像素里看底色：页面是什么颜色，一行字落在什么颜色上，这块颜色延伸到哪里。 */
 internal class Backdrop(private val image: RgbImage) {
+    private val margin = maxOf(1, image.width / 100)
+
     /** 页面底色：聊天区左右两条边几乎总是空着的，取那里出现最多的颜色。 */
     val page: Int =
-        run {
-            val votes = ColorVotes()
-            val margin = maxOf(1, image.width / 100)
-            for (y in 0 until image.height step 4) {
-                votes.add(image[margin, y])
-                votes.add(image[image.width - 1 - margin, y])
+        ColorVotes().run {
+            edges().forEach { (left, right) ->
+                add(left)
+                add(right)
             }
-            votes.winner()
+            winner()
         }
+
+    /** 两条边是不是大半都露着底色。聊天截图是，照片和海报的边上什么颜色都有。 */
+    val plainEdges: Boolean get() = edges().count { (left, right) -> isPage(left) && isPage(right) } * 2 >= edges().count()
+
+    private fun edges(): Sequence<Pair<Int, Int>> = (0 until image.height step 4).asSequence().map { y -> image[margin, y] to image[image.width - 1 - margin, y] }
 
     /** 一行字的底色。先看文字框外圈，再到文字左侧的空白处取一次：压缩过的图里，紧挨着字的颜色是花的。 */
     fun around(box: Box): Int {
@@ -77,7 +82,6 @@ internal class Backdrop(private val image: RgbImage) {
 
     /** 顶栏、输入栏与聊天区底色不同时，返回聊天区的上下范围；看不出来就是整张图。 */
     fun conversationRows(): IntRange {
-        val margin = maxOf(1, image.width / 100)
         fun differs(y: Int) =
             colorDistance(image[margin, y], page) > FLAT && colorDistance(image[image.width - 1 - margin, y], page) > FLAT
         var top = 0

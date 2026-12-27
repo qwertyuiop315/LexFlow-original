@@ -141,7 +141,7 @@ private fun FromElsewhere() =
     Card(padding = 20.dp) {
         Text("在别的应用里看到，不用先回来", style = Look.text.titleLarge)
         listOf(
-            R.drawable.ic_share to "聊天、相册里的内容：点分享，选「LexFlow」",
+            R.drawable.ic_share to "聊天、相册里的内容：点分享，选「看看是不是 AI」",
             R.drawable.ic_screen to "正在放的视频、直播：下拉快捷开关，点「看看这个」",
             R.drawable.ic_paste to "一段文字：长按选中，点「看看是不是 AI」",
         ).forEach { (icon, text) ->

@@ -15,8 +15,8 @@ class DatesTest : ScreenTest() {
             tap("办法")
             scrollTo("才算得出到哪天截止")
             shot("22-ask-date")
-            scrollTo("填「哪天签收的」")
-            tap("填「哪天签收的」")
+            scrollTo("填「哪天收到货」")
+            tap("填「哪天收到货」")
             tap("就这天")
             waitFor("签收日存下") { matter(id).facts["received_on"] != null }
             scrollTo("七天无理由退货")

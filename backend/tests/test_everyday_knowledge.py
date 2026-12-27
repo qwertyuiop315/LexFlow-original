@@ -326,7 +326,17 @@ def test_有人冒充时鉴别结果不影响先止损(verdict: str, paid: str) 
 @each_book
 def test_没有定论时只会劝人再核实(book: dict) -> None:
     """模型会看错，所以只有线索的时候，不能因此更想去举报、报警或者起诉。"""
-    recheck = {"find-source", "get-original", "verify", "check", "ask", "keep", "review", "recheck", "add-label"}
+    recheck = {
+        "find-source",
+        "get-original",
+        "verify",
+        "check",
+        "ask",
+        "keep",
+        "review",
+        "recheck",
+        "add-label",
+    }
     for option in book["options"]:
         for rule in option["fit"]:
             if "clues" in rule["when"].get("verdict_in", ()) and rule["score"] > 0:

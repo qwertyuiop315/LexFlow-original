@@ -26,7 +26,7 @@ data class PictureReading(val frames: List<FrameScore>) : Reading {
     private fun card() =
         EvidenceCard(
             id = "model-picture",
-            basis = Basis.MODEL,
+            basis = if (frames.isEmpty()) Basis.QUALITY else Basis.MODEL,
             observation = observation(),
             support =
                 when {

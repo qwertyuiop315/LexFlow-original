@@ -111,7 +111,7 @@ export function HandoffWorkspace({ ref, working, offline, onSend, onEnd, onCase 
   async function finish() {
     if (!await confirmAction({
       title: "结束这次移交？",
-      description: `${unsent ? "你还有写好没发的意见。" : ""}服务器上的材料、原文件和意见，这台电脑上的钥匙，都会删掉，找不回来。手机还没取走的意见也会一起删掉，先问一声看到了没有。${runs.length ? "复核过的原文件存在工作台的检测记录里，不会跟着删。" : ""}`,
+      description: `${unsent ? "你还有写好没发的意见。" : ""}服务器上的材料、原文件和意见，这台电脑上的钥匙${runs.length ? "，复核时存下的原文件和检测记录" : ""}，都会删掉，找不回来。手机还没取走的意见也会一起删掉，先问一声看到了没有。${handoff.casePath ? "转成案件的那份不受影响。" : ""}`,
       confirmLabel: "结束并删掉",
       tone: "destructive",
     })) return;

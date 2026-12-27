@@ -16,7 +16,7 @@ data class WritingReading(val hanzi: Int, val score: Double?) : Reading {
     private fun card() =
         EvidenceCard(
             id = "model-writing",
-            basis = Basis.MODEL,
+            basis = if (score == null) Basis.QUALITY else Basis.MODEL,
             observation =
                 if (score == null) {
                     "只有 $hanzi 个汉字，不到 $LEAST_HANZI 个，没有打分。"
@@ -30,7 +30,12 @@ data class WritingReading(val hanzi: Int, val score: Double?) : Reading {
                     verdict == Verdict.NOTHING -> "没看出 AI 写作的痕迹，但这说明不了什么：测试里 AI 写的文章，它只认出约四分之一。"
                     else -> "支持不了任何一边。"
                 },
-            limit = "这是模型给的分数，不是概率。问答、法律内容和人机混着写的文章，它基本认不出来。不能说明是谁写的，也不能说明 AI 写了多少。",
+            limit =
+                if (score == null) {
+                    "短的文字，真人和 AI 写出来没什么两样，光看写法分不出来。"
+                } else {
+                    "这是模型给的分数，不是概率。问答、法律内容和人机混着写的文章，它基本认不出来。不能说明是谁写的，也不能说明 AI 写了多少。"
+                },
         )
 
     companion object {

@@ -194,8 +194,8 @@ test("深度复核：两边不一样要写明，勾选的证据卡和改过的�
   const content = randomBytes(2000);
   const packet = withOriginal(content);
   packet.materials[0].inspection = { ...video.inspection!, verdict: "nothing" };
-  const archived: unknown[] = [];
-  await pretendModels(page, content, archived);
+  const archived: unknown[] = [], deleted: string[] = [];
+  await pretendModels(page, content, archived, deleted);
   const { server, phone, sendFile, readAdvice } = await handOver(page, request, packet);
   await openMaterials(page, phone);
   await sendFile(video.id, content);
@@ -250,11 +250,17 @@ test("深度复核：两边不一样要写明，勾选的证据卡和改过的�
   const path = await page.getByRole("link", { name: "打开转成的案件" }).getAttribute("href");
   const filed = { case_id: Number(path!.split("/").pop()), purpose: "手机移交材料的复核" };
   await expect.poll(() => archived).toEqual([{ run: "run-picture", ...filed }, { run: "run-voice", ...filed }]);
+
+  // 结束时请服务器把复核存下的原文件删掉，归档过的由服务器留着。
+  await page.getByRole("button", { name: "结束", exact: true }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "结束并删掉" }).click();
+  await expect(page.getByRole("heading", { name: "都删掉了" })).toBeVisible();
+  expect(deleted).toEqual(["run-picture", "run-voice"]);
   await discard(request, server, path);
 });
 
 /** 扮演装好了模型的工作台：看画面的两个模型说法相反，声音偏高，来源分析没跑成。 */
-async function pretendModels(page: Page, content: Buffer, archived: unknown[]) {
+async function pretendModels(page: Page, content: Buffer, archived: unknown[], deleted: string[]) {
   const picture = {
     id: "run-picture", kind: "video", state: "complete", result_sha256: "ab".repeat(32),
     model: { components: [{ id: "general", name: "甲", revision: "1".repeat(40) }, { id: "community", name: "乙", revision: "2".repeat(40) }] },
@@ -276,7 +282,11 @@ async function pretendModels(page: Page, content: Buffer, archived: unknown[]) {
     return route.fulfill({ status: 202, json: { ...(body.includes('name="engine"') ? picture : voice), state: "running" } });
   });
   for (const run of [picture, voice]) {
-    await page.route(`**/vision/forensics/runs/${run.id}`, (route) => route.fulfill({ json: run }));
+    await page.route(`**/vision/forensics/runs/${run.id}`, (route) => {
+      if (route.request().method() !== "DELETE") return route.fulfill({ json: run });
+      deleted.push(run.id);
+      return route.fulfill({ status: 409, json: { detail: "这条检测记录已经归档到案件，不能单独删除。" } });
+    });
     await page.route(`**/vision/forensics/runs/${run.id}/archive`, (route) => {
       archived.push({ run: run.id, ...route.request().postDataJSON() });
       return route.fulfill({ status: 201, json: { id: 1 } });

@@ -190,6 +190,53 @@ def test_tampered_original_and_review_history_fail_closed(client):
     assert client.get(f"/vision/forensics/runs/{result['id']}").status_code == 409
 
 
+def saved_run(monkeypatch, tmp_path, state):
+    """A run on disk, without needing any model installed."""
+    monkeypatch.setenv("UPLOAD_DIR", str(tmp_path))
+    run = runs.start_run(b"original", "a.flac", "audio")
+    if state != "running":
+        value = {
+            key: run[key]
+            for key in run
+            if key not in {"result_sha256", "reviews", "review_history_sha256"}
+        }
+        runs._persist_run(runs.run_dir(run["id"]), {**value, "state": state})
+        runs._run_lock.release()
+    return run["id"], runs.run_dir(run["id"])
+
+
+def test_a_finished_run_is_deleted_with_its_original(client, monkeypatch, tmp_path):
+    run_id, directory = saved_run(monkeypatch, tmp_path, "complete")
+    assert client.delete(f"/vision/forensics/runs/{run_id}").status_code == 204
+    assert not directory.exists()
+    assert client.delete(f"/vision/forensics/runs/{run_id}").status_code == 404
+
+
+def test_a_run_still_being_analysed_is_deleted_when_it_ends(client, monkeypatch, tmp_path):
+    run_id, directory = saved_run(monkeypatch, tmp_path, "running")
+    assert client.delete(f"/vision/forensics/runs/{run_id}").status_code == 204
+    assert (directory / "original.media").exists(), "the analysis is still reading it"
+    runs.finish_run(run_id)
+    assert not directory.exists()
+
+
+def test_a_deletion_interrupted_by_a_restart_is_finished_on_startup(monkeypatch, tmp_path):
+    _, directory = saved_run(monkeypatch, tmp_path, "failed")
+    (directory / runs.DISCARD).touch()
+    runs.recover_interrupted_runs()
+    assert not directory.exists()
+
+
+@needs_voice
+def test_a_run_archived_to_a_case_is_kept(client):
+    result = audio_run(client)
+    client.post(
+        f"/vision/forensics/runs/{result['id']}/archive", json={"case_id": 1, "purpose": "测试"}
+    )
+    assert client.delete(f"/vision/forensics/runs/{result['id']}").status_code == 409
+    assert client.get(f"/vision/forensics/runs/{result['id']}/original").status_code == 200
+
+
 @needs_voice
 def test_simultaneous_archives_return_one_evidence_artifact(client):
     result = audio_run(client)

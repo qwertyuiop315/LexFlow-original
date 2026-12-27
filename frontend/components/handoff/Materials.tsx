@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useConfirmation } from "@/components/ConfirmationProvider";
 import { checkUp, readiness, type Readiness } from "@/lib/deep-review";
 import type { Material, Review } from "@/lib/handoff-packet";
+import { addRun } from "@/lib/handoff-store";
 import { conclude } from "@/lib/review-rules";
 import { MaterialCard } from "./MaterialCard";
 import type { ReviewDraft, Working } from "./useHandoff";
@@ -28,12 +29,12 @@ export function Materials({ working, reviews, returned, requests, onReview, onRe
   async function review({ id, title, media, sha256 }: Material, file: File) {
     if (!ready || !media || !sha256 || !await confirmAction({
       title: `用工作台复核「${title}」？`,
-      description: "原文件会解密后存进这台工作台，交给本机的模型分析，不会发到别的地方。原文件和检测记录会留在工作台的「检测记录」里，结束移交也不会跟着删。先问过求助人再点。",
+      description: "原文件会解密后存进这台工作台，交给本机的模型分析，不会发到别的地方。结束移交时，原文件和检测记录会跟着删掉；转成案件的，留在案件里。先问过求助人再点。",
       confirmLabel: "存进来，开始复核",
     })) return;
     const report = (now: string) => setRunning({ id, now });
     report("正在准备");
-    const checkup = await checkUp(media, file, ready, report);
+    const checkup = await checkUp(media, file, ready, { onProgress: report, onSaved: (run) => void addRun(working.handoff.session, run) });
     const verdict = conclude(checkup.findings.flatMap(({ reading }) => reading ?? []));
     onReview(id, { ...checkup, sha256, suggested: verdict, verdict, note: "", chosen: [] });
     setRunning(null);

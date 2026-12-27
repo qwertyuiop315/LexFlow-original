@@ -96,7 +96,7 @@ fun EvidenceCardView(card: EvidenceCard, open: Boolean = false, adopted: Boolean
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Tag(card.basis.label, toneOf(card.basis))
-                Hint(if (card.basis == Basis.QUALITY) "" else if (card.basis.checkable) "能当场核对" else "只当线索", Modifier.weight(1f))
+                Box(Modifier.weight(1f)) { if (card.basis != Basis.QUALITY) Hint(if (card.basis.checkable) "能当场核对" else "只当线索") }
                 Glyph(R.drawable.ic_down, Modifier.rotate(if (opened) 180f else 0f), Look.colors.inkFaint, 18.dp)
             }
             Text(card.observation, style = Look.text.bodyLarge)

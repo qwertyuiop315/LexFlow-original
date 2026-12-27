@@ -1,6 +1,6 @@
 package com.lexflow.pocket
 
-import com.lexflow.pocket.desk.Samples
+import com.lexflow.pocket.check.Samples
 import com.lexflow.pocket.desk.SelfCheck
 import com.lexflow.pocket.model.Verdict
 import kotlinx.coroutines.runBlocking
