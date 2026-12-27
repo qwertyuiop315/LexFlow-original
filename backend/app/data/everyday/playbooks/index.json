@@ -3,6 +3,11 @@
   "playbooks": [
     "impostor",
     "likeness",
+    "work",
+    "goods",
+    "merchant",
+    "rumor",
+    "publish",
     "general"
   ]
 }

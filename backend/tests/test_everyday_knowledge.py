@@ -263,6 +263,11 @@ def test_模板的三种写法() -> None:
         ("妈，我换号码了，急用钱，你先转账给我", "text", {"money", "hurry"}, "impostor"),
         ("我是客服，请打开共享屏幕，把验证码告诉我", "audio", {"secret"}, "impostor"),
         ("他们用我的脸做了换脸视频", "video", set(), "likeness"),
+        ("我画的图被盗图了，还改了背景", "image", set(), "work"),
+        ("直播间里专家推荐的保健品，说能降血压", "video", {"endorsement"}, "goods"),
+        ("买家发来坏果照片，要求仅退款", "image", set(), "merchant"),
+        ("网传明天全城停水，大家快扩散", "text", {"hurry"}, "rumor"),
+        ("我做的视频是用数字人生成的，要不要标", "video", set(), "publish"),
         ("今天天气不错", "text", set(), "general"),
     ],
 )
@@ -283,6 +288,22 @@ def test_像哪类处境就把哪类排前面(text: str, media: str, ploys: set[
         ("likeness", {"answers": {"kind": "other"}}, "keep"),
         ("likeness", {"answers": {"kind": "sexual"}, "tried": {"keep"}}, "police"),
         ("likeness", {"answers": {"kind": "ad"}, "tried": {"keep", "platform"}}, "market"),
+        ("work", {"answers": {"how": "changed"}}, "keep"),
+        ("work", {"answers": {"how": "changed"}, "tried": {"keep", "compare"}}, "platform"),
+        ("work", {"answers": {"how": "style"}, "tried": {"keep", "compare"}}, "legal-aid"),
+        ("goods", {"answers": {"bought": "no"}}, "pause"),
+        ("goods", {"answers": {"bought": "yes"}, "tried": {"keep"}}, "refund"),
+        ("goods", {"answers": {"bought": "yes", "harm": "yes"}}, "doctor"),
+        ("goods", {"answers": {"bought": "yes", "seller": "no"}, "tried": {"keep"}}, "platform"),
+        ("merchant", {"answers": {"status": "asking"}, "tried": {"keep", "check"}}, "ask"),
+        ("merchant", {"answers": {"status": "refunded"}}, "appeal"),
+        ("merchant", {"answers": {"threat": "money"}, "tried": {"keep", "check"}}, "police"),
+        ("rumor", {"answers": {"about": "other"}}, "check"),
+        ("rumor", {"answers": {"shared": "yes"}, "tried": {"check"}}, "withdraw"),
+        ("rumor", {"answers": {"about": "me"}, "tried": {"keep"}}, "notice"),
+        ("publish", {"answers": {"person": "none"}}, "add-label"),
+        ("publish", {"answers": {"person": "other"}}, "consent"),
+        ("publish", {"answers": {"complaint": "yes"}}, "take-down"),
     ],
 )
 def test_首选办法跟着情况变(book: str, now: dict[str, Any], first: str) -> None:
@@ -300,6 +321,15 @@ def test_有人冒充时鉴别结果不影响先止损(verdict: str, paid: str) 
     assert first.option["id"] == {"yes": "police", "no": "stop", "info": "lock"}[paid]
 
 
+def test_商家发给顾客的消息不提造假() -> None:
+    """只有线索时不能指责顾客，发出去的话里连 AI 都不要提。"""
+    drafts = [draft for draft in BOOKS["merchant"]["drafts"] if draft["form"] == "message"]
+    assert drafts
+    for draft in drafts:
+        for text in draft["tones"].values():
+            assert not re.search("AI|人工智能|造假|假图|骗", text), draft["id"]
+
+
 @each_book
 @pytest.mark.parametrize("reply", [None, *STANCES])
 def test_照着办不会绕圈(book: dict, reply: str | None) -> None:
@@ -308,13 +338,18 @@ def test_照着办不会绕圈(book: dict, reply: str | None) -> None:
         assert done and len(done) == len(set(done))
 
 
-@pytest.mark.parametrize(("book", "replies"), [("likeness", ["REFUSE", "DENY"])])
-def test_对方不认或者拒绝以后最后能走到法院(book: str, replies: list[str]) -> None:
-    start = Situation(
-        verdict="nothing", answers={"kind": "other", "who": "real"}, evidence_ready=0.8
-    )
-    for reply in replies:
-        assert "sue" in walk(BOOKS[book], start, reply)
+@pytest.mark.parametrize("reply", ["REFUSE", "DENY"])
+@pytest.mark.parametrize(
+    ("book", "answers"),
+    [
+        ("likeness", {"kind": "other", "who": "real"}),
+        ("work", {"how": "copied", "who": "real"}),
+        ("goods", {"bought": "yes", "seller": "yes"}),
+    ],
+)
+def test_对方不认或者拒绝以后最后能走到法院(book: str, answers: dict[str, str], reply: str) -> None:
+    start = Situation(verdict="nothing", answers=answers, evidence_ready=0.8)
+    assert "sue" in walk(BOOKS[book], start, reply)
 
 
 @each_book
