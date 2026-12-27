@@ -29,8 +29,11 @@ sealed interface ExternalAction {
         override val destination: String get() = "手机日历"
     }
 
-    /** 加密移交给电脑上的帮手。[payload] 是真正要加密发出的数据，[content] 是同一份内容的可读版本。 */
-    data class HandOff(override val content: String, val payload: String, override val destination: String) : ExternalAction
+    /**
+     * 加密移交给电脑上的帮手。[payload] 是真正要加密发出的数据，[content] 是同一份内容的可读版本；
+     * [files] 是用户勾选了要一起交过去的原文件。
+     */
+    data class HandOff(override val content: String, val payload: String, override val destination: String, val files: List<String> = emptyList()) : ExternalAction
 
     /** 请云端大模型润色。只发脱敏后的文字。 */
     data class AskCloud(override val content: String, override val destination: String) : ExternalAction
@@ -38,7 +41,7 @@ sealed interface ExternalAction {
 
 /** 确认页要显示的内容。[blockers] 不解决就不能继续。 */
 class Preview internal constructor(val action: ExternalAction, val warnings: List<String>, val blockers: List<String>) {
-    val digest: String = sha256("${action.destination}\n${action.content}\n${(action as? ExternalAction.HandOff)?.payload.orEmpty()}".toByteArray())
+    val digest: String = sha256("${action.destination}\n${action.content}\n${(action as? ExternalAction.HandOff)?.run { payload + files }.orEmpty()}".toByteArray())
 }
 
 /**
@@ -54,11 +57,11 @@ class ConfirmationGate(private val clock: () -> Timestamp) {
     private val spent = mutableSetOf<Approval>()
 
     /** 脱敏内容要出手机时，露出号码就拦下；普通消息里有号码只提醒，由用户决定。 */
-    fun preview(action: ExternalAction, findings: List<Finding> = emptyList()): Preview {
+    fun preview(action: ExternalAction, issues: List<Issue> = emptyList()): Preview {
         val exposed = OutboundCheck.exposed(listOfNotNull(action.content, (action as? ExternalAction.HandOff)?.payload))
         val mustBeMasked = action is ExternalAction.HandOff || action is ExternalAction.AskCloud
         val numbers = exposed.map { if (mustBeMasked) "还有没处理的$it，不能发出" else "内容里有$it，确定要发吗" }
-        val (blocking, others) = findings.partition { it.severity == Severity.MUST_FIX }
+        val (blocking, others) = issues.partition { it.severity == Severity.MUST_FIX }
         return Preview(
             action = action,
             warnings = others.map { it.message }.distinct() + if (mustBeMasked) emptyList() else numbers,

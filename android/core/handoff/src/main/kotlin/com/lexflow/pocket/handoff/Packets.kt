@@ -1,7 +1,11 @@
 package com.lexflow.pocket.handoff
 
+import com.lexflow.pocket.matter.Review
 import com.lexflow.pocket.matter.readable
+import com.lexflow.pocket.model.Arrival
 import com.lexflow.pocket.model.Day
+import com.lexflow.pocket.model.Inspection
+import com.lexflow.pocket.model.Media
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -9,22 +13,22 @@ import kotlinx.serialization.json.Json
 /**
  * 手机交给电脑的材料。
  *
- * 全部是脱敏后的内容：称呼、号码、地址都换成了占位符，对照表留在手机上。
- * 帮手看得懂事情经过，但看不到具体是谁。
+ * 文字全部脱敏：称呼、号码、地址都换成了占位符，对照表留在手机上。
+ * 原文件默认不带；用户勾选了的，另外加密上传，这里只记名字、大小和指纹。
  */
 @Serializable
 data class CasePacket(
-    @SerialName("schema_version") val schemaVersion: Int = 1,
+    @SerialName("schema_version") val schemaVersion: Int,
     val title: String,
-    val playbook: String,
+    /** 还没说是哪类处境、只想请人看看真假时为空。 */
+    val playbook: String? = null,
     @SerialName("playbook_title") val playbookTitle: String,
-    val summary: String,
-    val amount: String? = null,
-    @SerialName("due_date") val dueDate: Day? = null,
-    val timeline: List<TimelineEntry>,
-    val elements: List<ElementEntry>,
-    val evidence: List<EvidenceEntry>,
-    val drafts: List<DraftEntry>,
+    /** 这件事的来龙去脉，每行一个已经填了的事实。 */
+    val facts: List<FactEntry> = emptyList(),
+    val materials: List<MaterialEntry>,
+    val timeline: List<TimelineEntry> = emptyList(),
+    val elements: List<ElementEntry> = emptyList(),
+    val drafts: List<DraftEntry> = emptyList(),
     val questions: List<String> = emptyList(),
     /** 请帮手看什么。 */
     val ask: String,
@@ -33,19 +37,47 @@ data class CasePacket(
     fun readable(): String =
         listOfNotNull(
             "$playbookTitle · $title",
-            summary,
-            amount?.let { "还差：$it" },
-            dueDate?.let { "约定的日子：${readable(it)}" },
             "想请你看：$ask",
+            section("情况", facts.map { "${it.label}：${it.value}" }),
+            section("材料和鉴别结果", materials.map(MaterialEntry::readable)),
             section("经过", timeline.map { "${readable(it.day)} ${it.who}：${it.text}" }),
             section("要说明的事实", elements.map(ElementEntry::readable)),
-            section("材料清单", evidence.map { "${it.title}（${it.kind}${it.sha256?.let { digest -> "，指纹 ${digest.take(12)}" }.orEmpty()}）${it.text?.let { text -> "\n$text" }.orEmpty()}" }),
             section("稿子", drafts.map { "《${it.title}》\n${it.text}" }),
             section("还没确认的事", questions),
         ).joinToString("\n\n")
 
     private fun section(title: String, lines: List<String>): String? = lines.takeIf { it.isNotEmpty() }?.joinToString("\n", prefix = "【$title】\n")
+
+    companion object {
+        const val VERSION = 2
+    }
 }
+
+@Serializable
+data class FactEntry(val label: String, val value: String)
+
+/** 一份材料，连同手机上的鉴别结果。工作台照 [sha256] 确认复核的是不是同一个文件。 */
+@Serializable
+data class MaterialEntry(
+    val id: String,
+    val title: String,
+    val media: Media? = null,
+    val arrival: Arrival,
+    val sha256: String? = null,
+    val text: String? = null,
+    val inspection: Inspection? = null,
+    /** 有值说明原文件也加密交过去了。 */
+    val attachment: Attachment? = null,
+) {
+    fun readable(): String {
+        val result = inspection?.let { "\n手机初查：${it.verdict.label}" + it.cards.joinToString("") { card -> "\n· ${card.observation}" } }
+        val original = attachment?.let { "\n连同原文件（${it.type}，${it.bytes / 1024} KB）一起加密交过去" }
+        return "$title（${arrival.label}${sha256?.let { "，指纹 ${it.take(12)}" }.orEmpty()}）${result.orEmpty()}${original.orEmpty()}${text?.let { "\n$it" }.orEmpty()}"
+    }
+}
+
+@Serializable
+data class Attachment(val type: String, val bytes: Long)
 
 @Serializable
 data class TimelineEntry(val day: Day, val who: String, val text: String)
@@ -60,17 +92,16 @@ data class ElementEntry(val title: String, val proven: Boolean, val materials: L
 }
 
 @Serializable
-data class EvidenceEntry(val id: String, val title: String, val kind: String, val sha256: String? = null, val text: String? = null)
-
-@Serializable
 data class DraftEntry(val id: String, val title: String, val text: String, val laws: List<String> = emptyList())
 
-/** 帮手的意见。文稿修改带着占位符回来，到手机上再换回真名。 */
+/** 帮手的意见和复核结果。文稿修改带着占位符回来，到手机上再换回真名。 */
 @Serializable
 data class AdvicePacket(
-    @SerialName("schema_version") val schemaVersion: Int = 1,
+    @SerialName("schema_version") val schemaVersion: Int = CasePacket.VERSION,
     val comment: String,
     val laws: List<String> = emptyList(),
+    /** 工作台对原文件的复核，每份材料一条。 */
+    val reviews: List<Review> = emptyList(),
     @SerialName("draft_edits") val draftEdits: List<DraftEdit> = emptyList(),
     @SerialName("evidence_requests") val evidenceRequests: List<String> = emptyList(),
 )
