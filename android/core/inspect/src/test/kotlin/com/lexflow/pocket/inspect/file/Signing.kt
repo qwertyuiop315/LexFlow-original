@@ -5,6 +5,7 @@ import java.math.BigInteger
 import java.security.KeyPair
 import java.security.KeyPairGenerator
 import java.security.MessageDigest
+import java.security.NoSuchAlgorithmException
 import java.security.PrivateKey
 import java.security.Signature
 import java.security.spec.ECGenParameterSpec
@@ -102,11 +103,19 @@ internal object Signing {
             }
 
         fun sign(key: PrivateKey, body: ByteArray): ByteArray {
-            val signature = Signature.getInstance(jvm)
+            val signature = if (jvm == "RSASSA-PSS") pss() else Signature.getInstance(jvm)
             if (jvm == "RSASSA-PSS") signature.setParameter(PSSParameterSpec("SHA-256", "MGF1", MGF1ParameterSpec("SHA-256"), 32, 1))
             val signed = signature.apply { initSign(key); update(body) }.sign()
             return if (jvm.endsWith("ECDSA")) plain(signed, mapOf(ES256 to 32, ES384 to 48, ES512 to 66).getValue(this)) else signed
         }
+
+        /** 这种签名在安卓上叫另一个名字。 */
+        private fun pss(): Signature =
+            try {
+                Signature.getInstance("SHA256withRSA/PSS")
+            } catch (_: NoSuchAlgorithmException) {
+                Signature.getInstance(jvm)
+            }
 
         /** Java 给的是 DER 里的两个数，COSE 要的是两个定长的数首尾相接。 */
         private fun plain(der: ByteArray, size: Int): ByteArray {

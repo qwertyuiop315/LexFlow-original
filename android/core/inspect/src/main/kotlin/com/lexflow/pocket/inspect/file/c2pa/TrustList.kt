@@ -73,7 +73,15 @@ internal class TrustList(pem: String) {
         private val PEM = Regex("-----BEGIN CERTIFICATE-----([^-]+)-----END CERTIFICATE-----")
         private val FACTORY = CertificateFactory.getInstance("X.509")
 
-        fun certificate(der: ByteArray): X509Certificate =
-            FACTORY.generateCertificate(ByteArrayInputStream(der)) as? X509Certificate ?: throw CertificateException("读不懂证书")
+        /** 旧安卓对坏证书很宽：建得出来，等到读日期、读名字时才抛空指针。这里先读一遍，读不出来的就算读不懂。 */
+        fun certificate(der: ByteArray): X509Certificate {
+            val certificate = FACTORY.generateCertificate(ByteArrayInputStream(der)) as? X509Certificate ?: throw CertificateException("读不懂证书")
+            try {
+                listOf(certificate.notBefore, certificate.notAfter, certificate.subjectX500Principal, certificate.issuerX500Principal, certificate.publicKey)
+            } catch (broken: RuntimeException) {
+                throw CertificateException("读不懂证书", broken)
+            }
+            return certificate
+        }
     }
 }

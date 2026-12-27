@@ -27,7 +27,7 @@ object Sounds {
         openFile(context.contentResolver, uri).use { file ->
             val tracks = MediaExtractor()
             try {
-                tracks.setDataSource(file.fileDescriptor)
+                tracks.setDataSource(file.fileDescriptor, file.startOffset, file.length)
                 val formats = (0 until tracks.trackCount).map(tracks::getTrackFormat)
                 val sound = formats.indexOfFirst { it.getString(MediaFormat.KEY_MIME).orEmpty().startsWith("audio/") }
                 if (sound < 0) return null

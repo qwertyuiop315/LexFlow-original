@@ -8,6 +8,7 @@ import com.lexflow.pocket.inspect.file.Signing.sha256
 import com.lexflow.pocket.inspect.file.c2pa.TrustLists
 import com.lexflow.pocket.model.Verdict
 import java.nio.ByteBuffer
+import java.security.NoSuchAlgorithmException
 import java.time.Instant
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -32,8 +33,16 @@ class CredentialTest {
 
     @Test
     fun `认得规范允许的签名算法，第一版声明也读得了`() {
+        // Ed25519 要安卓 13 才有。旧手机造不出这种样本，这一种就跳过；电脑上一种都不许少。
+        val onPhone = System.getProperty("java.vm.name") == "Dalvik"
         for (algorithm in Algorithm.entries) {
-            val samples = CredentialSamples(algorithm)
+            val samples =
+                try {
+                    CredentialSamples(algorithm)
+                } catch (missing: NoSuchAlgorithmException) {
+                    if (onPhone && algorithm == Algorithm.EdDSA) continue
+                    throw missing
+                }
             assertEquals(algorithm.name, Verdict.DECLARED, samples.read(samples.jpeg(Draft(old = true))).verdict)
         }
     }

@@ -2,6 +2,7 @@ package com.lexflow.pocket.platform
 
 import android.content.ContentProvider
 import android.content.ContentValues
+import android.content.res.AssetFileDescriptor
 import android.database.Cursor
 import android.net.Uri
 import android.os.ParcelFileDescriptor
@@ -12,6 +13,7 @@ import com.lexflow.pocket.platform.reading.UnreadableMedia
 import com.lexflow.pocket.platform.reading.UriSource
 import com.lexflow.pocket.platform.reading.openStream
 import java.io.EOFException
+import java.io.File
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -47,6 +49,37 @@ class UriSourceTest {
             listOf(0L to Int.MAX_VALUE, 5L to 6, -1L to 1, 0L to -1, Long.MAX_VALUE to 1).forEach { (offset, length) ->
                 assertThrows("$offset $length", EOFException::class.java) { source.read(offset, length) }
             }
+        }
+    }
+
+    /** 有的应用把很多图片存在一个大文件里，分享时只给其中一段。 */
+    class Packed : ContentProvider() {
+        override fun onCreate() = true
+
+        override fun openAssetFile(uri: Uri, mode: String): AssetFileDescriptor {
+            val whole = ParcelFileDescriptor.open(File(checkNotNull(uri.path)), ParcelFileDescriptor.MODE_READ_ONLY)
+            return AssetFileDescriptor(whole, 100, 50)
+        }
+
+        override fun query(uri: Uri, projection: Array<String>?, selection: String?, args: Array<String>?, order: String?): Cursor? = null
+
+        override fun getType(uri: Uri) = "image/jpeg"
+
+        override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+
+        override fun delete(uri: Uri, selection: String?, args: Array<String>?) = 0
+
+        override fun update(uri: Uri, values: ContentValues?, selection: String?, args: Array<String>?) = 0
+    }
+
+    @Test
+    fun `给的是大文件里的一段，只读那一段`() {
+        Robolectric.buildContentProvider(Packed::class.java).create("com.example.packed")
+        val file = folder.newFile().apply { writeBytes(ByteArray(1000) { it.toByte() }) }
+        UriSource(resolver, Uri.parse("content://com.example.packed${file.path}")).use { source ->
+            assertEquals(50L, source.size)
+            assertArrayEquals(ByteArray(3) { (100 + it).toByte() }, source.read(0, 3))
+            assertThrows("不能读到旁边别的文件里去", EOFException::class.java) { source.read(48, 3) }
         }
     }
 

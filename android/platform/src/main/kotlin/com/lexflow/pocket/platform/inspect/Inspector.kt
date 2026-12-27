@@ -184,9 +184,9 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
         val told: String get() = screens?.told ?: text
     }
 
-    /** 这一步没看成。如实写出来，不影响别的依据。 */
+    /** 这一步没看成。如实写出来，不影响别的依据；可是没看过，就不能说「没看出」。声音本来就不参与结论。 */
     private class Unread(stage: Stage, reason: String) : Reading {
-        override val verdict: Verdict? = null
+        override val verdict: Verdict? = Verdict.UNCLEAR.takeIf { stage != Stage.SOUND }
         override val cards =
             listOf(
                 EvidenceCard(

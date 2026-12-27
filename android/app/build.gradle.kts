@@ -45,8 +45,6 @@ android {
         include("arm64-v8a", "x86_64")
     }
     buildFeatures.compose = true
-    // 模型文件不压缩，读取时不用先解压到内存。
-    androidResources.noCompress += "onnx"
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -61,10 +59,10 @@ android {
         named("test") { kotlin.srcDir("src/sharedTest/kotlin") }
         named("androidTest") {
             // 手机的正则引擎和加密库与电脑不同，核心逻辑的测试在手机上再跑一遍。
-            // 鉴别模块只取读标识、验签名的部分，模型在手机上算得对不对由 platform 模块测。
-            kotlin.srcDirs(listOf("language", "matter", "handoff").map { "../core/$it/src/test/kotlin" } + "../core/inspect/src/test/kotlin/com/lexflow/pocket/inspect/file" + "src/sharedTest/kotlin")
-            resources.srcDirs("../../contracts", "../../backend/app/data/everyday")
-            assets.srcDir("src/test/resources/journey")
+            // 鉴别模块只取读标识、验签名的部分；解码器和模型在手机上对不对，由 platform 模块的那几条测。
+            kotlin.srcDirs(listOf("language", "matter", "handoff").map { "../core/$it/src/test/kotlin" } + "../core/inspect/src/test/kotlin/com/lexflow/pocket/inspect/file" + "../platform/src/androidTest/kotlin" + "src/sharedTest/kotlin")
+            resources.srcDirs("../../contracts", "../../backend/app/data/everyday", "../core/matter/src/test/resources")
+            assets.srcDirs("src/test/resources/journey", "../platform/src/androidTest/assets")
         }
     }
     testOptions.unitTests {

@@ -73,24 +73,34 @@ class FlowOnPhoneTest : PhoneTest() {
     fun 没法分享的画面_用快捷开关取样来看() {
         openChat("poster.jpg")
         see("分享图片")
-        val tile = "${app.packageName}/com.lexflow.pocket.entry.CheckTile"
-        device.executeShellCommand("cmd statusbar add-tile $tile")
-        device.executeShellCommand("cmd statusbar click-tile $tile")
         agreeToSample()
         // 同意以后应用自己退开，取几秒画面，再弹出结果。取到的是屏幕，不是原文件，结论里要写明。
         see("看完了")
         scrollTo(Arrival.SCREEN.label)
     }
 
-    /** 系统的同意窗口，各个版本的说法不同，确定按钮的编号一直没变。 */
-    private fun agreeToSample() =
-        checkNotNull(device.wait(Until.findObject(By.res("android:id/button1")), PATIENCE)) { "没有弹出系统的同意窗口" }.click()
+    /**
+     * 点快捷开关，在系统的同意窗口里点确定。各个版本的说法不同，确定按钮的编号一直没变。
+     *
+     * 快捷开关刚加上时系统还没连上它，这时点了没有反应，所以没弹出窗口就再点一次。
+     */
+    private fun agreeToSample() {
+        val tile = "${app.packageName}/com.lexflow.pocket.entry.CheckTile"
+        listOf("remove-tile", "add-tile").forEach { device.executeShellCommand("cmd statusbar $it $tile") }
+        repeat(TRIES) {
+            device.executeShellCommand("cmd statusbar click-tile $tile")
+            device.wait(Until.findObject(By.res("android:id/button1")), PATIENCE / TRIES)?.let { return it.click() }
+        }
+        error("没有弹出系统的同意窗口")
+    }
 
     /** 系统记下的本应用收发字节数，不经过应用自己的账本。有的系统不提供，返回空。 */
     private fun transferred(): Long? =
         listOf(TrafficStats.getUidTxBytes(Process.myUid()), TrafficStats.getUidRxBytes(Process.myUid())).takeIf { TrafficStats.UNSUPPORTED.toLong() !in it }?.sum()
 
     private companion object {
+        const val TRIES = 4
+
         /** 系统分享面板所在的包，安卓 14 起独立成一个应用。 */
         val SHARE_SHEET = Regex("""android|.*\.intentresolver""")
     }

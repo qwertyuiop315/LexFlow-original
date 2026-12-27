@@ -11,6 +11,9 @@ import com.lexflow.pocket.check.CheckActivity
 import com.lexflow.pocket.entry.ReminderActions
 import com.lexflow.pocket.matter.MatterEvent
 import com.lexflow.pocket.matter.Outcome
+import com.lexflow.pocket.model.Arrival
+import com.lexflow.pocket.model.Verdict
+import com.lexflow.pocket.platform.inspect.Specimen
 import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlinx.coroutines.runBlocking
@@ -85,6 +88,17 @@ class EntryTest : ScreenTest() {
             shot("28-selected-text")
         }
     }
+
+    @Test
+    fun `标识没查成时不说没看出，说没法判断，再写明哪一步没做成`() =
+        runBlocking {
+            suspend fun look(fails: Int?) = app.graph.inspector.inspect(Specimen.file(app.contentResolver, TestFiles.uri("poster.jpg", fails), Arrival.SHARED)).inspection
+            assertEquals(Verdict.DECLARED, look(null).verdict)
+            // 第一次读是算指纹，第二次读是查标识。
+            val unread = look(fails = 2)
+            assertEquals(Verdict.UNCLEAR, unread.verdict)
+            assertTrue(unread.cards.any { "「查文件里的标识和凭证」这一步没做成" in it.observation })
+        }
 
     @Test
     fun `别的应用送来的参数不对，也只是说没有收到内容`() {

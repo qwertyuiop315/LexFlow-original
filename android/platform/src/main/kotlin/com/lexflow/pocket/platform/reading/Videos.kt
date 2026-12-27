@@ -50,7 +50,7 @@ object Videos {
         openFile(context.contentResolver, uri).use { file ->
             val video = MediaMetadataRetriever()
             try {
-                video.setDataSource(file.fileDescriptor)
+                video.setDataSource(file.fileDescriptor, file.startOffset, file.length)
                 read(video)
             } catch (e: RuntimeException) {
                 // 文件坏了或格式不支持时，系统抛的是没有细分的 RuntimeException。

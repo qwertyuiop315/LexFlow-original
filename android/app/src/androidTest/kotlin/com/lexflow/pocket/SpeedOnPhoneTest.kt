@@ -11,10 +11,13 @@ import org.junit.Test
 
 /** 鉴别用手机自己的处理器跑，结论要和电脑上一致，用时写进报告。 */
 class SpeedOnPhoneTest : PhoneTest() {
+    /** 只有图片里写着标识。语音和消息都没写明，如实说没法判断，靠里面说的话来提醒。 */
     @Test
-    fun 自带的几份样例都看得出写明是_AI() = runBlocking {
-        val found = Samples.entries.associateWith { app.graph.inspector.inspect(it.open(app)).inspection.verdict }
-        assertEquals(Samples.entries.associateWith { Verdict.DECLARED }, found)
+    fun 自带样例的结论和电脑上一致() = runBlocking {
+        val found = Samples.entries.associateWith { app.graph.inspector.inspect(it.open(app)) }
+        assertEquals(mapOf(Samples.PICTURE to Verdict.DECLARED, Samples.VOICE to Verdict.UNCLEAR, Samples.WORDS to Verdict.UNCLEAR), found.mapValues { it.value.inspection.verdict })
+        assertTrue("催转账的消息要认出骗局话术", found.getValue(Samples.WORDS).inspection.signs.isNotEmpty())
+        assertTrue("语音要听得出字来", found.getValue(Samples.VOICE).spoken?.text.orEmpty().isNotEmpty())
     }
 
     @Test

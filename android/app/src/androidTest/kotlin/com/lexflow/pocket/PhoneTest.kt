@@ -48,7 +48,7 @@ abstract class PhoneTest {
     @Before
     fun startClean() {
         val needed = listOfNotNull(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU })
-        needed.forEach { instrumentation.uiAutomation.grantRuntimePermission(app.packageName, it) }
+        needed.forEach { device.executeShellCommand("pm grant ${app.packageName} $it") }
         runBlocking { app.graph.eraseEverything() }
         device.wakeUp()
         device.executeShellCommand("wm dismiss-keyguard")
