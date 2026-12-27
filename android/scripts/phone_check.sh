@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# 在连着的手机或模拟器上跑一遍：核心逻辑、完整流程、用时，再录一段流程视频。
+# 用法：先 ./gradlew :app:assembleRelease :app:assembleDebug :app:assembleDebugAndroidTest，再 bash scripts/phone_check.sh 结果目录
+# 会先卸载手机上的「作数」，里面的内容会清空。
+set -uo pipefail
+
+out=$(mkdir -p "$1" && cd "$1" && pwd)
+apk="$(cd "$(dirname "$0")/.." && pwd)/app/build/outputs/apk"
+app=com.lexflow.zuoshu
+runner="$app.test/$app.PhoneRunner"
+reports=/sdcard/Android/media/$app/report
+failed=0
+
+adb wait-for-device
+adb uninstall "$app" >/dev/null 2>&1
+adb uninstall "$app.test" >/dev/null 2>&1
+
+# 正式包：冷启动十次取中位数，量内存。
+adb install -r "$apk/release/app-release.apk" || exit 1
+for _ in $(seq 10); do
+  adb shell am force-stop "$app"
+  adb shell am start -W -n "$app/.MainActivity" | tr -d '\r' | awk '/TotalTime/{print $2}'
+  sleep 1
+done | sort -n > "$out/cold-start.txt"
+adb shell dumpsys meminfo "$app" | tr -d '\r' > "$out/meminfo.txt"
+adb uninstall "$app"
+
+# 测试包：全部测试跑一遍，再放慢录一遍完整流程。
+adb install -r "$apk/debug/app-debug.apk" || exit 1
+adb install -r "$apk/androidTest/debug/app-debug-androidTest.apk" || exit 1
+adb shell mkdir -p "$reports"
+adb shell am instrument -w -e additionalTestOutputDir "$reports" "$runner" | tr -d '\r' | tee "$out/tests.txt"
+grep -q '^OK (' "$out/tests.txt" || failed=1
+
+adb shell screenrecord --bit-rate 8000000 --time-limit 180 /sdcard/flow.mp4 &
+recording=$!
+adb shell am instrument -w -e class "$app.FlowOnPhoneTest" -e pause 1200 -e additionalTestOutputDir "$reports" "$runner" | tr -d '\r' > "$out/flow.txt"
+adb shell pkill -INT screenrecord
+wait "$recording"
+grep -q '^OK (' "$out/flow.txt" || failed=1
+adb pull /sdcard/flow.mp4 "$out/flow.mp4" >/dev/null
+adb pull "$reports/." "$out" >/dev/null
+
+{
+  echo "### $(adb shell getprop ro.product.model | tr -d '\r')，安卓 $(adb shell getprop ro.build.version.release | tr -d '\r')"
+  echo
+  echo "- 测试：$(grep -E '^(OK|FAILURES|Tests run)' "$out/tests.txt" | tail -1)"
+  echo "- 冷启动中位数：$(sed -n '5p' "$out/cold-start.txt") 毫秒"
+  echo '- 性能自检：'
+  echo
+  echo '```json'
+  cat "$out/self-check.json"
+  echo
+  echo '```'
+} > "$out/summary.md"
+cat "$out/summary.md"
+exit "$failed"

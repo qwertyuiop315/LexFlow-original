@@ -1,0 +1,20 @@
+name: 准备安卓构建环境
+description: 装好 Java、Gradle 缓存和文字识别权重
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: 21
+    - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        enable-cache: false
+    # 权重不进仓库，从固定版本的开源包里取，打包时再核对一次指纹。
+    - shell: bash
+      run: |
+        uv venv --python 3.12 "$RUNNER_TEMP/ocr"
+        uv pip install --python "$RUNNER_TEMP/ocr" --no-deps rapidocr-onnxruntime==1.4.4
+        "$RUNNER_TEMP/ocr/bin/python" backend/scripts/install_ocr_models.py
