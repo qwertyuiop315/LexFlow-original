@@ -14,6 +14,7 @@ import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import java.io.File
 import java.time.LocalDateTime
+import java.util.regex.Pattern
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
@@ -49,6 +50,7 @@ abstract class PhoneTest {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) instrumentation.uiAutomation.grantRuntimePermission(app.packageName, Manifest.permission.POST_NOTIFICATIONS)
         runBlocking { app.graph.eraseEverything() }
         device.wakeUp()
+        device.executeShellCommand("wm dismiss-keyguard")
         device.pressHome()
     }
 
@@ -98,13 +100,16 @@ abstract class PhoneTest {
     }
 
     private fun find(selector: BySelector, what: String): UiObject2 =
-        checkNotNull(device.wait(Until.findObject(selector), PATIENCE)) { "等了一分钟，没看到「$what」" }.also { SystemClock.sleep(pause) }
+        checkNotNull(device.wait(Until.findObject(selector), PATIENCE)) { "等了一分钟，没看到「$what」。屏幕上有：${onScreen()}" }.also { SystemClock.sleep(pause) }
+
+    private fun onScreen(): String = device.findObjects(By.text(ANYTHING)).mapNotNull { it.text }.joinToString(" / ")
 
     protected companion object {
         const val PATIENCE = 60_000L
         private const val MOMENT = 5_000L
         private const val SWIPES = 6
         private const val SLOWLY = 30
+        private val ANYTHING = Pattern.compile("(?s).+")
 
         /** 报告文件的位置。用 Gradle 跑时会自动拷回电脑的 build/outputs 目录。 */
         fun report(name: String): File {

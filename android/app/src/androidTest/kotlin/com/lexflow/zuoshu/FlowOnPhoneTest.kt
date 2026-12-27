@@ -1,5 +1,7 @@
 package com.lexflow.zuoshu
 
+import android.net.TrafficStats
+import android.os.Process
 import androidx.test.uiautomator.Condition
 import androidx.test.uiautomator.UiDevice
 import com.lexflow.zuoshu.matter.Outcome
@@ -17,6 +19,8 @@ class FlowOnPhoneTest : PhoneTest() {
 
     @Test
     fun 一笔押金从聊天里走到钱到账() {
+        val before = transferred()
+
         // 12 月 1 日晚，房东在聊天里答应周五前退。
         at(1, 20, 15)
         shareFromChat("deposit-promise")
@@ -65,7 +69,15 @@ class FlowOnPhoneTest : PhoneTest() {
         assertEquals(Outcome.KEPT to Money.ZERO, matter.outcome?.outcome to matter.outstanding)
         assertNull("记录要一条接一条对得上", runBlocking { app.graph.store.firstBroken(matter.id) })
         assertTrue("存下的原图要原样取得出来", matter.evidence.isNotEmpty() && matter.evidence.mapNotNull { it.sha256 }.all(app.graph.files::intact))
+
+        val traffic = before?.let { checkNotNull(transferred()) - it }
+        report("flow-traffic.txt").writeText(if (traffic == null) "这个系统不提供统计" else "$traffic 字节")
+        assertTrue("从留底到了结都不用联网，却收发了 $traffic 字节", traffic == null || traffic == 0L)
     }
+
+    /** 系统记下的本应用收发字节数，不经过应用自己的账本。有的系统不提供，返回空。 */
+    private fun transferred(): Long? =
+        listOf(TrafficStats.getUidTxBytes(Process.myUid()), TrafficStats.getUidRxBytes(Process.myUid())).takeIf { TrafficStats.UNSUPPORTED.toLong() !in it }?.sum()
 
     private companion object {
         /** 系统分享面板所在的包，安卓 14 起独立成一个应用。 */

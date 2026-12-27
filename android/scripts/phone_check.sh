@@ -24,8 +24,10 @@ adb wait-for-device
 adb uninstall "$app" >/dev/null 2>&1
 adb uninstall "$app.test" >/dev/null 2>&1
 
-# 正式包：冷启动十次取中位数，量内存。
+# 正式包：冷启动十次取中位数，量内存。锁屏挡着时界面不会画出来，先解开。
 install "$apk/release/app-release.apk"
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard
 for _ in $(seq 10); do
   adb shell am force-stop "$app"
   adb shell am start -W -n "$app/.MainActivity" | tr -d '\r' | awk '/TotalTime/{print $2}'
@@ -46,7 +48,7 @@ recording=$!
 adb shell am instrument -w -e class "$app.FlowOnPhoneTest" -e pause 1200 -e additionalTestOutputDir "$reports" "$runner" | tr -d '\r' > "$out/flow.txt"
 adb shell pkill -INT screenrecord
 wait "$recording"
-grep -q '^OK (' "$out/flow.txt" || failed=1
+grep -q '^OK (' "$out/flow.txt" || { failed=1; cat "$out/flow.txt"; }
 adb pull /sdcard/flow.mp4 "$out/flow.mp4" >/dev/null
 adb pull "$reports/." "$out" >/dev/null
 
@@ -55,6 +57,7 @@ adb pull "$reports/." "$out" >/dev/null
   echo
   echo "- 测试：$(grep -E '^(OK|FAILURES|Tests run)' "$out/tests.txt" | tail -1)"
   echo "- 冷启动中位数：$(sed -n '5p' "$out/cold-start.txt") 毫秒"
+  echo "- 从留底到了结的联网流量（系统统计）：$(cat "$out/flow-traffic.txt")"
   echo '- 性能自检：'
   echo
   echo '```json'

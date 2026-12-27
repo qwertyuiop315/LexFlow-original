@@ -8,8 +8,10 @@ import androidx.test.core.app.ActivityScenario
 import com.lexflow.zuoshu.matter.Outcome
 import com.lexflow.zuoshu.model.Money
 import com.lexflow.zuoshu.model.SpeechAct
+import com.lexflow.zuoshu.platform.storage.TrafficRow
 import java.time.LocalDate
 import java.time.LocalDateTime
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -107,5 +109,8 @@ class JourneyTest : ScreenTest() {
             shot("16-settled")
         }
         assertEquals(null, runBlocking { app.graph.store.firstBroken(matter.id) })
+        // 从头到尾没有联过网，离开手机的只有确认过的那句提醒。
+        val ledger = app.graph.ledger
+        assertEquals(emptyList<TrafficRow>() to listOf("发送文字"), runBlocking { ledger.traffic.first() to ledger.entries.first().map { it.action } })
     }
 }

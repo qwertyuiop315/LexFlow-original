@@ -30,6 +30,7 @@ class SpeedOnPhoneTest : PhoneTest() {
         val check = SelfCheck.run(app.graph)
         report("self-check.json").writeText(PRETTY.encodeToString(check))
         assertTrue("读一张截图用了 ${check.reading} 毫秒，太久了", check.reading.first() < SLOWEST)
+        assertTrue("放掉模型后占用要降下来：$check", check.restingBytes < check.memoryBytes)
     }
 
     private companion object {
