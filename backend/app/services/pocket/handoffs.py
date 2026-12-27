@@ -130,7 +130,7 @@ def close(db: Session, session: str, token: str) -> None:
 
 
 def clear_expired(db: Session) -> None:
-    """删掉到期移交的全部密文。空壳另外按 SHELL_TIME 删。"""
+    """删掉到期移交的全部密文。没等到手机的整条删掉；配上过的留下空壳，再按 SHELL_TIME 删。"""
     now = utc_now()
     expired = select(PocketHandoff.session).where(PocketHandoff.expires_at <= now)
     db.execute(delete(PocketAdvice).where(PocketAdvice.session.in_(expired)))
@@ -139,7 +139,11 @@ def clear_expired(db: Session) -> None:
         .where(PocketHandoff.expires_at <= now, PocketHandoff.ciphertext.is_not(None))
         .values(phone_key=None, nonce=None, ciphertext=None)
     )
-    db.execute(delete(PocketHandoff).where(PocketHandoff.expires_at <= now - SHELL_TIME))
+    never_paired = PocketHandoff.phone_token_hash.is_(None)
+    shell_is_old = PocketHandoff.expires_at <= now - SHELL_TIME
+    db.execute(
+        delete(PocketHandoff).where(PocketHandoff.expires_at <= now, never_paired | shell_is_old)
+    )
     db.commit()
 
 

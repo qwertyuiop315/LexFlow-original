@@ -135,6 +135,10 @@ def test_an_old_qr_code_no_longer_works(later: Callable[[timedelta], None]) -> N
     assert handoff.status()["status"] == "expired"
     assert handoff.deliver().status_code == 404
 
+    # 网页开着不关，每五分钟就换一张码；没人扫过的不留在库里。
+    Handoff()
+    assert handoff.stored() == (None, 0)
+
 
 def test_ciphertext_is_deleted_after_72_hours(later: Callable[[timedelta], None]) -> None:
     handoff = Handoff()
