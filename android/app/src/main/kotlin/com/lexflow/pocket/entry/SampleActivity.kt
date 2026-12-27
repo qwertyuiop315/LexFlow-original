@@ -1,8 +1,8 @@
 package com.lexflow.pocket.entry
 
 import android.Manifest
-import android.content.Context
 import android.content.pm.PackageManager
+import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Bundle
@@ -38,5 +38,10 @@ class SampleActivity : ComponentActivity() {
         }
     }
 
-    private fun askForScreen() = screen.launch((getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager).createScreenCaptureIntent())
+    private fun askForScreen() {
+        val manager = getSystemService(MediaProjectionManager::class.java)
+        // 安卓 14 起默认让人先挑一个应用。这里要看的就是眼前的画面，直接问整个屏幕，少点两下。
+        val whole = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+        screen.launch(if (whole) manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay()) else manager.createScreenCaptureIntent())
+    }
 }

@@ -1,35 +1,28 @@
 package com.lexflow.pocket
 
-import androidx.test.platform.app.InstrumentationRegistry
+import com.lexflow.pocket.desk.Samples
 import com.lexflow.pocket.desk.SelfCheck
-import com.lexflow.pocket.model.Money
-import com.lexflow.pocket.platform.reading.Images
-import java.time.LocalDateTime
+import com.lexflow.pocket.model.Verdict
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 识别用手机自己的处理器跑，结果要和电脑上一致，用时写进报告。 */
+/** 鉴别用手机自己的处理器跑，结论要和电脑上一致，用时写进报告。 */
 class SpeedOnPhoneTest : PhoneTest() {
     @Test
-    fun 四张聊天截图里的金额都读得对() = runBlocking {
-        val expected = mapOf("deposit-promise" to 2800L, "wage-promise" to 1860L, "refund-promise" to 259L, "loan-promise" to 1500L)
-        val found =
-            expected.mapValues { (picture, _) ->
-                val image = InstrumentationRegistry.getInstrumentation().context.assets.open("$picture.png").use { Images.decode(it.readBytes()) }
-                val transcript = app.graph.reader.read(listOf(image), LocalDateTime.of(2026, 12, 1, 20, 15)).stitched.transcript
-                app.graph.reader.understand(transcript, null).promises.firstNotNullOfOrNull { it.amount }
-            }
-        assertEquals(expected.mapValues { Money.yuan(it.value) }, found)
+    fun 自带的几份样例都看得出写明是_AI() = runBlocking {
+        val found = Samples.entries.associateWith { app.graph.inspector.inspect(it.open(app)).inspection.verdict }
+        assertEquals(Samples.entries.associateWith { Verdict.DECLARED }, found)
     }
 
     @Test
     fun 量一量这台手机要用多久() = runBlocking {
         val check = SelfCheck.run(app.graph)
         report("self-check.json").writeText(PRETTY.encodeToString(check))
-        assertTrue("读一张截图用了 ${check.reading} 毫秒，太久了", check.reading.first() < SLOWEST)
+        val slowest = check.samples.maxOf { it.whole }
+        assertTrue("看一份样例用了 $slowest 毫秒，太久了", slowest < SLOWEST)
         assertTrue("放掉模型后占用要降下来：$check", check.restingBytes < check.memoryBytes)
     }
 

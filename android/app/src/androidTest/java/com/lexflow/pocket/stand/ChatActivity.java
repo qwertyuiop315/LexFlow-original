@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * 测试用的聊天应用替身：显示一张编造的聊天截图，点「分享截图」交给系统分享面板。
+ * 测试用的聊天应用替身：显示一张编造的图片，点「分享图片」交给系统分享面板。
  *
  * 它和 LexFlow 不在一个进程，走的是真实的跨应用分享。测试包里没有 Kotlin 运行库，所以用 Java 写。
  */
@@ -23,7 +23,7 @@ public final class ChatActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        String picture = getIntent().getStringExtra("picture") + ".png";
+        String picture = getIntent().getStringExtra("picture");
         ImageView chat = new ImageView(this);
         chat.setScaleType(ImageView.ScaleType.FIT_START);
         try (InputStream file = getAssets().open(picture)) {
@@ -32,7 +32,7 @@ public final class ChatActivity extends Activity {
             throw new IllegalArgumentException(picture, missing);
         }
         Button share = new Button(this);
-        share.setText("分享截图");
+        share.setText("分享图片");
         share.setOnClickListener(button -> share(Uri.parse("content://com.lexflow.pocket.stand/" + picture)));
         FrameLayout page = new FrameLayout(this);
         page.setBackgroundColor(0xFFEDEDED);
@@ -44,7 +44,7 @@ public final class ChatActivity extends Activity {
     }
 
     private void share(Uri picture) {
-        Intent send = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, picture).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        Intent send = new Intent(Intent.ACTION_SEND).setType(PictureProvider.typeOf(picture)).putExtra(Intent.EXTRA_STREAM, picture).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         send.setClipData(ClipData.newRawUri(null, picture));
         startActivity(Intent.createChooser(send, null));
     }

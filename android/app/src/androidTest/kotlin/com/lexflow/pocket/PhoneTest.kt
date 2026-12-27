@@ -47,7 +47,8 @@ abstract class PhoneTest {
 
     @Before
     fun startClean() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) instrumentation.uiAutomation.grantRuntimePermission(app.packageName, Manifest.permission.POST_NOTIFICATIONS)
+        val needed = listOfNotNull(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU })
+        needed.forEach { instrumentation.uiAutomation.grantRuntimePermission(app.packageName, it) }
         runBlocking { app.graph.eraseEverything() }
         device.wakeUp()
         device.executeShellCommand("wm dismiss-keyguard")
@@ -60,13 +61,17 @@ abstract class PhoneTest {
         runBlocking { app.graph.desk.refreshDay() }
     }
 
-    /** 打开聊天应用替身里的一段对话，点它的分享，在系统面板里选「留个底」。 */
+    /** 打开聊天应用替身里的一张图片，点它的分享，在系统面板里选「看看是不是 AI」。 */
     protected fun shareFromChat(picture: String) {
+        openChat(picture)
+        tap("分享图片")
+        pick(app.getString(R.string.check_label))
+    }
+
+    protected fun openChat(picture: String) {
         val chat = "${instrumentation.context.packageName}/com.lexflow.pocket.stand.ChatActivity"
         val answer = device.executeShellCommand("am start -W -n $chat --es picture $picture --activity-clear-task")
         check("Status: ok" in answer) { "聊天应用替身没有打开：$answer" }
-        tap("分享截图")
-        pick(app.getString(R.string.capture_label))
     }
 
     /** 等到屏幕上出现含有 [text] 的字。 */
@@ -74,6 +79,18 @@ abstract class PhoneTest {
 
     /** 点写着 [text] 的按钮，要一字不差。 */
     protected fun tap(text: String) = find(By.text(text), text).click()
+
+    /** 往下翻，直到出现含有 [text] 的字。 */
+    protected fun scrollTo(text: String): UiObject2 {
+        repeat(SWIPES) {
+            device.wait(Until.findObject(By.textContains(text)), GLANCE)?.let { found ->
+                SystemClock.sleep(pause)
+                return found
+            }
+            device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight * 2 / 5, SLOWLY)
+        }
+        return see(text)
+    }
 
     /** 点图标按钮。 */
     protected fun press(description: String) = find(By.desc(description), description).click()
@@ -118,7 +135,8 @@ abstract class PhoneTest {
     protected companion object {
         const val PATIENCE = 60_000L
         private const val MOMENT = 5_000L
-        private const val SWIPES = 6
+        private const val GLANCE = 1_000L
+        private const val SWIPES = 8
         private const val PULLS = 4
         private const val SLOWLY = 30
         private val ANYTHING = Pattern.compile("(?s).+")

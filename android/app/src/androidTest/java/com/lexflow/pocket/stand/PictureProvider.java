@@ -10,16 +10,20 @@ import android.provider.OpenableColumns;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 
-/** 替聊天应用把截图交出去，只有被授权的应用读得到。 */
+/** 替聊天应用把图片交出去，只有被授权的应用读得到。 */
 public final class PictureProvider extends ContentProvider {
     @Override
     public boolean onCreate() {
         return true;
     }
 
+    static String typeOf(Uri picture) {
+        return picture.toString().endsWith(".jpg") ? "image/jpeg" : "image/png";
+    }
+
     @Override
     public String getType(Uri uri) {
-        return "image/png";
+        return typeOf(uri);
     }
 
     @Override

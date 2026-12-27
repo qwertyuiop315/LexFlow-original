@@ -55,7 +55,7 @@ android {
         named("test") { kotlin.srcDir("src/sharedTest/kotlin") }
         named("androidTest") {
             // 手机的正则引擎和加密库与电脑不同，核心逻辑的测试在手机上再跑一遍。
-            kotlin.srcDirs(listOf("language", "matter", "handoff").map { "../core/$it/src/test/kotlin" } + "src/sharedTest/kotlin")
+            kotlin.srcDirs(listOf("inspect", "language", "matter", "handoff").map { "../core/$it/src/test/kotlin" } + "src/sharedTest/kotlin")
             resources.srcDirs("../../contracts", "../../backend/app/data/everyday")
             assets.srcDir("src/test/resources/journey")
         }
