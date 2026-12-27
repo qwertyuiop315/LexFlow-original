@@ -241,6 +241,22 @@ def test_wrong_token_and_unknown_session_get_the_same_answer() -> None:
     assert len({answer.text for answer in answers}) == 1
 
 
+@pytest.mark.parametrize("session", ["%00" * 16, "short", "x" * 65, "%E4%B8%AD" * 16])
+def test_a_malformed_session_is_just_unknown(session: str) -> None:
+    url = f"/pocket/handoffs/{session}"
+    delivery = {"phone_key": phone_key(), "sealed": sealed()}
+    anyone = bearer("anything")
+    answers = [
+        client.get(url, headers=anyone),
+        client.put(f"{url}/case", json=delivery),
+        client.post(f"{url}/advice", json=sealed(), headers=anyone),
+        client.get(f"{url}/advice", headers=anyone),
+        client.delete(url, headers=anyone),
+    ]
+    assert {answer.status_code for answer in answers} == {404}
+    assert len({answer.text for answer in answers}) == 1
+
+
 def test_missing_phone_token_does_not_match_an_empty_one() -> None:
     """手机还没交材料时没有手机令牌，这时不能让「没有令牌」蒙混过去。"""
     handoff = Handoff()

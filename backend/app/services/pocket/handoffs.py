@@ -78,7 +78,7 @@ def receive_case(db: Session, session: str, delivery: CaseDelivery) -> str:
     handoff = db.get(PocketHandoff, session)
     if handoff and handoff.expires_at > utc_now():
         raise HTTPException(409, "这张二维码已经用过了。请在电脑上换一张新的，再扫一次。")
-    raise _not_found()
+    raise not_found()
 
 
 def status(db: Session, session: str, token: str) -> HandoffStatus:
@@ -176,18 +176,18 @@ def _find(db: Session, session: str, token: str, *sides: str) -> PocketHandoff:
     known = [getattr(handoff, f"{side}_token_hash", None) or "" for side in sides]
     given = _digest(token)
     if not any(hmac.compare_digest(value, given) for value in known):
-        raise _not_found()
+        raise not_found()
     return handoff
 
 
 def _find_live(db: Session, session: str, token: str, side: str) -> PocketHandoff:
     handoff = _find(db, session, token, side)
     if handoff.expires_at <= utc_now():
-        raise _not_found()
+        raise not_found()
     return handoff
 
 
-def _not_found() -> HTTPException:
+def not_found() -> HTTPException:
     return HTTPException(
         404, "这次移交已经结束或过期。还需要的话，请在电脑上打开「接手一件事」，重新扫码。"
     )

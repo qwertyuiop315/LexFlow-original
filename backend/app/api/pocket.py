@@ -91,6 +91,13 @@ def _shorten_session(record: logging.LogRecord) -> bool:
 logging.getLogger("uvicorn.access").addFilter(_shorten_session)
 
 
+def _session(session: str) -> str:
+    """写法不对的会话号一定不存在，不用去查；PostgreSQL 遇到空字符还会直接出错。"""
+    if not re.fullmatch(r"[A-Za-z0-9_-]{16,64}", session):
+        raise handoffs.not_found()
+    return session
+
+
 def _token(authorization: Annotated[str, Header()] = "") -> str:
     return authorization.removeprefix("Bearer ")
 
@@ -111,6 +118,7 @@ def _cached(request: Request, content: bytes) -> Response:
     return Response(content, media_type="application/json", headers=headers)
 
 
+SessionId = Annotated[str, Depends(_session)]
 Token = Annotated[str, Depends(_token)]
 Hops = Annotated[list[str], Depends(_hops)]
 Database = Annotated[Session, Depends(get_db)]
@@ -130,31 +138,31 @@ def open_handoff(request: Request, hops: Hops, db: Database) -> HandoffOpened:
 
 
 @router.get("/handoffs/{session}")
-def handoff_status(session: str, token: Token, db: Database) -> HandoffStatus:
+def handoff_status(session: SessionId, token: Token, db: Database) -> HandoffStatus:
     """电脑查进展：等手机、已收到（带密文）、已过期。"""
     return handoffs.status(db, session, token)
 
 
 @router.put("/handoffs/{session}/case")
-def receive_case(session: str, delivery: CaseDelivery, db: Database) -> PhoneReceipt:
+def receive_case(session: SessionId, delivery: CaseDelivery, db: Database) -> PhoneReceipt:
     """手机交材料，只收一次。"""
     return PhoneReceipt(phone_token=handoffs.receive_case(db, session, delivery))
 
 
 @router.post("/handoffs/{session}/advice", status_code=201)
-def add_advice(session: str, sealed: Sealed, token: Token, db: Database) -> AdviceCount:
+def add_advice(session: SessionId, sealed: Sealed, token: Token, db: Database) -> AdviceCount:
     """电脑送一条意见，可以送多次。"""
     return AdviceCount(advice_sent=handoffs.add_advice(db, session, token, sealed))
 
 
 @router.get("/handoffs/{session}/advice")
-def take_advice(session: str, token: Token, db: Database) -> AdviceBox:
+def take_advice(session: SessionId, token: Token, db: Database) -> AdviceBox:
     """手机取全部意见，按先后顺序。"""
     return AdviceBox(advice=handoffs.take_advice(db, session, token))
 
 
 @router.delete("/handoffs/{session}", status_code=204)
-def close_handoff(session: str, token: Token, db: Database):
+def close_handoff(session: SessionId, token: Token, db: Database):
     """哪一方都能结束，密文立刻删掉。"""
     handoffs.close(db, session, token)
 
