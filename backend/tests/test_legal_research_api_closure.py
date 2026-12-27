@@ -9,6 +9,10 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import main, models, schemas
+from app.api import issues as issues_api
+from app.database import get_db
+from app.services.analyses import generation as analysis_generation
+from app.services.legal_research import LegalResearchService
 from app.services.legal_research.providers import mcp_transport
 from tests.legal_research_helpers import add_research_case
 
@@ -59,7 +63,7 @@ def test_fake_mcp_public_api_closes_research_and_unlocks_analysis(
 
     monkeypatch.setattr(mcp_transport, "urlopen", no_network)
     monkeypatch.setattr(
-        main,
+        analysis_generation,
         "legal_analysis",
         lambda *_args: {
             "core_conclusion": "虚构测试结论",
@@ -77,7 +81,7 @@ def test_fake_mcp_public_api_closes_research_and_unlocks_analysis(
     def override_db():
         yield db
 
-    main.app.dependency_overrides[main.get_db] = override_db
+    main.app.dependency_overrides[get_db] = override_db
     try:
         client = TestClient(main.app)
         generated = operation(
@@ -299,12 +303,12 @@ def test_issue_adoption_publishes_before_legal_research_preparation(
         raise AssertionError("争点发布事务不得初始化法律研究")
 
     monkeypatch.setattr(
-        main.LegalResearchService,
+        LegalResearchService,
         "generate_queries",
         unexpected_research_initialization,
     )
 
-    result = main.adopt_issues(
+    result = issues_api.adopt_issues(
         case.id,
         schemas.IssuePublishRequest(
             operation_id="issue-adopt-auto-research",
@@ -340,7 +344,7 @@ def test_prepare_draft_returns_structured_error_for_unexpected_failure(
         raise AttributeError("unexpected runtime contract failure")
 
     monkeypatch.setattr(
-        main.LegalResearchService,
+        LegalResearchService,
         "prepare_recommendation_draft",
         fail_preparation,
     )
@@ -348,7 +352,7 @@ def test_prepare_draft_returns_structured_error_for_unexpected_failure(
     def override_db():
         yield db
 
-    main.app.dependency_overrides[main.get_db] = override_db
+    main.app.dependency_overrides[get_db] = override_db
     try:
         response = operation(
             TestClient(main.app, raise_server_exceptions=False),

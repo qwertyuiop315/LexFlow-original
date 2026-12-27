@@ -8,15 +8,11 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from app import main as main_module
 from app import models
-from app.main import (
-    delete_document,
-    download_document,
-    get_document_download_url,
-    persist_prepared_document,
-)
+from app.api.documents import delete_document, download_document, get_document_download_url
+from app.services import documents as document_service
 from app.services.document_files import PreparedUpload, calculate_checksum
+from app.services.document_intake import persist_prepared_document
 from app.services.storage import LocalStorageService
 
 
@@ -86,7 +82,7 @@ def test_document_delete_advances_material_version(
     case = db.test_case
     storage = LocalStorageService(tmp_path / "objects")
     document = persist_prepared_document(db, case.id, prepared_upload(), storage)
-    monkeypatch.setattr(main_module, "get_storage_service", lambda provider=None: storage)
+    monkeypatch.setattr(document_service, "get_storage_service", lambda provider=None: storage)
 
     result = delete_document(case.id, document.id, db)
     db.refresh(case)
@@ -121,7 +117,7 @@ def test_download_and_signed_url_do_not_advance_material_version(
     case = db.test_case
     storage = LocalStorageService(tmp_path / "objects")
     document = persist_prepared_document(db, case.id, prepared_upload(), storage)
-    monkeypatch.setattr(main_module, "get_storage_service", lambda provider=None: storage)
+    monkeypatch.setattr(document_service, "get_storage_service", lambda provider=None: storage)
 
     class RequestStub:
         @staticmethod
@@ -151,7 +147,7 @@ def test_private_vercel_blob_download_is_proxied_as_safe_attachment(
     )
     document.storage_provider = provider
     db.commit()
-    monkeypatch.setattr(main_module, "get_storage_service", lambda provider=None: storage)
+    monkeypatch.setattr(document_service, "get_storage_service", lambda provider=None: storage)
 
     response = download_document(document.id, db)
 
@@ -173,12 +169,12 @@ def test_delete_transaction_failure_restores_document_and_object(
     storage = LocalStorageService(tmp_path / "objects")
     document = persist_prepared_document(db, case.id, prepared_upload(), storage)
     storage_key = document.storage_key
-    monkeypatch.setattr(main_module, "get_storage_service", lambda provider=None: storage)
+    monkeypatch.setattr(document_service, "get_storage_service", lambda provider=None: storage)
 
     def fail_version(*_args, **_kwargs):
         raise RuntimeError("simulated versioning failure")
 
-    monkeypatch.setattr(main_module, "advance_material_version", fail_version)
+    monkeypatch.setattr(document_service, "advance_material_version", fail_version)
 
     with pytest.raises(RuntimeError, match="simulated versioning failure"):
         delete_document(case.id, document.id, db)

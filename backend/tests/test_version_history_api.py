@@ -10,7 +10,9 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import main, models
+from app.api import case_history as case_history_api
 from app.clock import utc_now
+from app.database import get_db
 
 
 @pytest.fixture()
@@ -34,7 +36,7 @@ def client(db: Session):
     def override_db():
         yield db
 
-    main.app.dependency_overrides[main.get_db] = override_db
+    main.app.dependency_overrides[get_db] = override_db
     try:
         yield TestClient(main.app)
     finally:
@@ -250,8 +252,8 @@ def test_history_and_trace_gets_do_not_write(
     monkeypatch.setattr(db, "flush", forbidden_write)
     monkeypatch.setattr(db, "commit", forbidden_write)
 
-    history = main.version_history(case.id, 1, 25, db)
-    trace = main.reasoning_trace(case.id, 1, 25, db)
+    history = case_history_api.version_history(case.id, 1, 25, db)
+    trace = case_history_api.reasoning_trace(case.id, 1, 25, db)
 
     assert history.total == 2
     assert trace.total == 2

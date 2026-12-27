@@ -89,33 +89,36 @@ export ZHIPU_MODEL="glm-4-flash-250414"
 ```text
 backend/
   app/
-    agents/
-      document_parser.py
-      evidence_agent.py
-      research_agent.py
-      draft_agent.py
-      risk_agent.py
-      decision_trace.py
-      legal_memory.py
-      similarity_search.py
-    services/
-      storage.py
-      document_files.py
-    mock/
-      labor_law_rules.json
-      ai_generated_image_case.txt
-      sample_memory.json
-    main.py
-    models.py
-    schemas.py
-    database.py
+    main.py            应用入口：启动检查、跨域与访问口令中间件、注册路由
+    api/               HTTP 层，每个文件对应一块业务，只处理参数、权限和响应
+    services/          业务逻辑，不依赖 api/
+      cases/           案件本身：新建、登记、回收站、工作台汇总、阶段
+      work_units/      流程任务：建立、状态、人工复核
+      facts/ issues/ analyses/ reports/
+                       分析主线：事实、争点、逐项法律分析、意见书
+      legal_research/ case_retrieval/ case_comparison/ legal_reasoning/
+                       法律依据、类案检索与比较、受控推理
+      llm/ versioning/ workflow/
+                       模型调用、版本推进、流程状态
+      *.py             材料入库、脱敏、证据、知识沉淀、存储等，分工见 services/__init__.py
+    presenters.py      把数据库对象整理成接口响应
+    schemas.py         请求与响应的数据结构
+    models.py          数据库表
+    agents/            材料解析，以及事实、争点、分析等内容的生成
+    skills/            带输入输出约束和审计的法律技能，及其运行环境
+    mock/              演示案例、示例法规与法律知识
+  alembic/             数据库迁移
+  models/              本地识别模型
+  scripts/ tests/
+  main.py              Vercel 部署入口，把应用挂到 /api 下
 frontend/
-  app/
-    cases/
-    memory/
-  components/
-  lib/
+  app/                 页面
+  components/          组件
+  lib/                 接口调用与公用函数
+deploy/ scripts/       部署配置、打包与本地启动脚本
 ```
+
+一次请求的路径：`main.py` 注册的路由 → `api/` 取参数、校验权限 → `services/` 执行业务并读写 `models.py` → `presenters.py` 或 `schemas.py` 整理成响应。
 
 ## 启动后端
 
@@ -247,7 +250,7 @@ alembic -c alembic.ini upgrade head
 alembic -c alembic.ini current
 ```
 
-当前代码预期 `current` 返回 `0019_review_tables (head)`。该值必须与应用启动 guard 的 `EXPECTED_ALEMBIC_REVISION` 一致。
+当前代码预期 `current` 返回 `0017_evidence_artifacts (head)`。该值必须与启动检查 `backend/app/services/startup_checks.py` 里的 `EXPECTED_ALEMBIC_REVISION` 一致。
 
 已有 MVP 1 SQLite 数据库必须先停止后端并备份：
 

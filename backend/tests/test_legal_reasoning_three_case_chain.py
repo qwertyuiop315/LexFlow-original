@@ -8,8 +8,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app import main, models
+from app import models
 from app.clock import utc_now
+from app.services.analyses import generation as analysis_generation
 from app.services.legal_reasoning.errors import LegalReasoningRuntimeError
 from app.services.legal_reasoning.review_service import LegalReasoningReviewService
 from app.services.legal_reasoning.schemas import (
@@ -18,6 +19,7 @@ from app.services.legal_reasoning.schemas import (
 )
 from app.services.legal_reasoning.service import LegalReasoningService
 from app.services.legal_research.service import analysis_research_is_stale
+from app.services.work_units.provisioning import sync_analysis_units
 from tests.fixtures.contract_reasoning_cases import FICTIONAL_CONTRACT_CASES, FictionalContractCase
 from tests.legal_research_helpers import publish_research
 
@@ -164,9 +166,9 @@ def test_three_fictional_contract_cases_complete_runtime_chain(
             "confidence": "中",
         }
 
-    monkeypatch.setattr(main, "legal_analysis", fake_legal_analysis)
-    unit = main.sync_analysis_units(db, case)[0]
-    main.run_ai_legal_analysis(db, case, unit)
+    monkeypatch.setattr(analysis_generation, "legal_analysis", fake_legal_analysis)
+    unit = sync_analysis_units(db, case)[0]
+    analysis_generation.run_ai_legal_analysis(db, case, unit)
     db.commit()
     output = db.get(models.AIOutput, unit.ai_output_id)
     lineage = json.loads(output.input_snapshot_json)

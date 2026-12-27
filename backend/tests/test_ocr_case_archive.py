@@ -10,8 +10,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app import main, models
+from app import models
+from app.api import documents as documents_api
 from app.database import Base, get_db
+from app.services import document_intake
 from app.services.local_ocr import MODEL_DIR
 from app.services.storage import LocalStorageService
 
@@ -28,10 +30,12 @@ def archive_client(tmp_path, monkeypatch):
     db.commit()
     db.refresh(case)
     storage = LocalStorageService(tmp_path / "objects")
-    monkeypatch.setattr(main, "get_storage_service", lambda: storage)
+    monkeypatch.setattr(document_intake, "get_storage_service", lambda: storage)
     monkeypatch.setenv("LEXFLOW_LOCAL_OCR", "true")
     app = FastAPI()
-    app.add_api_route("/cases/{case_id}/documents/upload", main.upload_document, methods=["POST"])
+    app.add_api_route(
+        "/cases/{case_id}/documents/upload", documents_api.upload_document, methods=["POST"]
+    )
     app.dependency_overrides[get_db] = lambda: db
     try:
         with TestClient(app) as client:
@@ -44,7 +48,9 @@ def archive_client(tmp_path, monkeypatch):
 def test_review_requires_matching_original_before_persistence(archive_client, monkeypatch):
     client, db, case, storage = archive_client
     monkeypatch.setattr(
-        main, "parse_document", lambda *_: pytest.fail("mismatched input must not reach parsing")
+        document_intake,
+        "parse_document",
+        lambda *_: pytest.fail("mismatched input must not reach parsing"),
     )
     files = {"file": ("original.txt", b"original words", "text/plain")}
     for form, expected in [

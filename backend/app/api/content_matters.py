@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session, selectinload
 from .. import models, schemas
 from ..database import get_db
 from ..services import forensic_runs, video_comparison
+from ..services.cases.intake import create_case
 from ..services.local_vision import VisionError
 from ..services.material_scope import is_derived_document, source_documents
 from ..utils import from_json
@@ -272,10 +273,9 @@ def scenarios():
 
 @router.post("", status_code=201)
 def create_matter(body: MatterCreate, db: Session = Depends(get_db)):
-    from ..main import create_case
-
     scenario = scenario_by_id(body.scenario_id)
     case = create_case(
+        db,
         schemas.CaseCreate(
             title=body.title,
             claimant="待识别",
@@ -284,7 +284,6 @@ def create_matter(body: MatterCreate, db: Session = Depends(get_db)):
             workflow_mode="ai_case",
             raw_facts=body.facts.strip(),
         ),
-        db,
     )
     db.add(
         models.CaseWorkRecord(

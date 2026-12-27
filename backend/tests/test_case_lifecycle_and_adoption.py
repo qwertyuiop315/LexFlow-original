@@ -10,6 +10,14 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import main, models, schemas
+from app.api import cases as cases_api
+from app.api import facts as facts_api
+from app.api import issues as issues_api
+from app.database import get_db
+from app.services import documents as document_service
+from app.services.facts.publishing import FACT_VERSION_PUBLISHED_EVENT
+from app.services.issues.publishing import ISSUE_VERSION_PUBLISHED_EVENT
+from app.services.lookup import require_case
 from app.services.storage import LocalStorageService
 
 
@@ -41,20 +49,20 @@ def test_case_archive_restore_and_permanent_delete() -> None:
         db.commit()
         case_id = case.id
 
-        archived = main.delete_case(case_id, db)
+        archived = cases_api.delete_case(case_id, db)
         assert archived.status == "deleted"
         assert db.query(models.Case).filter_by(id=case_id).one().deleted_at is not None
-        assert main.list_cases(db) == []
+        assert cases_api.list_cases(db) == []
         with pytest.raises(HTTPException) as exc_info:
-            main.require_case(db, case_id)
+            require_case(db, case_id)
         assert exc_info.value.status_code == 404
 
-        restored = main.restore_case(case_id, db)
+        restored = cases_api.restore_case(case_id, db)
         assert restored.deleted_at is None
         assert db.query(models.Case).filter_by(id=case_id).one().status == "fact_review"
 
-        main.delete_case(case_id, db)
-        deleted = main.permanently_delete_case(
+        cases_api.delete_case(case_id, db)
+        deleted = cases_api.permanently_delete_case(
             case_id,
             schemas.CasePermanentDeleteRequest(
                 confirmation_title="可恢复案件", operation_id="purge-1"
@@ -79,7 +87,7 @@ def test_case_lifecycle_public_api() -> None:
     def override_db():
         yield db
 
-    main.app.dependency_overrides[main.get_db] = override_db
+    main.app.dependency_overrides[get_db] = override_db
     client = TestClient(main.app)
     try:
         assert [item["id"] for item in client.get("/cases").json()] == [case.id]
@@ -129,11 +137,11 @@ def test_adopt_facts_is_one_transaction_and_idempotent() -> None:
         payload = schemas.FactPublishRequest(
             operation_id="facts-adopt-1", reason="律师采用当前事实"
         )
-        result = main.adopt_facts(case.id, payload, db, idempotency_key=payload.operation_id)
+        result = facts_api.adopt_facts(case.id, payload, db, idempotency_key=payload.operation_id)
         db.refresh(case)
         db.refresh(fact)
-        replay = main.adopt_facts(case.id, payload, db, idempotency_key=payload.operation_id)
-        second_operation = main.adopt_facts(
+        replay = facts_api.adopt_facts(case.id, payload, db, idempotency_key=payload.operation_id)
+        second_operation = facts_api.adopt_facts(
             case.id,
             schemas.FactPublishRequest(operation_id="facts-adopt-2", reason="重复采用不应增加版本"),
             db,
@@ -148,7 +156,7 @@ def test_adopt_facts_is_one_transaction_and_idempotent() -> None:
         assert fact.status == "已确认"
         assert (
             db.query(models.WorkflowEvent)
-            .filter_by(event_type=main.FACT_VERSION_PUBLISHED_EVENT)
+            .filter_by(event_type=FACT_VERSION_PUBLISHED_EVENT)
             .count()
             == 1
         )
@@ -163,7 +171,7 @@ def test_permanent_delete_removes_stored_case_files(
     storage = LocalStorageService(tmp_path / "objects")
     key = "cases/1/test-file.txt"
     storage.put(key, io.BytesIO(b"fictional material"), "text/plain")
-    monkeypatch.setattr(main, "get_storage_service", lambda provider=None: storage)
+    monkeypatch.setattr(document_service, "get_storage_service", lambda provider=None: storage)
     try:
         case = models.Case(title="含文件案件", claimant="甲", employer="乙")
         db.add(case)
@@ -181,8 +189,8 @@ def test_permanent_delete_removes_stored_case_files(
             )
         )
         db.commit()
-        main.delete_case(case.id, db)
-        main.permanently_delete_case(
+        cases_api.delete_case(case.id, db)
+        cases_api.permanently_delete_case(
             case.id,
             schemas.CasePermanentDeleteRequest(
                 confirmation_title=case.title, operation_id="purge-file-1"
@@ -211,10 +219,10 @@ def test_adopt_issues_confirms_and_publishes_once() -> None:
         payload = schemas.IssuePublishRequest(
             operation_id="issues-adopt-1", reason="律师采用当前争点"
         )
-        result = main.adopt_issues(case.id, payload, db, idempotency_key=payload.operation_id)
+        result = issues_api.adopt_issues(case.id, payload, db, idempotency_key=payload.operation_id)
         db.refresh(case)
         db.refresh(issue)
-        second_operation = main.adopt_issues(
+        second_operation = issues_api.adopt_issues(
             case.id,
             schemas.IssuePublishRequest(
                 operation_id="issues-adopt-2", reason="重复采用不应增加版本"
@@ -229,9 +237,7 @@ def test_adopt_issues_confirms_and_publishes_once() -> None:
         assert issue.issue_version == 1
         assert second_operation.replayed is True
         event = (
-            db.query(models.WorkflowEvent)
-            .filter_by(event_type=main.ISSUE_VERSION_PUBLISHED_EVENT)
-            .one()
+            db.query(models.WorkflowEvent).filter_by(event_type=ISSUE_VERSION_PUBLISHED_EVENT).one()
         )
         assert '"source": "issues_adopt"' in event.payload_json
     finally:

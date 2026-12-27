@@ -7,7 +7,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app import main, models, schemas
+from app import models, schemas
+from app.api import cases as cases_api
+from app.api import legacy_labor_templates as templates_api
+from app.api import work_units as work_units_api
 from app.database import get_db
 
 
@@ -19,17 +22,21 @@ def client():
     models.Base.metadata.create_all(engine)
     db = sessionmaker(bind=engine)()
     app = FastAPI()
-    app.add_api_route("/cases", main.create_case, methods=["POST"], response_model=schemas.CaseOut)
+    app.add_api_route(
+        "/cases", cases_api.create_case, methods=["POST"], response_model=schemas.CaseOut
+    )
     for suffix, endpoint in [
-        ("run-analysis", main.run_analysis),
-        ("run-draft", main.run_draft),
-        ("run-risk", main.run_risk),
-        ("run-demo", main.run_demo),
-        ("run-standard", main.run_standard_workflow),
+        ("run-analysis", templates_api.run_analysis),
+        ("run-draft", templates_api.run_draft),
+        ("run-risk", templates_api.run_risk),
+        ("run-demo", templates_api.run_demo),
+        ("run-standard", work_units_api.run_standard_workflow),
     ]:
         app.add_api_route("/cases/{case_id}/workflow/" + suffix, endpoint, methods=["POST"])
     app.add_api_route(
-        "/cases/{case_id}/work-units/{work_unit_id}/run", main.run_work_unit, methods=["POST"]
+        "/cases/{case_id}/work-units/{work_unit_id}/run",
+        work_units_api.run_work_unit,
+        methods=["POST"],
     )
     app.dependency_overrides[get_db] = lambda: db
     with TestClient(app) as browser:

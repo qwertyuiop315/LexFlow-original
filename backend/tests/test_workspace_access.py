@@ -6,6 +6,8 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from app import main
+from app.api import system as system_api
+from app.services.startup_checks import verify_runtime_configuration
 
 PRODUCTION_SECURITY = {
     "LEXFLOW_ENV": "production",
@@ -23,11 +25,11 @@ PRODUCTION_SECURITY = {
 
 
 def test_runtime_security_allows_development_defaults() -> None:
-    main.verify_runtime_configuration({})
+    verify_runtime_configuration({})
 
 
 def test_runtime_security_accepts_complete_production_configuration() -> None:
-    main.verify_runtime_configuration(PRODUCTION_SECURITY)
+    verify_runtime_configuration(PRODUCTION_SECURITY)
 
 
 @pytest.mark.parametrize(
@@ -38,7 +40,7 @@ def test_runtime_security_rejects_missing_production_secret(missing: str) -> Non
     environment = {**PRODUCTION_SECURITY, missing: ""}
 
     with pytest.raises(RuntimeError, match=missing):
-        main.verify_runtime_configuration(environment)
+        verify_runtime_configuration(environment)
 
 
 @pytest.mark.parametrize(
@@ -52,7 +54,7 @@ def test_runtime_security_rejects_unsafe_production_mode(name: str, message: str
     environment = {**PRODUCTION_SECURITY, name: "true"}
 
     with pytest.raises(RuntimeError, match=message):
-        main.verify_runtime_configuration(environment)
+        verify_runtime_configuration(environment)
 
 
 @pytest.mark.parametrize("name", ["LEXFLOW_ACCESS_TOKEN", "ADMIN_SETTINGS_TOKEN"])
@@ -60,21 +62,21 @@ def test_runtime_security_rejects_short_production_token(name: str) -> None:
     environment = {**PRODUCTION_SECURITY, name: "too-short"}
 
     with pytest.raises(RuntimeError, match=name):
-        main.verify_runtime_configuration(environment)
+        verify_runtime_configuration(environment)
 
 
 def test_runtime_security_rejects_invalid_encryption_key() -> None:
     environment = {**PRODUCTION_SECURITY, "API_KEY_ENCRYPTION_SECRET": "not-a-fernet-key"}
 
     with pytest.raises(RuntimeError, match="API_KEY_ENCRYPTION_SECRET"):
-        main.verify_runtime_configuration(environment)
+        verify_runtime_configuration(environment)
 
 
 def test_runtime_security_rejects_ephemeral_production_storage() -> None:
     environment = {**PRODUCTION_SECURITY, "STORAGE_PROVIDER": "local"}
 
     with pytest.raises(RuntimeError, match="临时本地存储"):
-        main.verify_runtime_configuration(environment)
+        verify_runtime_configuration(environment)
 
 
 def test_runtime_security_allows_explicit_ephemeral_demo_storage() -> None:
@@ -84,35 +86,35 @@ def test_runtime_security_allows_explicit_ephemeral_demo_storage() -> None:
         "ALLOW_EPHEMERAL_STORAGE": "true",
     }
 
-    main.verify_runtime_configuration(environment)
+    verify_runtime_configuration(environment)
 
 
 def test_runtime_security_rejects_incomplete_object_storage() -> None:
     environment = {**PRODUCTION_SECURITY, "S3_BUCKET_NAME": ""}
 
     with pytest.raises(RuntimeError, match="S3_BUCKET_NAME"):
-        main.verify_runtime_configuration(environment)
+        verify_runtime_configuration(environment)
 
 
 def test_workspace_access_is_optional(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("LEXFLOW_ACCESS_TOKEN", raising=False)
 
-    assert main.access_status() == {"required": False}
-    assert main.verify_access() == {"verified": True}
+    assert system_api.access_status() == {"required": False}
+    assert system_api.verify_access() == {"verified": True}
 
 
 def test_workspace_access_accepts_matching_token(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LEXFLOW_ACCESS_TOKEN", "deployment-secret")
 
-    assert main.access_status() == {"required": True}
-    assert main.verify_access("deployment-secret") == {"verified": True}
+    assert system_api.access_status() == {"required": True}
+    assert system_api.verify_access("deployment-secret") == {"verified": True}
 
 
 def test_workspace_access_rejects_invalid_token(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LEXFLOW_ACCESS_TOKEN", "deployment-secret")
 
     with pytest.raises(HTTPException) as caught:
-        main.verify_access("incorrect")
+        system_api.verify_access("incorrect")
 
     assert caught.value.status_code == 401
     assert caught.value.detail["code"] == "WORKSPACE_ACCESS_DENIED"

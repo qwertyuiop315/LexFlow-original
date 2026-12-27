@@ -15,7 +15,10 @@ from starlette.concurrency import run_in_threadpool
 from .. import models
 from ..database import get_db
 from ..services import video_comparison as service
+from ..services.decision_traces import record_human_trace
 from ..services.forensic_runs import canonical, root_dir
+from ..services.lookup import require_case
+from ..services.versioning import advance_material_version
 from ..utils import to_json
 from .ai_legal_workbench import guarded
 from .local_vision import require_local
@@ -136,8 +139,6 @@ class Archive(BaseModel):
 
 @router.post("/runs/{run_id}/archive", status_code=201)
 def archive(run_id: str, body: Archive, db: Session = Depends(get_db)):
-    from ..main import advance_material_version, record_human_trace, require_case
-
     with _archive_lock:
         result = guarded(service.read_result, run_id, True)
         if result["state"] != "complete":

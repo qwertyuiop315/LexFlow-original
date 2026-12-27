@@ -5,8 +5,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app import main, models
+from app import models
 from app.agents import p1_workflow
+from app.services.facts.extraction import discard_unreviewed_fact_drafts
+from app.services.issues.identification import discard_unreviewed_issue_suggestions
 
 
 @pytest.fixture()
@@ -194,7 +196,7 @@ def test_fact_rerun_discards_only_untouched_drafts(db: Session):
     db.add_all([untouched, edited, rejected])
     db.commit()
 
-    main.discard_unreviewed_fact_drafts(db, case, unit)
+    discard_unreviewed_fact_drafts(db, case, unit)
 
     remaining = db.query(models.CaseFact).filter_by(case_id=case.id).all()
     assert {item.ai_fact for item in remaining} == {"AI 原文", "已驳回事实"}
@@ -243,7 +245,7 @@ def test_issue_rerun_preserves_human_touched_suggestions(db: Session):
     )
     db.commit()
 
-    main.discard_unreviewed_issue_suggestions(db, case, unit)
+    discard_unreviewed_issue_suggestions(db, case, unit)
 
     remaining = db.query(models.CaseIssue).filter_by(case_id=case.id).all()
     assert {item.title for item in remaining} == {"律师修改建议", "已确认争点"}

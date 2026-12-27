@@ -46,26 +46,23 @@ from app import models
 from app.agents.p1_workflow import render_analysis
 from app.clock import utc_now
 from app.database import SessionLocal
-from app.main import (
-    FACT_VERSION_PUBLISHED_EVENT,
-    ISSUE_VERSION_PUBLISHED_EVENT,
-    generate_legal_report,
-    reconcile_ai_case_workflow,
-    serialize_fact,
-    serialize_issue,
-    sync_analysis_units,
-)
+from app.presenters import serialize_fact, serialize_issue
 from app.services.case_comparison.prompts import DISCLAIMER
 from app.services.case_comparison.service import CaseComparisonService
 from app.services.case_retrieval.providers.fake import FakeCaseRetrievalProvider
 from app.services.case_retrieval.schemas import CaseSearchRequest, ProviderCaseRecord
 from app.services.case_retrieval.service import CaseRetrievalService
+from app.services.facts.publishing import FACT_VERSION_PUBLISHED_EVENT
+from app.services.issues.publishing import ISSUE_VERSION_PUBLISHED_EVENT
 from app.services.legal_research.client import LegalResearchClient
 from app.services.legal_research.providers.fake import FakeLegalResearchProvider
 from app.services.legal_research.schemas import LegalSearchRequest, ProviderSource
 from app.services.legal_research.service import LegalResearchService
 from app.services.redaction_gateway import confirmed_redacted_material
+from app.services.reports.generation import generate_legal_report
 from app.services.versioning import publish_analysis_version, publish_report_version
+from app.services.work_units.provisioning import sync_analysis_units
+from app.services.work_units.status import reconcile_ai_case_workflow
 from app.utils import join_tags, to_json
 
 

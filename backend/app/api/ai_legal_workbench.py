@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -10,8 +12,14 @@ from sqlalchemy.orm import Session
 from .. import models
 from ..database import get_db
 from ..services import ai_legal_workbench as workbench
+from ..services.ai_legal_export import render_docx, render_pdf
+from ..services.cases.intake import create_ai_case
+from ..services.decision_traces import record_human_trace
 from ..services.local_vision import VisionError
+from ..services.lookup import require_case
+from ..services.work_units.provisioning import ensure_ai_case_workflow
 from ..utils import from_json, to_json
+from .content_matters import overview, registered_scenario
 
 router = APIRouter(prefix="/legal-workbench", tags=["legal-workbench"])
 
@@ -30,8 +38,6 @@ def catalog():
 
 @router.post("/cases/{reference_id}/open")
 def open_case(reference_id: str, db: Session = Depends(get_db)):
-    from ..main import create_ai_case, ensure_ai_case_workflow
-
     case = guarded(workbench.reference_case, reference_id)
     title = "案例研读 · " + case["title"]
     existing = (
@@ -78,6 +84,7 @@ def open_case(reference_id: str, db: Session = Depends(get_db)):
             db.commit()
         return {"case_id": existing.id, "title": existing.title}
     item = create_ai_case(
+        db,
         title=title,
         claimant="公开案例研读",
         employer="公开案例研读",
@@ -87,7 +94,6 @@ def open_case(reference_id: str, db: Session = Depends(get_db)):
         defenses="",
         procedural_posture="案例研读",
         files=[],
-        db=db,
     )
     item.case_no = case["case_number"]
     item.next_action = "核对公开来源、证据要点与本案适用差异"
@@ -118,12 +124,8 @@ class DocumentRequest(BaseModel):
 
 @router.post("/documents", status_code=201)
 def create_document(body: DocumentRequest, db: Session = Depends(get_db)):
-    from ..main import record_human_trace, require_case
-
     if body.matter_case_id:
         case = require_case(db, body.matter_case_id)
-        from .content_matters import overview, registered_scenario
-
         scenario = registered_scenario(db, case)
         if scenario:
             matter = overview(db, case, scenario)
@@ -150,8 +152,6 @@ def create_document(body: DocumentRequest, db: Session = Depends(get_db)):
     attachment = None
     if body.matter_case_id:
         text = workbench.markdown_document(report)
-        import hashlib
-
         document = models.Document(
             case_id=body.matter_case_id,
             filename=report["title"] + ".md",
@@ -199,8 +199,6 @@ def read_document(report_id: str):
 def download_document(report_id: str, format: str = "md"):
     report = guarded(workbench.read_document, report_id)
     if format in {"pdf", "docx"}:
-        from ..services.ai_legal_export import render_docx, render_pdf
-
         data = render_pdf(report) if format == "pdf" else render_docx(report)
         mime = (
             "application/pdf"
@@ -208,8 +206,6 @@ def download_document(report_id: str, format: str = "md"):
             else "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         )
     elif format == "json":
-        import json
-
         data = json.dumps(report, ensure_ascii=False, indent=2).encode("utf-8")
         mime = "application/json"
     elif format in {"md", "txt"}:

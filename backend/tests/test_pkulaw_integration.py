@@ -9,6 +9,8 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import main, models
+from app.database import get_db
+from app.services.analyses import generation as analysis_generation
 from app.services.legal_research import service as legal_research_service_module
 from app.services.legal_research.errors import LegalResearchError
 from app.services.legal_research.providers.factory import create_legal_research_provider
@@ -146,7 +148,7 @@ def test_real_pkulaw_case_closure_uses_explicit_adoption(
         lambda: CountingProvider(),
     )
     monkeypatch.setattr(
-        main,
+        analysis_generation,
         "legal_analysis",
         lambda *_args: {
             "core_conclusion": "虚构测试结论",
@@ -188,7 +190,7 @@ def test_real_pkulaw_case_closure_uses_explicit_adoption(
             message = detail
         pytest.fail(f"stage={stage} status={response.status_code} code={code} message={message}")
 
-    main.app.dependency_overrides[main.get_db] = override_db
+    main.app.dependency_overrides[get_db] = override_db
     try:
         client = TestClient(main.app)
         generated = operation(

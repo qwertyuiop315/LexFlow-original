@@ -9,7 +9,7 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
 from app import models
-from app.main import serialize_redaction_item
+from app.presenters import serialize_redaction_item
 from app.services.redaction import USCC_CHARS, USCC_WEIGHTS, RedactionService
 
 

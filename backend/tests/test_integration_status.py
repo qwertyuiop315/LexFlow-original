@@ -15,7 +15,8 @@ def test_official_local_status_survives_actual_api_response_validation(db, monke
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from app import main, schemas
+    from app import schemas
+    from app.api import admin as admin_api
     from app.database import get_db
 
     monkeypatch.setenv("LEGAL_RESEARCH_PROVIDER", "verified_catalog")
@@ -23,7 +24,7 @@ def test_official_local_status_survives_actual_api_response_validation(db, monke
     app = FastAPI()
     app.add_api_route(
         "/admin/integrations",
-        main.list_integrations,
+        admin_api.list_integrations,
         response_model=list[schemas.IntegrationStatusOut],
     )
     app.dependency_overrides[get_db] = lambda: db

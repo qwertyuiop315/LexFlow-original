@@ -9,8 +9,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app import main, models, schemas
+from app import models, schemas
+from app.api import analyses as analyses_api
 from app.clock import utc_now
+from app.services.analyses import generation as analysis_generation
 from app.services.legal_reasoning.context_builder import (
     LegalReasoningContextBuilder,
     analysis_reasoning_is_stale,
@@ -24,7 +26,9 @@ from app.services.legal_reasoning.schemas import (
 )
 from app.services.legal_reasoning.service import LegalReasoningService
 from app.services.legal_research.service import LegalResearchService
+from app.services.reports.generation import generate_legal_report
 from app.services.versioning import publish_analysis_version, publish_report_version
+from app.services.work_units.provisioning import sync_analysis_units
 from app.services.workflow.stale import analysis_is_stale, current_analysis_lineage, report_is_stale
 from tests.legal_research_helpers import publish_research
 from tests.test_legal_reasoning_service import add_ready_case
@@ -177,15 +181,15 @@ def generate_reasoning_analysis(
     monkeypatch: pytest.MonkeyPatch,
 ) -> tuple[models.AIOutput, dict]:
     publish_research(db, case, operation_prefix=f"reasoning-context:{case.issue_version}")
-    unit = main.sync_analysis_units(db, case)[0]
+    unit = sync_analysis_units(db, case)[0]
     captured: dict = {}
 
     def fake_legal_analysis(*args):
         captured["reasoning_context"] = args[6]
         return fake_analysis_result()
 
-    monkeypatch.setattr(main, "legal_analysis", fake_legal_analysis)
-    main.run_ai_legal_analysis(db, case, unit)
+    monkeypatch.setattr(analysis_generation, "legal_analysis", fake_legal_analysis)
+    analysis_generation.run_ai_legal_analysis(db, case, unit)
     db.commit()
     output = db.get(models.AIOutput, unit.ai_output_id)
     return output, captured
@@ -274,7 +278,7 @@ def test_fact_change_stales_reasoning_and_blocks_analysis_context(
     assert error.value.code == REASONING_CONTEXT_STALE
     unit = db.get(models.WorkUnit, output.work_unit_id)
     with pytest.raises(HTTPException) as blocked:
-        main.run_ai_legal_analysis(db, case, unit)
+        analysis_generation.run_ai_legal_analysis(db, case, unit)
     assert blocked.value.status_code == 409
     assert blocked.value.detail["code"] == REASONING_CONTEXT_STALE
 
@@ -294,9 +298,9 @@ def test_new_claim_reasoning_adoption_stales_research_analysis_and_report(
         source="reasoning_context_test",
     )
     db.commit()
-    report = main.generate_legal_report(db, case)
+    report = generate_legal_report(db, case)
     db.commit()
-    main.review_ai_output(
+    analyses_api.review_ai_output(
         report.id,
         schemas.AIReview(action="接受", reason="律师确认测试报告"),
         db,
