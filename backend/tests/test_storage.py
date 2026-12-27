@@ -9,16 +9,15 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from starlette.datastructures import Headers
 
-from app import main as main_module
+from app.api.documents import delete_document
 from app.database import Base
-from app.main import (
-    delete_document,
-    document_storage,
-    persist_prepared_document,
-    serialize_document,
-)
-from app.models import Case, Document
+from app.models import Case, Document, WorkflowEvent
+from app.presenters import serialize_document
+from app.services import document_intake
+from app.services import documents as document_service
 from app.services.document_files import PreparedUpload, calculate_checksum, prepare_upload
+from app.services.document_intake import persist_prepared_document
+from app.services.documents import document_storage
 from app.services.storage import (
     LocalStorageService,
     S3CompatibleStorageService,
@@ -166,7 +165,7 @@ def test_database_state_failure_compensates_uploaded_object(
     assert db.query(Document).filter(Document.case_id == case.id).count() == 0
     db.refresh(case)
     assert case.material_version == 0
-    assert db.query(main_module.models.WorkflowEvent).filter_by(case_id=case.id).count() == 0
+    assert db.query(WorkflowEvent).filter_by(case_id=case.id).count() == 0
 
 
 def test_parse_failure_keeps_original_object(db_session, tmp_path: Path, monkeypatch):
@@ -176,7 +175,7 @@ def test_parse_failure_keeps_original_object(db_session, tmp_path: Path, monkeyp
     def fail_parse(_path):
         raise ValueError("simulated parse failure")
 
-    monkeypatch.setattr(main_module, "parse_document", fail_parse)
+    monkeypatch.setattr(document_intake, "parse_document", fail_parse)
     document = persist_prepared_document(db, case.id, make_prepared(), storage)
     assert document.processing_status == "parse_failed"
     assert document.storage_key
@@ -195,7 +194,9 @@ def test_delete_failure_keeps_database_record(db_session, tmp_path: Path, monkey
     storage = LocalStorageService(root)
     document = persist_prepared_document(db, case.id, make_prepared(), storage)
     failing_storage = FailingDeleteStorage(root)
-    monkeypatch.setattr(main_module, "get_storage_service", lambda provider=None: failing_storage)
+    monkeypatch.setattr(
+        document_service, "get_storage_service", lambda provider=None: failing_storage
+    )
 
     with pytest.raises(HTTPException) as exc:
         delete_document(case.id, document.id, db)

@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import main, models
+from app.database import get_db
 from tests.legal_research_helpers import add_research_case
 
 
@@ -31,7 +32,7 @@ def test_api_returns_structured_error_and_enforces_case_ownership(db: Session) -
     def override_db():
         yield db
 
-    main.app.dependency_overrides[main.get_db] = override_db
+    main.app.dependency_overrides[get_db] = override_db
     try:
         client = TestClient(main.app)
         generated = client.post(

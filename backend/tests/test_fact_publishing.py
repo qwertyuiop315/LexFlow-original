@@ -11,6 +11,11 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import main, models, schemas
+from app.api import facts as facts_api
+from app.api import redactions as redactions_api
+from app.database import get_db
+from app.services.facts import extraction
+from app.services.redaction_records import create_redaction_record
 from app.services.workflow import compute_workflow_state
 
 
@@ -99,7 +104,7 @@ def publish(
     *,
     operation_id: str = "publish-facts-001",
 ) -> schemas.FactPublishOut:
-    return main.publish_facts(
+    return facts_api.publish_facts(
         case_id,
         schemas.FactPublishRequest(
             operation_id=operation_id,
@@ -158,7 +163,7 @@ def test_fact_publish_api_accepts_idempotency_key(db: Session) -> None:
     def override_db():
         yield db
 
-    main.app.dependency_overrides[main.get_db] = override_db
+    main.app.dependency_overrides[get_db] = override_db
     try:
         response = TestClient(main.app).post(
             f"/cases/{case.id}/facts/publish",
@@ -186,7 +191,7 @@ def test_single_fact_edit_does_not_advance_version(db: Session) -> None:
     case = add_case(db)
     fact = add_fact(db, case, status="待确认", material_version=case.material_version)
 
-    main.review_fact(
+    facts_api.review_fact(
         fact.id,
         schemas.FactReview(
             action="修改",
@@ -208,7 +213,7 @@ def test_batch_fact_confirmation_does_not_advance_version(db: Session) -> None:
     case = add_case(db)
     fact = add_fact(db, case, status="待确认", material_version=case.material_version)
 
-    main.confirm_all_facts(
+    facts_api.confirm_all_facts(
         case.id,
         schemas.BatchReview(reason="完成事实集批量复核"),
         db,
@@ -249,14 +254,14 @@ def test_fact_draft_generation_does_not_advance_version(
     )
     db.add(document)
     db.flush()
-    redaction = main.create_redaction_record(db, case, document)
+    redaction = create_redaction_record(db, case, document)
     for item in redaction.items:
         item.review_status = "已接受"
     db.commit()
-    main.confirm_redaction(redaction.id, schemas.RedactionConfirm(), db)
+    redactions_api.confirm_redaction(redaction.id, schemas.RedactionConfirm(), db)
 
     monkeypatch.setattr(
-        main,
+        extraction,
         "fact_extraction",
         lambda *_args: {
             "case_summary": "测试摘要",
@@ -265,7 +270,7 @@ def test_fact_draft_generation_does_not_advance_version(
             "pending_facts": [],
         },
     )
-    main.run_ai_fact_extraction(db, case, unit)
+    extraction.run_ai_fact_extraction(db, case, unit)
     db.refresh(case)
 
     draft = (
@@ -339,7 +344,7 @@ def test_idempotency_header_must_match_operation_id(db: Session) -> None:
     add_fact(db, case)
 
     with pytest.raises(HTTPException) as exc_info:
-        main.publish_facts(
+        facts_api.publish_facts(
             case.id,
             schemas.FactPublishRequest(
                 operation_id="body-operation",

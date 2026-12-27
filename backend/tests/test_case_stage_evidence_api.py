@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import main, models
+from app.database import get_db
 
 
 @pytest.fixture()
@@ -40,7 +41,7 @@ def client(db: Session):
     def override_db():
         yield db
 
-    main.app.dependency_overrides[main.get_db] = override_db
+    main.app.dependency_overrides[get_db] = override_db
     try:
         yield TestClient(main.app)
     finally:

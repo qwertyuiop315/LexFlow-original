@@ -10,7 +10,15 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import main, models, schemas
+from app.api import case_management as case_management_api
+from app.api import redactions as redactions_api
+from app.database import get_db
+from app.presenters import serialize_redaction
+from app.services.facts import extraction
 from app.services.redaction_gateway import RedactionInputRequiredError, confirmed_redacted_material
+from app.services.redaction_records import create_redaction_record
+from app.services.versioning import advance_material_version
+from app.services.workflow import compute_workflow_state
 from app.services.workflow.stale import fact_is_stale, issue_is_stale
 
 
@@ -60,17 +68,17 @@ def add_ai_case(
 def confirm_record(
     db: Session, case: models.Case, document: models.Document
 ) -> models.RedactionRecord:
-    record = main.create_redaction_record(db, case, document)
+    record = create_redaction_record(db, case, document)
     for item in record.items:
         item.review_status = "已接受"
     db.commit()
-    payload = main.confirm_redaction(record.id, schemas.RedactionConfirm(), db)
+    payload = redactions_api.confirm_redaction(record.id, schemas.RedactionConfirm(), db)
     return db.get(models.RedactionRecord, payload["id"])
 
 
 def test_gateway_distinguishes_not_reviewed_stale_and_source_version_mismatch(db: Session) -> None:
     case, document = add_ai_case(db, "张三电话13800138000。")
-    record = main.create_redaction_record(db, case, document)
+    record = create_redaction_record(db, case, document)
     db.commit()
 
     with pytest.raises(RedactionInputRequiredError) as not_reviewed:
@@ -95,7 +103,7 @@ def test_gateway_distinguishes_not_reviewed_stale_and_source_version_mismatch(db
 @pytest.mark.parametrize("invalid_kind", ["star", "plaintext", "offset", "failed", "stale"])
 def test_confirmation_rejects_invalid_or_failed_records(db: Session, invalid_kind: str) -> None:
     case, document = add_ai_case(db, "张三电话13800138000。")
-    record = main.create_redaction_record(db, case, document)
+    record = create_redaction_record(db, case, document)
     for item in record.items:
         item.review_status = "已接受"
     target = record.items[0]
@@ -114,7 +122,7 @@ def test_confirmation_rejects_invalid_or_failed_records(db: Session, invalid_kin
     db.commit()
 
     with pytest.raises(HTTPException) as error:
-        main.confirm_redaction(record.id, schemas.RedactionConfirm(), db)
+        redactions_api.confirm_redaction(record.id, schemas.RedactionConfirm(), db)
     assert error.value.status_code in {409, 422}
 
 
@@ -124,7 +132,7 @@ def test_confirmed_edit_creates_revision_and_preserves_confirmed_history(db: Ses
     original_text = confirmed.redacted_text
     item = next(item for item in confirmed.items if item.entity_type == "手机号")
 
-    revised = main.update_redaction_item(
+    revised = redactions_api.update_redaction_item(
         confirmed.id,
         item.id,
         schemas.RedactionItemUpdate(replacement="【手机号_099】"),
@@ -146,7 +154,7 @@ def test_case_create_materializes_text_and_creates_review_record(db: Session) ->
     def override_db():
         yield db
 
-    main.app.dependency_overrides[main.get_db] = override_db
+    main.app.dependency_overrides[get_db] = override_db
     try:
         client = TestClient(main.app)
         response = client.post(
@@ -172,7 +180,7 @@ def test_case_create_materializes_text_and_creates_review_record(db: Session) ->
 
 def test_unchanged_detected_record_survives_an_unrelated_material_addition(db: Session) -> None:
     case, document = add_ai_case(db, "张三电话13800138000。")
-    first = main.create_redaction_record(db, case, document)
+    first = create_redaction_record(db, case, document)
     db.commit()
     second = models.Document(
         case_id=case.id,
@@ -186,7 +194,7 @@ def test_unchanged_detected_record_survives_an_unrelated_material_addition(db: S
     )
     db.add(second)
     db.flush()
-    main.advance_material_version(
+    advance_material_version(
         db,
         case.id,
         reason="新增无关材料",
@@ -198,13 +206,13 @@ def test_unchanged_detected_record_survives_an_unrelated_material_addition(db: S
 
     assert first.status == "detected"
     assert first.source_material_version == case.material_version
-    assert main.serialize_redaction(first)["source_current"] is True
+    assert serialize_redaction(first)["source_current"] is True
 
 
 def test_regex_and_llm_mode_is_now_enabled_with_llm_fallback(db: Session) -> None:
     """REGEX_AND_LLM mode is now the default and should succeed (with LLM as best-effort)."""
     case, document = add_ai_case(db, "张三电话13800138000。")
-    result = main.detect_redaction(
+    result = redactions_api.detect_redaction(
         case.id,
         schemas.RedactionDetectRequest(
             document_id=document.id,
@@ -229,7 +237,7 @@ def test_local_fallback_is_marked_and_receives_confirmed_redacted_text(
     monkeypatch.setenv("ALLOW_LOCAL_AI_FALLBACK", "true")
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
-    main.run_ai_fact_extraction(db, case, unit)
+    extraction.run_ai_fact_extraction(db, case, unit)
     output = (
         db.query(models.AIOutput).filter_by(case_id=case.id, output_type="fact_extraction").one()
     )
@@ -273,8 +281,8 @@ def test_full_redaction_fact_invalidation_and_rerun_loop(
             "_llm": {"provider": "test", "execution_mode": "llm", "provider_mode": "REAL_LLM"},
         }
 
-    monkeypatch.setattr(main, "fact_extraction", fake_fact_extraction)
-    main.run_ai_fact_extraction(db, case, unit)
+    monkeypatch.setattr(extraction, "fact_extraction", fake_fact_extraction)
+    extraction.run_ai_fact_extraction(db, case, unit)
     first_fact = db.query(models.CaseFact).filter_by(case_id=case.id).one()
     first_output = (
         db.query(models.AIOutput).filter_by(case_id=case.id, output_type="fact_extraction").one()
@@ -284,7 +292,7 @@ def test_full_redaction_fact_invalidation_and_rerun_loop(
     other_redaction = confirm_record(db, other_case, other_document)
     other_version = other_case.material_version
 
-    main.update_case_management(
+    case_management_api.update_case_management(
         case.id,
         schemas.CaseManagementUpdate(raw_facts="张三电话13900139000。"),
         db,
@@ -310,8 +318,8 @@ def test_full_redaction_fact_invalidation_and_rerun_loop(
     for item in latest.items:
         item.review_status = "已接受"
     db.commit()
-    main.confirm_redaction(latest.id, schemas.RedactionConfirm(), db)
-    main.run_ai_fact_extraction(db, case, unit)
+    redactions_api.confirm_redaction(latest.id, schemas.RedactionConfirm(), db)
+    extraction.run_ai_fact_extraction(db, case, unit)
 
     outputs = (
         db.query(models.AIOutput)
@@ -354,7 +362,7 @@ def test_material_change_marks_dependent_issues_stale_via_fact_lineage(db: Sessi
     db.refresh(case)
 
     assert issue_is_stale(issue, case, db) is True
-    state = main.compute_workflow_state(db, case)
+    state = compute_workflow_state(db, case)
     stale_issue = next(item for item in state.stale_outputs if item.entity_type == "issue")
     assert stale_issue.stale_reason == "material_version_changed"
     assert stale_issue.required_action == "rerun_issue_identification"

@@ -8,10 +8,13 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app import main, models
+from app import models
+from app.api import cases as cases_api
+from app.api import documents as documents_api
 from app.api.ai_legal_workbench import router
 from app.database import Base, get_db
 from app.services import ai_legal_workbench as workbench
+from app.services.material_scope import case_material_text
 from app.services.source_snapshots import snapshot_digest
 
 
@@ -97,7 +100,7 @@ def test_generated_document_contains_case_law_evidence_and_persists_to_matter(le
     assert stored.processing_status == "derived"
     assert db.query(models.RedactionRecord).filter_by(document_id=stored.id).count() == 0
     assert db.get(models.Case, case_id).material_version == original_version
-    assert "AI化使用授权尚未提供" not in main.case_material_text(db, db.get(models.Case, case_id))
+    assert "AI化使用授权尚未提供" not in case_material_text(db, db.get(models.Case, case_id))
 
 
 def test_untrusted_reference_and_changed_report_are_rejected(legal_client, tmp_path):
@@ -139,7 +142,7 @@ def test_archiving_and_unlinking_derived_reports_preserves_confirmed_source_work
     db.commit()
     before = confirmed_redacted_material(db, case)
     version = case.material_version
-    overview_before = main.list_case_overviews(db)[0]
+    overview_before = cases_api.list_case_overviews(db)[0]
     assert overview_before.stage_code == "fact_review" and overview_before.legal_document_count == 0
     response = client.post(
         "/legal-workbench/documents",
@@ -154,11 +157,11 @@ def test_archiving_and_unlinking_derived_reports_preserves_confirmed_source_work
     assert confirmed_redacted_material(db, case) == before
     assert check_materials(db, case) == []
     assert case.material_version == version
-    overview_after = main.list_case_overviews(db)[0]
+    overview_after = cases_api.list_case_overviews(db)[0]
     assert overview_after.stage_code == overview_before.stage_code
     assert overview_after.legal_document_count == 1
     doc_id = response.json()["attachment"]["document_id"]
-    assert main.delete_document(case_id, doc_id, db, operation_id=None) == {"ok": True}
+    assert documents_api.delete_document(case_id, doc_id, db, operation_id=None) == {"ok": True}
     assert case.material_version == version and confirmed_redacted_material(db, case) == before
     assert (
         client.get(f"/legal-workbench/documents/{response.json()['report']['id']}").status_code
@@ -172,7 +175,7 @@ def test_legacy_public_reading_workspace_upgrade_preserves_human_work(legal_clie
 
     client, db = legal_client
     reference = workbench.reference_case("cn-shanghai-ai-face-copyright")
-    item = main.create_case(
+    item = cases_api.create_case(
         schemas.CaseCreate(
             title="案例研读 · " + reference["title"],
             claimant="公开案例研读",

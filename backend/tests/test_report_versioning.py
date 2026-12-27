@@ -9,7 +9,12 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app import main, models, schemas
+from app import models, schemas
+from app.api import analyses as analyses_api
+from app.api import redactions as redactions_api
+from app.services.analyses import generation as analysis_generation
+from app.services.redaction_records import create_redaction_record
+from app.services.reports.generation import generate_legal_report
 from app.services.versioning import (
     compute_report_digest,
     publish_analysis_version,
@@ -155,16 +160,16 @@ def confirm_redacted_input(db: Session, case: models.Case) -> models.Document:
     )
     db.add(document)
     db.flush()
-    record = main.create_redaction_record(db, case, document)
+    record = create_redaction_record(db, case, document)
     for item in record.items:
         item.review_status = "已接受"
     db.commit()
-    main.confirm_redaction(record.id, schemas.RedactionConfirm(), db)
+    redactions_api.confirm_redaction(record.id, schemas.RedactionConfirm(), db)
     return document
 
 
 def generate_report(db: Session, case: models.Case) -> models.AIOutput:
-    report = main.generate_legal_report(db, case)
+    report = generate_legal_report(db, case)
     db.commit()
     db.refresh(report)
     return report
@@ -178,7 +183,7 @@ def publish_report(
     operation_id: str = "publish-report-001",
 ):
     if report.review_status not in {"已接受", "已修改"}:
-        main.review_ai_output(
+        analyses_api.review_ai_output(
             report.id,
             schemas.AIReview(action="接受", reason="律师确认正式报告"),
             db,
@@ -198,7 +203,7 @@ def test_unpublished_analysis_cannot_generate_formal_report(db: Session) -> None
     add_analysis(db, case, analysis_version=0)
 
     with pytest.raises(HTTPException) as exc_info:
-        main.generate_legal_report(db, case)
+        generate_legal_report(db, case)
 
     assert exc_info.value.status_code == 409
     assert (
@@ -244,9 +249,9 @@ def test_generated_legal_analysis_records_current_material_lineage(
             "confidence": "中",
         }
 
-    monkeypatch.setattr(main, "legal_analysis", fake_legal_analysis)
+    monkeypatch.setattr(analysis_generation, "legal_analysis", fake_legal_analysis)
 
-    main.run_ai_legal_analysis(db, case, unit)
+    analysis_generation.run_ai_legal_analysis(db, case, unit)
     output = db.get(models.AIOutput, unit.ai_output_id)
 
     assert output is not None

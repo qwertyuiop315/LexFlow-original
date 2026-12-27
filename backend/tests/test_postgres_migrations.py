@@ -497,7 +497,15 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LLM_PROVIDER", "openai")
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
-    from app import main, models, schemas
+    from app import models, schemas
+    from app.api import analyses as analyses_api
+    from app.api import facts as facts_api
+    from app.api import issues as issues_api
+    from app.services.analyses.generation import run_ai_legal_analysis
+    from app.services.current_versions import current_facts, current_issues
+    from app.services.facts.extraction import run_ai_fact_extraction
+    from app.services.issues.identification import run_ai_issue_identification
+    from app.services.reports.generation import generate_legal_report
 
     session = sessionmaker(bind=engine)()
     try:
@@ -524,7 +532,7 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
         session.add(fact_unit)
         session.flush()
 
-        main.run_ai_fact_extraction(session, case, fact_unit)
+        run_ai_fact_extraction(session, case, fact_unit)
         session.commit()
         assert fact_unit.status == "待人工复核"
         assert (
@@ -535,10 +543,12 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
         )
 
         draft_fact_version = case.fact_version
-        main.confirm_all_facts(case.id, schemas.BatchReview(reason="回归测试批量确认事实"), session)
+        facts_api.confirm_all_facts(
+            case.id, schemas.BatchReview(reason="回归测试批量确认事实"), session
+        )
         session.refresh(case)
         assert case.fact_version == draft_fact_version
-        main.publish_facts(
+        facts_api.publish_facts(
             case.id,
             schemas.FactPublishRequest(
                 operation_id="postgres-regression-facts-publish",
@@ -548,24 +558,22 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
         )
         session.refresh(case)
         assert case.fact_version == draft_fact_version + 1
-        assert all(
-            item.status in {"已确认", "已驳回"} for item in main.current_facts(session, case)
-        )
+        assert all(item.status in {"已确认", "已驳回"} for item in current_facts(session, case))
 
         issue_unit = (
             session.query(models.WorkUnit)
             .filter_by(case_id=case.id, code="issue_identification")
             .one()
         )
-        main.run_ai_issue_identification(session, case, issue_unit)
+        run_ai_issue_identification(session, case, issue_unit)
         session.commit()
         draft_issue_version = case.issue_version
-        main.confirm_all_issues(
+        issues_api.confirm_all_issues(
             case.id, schemas.BatchReview(reason="回归测试批量确认争点"), session
         )
         session.refresh(case)
         assert case.issue_version == draft_issue_version
-        main.publish_issues(
+        issues_api.publish_issues(
             case.id,
             schemas.IssuePublishRequest(
                 operation_id="postgres-regression-issues-publish",
@@ -575,7 +583,7 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
         )
         session.refresh(case)
         assert case.issue_version == draft_issue_version + 1
-        assert all(item.status == "人工确认" for item in main.current_issues(session, case))
+        assert all(item.status == "人工确认" for item in current_issues(session, case))
 
         analysis_units = (
             session.query(models.WorkUnit)
@@ -588,10 +596,10 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
         )
         assert analysis_units
         for index, unit in enumerate(analysis_units):
-            main.run_ai_legal_analysis(session, case, unit)
+            run_ai_legal_analysis(session, case, unit)
             session.commit()
             if index == 0:
-                main.run_ai_legal_analysis(session, case, unit)
+                run_ai_legal_analysis(session, case, unit)
                 session.commit()
                 versions = [
                     item.version
@@ -606,7 +614,7 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
                 ]
                 assert versions == [1, 2]
             current_output = session.get(models.AIOutput, unit.ai_output_id)
-            main.review_ai_output(
+            analyses_api.review_ai_output(
                 current_output.id,
                 schemas.AIReview(action="接受", reason="回归测试人工批准"),
                 session,
@@ -615,7 +623,7 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
         analysis_ids = [
             session.get(models.WorkUnit, unit.id).ai_output_id for unit in analysis_units
         ]
-        main.publish_analyses(
+        analyses_api.publish_analyses(
             case.id,
             schemas.AnalysisPublishRequest(
                 analysis_ids=analysis_ids,
@@ -625,9 +633,9 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
             session,
         )
         session.refresh(case)
-        report = main.generate_legal_report(session, case)
+        report = generate_legal_report(session, case)
         session.commit()
-        main.review_ai_output(
+        analyses_api.review_ai_output(
             report.id,
             schemas.AIReview(action="接受", reason="回归测试确认报告"),
             session,

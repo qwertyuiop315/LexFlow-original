@@ -81,6 +81,15 @@ def _event_digest(payload: dict[str, Any]) -> str | None:
     return None
 
 
+def list_workflow_events(db: Session, case_id: int) -> list[models.WorkflowEvent]:
+    return (
+        db.query(models.WorkflowEvent)
+        .filter(models.WorkflowEvent.case_id == case_id)
+        .order_by(models.WorkflowEvent.created_at.asc())
+        .all()
+    )
+
+
 def get_version_history(
     db: Session,
     case: models.Case,

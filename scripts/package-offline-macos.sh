@@ -77,7 +77,7 @@ LEXFLOW_ENV=development \
 PYTHONPATH="$ROOT_DIR/backend" \
 "$PYTHON_BIN" - <<'PY'
 from app.database import SessionLocal
-from app.main import seed_demo_data
+from app.services.demo_data import seed_demo_data
 from scripts.seed_showcase import seed_showcase_dataset
 
 with SessionLocal() as db:

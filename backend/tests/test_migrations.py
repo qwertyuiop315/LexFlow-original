@@ -724,7 +724,7 @@ def test_existing_sqlite_upgrade_backfills_and_preserves_mvp1_data(tmp_path: Pat
 def test_startup_revision_guard_rejects_empty_revision_and_accepts_runtime_revision(
     tmp_path: Path,
 ) -> None:
-    from app.main import EXPECTED_ALEMBIC_REVISION, verify_database_revision
+    from app.services.startup_checks import EXPECTED_ALEMBIC_REVISION, verify_database_revision
 
     empty_path = tmp_path / "empty-revision.db"
     with sqlite3.connect(empty_path) as connection:

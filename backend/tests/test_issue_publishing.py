@@ -11,6 +11,11 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import main, models, schemas
+from app.api import issues as issues_api
+from app.api import redactions as redactions_api
+from app.database import get_db
+from app.services.issues import identification
+from app.services.redaction_records import create_redaction_record
 from app.services.workflow import compute_workflow_state
 
 
@@ -115,11 +120,11 @@ def confirm_redacted_input(db: Session, case: models.Case) -> models.Document:
     )
     db.add(document)
     db.flush()
-    record = main.create_redaction_record(db, case, document)
+    record = create_redaction_record(db, case, document)
     for item in record.items:
         item.review_status = "已接受"
     db.commit()
-    main.confirm_redaction(record.id, schemas.RedactionConfirm(), db)
+    redactions_api.confirm_redaction(record.id, schemas.RedactionConfirm(), db)
     return document
 
 
@@ -129,7 +134,7 @@ def publish(
     *,
     operation_id: str = "publish-issues-001",
 ) -> schemas.IssuePublishOut:
-    return main.publish_issues(
+    return issues_api.publish_issues(
         case_id,
         schemas.IssuePublishRequest(
             operation_id=operation_id,
@@ -188,7 +193,7 @@ def test_issue_publish_api_accepts_idempotency_key(db: Session) -> None:
     def override_db():
         yield db
 
-    main.app.dependency_overrides[main.get_db] = override_db
+    main.app.dependency_overrides[get_db] = override_db
     try:
         response = TestClient(main.app).post(
             f"/cases/{case.id}/issues/publish",
@@ -239,7 +244,7 @@ def test_single_issue_update_does_not_advance_version(db: Session) -> None:
     case = add_case(db)
     issue = add_issue(db, case, fact_version=case.fact_version)
 
-    main.update_issue(
+    issues_api.update_issue(
         issue.id,
         schemas.IssueUpdate(
             title="律师修改后的争点",
@@ -261,7 +266,7 @@ def test_single_issue_confirmation_does_not_advance_version(db: Session) -> None
     case = add_case(db)
     issue = add_issue(db, case, status="AI建议", fact_version=case.fact_version)
 
-    main.issue_action(
+    issues_api.issue_action(
         issue.id,
         schemas.IssueAction(action="确认", reason="律师确认争点"),
         db,
@@ -279,7 +284,7 @@ def test_batch_issue_confirmation_does_not_advance_version(db: Session) -> None:
     first = add_issue(db, case, status="AI建议", fact_version=case.fact_version)
     second = add_issue(db, case, status="AI建议", fact_version=case.fact_version)
 
-    main.confirm_all_issues(
+    issues_api.confirm_all_issues(
         case.id,
         schemas.BatchReview(reason="完成争点集批量审核"),
         db,
@@ -311,7 +316,7 @@ def test_ai_issue_draft_generation_does_not_advance_version(
     db.commit()
 
     monkeypatch.setattr(
-        main,
+        identification,
         "issue_identification",
         lambda *_args: {
             "issues": [
@@ -323,7 +328,7 @@ def test_ai_issue_draft_generation_does_not_advance_version(
             ],
         },
     )
-    main.run_ai_issue_identification(db, case, unit)
+    identification.run_ai_issue_identification(db, case, unit)
     db.refresh(case)
 
     draft = (

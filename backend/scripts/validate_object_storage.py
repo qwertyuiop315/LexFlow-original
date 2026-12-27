@@ -18,9 +18,10 @@ from sqlalchemy.orm import sessionmaker
 from starlette.datastructures import Headers
 
 from app.database import Base
-from app.main import delete_document, persist_prepared_document
 from app.models import Case, Document
 from app.services.document_files import ALLOWED_FILE_TYPES, prepare_upload
+from app.services.document_intake import persist_prepared_document
+from app.services.documents import delete_document
 from app.services.storage import get_storage_service
 
 REQUIRED_ENV = (
@@ -152,7 +153,7 @@ def run() -> dict:
 
                 document_id = document.id
                 object_key = document.storage_key
-                delete_document(case.id, document_id, session)
+                delete_document(session, case.id, document_id)
                 if session.query(Document).filter(Document.id == document_id).first():
                     raise AssertionError(f"数据库记录未删除：{filename}")
                 if storage.exists(object_key):

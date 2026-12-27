@@ -11,6 +11,12 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import main, models, schemas
+from app.api import analyses as analyses_api
+from app.api import cases as cases_api
+from app.api import facts as facts_api
+from app.api import issues as issues_api
+from app.database import get_db
+from app.services.reports.generation import generate_legal_report
 from app.services.versioning import advance_material_version
 from app.services.workflow import compute_workflow_state
 from tests.legal_research_helpers import add_published_research, bind_analysis_to_current_research
@@ -83,7 +89,7 @@ def build_report_draft(db: Session) -> tuple[models.Case, models.AIOutput, model
         )
     )
     db.commit()
-    main.publish_facts(
+    facts_api.publish_facts(
         case.id,
         schemas.FactPublishRequest(
             operation_id="chain-facts",
@@ -103,7 +109,7 @@ def build_report_draft(db: Session) -> tuple[models.Case, models.AIOutput, model
     )
     db.add(issue)
     db.commit()
-    main.publish_issues(
+    issues_api.publish_issues(
         case.id,
         schemas.IssuePublishRequest(
             operation_id="chain-issues",
@@ -143,7 +149,7 @@ def build_report_draft(db: Session) -> tuple[models.Case, models.AIOutput, model
     bind_analysis_to_current_research(db, analysis)
     db.commit()
     db.refresh(analysis)
-    main.publish_analyses(
+    analyses_api.publish_analyses(
         case.id,
         schemas.AnalysisPublishRequest(
             analysis_ids=[analysis.id],
@@ -155,7 +161,7 @@ def build_report_draft(db: Session) -> tuple[models.Case, models.AIOutput, model
     db.refresh(case)
     db.refresh(analysis)
 
-    report = main.generate_legal_report(db, case)
+    report = generate_legal_report(db, case)
     db.commit()
     db.refresh(report)
     return case, analysis, report
@@ -177,12 +183,12 @@ def publish_report(
     review: bool = True,
 ):
     if review and report.review_status not in {"已接受", "已修改"}:
-        main.review_ai_output(
+        analyses_api.review_ai_output(
             report.id,
             schemas.AIReview(action="接受", reason="律师确认正式报告"),
             db,
         )
-    return main.publish_report(
+    return analyses_api.publish_report(
         case.id,
         report.id,
         report_publish_payload(operation_id),
@@ -195,7 +201,7 @@ def test_complete_version_chain_finishes_case_lifecycle(db: Session) -> None:
     case, analysis, report = build_report_draft(db)
     # Publishing is intentionally a two-step workflow: a generated report is
     # not publishable until a lawyer reviews it.
-    main.review_ai_output(
+    analyses_api.review_ai_output(
         report.id,
         schemas.AIReview(action="接受", reason="律师确认正式报告"),
         db,
@@ -204,7 +210,7 @@ def test_complete_version_chain_finishes_case_lifecycle(db: Session) -> None:
     def override_db():
         yield db
 
-    main.app.dependency_overrides[main.get_db] = override_db
+    main.app.dependency_overrides[get_db] = override_db
     try:
         response = TestClient(main.app).post(
             f"/cases/{case.id}/reports/{report.id}/publish",
@@ -221,7 +227,7 @@ def test_complete_version_chain_finishes_case_lifecycle(db: Session) -> None:
     assert response.json()["analysis_ids"] == [analysis.id]
     db.refresh(case)
     db.refresh(report)
-    state = main.get_workspace(case.id, db).workflow_state
+    state = cases_api.get_workspace(case.id, db).workflow_state
 
     assert state.versions.model_dump() == {
         "material_version": 1,
@@ -363,7 +369,7 @@ def test_analysis_update_makes_published_report_stale(db: Session) -> None:
     bind_analysis_to_current_research(db, replacement)
     db.commit()
     db.refresh(replacement)
-    main.publish_analyses(
+    analyses_api.publish_analyses(
         case.id,
         schemas.AnalysisPublishRequest(
             analysis_ids=[replacement.id],

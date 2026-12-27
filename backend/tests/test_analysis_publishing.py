@@ -11,6 +11,9 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import main, models, schemas
+from app.api import analyses as analyses_api
+from app.api import work_units as work_units_api
+from app.database import get_db
 from app.services.workflow import compute_workflow_state
 from tests.legal_research_helpers import add_published_research, bind_analysis_to_current_research
 
@@ -161,7 +164,7 @@ def publish(
     *,
     operation_id: str = "publish-analyses-001",
 ) -> schemas.AnalysisPublishOut:
-    return main.publish_analyses(
+    return analyses_api.publish_analyses(
         case_id,
         request_payload(analysis_ids, operation_id=operation_id),
         db,
@@ -176,7 +179,7 @@ def test_analysis_publish_api_advances_version_and_records_event(db: Session) ->
     def override_db():
         yield db
 
-    main.app.dependency_overrides[main.get_db] = override_db
+    main.app.dependency_overrides[get_db] = override_db
     try:
         response = TestClient(main.app).post(
             f"/cases/{case.id}/analyses/publish",
@@ -227,8 +230,8 @@ def test_prepare_analysis_work_units_repairs_published_issues_without_tasks(db: 
     )
     assert analysis_query.count() == 0
 
-    first = main.prepare_analysis_work_units(case.id, db)
-    repeated = main.prepare_analysis_work_units(case.id, db)
+    first = work_units_api.prepare_analysis_work_units(case.id, db)
+    repeated = work_units_api.prepare_analysis_work_units(case.id, db)
 
     assert len(first) == 1
     assert len(repeated) == 1
@@ -245,7 +248,7 @@ def test_analysis_delivery_confirms_complete_set_publishes_and_forms_report(db: 
         reason="律师集中审阅后确认完整分析集合并形成意见书。",
     )
 
-    delivered = main.deliver_analysis_and_report(
+    delivered = analyses_api.deliver_analysis_and_report(
         case.id,
         request,
         db,
@@ -264,7 +267,7 @@ def test_analysis_delivery_confirms_complete_set_publishes_and_forms_report(db: 
     assert "的法律意见书" in delivered["content"]
     assert "#" not in delivered["content"]
 
-    repeated = main.deliver_analysis_and_report(
+    repeated = analyses_api.deliver_analysis_and_report(
         case.id,
         request,
         db,
@@ -290,7 +293,7 @@ def test_analysis_delivery_refuses_to_invent_missing_issue_analysis(db: Session)
     )
 
     with pytest.raises(HTTPException) as exc_info:
-        main.deliver_analysis_and_report(
+        analyses_api.deliver_analysis_and_report(
             case.id,
             request,
             db,

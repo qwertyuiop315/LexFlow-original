@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from test_workspace_access import PRODUCTION_SECURITY
 
-from app.main import verify_runtime_configuration
+from app.services.startup_checks import verify_runtime_configuration
 
 ROOT = Path(__file__).resolve().parents[2]
 
