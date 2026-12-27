@@ -23,10 +23,10 @@
 
 ## 构建
 
-需要 JDK 21、Android SDK 36。文字识别权重不进仓库，先取一次：
+需要 JDK 21、Android SDK 36、Python 3。文字识别权重不进仓库，先在仓库根目录下取一次。只用包里的三个模型文件，不运行它，所以不挑 Python 版本：
 
 ```bash
-pip install --no-deps rapidocr-onnxruntime==1.4.4
+pip install --no-deps --ignore-requires-python rapidocr-onnxruntime==1.4.4
 ```
 
 ```bash
@@ -71,10 +71,20 @@ bash scripts/phone_check.sh build/phone
 ./gradlew :tools:evaluate:installDist
 ```
 
-在仓库根目录下生成一批合成的聊天截图，种子不同，截图就不同。`--private 1` 会混入编造的号码和地址，用来测打码：
+下面都在仓库根目录下执行。聊天截图用 Node.js 和浏览器画出来，第一次要装依赖：
 
 ```bash
-node evaluation/screens/render.mjs --out /tmp/screens --count 60 --seed 4096 --private 1
+npm install --prefix /tmp/shots playwright @fontsource/noto-sans-sc
+```
+
+```bash
+npx --prefix /tmp/shots playwright install chromium
+```
+
+生成一批合成的聊天截图，种子不同，截图就不同。`--private 1` 会混入编造的号码和地址，用来测打码：
+
+```bash
+node evaluation/screens/render.mjs --fonts /tmp/shots --out /tmp/screens --count 60 --seed 4096 --private 1
 ```
 
 测文字识别和版面还原：
