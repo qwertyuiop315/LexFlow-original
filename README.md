@@ -25,7 +25,7 @@
 | `services/ai-origin/` | 工作台「来源分析」页用的独立服务，「作数」不用它 |
 | `contracts/` | 手机和网页共用的对照数据：移交加解密、脱敏 |
 | `evaluation/` | 测评：合成聊天截图的脚本、法条检索题、对话标注约定 |
-| `docs/` | 工作台说明、部署、历史记录 |
+| `docs/` | 工作台说明、部署 |
 
 [工作台 LexFlow](docs/workbench.md) 是团队原有的案件工作台，「作数」的服务端和接手页面建立在它上面。手机端、法规库和剧本、跨设备移交、测评工具是这次新写的。
 
@@ -64,6 +64,12 @@ pnpm dev
 | 网页 | `frontend/` | `pnpm lint && pnpm test && pnpm build` |
 | 手机端 | `android/` | `./gradlew :app:lintRelease test -x testReleaseUnitTest` |
 | 手机或模拟器上走完整流程 | `android/` | `bash scripts/phone_check.sh build/phone` |
+
+要交匿名评审的源代码，用下面这条打包。它只装已经提交的文件，去掉提交历史和指向仓库账号的链接；包里还能认出作者就停下：
+
+```bash
+python scripts/pack-anonymous-source.py 作数-源代码.zip --forbid 队员姓名 --forbid 学校名
+```
 
 ## 现状和边界
 

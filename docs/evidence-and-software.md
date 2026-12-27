@@ -34,7 +34,7 @@ curl.exe -F "left_url=https://github.com/jonschlinkert/is-number" -F "right_url=
 
 v4 报告保留词元指标，并通过 Tree-sitter 在上游将不同语言的函数体映射成统一的 IR v1。条件、循环、调用、返回、常见运算符和字面量等节点经归一化后使用同一套结构比较和上游扣除逻辑。`ir_pairs` 最多展示 8 组对应函数，双栏定位到原始声明行。未建模的语言特性、类型和字面量差异会影响判断。相同 IR 无法证明运行语义相同。历史候选检索仍基于原件哈希和词元摘要。
 
-本机工作台进入「软件作品技术比较」或 `/software-comparison`。后端按需加载同级 `os/src/os_compare_agent/analyzer.py`，例如 `E:\LexFlow-original` 对应 `E:\os`。其他目录可在启动后端前设置 `$env:LEXFLOW_OS_ROOT='D:\projects\os'`。请使用可信的 OS 项目目录。缺少引擎时仍可查看已归档的报告。
+本机工作台进入「软件作品技术比较」或 `/software-comparison`。后端按需加载同级 `os/src/os_compare_agent/analyzer.py`，例如 `E:\lexflow` 对应 `E:\os`。其他目录可在启动后端前设置 `$env:LEXFLOW_OS_ROOT='D:\projects\os'`。请使用可信的 OS 项目目录。缺少引擎时仍可查看已归档的报告。
 
 上传两份 UTF-8 源码或 ZIP，可选第三份共同上游。支持 `.c .h .cc .cpp .cxx .hh .hpp .rs .py .java .go .cs .js .jsx .mjs .ts .tsx`。每份材料最多 8 MiB，ZIP 最多 1024 项，源码最多 256 个、总计 4 MiB、单个 512 KiB。跳过 `.git`、`node_modules`、`target`、`build`、`vendor`、`third_party`、`__MACOSX`、`.venv`、`dist` 和 `__pycache__`。比较服务在独立子进程内并行分析各份材料，每份限时 40 秒，每个后端进程同时接收一组比较。
 
