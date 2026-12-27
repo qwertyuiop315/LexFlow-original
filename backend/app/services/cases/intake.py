@@ -11,9 +11,8 @@ from ... import models, schemas
 from ...clock import utc_now
 from ...utils import log_event, to_json
 from ..document_files import PreparedUpload, prepare_upload
-from ..document_intake import persist_prepared_document
+from ..document_intake import persist_prepared_document, require_storage
 from ..redaction_records import create_redaction_record
-from ..storage import StorageError, get_storage_service
 from ..versioning import advance_material_version
 from ..work_units.provisioning import ensure_ai_case_workflow, ensure_case_workflow
 
@@ -85,11 +84,11 @@ def create_ai_case(
             prepared.close()
         raise
     try:
-        storage = get_storage_service()
-    except StorageError:
+        storage = require_storage()
+    except HTTPException:
         for prepared in prepared_files:
             prepared.close()
-        raise HTTPException(status_code=503, detail="文件存储服务配置不完整") from None
+        raise
 
     case = models.Case(
         title=title.strip(),

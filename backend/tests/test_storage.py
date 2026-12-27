@@ -124,6 +124,39 @@ def test_object_upload_failure_keeps_error_document(db_session, tmp_path: Path):
     assert document.storage_key is None
 
 
+@pytest.mark.parametrize("provider", ["s3", "local"])
+def test_upload_explains_that_storage_is_not_configured(
+    provider: str, db_session, tmp_path: Path, monkeypatch
+):
+    db, case = db_session
+    blocked = tmp_path / "blocked"
+    blocked.write_text("这里是文件，建不了存储目录")
+    monkeypatch.setenv("STORAGE_PROVIDER", provider)
+    monkeypatch.delenv("S3_BUCKET_NAME", raising=False)
+    monkeypatch.setenv("UPLOAD_DIR", str(blocked / "uploads"))
+    prepared = make_prepared()
+
+    with pytest.raises(HTTPException) as refused:
+        persist_prepared_document(db, case.id, prepared)
+
+    assert refused.value.status_code == 503
+    assert "存储还没有配置好" in refused.value.detail
+    assert prepared.stream.closed
+    assert db.query(Document).count() == 0
+
+
+def test_unwritable_storage_folder_keeps_a_record_to_retry(db_session, tmp_path: Path):
+    db, case = db_session
+    storage = LocalStorageService(tmp_path / "objects")
+    (storage.root / "cases").write_text("这里是文件，建不了子目录")
+
+    with pytest.raises(HTTPException) as failed:
+        persist_prepared_document(db, case.id, make_prepared(), storage)
+
+    assert failed.value.status_code == 502
+    assert db.query(Document).one().processing_status == "upload_failed"
+
+
 def test_partial_upload_failure_compensates_object(db_session, tmp_path: Path):
     class PartiallyFailingStorage(LocalStorageService):
         provider_name = "local"

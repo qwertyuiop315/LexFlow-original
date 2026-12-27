@@ -351,7 +351,7 @@ def test_failed_upload_keeps_the_events_of_the_files_before_it(
             return super().put(key, source, content_type)
 
     storage = RejectsSecondFile(tmp_path / "objects")
-    monkeypatch.setattr(intake, "get_storage_service", lambda: storage)
+    monkeypatch.setattr(intake, "require_storage", lambda: storage)
     created = call(
         client,
         "POST",

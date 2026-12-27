@@ -6,6 +6,7 @@ import re
 import shutil
 import tempfile
 from abc import ABC, abstractmethod
+from contextlib import suppress
 from pathlib import Path, PurePosixPath
 from typing import BinaryIO
 
@@ -88,7 +89,10 @@ class LocalStorageService(StorageService):
 
     def __init__(self, root: Path | str):
         self.root = Path(root).expanduser().resolve()
-        self.root.mkdir(parents=True, exist_ok=True)
+        try:
+            self.root.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            raise StorageConfigurationError(f"无法创建存储目录 {self.root}") from exc
 
     def _path_for(self, key: str) -> Path:
         normalized = _validate_object_key(key)
@@ -102,15 +106,16 @@ class LocalStorageService(StorageService):
     def put(self, key: str, source: BinaryIO, content_type: str) -> str:
         del content_type
         target = self._path_for(key)
-        target.parent.mkdir(parents=True, exist_ok=True)
         temporary = target.with_name(f".{target.name}.uploading")
         try:
+            target.parent.mkdir(parents=True, exist_ok=True)
             source.seek(0)
             with temporary.open("wb") as output:
                 shutil.copyfileobj(source, output)
             temporary.replace(target)
         except Exception as exc:
-            temporary.unlink(missing_ok=True)
+            with suppress(OSError):
+                temporary.unlink()
             raise StorageError("本地文件存储失败") from exc
         return key
 
