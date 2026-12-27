@@ -80,12 +80,22 @@ abstract class PhoneTest {
 
     /** 拉下通知栏，在标题含有 [title] 的那条通知上点 [button]。通知收着的时候看不到按钮，先展开。 */
     protected fun answerNotification(title: String, button: String) {
-        device.openNotification()
-        val row = see(title)
+        val row = pullDown(title)
         if (device.wait(Until.findObject(By.text(button)), MOMENT) == null) {
             generateSequence(row) { it.parent }.firstNotNullOf { it.findObject(By.res("android:id/expand_button")) }.click()
         }
         tap(button)
+    }
+
+    /** 通知正往外弹的时候去拉通知栏，安卓 8 有时只画出一半。收起来再拉，人也会这么做。 */
+    private fun pullDown(title: String): UiObject2 {
+        repeat(PULLS) {
+            device.openNotification()
+            device.wait(Until.findObject(By.textContains(title)), MOMENT)?.let { return it }
+            device.pressBack()
+            device.waitForIdle()
+        }
+        error("通知栏里没有「$title」。屏幕上有：${onScreen()}")
     }
 
     /** 系统分享面板一次只显示几个应用，没看到就往上拉。 */
@@ -109,6 +119,7 @@ abstract class PhoneTest {
         const val PATIENCE = 60_000L
         private const val MOMENT = 5_000L
         private const val SWIPES = 6
+        private const val PULLS = 4
         private const val SLOWLY = 30
         private val ANYTHING = Pattern.compile("(?s).+")
 

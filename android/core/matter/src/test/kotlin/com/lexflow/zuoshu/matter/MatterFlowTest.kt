@@ -37,6 +37,18 @@ class MatterFlowTest {
     }
 
     @Test
+    fun `对方只肯给一部分，就从提醒换成要扣款明细`() {
+        val sent = DUE.plusDays(1)
+        val story = rentStory().add(MatterEvent.PursuitStarted).add(acted("remind", sent))
+        val before = story.assess(sent.plusDays(1))
+        val after = story.add(reply(SpeechAct.PARTIAL, "墙面有点脏，要扣800保洁费，剩下的过几天再说吧", sent.plusDays(1))).assess(sent.plusDays(1))
+        assertEquals("ask-breakdown", after.best!!.option.id)
+        val change = Impact.between(before, after).single { "推荐的办法" in it.title }
+        assertEquals("推荐的办法从「先提醒一次」换成「让对方把扣的钱一笔一笔说清楚」", change.title)
+        assertEquals("对方只肯给一部分，要谈的是数，光提醒没有用；对方要扣钱，先请对方把每一笔说清楚、拿出单据", change.because)
+    }
+
+    @Test
     fun `对方给了新日期就回到等待，再次食言记得住`() {
         val story =
             rentStory().add(MatterEvent.PursuitStarted).add(acted("remind", DUE.plusDays(1)))

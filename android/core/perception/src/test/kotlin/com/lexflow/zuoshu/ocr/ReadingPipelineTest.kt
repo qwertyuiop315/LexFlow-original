@@ -81,6 +81,26 @@ class ReadingPipelineTest {
     }
 
     @Test
+    fun `先补全行尾再识别，没把握的整行不要`() {
+        val image = canvas(736, 736)
+        image.ink(100..140, 106..124).ink(160..198, 106..124).ink(210..222, 110..120) // 最后一笔检测没框到
+        image.ink(100..140, 306..324)
+        val detection =
+            FakeModel { shape ->
+                val width = shape[3].toInt()
+                val data = FloatArray(width * shape[2].toInt())
+                for (y in 110 until 120) for (x in 108 until 192) data[y * width + x] = 0.9f
+                for (y in 310 until 320) for (x in 108 until 132) data[y * width + x] = 0.9f
+                Tensor(longArrayOf(1, 1, shape[2], shape[3]), data)
+            }
+        // 窄的那行先送进去，认成「退」，把握只有 0.4；宽的认成「你」，把握 0.9。
+        val recognition = FakeModel("退\n你") { Tensor(longArrayOf(2, 1, 4), floatArrayOf(0f, 0.4f, 0f, 0f, 0f, 0f, 0.9f, 0f)) }
+        val line = OnDeviceTextReader(TextDetector(detection), TextRecognizer(recognition)).read(image).single()
+        assertEquals("你", line.text)
+        assertTrue("${line.box}", line.box.right in 223..230)
+    }
+
+    @Test
     fun `看得出来的误认会改过来，长度不变`() {
         val cases =
             mapOf(

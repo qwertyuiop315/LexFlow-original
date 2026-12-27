@@ -55,6 +55,7 @@ class FlowOnPhoneTest : PhoneTest() {
         see("的后续")
         tap("记下来，看看怎么应对")
         see("因为这次的新情况")
+        see("推荐的办法从「先提醒一次」换成「让对方把扣的钱一笔一笔说清楚」")
         tap("看看怎么办")
         see("有哪些办法")
         assertEquals(SpeechAct.PARTIAL, matter().replies.last().act)
