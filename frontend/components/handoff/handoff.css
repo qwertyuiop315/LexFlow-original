@@ -1,0 +1,132 @@
+/* 接手一件事。扫码、核对、结束三步沿用新建案件的样子：左边整块颜色记进度，右边白卡片办事。 */
+.hf-desk { display: grid; grid-template-columns: minmax(19rem, 26fr) minmax(0, 63fr); gap: var(--gap); padding-top: .3rem; }
+.hf-side, .hf-stage { min-height: min(46rem, calc(100svh - var(--top) - 3.4rem)); }
+.hf-side { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.6rem 1.65rem 1.7rem; transition: background .5s; }
+.hf-side h1 { font-size: clamp(26px, 2.6rem, 52px); }
+.hf-side p { max-width: 24em; opacity: .88; }
+.hf-side ol { display: grid; gap: .3rem; margin-top: auto; }
+.hf-side li { display: flex; align-items: center; gap: .8rem; padding: .5rem .6rem; border-radius: 9rem; opacity: .82; }
+.hf-side li b { font-weight: 500; }
+.hf-side li span { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: rgba(255, 255, 255, .18); font-size: var(--t-sm); }
+.hf-side li svg { width: 1rem; height: 1rem; }
+.hf-side li[aria-current] { background: #fff; color: var(--ok2); opacity: 1; }
+.hf-side li[aria-current] span { background: var(--ok); color: #fff; }
+.hf-side.block-near li span { background: rgba(20, 22, 28, .1); }
+.hf-side.block-near li[aria-current] { color: var(--ink); }
+.hf-side.block-near li[aria-current] span { background: var(--ink); color: #fff; }
+.hf-stage { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; padding: 2rem 2.4rem; border-radius: var(--r-lg); }
+.hf-stage:focus-visible, .hf-work:focus-visible, .hf-work section:focus-visible { outline: none; }
+
+.hf-pair { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.6rem 3rem; width: 100%; animation: rise .7s var(--out); }
+.hf-pair-copy { display: grid; flex: 1 1 18rem; gap: 1.4rem; max-width: 24rem; }
+.hf-qr { display: grid; place-items: center; width: min(23rem, 74vw); aspect-ratio: 1; padding: 1.4rem; border-radius: var(--r-lg); background: #fff; box-shadow: var(--sh); }
+.hf-qr svg { width: 100%; height: 100%; }
+.hf-qr[data-empty="true"] { background: var(--sunk); box-shadow: none; color: var(--ink2); text-align: center; }
+.hf-wait, .hf-wait span { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; font-weight: 500; }
+.hf-wait small { color: var(--ink3); font-size: var(--t-sm); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+.hf-check, .hf-end { display: grid; justify-items: center; gap: 1.4rem; max-width: 34rem; text-align: center; animation: rise .7s var(--out); }
+.hf-check h2, .hf-end h2 { font-size: clamp(22px, 2rem, 40px); }
+.hf-check > p, .hf-end > p { color: var(--ink2); text-wrap: balance; }
+.hf-check .acts, .hf-end .acts { justify-content: center; margin-top: .4rem; }
+.hf-code { display: flex; gap: .7rem; }
+.hf-code b { display: grid; place-items: center; width: 1.12em; padding: .06em 0 .1em; border-radius: var(--r); background: var(--sunk); color: var(--ink); font: 700 min(8rem, 17vw)/1 var(--serif); }
+
+/* 真名的代号。方括号不显示，但留在文字里，复制出去还是完整的代号。 */
+.hf-alias { padding: .08em .5em; border-radius: .5em; background: var(--ok1); color: var(--ok2); font-size: .92em; font-weight: 500; white-space: nowrap; cursor: help; }
+.hf-alias i { font-size: 0; }
+
+/* 看材料、给意见 */
+.hf-work { display: grid; gap: var(--gap); }
+.hf-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .9rem 1.6rem; padding: .3rem 0 .2rem; }
+.hf-head > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .5rem; }
+.hf-head h1 { margin-right: .7rem; font-size: clamp(26px, 2.5rem, 50px); }
+.hf-head p { flex-basis: 100%; }
+.hf-hint { color: var(--ink3); font-size: var(--t-sm); }
+.hf-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 29rem); align-items: start; gap: var(--gap); }
+.hf-read { display: grid; gap: var(--gap); }
+.hf-work section { scroll-margin-top: calc(var(--top) + .6rem); }
+
+.hf-ask { padding: 1.5rem 1.7rem 1.6rem; transition: background .5s, color .5s; }
+.hf-ask p { max-width: 46em; margin-top: .5rem; font-size: var(--t-lg); line-height: 1.7; }
+.hf-card { padding: 1.5rem 1.7rem 1.6rem; }
+.hf-card > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; }
+.hf-card > header p { color: var(--ink2); } .hf-card > header b { font: 700 1.9rem/1 var(--serif); color: var(--ink); }
+.hf-card h3, .hf-advice h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; }
+.hf-lead { max-width: 46em; margin-top: .7rem; line-height: 1.75; }
+
+.hf-timeline { display: grid; margin-top: 1.2rem; }
+.hf-timeline li { position: relative; display: grid; grid-template-columns: 6.4rem 4rem minmax(0, 1fr); gap: 0 1rem; padding: .55rem 0 .55rem 1.5rem; }
+.hf-timeline li::before { content: ""; position: absolute; left: .1rem; top: 1.08rem; width: .62rem; height: .62rem; border-radius: 50%; background: var(--ink); }
+.hf-timeline li:not(:last-child)::after { content: ""; position: absolute; left: .37rem; top: 1.9rem; bottom: -.9rem; width: .1rem; background: var(--line2); }
+.hf-timeline time { color: var(--ink2); }
+.hf-timeline + h3 { margin-top: 1.3rem; }
+.hf-questions { display: grid; gap: .5rem; margin-top: .6rem; }
+.hf-questions li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8rem; } .hf-questions .pip { margin-top: .36rem; }
+
+.hf-proof { display: grid; margin-top: .6rem; }
+.hf-proof > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; padding: .95rem 0; border-top: 1px solid var(--line); }
+.hf-proof > li:first-child { border-top: 0; }
+.hf-proof .pip { margin-top: .32rem; }
+.hf-proof p { margin-top: .25rem; color: var(--ink2); }
+.hf-missing { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .5rem; }
+.hf-missing > span { margin-right: .2rem; color: var(--ink2); font-size: var(--t-sm); }
+.hf-missing button { min-height: 2rem; transition: background .2s, color .2s; } .hf-missing svg { width: .95rem; height: .95rem; }
+.hf-missing button:hover { background: var(--fill2); color: var(--ink); }
+.hf-missing button[aria-pressed="true"] { background: var(--ok1); color: var(--ok2); }
+
+.hf-evidence { display: grid; gap: .5rem; margin-top: 1rem; }
+.hf-evidence summary, .hf-evidence li > div { display: flex; align-items: center; gap: .8rem; min-height: 3rem; padding: .5rem 1.1rem; border-radius: var(--r-sm); background: var(--sunk); }
+.hf-evidence summary { list-style: none; transition: background .2s; } .hf-evidence summary::-webkit-details-marker { display: none; }
+.hf-evidence summary:hover { background: var(--fill2); }
+.hf-evidence strong { min-width: 0; font-weight: 500; } .hf-evidence small { margin-left: auto; color: var(--ink3); font-size: var(--t-sm); white-space: nowrap; }
+.hf-evidence .chip { background: var(--card); }
+.hf-evidence details p { padding: .8rem 1.1rem 1rem; line-height: 1.75; white-space: pre-wrap; }
+
+.hf-draft { display: grid; gap: .9rem; margin-top: 1.1rem; }
+.hf-draft + .hf-draft { padding-top: 1.3rem; border-top: 1px solid var(--line); }
+.hf-draft > header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; } .hf-draft > header .btn { margin-left: auto; }
+.hf-paper { width: 100%; padding: 1.1rem 1.3rem; border: 0; border-radius: var(--r); background: var(--note); color: #201a08; line-height: 1.8; white-space: pre-wrap; }
+textarea.hf-paper { display: block; min-height: 10rem; max-height: 32rem; resize: vertical; field-sizing: content; }
+textarea.hf-paper:focus { box-shadow: var(--focus); }
+.hf-paper .hf-alias { background: rgba(255, 255, 255, .62); }
+.hf-draft > .hf-hint { margin-top: -.4rem; }
+.hf-diff { padding: 1rem 1.3rem 1.1rem; border-radius: var(--r); background: var(--sunk); }
+.hf-diff p { margin-top: .4rem; line-height: 1.8; white-space: pre-wrap; }
+.hf-diff del { background: var(--miss1); color: var(--miss2); } .hf-diff ins { background: var(--ok1); color: var(--ok2); text-decoration: none; }
+.hf-cited { display: flex; flex-wrap: wrap; align-items: start; gap: .4rem .9rem; } .hf-cited > span { color: var(--ink2); font-size: var(--t-sm); }
+.hf-cited details[open] { flex-basis: 100%; }
+
+.hf-work summary { cursor: pointer; }
+.hf-cited summary, .hf-laws summary, .hf-sent summary { color: var(--ok2); font-size: var(--t-sm); }
+.hf-cited details p, .hf-laws details p { margin-top: .4rem; padding: .8rem 1rem; border-radius: var(--r-sm); background: var(--sunk); font-size: var(--t-sm); line-height: 1.75; white-space: pre-wrap; }
+
+/* 高度留出页头，不用滚动就看得到「发回手机」；中间一段自己滚。 */
+.hf-advice { position: sticky; top: calc(var(--top) + .4rem); display: flex; flex-direction: column; max-height: calc(100svh - var(--rail) - 12rem); }
+.hf-advice > div { display: grid; gap: var(--gap); padding: 1.5rem 1.7rem 1.2rem; overflow: auto; overscroll-behavior: contain; }
+.hf-advice > footer { display: grid; padding: 1rem 1.7rem 1.5rem; border-top: 1px solid var(--line); }
+.hf-advice > footer p { color: var(--ink2); font-size: var(--t-sm); }
+.hf-advice > footer p:not(:empty) { margin-bottom: .7rem; }
+.hf-advice > footer p .pip { margin-right: .5rem; vertical-align: -.12rem; }
+.hf-laws { display: grid; gap: .5rem; } .hf-laws ul { display: grid; }
+.hf-laws li { padding: .7rem 0; border-top: 1px solid var(--line); }
+.hf-laws li > label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8rem; cursor: pointer; } .hf-laws input[type="checkbox"] { margin-top: .22rem; }
+.hf-laws strong { display: block; } .hf-laws label > span { color: var(--ink2); } .hf-laws strong { color: var(--ink); }
+.hf-laws details { margin: .25rem 0 0 1.9rem; }
+.hf-sent { display: grid; gap: .5rem; }
+.hf-sent details p { margin-top: .3rem; color: var(--ink2); white-space: pre-wrap; }
+
+@media (max-width: 1080px) {
+  .hf-desk, .hf-columns { grid-template-columns: minmax(0, 1fr); }
+  .hf-side { min-height: 0; padding: 1.3rem 1.4rem; }
+  .hf-side ol { display: flex; flex-wrap: wrap; }
+  .hf-advice { position: static; max-height: none; }
+}
+@media (max-width: 760px) {
+  .hf-stage { min-height: 0; padding: 1.5rem 1.2rem; }
+  .hf-code { gap: .4rem; }
+  .hf-card, .hf-ask { padding: 1.2rem 1.15rem 1.3rem; }
+  .hf-advice > div, .hf-advice > footer { padding-inline: 1.15rem; }
+  .hf-timeline li { grid-template-columns: auto minmax(0, 1fr); } .hf-timeline p { grid-column: 1 / -1; }
+  .hf-head h1, .hf-head .acts { flex-basis: 100%; } .hf-head .acts > * { flex: 1; }
+}

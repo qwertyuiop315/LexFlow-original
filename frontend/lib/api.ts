@@ -879,6 +879,15 @@ export type AICaseMapCatalog = {
   updates: AICaseMapUpdate[];
 };
 
+/** 服务器拒绝了请求。message 是响应原文；要按情况分别处理时看 status。 */
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
 export function apiErrorMessage(error: unknown, fallback: string) {
   if (!(error instanceof Error)) return fallback;
   try {
@@ -1006,7 +1015,7 @@ export async function api<T>(path: string, options?: RequestInit): Promise<T> {
           setApiAccessToken("");
           window.dispatchEvent(new CustomEvent("lexflow:access-denied"));
         }
-        const error = new Error(responseText);
+        const error = new ApiError(responseText, response.status);
         if (attempt < attempts - 1 && [502, 503, 504].includes(response.status)) {
           lastError = error;
           await retryDelay(attempt);
