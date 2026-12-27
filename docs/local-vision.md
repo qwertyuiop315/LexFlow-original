@@ -77,4 +77,6 @@ cd frontend
 pnpm exec playwright test --config playwright.vision.config.ts
 ```
 
-测试涵盖 Chromium、Firefox、WebKit 与手机 Chromium。摄像头自动化使用 Chromium 虚拟设备，并单独验证拒绝授权；没有替用户开启物理摄像头，真实设备仍需现场检查。结果、截图、浏览器性能记录和构建日志见 `artifacts/local-vision/`。
+这条命令跑三个文件：`AI内容检测.spec.ts`、`视频定位.spec.ts`、`内置样例播放.spec.ts`。要先装好 `backend/models/` 里的模型权重和 `frontend/public/` 里的内置视频、录音。命令自己起后端时会打开引擎；用已经在跑的后端，那边要设 `LEXFLOW_LOCAL_VISION=true`，格式转换还要设 `LEXFLOW_FFMPEG`。缺哪样，用到它的测试就跳过，并写明缺什么。
+
+测试涵盖 Chromium、Firefox、WebKit 与手机 Chromium。摄像头自动化使用 Chromium 虚拟设备，并单独验证拒绝授权；没有替用户开启物理摄像头，真实设备仍需现场检查。「速度」那条要求页面刷新间隔 P95 不到 80 毫秒、单帧耗时 P95 不到 200 毫秒，要在空闲的机器上跑。

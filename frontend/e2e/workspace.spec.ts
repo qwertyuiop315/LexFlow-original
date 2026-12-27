@@ -496,6 +496,26 @@ test("legal memory includes approved AI practice patterns", async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
+test("按案号搜案件只出一条，法律记忆搜不到时能清除筛选", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".desk-stats [data-stat=all] strong")).toHaveText(/^[1-9]\d*$/);
+  await assertNoHorizontalOverflow(page);
+  await page.getByRole("button", { name: "搜索功能与案件", exact: true }).click();
+  await page.getByRole("combobox", { name: "搜索操作" }).fill("京0491");
+  await expect(page.getByRole("option")).toHaveCount(1);
+  await expect(page.getByRole("option")).toContainText("李某诉刘某");
+
+  await page.goto("/cases?layout=table");
+  await page.getByLabel("搜索案件", { exact: true }).fill("京0491");
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+
+  await page.goto("/memory");
+  await page.getByLabel("检索法律记忆").fill("不存在的知识条目");
+  await expect(page.getByText("没有匹配的法律记忆。")).toBeVisible();
+  await page.getByRole("button", { name: "清除筛选", exact: true }).click();
+  await expect(page.locator(".reasoning-card")).not.toHaveCount(0);
+});
+
 test("research entry pages provide operational case directories", async ({ page }) => {
   const errors = collectPageErrors(page);
   const entries = [
