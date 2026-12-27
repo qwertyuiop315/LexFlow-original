@@ -31,7 +31,7 @@ class AnalysisVersionPublishResult:
 def _normalized_analysis_ids(analysis_ids: Iterable[int]) -> tuple[int, ...]:
     normalized = tuple(sorted({int(analysis_id) for analysis_id in analysis_ids}))
     if not normalized:
-        raise ValueError("At least one analysis output is required for publication")
+        raise ValueError("至少需要一份法律分析。")
     return normalized
 
 
@@ -53,10 +53,8 @@ def _analysis_outputs(
     )
     found_ids = tuple(output.id for output in outputs)
     if found_ids != normalized_ids:
-        missing = sorted(set(normalized_ids) - set(found_ids))
-        raise ValueError(
-            f"Analysis outputs do not belong to case {case_id} or are not legal analyses: {missing}"
-        )
+        missing = "、".join(str(item) for item in sorted(set(normalized_ids) - set(found_ids)))
+        raise ValueError(f"编号 {missing} 不是这个案件的法律分析，请刷新页面后重试。")
     return normalized_ids, outputs
 
 
@@ -182,7 +180,7 @@ def publish_analysis_version(
             recorded_ids = tuple(int(value) for value in payload.get("analysis_ids", []))
             if recorded_ids != normalized_ids or payload.get("analysis_digest") != digest:
                 raise ConcurrentVersionUpdateError(
-                    f"Analysis operation {operation_id} was reused for a different analysis set"
+                    "这次操作已经提交过，但分析后来又改过，请刷新页面后重新提交。"
                 )
             return AnalysisVersionPublishResult(
                 case_id=case.id,

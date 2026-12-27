@@ -287,6 +287,42 @@ def test_analysis_delivery_confirms_complete_set_publishes_and_forms_report(db: 
     )
 
 
+def test_analysis_delivery_explains_a_missing_case_in_chinese(db: Session) -> None:
+    main.app.dependency_overrides[get_db] = lambda: db
+    try:
+        response = TestClient(main.app).post(
+            "/cases/999/analyses/deliver",
+            json={"operation_id": "deliver-missing-case", "reason": "案件已不存在"},
+        )
+    finally:
+        main.app.dependency_overrides.clear()
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "未找到案件"}
+
+
+def test_analysis_delivery_retried_after_an_edit_asks_for_a_refresh(db: Session) -> None:
+    case = add_case(db)
+    output = add_analysis(db, case, review_status="待复核")
+    request = schemas.AnalysisDeliveryRequest(operation_id="deliver-once", reason="确认分析")
+    analyses_api.deliver_analysis_and_report(
+        case.id, request, db, idempotency_key=request.operation_id
+    )
+    analyses_api.review_ai_output(
+        output.id,
+        schemas.AIReview(action="修改", human_revision="律师改过的正文", reason="补充理由"),
+        db,
+    )
+
+    with pytest.raises(HTTPException) as exc_info:
+        analyses_api.deliver_analysis_and_report(
+            case.id, request, db, idempotency_key=request.operation_id
+        )
+
+    assert exc_info.value.status_code == 409
+    assert exc_info.value.detail == "这次操作已经提交过，但分析后来又改过，请刷新页面后重新提交。"
+
+
 def test_analysis_delivery_refuses_to_invent_missing_issue_analysis(db: Session) -> None:
     case = add_case(db)
     request = schemas.AnalysisDeliveryRequest(

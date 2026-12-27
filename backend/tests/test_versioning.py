@@ -9,12 +9,14 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app import models
 from app.services.versioning import (
+    CaseNotFoundError,
+    ConcurrentVersionUpdateError,
     advance_material_version,
     compute_material_digest,
     publish_fact_version,
     publish_issue_version,
 )
-from app.services.versioning.common import case_lock_statement
+from app.services.versioning.common import advance_locked_version, case_lock_statement
 
 
 @pytest.fixture()
@@ -264,6 +266,19 @@ def test_material_version_and_event_rollback_together(db: Session) -> None:
     assert case.material_version == 1
     assert case.material_digest is None
     assert db.query(models.WorkflowEvent).filter_by(case_id=case.id).count() == 0
+
+
+def test_missing_case_and_lost_race_are_explained_in_chinese(db: Session) -> None:
+    """发布接口会把这些报错原样给用户看。"""
+    with pytest.raises(CaseNotFoundError) as missing:
+        publish_fact_version(db, 999)
+    assert str(missing.value) == "未找到案件"
+
+    case = add_case(db)
+    db.query(models.Case).update({"fact_version": 9}, synchronize_session=False)
+    with pytest.raises(ConcurrentVersionUpdateError) as lost_race:
+        advance_locked_version(db, case, "fact_version")
+    assert str(lost_race.value) == "案件刚刚被另一次操作更新过，请刷新页面后重试。"
 
 
 def test_material_operation_id_is_idempotent(db: Session) -> None:
