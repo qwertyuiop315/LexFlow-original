@@ -87,7 +87,7 @@ class HostileFilesTest {
     }
 
     @Test(timeout = 20_000)
-    fun `一兆个转义符号也很快读完`() {
+    fun `三百万个转义符号也很快读完`() {
         assertNull(read(Samples.png(Samples.iTXt("XML:com.adobe.xmp", Samples.xmp("<dc:title>${"&".repeat(3_000_000)}</dc:title>"), packed = true))).verdict)
     }
 
