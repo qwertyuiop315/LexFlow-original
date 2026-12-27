@@ -16,6 +16,8 @@ private class FakeModel(private val characters: String? = null, private val answ
 
     override fun run(input: FloatBuffer, shape: LongArray): Tensor = answer(shape.also { shapes += it.toList() })
 
+    override fun run(inputs: Map<String, Tensor>): List<Tensor> = error("文字识别的模型只有一个输入")
+
     override fun metadata(key: String): String? = characters
 
     override fun close() = Unit

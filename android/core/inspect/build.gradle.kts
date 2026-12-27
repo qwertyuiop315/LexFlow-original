@@ -3,6 +3,9 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// 测试直接用随应用发布的那几份权重；写作风格的权重和电脑端是同一个文件。
+sourceSets.test { resources.srcDirs(rootDir.resolve("platform/models"), rootDir.resolve("../services/ai-origin/models")) }
+
 dependencies {
     api(project(":core:perception"))
     api(libs.kotlinx.serialization.json)

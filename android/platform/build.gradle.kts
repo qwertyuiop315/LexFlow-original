@@ -35,7 +35,11 @@ abstract class CollectAssets : DefaultTask() {
 
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.NAME_ONLY)
-    abstract val ocrModels: ConfigurableFileCollection
+    abstract val models: ConfigurableFileCollection
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val licenses: ConfigurableFileCollection
 
     @get:Classpath
     abstract val sentencePackage: ConfigurableFileCollection
@@ -58,9 +62,10 @@ abstract class CollectAssets : DefaultTask() {
         files.sync {
             into(output)
             into("models") {
-                from(manifest, ocrModels)
+                from(manifest, models)
                 from(sentencePackage.map(archives::zipTree)) { include("*.onnx", "*.json") }
             }
+            into("licenses") { from(licenses) }
             into("knowledge") { from(knowledge) }
         }
         val folder = output.dir("models").get().asFile
@@ -79,7 +84,10 @@ val sentencePackage: Configuration by configurations.creating { isTransitive = f
 val collectAssets by tasks.registering(CollectAssets::class) {
     val backend = rootDir.resolve("../backend")
     manifest = file("models/manifest.json")
-    ocrModels.from(listOf("det", "rec").map { backend.resolve("models/ocr/ch_PP-OCRv4_${it}_infer.onnx") })
+    models.from(fileTree("models") { include("*.onnx") })
+    models.from(listOf("det", "rec").map { backend.resolve("models/ocr/ch_PP-OCRv4_${it}_infer.onnx") })
+    models.from(rootDir.resolve("../services/ai-origin/models/cn.json"))
+    licenses.from(fileTree("models/licenses"))
     sentencePackage.from(configurations.named("sentencePackage"))
     knowledge.from(fileTree(backend.resolve("app/data/everyday")) { include("laws.json", "channels.json", "playbooks/*.json") })
 }

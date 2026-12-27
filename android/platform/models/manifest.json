@@ -1,5 +1,5 @@
 {
-  "说明": "随安装包发布的模型。全部是第三方开源权重，前后处理和使用方式为自行实现。打包时逐个核对指纹。",
+  "说明": "随安装包发布的模型。看写作风格的一份是团队自己训练的，其余都是第三方开源权重；前后处理和使用方式为自行实现。打包时逐个核对指纹。",
   "models": [
     {
       "role": "detection",
@@ -32,6 +32,38 @@
       "source": "同上",
       "license": "MIT",
       "sha256": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26"
+    },
+    {
+      "role": "picture",
+      "file": "community-forensics-int8.onnx",
+      "purpose": "看画面里有没有和 AI 图相似的痕迹",
+      "source": "Community Forensics ViT-S/16，huggingface.co/buildborderless/CommunityForensics-DeepfakeDet-ViT 版本 ac6ee457，由 android/scripts/build_picture_model.py 换成 INT8",
+      "license": "MIT",
+      "sha256": "d7c1ce5e3d6cbd8294d293684b297cc11055e9f5de42218ebcec5ae3064257b8"
+    },
+    {
+      "role": "speech",
+      "file": "silero_vad.onnx",
+      "purpose": "找出录音里哪些时候有人在说话",
+      "source": "Silero VAD，github.com/snakers4/silero-vad 版本 1e261b03",
+      "license": "MIT",
+      "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3"
+    },
+    {
+      "role": "voice",
+      "file": "aasist.onnx",
+      "purpose": "听说话声是不是合成或变声的",
+      "source": "AASIST，github.com/clovaai/aasist 版本 a04c9863，导出为 ONNX",
+      "license": "MIT",
+      "sha256": "d9bafb4e49f6e74cd045dbbe347bf2d5caf8a940e3e67318dedfae09f2b461b7"
+    },
+    {
+      "role": "writing",
+      "file": "cn.json",
+      "purpose": "看中文文章的用字习惯像不像 AI 写的",
+      "source": "团队用公开数据 NLPCC-2025-Task1 训练的逻辑回归，在 services/ai-origin/models 里",
+      "license": "自有",
+      "sha256": "7b73dd2b19e70b86f1344ecf02185078065214327ec5dd39916b901a29c34acd"
     }
   ]
 }
