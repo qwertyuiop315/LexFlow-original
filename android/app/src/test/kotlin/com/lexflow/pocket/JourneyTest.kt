@@ -46,6 +46,7 @@ class JourneyTest : ScreenTest() {
             shot("03-attached")
         }
         assertEquals(2, matter().evidence.size)
+        assertTrue("写明按哪一版规则查的", matter().evidence.first().inspection!!.engine.any { "GB 45438" in it })
 
         openMatter(id).use {
             see("你的脸或声音被拿去做什么了？")

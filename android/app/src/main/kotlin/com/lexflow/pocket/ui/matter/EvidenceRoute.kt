@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,6 +50,7 @@ import com.lexflow.pocket.ui.parts.Card
 import com.lexflow.pocket.ui.parts.EvidenceCardView
 import com.lexflow.pocket.ui.parts.Glyph
 import com.lexflow.pocket.ui.parts.Hint
+import com.lexflow.pocket.ui.parts.PlainButton
 import com.lexflow.pocket.ui.parts.SecondaryButton
 import com.lexflow.pocket.ui.parts.Section
 import com.lexflow.pocket.ui.parts.TopBar
@@ -215,5 +217,14 @@ private fun Findings(finding: Finding, adopted: Set<String>?, actions: EvidenceA
             EvidenceCardView(card, adopted = adopted?.let { card.id in it }) { on -> actions.adopt(if (on) adopted.orEmpty() + card.id else adopted.orEmpty() - card.id) }
         }
         SecondaryButton("做张核验卡发给家人", icon = R.drawable.ic_share, onClick = actions.share)
+        finding.evidence.inspection?.engine?.takeIf { it.isNotEmpty() }?.let { Method(it) }
     }
+}
+
+/** 用了哪几版规则和模型。以后想照着重做一遍要靠它，平时收着。 */
+@Composable
+private fun Method(engine: List<String>) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    PlainButton(if (open) "收起" else "手机上用了哪些规则和模型", color = Look.colors.inkSoft) { open = !open }
+    if (open) SelectionContainer { Hint(engine.joinToString("\n")) }
 }

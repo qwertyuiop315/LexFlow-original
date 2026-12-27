@@ -88,6 +88,7 @@
 .hf-compare[data-single="true"] { grid-template-columns: minmax(0, 1fr); }
 .hf-result { container-type: inline-size; display: grid; align-content: start; justify-items: start; gap: .7rem; min-width: 0; padding: 1rem 1.1rem 1.1rem; border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--line2); overflow-wrap: anywhere; }
 .hf-result > * { max-width: 100%; } .hf-result > details, .hf-result > .ban, .hf-result > .field, .hf-pick, .hf-checks { width: 100%; }
+.hf-result > .hf-hint ul { display: grid; gap: .2rem; margin-top: .4rem; }
 .hf-result h4 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem 1rem; width: 100%; font-weight: 600; }
 .hf-result h4 span { display: inline-flex; align-items: center; gap: .5rem; }
 .hf-result .ban ul { display: grid; gap: .25rem; width: 100%; font-weight: 400; } .hf-result q { margin-left: .5rem; opacity: .85; }

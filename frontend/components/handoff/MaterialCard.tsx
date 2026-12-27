@@ -60,7 +60,8 @@ function PhoneResult({ inspection }: { inspection?: Inspection }) {
       <ul>{signs.map(({ ploy, quote }, index) => <li key={index}>{PLOY[ploy]}{quote && <q><Masked>{quote}</Masked></q>}</li>)}</ul>
     </div>}
     {cards.map((card) => <EvidenceCardItem key={card.id} card={card} label={BASIS[card.basis]} />)}
-    <p className="hf-hint">{new Date(at).toLocaleString("zh-CN", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })} 查的{engine.length > 0 && `，用的是${engine.join("、")}`}</p>
+    <p className="hf-hint">{new Date(at).toLocaleString("zh-CN", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })} 查的</p>
+    {engine.length > 0 && <details className="hf-hint"><summary>用了哪些规则和模型</summary><ul>{engine.map((one) => <li key={one}>{one}</li>)}</ul></details>}
   </section>;
 }
 

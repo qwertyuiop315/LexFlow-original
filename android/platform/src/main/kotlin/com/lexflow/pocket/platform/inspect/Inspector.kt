@@ -132,6 +132,7 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
         private fun marks(): Reading? {
             // 屏幕取样的图是我们自己存的，里面不会有原来的标识。
             val file = specimen.file ?: return null
+            engine += FileMarks.ENGINE
             return UriSource(context.contentResolver, file).use { FileMarks.read(it, specimen.arrival.original) }
         }
 
