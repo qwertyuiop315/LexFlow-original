@@ -189,3 +189,203 @@ def test_task_documents_require_this_case_confirmed_record_and_user_facts(matter
     assert client.post("/legal-workbench/documents",json={**body,"forensic_run_id":str(uuid.uuid4())}).status_code==409
     assert client.post("/legal-workbench/documents",json={**body,"facts":"  "}).status_code==422
     assert db.query(models.Document).count()==0
+
+
+def test_explanation_version_rejection_and_document_snapshot(matter_client):
+    from app.api.evidence import router as evidence_router
+    from app.services.evidence_cards import cards_for, edition
+    client, db = matter_client
+    client.app.include_router(evidence_router)
+    case_id = create(client)['case_id']
+    directory, artifact = retain_record(db, case_id)
+    run = forensic_runs.get_run(directory.name)
+    # Populate the same immutable envelope fields used by document generation.
+    run = {k:v for k,v in run.items() if k not in ('reviews','result_sha256','review_history_sha256')}
+    run.update(filename='fixture.wav', model={'name':'fixture','sha256':'00'}, summary={'title':'测试信号','band':'uncertain','coverage':0.55})
+    sha = hashlib.sha256(forensic_runs.canonical(run)).hexdigest()
+    forensic_runs.atomic_json(directory/'result.json', {'result':run,'result_sha256':sha})
+    base = cards_for({**run, 'result_sha256':sha})
+    artifact.derived_sha256=sha
+    artifact.payload=json.dumps({'run_id':directory.name,'evidence_cards':base});db.commit()
+    path=f'/evidence-artifacts/{artifact.id}/reviews'
+    doc={'matter_case_id':case_id,'reference_case_id':'cn-ai-voice-yin','template_id':'evidence-list',
+         'forensic_run_id':directory.name,'facts':'测试客户陈述。'}
+    selected=edition(base,'limits')
+    review={'reviewer':'复核员','decision':'confirmed','note':'已比对原件',
+            'explanation_tip':'limits','explanation_sha256':selected['sha256']}
+    assert client.post(path,json={**review,'explanation_sha256':'0'*64}).status_code==409
+    assert client.post('/legal-workbench/documents',json=doc).status_code==409
+    assert client.post(path,json=review).status_code==200
+    response=client.post('/legal-workbench/documents',json=doc)
+    assert response.status_code==201,response.text
+    report=response.json()['report'];assert report['adopted_explanations']==[selected]
+    assert selected['sha256'] in db.query(models.Document).one().raw_text
+    assert client.post(path,json={**review,'decision':'rejected'}).status_code==200
+    assert client.post('/legal-workbench/documents',json=doc).status_code==409
+    assert db.query(models.Document).count()==1
+    assert client.post(path,json=review).status_code==200
+    assert client.post('/legal-workbench/documents',json={**doc, 'comparison_run_id':directory.name}).status_code==409
+    assert client.post('/legal-workbench/documents',json=doc).status_code==201
+    db.refresh(artifact)
+    assert len(json.loads(artifact.payload)['explanation_reviews']) == 3
+    assert db.query(models.Document).count() == 2
+
+
+def test_opt_in_advice_only_transmits_categories(matter_client, monkeypatch):
+    from app.api.evidence import router as evidence_router
+    from app.services.evidence_cards import cards_for
+    from app.services.llm.gateway import LLMGateway, LLMGatewayError
+    client,db=matter_client;client.app.include_router(evidence_router)
+    case_id=create(client)['case_id'];directory,artifact=retain_record(db,case_id)
+    base=cards_for(forensic_runs.get_run(directory.name,True))
+    artifact.payload=json.dumps({'run_id':directory.name,'evidence_cards':base});db.commit()
+    url=f'/evidence-artifacts/{artifact.id}/explanation-suggestion'
+    def select(self, **request):
+        assert set(json.loads(request['messages'][1]['content'])) == {'comparison','inconclusive'}
+        assert all(type(v) is bool for v in json.loads(request['messages'][1]['content']).values())
+        return '{"tip":"limits"}', {}
+    monkeypatch.setattr(LLMGateway,'generate',select)
+    result=client.post(url).json();assert result['mode']=='llm_selected' and result['explanation']['cards']==base['cards']
+    def unavailable(self, **request):raise LLMGatewayError('unavailable')
+    monkeypatch.setattr(LLMGateway,'generate',unavailable)
+    result=client.post(url).json();assert result['mode']=='rule_fallback' and result['explanation']['tip']=='locate'
+    assert not db.query(models.EvidenceReview).count()
+
+
+@pytest.mark.parametrize('reason', ['missing_hash', 'changed_original', 'altered_cards'])
+def test_card_review_and_advice_require_intact_record(matter_client, reason):
+    from app.api.evidence import router as evidence_router
+    from app.services.evidence_cards import cards_for, edition
+    client, db = matter_client
+    client.app.include_router(evidence_router)
+    case_id = create(client)['case_id']
+    directory, artifact = retain_record(db, case_id)
+    base = cards_for(forensic_runs.get_run(directory.name, True))
+    if reason == 'altered_cards':
+        base['cards'][0]['observation'] = 'changed'
+    artifact.payload = json.dumps({'run_id': directory.name, 'evidence_cards': base})
+    db.commit()
+    path = f'/evidence-artifacts/{artifact.id}'
+    review = {'decision': 'confirmed', 'reviewer': '审阅人'}
+    if reason == 'changed_original':
+        (directory / 'original.media').write_bytes(b'changed test fixture')
+    if reason != 'missing_hash':
+        review['explanation_sha256'] = edition(base)['sha256']
+        assert client.post('/v1' + path + '/advice', json={'strategy': 'rules'}).status_code == 409
+    assert client.post(path + '/reviews', json=review).status_code == 409
+    assert db.get(models.EvidenceArtifact, artifact.id).status == 'pending_review'
+    assert db.query(models.EvidenceReview).count() == 0
+
+
+def test_legacy_artifact_still_supports_unversioned_review(matter_client):
+    from app.api.evidence import router as evidence_router
+    client, db = matter_client
+    client.app.include_router(evidence_router)
+    case_id = create(client)['case_id']
+    _, artifact = retain_record(db, case_id)
+    path = f'/evidence-artifacts/{artifact.id}/reviews'
+    for decision in ('confirmed', 'needs_more'):
+        assert client.post(path, json={'decision': decision}).status_code == 200
+    assert db.get(models.EvidenceArtifact, artifact.id).status == 'confirmed'
+
+
+def test_advice_v1_rules_version_guard_and_strict_input(matter_client, monkeypatch):
+    from app.api.evidence import router as evidence_router
+    from app.services.evidence_cards import cards_for, edition
+    from app.services.evidence_advice import GatewayAdviceProvider
+    client, db = matter_client
+    client.app.include_router(evidence_router)
+    case_id = create(client)['case_id']
+    directory, artifact = retain_record(db, case_id)
+    base = cards_for(forensic_runs.get_run(directory.name, True))
+    artifact.payload = json.dumps({'run_id': directory.name, 'evidence_cards': base})
+    db.commit()
+    url = f'/v1/evidence-artifacts/{artifact.id}/advice'
+    def unexpected(*args):
+        pytest.fail('Provider must not be called for rules, invalid data or stale hashes')
+    monkeypatch.setattr(GatewayAdviceProvider, 'select', unexpected)
+    response = client.post(url, json={'strategy':'rules','expected_result_sha256':base['result_sha256']})
+    assert response.status_code == 200, response.text
+    assert response.json() == {'api_version':'v1', 'mode':'rules', 'explanation':edition(base)}
+    assert client.post(url, json={'strategy':'ai','expected_result_sha256':'f'*64}).status_code == 409
+    assert client.post(url, json={'prompt':'free text'}).status_code == 422
+    assert not db.query(models.EvidenceReview).count()
+
+
+def test_incorrect_provider_configuration_keeps_rule_edition(matter_client, monkeypatch):
+    from app.api.evidence import router as evidence_router
+    from app.services.evidence_cards import cards_for, edition
+    client, db = matter_client
+    client.app.include_router(evidence_router)
+    case_id = create(client)['case_id']
+    directory, artifact = retain_record(db, case_id)
+    base = cards_for(forensic_runs.get_run(directory.name, True))
+    artifact.payload = json.dumps({'run_id': directory.name, 'evidence_cards': base})
+    db.commit()
+    monkeypatch.setenv('LLM_PROVIDER', 'invalid-provider-for-test')
+    result = client.post(f'/v1/evidence-artifacts/{artifact.id}/advice', json={'strategy':'ai'})
+    assert result.json() == {'api_version':'v1', 'mode':'rule_fallback', 'explanation':edition(base)}
+
+
+def test_mirrored_video_cards_match_archived_document(matter_client, tmp_path, monkeypatch):
+    import cv2
+    import numpy as np
+    from app.api.evidence import router as evidence_router
+    from app.api.video_comparison import router as comparison_router
+
+    client, db = matter_client
+    client.app.include_router(evidence_router)
+    client.app.include_router(comparison_router)
+    monkeypatch.setenv('LEXFLOW_LOCAL_VISION', 'true')
+    case_id = create(client, scenario='video-reuse')['case_id']
+    background = np.random.default_rng(157).integers(0, 255, (180, 320, 3), dtype=np.uint8)
+    uploads = []
+    for field in ('source', 'suspects'):
+        path = tmp_path / (field + '.avi')
+        writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*'MJPG'), 12, (320, 180))
+        try:
+            assert writer.isOpened()
+            for index in range(36):
+                frame = np.roll(background, index * 2, axis=1)
+                writer.write(frame if field == 'source' else cv2.flip(frame, 1))
+        finally:
+            writer.release()
+        uploads.append((field, (path.name, path.read_bytes(), 'video/x-msvideo')))
+    response = client.post('/vision/comparisons/runs', files=uploads, data={'samples': '96'})
+    assert response.status_code == 202, response.text
+    run_id = response.json()['id']
+    path = f'/vision/comparisons/runs/{run_id}'
+    result = client.get(path).json()
+    assert result['state'] == 'complete', result.get('error')
+    comparison = result['comparisons'][0]
+    assert 0 < comparison['matched_samples'] <= comparison['compared_samples']
+    cards = client.get(path + '/explanation').json()
+    assert cards['result_sha256'] == result['result_sha256']
+    assert f"匹配 {comparison['matched_samples']} 点" in cards['cards'][0]['observation']
+    artifact_id = client.post(path + '/archive', json={'case_id': case_id}).json()['id']
+    advice = client.post(f'/v1/evidence-artifacts/{artifact_id}/advice', json={
+        'strategy': 'rules', 'expected_result_sha256': result['result_sha256']})
+    assert advice.json()['explanation'] == cards
+    review = client.post(f'/evidence-artifacts/{artifact_id}/reviews', json={
+        'decision': 'confirmed', 'explanation_sha256': cards['sha256'], 'explanation_tip': cards['tip']})
+    assert review.status_code == 200, review.text
+    document = client.post('/legal-workbench/documents', json={
+        'matter_case_id': case_id, 'comparison_run_id': run_id, 'template_id': 'evidence-list',
+        'reference_case_id': 'cn-shanghai-ai-face-copyright', 'facts': '测试生成的镜像视频。'})
+    assert document.status_code == 201, document.text
+    assert document.json()['report']['adopted_explanations'] == [cards]
+    assert cards['sha256'] in db.query(models.Document).one().raw_text
+
+
+def test_media_overview_ignores_other_modules(matter_client):
+    client, db = matter_client
+    case_id = create(client)["case_id"]
+    for engine, kind in [("lexflow-origin-v1", "detection"), ("os-compare-v1", "comparison")]:
+        db.add(models.EvidenceArtifact(
+            case_id=case_id, artifact_type=kind, engine=engine,
+            payload=json.dumps({"run_id": str(uuid.uuid4())}),
+        ))
+    db.commit()
+    overview = client.get(f"/content-matters/{case_id}").json()
+    assert overview["unavailable_artifact_ids"] == []
+    assert overview["records"] == []

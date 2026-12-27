@@ -1456,6 +1456,8 @@ class EvidenceArtifactOut(BaseModel):
 
 
 class EvidenceReviewCreate(BaseModel):
+    explanation_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    explanation_tip: Literal["limits", "source", "locate"] = "locate"
     reviewer: str = Field(default="承办律师", min_length=1, max_length=120)
     decision: EvidenceReviewDecision
     note: str = Field(default="", max_length=4000)

@@ -1,0 +1,474 @@
+{
+  "sources": [
+    {
+      "repo": "TheAlgorithms/Java",
+      "revision": "31d5018fef31b50ecb7de980a5a920901583c0e0"
+    },
+    {
+      "repo": "williamfiset/Algorithms",
+      "revision": "da35c189bf2e5c4cc1586871f15b9a8013c45fe1"
+    }
+  ],
+  "tasks": {
+    "binarysearch": [
+      {
+        "path": "src/main/java/com/thealgorithms/searches/BinarySearch.java",
+        "sha256": "7f5bda806d04e66548cf74d28023fc1811604f1118ec10c88a22a9965b14c7bc"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/search/BinarySearch.java",
+        "sha256": "80967580420ac60c1369ffb67932358d1b5eb5d831352b37aba776e014860044"
+      }
+    ],
+    "bloomfilter": [
+      {
+        "path": "src/main/java/com/thealgorithms/datastructures/bloomfilter/BloomFilter.java",
+        "sha256": "ec1a985134a1eabe1252c4145cb5aa0b5d2c4c802a28f3db0f4b74cdb02f3693"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/datastructures/bloomfilter/BloomFilter.java",
+        "sha256": "f2558f11a3bec1619dd69c41ec12caa15056f077f9a2ae710a0ef9ff4b6a91e3"
+      }
+    ],
+    "boothsalgorithm": [
+      {
+        "path": "src/main/java/com/thealgorithms/strings/BoothsAlgorithm.java",
+        "sha256": "082c27e04d238961d67212c03abf8aeb99b66f9abf84491419d60439ec539cf7"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/strings/BoothsAlgorithm.java",
+        "sha256": "abe4326ea685e68a4a3be2bacabd9f03204873024d41d0786750a8cf2055bb2d"
+      }
+    ],
+    "bubblesort": [
+      {
+        "path": "src/main/java/com/thealgorithms/sorts/BubbleSort.java",
+        "sha256": "56e9dde566eebd76dff67a3f76625ded3c4918d2d4cf8dc867838ce81feea6da"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/sorting/BubbleSort.java",
+        "sha256": "6ca67c6616e27899507cef6307caeb48f1dd19e15481ddc75ec235caeb53d98e"
+      }
+    ],
+    "bucketsort": [
+      {
+        "path": "src/main/java/com/thealgorithms/sorts/BucketSort.java",
+        "sha256": "1380404202f6da72a2bc365575d2bba8d4a1c23968f6a8cbffa2b5c01abe3104"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/sorting/BucketSort.java",
+        "sha256": "1cafc878e8da037ba1c0eff8a1203c744688e09d83f798b35c4dd2bcce68aac2"
+      }
+    ],
+    "chineseremaindertheorem": [
+      {
+        "path": "src/main/java/com/thealgorithms/maths/ChineseRemainderTheorem.java",
+        "sha256": "c8596db328287e7a00086b2367c7bad874de96a70738bc43864b8b02ef329ac8"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/math/ChineseRemainderTheorem.java",
+        "sha256": "e8d6a73de606ca3e82782d4e7601d7c13acc6a464c25dd4b3869115692707398"
+      }
+    ],
+    "coinchange": [
+      {
+        "path": "src/main/java/com/thealgorithms/greedyalgorithms/CoinChange.java",
+        "sha256": "655f3e9c74dd4fd38070bdca3413883ed442e78f211718556efa40d6884fa6a7"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/dp/CoinChange.java",
+        "sha256": "507452dd8ea2c17f23850b799f8ead77f54fcecf56488bf31cc35e239a84ab31"
+      }
+    ],
+    "combinations": [
+      {
+        "path": "src/main/java/com/thealgorithms/maths/Combinations.java",
+        "sha256": "fb0cbd2ab9c7e7d60200119c1269e8e27f909e3747e03f61d518420c56f64fc8"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/other/Combinations.java",
+        "sha256": "808afd05592b2cf95134ac1bc547c5e121e6db49ce45262b70af3719b48aa55e"
+      }
+    ],
+    "countingsort": [
+      {
+        "path": "src/main/java/com/thealgorithms/sorts/CountingSort.java",
+        "sha256": "861aec19c0c3234874d11014c0af65aed14dcab64361fbcbd54d1cfb1d30be74"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/sorting/CountingSort.java",
+        "sha256": "6214fa0f63f573254c2b32df59c177ca9e5e31f9eca8bfd90665fd4c98ab8277"
+      }
+    ],
+    "doublylinkedlist": [
+      {
+        "path": "src/main/java/com/thealgorithms/datastructures/lists/DoublyLinkedList.java",
+        "sha256": "771ff01cf1531c3c98f7a012c5d84368fe560dbe20df54b97abab76d2ffc3fe3"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/datastructures/linkedlist/DoublyLinkedList.java",
+        "sha256": "171624bb9d54358ae6d0918b548e49503bdc530c7c58ef01578694f1ae78c8af"
+      }
+    ],
+    "editdistance": [
+      {
+        "path": "src/main/java/com/thealgorithms/dynamicprogramming/EditDistance.java",
+        "sha256": "15004b4dbec2b67a7132722b7362af9cf344fb72a3aa5fbf3a8f2035cdb741c8"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/dp/examples/editdistance/EditDistance.java",
+        "sha256": "e5efddc0236b4c1c18899fe1d03010bb8f0f71d5c38d75b0c7282cac7ff9d283"
+      }
+    ],
+    "extendedeuclideanalgorithm": [
+      {
+        "path": "src/main/java/com/thealgorithms/maths/ExtendedEuclideanAlgorithm.java",
+        "sha256": "2478406446f6121dfeb88ff99bda6e48472f1908a78ce3c24a837fde6382662c"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/math/ExtendedEuclideanAlgorithm.java",
+        "sha256": "b609b86c53d2555cda10356364e4738742beb1ee8573456bbc9e1417dc011c32"
+      }
+    ],
+    "fibonacciheap": [
+      {
+        "path": "src/main/java/com/thealgorithms/datastructures/heaps/FibonacciHeap.java",
+        "sha256": "df48475546aac76c85684e1f38f0186393f530288495a526a1eb2643c2cb7469"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/datastructures/fibonacciheap/FibonacciHeap.java",
+        "sha256": "7e25474ef3611bd9602e3b06a81fdd4c26d4f94cded71189d47e54d407a9eb72"
+      }
+    ],
+    "gcd": [
+      {
+        "path": "src/main/java/com/thealgorithms/maths/GCD.java",
+        "sha256": "ae3b8777f524fc28e539c7d7c3499c0c6800a6ffc3c29ecfb1549abb41df9175"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/math/Gcd.java",
+        "sha256": "f395d64ed774b51167b9d131619edcde4efb49ec8c3916d6648e37d0571a109d"
+      }
+    ],
+    "heapsort": [
+      {
+        "path": "src/main/java/com/thealgorithms/sorts/HeapSort.java",
+        "sha256": "fb827cf9cda48c7e03de89ffadfebecc7d23f0a827cadd0471a79ee30f997e9d"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/sorting/Heapsort.java",
+        "sha256": "318f0dfd8dacfd8eaf223d70128e1e8e0fead449dc7ffaabdccf786456c313ec"
+      }
+    ],
+    "insertionsort": [
+      {
+        "path": "src/main/java/com/thealgorithms/sorts/InsertionSort.java",
+        "sha256": "af4a3e8e67d3a36484a1db4982ac9c7b627c7d665c496a76cbcb5a8182a0d57a"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/sorting/InsertionSort.java",
+        "sha256": "7a6556aad73516c987f784d2627f42c7ca47421ce2b7a5b27b05c80d27b580c9"
+      }
+    ],
+    "interpolationsearch": [
+      {
+        "path": "src/main/java/com/thealgorithms/searches/InterpolationSearch.java",
+        "sha256": "c61afd431714e3b4ca52b551b038898c5a262e7b0fa78d122038f71da61ee03e"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/search/InterpolationSearch.java",
+        "sha256": "a26101fff459df1efb3c0fedeffaf246f43426027edd4b5054597a9ab7349509"
+      }
+    ],
+    "josephusproblem": [
+      {
+        "path": "src/main/java/com/thealgorithms/maths/JosephusProblem.java",
+        "sha256": "f448472824f99d8c730c8437a5cc309cb7b39efdac71d8c9f7e4860fcaa45c9f"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/dp/JosephusProblem.java",
+        "sha256": "ee45488e2113edc2a88527b1f13e7ea7b574f6a762158021d899fea75c35ffa4"
+      }
+    ],
+    "kmp": [
+      {
+        "path": "src/main/java/com/thealgorithms/strings/KMP.java",
+        "sha256": "2b7b74597b3246e29ff751dfae3399b833fe7ae6b3367a1fd959e9c7c18a2816"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/strings/KMP.java",
+        "sha256": "1a51210974c02efac7357eda8a6e05f5ca99537c1c6fe9cb674fe1f4c3c342e0"
+      }
+    ],
+    "kosaraju": [
+      {
+        "path": "src/main/java/com/thealgorithms/datastructures/graphs/Kosaraju.java",
+        "sha256": "6bf4ef53d36821d4d4ef482ea027087e134676093c148f483a21565d854424d6"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/graphtheory/Kosaraju.java",
+        "sha256": "87a9ed3ce72eba4cae07b3df4f5c25f62e20977e751de1c8ac57e8da7bb8146f"
+      }
+    ],
+    "linkedqueue": [
+      {
+        "path": "src/main/java/com/thealgorithms/datastructures/queues/LinkedQueue.java",
+        "sha256": "05321f3a508ad4e12ae67bfd22e0abd598dd303f5ccd8f4552e1ec08d8fe3974"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/datastructures/queue/LinkedQueue.java",
+        "sha256": "17ff2bdfb3e9f0bff6d2e783b09c0221d33abf1ad46780e86f00f3e94ecdad56"
+      }
+    ],
+    "longestcommonsubsequence": [
+      {
+        "path": "src/main/java/com/thealgorithms/dynamicprogramming/LongestCommonSubsequence.java",
+        "sha256": "ed98d5f455bd5e792a734d763bae810767a679333f3f160f353b2769ded84b5b"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/dp/LongestCommonSubsequence.java",
+        "sha256": "069d742dde14e0e79fe7b437f380ee32d3abbc4e089f28aad8e8523097c2ca76"
+      }
+    ],
+    "longestcommonsubstring": [
+      {
+        "path": "src/main/java/com/thealgorithms/strings/LongestCommonSubstring.java",
+        "sha256": "72cda86d271b78f921c8bb95418c47f7592e149db25cd6cb85cd11a99e7a870d"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/strings/LongestCommonSubstring.java",
+        "sha256": "14304a4caaf94c97f4071ca56e2f231d696ee017fb5f667eafb39d4d3c466e5d"
+      }
+    ],
+    "longestincreasingsubsequence": [
+      {
+        "path": "src/main/java/com/thealgorithms/dynamicprogramming/LongestIncreasingSubsequence.java",
+        "sha256": "53fe5cff7933a694cb05ab59224f856a4c40a3f09455b51937299ae65571b1bf"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/dp/LongestIncreasingSubsequence.java",
+        "sha256": "94916f496d4ae368713a6866117050700bb99222d6fccdf68a8e68a43b67d9f2"
+      }
+    ],
+    "longestrepeatedsubstring": [
+      {
+        "path": "src/main/java/com/thealgorithms/strings/LongestRepeatedSubstring.java",
+        "sha256": "dfb6ef3292fc8e5dcd8056571ea92a5d90fc2c65e6fa6d6f2ed7169f0515816a"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/strings/LongestRepeatedSubstring.java",
+        "sha256": "4023209d67c937db909c7d4e427ab246cf5af2663953671dd38cc453f0346965"
+      }
+    ],
+    "matrixmultiplication": [
+      {
+        "path": "src/main/java/com/thealgorithms/matrix/MatrixMultiplication.java",
+        "sha256": "46b728ccc8ef8000ab6c235c2918a69f96699c2abe3e566c6dcd83376a63b493"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/linearalgebra/MatrixMultiplication.java",
+        "sha256": "aa94cfc14682caeaf0a1fd64b905024a3469686a313817f5a4729f31b5ff594f"
+      }
+    ],
+    "mergesort": [
+      {
+        "path": "src/main/java/com/thealgorithms/sorts/MergeSort.java",
+        "sha256": "87d288f9681b0df5cd8049537915fe3586a80df43bdfc5ace5301c3360aec4c8"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/sorting/MergeSort.java",
+        "sha256": "e1f88dce02ed29106e7b2cfd48b436ef8a553e6f034b405e035ea2c16d52aa73"
+      }
+    ],
+    "primefactorization": [
+      {
+        "path": "src/main/java/com/thealgorithms/maths/Prime/PrimeFactorization.java",
+        "sha256": "57a2295cabb8590a1d45c2eb8684c3b58c6f295e68a09df1129df0af07fec671"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/math/PrimeFactorization.java",
+        "sha256": "66a2ea8f82fe9e3026f191d82d828ea659b51bdaa42a593f512874da5a995e84"
+      }
+    ],
+    "quadtree": [
+      {
+        "path": "src/main/java/com/thealgorithms/datastructures/trees/QuadTree.java",
+        "sha256": "798d0a8693d8529b2f95fdd5bac42203f9188965504948c6fc07cb9df196ab51"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/datastructures/quadtree/QuadTree.java",
+        "sha256": "f8498785b91f688a38f14e9f13b4e17cc1e61dcda5a39b9491a30fd6d48593ad"
+      }
+    ],
+    "quickselect": [
+      {
+        "path": "src/main/java/com/thealgorithms/searches/QuickSelect.java",
+        "sha256": "2bededb6f287b3b305b5c67a94fb946998e7a6edb1a3e75bd76e9b63dae3286d"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/sorting/QuickSelect.java",
+        "sha256": "c2d8db3976971ecab902df5196af8bfd71a31874a08e3724cd44e2e85cdcc4b3"
+      }
+    ],
+    "quicksort": [
+      {
+        "path": "src/main/java/com/thealgorithms/sorts/QuickSort.java",
+        "sha256": "6d8c100f70c1310c917622219aa59587f12c9af92a815077cd4d9af377b3e371"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/sorting/QuickSort.java",
+        "sha256": "3c4c0f0a948c6bf721cba3b1b52dc4af1b2395d23dc65c21a8edaeafc54bcc5e"
+      }
+    ],
+    "rabinkarp": [
+      {
+        "path": "src/main/java/com/thealgorithms/strings/RabinKarp.java",
+        "sha256": "81b4681fec3506d071bc3f16833a53b49dbef3ebec2b8be5c314d43d20862f8d"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/strings/RabinKarp.java",
+        "sha256": "a52d790e3836c0f35da1cd5a48610a4eb45202d03628476c8ced9535bbe91f56"
+      }
+    ],
+    "radixsort": [
+      {
+        "path": "src/main/java/com/thealgorithms/sorts/RadixSort.java",
+        "sha256": "9e046be0e12afb0f0e50e413f1ffcddc43ef4f8557b6aab47a51dfecd91c4577"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/sorting/RadixSort.java",
+        "sha256": "d0b90c4bba8be3a8dfc85c7931cecc58dec7d09821558bfe1ae243620e9f61db"
+      }
+    ],
+    "selectionsort": [
+      {
+        "path": "src/main/java/com/thealgorithms/sorts/SelectionSort.java",
+        "sha256": "5031b2008d0f50887d97a91c20b50ae3d144cf88547e6423ef4c5e9eca8b5a92"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/sorting/SelectionSort.java",
+        "sha256": "09d6629c91161f403a48f819b2f1a27e8d1b0ad4925eb4510d9c3709999bf705"
+      }
+    ],
+    "shellsort": [
+      {
+        "path": "src/main/java/com/thealgorithms/sorts/ShellSort.java",
+        "sha256": "9de4af0ab462e7a5b9882c3b86a9e89fe6794972f9a003a35d68ea9e7138408f"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/sorting/ShellSort.java",
+        "sha256": "15acea0c1a56eb208b1fd56310db8698262189db7f6de23041a46014c27d6f87"
+      }
+    ],
+    "sieveoferatosthenes": [
+      {
+        "path": "src/main/java/com/thealgorithms/maths/SieveOfEratosthenes.java",
+        "sha256": "db7e79fbb04c4c4a748f22c14c09c50b3b7e19b1f397f0f0175c281658d58d16"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/math/SieveOfEratosthenes.java",
+        "sha256": "128c002a863ec7649cfd3810553e4e993fe5a903843d81ece2a846868d201038"
+      }
+    ],
+    "skiplist": [
+      {
+        "path": "src/main/java/com/thealgorithms/datastructures/lists/SkipList.java",
+        "sha256": "477d01acee2da7063f5f7d0088aa3ba046689f75327bbd0670baf2cf07ed0326"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/datastructures/skiplist/SkipList.java",
+        "sha256": "8cdf558f7dadb23080f2a08319565afb93e468e3fef6f42b18bcf565e5e9f522"
+      }
+    ],
+    "slidingwindowmaximum": [
+      {
+        "path": "src/main/java/com/thealgorithms/datastructures/queues/SlidingWindowMaximum.java",
+        "sha256": "796916364837dd7d8e9ab84cd27feaa3d29d61ddd782abe34a82da94c1cc3362"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/other/SlidingWindowMaximum.java",
+        "sha256": "719af113638d2924826d8b612f11cbf8ee213933e9a41eefa6ed79e0843d42fd"
+      }
+    ],
+    "sparsetable": [
+      {
+        "path": "src/main/java/com/thealgorithms/datastructures/trees/SparseTable.java",
+        "sha256": "d197336b7dfb104a7af82c26dfe2c0fcb56719a89043e4cb870e5a493c7f1f61"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/datastructures/sparsetable/SparseTable.java",
+        "sha256": "961cdb68169aed4fd8a3106fc13c8a0aa18e27ccaca882330f00565be4213325"
+      }
+    ],
+    "splaytree": [
+      {
+        "path": "src/main/java/com/thealgorithms/datastructures/trees/SplayTree.java",
+        "sha256": "0dd031f552fc482713ff4345f367dacb375777902b050cb5bde42dbdb73e7771"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/datastructures/binarysearchtree/SplayTree.java",
+        "sha256": "777a0ad44ba8e5d32d811fdf2605fec9efafa531bb3afea7cc22553f7f8826ab"
+      }
+    ],
+    "suffixarray": [
+      {
+        "path": "src/main/java/com/thealgorithms/strings/SuffixArray.java",
+        "sha256": "5d4c2706636b10d69ff78d3d10fd82b5720af6550abc65db3f5d4e7a5e709659"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/datastructures/suffixarray/SuffixArray.java",
+        "sha256": "a96b2b0257054723293c6f86431328f11c1941f1ccecfc24e2b8a1384e8be9ba"
+      }
+    ],
+    "ternarysearch": [
+      {
+        "path": "src/main/java/com/thealgorithms/searches/TernarySearch.java",
+        "sha256": "eb2a8b8b76a0d8c48d1d1fe39799f3aeb0c603b95c53a9dc5c15e075947c769c"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/search/TernarySearch.java",
+        "sha256": "5217193aa8a0357144e080d9a0c0e0e81352002c7571552295f2cd8b4014c150"
+      }
+    ],
+    "timsort": [
+      {
+        "path": "src/main/java/com/thealgorithms/sorts/TimSort.java",
+        "sha256": "cafa04579e0af6fb918b589d090cf1ceaabb477b773d90a207f7b558967c18b3"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/sorting/TimSort.java",
+        "sha256": "aca3ef936f7d37b8d4d9e8bb4ee5528c90d5b3198eccb8af20720c9f0269518b"
+      }
+    ],
+    "trie": [
+      {
+        "path": "src/main/java/com/thealgorithms/datastructures/trees/Trie.java",
+        "sha256": "7f54211a5ca7d7f10fe1cbb5ff7961995f9444df431164f75a7fe861f78b7b0e"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/datastructures/trie/Trie.java",
+        "sha256": "99ed8ee8baeedce1d454bac3dd1bab7630fb12a78c32feaf540210deea89007a"
+      }
+    ],
+    "unionfind": [
+      {
+        "path": "src/main/java/com/thealgorithms/searches/UnionFind.java",
+        "sha256": "1ccb65c19fc97f638a524f517a76e87a82d3c2c1386512c19ce13d44ca86475a"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/datastructures/unionfind/UnionFind.java",
+        "sha256": "d1425477266ada2daee34a9b6fd5cc5390740b02162a5f57e4978e67f7c9ea3e"
+      }
+    ],
+    "zalgorithm": [
+      {
+        "path": "src/main/java/com/thealgorithms/strings/ZAlgorithm.java",
+        "sha256": "d9cce58b190a088fe56d5dc468985b8fc6906ead0393cf75c8d96861f2b88c38"
+      },
+      {
+        "path": "src/main/java/com/williamfiset/algorithms/strings/ZAlgorithm.java",
+        "sha256": "cefc2706a9eb662afb2fc4ae8d9e5dc373fe29b0f2112546b7a2d383b369c4f1"
+      }
+    ]
+  }
+}

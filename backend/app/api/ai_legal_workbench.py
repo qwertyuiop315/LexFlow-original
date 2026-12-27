@@ -79,21 +79,30 @@ class DocumentRequest(BaseModel):
 @router.post("/documents", status_code=201)
 def create_document(body: DocumentRequest, db: Session = Depends(get_db)):
     from ..main import require_case, record_human_trace
+    adopted = []
     if body.matter_case_id:
         case = require_case(db, body.matter_case_id)
         from .content_matters import registered_scenario, overview
         scenario = registered_scenario(db, case)
         if scenario:
+            if (scenario["kind"] == "comparison" and body.forensic_run_id) or (
+                scenario["kind"] != "comparison" and body.comparison_run_id
+            ):
+                raise HTTPException(409, "技术记录类型与当前核验任务不一致。")
             matter = overview(db, case, scenario)
             confirmed = {r["run_id"] for r in matter["records"] if r["status"] == "confirmed"}
             requested = {r for r in (body.forensic_run_id, body.comparison_run_id) if r}
             if not requested or not requested.issubset(confirmed):
                 raise HTTPException(409, "请先将本任务的技术记录归档并完成人工复核，再关联形成文书。")
+            selected = [r for r in matter["records"] if r["run_id"] in requested and r.get("explanation")]
+            if any(not r["explanation_adopted"] for r in selected):
+                raise HTTPException(409, "请先阅读并采纳对应版本的证据卡解释。")
+            adopted = [r["explanation"] for r in selected]
             if not body.facts.strip():
                 raise HTTPException(422, "请填写本任务的已知情况，不以参考案例替代本案事实。")
     report = guarded(workbench.build_document, body.reference_case_id, body.template_id,
         matter_title=body.matter_title, client=body.client, opponent=body.opponent, facts=body.facts,
-        comparison_run_id=body.comparison_run_id,forensic_run_id=body.forensic_run_id,rights_status=body.rights_status)
+        comparison_run_id=body.comparison_run_id,forensic_run_id=body.forensic_run_id,rights_status=body.rights_status, adopted_explanations=adopted)
     attachment = None
     if body.matter_case_id:
         text = workbench.markdown_document(report)

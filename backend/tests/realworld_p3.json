@@ -1,0 +1,10 @@
+{
+  "repo": "Sakrafux/realworld-tech-comparison",
+  "revision": "da8ea281044d8015132053efd589778590db5e32",
+  "files": {
+    "backend/java-springboot-layered/src/main/java/com/sakrafux/realworld/service/ArticleService.java": "bd92d550b1e821817bcfbb68f11cedd498cb25bce22c19d473d674c349f255f3",
+    "backend/java-springboot-vertical/src/main/java/com/sakrafux/realworld/article/ArticleService.java": "5eba8da4d7b2601e1f63962ddb30ef27d57c3d8866bae71a5c9adc939c945851",
+    "backend/java-quarkus-vertical/src/main/java/com/sakrafux/realworld/features/article/ArticleService.java": "31a60dc30089a8d0a1085da06204e8f489490f31a696343b2eb3870c5dcaeb9f",
+    "backend/java-springboot-hexagonal/src/main/java/com/sakrafux/realworld/application/service/ArticleService.java": "03c618667bddfd858282187592f97567a45d7e5343bf5cd2b3279862ab0b0945"
+  }
+}

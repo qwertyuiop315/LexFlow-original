@@ -24,8 +24,12 @@ from .api import case_comparison_router, case_retrieval_router, evidence_router,
 from .api.local_vision import router as local_vision_router
 from .api.local_ocr import router as local_ocr_router
 from .api.local_forensics import router as local_forensics_router
+from .api.ai_origin import router as ai_origin_router
 from .api.ai_legal_workbench import router as ai_legal_workbench_router
 from .api.video_comparison import router as video_comparison_router
+from .api.software_comparison import router as software_comparison_router
+from .api.software_tools import router as software_tools_router
+from .api.counsel import router as counsel_router
 from .agents.decision_trace import create_trace
 from .agents.document_parser import parse_document
 from .agents.draft_agent import generate_draft
@@ -116,8 +120,12 @@ app.include_router(flagship_router)
 app.include_router(local_vision_router)
 app.include_router(local_ocr_router)
 app.include_router(local_forensics_router)
+app.include_router(ai_origin_router)
 app.include_router(ai_legal_workbench_router)
 app.include_router(video_comparison_router)
+app.include_router(software_comparison_router)
+app.include_router(software_tools_router)
+app.include_router(counsel_router)
 app.include_router(evidence_router)
 from .api.content_matters import router as content_matters_router
 app.include_router(content_matters_router)

@@ -1,0 +1,25 @@
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: .8rem; }
+.side { display: flex; flex-direction: column; gap: .9rem; min-width: 0; padding: 1.1rem 1.2rem 1.2rem; border-radius: 1.1rem; background: var(--sunk); }
+.side > header, .anchor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.anchor { padding: 1rem 1.2rem; border-radius: 1.1rem; background: var(--ok1); }
+.anchor > div { min-width: 0; }
+/* 依赖图：蓝实线两侧共有，灰虚线只在一侧或待核 */
+.map { max-height: 22rem; overflow: auto; border-radius: 1rem; background: var(--card); }
+.map svg { display: block; width: 100%; min-width: 17rem; }
+.map g { cursor: pointer; }
+.map rect { fill: var(--card); stroke: var(--line2); stroke-width: 1.5; transition: fill .25s, stroke .25s; }
+.map text { font: 500 13px var(--mono); fill: var(--ink); pointer-events: none; }
+.map g[aria-pressed="true"] rect { fill: var(--ink); stroke: var(--ink); } .map g[aria-pressed="true"] text { fill: var(--card); }
+.map g:is(:hover, :focus-visible) rect { stroke: var(--ok); stroke-width: 2.5; } .map g:focus-visible { outline: none; }
+.common { fill: var(--ok); } .other { fill: var(--ink3); }
+.lineCommon, .lineOther { fill: none; stroke: var(--ok); stroke-width: 2; }
+.lineOther { stroke: var(--ink3); stroke-dasharray: 5 4; }
+.center { display: grid; gap: .1rem; padding: .8rem 1.1rem; border-radius: 1rem; background: var(--card); }
+.center strong { font-size: var(--t-lg); }
+.cycle { display: flex; align-items: center; gap: .5rem; color: var(--near2); }
+.edges { display: grid; max-height: 20rem; overflow: auto; }
+.edge { display: grid; justify-items: start; gap: .3rem; padding: .7rem .2rem; border-top: 1px solid var(--line); }
+.edge > button:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+.edge > button:first-child:hover b { color: var(--ok2); }
+.edge span { margin-left: auto; color: var(--ink3); font-size: var(--t-sm); }
+.edge span[data-state="common"] { color: var(--ok2); }
