@@ -6,9 +6,15 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
+import com.lexflow.pocket.check.CheckActivity
+import com.lexflow.pocket.knowledge.EvidenceKind
+import com.lexflow.pocket.matter.Evidence
+import com.lexflow.pocket.matter.MatterEvent
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** 其余页面，以及深色、小屏和大字号下的样子。 */
@@ -49,6 +55,29 @@ class PagesTest : ScreenTest() {
     }
 
     @Test
+    fun `手边没有可疑的内容，也能拿自带的例子试一试`() {
+        ActivityScenario.launch(MainActivity::class.java).use { tap("一条催转账的消息") }
+        ActivityScenario.launch<CheckActivity>(checkNotNull(shadowOf(app).nextStartedActivity)).use {
+            see("看完了")
+            see("先停一停，别转钱、别给验证码")
+        }
+    }
+
+    @Test
+    fun `应用放错格子的材料可以拿出来，材料还在`() {
+        val shot = Evidence("e1", "和小林的聊天", EvidenceKind.SCREENSHOT, "从微信分享")
+        val id = start(*LIKENESS, MatterEvent.EvidenceAdded(shot), MatterEvent.EvidencePlaced("e1", "used", "page"))
+        openMatter(id).use {
+            tap("材料")
+            reach("内容里用了你的脸或声音")
+            tap("内容里用了你的脸或声音")
+            press("从这一格拿出来")
+            waitFor("从格子里拿出来") { matter(id).placements.isEmpty() }
+        }
+        assertEquals("和小林的聊天", matter(id).evidence.single().title)
+    }
+
+    @Test
     @Config(qualifiers = "+night")
     fun `深色模式`() = walk("dark")
 
@@ -79,6 +108,7 @@ class PagesTest : ScreenTest() {
         openMatter(id).use {
             see("你的脸或声音被拿去做什么了？")
             shot("42-matter-$look")
+            scrollTo("材料")
             tap("材料")
             see("证据拼图")
             shot("43-materials-$look")

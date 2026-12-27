@@ -84,7 +84,7 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
                     arrival = specimen.arrival,
                     verdict = judgement.verdict,
                     cards = judgement.cards,
-                    signs = seen?.text?.let(PloyReader::read).orEmpty(),
+                    signs = seen?.told?.let(PloyReader::read).orEmpty(),
                     engine = engine,
                     at = at,
                     millis = (System.nanoTime() - started) / NANOS,
@@ -127,7 +127,7 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
         }
 
         private fun fingerprint(): String {
-            val file = specimen.file ?: return sha256(specimen.words.orEmpty().toByteArray())
+            val file = specimen.file ?: return sha256(specimen.sample?.picture ?: specimen.words.orEmpty().toByteArray())
             val hash = MessageDigest.getInstance("SHA-256")
             val input = context.contentResolver.openInputStream(file) ?: throw UnreadableImage("读不到这份内容，可能已经被删除")
             input.use {
@@ -143,7 +143,7 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
 
         private fun marks(): Reading? {
             // 屏幕取样的图是我们自己存的，里面不会有原来的标识。
-            val file = specimen.file?.takeIf { specimen.sample == null } ?: return null
+            val file = specimen.file ?: return null
             return UriSource(context.contentResolver, file).use { FileMarks.read(it, specimen.arrival.original) }
         }
 
@@ -179,19 +179,21 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
             used("recognition")
             val lines = read.zip(screens.screens).flatMap { (frame, screen) -> screen.lines.map { SeenText.of(it.text, it.box, frame.image.width, frame.image.height, frame.seconds) } }
             val label = LabelReader.read(lines)?.also(readings::add)
-            val text = lines.map { it.text }.distinct().joinToString("\n")
-            return Seen(text, screens, label?.cards?.first()?.observation ?: if (text.isEmpty()) "画面上没有字" else "认出 ${text.lines().size} 行字，没有这样的提示")
+            return Seen(screens.text, screens, label?.cards?.first()?.observation ?: if (lines.isEmpty()) "画面上没有字" else "认出 ${lines.distinctBy { it.text }.size} 行字，没有这样的提示")
         }
 
         private suspend fun picture(frames: List<Frame>): Reading = reader.picture(frames).also { used("picture") }
 
         private suspend fun sound(): Reading? {
-            val recording = specimen.sample?.sound ?: specimen.file?.takeIf { specimen.sample == null }?.let { Sounds.decode(context, it) } ?: return null
+            val recording = specimen.sample?.sound ?: specimen.file?.let { Sounds.decode(context, it) } ?: return null
             return reader.voice(recording).also { used("voice") }
         }
     }
 
-    private class Seen(val text: String, val screens: ReadScreens?, val note: String?)
+    private class Seen(val text: String, val screens: ReadScreens?, val note: String?) {
+        /** 找骗局话术只看别人说的话。 */
+        val told: String get() = screens?.told ?: text
+    }
 
     /** 这一步没看成。如实写出来，不影响别的依据。 */
     private class Unread(stage: Stage, reason: String) : Reading {

@@ -14,7 +14,6 @@ import android.media.AudioRecord
 import android.media.Image
 import android.media.ImageReader
 import android.media.projection.MediaProjection
-import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -31,7 +30,7 @@ import com.lexflow.pocket.model.Media
 import com.lexflow.pocket.platform.reading.Frame
 import com.lexflow.pocket.platform.reading.Images
 import com.lexflow.pocket.platform.reading.Images.toRgbImage
-import com.lexflow.pocket.platform.storage.EvidenceFiles
+import com.lexflow.pocket.platform.reading.UnreadableImage
 import kotlin.math.abs
 import kotlin.math.min
 import kotlinx.coroutines.Dispatchers
@@ -42,8 +41,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 
 /** 从屏幕上取几帧画面和同时放出来的声音。取够就停，全部留在手机里。 */
-class ScreenSampler(private val context: Context, private val files: EvidenceFiles) {
-    /** 用户中途停掉、一帧都没取到时返回空。 */
+class ScreenSampler(private val context: Context) {
+    /** 用户中途停掉、一帧都没取到时返回空。画面全黑时抛出能直接给用户看的说明。 */
     suspend fun sample(projection: MediaProjection): Specimen? =
         withContext(Dispatchers.Default) {
             // 安卓 14 起必须先登记回调，才能开始取画面。
@@ -61,17 +60,16 @@ class ScreenSampler(private val context: Context, private val files: EvidenceFil
 
     private fun specimen(frames: List<Frame>, sound: Recording?): Specimen? {
         if (frames.isEmpty()) return null
+        if (frames.all { dark(it.image) }) throw UnreadableImage("取到的画面是黑的。这个应用可能不许看它的屏幕，可以把视频存下来或者点分享，再发给我看")
         val picture = Images.png(frames[frames.size / 2].image)
-        val file = files.expose("屏幕取样.png") { it.write(picture) }
         // 几帧都一样，又没有声音，那就是一张静止的图。
         val moving = differs(frames.first().image, frames.last().image) || sound != null
         return Specimen(
             media = if (moving) Media.VIDEO else Media.IMAGE,
             arrival = Arrival.SCREEN,
             name = "屏幕上的内容",
-            file = Uri.fromFile(file),
             bytes = picture.size.toLong(),
-            sample = Sample(if (moving) frames else frames.takeLast(1), sound),
+            sample = Sample(if (moving) frames else frames.takeLast(1), sound, picture),
         )
     }
 
@@ -150,18 +148,26 @@ class ScreenSampler(private val context: Context, private val files: EvidenceFil
         private const val SILENT = 32
         private const val FULL = 32768f
 
-        /** 两帧差得够不够多。只抽一部分点来比，状态栏的时间跳一下不算。 */
+        /** 只抽一部分点来看，够判断了。 */
+        private const val STEP = 97
+
+        /** 差不多全黑。不许截屏的应用，系统给的就是黑的，只有状态栏还在。 */
+        internal fun dark(image: RgbImage): Boolean {
+            val points = image.pixels.indices step STEP
+            return points.count { at -> (0..16 step 8).all { image.pixels[at] shr it and 0xFF < 12 } } > points.count() * 0.95
+        }
+
+        /** 两帧差得够不够多。状态栏的时间跳一下不算。 */
         internal fun differs(first: RgbImage, last: RgbImage): Boolean {
             if (first.pixels.size != last.pixels.size) return true
-            val step = 97
             var changed = 0
-            for (at in first.pixels.indices step step) {
+            for (at in first.pixels.indices step STEP) {
                 val before = first.pixels[at]
                 val after = last.pixels[at]
                 val gap = (0..16 step 8).sumOf { abs((before shr it and 0xFF) - (after shr it and 0xFF)) }
                 if (gap > 60) changed++
             }
-            return changed > first.pixels.size / step / 50
+            return changed > first.pixels.size / STEP / 50
         }
     }
 }

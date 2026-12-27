@@ -91,6 +91,7 @@ data class Matter(
             is MatterEvent.EvidenceAdded -> copy(evidence = evidence.filter { it.id != event.evidence.id } + event.evidence)
             is MatterEvent.Inspected -> copy(evidence = evidence.map { if (it.id == event.evidence) it.copy(inspection = event.inspection) else it }, adopted = adopted - event.evidence)
             is MatterEvent.EvidencePlaced -> copy(placements = placements + Placement(event.evidence, event.element, event.slot))
+            is MatterEvent.EvidenceTakenOut -> copy(placements = placements - Placement(event.evidence, event.element, event.slot))
             is MatterEvent.EvidenceRemoved ->
                 copy(evidence = evidence.filter { it.id != event.evidence }, placements = placements.filter { it.evidence != event.evidence }.toSet(), adopted = adopted - event.evidence)
             is MatterEvent.CardsAdopted -> copy(adopted = adopted + (event.evidence to event.cards))

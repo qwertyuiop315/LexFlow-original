@@ -14,6 +14,7 @@ import com.lexflow.pocket.check.CheckActivity
 import com.lexflow.pocket.check.Incoming
 import com.lexflow.pocket.graph
 import com.lexflow.pocket.platform.inspect.ScreenSampler
+import java.io.IOException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -33,8 +34,13 @@ class SampleService : Service() {
         job =
             (application as PocketApp).scope.launch {
                 try {
-                    val specimen = ScreenSampler(applicationContext, graph.files).sample(projection) ?: return@launch
-                    graph.offerSample(specimen)
+                    val taken =
+                        try {
+                            Result.success(ScreenSampler(applicationContext).sample(projection) ?: return@launch)
+                        } catch (unreadable: IOException) {
+                            Result.failure(unreadable)
+                        }
+                    graph.offerSample(taken)
                     show()
                 } finally {
                     ServiceCompat.stopForeground(this@SampleService, ServiceCompat.STOP_FOREGROUND_REMOVE)

@@ -90,7 +90,7 @@ fun WorkbenchRoute(frame: Frame, page: Page.Workbench) {
                 is WorkbenchState.Waiting -> {
                     val owner = LocalLifecycleOwner.current
                     LaunchedEffect(current.ticket.confirmed) { if (current.ticket.confirmed) owner.repeatOnLifecycle(Lifecycle.State.STARTED) { model.poll() } }
-                    WaitingView(current, frame.graph.desk.pack, onMatch = model::codesMatch, onAccept = model::accept, onLaw = { frame.go(Page.Article(it)) }) { model.close(frame::back) }
+                    WaitingView(current, frame.graph.desk.pack, onMatch = model::codesMatch, onSend = model::sendRest, onAccept = model::accept, onLaw = { frame.go(Page.Article(it)) }) { model.close(frame::back) }
                 }
             }
         }
@@ -176,12 +176,12 @@ fun PackingView(state: WorkbenchState.Packing, onPack: (PackingChoice) -> Unit) 
 }
 
 @Composable
-fun WaitingView(state: WorkbenchState.Waiting, pack: KnowledgePack, onMatch: () -> Unit, onAccept: (DraftEdit) -> Unit, onLaw: (String) -> Unit, onClose: () -> Unit) {
+fun WaitingView(state: WorkbenchState.Waiting, pack: KnowledgePack, onMatch: () -> Unit, onSend: () -> Unit, onAccept: (DraftEdit) -> Unit, onLaw: (String) -> Unit, onClose: () -> Unit) {
     if (!state.ticket.confirmed) {
         Card(color = Look.colors.pending.soft, padding = 20.dp) {
             Text("电脑上显示的是这四位数吗？", color = Look.colors.pending.text, style = Look.text.titleMedium)
             Text(state.ticket.checkCode.toList().joinToString(" "), color = Look.colors.pending.text, style = Look.text.displaySmall)
-            Text("一样，说明内容只有那台电脑能打开。不一样就是有人在中间动了手脚，点「不一样」删掉。", color = Look.colors.pending.text, style = Look.text.bodyMedium)
+            Text("一样，说明内容只有那台电脑能打开。不一样就是有人在中间动了手脚，点「不一样」删掉。${if (state.ticket.unsent.isEmpty()) "" else "原文件等你点了「一样」才传。"}", color = Look.colors.pending.text, style = Look.text.bodyMedium)
             PrimaryButton("一样", Modifier.fillMaxWidth(), onClick = onMatch)
             PlainButton("不一样，删掉", color = Look.colors.urgent.text, onClick = onClose)
         }
@@ -196,6 +196,14 @@ fun WaitingView(state: WorkbenchState.Waiting, pack: KnowledgePack, onMatch: () 
         }
     }
     if (state.link == Link.LOST) Hint("暂时连不上服务器，连上了会接着取。")
+    val unsent = state.ticket.unsent.size
+    if (unsent > 0 && !ended) {
+        Card {
+            Text(if (state.sending) "正在传原文件，还剩 $unsent 份" else "还有 $unsent 份原文件没传到", style = Look.text.titleMedium)
+            Hint(if (state.sending) "加密以后才离开手机。传完之前先别关这个页面。" else "说明已经到了。网络好了可以接着传，传过的不用重来。")
+            if (!state.sending) SecondaryButton("接着传", Modifier.fillMaxWidth(), onClick = onSend)
+        }
+    }
     advice.forEach { AdviceView(it, state.matter, pack, onAccept, onLaw) }
     SecondaryButton(if (ended) "看完了，收起来" else "不用再看了，删掉中转的内容", Modifier.fillMaxWidth(), onClick = onClose)
 }

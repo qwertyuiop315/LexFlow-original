@@ -41,7 +41,15 @@ sealed interface ExternalAction {
 
 /** 确认页要显示的内容。[blockers] 不解决就不能继续。 */
 class Preview internal constructor(val action: ExternalAction, val warnings: List<String>, val blockers: List<String>) {
-    val digest: String = sha256("${action.destination}\n${action.content}\n${(action as? ExternalAction.HandOff)?.run { payload + files }.orEmpty()}".toByteArray())
+    val digest: String = sha256(listOf(action.destination, action.content, attached()).joinToString("\n").toByteArray())
+
+    /** 一起发出去、但不在 [ExternalAction.content] 里的东西。 */
+    private fun attached(): String =
+        when (action) {
+            is ExternalAction.HandOff -> action.payload + action.files
+            is ExternalAction.ShareFiles -> action.files.toString()
+            else -> ""
+        }
 }
 
 /**

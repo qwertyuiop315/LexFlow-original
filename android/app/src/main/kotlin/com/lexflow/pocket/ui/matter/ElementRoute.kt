@@ -32,6 +32,7 @@ import com.lexflow.pocket.ui.Frame
 import com.lexflow.pocket.ui.Page
 import com.lexflow.pocket.ui.model
 import com.lexflow.pocket.ui.parts.Card
+import com.lexflow.pocket.ui.parts.GlyphButton
 import com.lexflow.pocket.ui.parts.Hint
 import com.lexflow.pocket.ui.parts.LinkRow
 import com.lexflow.pocket.ui.parts.PickSheet
@@ -49,6 +50,10 @@ import kotlinx.coroutines.launch
 
 class ElementViewModel(private val graph: Graph, private val matter: String) : ViewModel() {
     val assessment: StateFlow<Assessment?> = graph.desk.watch(matter).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun takeOut(evidence: String, element: String, slot: String) {
+        viewModelScope.launch { graph.desk.record(matter, MatterEvent.EvidenceTakenOut(evidence, element, slot)) }
+    }
 
     fun skip(element: String, slot: String) {
         viewModelScope.launch { graph.desk.record(matter, MatterEvent.SlotSkipped(element, slot)) }
@@ -73,6 +78,7 @@ fun ElementRoute(frame: Frame, page: Page.Element) {
             picking = true
         },
         onSkip = { model.skip(page.element, it) },
+        onTakeOut = { evidence, from -> model.takeOut(evidence, page.element, from) },
         onOpen = { frame.go(Page.Evidence(page.matter, it)) },
         onLaw = { frame.go(Page.Article(it)) },
     )
@@ -88,6 +94,7 @@ fun ElementScreen(
     onBack: () -> Unit,
     onPick: (slot: String) -> Unit,
     onSkip: (slot: String) -> Unit,
+    onTakeOut: (evidence: String, slot: String) -> Unit,
     onOpen: (evidence: String) -> Unit,
     onLaw: (String) -> Unit,
 ) {
@@ -101,20 +108,26 @@ fun ElementScreen(
                 }
             }
             items(status.slots, { it.slot.id }) { slot ->
-                if (EvidenceKind.FINDING in slot.slot.kinds) FindingSlot(slot, onOpen) else SlotCard(slot, skipped(slot.slot.id), onPick, onSkip, onOpen)
+                if (EvidenceKind.FINDING in slot.slot.kinds) FindingSlot(slot, onOpen) else SlotCard(slot, skipped(slot.slot.id), onPick, onSkip, onTakeOut, onOpen)
             }
+            if (status.slots.any { it.filled && EvidenceKind.FINDING !in it.slot.kinds }) item { Hint("存进来的材料，应用会按内容先放好。放错了就点叉，从那一格拿出来，材料还在") }
             items(status.element.laws) { id -> pack.article(id)?.let { LinkRow(R.drawable.ic_book, pack.cite(id).orEmpty(), it.plain) { onLaw(id) } } }
         }
     }
 }
 
 @Composable
-private fun SlotCard(status: SlotStatus, skipped: Boolean, onPick: (String) -> Unit, onSkip: (String) -> Unit, onOpen: (String) -> Unit) {
+private fun SlotCard(status: SlotStatus, skipped: Boolean, onPick: (String) -> Unit, onSkip: (String) -> Unit, onTakeOut: (String, String) -> Unit, onOpen: (String) -> Unit) {
     val slot = status.slot
     Card {
         SlotTitle(status)
         slot.perishable?.takeIf { !status.filled }?.let { Text(it, color = Look.colors.urgent.text, style = Look.text.bodySmall) }
-        status.evidence.forEach { LinkRow(iconOf(it.inspection?.media), it.title, it.origin) { onOpen(it.id) } }
+        status.evidence.forEach { item ->
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                LinkRow(iconOf(item.inspection?.media), item.title, item.origin, Modifier.weight(1f)) { onOpen(item.id) }
+                GlyphButton(R.drawable.ic_close, "从这一格拿出来") { onTakeOut(item.id, slot.id) }
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             SecondaryButton(if (status.filled) "再加一份" else "存进来", icon = R.drawable.ic_add) { onPick(slot.id) }
             if (!status.filled) if (skipped) Hint("你说过拿不到") else PlainButton("拿不到", color = Look.colors.inkSoft) { onSkip(slot.id) }

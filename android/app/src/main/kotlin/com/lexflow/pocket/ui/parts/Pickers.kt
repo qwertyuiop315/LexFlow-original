@@ -31,12 +31,13 @@ import androidx.compose.ui.unit.dp
 import com.lexflow.pocket.R
 import com.lexflow.pocket.check.CheckActivity
 import com.lexflow.pocket.check.Incoming
+import com.lexflow.pocket.check.Samples
 import com.lexflow.pocket.ui.home.AddTileButton
 import com.lexflow.pocket.ui.theme.Look
 import kotlinx.coroutines.launch
 
 /** 送检的几条路。选好的内容都交给送检浮层，和从别的应用分享进来走同一条路。 */
-class Pickers(val media: () -> Unit, val sound: () -> Unit, val words: () -> Unit, val screen: () -> Unit)
+class Pickers(val media: () -> Unit, val sound: () -> Unit, val words: () -> Unit, val screen: () -> Unit, val sample: (Samples) -> Unit)
 
 /** [matter] 和 [into] 说明是替哪件事、哪一格材料选的。 */
 @Composable
@@ -66,6 +67,7 @@ fun rememberPickers(matter: String? = null, into: Pair<String, String>? = null):
             sound = { sound.launch(arrayOf("audio/*")) },
             words = { typing = true },
             screen = { explaining = true },
+            sample = { context.startActivity(Intent(context, CheckActivity::class.java).putExtra(Incoming.EXTRA_SAMPLE, it.name)) },
         )
     }
 }

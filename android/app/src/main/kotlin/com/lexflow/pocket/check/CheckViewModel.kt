@@ -1,6 +1,5 @@
 package com.lexflow.pocket.check
 
-import android.content.ContentResolver
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lexflow.pocket.Graph
@@ -67,14 +66,14 @@ class CheckViewModel(private val graph: Graph) : ViewModel() {
     private var incoming = Incoming()
     private var started = false
 
-    fun start(incoming: Incoming, resolver: ContentResolver) {
+    fun start(incoming: Incoming) {
         if (started) return
         started = true
         this.incoming = incoming
         viewModelScope.launch {
             val specimens =
                 try {
-                    if (incoming.sampled) listOfNotNull(graph.takeSample()) else incoming.specimens(resolver)
+                    if (incoming.sampled) listOfNotNull(graph.takeSample()) else incoming.specimens(graph.context)
                 } catch (unreadable: IOException) {
                     return@launch state.update { it.copy(problem = unreadable.message) }
                 }

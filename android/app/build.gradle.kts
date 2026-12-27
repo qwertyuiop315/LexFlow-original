@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -55,7 +57,8 @@ android {
         named("test") { kotlin.srcDir("src/sharedTest/kotlin") }
         named("androidTest") {
             // 手机的正则引擎和加密库与电脑不同，核心逻辑的测试在手机上再跑一遍。
-            kotlin.srcDirs(listOf("inspect", "language", "matter", "handoff").map { "../core/$it/src/test/kotlin" } + "src/sharedTest/kotlin")
+            // 鉴别模块只取读标识、验签名的部分，模型在手机上算得对不对由 platform 模块测。
+            kotlin.srcDirs(listOf("language", "matter", "handoff").map { "../core/$it/src/test/kotlin" } + "../core/inspect/src/test/kotlin/com/lexflow/pocket/inspect/file" + "src/sharedTest/kotlin")
             resources.srcDirs("../../contracts", "../../backend/app/data/everyday")
             assets.srcDir("src/test/resources/journey")
         }
@@ -104,4 +107,9 @@ dependencies {
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     debugImplementation(libs.compose.ui.test.manifest)
+}
+
+// 上面借来的测试要用鉴别模块里不公开的类，和它自己的测试一样。
+tasks.withType<KotlinCompile>().matching { it.name.endsWith("AndroidTestKotlin") }.configureEach {
+    friendPaths.from(libraries.filter { "core/inspect/" in it.invariantSeparatorsPath })
 }

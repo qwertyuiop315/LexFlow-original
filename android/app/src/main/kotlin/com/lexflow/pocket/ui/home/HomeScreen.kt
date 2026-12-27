@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lexflow.pocket.R
+import com.lexflow.pocket.check.Samples
 import com.lexflow.pocket.desk.StepButton
 import com.lexflow.pocket.desk.monthDay
 import com.lexflow.pocket.desk.mostUrgent
@@ -44,6 +45,7 @@ import com.lexflow.pocket.ui.parts.Card
 import com.lexflow.pocket.ui.parts.Glyph
 import com.lexflow.pocket.ui.parts.GlyphButton
 import com.lexflow.pocket.ui.parts.Hint
+import com.lexflow.pocket.ui.parts.LinkRow
 import com.lexflow.pocket.ui.parts.Pickers
 import com.lexflow.pocket.ui.parts.PlainButton
 import com.lexflow.pocket.ui.parts.StoredThumb
@@ -72,7 +74,10 @@ fun HomeScreen(board: List<Assessment>, today: Day, files: EvidenceFiles, picker
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Masthead(today, actions) }
         item { Ask(pickers) }
-        if (board.isEmpty()) item { FromElsewhere() }
+        if (board.isEmpty()) {
+            item { TrySample(pickers) }
+            item { FromElsewhere() }
+        }
         board.mostUrgent()?.let { first ->
             item(key = "first") { StepNote(first.stepText(), heading = first.matter.title) { button -> actions.press(first, button) } }
         }
@@ -133,6 +138,14 @@ private fun Way(@DrawableRes icon: Int, title: String, detail: String, modifier:
             Text(title, color = Look.colors.ink, style = Look.text.titleMedium)
             Hint(detail, color = Look.colors.inkSoft)
         }
+    }
+
+/** 第一次用、手边又没有可疑的内容，先拿自带的例子看看它会说什么。 */
+@Composable
+private fun TrySample(pickers: Pickers) =
+    Card(padding = 20.dp) {
+        Text("先拿个例子试试", style = Look.text.titleLarge)
+        Samples.entries.forEach { sample -> LinkRow(sample.icon, sample.title, null) { pickers.sample(sample) } }
     }
 
 /** 还没有记录时，说明在别的应用里怎么用。多数时候内容是在那里看到的。 */

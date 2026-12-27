@@ -32,6 +32,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** 请人帮忙走到哪一步了。 */
@@ -45,7 +47,7 @@ sealed interface WorkbenchState {
     data class Packing(val pairing: Pairing, val assessment: Assessment, val originals: Map<String, Attachment>) : WorkbenchState
 
     /** 已经交出去了，等意见。 */
-    data class Waiting(val ticket: HandoffTicket, val matter: Matter?, val link: Link = Link.OPEN) : WorkbenchState
+    data class Waiting(val ticket: HandoffTicket, val matter: Matter?, val link: Link = Link.OPEN, val sending: Boolean = false) : WorkbenchState
 }
 
 /** 和中转服务器的联系。 */
@@ -63,6 +65,9 @@ class WorkbenchViewModel(private val graph: Graph, private var matter: String?) 
     private val current = MutableStateFlow<WorkbenchState?>(null)
     val state: StateFlow<WorkbenchState?> = current.asStateFlow()
     val problem = MutableStateFlow<String?>(null)
+
+    /** 取意见和传文件都会改存根，一次只做一样，免得后写的把先写的盖掉。 */
+    private val turn = Mutex()
 
     /** 想结束却连不上服务器，要不要先在手机上结束，由用户定。 */
     val stranded = MutableStateFlow(false)
@@ -120,7 +125,7 @@ class WorkbenchViewModel(private val graph: Graph, private var matter: String?) 
                 val matter = state.assessment.matter.id
                 val ticket =
                     toTheEnd {
-                        graph.handoff.deliver(approval, state.pairing, matter, aliases) { original(state.assessment.matter, it) }?.also {
+                        graph.handoff.deliver(approval, state.pairing, matter, aliases)?.also {
                             graph.desk.record(matter, MatterEvent.HandedOff("工作台", approval.digest))
                         }
                     }
@@ -130,33 +135,56 @@ class WorkbenchViewModel(private val graph: Graph, private var matter: String?) 
                     current.value = waiting(ticket)
                 }
             } catch (failed: ServerException) {
-                // 说明已经到了、只是原文件没传完的，接着往下走，不用从头再来。
-                val sent = graph.handoff.ticket(state.assessment.matter.id)
-                problem.value = if (sent == null) failed.message else "材料交过去了，原文件没传完：${failed.message}"
-                sent?.let { current.value = waiting(it) }
+                problem.value = failed.message
             }
         }
     }
 
+    /** 两边的四位数一样，原文件这时才开始传。 */
     fun codesMatch() {
-        val waiting = current.value as? WorkbenchState.Waiting ?: return
-        viewModelScope.launch { current.value = waiting.copy(ticket = graph.handoff.matched(waiting.ticket)) }
+        viewModelScope.launch {
+            turn.withLock { (current.value as? WorkbenchState.Waiting)?.let { current.value = it.copy(ticket = graph.handoff.matched(it.ticket)) } }
+            send()
+        }
     }
+
+    /** 上次没传完，接着传。 */
+    fun sendRest() {
+        viewModelScope.launch { send() }
+    }
+
+    private suspend fun send() =
+        turn.withLock {
+            val waiting = current.value as? WorkbenchState.Waiting ?: return@withLock
+            val matter = waiting.matter
+            if (waiting.ticket.unsent.isEmpty() || matter == null) return@withLock
+            current.value = waiting.copy(sending = true)
+            current.value =
+                try {
+                    waiting.copy(ticket = toTheEnd { graph.handoff.sendFiles(waiting.ticket) { original(matter, it) } }, link = Link.OPEN)
+                } catch (failed: ServerException) {
+                    problem.value = "原文件没传完：${failed.message}"
+                    waiting.copy(ticket = graph.handoff.ticket(matter.id) ?: waiting.ticket)
+                }
+        }
 
     /** 每隔几秒取一次，直到这次移交结束。页面不在眼前时由界面停掉，不在后台一直连着。 */
     suspend fun poll() {
-        while (true) {
-            val waiting = current.value as? WorkbenchState.Waiting ?: return
-            try {
-                current.value = waiting(collect(waiting.ticket))
-            } catch (failed: ServerException) {
-                current.value = waiting.copy(link = if (failed.gone) Link.ENDED else Link.LOST)
-                if (failed.gone) return
-            } catch (_: TamperedException) {
-                problem.value = "收到的意见校验不通过，没有打开"
-                return
-            }
-            delay(POLL_MILLIS)
+        while (turn.withLock { fetch() }) delay(POLL_MILLIS)
+    }
+
+    /** 取一次，返回还要不要接着取。 */
+    private suspend fun fetch(): Boolean {
+        val waiting = current.value as? WorkbenchState.Waiting ?: return false
+        return try {
+            current.value = waiting(collect(waiting.ticket))
+            true
+        } catch (failed: ServerException) {
+            current.value = waiting.copy(link = if (failed.gone) Link.ENDED else Link.LOST)
+            !failed.gone
+        } catch (_: TamperedException) {
+            problem.value = "收到的意见校验不通过，没有打开"
+            false
         }
     }
 
