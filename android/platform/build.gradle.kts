@@ -111,6 +111,7 @@ dependencies {
     implementation(libs.onnxruntime.android)
     ksp(libs.androidx.room.compiler)
     "sentencePackage"(libs.sentence.model)
+    androidTestImplementation(libs.androidx.test.runner)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)

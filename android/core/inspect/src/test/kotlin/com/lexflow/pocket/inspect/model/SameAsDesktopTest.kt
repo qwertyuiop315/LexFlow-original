@@ -33,19 +33,6 @@ class SameAsDesktopTest {
         }
 
     @Test
-    fun `声音：哪里有人说话、每一段的分数、哪一段不打分都相同`() =
-        VoiceModel(SpeechFinder(model("silero_vad.onnx")), model("aasist.onnx")).use { model ->
-            val long = model.read(Recording(Samples.voice(seconds = 8.2, spoken = 4.5)))
-            assertEquals(listOf(0.0, 2.01875, 4.0375, 4.1625), long.segments.map { it.start })
-            assertEquals(0.999978, checkNotNull(long.segments[0].score), 1e-6)
-            assertEquals(0.999854, checkNotNull(long.segments[1].score), 1e-6)
-            assertEquals(listOf(null, null, "说话声太少", "说话声太少"), long.segments.map { it.skipped })
-            assertEquals(0.7386, long.coverage, 1e-4)
-            val short = model.read(Recording(Samples.voice(seconds = 2.0, spoken = 2.0))).segments.single()
-            assertEquals("不够 4 秒的，重复到够长再听", 0.999983, checkNotNull(short.score), 1e-6)
-        }
-
-    @Test
     fun `说话的把握随时间变化，和电脑端一致`() =
         SpeechFinder(model("silero_vad.onnx")).use { finder ->
             val talking = finder.listen(Samples.voice(seconds = 8.2, spoken = 4.5))

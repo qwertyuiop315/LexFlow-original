@@ -25,7 +25,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import com.lexflow.pocket.image.RgbImage
 import com.lexflow.pocket.inspect.model.Recording
-import com.lexflow.pocket.inspect.model.VoiceModel
 import com.lexflow.pocket.model.Arrival
 import com.lexflow.pocket.model.Media
 import com.lexflow.pocket.platform.reading.Frame
@@ -105,15 +104,15 @@ class ScreenSampler(private val context: Context, private val files: EvidenceFil
     private suspend fun sound(projection: MediaProjection): Recording? =
         withContext(Dispatchers.IO) {
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return@withContext null
-            val format = AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(VoiceModel.RATE).setChannelMask(AudioFormat.CHANNEL_IN_MONO).build()
+            val format = AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(Recording.RATE).setChannelMask(AudioFormat.CHANNEL_IN_MONO).build()
             val playing =
                 AudioPlaybackCaptureConfiguration.Builder(projection)
                     .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
                     .addMatchingUsage(AudioAttributes.USAGE_GAME)
                     .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
                     .build()
-            val recorder = AudioRecord.Builder().setAudioFormat(format).setBufferSizeInBytes(VoiceModel.RATE * 2).setAudioPlaybackCaptureConfig(playing).build()
-            val samples = ShortArray((VoiceModel.RATE * (SETTLE + EVERY * (FRAMES - 1)) / 1000).toInt())
+            val recorder = AudioRecord.Builder().setAudioFormat(format).setBufferSizeInBytes(Recording.RATE * 2).setAudioPlaybackCaptureConfig(playing).build()
+            val samples = ShortArray((Recording.RATE * (SETTLE + EVERY * (FRAMES - 1)) / 1000).toInt())
             var filled = 0
             try {
                 recorder.startRecording()

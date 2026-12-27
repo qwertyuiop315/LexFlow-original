@@ -5,6 +5,7 @@ plugins {
 }
 
 dependencies {
+    implementation(project(":core:inspect"))
     implementation(project(":core:perception"))
     implementation(project(":core:semantics"))
     implementation(project(":core:matter"))

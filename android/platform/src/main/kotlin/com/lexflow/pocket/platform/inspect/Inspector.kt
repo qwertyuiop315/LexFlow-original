@@ -17,7 +17,6 @@ import com.lexflow.pocket.model.Verdict
 import com.lexflow.pocket.platform.reading.Frame
 import com.lexflow.pocket.platform.reading.Images
 import com.lexflow.pocket.platform.reading.OnDeviceReader
-import com.lexflow.pocket.platform.reading.Sounds
 import com.lexflow.pocket.platform.reading.UnreadableImage
 import com.lexflow.pocket.platform.reading.UriSource
 import com.lexflow.pocket.platform.reading.Videos
@@ -34,7 +33,6 @@ enum class Stage(val label: String, val media: Set<Media>) {
     MARKS("查文件里的标识和凭证", setOf(Media.IMAGE, Media.VIDEO, Media.AUDIO)),
     WORDS("找写明「AI 生成」的字", setOf(Media.IMAGE, Media.VIDEO, Media.TEXT)),
     PICTURE("看画面里的痕迹", setOf(Media.IMAGE, Media.VIDEO)),
-    SOUND("听是不是合成的声音", setOf(Media.VIDEO, Media.AUDIO)),
     WRITING("看文字的写法", setOf(Media.TEXT)),
 }
 
@@ -75,7 +73,6 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
             val frames = frames()
             val seen = step(Stage.WORDS, { it.note }) { words(frames.orEmpty()) }
             if (frames != null) step(Stage.PICTURE, ::brief) { if (seen?.screens?.isChat == true) ChatScreen else picture(frames) }
-            if (Stage.SOUND.runs) step(Stage.SOUND, ::brief) { sound() }
             if (Stage.WRITING.runs) step(Stage.WRITING, ::brief) { if (OnlyLink in readings) null else reader.writing(specimen.words.orEmpty()).also { used("writing") } }
             val judgement = Judge.decide(readings, specimen.arrival)
             val inspection =
@@ -184,11 +181,6 @@ class Inspector(private val context: Context, private val reader: OnDeviceReader
         }
 
         private suspend fun picture(frames: List<Frame>): Reading = reader.picture(frames).also { used("picture") }
-
-        private suspend fun sound(): Reading? {
-            val recording = specimen.sample?.sound ?: specimen.file?.takeIf { specimen.sample == null }?.let { Sounds.decode(context, it) } ?: return null
-            return reader.voice(recording).also { used("voice") }
-        }
     }
 
     private class Seen(val text: String, val screens: ReadScreens?, val note: String?)
