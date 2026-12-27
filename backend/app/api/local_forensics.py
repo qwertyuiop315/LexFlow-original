@@ -50,6 +50,7 @@ async def create_run(
     engine: Literal["general", "face", "community", "verify"] = Form("general"),
     frames: int = Form(6, ge=6, le=24),
     background: bool = Form(False),
+    handoff: str | None = Form(None, pattern=r"^[A-Za-z0-9_-]{16,64}$"),
 ):
     if frames not in {6, 12, 24}:
         raise HTTPException(422, "采样帧数必须为 6、12 或 24。")
@@ -69,13 +70,19 @@ async def create_run(
                 bytes(data),
                 file.filename or "original",
                 kind,
-                engine,
-                frames,
+                handoff,
             )
             background_tasks.add_task(runs.finish_run, result["id"], engine, frames)
             return JSONResponse(result, status_code=202)
         return await run_in_threadpool(
-            guarded, runs.create_run, bytes(data), file.filename or "original", kind, engine, frames
+            guarded,
+            runs.create_run,
+            bytes(data),
+            file.filename or "original",
+            kind,
+            engine,
+            frames,
+            handoff,
         )
     finally:
         await file.close()
@@ -197,6 +204,7 @@ def _archive(run_id: str, body: Archive, db: Session):
     )
     if existing:
         return {"id": existing.id, "status": existing.status, "run_id": run_id}
+    runs.keep_run(run_id)
     payload = {
         "schema_version": "lexflow.forensics.archive.v1",
         "evidence_cards": cards_for(result),

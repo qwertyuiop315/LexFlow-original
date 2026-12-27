@@ -1,7 +1,8 @@
 """移交：在电脑和手机之间转交密文。
 
 服务器只经手密文，令牌只存 SHA-256。二维码 5 分钟内有效，配上以后最多留 72 小时；
-到期或者任何一方结束，材料、原文件和意见的密文都真的删掉，不是只做标记。
+到期或者任何一方结束，材料、原文件和意见的密文都真的删掉，不是只做标记；
+工作台为这次移交做的检测记录和它存下的原文件也跟着删，不管那边的页面还开没开着。
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from starlette.concurrency import run_in_threadpool
 from ...clock import utc_now
 from ...database import SessionLocal
 from ...models import PocketAdvice, PocketFile, PocketHandoff
+from .. import forensic_runs
 from .schemas import CaseDelivery, HandoffStatus, Sealed, StoredFile
 
 logger = logging.getLogger(__name__)
@@ -160,6 +162,8 @@ def clear_expired(db: Session) -> None:
         delete(PocketHandoff).where(PocketHandoff.expires_at <= now, never_paired | shell_is_old)
     )
     db.commit()
+    alive = select(PocketHandoff.session).where(PocketHandoff.expires_at > now)
+    forensic_runs.end_handoffs(set(db.scalars(alive)))
 
 
 async def keep_clearing() -> None:
@@ -172,7 +176,7 @@ async def keep_clearing() -> None:
     while True:
         try:
             await run_in_threadpool(clear)
-        except SQLAlchemyError:
+        except (SQLAlchemyError, OSError):
             logger.exception("到期的移交这一轮没有删掉，下一轮再试")
         await asyncio.sleep(CLEAR_EVERY_SECONDS)
 

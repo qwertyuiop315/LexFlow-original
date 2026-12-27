@@ -16,6 +16,7 @@ test("three evidence pages open from the workspace and fit the viewport", async 
   await page.goto("/");
   for (const [path, title] of pages) {
     const menu = page.getByRole("button", { name: /^(打开导航|打开菜单|导航菜单)/ });
+    await expect(page.getByRole("banner")).toBeVisible(); // 顶栏画出来以后，才看得出有没有菜单按钮
     if (path !== "/counsel") await page.locator(`main a[href="${path}"]`).first().click();
     else if (await menu.isVisible()) { await menu.click(); await page.locator(`a[href="${path}"]:visible`).first().click(); }
     else await page.locator(`header a[href="${path}"]`).first().click();

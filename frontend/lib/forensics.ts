@@ -30,12 +30,11 @@ function pauseForProgress(signal?: AbortSignal) {
 }
 
 export async function submitDetection<T extends { id: string; state: string; error?: string; progress?: DetectionProgress }>(
-  form: FormData, { signal, onProgress, onSaved }: { signal?: AbortSignal; onProgress?: (progress: DetectionProgress) => void; onSaved?: (run: string) => void } = {},
+  form: FormData, { signal, onProgress }: { signal?: AbortSignal; onProgress?: (progress: DetectionProgress) => void } = {},
 ): Promise<T> {
   form.set("background", "true");
   onProgress?.({ stage: "upload", label: "上传原件并保留完整文件", completed: 0, total: 0 });
   let result = await forensicRequest<T>("/runs", { method: "POST", body: form, signal });
-  onSaved?.(result.id);
   const started = Date.now();
   while (result.state === "running") {
     if (result.progress) onProgress?.(result.progress);
@@ -46,12 +45,6 @@ export async function submitDetection<T extends { id: string; state: string; err
   if (result.state !== "complete") throw new Error(result.error || "本次检测失败，未生成结论。");
   if (result.progress) onProgress?.(result.progress);
   return result;
-}
-
-/** 连原件一起删。已经归档到案件的由服务器留着，早就没有的也算删好了。 */
-export async function deleteRun(run: string) {
-  const response = await fetch(`${API_BASE}/vision/forensics/runs/${run}`, { method: "DELETE", headers: apiAccessHeaders() });
-  if (!response.ok && response.status !== 404 && response.status !== 409) throw new Error("复核用的原文件没有删掉，请再试一次。");
 }
 
 export async function forensicFile(runId: string, format: "pdf" | "zip" | "html" | "txt" | "json" | "original") {

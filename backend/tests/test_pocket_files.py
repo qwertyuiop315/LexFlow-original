@@ -10,8 +10,15 @@ import pytest
 
 from app.api import pocket
 from app.clock import utc_now
+from app.database import SessionLocal
+from app.services import forensic_runs
 from app.services.pocket import files, handoffs
 from tests.pocket_helpers import Handoff, bearer, client
+
+ANALYSED = {
+    "summary": {"title": "说不准", "band": "uncertain", "median": 0.5},
+    "model": {"name": "甲", "sha256": "0" * 64, "revision": "1"},
+}
 
 
 @pytest.fixture
@@ -115,6 +122,45 @@ def test_a_malformed_material_is_refused(handoff: Handoff) -> None:
 
 
 # ---- 到期和结束 ----
+
+
+@pytest.fixture
+def review(handoff: Handoff, monkeypatch: pytest.MonkeyPatch, tmp_path):
+    """工作台复核过手机交来的原文件，检测记录和原文件都存在了服务器上。返回记录编号和它的目录。"""
+    monkeypatch.setenv("LEXFLOW_LOCAL_VISION", "true")
+    monkeypatch.setenv("UPLOAD_DIR", str(tmp_path))
+    monkeypatch.setattr(forensic_runs, "analyze_visual", lambda *_, **__: ANALYSED)
+    answer = client.post(
+        "/vision/forensics/runs",
+        data={"kind": "image", "handoff": handoff.opened["session"]},
+        files={"file": ("poster.jpg", b"original")},
+    )
+    assert answer.status_code == 201
+    run = answer.json()["id"]
+    return run, forensic_runs.run_dir(run)
+
+
+@pytest.mark.parametrize("side", ["desktop", "phone"])
+def test_ending_deletes_what_the_review_stored(handoff: Handoff, review, side: str) -> None:
+    _, stored = review
+    with SessionLocal() as db:
+        handoffs.clear_expired(db)
+    assert (stored / "original.media").read_bytes() == b"original", "移交还没结束，先留着"
+    client.delete(handoff.url, headers=getattr(handoff, side))
+    assert not stored.exists()
+
+
+def test_a_review_archived_to_a_case_stays(handoff: Handoff, review) -> None:
+    run, stored = review
+    case = client.post("/cases", json={"title": "复核", "claimant": "甲", "employer": "乙"}).json()[
+        "id"
+    ]
+    filed = client.post(
+        f"/vision/forensics/runs/{run}/archive", json={"case_id": case, "purpose": "复核"}
+    )
+    assert filed.status_code == 201
+    client.delete(handoff.url, headers=handoff.phone)
+    assert (stored / "original.media").exists()
 
 
 @pytest.mark.parametrize("side", ["desktop", "phone"])

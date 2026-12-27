@@ -37,6 +37,11 @@ def collect(db):
         "DELETE FROM materials WHERE created < ? AND id NOT IN (SELECT material FROM jobs)",
         (cutoff,),
     )
+    sweep(db, cutoff)
+
+
+def sweep(db, cutoff):
+    """Drop whatever belonged to deleted jobs and materials, files included."""
     remote.collect(db)
     db.execute("DELETE FROM linked WHERE job NOT IN (SELECT id FROM jobs)")
     db.execute("DELETE FROM documents WHERE job NOT IN (SELECT id FROM jobs)")
@@ -414,6 +419,24 @@ async def cancel(id: UUID, user=Depends(owner)):
         if task := active.get(str(id)):
             task.cancel()
         return dict(id=str(id), state=get_job(db, user, id)["state"])
+
+
+@app.delete("/runs/{id}")
+def forget(id: UUID, user=Depends(owner)):
+    """Delete a finished run, and its original unless another run still needs it."""
+    with closing(connect()) as db:
+        db.execute("BEGIN IMMEDIATE")
+        row = get_job(db, user, id)
+        if row["state"] in ("queued", "running"):
+            raise HTTPException(409, "任务还没有结束")
+        db.execute("DELETE FROM jobs WHERE id=?", (str(id),))
+        db.execute(
+            "DELETE FROM materials WHERE id=? AND id NOT IN (SELECT material FROM jobs)",
+            (row["material"],),
+        )
+        sweep(db, time.time() - 86400)
+        db.commit()
+        return dict(id=str(id), state="deleted")
 
 
 @app.get("/providers")

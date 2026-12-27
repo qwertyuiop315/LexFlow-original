@@ -56,7 +56,6 @@ export function pictureFinding(run: PictureRun): Finding {
   };
 }
 
-/** 声音：约 4 秒听一段。能听清的说话声太少，就不下判断。 */
 /**
  * 声音：分数只列出来，不拿它下结论。
  *

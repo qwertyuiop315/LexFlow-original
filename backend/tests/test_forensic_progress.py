@@ -49,7 +49,7 @@ def test_job_reserves_slot_retains_original_and_persists_real_stages(tmp_path, m
     stream = BytesIO()
     Image.new("RGB", (640, 360), (100, 130, 170)).save(stream, "JPEG", quality=92)
     data = stream.getvalue()
-    pending = runs.start_run(data, "progress.jpg", "image", "verify")
+    pending = runs.start_run(data, "progress.jpg", "image")
     assert pending["state"] == "running" and not pending["complete"] and "summary" not in pending
     assert (runs.run_dir(pending["id"]) / "original.media").read_bytes() == data
     with pytest.raises(VisionError) as error:
