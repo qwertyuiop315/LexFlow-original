@@ -28,7 +28,7 @@ class ContainerTest {
     }
 
     @Test
-    fun `JPEG 的 XMP、扩展 XMP、EXIF 和空闲段都读得到`() {
+    fun `JPEG的XMP、扩展XMP、EXIF和空闲段都读得到`() {
         found(Samples.jpeg(Samples.xmpSegment(asElement)), FileFormat.JPEG, "XMP")
         found(Samples.jpeg(Samples.xmpSegment(asAttribute)), FileFormat.JPEG, "XMP")
         val parts = asElement.toByteArray().toList().chunked(100).mapIndexed { i, part ->
@@ -40,7 +40,7 @@ class ContainerTest {
     }
 
     @Test
-    fun `EXIF 的用户注释不管用哪种编码写都读得到`() {
+    fun `EXIF的用户注释不管用哪种编码写都读得到`() {
         val wrapped = """{"AIGC":$label}"""
         val comments =
             listOf(
@@ -53,7 +53,7 @@ class ContainerTest {
     }
 
     @Test
-    fun `PNG 的四种文字块和 EXIF 块都读得到`() {
+    fun `PNG的四种文字块和EXIF块都读得到`() {
         found(Samples.png(Samples.tEXt("AIGC", label)), FileFormat.PNG, "PNG tEXt")
         found(Samples.png(Samples.chunk("zTXt", "AIGC".latin() + byteArrayOf(0, 0) + Samples.deflate(label.toByteArray()))), FileFormat.PNG, "PNG zTXt")
         found(Samples.png(Samples.iTXt("AIGC", label)), FileFormat.PNG, "PNG iTXt")
@@ -63,7 +63,7 @@ class ContainerTest {
     }
 
     @Test
-    fun `GIF 的注释和 XMP 扩展都读得到`() {
+    fun `GIF的注释和XMP扩展都读得到`() {
         val head = "GIF89a".latin() + byteArrayOf(8, 0, 6, 0, 0, 0, 0)
         val image = byteArrayOf(0x2C, 0, 0, 0, 0, 8, 0, 6, 0, 0, 2, 1, 0, 0, 0x3B)
         val comment = byteArrayOf(0x21, 0xFE.toByte()) + label.toByteArray().let { byteArrayOf(it.size.toByte()) + it + 0 }
@@ -76,7 +76,7 @@ class ContainerTest {
     }
 
     @Test
-    fun `WebP、WAV 和 AVI 都读得到，还有宽高和时长`() {
+    fun `WebP、WAV和AVI都读得到，还有宽高和时长`() {
         val size = Samples.riffChunk("VP8X", byteArrayOf(0, 0, 0, 0, 99, 0, 0, 49, 0, 0))
         found(Samples.riff("WEBP", size, Samples.riffChunk("XMP ", asElement.toByteArray())), FileFormat.WEBP, "XMP")
         assertEquals(100 to 50, read(Samples.riff("WEBP", size)).run { width to height })
@@ -92,7 +92,7 @@ class ContainerTest {
     }
 
     @Test
-    fun `MP4 的几种元数据写法都读得到`() {
+    fun `MP4的几种元数据写法都读得到`() {
         found(Samples.mp4(Samples.box("udta", Samples.mdta("AIGC" to label))), FileFormat.MP4, "MP4 元数据")
         // 有的手机应用把 meta 直接放在 moov 下面，还有的不写名字，只写内容。
         found(Samples.mp4(Samples.mdta("AIGC" to label)), FileFormat.MP4, "MP4 元数据")
@@ -104,7 +104,7 @@ class ContainerTest {
     }
 
     @Test
-    fun `HEIF 的条目里能找到 XMP 和 EXIF`() {
+    fun `HEIF的条目里能找到XMP和EXIF`() {
         for ((file, place) in listOf(Samples.heic("mime", asElement.toByteArray()) to "XMP", Samples.heicExif(0x9286 to """{"AIGC":$label}""".toByteArray()) to "EXIF")) {
             found(file, FileFormat.HEIF, place)
             assertEquals(640 to 480, read(file).run { width to height })
@@ -112,7 +112,7 @@ class ContainerTest {
     }
 
     @Test
-    fun `MP3 和 FLAC 的标签读得到，连着的两个 ID3 也都会看`() {
+    fun `MP3和FLAC的标签读得到，连着的两个ID3也都会看`() {
         found(Samples.mp3(Samples.txxx("AIGC", label)), FileFormat.MP3, "ID3")
         found(Samples.id3(Samples.frame("TSSE", byteArrayOf(0) + "Lavf".latin())) + Samples.mp3(Samples.txxx("AIGC", label)), FileFormat.MP3, "ID3")
         val wide = byteArrayOf(1) + "\uFEFFAIGC\u0000".toByteArray(Charsets.UTF_16LE) + "\uFEFF$label".toByteArray(Charsets.UTF_16LE)

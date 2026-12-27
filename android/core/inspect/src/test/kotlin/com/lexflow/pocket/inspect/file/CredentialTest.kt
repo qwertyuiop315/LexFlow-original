@@ -21,7 +21,7 @@ class CredentialTest {
     private fun FileReading.details(id: String = "credential") = card(id).details.joinToString("\n")
 
     @Test
-    fun `凭证有效并写明 AI 生成时，三项都对得上，结论是写明`() {
+    fun `凭证有效并写明AI生成时，三项都对得上，结论是写明`() {
         for (file in listOf(samples.jpeg(), samples.png(), samples.mp3())) {
             val reading = samples.read(file)
             assertEquals(Verdict.DECLARED, reading.verdict)
@@ -118,7 +118,7 @@ class CredentialTest {
     }
 
     @Test
-    fun `原图是 AI 做的，编辑以后重新签名，也看得出来`() {
+    fun `原图是AI做的，编辑以后重新签名，也看得出来`() {
         val file =
             samples.jpeg { binding ->
                 val parent = samples.manifest(Draft("urn:c2pa:parent"), binding)
@@ -229,7 +229,7 @@ class CredentialTest {
     }
 
     @Test
-    fun `JPEG 按段核对，重启标记的两种列法都认`() {
+    fun `JPEG按段核对，重启标记的两种列法都认`() {
         val start = byteArrayOf(-1, 0xD8.toByte())
         val table = Samples.segment(0xDB, ByteArray(65))
         val scan = Samples.segment(0xDA, ByteArray(6)) + byteArrayOf(1, 2)
@@ -253,7 +253,7 @@ class CredentialTest {
     }
 
     @Test
-    fun `PNG 按段核对，几段可以合在一起算`() {
+    fun `PNG按段核对，几段可以合在一起算`() {
         val png = Samples.png()
         val head = png.copyOf(33)
         val rest = png.copyOfRange(33, png.size)
@@ -278,7 +278,7 @@ class CredentialTest {
     private fun part(name: String, bytes: ByteArray): Map<String, Any> = mapOf("names" to listOf(name), "hash" to sha256(bytes))
 
     @Test
-    fun `MP4 按盒子核对，盒子内容和位置都算在内`() {
+    fun `MP4按盒子核对，盒子内容和位置都算在内`() {
         fun hashed(file: ByteArray): Map<String, Any?> = mapOf("alg" to "sha256", "exclusions" to RULES, "hash" to rootHash(file) { type -> type == "uuid" || type == "ftyp" })
         val file = samples.mp4(binding = ::hashed)
         assertEquals(Verdict.DECLARED, samples.read(file).verdict)

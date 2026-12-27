@@ -26,7 +26,7 @@ class ReadAmountTest {
     }
 
     @Test
-    fun `没有凭证的 100 MB 视频，只读说明部分就找到了末尾的标识`() {
+    fun `没有凭证的100MB视频，只读说明部分就找到了末尾的标识`() {
         val frames = 100L shl 20
         // 手机录的视频就是这样排的：画面数据在前，说明部分在最后。
         val head = Samples.box("ftyp", "isom".latin(), ByteArray(4), "isom".latin()) + bytes { writeInt(frames.toInt() + 8); write("mdat".latin()) }

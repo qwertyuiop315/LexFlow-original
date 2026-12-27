@@ -50,4 +50,13 @@ class RulesTest {
             asked,
         )
     }
+
+    @Test
+    fun `要在手机上再跑一遍的测试，名字里只用旧安卓认得的字`() {
+        val borrowed = listOf("language", "matter", "handoff").map { "../core/$it/src/test/kotlin" } + "../core/inspect/src/test/kotlin/com/lexflow/pocket/inspect/file" + "src/androidTest/kotlin"
+        val names = borrowed.flatMap { root -> File(root).walk().filter { it.extension == "kt" }.flatMap { file -> Regex("fun `([^`]+)`").findAll(file.readText()).map { it.groupValues[1] } } }
+        assertTrue("没有读到测试", names.size > 80)
+        // 安卓 11 以前，空格和多数英文符号不能放进方法名，打包时才会报错。
+        assertEquals(emptyList<String>(), names.filterNot(Regex("[\\w$\\-\\u00A1-\\u1FFF\\u2010-\\u2027\\u2030-\\uD7FF\\uE000-\\uFFEF]+")::matches))
+    }
 }

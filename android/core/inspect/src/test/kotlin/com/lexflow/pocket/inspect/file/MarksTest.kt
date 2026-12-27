@@ -55,7 +55,7 @@ class MarksTest {
     }
 
     @Test
-    fun `IPTC 来源类型只有写明用了 AI 的才算写明`() {
+    fun `IPTC来源类型只有写明用了AI的才算写明`() {
         val space = "http://cv.iptc.org/newscodes/digitalsourcetype/"
         for (value in listOf("${space}trainedAlgorithmicMedia", "https${space.drop(4)}compositeWithTrainedAlgorithmicMedia", "compositeSynthetic")) assertEquals(value, Verdict.DECLARED, sourceType(value).verdict)
         for (value in listOf("digitalCapture", "algorithmicMedia", "composite", "humanEdits", "没有这个值")) {
@@ -96,7 +96,7 @@ class MarksTest {
     }
 
     @Test
-    fun `修图、剪辑软件的名字不算 AI 痕迹`() {
+    fun `修图、剪辑软件的名字不算AI痕迹`() {
         for (software in listOf("Adobe Photoshop 25.0", "美图秀秀", "GIMP 3.0.6", "剪映", "Lavf60.16.100", "Stable Channel Editor")) {
             for (file in listOf(Samples.jpeg(Samples.exifSegment(0x0131 to software)), Samples.mp4(Samples.box("udta", mdta("encoder" to software))))) {
                 val reading = read(file)

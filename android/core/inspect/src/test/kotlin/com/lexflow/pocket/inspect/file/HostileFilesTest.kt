@@ -57,7 +57,7 @@ class HostileFilesTest {
     }
 
     @Test
-    fun `写着自己有几个 GB 的块，不会照着去要内存`() {
+    fun `写着自己有几个GB的块，不会照着去要内存`() {
         val huge = bytes { writeInt(Int.MAX_VALUE) }
         assertNull(read("\u0089PNG\r\n\u001A\n".latin() + huge + "iTXt".latin()).verdict)
         assertNull(read(Samples.mp4().copyOf(20) + huge + "moov".latin() + ByteArray(20)).verdict)
@@ -87,7 +87,7 @@ class HostileFilesTest {
     }
 
     @Test(timeout = 20_000)
-    fun `一兆个 & 也很快读完`() {
+    fun `一兆个转义符号也很快读完`() {
         assertNull(read(Samples.png(Samples.iTXt("XML:com.adobe.xmp", Samples.xmp("<dc:title>${"&".repeat(3_000_000)}</dc:title>"), packed = true))).verdict)
     }
 
