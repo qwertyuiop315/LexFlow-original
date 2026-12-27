@@ -1,0 +1,61 @@
+{
+ "version": "sample",
+ "checked_at": "2026-12-01",
+ "review_after_days": 90,
+ "laws": [
+  {
+   "id": "civil",
+   "title": "中华人民共和国民法典",
+   "issuer": "全国人民代表大会",
+   "number": null,
+   "kind": "法律",
+   "effective_from": "2021-01-01",
+   "status": "现行有效",
+   "url": "https://example.invalid/civil",
+   "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "retrieved_at": "2026-12-01"
+  },
+  {
+   "id": "consumer",
+   "title": "中华人民共和国消费者权益保护法",
+   "issuer": "全国人民代表大会",
+   "number": null,
+   "kind": "法律",
+   "effective_from": "2021-01-01",
+   "status": "现行有效",
+   "url": "https://example.invalid/consumer",
+   "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "retrieved_at": "2026-12-01"
+  }
+ ],
+ "articles": [
+  {
+   "id": "civil-1019",
+   "law": "civil",
+   "label": "第一千零一十九条",
+   "text": "（测试样例，原文以正式法规库为准）",
+   "plain": "别人不能用伪造等办法侵害你的肖像；没经你同意，不能制作、使用、公开你的肖像"
+  },
+  {
+   "id": "civil-1195",
+   "law": "civil",
+   "label": "第一千一百九十五条",
+   "text": "（测试样例，原文以正式法规库为准）",
+   "plain": "有人在网上侵权，你可以通知平台删除、屏蔽、断开链接，通知要有初步证据和你的真实身份信息"
+  },
+  {
+   "id": "civil-188",
+   "law": "civil",
+   "label": "第一百八十八条",
+   "text": "（测试样例，原文以正式法规库为准）",
+   "plain": "向法院请求保护权利的期限一般是三年"
+  },
+  {
+   "id": "consumer-25",
+   "law": "consumer",
+   "label": "第二十五条",
+   "text": "（测试样例，原文以正式法规库为准）",
+   "plain": "网上买的东西，收到七天内可以退货，不用说明理由"
+  }
+ ]
+}

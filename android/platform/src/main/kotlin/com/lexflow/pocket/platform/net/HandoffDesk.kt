@@ -21,7 +21,7 @@ import java.time.Instant
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** 一次移交的存根，加密保存在手机上。凭它才能取回并解开帮手的意见。 */
+/** 一次移交的存根，加密保存在手机上。凭它才能取回并解开工作台的意见。 */
 @Serializable
 data class HandoffTicket(
     val matter: String,
@@ -56,27 +56,32 @@ class HandoffDesk(
     private val runner: ActionRunner,
     private val clock: () -> Instant,
 ) {
-    /** 发出已经确认过的材料。凭证失效时返回空。 */
-    suspend fun deliver(approval: Approval, pairing: Pairing, matter: String, aliases: AliasBook): HandoffTicket? =
+    /** 发出已经确认过的材料，再逐个传勾选了的原文件。[original] 按材料编号取出原件。凭证失效时返回空。 */
+    suspend fun deliver(approval: Approval, pairing: Pairing, matter: String, aliases: AliasBook, original: suspend (String) -> ByteArray): HandoffTicket? =
         runner.perform(approval) { action ->
-            val payload = (action as ExternalAction.HandOff).payload
+            val (_, payload, _, files) = action as ExternalAction.HandOff
             val keys = SealedChannel.newKeyPair()
             val channel = SealedChannel.onPhone(pairing.session, keys, pairing.desktopKey)
             val phoneKey = SealedChannel.encode(keys.public)
             val delivery = Delivery(phoneKey, channel.seal(Direction.TO_DESKTOP, payload.toByteArray()))
-            val receipt = http.put(pairing.server, "/pocket/handoffs/${pairing.session}/case", PURPOSE, Delivery.serializer() to delivery, Receipt.serializer())
-            HandoffTicket(
-                matter = matter,
-                server = pairing.server.url,
-                session = pairing.session,
-                desktopKey = pairing.desktopKey,
-                phoneKey = phoneKey,
-                privateKey = SealedChannel.encode(keys.private.encoded),
-                token = receipt.phoneToken,
-                checkCode = channel.checkCode,
-                aliases = aliases,
-                sentAt = clock(),
-            ).also { keep(it) }
+            val place = "/pocket/handoffs/${pairing.session}"
+            val receipt = http.put(pairing.server, "$place/case", PURPOSE, Delivery.serializer() to delivery, Receipt.serializer())
+            val ticket =
+                HandoffTicket(
+                    matter = matter,
+                    server = pairing.server.url,
+                    session = pairing.session,
+                    desktopKey = pairing.desktopKey,
+                    phoneKey = phoneKey,
+                    privateKey = SealedChannel.encode(keys.private.encoded),
+                    token = receipt.phoneToken,
+                    checkCode = channel.checkCode,
+                    aliases = aliases,
+                    sentAt = clock(),
+                )
+            keep(ticket)
+            files.forEach { http.upload(pairing.server, "$place/files/$it", "传加密后的原文件", channel.sealFile(it, original(it)), ticket.token) }
+            ticket
         }
 
     suspend fun ticket(matter: String): HandoffTicket? = notes.get(key(matter), HandoffTicket.serializer())
@@ -96,7 +101,7 @@ class HandoffDesk(
         return if (fresh.isEmpty()) ticket else keep(ticket.copy(advice = ticket.advice + fresh))
     }
 
-    /** 不再需要帮手时，服务器上的密文和本机的存根一起删掉。对方先结束了，或者已经过期，也算删好。 */
+    /** 不再需要复核时，服务器上的密文和本机的存根一起删掉。对方先结束了，或者已经过期，也算删好。 */
     suspend fun close(ticket: HandoffTicket) {
         try {
             ServerAddress.parse(ticket.server)?.let { http.delete(it, "/pocket/handoffs/${ticket.session}", PURPOSE, ticket.token) }
@@ -124,6 +129,6 @@ class HandoffDesk(
     private fun key(matter: String) = "handoff/$matter"
 
     private companion object {
-        const val PURPOSE = "移交给帮手"
+        const val PURPOSE = "交给工作台"
     }
 }

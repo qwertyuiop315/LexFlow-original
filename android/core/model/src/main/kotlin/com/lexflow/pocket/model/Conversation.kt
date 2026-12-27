@@ -5,23 +5,16 @@ import kotlinx.serialization.Serializable
 /** 一条消息是谁说的。以截图的人为「我」。 */
 enum class Speaker { ME, OTHER, SYSTEM }
 
-/**
- * 一句话在一件事里起的作用。
- *
- * 判断的是「这句话对办事意味着什么」，不是字面含义：「再等等吧」是拖延，
- * 「周五前转你」是承诺，即使两句都带着同意的口气。
- */
-enum class SpeechAct(val label: String) {
-    PROMISE("承诺"),
-    ADMIT("承认"),
-    DELAY("拖延"),
+/** 平台、商家或发布者回话的态度。看的是这句话对办事意味着什么，不是字面客不客气。 */
+enum class Stance(val label: String) {
+    DONE("已经处理"),
+    AGREE("答应处理"),
+    PARTIAL("只处理一部分"),
+    ASK_MORE("要补材料"),
+    DELAY("让再等等"),
+    DENY("不承认"),
     REFUSE("拒绝"),
-    PARTIAL("打折扣"),
-    DENY("否认"),
-    DEMAND("催要"),
-    AGREE("同意"),
     INFORM("说明情况"),
-    CHAT("闲聊"),
 }
 
 /** 日期有多确定。含糊说法（「过两天」）换算出的日期要让用户确认。 */
@@ -58,21 +51,4 @@ data class Transcript(
     val messages: List<ChatMessage>,
     val capturedAt: Moment,
     val group: Boolean = false,
-)
-
-/** 从一句话里读出的承诺，等用户确认后才算数。 */
-@Serializable
-data class PromiseCandidate(
-    val by: Speaker,
-    val what: String,
-    val amount: Money? = null,
-    val due: DueDate? = null,
-    /** 兑现的前提，如「你把钥匙寄回来」。 */
-    val condition: String? = null,
-    val partial: Boolean = false,
-    val quote: String,
-    val messageIndex: Int,
-    /** 为什么认为这是承诺，直接给用户看。 */
-    val reasons: List<String> = emptyList(),
-    val confidence: Float,
 )

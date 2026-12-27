@@ -2,10 +2,14 @@ package com.lexflow.pocket.matter
 
 import com.lexflow.pocket.knowledge.ActionOption
 import com.lexflow.pocket.knowledge.Circumstances
+import com.lexflow.pocket.knowledge.FactKind
 import com.lexflow.pocket.knowledge.Playbook
 import com.lexflow.pocket.model.Day
+import com.lexflow.pocket.model.Media
 import com.lexflow.pocket.model.Money
-import com.lexflow.pocket.model.SpeechAct
+import com.lexflow.pocket.model.Ploy
+import com.lexflow.pocket.model.Stance
+import com.lexflow.pocket.model.Verdict
 import java.time.temporal.ChronoUnit
 
 /** 从记录里算出来的现状，办法的打分规则就按它判断。 */
@@ -13,9 +17,11 @@ class Situation(playbook: Playbook, private val matter: Matter, private val toda
     val board: EvidenceBoard = EvidenceBoard.of(playbook, matter)
     val deadlines: List<Deadline> = Deadlines.of(playbook, matter, today)
 
-    override val overdueDays: Int? = matter.due?.let { ChronoUnit.DAYS.between(it, today).toInt() }
-    override val lastReply: SpeechAct? = matter.lastReply?.act
-    override val replyCounts: Map<SpeechAct, Int> = matter.replies.groupingBy { it.act }.eachCount()
+    override val verdict: Verdict? = matter.finding?.verdict
+    override val media: Set<Media> = matter.evidence.mapNotNull { it.inspection?.media }.toSet()
+    override val ploys: Set<Ploy> = matter.evidence.flatMap { it.inspection?.ploys.orEmpty() }.toSet()
+    override val lastReply: Stance? = matter.lastReply?.act
+    override val replyCounts: Map<Stance, Int> = matter.replies.groupingBy { it.act }.eachCount()
     override val silentDays: Int?
         get() {
             val asked = matter.actions.lastOrNull { it.direct }?.on ?: return null
@@ -24,7 +30,10 @@ class Situation(playbook: Playbook, private val matter: Matter, private val toda
     override val evidenceReady: Double get() = board.ready
     override val missingElements: Set<String> get() = board.missing
     override val answers: Map<String, String> get() = matter.answers
-    override val amount: Money? get() = matter.outstanding ?: matter.amount
+    override val knownFacts: Set<String> get() = matter.facts.keys
+
+    /** 金额取剧本里排在最前面的那个，后面的多半是它的组成部分。 */
+    override val amount: Money? = playbook.facts.filter { it.kind == FactKind.MONEY }.firstNotNullOfOrNull { matter.money(it.id) }
     override val tried: Set<String> = matter.actions.map { it.option }.toSet()
 
     override fun daysToLimit(limit: String): Int? = deadlines.find { it.limit.id == limit && !it.met }?.daysLeft

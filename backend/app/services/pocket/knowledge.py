@@ -26,7 +26,8 @@ class Pack(BaseModel):
 @lru_cache
 def files() -> dict[str, bytes]:
     """手机会读的文件，只有这些。请求里的路径只拿来查这张表，不会拿去打开文件。"""
-    paths = [DATA / "laws.json", DATA / "channels.json", *sorted(DATA.glob("playbooks/*.json"))]
+    names = ("laws.json", "channels.json", "cases.json")
+    paths = [*(DATA / name for name in names), *sorted(DATA.glob("playbooks/*.json"))]
     return {path.relative_to(DATA).as_posix(): path.read_bytes() for path in paths}
 
 

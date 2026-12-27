@@ -1,18 +1,11 @@
 package com.lexflow.pocket.matter
 
 import com.lexflow.pocket.knowledge.EvidenceKind
-import com.lexflow.pocket.language.PromiseExtractor
-import com.lexflow.pocket.model.ChatMessage
-import com.lexflow.pocket.model.Money
-import com.lexflow.pocket.model.Speaker.ME
-import com.lexflow.pocket.model.Speaker.OTHER
-import com.lexflow.pocket.model.Speaker
-import com.lexflow.pocket.model.SpeechAct
-import com.lexflow.pocket.model.Transcript
-import com.lexflow.pocket.semantics.ExampleClassifier
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalDateTime
+import com.lexflow.pocket.model.Basis
+import com.lexflow.pocket.model.Ploy
+import com.lexflow.pocket.model.PloySign
+import com.lexflow.pocket.model.Stance
+import com.lexflow.pocket.model.Verdict
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -20,75 +13,40 @@ import org.junit.Test
 
 class IntakeTest {
     private val intake = Intake(PACK, LIKENESS)
-    private val extractor = PromiseExtractor(ExampleClassifier(LIKENESS))
-
-    private val first =
-        listOf(
-            ME to "李姐，房子我昨天已经搬空了，押金2800什么时候退",
-            OTHER to "好的，我看下",
-            OTHER to "周五前把2800押金退你",
-            ME to "好的谢谢",
-        )
-
-    private fun chat(title: String, day: LocalDate, lines: List<Pair<Speaker, String>>): Transcript {
-        val start = LocalDateTime.of(day.year, day.month, day.dayOfMonth, 14, 30)
-        return Transcript(title, lines.mapIndexed { index, (who, text) -> ChatMessage(who, text, time = start.plusMinutes(index.toLong())) }, start.plusHours(1))
-    }
-
-    private fun propose(transcript: Transcript, matters: List<Matter> = emptyList()) = intake.propose(extractor.read(transcript), transcript, matters)
-
-    private fun evidence(id: String, transcript: Transcript) =
-        Evidence(id, "聊天截图", EvidenceKind.SCREENSHOT, "分享", text = transcript.messages.joinToString("\n") { it.text })
 
     @Test
-    fun `第一次分享，认出是谁、什么事、答应了什么`() {
-        val transcript = chat("房东李姐", START, first)
-        val proposal = propose(transcript)
-        assertEquals("房东李姐", proposal.counterpart)
-        assertEquals("押金", proposal.title)
-        assertEquals("rent-deposit", proposal.playbook.id)
-        assertNull(proposal.continues)
-        assertNull("新事不当成回复", proposal.reply)
-        val promise = Intake.promise(proposal.promises.first(), transcript)
-        assertEquals(listOf(Money.yuan(2800), DUE, "周五前把2800押金退你"), listOf(promise.amount, promise.due, promise.quote))
-        assertEquals(START, promise.saidAt!!.toLocalDate())
-
-        val form = Confirmed("房东李姐", "押金", "rent-deposit", promise, evidence = listOf(evidence("e1", transcript)), placements = listOf("terms" to "promise-chat"))
-        val matter = Intake.open(form).fold(Matter("m1")) { now, event -> now.apply(event, Instant.EPOCH) }
-        assertEquals(Phase.WAITING, matter.phase(START))
-        assertEquals("承诺要能追到是哪张截图", "e1", matter.promise!!.evidence)
-        assertEquals(setOf(Placement("e1", "terms", "promise-chat")), matter.placements)
+    fun `按内容把处境排个序，都不像时先弄清真假`() {
+        fun first(text: String) = intake.propose(video(text = text), null, emptyList()).situations.first().id
+        assertEquals("likeness", first("谁把我的脸换到这个视频里了"))
+        assertEquals("general", first("今天天气不错"))
+        val ad = video(text = "赶紧下单").copy(inspection = inspection(Verdict.CLUES, Basis.MODEL, signs = listOf(PloySign(Ploy.ENDORSEMENT, "专家推荐"))))
+        assertEquals("goods", intake.propose(ad, null, emptyList()).situations.first().id)
     }
 
     @Test
-    fun `后来再分享，认得出是同一件事，只看新说的话`() {
-        val old = chat("房东李姐", START, first)
-        val opened = Intake.open(Confirmed("房东李姐", "押金", "rent-deposit", Intake.promise(propose(old).promises.first(), old), evidence = listOf(evidence("e1", old))))
-        val matter = (opened + MatterEvent.PursuitStarted + acted("remind", LocalDate.of(2026, 12, 6))).fold(Matter("m1")) { now, event -> now.apply(event, Instant.EPOCH) }
-
-        val later = chat("房东李姐", LocalDate.of(2026, 12, 6), first.takeLast(2) + listOf(ME to "李姐，押金还没收到，方便今天转我吗", OTHER to "最近手头有点紧", OTHER to "再等等吧"))
-        val proposal = propose(later, listOf(matter))
-        assertEquals("m1", proposal.continues!!.matter.id)
-        assertTrue("旧的承诺不再重复提", proposal.promises.none { it.quote == "周五前把2800押金退你" })
-        assertEquals(SpeechAct.DELAY, proposal.reply!!.act)
-        assertEquals("最近手头有点紧\n再等等吧", proposal.reply!!.text)
-
-        val form = Confirmed(proposal.counterpart, proposal.title, proposal.playbook.id, reply = Reply("r1", proposal.reply!!.text, proposal.reply!!.act, LocalDate.of(2026, 12, 6)), evidence = listOf(evidence("e2", later)))
-        val after = Intake.follow(form).fold(matter) { now, event -> now.apply(event, Instant.EPOCH) }
-        assertEquals("e2", after.unansweredReply!!.evidence)
+    fun `先看过，再立事，材料按内容放好`() {
+        val page = Evidence("s1", "页面截图", EvidenceKind.SCREENSHOT, "短视频", text = "发布于 12-01 评论 20")
+        val story = Story(*Intake.look("带货视频", listOf(video(), page)).toTypedArray())
+        assertEquals(Phase.LOOKED, story.matter.phase)
+        intake.pursue(story.matter, LIKENESS_BOOK).forEach(story::add)
+        assertEquals("likeness", story.matter.playbook)
+        assertEquals(Placement("s1", "used", "page"), story.matter.placements.single())
     }
 
     @Test
-    fun `别人的聊天不会混进这件事`() {
-        val matter = rentStory().matter
-        val proposal = propose(chat("健身房王教练", START, listOf(OTHER to "下周一给你办退卡，退你600")), listOf(matter))
-        assertNull(proposal.continues)
-        assertEquals("prepaid-card", proposal.playbook.id)
+    fun `老事情的新截图接着往里放，里面是回复就记成回复`() {
+        val story = faceStory()
+        val shot = Evidence("s2", "聊天截图", EvidenceKind.SCREENSHOT, "微信", text = "不删，你去告吧")
+        assertEquals("都和「某某好物」有关", intake.propose(shot, "某某好物", listOf(story.matter)).continues?.reasons?.single())
+        intake.attach(story.matter, listOf(shot), Reply("r1", "不删，你去告吧", Stance.REFUSE, START)).forEach(story::add)
+        assertEquals("s2", story.matter.lastReply?.evidence)
+        assertTrue(story.assess().next is NextStep.AnswerReply)
+        assertNull(intake.propose(shot, "快递", listOf(story.matter)).continues)
     }
 
     @Test
-    fun `对方说已经转了，提醒去核对`() {
-        val proposal = propose(chat("房东李姐", DUE, listOf(ME to "押金退了吗", OTHER to "已经转给你了，你看看到账没")))
-        assertEquals("已经转给你了，你看看到账没", proposal.saysDone)
+    fun `没有名字的内容，用开头几个字或来历称呼它`() {
+        assertEquals("短视频里的视频", Intake.title(video().inspection!!, "短视频", null))
+        assertEquals("妈，我手机摔坏了，用同学的号给你…", Intake.title(video().inspection!!, "微信", "嗯\n妈，我手机摔坏了，用同学的号给你发的"))
     }
 }

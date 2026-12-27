@@ -1,0 +1,1051 @@
+{
+  "id": "rumor",
+  "title": "网上在传，要不要信、要不要转",
+  "subject": "核实网上的传言",
+  "summary": "群里、网上在传一条吓人的消息或者视频，不知道真假",
+  "counterparty": "发布者",
+  "signals": {
+    "keywords": [
+      {
+        "text": "听说",
+        "weight": 1
+      },
+      {
+        "text": "速看",
+        "weight": 2
+      },
+      {
+        "text": "转发",
+        "weight": 1
+      },
+      {
+        "text": "扩散",
+        "weight": 3
+      },
+      {
+        "text": "紧急通知",
+        "weight": 3
+      },
+      {
+        "text": "内部消息",
+        "weight": 3
+      },
+      {
+        "text": "网传",
+        "weight": 3
+      },
+      {
+        "text": "爆料",
+        "weight": 2
+      },
+      {
+        "text": "现场视频",
+        "weight": 2
+      },
+      {
+        "text": "地震",
+        "weight": 2
+      },
+      {
+        "text": "封路",
+        "weight": 2
+      },
+      {
+        "text": "停水",
+        "weight": 2
+      },
+      {
+        "text": "求转",
+        "weight": 3
+      },
+      {
+        "text": "辟谣",
+        "weight": 3
+      }
+    ],
+    "media": {
+      "text": 1,
+      "video": 1,
+      "image": 1
+    },
+    "ploys": {}
+  },
+  "nature": [
+    {
+      "title": "转发也可能要负责",
+      "text": "内容是别人做的，你转了，也要看你有没有过错：你的影响有多大，内容是不是明显在伤害别人，你有没有改标题、改内容误导大家。拿不准的，不转最稳妥。",
+      "laws": [
+        "netpersonal-7",
+        "netcontent-21"
+      ]
+    },
+    {
+      "title": "编假消息、明知是假还传，可能犯法",
+      "text": "编造损害别人名誉的事去散布，点击达到五千次或者转发达到五百次，可能构成诽谤罪。编造假消息闹得公共秩序严重混乱的，可能按寻衅滋事罪处理。",
+      "laws": [
+        "defame-1",
+        "defame-2",
+        "defame-5"
+      ]
+    },
+    {
+      "title": "真实的批评和举报受保护",
+      "text": "说自己经历过的事、对公共事务提意见，只要不是故意捏造、不是一味谩骂，就不算诽谤。举报违法也一样。所以要分清：你能证明的可以说，听来的不要当真事说。",
+      "laws": [
+        "violence-10",
+        "civil-1025"
+      ]
+    },
+    {
+      "title": "说的是你，可以要求删除和更正",
+      "text": "消息里编的是你或者你的单位，让别人对你的评价变低，可以通知平台删除，也可以要求媒体更正，造成损失的还能要求赔偿。",
+      "laws": [
+        "civil-1024",
+        "civil-1028",
+        "civil-1195",
+        "netpersonal-8"
+      ],
+      "when": {
+        "answer": {
+          "question": "about",
+          "is": "me"
+        }
+      }
+    }
+  ],
+  "roles": [
+    {
+      "verdicts": [
+        "declared"
+      ],
+      "title": "写明是 AI，就别当真事转",
+      "text": "画面或者声音是合成的，说明它不是现场拍到的。但事情本身有没有发生，还要去官方渠道查。你要转给别人看，也要一起说明这是 AI 做的，不要裁掉标识。",
+      "laws": [
+        "label-6",
+        "label-10"
+      ]
+    },
+    {
+      "verdicts": [
+        "clues"
+      ],
+      "title": "有疑点，先不转",
+      "text": "疑点还不能说明消息是假的，真事也可能配了一张处理过的图。先不转，去查消息的来源。在群里说「我还没核实」就好，别反过来断言是假的。",
+      "laws": [
+        "netpersonal-7"
+      ]
+    },
+    {
+      "verdicts": [
+        "captured"
+      ],
+      "title": "画面是拍的，不代表说的是这件事",
+      "text": "有拍摄凭证，说明画面有来历。但旧视频配新说法、外地的事说成本地的，很常见。看拍摄时间和地点，对不对得上消息里说的那件事。",
+      "laws": []
+    },
+    {
+      "verdicts": [
+        "nothing"
+      ],
+      "title": "没看出痕迹，不等于消息是真的",
+      "text": "没看出 AI 痕迹，不等于是真的。很多假消息用的是真照片，只是时间、地点、说法是编的。消息真不真，要看是谁说的、官方有没有说过。",
+      "laws": [
+        "netcontent-21"
+      ]
+    },
+    {
+      "verdicts": [
+        "unclear"
+      ],
+      "title": "图看不清，就查消息",
+      "text": "群里转来转去的图和视频大多被压过，看不出来很正常。把里面说的时间、地点、单位记下来，去官方账号查，或者打 12345 问，比反复看画面有用。",
+      "laws": []
+    }
+  ],
+  "cases": [
+    "online-defamation",
+    "borrowed-account"
+  ],
+  "facts": [
+    {
+      "id": "content",
+      "label": "消息说了什么",
+      "kind": "text",
+      "why": "查证和举报都要写清是哪一条"
+    },
+    {
+      "id": "link",
+      "label": "内容的链接",
+      "kind": "link",
+      "why": "平台按链接找到它"
+    },
+    {
+      "id": "poster",
+      "label": "发布者的账号",
+      "kind": "text",
+      "why": "举报时要写清是谁发的"
+    },
+    {
+      "id": "found_on",
+      "label": "哪天看到的",
+      "kind": "date",
+      "why": "说清时间，平台好查记录"
+    },
+    {
+      "id": "truth",
+      "label": "实际情况是什么",
+      "kind": "text",
+      "why": "更正和澄清时只写你能证明的"
+    }
+  ],
+  "questions": [
+    {
+      "id": "about",
+      "text": "这条消息说的是谁？",
+      "options": [
+        {
+          "id": "other",
+          "label": "和我没关系"
+        },
+        {
+          "id": "me",
+          "label": "说的是我或者我的单位"
+        }
+      ],
+      "why": "和你没关系的，核实、不转就行；说的是你，要存证和要求删除",
+      "first": true
+    },
+    {
+      "id": "shared",
+      "text": "你已经转发过了吗？",
+      "options": [
+        {
+          "id": "no",
+          "label": "还没有转"
+        },
+        {
+          "id": "yes",
+          "label": "已经转了"
+        }
+      ],
+      "why": "转过的，查清是假的要撤回并说明"
+    }
+  ],
+  "elements": [
+    {
+      "id": "post",
+      "title": "消息是怎么写的、谁发的",
+      "why": "举报和要求删除，都要找得到这一条",
+      "weight": 3,
+      "laws": [
+        "netcontent-20"
+      ],
+      "evidence": [
+        {
+          "id": "page",
+          "title": "消息的截图或者录屏",
+          "how": "截到账号、时间、链接和完整内容",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "video"
+          ],
+          "hints": [
+            "网传",
+            "发布于",
+            "转发"
+          ],
+          "perishable": "发布者可能删掉或者改掉"
+        }
+      ]
+    },
+    {
+      "id": "truth",
+      "title": "实际情况是什么",
+      "why": "有了官方说法或者你自己的材料，才说得清哪里不对",
+      "weight": 3,
+      "evidence": [
+        {
+          "id": "official",
+          "title": "官方通报或者答复",
+          "how": "截下官方账号的通报，或者记下热线的答复和时间",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "file",
+            "note"
+          ],
+          "hints": [
+            "通报",
+            "辟谣",
+            "情况说明",
+            "不属实"
+          ]
+        },
+        {
+          "id": "own",
+          "title": "你自己的证明材料",
+          "how": "说的是你的，拿出能证明实情的记录",
+          "strength": "strong",
+          "kinds": [
+            "file",
+            "photo",
+            "screenshot"
+          ],
+          "hints": [
+            "证明",
+            "记录"
+          ]
+        }
+      ],
+      "laws": []
+    },
+    {
+      "id": "synthetic",
+      "title": "画面是不是合成的",
+      "why": "能提醒别人这不是现场拍到的",
+      "weight": 1,
+      "evidence": [
+        {
+          "id": "finding",
+          "title": "鉴别结果",
+          "how": "用从平台下载的原文件送检，群里转来的查不准",
+          "strength": "medium",
+          "kinds": [
+            "finding"
+          ],
+          "hints": []
+        }
+      ],
+      "laws": []
+    },
+    {
+      "id": "spread",
+      "title": "传了多广、伤到了什么",
+      "why": "传得越广，后果越重，能要求的也越多",
+      "weight": 1,
+      "laws": [
+        "defame-2"
+      ],
+      "evidence": [
+        {
+          "id": "numbers",
+          "title": "浏览和转发的数量",
+          "how": "每天截一次，带上日期",
+          "strength": "medium",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "浏览",
+            "转发",
+            "播放"
+          ],
+          "perishable": "数字每天都在变"
+        }
+      ]
+    }
+  ],
+  "positions": [
+    {
+      "id": "delete",
+      "title": "删除这条不实内容，停止转发",
+      "requires": [
+        "post"
+      ],
+      "laws": [
+        "civil-1195",
+        "civil-1024"
+      ]
+    },
+    {
+      "id": "correct",
+      "title": "在原来的地方发布更正",
+      "requires": [
+        "post",
+        "truth"
+      ],
+      "laws": [
+        "civil-1028",
+        "civil-1000"
+      ]
+    },
+    {
+      "id": "keep-log",
+      "title": "保存发布者的注册信息和发布记录",
+      "requires": [],
+      "laws": [
+        "netpersonal-3"
+      ],
+      "note": "说的是你自己、以后可能要起诉的，写上这一条。"
+    }
+  ],
+  "options": [
+    {
+      "id": "hold",
+      "title": "先别转，也别下结论",
+      "stage": 0,
+      "action": "hold",
+      "cost": "不花钱",
+      "effort": "一分钟",
+      "wait_days": 0,
+      "laws": [
+        "netpersonal-7"
+      ],
+      "steps": [
+        "先不转发、不评论",
+        "越是吓人、越催你「快转」的，越要等一等",
+        "有人问，就说「我还没核实」"
+      ],
+      "pros": [
+        "等一等没有损失，转错了却收不回来"
+      ],
+      "cons": [
+        "心里着急，可以马上去查"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "shared",
+              "is": "no"
+            }
+          },
+          "score": 5,
+          "because": "还没转，先停一停"
+        },
+        {
+          "when": {
+            "not_tried": "hold"
+          },
+          "score": 7,
+          "because": "拿不准的时候，不转最稳妥"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "shared",
+              "is": "yes"
+            }
+          },
+          "score": -3,
+          "because": "已经转了，先查清楚再更正"
+        },
+        {
+          "when": {
+            "tried": "hold"
+          },
+          "score": -50,
+          "because": "已经停下来了，接着去查"
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "去官方渠道查一查",
+      "stage": 1,
+      "action": "hold",
+      "cost": "不花钱",
+      "effort": "十分钟",
+      "wait_days": 0,
+      "laws": [],
+      "steps": [
+        "从消息里挑出时间、地点和单位，搜这几个词",
+        "看当地政府、公安、学校、医院的官方账号有没有说",
+        "用图片搜索查一查，是不是旧图新用",
+        "只在一个小号上看到的，先不信"
+      ],
+      "pros": [
+        "旧图、旧闻，往往几分钟就能查出来"
+      ],
+      "cons": [
+        "刚发生的事，官方可能还没来得及说"
+      ],
+      "fit": [
+        {
+          "when": {
+            "not_tried": "check"
+          },
+          "score": 11,
+          "because": "消息真不真，看来源最快"
+        },
+        {
+          "when": {
+            "verdict_in": [
+              "nothing",
+              "captured"
+            ]
+          },
+          "score": 1,
+          "because": "画面没问题，说法也可能是编的"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "about",
+              "is": "me"
+            }
+          },
+          "score": -5,
+          "because": "说的是你，实情你自己最清楚"
+        },
+        {
+          "when": {
+            "tried": "check"
+          },
+          "score": -50,
+          "because": "已经查过来源了"
+        }
+      ]
+    },
+    {
+      "id": "ask",
+      "title": "查不到，打 12345 问",
+      "stage": 1,
+      "action": "call",
+      "channel": "12345",
+      "cost": "官方规定里没有收费项目，通话费看你的手机套餐",
+      "effort": "几分钟",
+      "wait_days": 0,
+      "laws": [],
+      "steps": [
+        "念出消息的原话，问当地有没有这回事",
+        "关系到停水停电、封路、疫情这类事的，问清该看哪个部门的通知",
+        "记下工单编号"
+      ],
+      "pros": [
+        "能问到本地的情况"
+      ],
+      "cons": [
+        "外地的事、名人的事，这里答不了"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "about",
+              "is": "other"
+            },
+            "tried": "check"
+          },
+          "score": 6,
+          "because": "网上查不到，直接问"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "about",
+              "is": "me"
+            }
+          },
+          "score": -10,
+          "because": "说的是你，不用问别人"
+        },
+        {
+          "when": {
+            "tried": "ask"
+          },
+          "score": -50,
+          "because": "已经打电话问过了"
+        }
+      ]
+    },
+    {
+      "id": "withdraw",
+      "title": "撤回，再发一条更正",
+      "stage": 1,
+      "action": "message",
+      "cost": "不花钱",
+      "effort": "几分钟",
+      "wait_days": 0,
+      "laws": [
+        "netpersonal-7",
+        "netcontent-18"
+      ],
+      "draft": "correction",
+      "steps": [
+        "能撤回的撤回，删掉自己发的",
+        "在同一个群、同一个地方说明，不要只悄悄删掉",
+        "别人再转给你，把更正也发过去"
+      ],
+      "pros": [
+        "越早更正，影响越小"
+      ],
+      "cons": [
+        "承认转错了有点难为情，但比一直错下去好"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "shared",
+              "is": "yes"
+            }
+          },
+          "score": 10,
+          "because": "已经转了，查清楚就要说明"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "shared",
+              "is": "no"
+            }
+          },
+          "score": -30,
+          "because": "没有转过，用不上"
+        },
+        {
+          "when": {
+            "tried": "withdraw"
+          },
+          "score": -50,
+          "because": "已经更正过了"
+        }
+      ]
+    },
+    {
+      "id": "keep",
+      "title": "截图录屏，存好这条消息",
+      "stage": 0,
+      "action": "keep",
+      "cost": "不花钱",
+      "effort": "十几分钟",
+      "wait_days": 0,
+      "laws": [
+        "evidence-14",
+        "evidence-15"
+      ],
+      "steps": [
+        "截到账号、时间、链接和完整内容",
+        "每天截一次浏览、转发的数量",
+        "列出哪一句不对，旁边写上能证明的材料"
+      ],
+      "pros": [
+        "对方删掉以后也说得清"
+      ],
+      "cons": [
+        "别为了存证再转发到别的群"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "about",
+              "is": "me"
+            }
+          },
+          "score": 16,
+          "because": "说的是你，先存证再处理"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "about",
+              "is": "other"
+            }
+          },
+          "score": 1,
+          "because": "想举报的，先截个图"
+        },
+        {
+          "when": {
+            "tried": "keep"
+          },
+          "score": -50,
+          "because": "已经存好这条消息了"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "title": "在平台举报这条内容",
+      "stage": 3,
+      "action": "open",
+      "channel": "platform-report",
+      "cost": "不收费",
+      "effort": "几分钟",
+      "wait_days": 0,
+      "laws": [
+        "netcontent-16",
+        "netcontent-20",
+        "netcontent-21"
+      ],
+      "draft": "rumor-report",
+      "steps": [
+        "长按内容，点「举报」，选「不实信息」",
+        "写清哪一句不对，附上官方说法",
+        "记下举报编号"
+      ],
+      "pros": [
+        "平台核实以后可以删除或者加上提示"
+      ],
+      "cons": [
+        "自己没核实的，不要凭感觉举报"
+      ],
+      "fit": [
+        {
+          "when": {
+            "tried": "check"
+          },
+          "score": 5,
+          "because": "查清楚了，举报能让它少传一点"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "about",
+              "is": "me"
+            }
+          },
+          "score": 3,
+          "because": "说的是你，举报和正式通知可以一起做"
+        },
+        {
+          "when": {
+            "element_ready": "truth"
+          },
+          "score": 2,
+          "because": "有官方说法，举报更容易处理"
+        },
+        {
+          "when": {
+            "tried": "report"
+          },
+          "score": -50,
+          "because": "已经举报过了"
+        }
+      ]
+    },
+    {
+      "id": "notice",
+      "title": "正式通知平台删除",
+      "stage": 2,
+      "action": "document",
+      "channel": "platform-report",
+      "cost": "不收费",
+      "effort": "半小时",
+      "wait_days": 3,
+      "laws": [
+        "civil-1195",
+        "civil-1024",
+        "civil-1028"
+      ],
+      "draft": "platform-notice",
+      "steps": [
+        "写清哪条内容、哪一句不实、真实情况是什么",
+        "附上证明材料和你的身份信息",
+        "截下提交时间和编号，三天后去看"
+      ],
+      "pros": [
+        "平台收到有证据的通知还不处理，要对扩大的损失负责"
+      ],
+      "cons": [
+        "只是批评得难听、说的是事实的，平台一般不会删"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "about",
+              "is": "me"
+            }
+          },
+          "score": 12,
+          "because": "说的是你，可以要求平台删除"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "about",
+              "is": "other"
+            }
+          },
+          "score": -30,
+          "because": "不是说你的，用举报就行"
+        },
+        {
+          "when": {
+            "tried": "notice"
+          },
+          "score": -50,
+          "because": "已经通知过了"
+        }
+      ]
+    },
+    {
+      "id": "clarify",
+      "title": "发一条澄清",
+      "stage": 1,
+      "action": "message",
+      "cost": "不花钱",
+      "effort": "半小时",
+      "wait_days": 0,
+      "laws": [
+        "civil-1024"
+      ],
+      "draft": "clarify",
+      "steps": [
+        "只说能证明的事实，附上材料",
+        "不骂人，不公开对方的个人信息",
+        "发在大家会看到的地方，再请单位或者朋友帮忙转"
+      ],
+      "pros": [
+        "关心你的人能马上知道实情"
+      ],
+      "cons": [
+        "传得很小的，专门澄清反而让更多人看到"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "about",
+              "is": "me"
+            },
+            "element_ready": "truth"
+          },
+          "score": 7,
+          "because": "有材料能证明，说清楚最快"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "about",
+              "is": "me"
+            }
+          },
+          "score": 2,
+          "because": "先准备材料，再考虑要不要澄清"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "about",
+              "is": "other"
+            }
+          },
+          "score": -30,
+          "because": "不是说你的，用不上"
+        },
+        {
+          "when": {
+            "tried": "clarify"
+          },
+          "score": -50,
+          "because": "已经澄清过了"
+        }
+      ]
+    },
+    {
+      "id": "police",
+      "title": "传得很广又是编的，去报警",
+      "stage": 3,
+      "action": "visit",
+      "channel": "police",
+      "cost": "不收费",
+      "effort": "半天",
+      "wait_days": 7,
+      "laws": [
+        "defame-1",
+        "defame-2",
+        "defame-5",
+        "violence-2"
+      ],
+      "steps": [
+        "带上截图、浏览转发数量和能证明实情的材料",
+        "说清对你的生活、工作有什么影响",
+        "要一份回执"
+      ],
+      "pros": [
+        "能查到发布的人，严重的会追究责任"
+      ],
+      "cons": [
+        "只是一般的批评、传得不广的，警方可能不受理"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "about",
+              "is": "me"
+            }
+          },
+          "score": 4,
+          "because": "编造事实损害你的名誉，可以报警"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "about",
+              "is": "other"
+            }
+          },
+          "score": -10,
+          "because": "和你没关系的，举报就行"
+        },
+        {
+          "when": {
+            "tried": "police"
+          },
+          "score": -50,
+          "because": "已经报过警了"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "title": "交给律师工作台深度复核",
+      "stage": 2,
+      "action": "review",
+      "cost": "看你找的律师怎么收",
+      "effort": "半小时",
+      "wait_days": 0,
+      "laws": [],
+      "steps": [
+        "选好要交出去的材料，不想给的别勾",
+        "原文件、浏览数量和证明材料都带上",
+        "在电脑端核对接收设备，再点确认"
+      ],
+      "pros": [
+        "能帮着看算不算侵犯名誉，该找谁"
+      ],
+      "cons": [
+        "和你没关系的消息，不用花这个时间"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "about",
+              "is": "me"
+            }
+          },
+          "score": 3,
+          "because": "牵涉你的名誉，值得请人看看"
+        },
+        {
+          "when": {
+            "verdict_in": [
+              "clues",
+              "unclear"
+            ]
+          },
+          "score": 1,
+          "because": "手机上看不准，换电脑再查"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "about",
+              "is": "other"
+            }
+          },
+          "score": -10,
+          "because": "和你没关系，不用查这么细"
+        },
+        {
+          "when": {
+            "tried": "review"
+          },
+          "score": -50,
+          "because": "已经交给电脑复核了"
+        }
+      ]
+    }
+  ],
+  "time_limits": [],
+  "drafts": [
+    {
+      "id": "correction",
+      "title": "更正说明",
+      "form": "message",
+      "tones": {
+        "gentle": "不好意思，刚才我转的那条消息没有核实，已经撤回了。{{#truth}}查到的实际情况是：{{truth}}。{{/truth}}大家先别再转，等官方消息。",
+        "firm": "更正：我之前转发的消息不准确，请不要再转。{{#truth}}实际情况：{{truth}}。{{/truth}}已经转出去的，麻烦一起撤回。"
+      }
+    },
+    {
+      "id": "clarify",
+      "title": "澄清说明",
+      "form": "message",
+      "tones": {
+        "gentle": "最近有一条关于我的消息在传，内容不属实。{{#truth}}实际情况是：{{truth}}。{{/truth}}相关材料我已经保存，会联系平台处理。谢谢大家关心，请先不要转发。",
+        "firm": "关于网上流传的消息，说明如下：内容不属实。{{#truth}}实际情况：{{truth}}。{{/truth}}我已经保存证据，会通知平台处理。请发布和转发的人马上删除，继续散布的，我会依法要求承担责任。"
+      }
+    },
+    {
+      "id": "rumor-report",
+      "title": "不实信息举报",
+      "form": "document",
+      "tones": {
+        "firm": "举报不实信息\n\n内容链接：{{#link}}{{link}}{{/link}}{{^link}}＿＿＿＿＿＿{{/link}}\n发布账号：{{#poster}}{{poster}}{{/poster}}{{^poster}}＿＿＿＿＿＿{{/poster}}\n看到的日期：{{#found_on}}{{found_on}}{{/found_on}}{{^found_on}}＿＿＿＿＿＿{{/found_on}}\n\n这条内容说：{{#content}}{{content}}{{/content}}{{^content}}＿＿＿＿＿＿{{/content}}\n我查到的实际情况：{{#truth}}{{truth}}{{/truth}}{{^truth}}＿＿＿＿＿＿{{/truth}}，来源是＿＿＿＿＿＿。\n{{#finding}}\n画面我用手机初查过，结果：{{finding}}。这只是初查，不是司法鉴定。\n{{/finding}}\n\n请核实以后删除，或者加上提示。\n\n附：\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}"
+      }
+    },
+    {
+      "id": "platform-notice",
+      "title": "给平台的通知",
+      "form": "document",
+      "tones": {
+        "firm": "要求处理不实内容的通知\n\n通知人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿＿＿{{/me}}\n联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿{{/contact}}\n（身份证明附在后面，仅供这次投诉使用）\n\n一、要处理的内容\n链接：{{#link}}{{link}}{{/link}}{{^link}}＿＿＿＿＿＿{{/link}}\n发布账号：{{#poster}}{{poster}}{{/poster}}{{^poster}}＿＿＿＿＿＿{{/poster}}\n\n二、哪里不属实\n内容说：{{#content}}{{content}}{{/content}}{{^content}}＿＿＿＿＿＿{{/content}}\n实际情况：{{#truth}}{{truth}}{{/truth}}{{^truth}}＿＿＿＿＿＿{{/truth}}\n它说的是我，已经影响到别人对我的评价。\n{{#finding}}\n画面我用手机初查过，结果：{{finding}}。这只是初查，不是司法鉴定。\n{{/finding}}\n\n三、请你们做的事\n{{positions}}{{^positions}}＿＿＿＿＿＿{{/positions}}\n请在{{deadline_date}}以前告诉我处理结果。\n\n四、依据\n{{law_list}}{{^law_list}}＿＿＿＿＿＿{{/law_list}}\n\n五、附上的材料\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}\n\n我保证以上内容真实，愿意承担通知错误的责任。\n\n通知人（签名）：＿＿＿＿＿＿\n日期：{{today}}"
+      }
+    }
+  ],
+  "replies": [
+    {
+      "act": "DONE",
+      "meaning": "已经删除或者更正了",
+      "advice": "退出登录再看一眼，截图留好。别的平台、别的群里还有的，一样处理。"
+    },
+    {
+      "act": "AGREE",
+      "meaning": "对方答应删除",
+      "advice": "请对方在原来发的地方也说明一句，光删掉，看过的人还是会当真。"
+    },
+    {
+      "act": "PARTIAL",
+      "meaning": "只删了一部分",
+      "advice": "列出还剩哪几条、哪几句，再发一次通知。",
+      "suggest": "notice"
+    },
+    {
+      "act": "ASK_MORE",
+      "meaning": "平台要你补材料",
+      "advice": "补身份证明和能证明实情的材料，写清楚哪一句不对。身份证照片写上「仅供这次投诉使用」。",
+      "suggest": "notice"
+    },
+    {
+      "act": "DELAY",
+      "meaning": "对方说再等等",
+      "advice": "每天截一次浏览和转发的数量。超过说好的日子还没删，就再通知平台。",
+      "suggest": "notice"
+    },
+    {
+      "act": "DENY",
+      "meaning": "对方坚持说的是真的",
+      "advice": "不在评论区争。请对方拿出依据，把你的材料交给平台判断。",
+      "suggest": "notice"
+    },
+    {
+      "act": "REFUSE",
+      "meaning": "对方不肯删",
+      "advice": "直接找平台。传得很广、影响很大的，带上材料去报警或者问律师。",
+      "suggest": "police"
+    },
+    {
+      "act": "INFORM",
+      "meaning": "对方说自己也是转来的",
+      "advice": "转发的人也要删。问清是从哪里转来的，顺着找到最早发的那个账号。"
+    }
+  ],
+  "cautions": [
+    "拿不准真假的，不转、不加自己的猜测。",
+    "举报、澄清时只写能证明的事，别给对方扣帽子。",
+    "不要公开别人的住址、电话、照片去「反击」。"
+  ],
+  "prevention": [
+    "关注本地政府、公安、学校的官方账号，出事先看那里。",
+    "群里约好：没有来源的消息，先问一句「哪里看到的」。",
+    "账号不借给别人发东西，出了事可能要一起负责。"
+  ]
+}

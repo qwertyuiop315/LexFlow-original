@@ -9,25 +9,21 @@ class UnderstandingTest {
     @Test
     fun `用大白话能找到对应的法条`() {
         val search = LawSearch(PACK, LIKENESS)
-        fun top(question: String) = search.search(question).map { "${PACK.cite(it.article.id)} ${"%.2f".format(it.score)}" }
-        QUESTIONS.forEach { (question, article) ->
-            assertTrue("$question → ${top(question)}", search.search(question).any { it.article.id == article })
-        }
+        assertEquals("civil-1019", search.search("我的照片被人拿去换脸，能告吗").first().article.id)
+        assertEquals("consumer-25", search.search("网购几天之内能退").first().article.id)
+        assertTrue(search.search("明天降温吗").isEmpty())
     }
 
     @Test
     fun `新截图能对上已有的事，对不上就当新事`() {
         val matcher = MatterMatcher(LIKENESS)
-        val matter = rentStory().matter
-        val same = matcher.guess("房东李姐", listOf("在吗", "再等两天行不行"), listOf(matter))!!
-        assertEquals("都是和「房东李姐」的聊天", same.reasons.single())
-        val byContent = matcher.guess(null, listOf("押金我查了一下", "是2800块对吧"), listOf(matter))!!
-        assertEquals(listOf("都提到了 2800 元", "都在说「押金」"), byContent.reasons)
-        assertNull(matcher.guess("健身房小王", listOf("课程余额 3200 可以退"), listOf(matter)))
-        assertNull("已经了结的不再往里归", matcher.guess("房东李姐", listOf("押金"), listOf(rentStory().add(MatterEvent.Settled(Outcome.KEPT, DUE)).matter)))
-    }
-
-    private companion object {
-        val QUESTIONS = mapOf("房子正常住旧了，房东能扣押金吗" to "civil-710", "欠条上没写还款日期，什么时候能要" to "civil-675")
+        val story = faceStory(video(text = "全场 199 元两件包邮\n这款面膜我自己也在用"))
+        fun guess(sha: String?, title: String?, text: String) = matcher.guess(sha, title, text, listOf(story.matter))
+        assertEquals("就是同一个文件，之前看过", guess(SHA, null, "")!!.reasons.single())
+        assertEquals("都和「某某好物」有关", guess(null, "某某好物", "您好，请问有什么可以帮您")!!.reasons.single())
+        assertEquals(listOf("都提到了 199 元", "说的内容很接近"), guess(null, null, "这款面膜我自己也在用\n只要 199 元")!!.reasons)
+        assertNull(guess(null, "房产中介", "周末有空看房吗"))
+        story.add(MatterEvent.Settled(Outcome.SOLVED, START))
+        assertNull("已经了结的不再往里归", guess(SHA, "某某好物", ""))
     }
 }

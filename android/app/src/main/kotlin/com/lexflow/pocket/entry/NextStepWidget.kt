@@ -24,11 +24,12 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.lexflow.pocket.MainActivity
-import com.lexflow.pocket.desk.needsYou
+import com.lexflow.pocket.desk.mostUrgent
 import com.lexflow.pocket.desk.progressText
 import com.lexflow.pocket.desk.stepText
 import com.lexflow.pocket.graph
 import com.lexflow.pocket.matter.Assessment
+import com.lexflow.pocket.matter.Phase
 import com.lexflow.pocket.ui.theme.DarkPalette
 import com.lexflow.pocket.ui.theme.LightPalette
 import kotlinx.coroutines.flow.first
@@ -36,9 +37,9 @@ import kotlinx.coroutines.flow.first
 /** 桌面小组件：一张便签，写着现在最该做的一件事。 */
 class NextStepWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val open = context.graph.desk.board.first().filter { it.matter.outcome == null }
-        val first = open.firstOrNull { it.needsYou } ?: open.minByOrNull { it.matter.due ?: it.today.plusYears(1) }
-        provideContent { Note(context, first, open.size) }
+        val board = context.graph.desk.board.first()
+        val first = board.mostUrgent()
+        provideContent { Note(context, first, board.count { it.matter.phase == Phase.WORKING }) }
     }
 
     @Composable
@@ -49,11 +50,11 @@ class NextStepWidget : GlanceAppWidget() {
             GlanceModifier.fillMaxSize().background(ColorProvider(LightPalette.note, DarkPalette.note)).cornerRadius(20.dp).padding(16.dp).clickable(actionStartActivity(target)),
         ) {
             if (first == null) {
-                Text("没有等着兑现的事", style = TextStyle(ink, 16.sp, FontWeight.Bold))
+                Text("看着可疑？先查一下", style = TextStyle(ink, 16.sp, FontWeight.Bold))
                 Spacer(GlanceModifier.height(4.dp))
-                Text("谁答应了你什么，截个图留个底", style = TextStyle(ink, 13.sp))
+                Text("图片、视频、语音，在手机上就能看", style = TextStyle(ink, 13.sp))
             } else {
-                Text("${first.matter.counterpart} · ${first.matter.title} · ${first.progressText()}", style = TextStyle(ink, 12.sp), maxLines = 1)
+                Text("${first.matter.title} · ${first.progressText()}", style = TextStyle(ink, 12.sp), maxLines = 1)
                 Spacer(GlanceModifier.height(4.dp))
                 Text(first.stepText().title, style = TextStyle(ink, 17.sp, FontWeight.Bold), maxLines = 3)
                 if (count > 1) {

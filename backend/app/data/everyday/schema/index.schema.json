@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "剧本清单",
+  "description": "顺序就是手机上的默认顺序。general 是只想弄清真假、或者哪类都不像时用的那个。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["general", "playbooks"],
+  "properties": {
+    "general": { "$ref": "#/$defs/id" },
+    "playbooks": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }
+  }
+}

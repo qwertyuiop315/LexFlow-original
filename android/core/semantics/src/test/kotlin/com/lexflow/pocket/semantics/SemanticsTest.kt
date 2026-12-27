@@ -1,10 +1,8 @@
 package com.lexflow.pocket.semantics
 
-import com.lexflow.pocket.language.CueClassifier
 import com.lexflow.pocket.language.Likeness
-import com.lexflow.pocket.language.Utterance
-import com.lexflow.pocket.model.Speaker
-import com.lexflow.pocket.model.SpeechAct
+import com.lexflow.pocket.language.StanceCues
+import com.lexflow.pocket.model.Stance
 import kotlin.math.abs
 import org.junit.AfterClass
 import org.junit.Assert.assertArrayEquals
@@ -33,20 +31,20 @@ class SemanticsTest {
 
     @Test
     fun `线索认不出的说法，靠例句补上，并说出像哪一句`() {
-        val classifier = ExampleClassifier(likeness)
-        fun judge(text: String) = classifier.judge(Utterance(text, Speaker.OTHER))
-        val expected = mapOf("我可没借过你钱" to SpeechAct.DENY, "哪有这回事" to SpeechAct.DENY, "还在走审批" to SpeechAct.DELAY, "钥匙我留桌上了" to SpeechAct.INFORM)
-        expected.forEach { (text, act) ->
-            assertTrue("$text 光靠线索把握不足", CueClassifier.judge(Utterance(text, Speaker.OTHER)).confidence < 0.4f)
-            assertEquals(text, act, judge(text).act)
-            assertTrue(judge(text).reasons.single().startsWith("意思接近"))
+        val classifier = ExampleStances(likeness)
+        val expected = mapOf("你说的那个人根本不是你" to Stance.DENY, "这个我们管不了，您自己想办法" to Stance.REFUSE)
+        expected.forEach { (text, stance) ->
+            assertTrue("$text 光靠线索把握不足", StanceCues.judge(text).confidence < 0.4f)
+            val judged = classifier.judge(text)
+            assertEquals("$text → ${judged.reasons}", stance, judged.stance)
+            assertTrue(judged.reasons.single().startsWith("意思接近"))
         }
     }
 
     @Test
     fun `线索清楚时不受例句影响`() {
-        val misled = Likeness { _, example -> if (example == "在吗") 1f else 0f }
-        assertEquals(SpeechAct.PROMISE, ExampleClassifier(misled).judge(Utterance("周五前一定转给你", Speaker.OTHER)).act)
+        val misled = Likeness { _, example -> if (example == "已经删掉了，不好意思") 1f else 0f }
+        assertEquals(Stance.REFUSE, ExampleStances(misled).judge("您的投诉不予受理").stance)
     }
 
     private companion object {

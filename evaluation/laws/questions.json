@@ -1,376 +1,856 @@
 {
- "说明": "用大白话找法条的测评题。题目由开发者在看到检索结果之前写好；一半（dev）用来定参数，一半（test）只用来报告结果。relevant 为空的是无关问题，应当什么都找不到。",
+ "说明": "用大白话找法条的测评题，都是人工编写的，不是真实用户的提问。答案按条文内容定，写的时候没有看检索结果。一半（dev）用来定参数，一半（test）只用来报告结果。relevant 为空的是库里没有答案的问题，应当什么都找不到。",
  "questions": [
   {
    "id": 1,
    "split": "dev",
-   "question": "房子正常住旧了，房东能扣押金吗",
+   "question": "有人学我儿子的声音骗我转钱，这算什么罪",
    "relevant": [
-    "civil-710",
-    "civil-733",
-    "rental-10"
+    "criminal-266",
+    "aiopinion-20"
    ]
   },
   {
    "id": 2,
    "split": "test",
-   "question": "合同里没写押金能扣什么，房东说扣就扣行吗",
+   "question": "骗子把钱转走了，警察冻住的钱怎么还给我",
    "relevant": [
-    "rental-10"
+    "fundreturn-4",
+    "fundreturn-6"
    ]
   },
   {
    "id": 3,
    "split": "dev",
-   "question": "中介说押金放他那里代管可以吗",
+   "question": "被骗的钱冻结了，我在外地，能让家里人去办退钱吗",
    "relevant": [
-    "rental-25"
+    "fundreturn-5"
    ]
   },
   {
    "id": 4,
    "split": "test",
-   "question": "房东把我东西扔出去逼我搬走",
+   "question": "冻结的账户里有好多受害人的钱，怎么分",
    "relevant": [
-    "rental-12"
+    "fundreturn-8"
    ]
   },
   {
    "id": 5,
    "split": "dev",
-   "question": "没签合同，只是微信上说好的，算数吗",
+   "question": "有人用我的头像和名字开假号，平台该管吗",
    "relevant": [
-    "civil-469"
+    "account-17",
+    "account-8",
+    "civil-1019"
    ]
   },
   {
    "id": 6,
    "split": "test",
-   "question": "欠条上没写还款日期，什么时候能要",
+   "question": "假冒单位的账号，去哪里投诉，平台要多久回复",
    "relevant": [
-    "civil-675",
-    "limitation-4"
+    "account-19",
+    "netcontent-16"
    ]
   },
   {
    "id": 7,
    "split": "dev",
-   "question": "借钱的时候没说利息，现在能要利息吗",
+   "question": "我的身份证号和电话被人拿去卖，犯法吗",
    "relevant": [
-    "civil-680",
-    "lending-28"
+    "criminal-253-1"
    ]
   },
   {
    "id": 8,
    "split": "test",
-   "question": "只有转账记录没有借条，能起诉吗",
+   "question": "陌生人老给我发骚扰信息，算侵犯我什么",
    "relevant": [
-    "lending-16",
-    "lending-2"
+    "civil-1033"
    ]
   },
   {
    "id": 9,
    "split": "dev",
-   "question": "写了借条但钱一直没给我，算借到了吗",
+   "question": "有人把我的脸换到别人的视频里，没经我同意行不行",
    "relevant": [
-    "civil-679"
+    "civil-1019",
+    "aiopinion-4"
    ]
   },
   {
    "id": 10,
    "split": "test",
-   "question": "利息最高能收多少",
+   "question": "我就在自己朋友圈发过照片，别人能拿去用吗",
    "relevant": [
-    "lending-25",
-    "civil-680"
+    "civil-1018",
+    "civil-1019"
    ]
   },
   {
    "id": 11,
    "split": "dev",
-   "question": "钱借出去四年了，还能要回来吗",
+   "question": "视频里只露了侧脸，但朋友都认得出是我，算不算我的肖像",
    "relevant": [
-    "civil-188",
-    "civil-195"
+    "civil-1018"
    ]
   },
   {
    "id": 12,
    "split": "test",
-   "question": "我每个月都发微信催他，期限会重新算吗",
+   "question": "没拍我的脸，只是用了我的声音，能维权吗",
    "relevant": [
-    "civil-195",
-    "limitation-8",
-    "arbrules-27"
+    "civil-1023",
+    "aiopinion-4"
    ]
   },
   {
    "id": 13,
    "split": "dev",
-   "question": "他先还了我五百，是不是说明他认账",
+   "question": "老师上课用了我公开的照片当例子，要不要我同意",
    "relevant": [
-    "limitation-14"
+    "civil-1020"
    ]
   },
   {
    "id": 14,
    "split": "test",
-   "question": "学生兼职能按劳动合同法保护吗",
+   "question": "用我的脸做的视频还在传，能不能让法院先叫停",
    "relevant": [
-    "labor-7"
+    "civil-997",
+    "aiopinion-8",
+    "violence-15"
    ]
   },
   {
    "id": 15,
    "split": "dev",
-   "question": "小时工工资多久结一次",
+   "question": "投诉了平台，平台一直不删，它要负责吗",
    "relevant": [
-    "labor-72"
+    "civil-1195",
+    "civil-1197"
    ]
   },
   {
    "id": 16,
    "split": "test",
-   "question": "单位拖着工资不发，劳动局能让他多赔吗",
+   "question": "平台删帖通知要写哪些内容",
    "relevant": [
-    "labor-85"
+    "civil-1195"
    ]
   },
   {
    "id": 17,
    "split": "dev",
-   "question": "活干完了老板说以后再结",
+   "question": "对方跟平台说自己没侵权，视频会恢复吗",
    "relevant": [
-    "wagepay-8"
+    "civil-1196"
    ]
   },
   {
    "id": 18,
    "split": "test",
-   "question": "离职的时候工资要一次结清吗",
+   "question": "不知道发视频的人是谁，能让平台告诉我吗",
    "relevant": [
-    "wagepay-9"
+    "netpersonal-3"
    ]
   },
   {
    "id": 19,
    "split": "dev",
-   "question": "我打碎了东西，老板从工资里扣行不行",
+   "question": "AI 工具自己生成了骂我的内容，能找这个工具的公司吗",
    "relevant": [
-    "wagepay-16",
-    "wagepay-15"
+    "aiopinion-7"
    ]
   },
   {
    "id": 20,
    "split": "test",
-   "question": "拿着工资欠条能直接去法院吗",
+   "question": "我想投诉一个 AI 软件，它有义务处理吗",
    "relevant": [
-    "labordispute-15"
+    "genai-15"
    ]
   },
   {
    "id": 21,
    "split": "dev",
-   "question": "申请劳动仲裁有时间限制吗",
+   "question": "视频害得我丢了工作，损失算不清，能赔多少",
    "relevant": [
-    "arbrules-26"
+    "netpersonal-12",
+    "civil-1182"
    ]
   },
   {
    "id": 22,
    "split": "test",
-   "question": "仲裁要多久出结果",
+   "question": "请律师、做公证花的钱，能让对方出吗",
    "relevant": [
-    "arbrules-45"
+    "netpersonal-12",
+    "copyrightint-24"
    ]
   },
   {
    "id": 23,
    "split": "dev",
-   "question": "考勤记录在公司手里，我拿不到怎么办",
+   "question": "被人造黄谣，天天失眠，能要精神赔偿吗",
    "relevant": [
-    "arbrules-13"
+    "civil-1183",
+    "netpersonal-11"
    ]
   },
   {
    "id": 24,
    "split": "test",
-   "question": "公司不发工资去哪里投诉",
+   "question": "精神损害赔多少是怎么算的",
    "relevant": [
-    "supervision-13",
-    "supervision-9"
+    "mental-5"
    ]
   },
   {
    "id": 25,
    "split": "dev",
-   "question": "网上买的东西不喜欢能退吗",
+   "question": "让对方公开道歉，有没有时间限制",
    "relevant": [
-    "consumer-25"
+    "civil-995"
    ]
   },
   {
    "id": 26,
    "split": "test",
-   "question": "商家说特价商品概不退换",
+   "question": "法院判了道歉，对方就是不道歉怎么办",
    "relevant": [
-    "consumerreg-19",
-    "consumer-26",
-    "online-1"
+    "civil-1000"
    ]
   },
   {
    "id": 27,
    "split": "dev",
-   "question": "拆开试过了，还能无理由退货吗",
+   "question": "有人用 AI 做我的不雅照片到处发，会从重处罚吗",
    "relevant": [
-    "return7-9",
-    "return7-7"
+    "violence-8",
+    "aiopinion-20"
    ]
   },
   {
    "id": 28,
    "split": "test",
-   "question": "七天无理由从哪天开始算",
+   "question": "维权最多能拖几年",
    "relevant": [
-    "return7-10"
+    "civil-188"
    ]
   },
   {
    "id": 29,
    "split": "dev",
-   "question": "卖家找不到人了，平台要负责吗",
+   "question": "我一直在催对方，三年的期限会不会重新算",
    "relevant": [
-    "consumer-44",
-    "return7-24"
+    "civil-195"
    ]
   },
   {
    "id": 30,
    "split": "test",
-   "question": "客服让我加微信私下转账，结果出问题了",
+   "question": "期限的第一天算不算进去",
    "relevant": [
-    "online-5"
+    "civil-201"
    ]
   },
   {
    "id": 31,
    "split": "dev",
-   "question": "二手平台上的个人卖家坑了我",
+   "question": "人脸信息算不算个人信息",
    "relevant": [
-    "online-7"
+    "civil-1034"
    ]
   },
   {
    "id": 32,
    "split": "test",
-   "question": "商家骗人能要求赔三倍吗",
+   "question": "公司收集我的人脸，要先问过我吗",
    "relevant": [
-    "consumer-55"
+    "civil-1035"
    ]
   },
   {
    "id": 33,
    "split": "dev",
-   "question": "健身卡没用完能退多少",
+   "question": "换脸软件的公司有没有提醒用户先征得本人同意的义务",
    "relevant": [
-    "prepaid-15",
-    "prepaid-18",
-    "prepaid-19",
-    "prepaid-22"
+    "deepsynth-14"
    ]
   },
   {
    "id": 34,
    "split": "test",
-   "question": "刚办卡两天就后悔了",
+   "question": "我拍的照片没去登记，有没有著作权",
    "relevant": [
-    "prepaid-14"
+    "copyright-2",
+    "copyright-12"
    ]
   },
   {
    "id": 35,
    "split": "dev",
-   "question": "店搬到很远的地方去了，卡能退吗",
+   "question": "什么样的东西才算作品，随手拍的算吗",
    "relevant": [
-    "prepaid-13"
+    "copyright-3"
    ]
   },
   {
    "id": 36,
    "split": "test",
-   "question": "办卡打了折，退钱时却按原价扣课时费，对吗",
+   "question": "给公司画的图，著作权归谁",
    "relevant": [
-    "prepaid-18",
-    "prepaid-19"
+    "copyright-11"
    ]
   },
   {
    "id": 37,
    "split": "dev",
-   "question": "不限次数的年卡，退钱怎么算",
+   "question": "别人把我的文章用 AI 改写后发出来，算侵权吗",
    "relevant": [
-    "prepaid-22"
+    "aiopinion-12",
+    "copyright-52"
    ]
   },
   {
    "id": 38,
    "split": "test",
-   "question": "健身房关门跑路了",
+   "question": "我的视频被原样搬到别的平台，能让对方停下来吗",
    "relevant": [
-    "prepaid-23"
+    "copyright-53"
    ]
   },
   {
    "id": 39,
    "split": "dev",
-   "question": "我的卡能不能转给别人用",
+   "question": "有人把我图上的署名水印抹掉了",
    "relevant": [
-    "prepaid-11",
-    "prepaid-9"
+    "copyright-53"
    ]
   },
   {
    "id": 40,
    "split": "test",
-   "question": "商家说消费记录丢了，拿不出来",
+   "question": "别人改了我的画再发布，他有没有权利",
    "relevant": [
-    "prepaid-25"
+    "copyright-13",
+    "copyright-52"
    ]
   },
   {
    "id": 41,
    "split": "dev",
-   "question": "聊天记录能当证据吗",
+   "question": "写影评时引用几张截图，要不要付钱",
    "relevant": [
-    "evidence-14",
-    "evidence-15"
+    "copyright-24"
    ]
   },
   {
    "id": 42,
    "split": "test",
-   "question": "只剩截图，原来的手机已经换了",
+   "question": "两个人画了同一个题材，算谁抄谁",
    "relevant": [
-    "evidence-15",
-    "evidence-90"
+    "copyrightint-13"
    ]
   },
   {
    "id": 43,
    "split": "dev",
-   "question": "偷偷录的音能用吗",
+   "question": "作品被盗用，能赔多少钱",
    "relevant": [
-    "cplint-106",
-    "evidence-15",
-    "evidence-90"
+    "copyright-54",
+    "copyrightint-23"
    ]
   },
   {
    "id": 44,
+   "split": "test",
+   "question": "对方通知过还继续卖我的图，能多赔几倍吗",
+   "relevant": [
+    "civil-1185",
+    "copyright-54"
+   ]
+  },
+  {
+   "id": 45,
+   "split": "dev",
+   "question": "怎么证明画是我画的",
+   "relevant": [
+    "copyrightint-6",
+    "copyright-12"
+   ]
+  },
+  {
+   "id": 46,
+   "split": "test",
+   "question": "盗图的案子去哪个法院告",
+   "relevant": [
+    "copyrightint-3"
+   ]
+  },
+  {
+   "id": 47,
+   "split": "dev",
+   "question": "作品被搬走三年多了才发现还在用，还能告吗",
+   "relevant": [
+    "copyrightint-25"
+   ]
+  },
+  {
+   "id": 48,
+   "split": "test",
+   "question": "对方快要删掉侵权内容了，能让法院先保住证据吗",
+   "relevant": [
+    "copyright-57"
+   ]
+  },
+  {
+   "id": 49,
+   "split": "dev",
+   "question": "给平台发版权投诉要写什么材料",
+   "relevant": [
+    "netcopy-14"
+   ]
+  },
+  {
+   "id": 50,
+   "split": "test",
+   "question": "平台收到版权通知多久要删",
+   "relevant": [
+    "netcopy-15"
+   ]
+  },
+  {
+   "id": 51,
+   "split": "dev",
+   "question": "我的原创视频被人误投诉下架了，怎么恢复",
+   "relevant": [
+    "netcopy-16",
+    "civil-1196"
+   ]
+  },
+  {
+   "id": 52,
+   "split": "test",
+   "question": "对方申诉后视频又恢复了，我还能再投诉一次吗",
+   "relevant": [
+    "netcopy-17"
+   ]
+  },
+  {
+   "id": 53,
+   "split": "dev",
+   "question": "投诉错了害别人视频被删，我要赔吗",
+   "relevant": [
+    "netcopy-24",
+    "civil-1195"
+   ]
+  },
+  {
+   "id": 54,
+   "split": "test",
+   "question": "对方说有授权，要不要他拿出来",
+   "relevant": [
+    "copyright-59"
+   ]
+  },
+  {
+   "id": 55,
+   "split": "dev",
+   "question": "直播间用 AI 假冒明星卖货，我买了能赔几倍",
+   "relevant": [
+    "aiopinion-10",
+    "consumer-55"
+   ]
+  },
+  {
+   "id": 56,
+   "split": "test",
+   "question": "主播说这个商品是名人推荐的，其实没有",
+   "relevant": [
+    "livestream-34",
+    "ad-33"
+   ]
+  },
+  {
+   "id": 57,
+   "split": "dev",
+   "question": "数字人直播要不要告诉观众是假人",
+   "relevant": [
+    "livestream-37"
+   ]
+  },
+  {
+   "id": 58,
+   "split": "test",
+   "question": "广告里用明星照片，要不要本人签字同意",
+   "relevant": [
+    "ad-33"
+   ]
+  },
+  {
+   "id": 59,
+   "split": "dev",
+   "question": "保健食品说能降血压、治糖尿病，可以这样宣传吗",
+   "relevant": [
+    "ad-18",
+    "ad-17"
+   ]
+  },
+  {
+   "id": 60,
+   "split": "test",
+   "question": "普通食品广告说包治百病",
+   "relevant": [
+    "ad-17"
+   ]
+  },
+  {
+   "id": 61,
+   "split": "dev",
+   "question": "商品和视频里说的完全不一样，算虚假广告吗",
+   "relevant": [
+    "ad-28",
+    "consumer-20"
+   ]
+  },
+  {
+   "id": 62,
+   "split": "test",
+   "question": "买了假货，商家赔三倍的条件是什么",
+   "relevant": [
+    "consumer-55"
+   ]
+  },
+  {
+   "id": 63,
+   "split": "dev",
+   "question": "吃的东西不符合安全标准，能要十倍赔偿吗",
+   "relevant": [
+    "foodpunish-1"
+   ]
+  },
+  {
+   "id": 64,
+   "split": "test",
+   "question": "网上买的东西不想要了，几天内能退",
+   "relevant": [
+    "consumer-25"
+   ]
+  },
+  {
+   "id": 65,
+   "split": "dev",
+   "question": "衣服试过吊牌还在，商家说拆开了不给退",
+   "relevant": [
+    "consumerreg-19"
+   ]
+  },
+  {
+   "id": 66,
+   "split": "test",
+   "question": "网店关门了找不到老板，能找平台吗",
+   "relevant": [
+    "consumer-44"
+   ]
+  },
+  {
+   "id": 67,
+   "split": "dev",
+   "question": "直播间说自己只是帮忙卖，不是卖家，能不能找它赔",
+   "relevant": [
+    "online-12"
+   ]
+  },
+  {
+   "id": 68,
+   "split": "test",
+   "question": "直播平台拿不出主播的真实姓名怎么办",
+   "relevant": [
+    "online-14",
+    "consumerreg-14"
+   ]
+  },
+  {
+   "id": 69,
+   "split": "dev",
+   "question": "商家说假一赔十，后来不认账",
+   "relevant": [
+    "online-10"
+   ]
+  },
+  {
+   "id": 70,
+   "split": "test",
+   "question": "打 12315 投诉要准备哪些信息",
+   "relevant": [
+    "complaint-10"
+   ]
+  },
+  {
+   "id": 71,
+   "split": "dev",
+   "question": "市场监管收到投诉几天答复",
+   "relevant": [
+    "complaint-15"
+   ]
+  },
+  {
+   "id": 72,
+   "split": "test",
+   "question": "我没买过东西，能举报虚假宣传吗",
+   "relevant": [
+    "complaint-3"
+   ]
+  },
+  {
+   "id": 73,
+   "split": "dev",
+   "question": "什么情况下投诉不会被受理",
+   "relevant": [
+    "complaint-16"
+   ]
+  },
+  {
+   "id": 74,
+   "split": "test",
+   "question": "买东西被骗了，多久以内能要求撤销",
+   "relevant": [
+    "civil-152",
+    "civil-148"
+   ]
+  },
+  {
+   "id": 75,
+   "split": "dev",
+   "question": "合同撤销以后，货和钱怎么处理",
+   "relevant": [
+    "civil-157"
+   ]
+  },
+  {
+   "id": 76,
+   "split": "test",
+   "question": "平台没问我就给顾客仅退款了，合规吗",
+   "relevant": [
+    "platformrules-27"
+   ]
+  },
+  {
+   "id": 77,
+   "split": "dev",
+   "question": "平台用机器判我输，能不能要求真人审核",
+   "relevant": [
+    "platformrules-19"
+   ]
+  },
+  {
+   "id": 78,
+   "split": "test",
+   "question": "顾客拿假照片骗我赔钱，会有什么后果",
+   "relevant": [
+    "consumerreg-49",
+    "criminal-266"
+   ]
+  },
+  {
+   "id": 79,
+   "split": "dev",
+   "question": "顾客说不给钱就发帖曝光我",
+   "relevant": [
+    "defame-6"
+   ]
+  },
+  {
+   "id": 80,
+   "split": "test",
+   "question": "有人自己往外卖里放虫子再来索赔",
+   "relevant": [
+    "foodpunish-15",
+    "consumerreg-49"
+   ]
+  },
+  {
+   "id": 81,
+   "split": "dev",
+   "question": "同行在网上造谣说我的产品有毒",
+   "relevant": [
+    "netpersonal-8"
+   ]
+  },
+  {
+   "id": 82,
+   "split": "test",
+   "question": "转发了一条谣言，我要负责吗",
+   "relevant": [
+    "netpersonal-7",
+    "netcontent-21"
+   ]
+  },
+  {
+   "id": 83,
+   "split": "dev",
+   "question": "造谣的帖子被看了多少次算严重",
+   "relevant": [
+    "defame-2"
+   ]
+  },
+  {
+   "id": 84,
+   "split": "test",
+   "question": "有人编造我的事发到网上，是不是诽谤",
+   "relevant": [
+    "defame-1",
+    "violence-2",
+    "civil-1024"
+   ]
+  },
+  {
+   "id": 85,
+   "split": "dev",
+   "question": "编假的灾情消息发到网上，会被抓吗",
+   "relevant": [
+    "defame-5"
+   ]
+  },
+  {
+   "id": 86,
+   "split": "test",
+   "question": "我在网上实名举报单位的问题，算不算诽谤",
+   "relevant": [
+    "violence-10"
+   ]
+  },
+  {
+   "id": 87,
+   "split": "dev",
+   "question": "媒体把我写错了，能让它更正吗",
+   "relevant": [
+    "civil-1028"
+   ]
+  },
+  {
+   "id": 88,
+   "split": "test",
+   "question": "看到网上的假消息，可以去哪里举报",
+   "relevant": [
+    "netcontent-16",
+    "netcontent-20"
+   ]
+  },
+  {
+   "id": 89,
+   "split": "dev",
+   "question": "我用 AI 做的图，发到网上要标出来吗",
+   "relevant": [
+    "label-10",
+    "label-3"
+   ]
+  },
+  {
+   "id": 90,
+   "split": "test",
+   "question": "可以把 AI 水印去掉再发吗",
+   "relevant": [
+    "label-10",
+    "deepsynth-18"
+   ]
+  },
+  {
+   "id": 91,
+   "split": "dev",
+   "question": "AI 视频的标识应该加在什么位置",
+   "relevant": [
+    "label-4"
+   ]
+  },
+  {
+   "id": 92,
+   "split": "test",
+   "question": "照片文件里藏着的 AI 标记写了些什么",
+   "relevant": [
+    "label-5"
+   ]
+  },
+  {
+   "id": 93,
+   "split": "dev",
+   "question": "我没标，平台会不会自己给我标上「疑似 AI」",
+   "relevant": [
+    "label-6"
+   ]
+  },
+  {
+   "id": 94,
+   "split": "test",
+   "question": "能不能让 AI 软件给我一份不带标识的图",
+   "relevant": [
+    "label-9"
+   ]
+  },
+  {
+   "id": 95,
+   "split": "dev",
+   "question": "聊天记录能当证据吗",
+   "relevant": [
+    "evidence-14"
+   ]
+  },
+  {
+   "id": 96,
+   "split": "test",
+   "question": "微信聊天截图不行吗，要不要留原手机",
+   "relevant": [
+    "evidence-15"
+   ]
+  },
+  {
+   "id": 97,
+   "split": "dev",
+   "question": "法院怎么看一段视频有没有被改过",
+   "relevant": [
+    "evidence-93",
+    "aiopinion-17"
+   ]
+  },
+  {
+   "id": 98,
+   "split": "test",
+   "question": "证据在平台手里，我拿不到怎么办",
+   "relevant": [
+    "cplint-94",
+    "aiopinion-17"
+   ]
+  },
+  {
+   "id": 99,
+   "split": "dev",
+   "question": "打官司是不是谁说的谁拿证据",
+   "relevant": [
+    "cplint-90"
+   ]
+  },
+  {
+   "id": 100,
+   "split": "test",
+   "question": "网上被侵权，能在我住的地方起诉吗",
+   "relevant": [
+    "cplint-25"
+   ]
+  },
+  {
+   "id": 101,
+   "split": "dev",
+   "question": "网购的纠纷去哪里起诉",
+   "relevant": [
+    "cplint-20",
+    "netcourt-1"
+   ]
+  },
+  {
+   "id": 102,
    "split": "test",
    "question": "起诉要交多少钱",
    "relevant": [
@@ -378,7 +858,7 @@
    ]
   },
   {
-   "id": 45,
+   "id": 103,
    "split": "dev",
    "question": "官司打赢了，诉讼费谁出",
    "relevant": [
@@ -386,167 +866,104 @@
    ]
   },
   {
-   "id": 46,
+   "id": 104,
    "split": "test",
-   "question": "去法院要工资，得先交钱吗",
-   "relevant": [
-    "fees-20"
-   ]
-  },
-  {
-   "id": 47,
-   "split": "dev",
-   "question": "什么情况能申请支付令",
-   "relevant": [
-    "cplint-427",
-    "labor-30"
-   ]
-  },
-  {
-   "id": 48,
-   "split": "test",
-   "question": "对方收到支付令，说自己没钱怎么办",
-   "relevant": [
-    "cplint-436"
-   ]
-  },
-  {
-   "id": 49,
-   "split": "dev",
-   "question": "金额不大，能不能走快一点的程序",
+   "question": "几百块钱的案子能不能快点审完",
    "relevant": [
     "cpl-165",
-    "cpl-168"
+    "fees-16"
    ]
   },
   {
-   "id": 50,
-   "split": "test",
-   "question": "调解好了，对方又反悔不给",
+   "id": 105,
+   "split": "dev",
+   "question": "用 AI 写的起诉状能直接交给法院吗",
    "relevant": [
-    "cplint-460",
-    "cpl-205"
+    "aiopinion-19"
    ]
   },
   {
-   "id": 51,
-   "split": "dev",
-   "question": "租房的纠纷去哪个法院告",
-   "relevant": [
-    "cplint-28"
-   ]
-  },
-  {
-   "id": 52,
+   "id": 106,
    "split": "test",
-   "question": "网购的纠纷在哪里起诉",
-   "relevant": [
-    "cplint-20"
-   ]
+   "question": "房东不退押金怎么办",
+   "relevant": []
   },
   {
-   "id": 53,
+   "id": 107,
    "split": "dev",
-   "question": "向市场监管投诉，多久有回复",
-   "relevant": [
-    "consumerreg-46"
-   ]
+   "question": "公司拖欠工资两个月了",
+   "relevant": []
   },
   {
-   "id": 54,
+   "id": 108,
    "split": "test",
-   "question": "什么样的投诉不会受理",
-   "relevant": [
-    "complaint-16"
-   ]
+   "question": "离婚孩子判给谁",
+   "relevant": []
   },
   {
-   "id": 55,
+   "id": 109,
    "split": "dev",
-   "question": "商家宣传时答应送的东西，现在不给了",
-   "relevant": [
-    "consumerreg-12"
-   ]
+   "question": "开车追尾了保险怎么赔",
+   "relevant": []
   },
   {
-   "id": 56,
+   "id": 110,
    "split": "test",
-   "question": "合同里写着最终解释权归商家",
-   "relevant": [
-    "online-1",
-    "consumer-26"
-   ]
+   "question": "我爸去世没留遗嘱，房子怎么分",
+   "relevant": []
   },
   {
-   "id": 57,
+   "id": 111,
    "split": "dev",
-   "question": "今天天气怎么样",
+   "question": "楼上漏水把我家天花板泡了",
    "relevant": []
   },
   {
-   "id": 58,
+   "id": 112,
    "split": "test",
-   "question": "推荐一部好看的电影",
+   "question": "试用期被辞退有没有补偿",
    "relevant": []
   },
   {
-   "id": 59,
+   "id": 113,
    "split": "dev",
-   "question": "红烧肉怎么做",
+   "question": "邻居家的狗把我咬了",
    "relevant": []
   },
   {
-   "id": 60,
+   "id": 114,
    "split": "test",
-   "question": "明天早上七点叫我起床",
+   "question": "公租房怎么申请",
    "relevant": []
   },
   {
-   "id": 61,
+   "id": 115,
    "split": "dev",
-   "question": "附近哪里有地铁站",
+   "question": "借给朋友的钱不还怎么办",
    "relevant": []
   },
   {
-   "id": 62,
+   "id": 116,
    "split": "test",
-   "question": "帮我写一首关于春天的诗",
+   "question": "酒驾要吊销多久驾照",
    "relevant": []
   },
   {
-   "id": 63,
+   "id": 117,
    "split": "dev",
-   "question": "英语四级什么时候考",
+   "question": "怎么申请低保",
    "relevant": []
   },
   {
-   "id": 64,
+   "id": 118,
    "split": "test",
-   "question": "手机没电了怎么办",
+   "question": "手机拍照怎么拍得更清楚",
    "relevant": []
   },
   {
-   "id": 65,
+   "id": 119,
    "split": "dev",
-   "question": "怎么减肥最快",
-   "relevant": []
-  },
-  {
-   "id": 66,
-   "split": "test",
-   "question": "周末去哪里玩比较好",
-   "relevant": []
-  },
-  {
-   "id": 67,
-   "split": "dev",
-   "question": "猫一天要喂几次",
-   "relevant": []
-  },
-  {
-   "id": 68,
-   "split": "test",
-   "question": "这道数学题怎么解",
+   "question": "今天晚饭吃什么",
    "relevant": []
   }
  ]

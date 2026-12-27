@@ -14,14 +14,9 @@
         "additionalProperties": false,
         "required": ["id", "title", "phone", "url", "scope", "prepare", "cost", "note", "source_url"],
         "properties": {
-          "id": {
-            "enum": [
-              "12315", "12333", "12345", "12348",
-              "court-online", "labor-arbitration", "people-mediation"
-            ]
-          },
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
           "title": { "type": "string", "minLength": 4, "maxLength": 24 },
-          "phone": { "type": ["string", "null"], "pattern": "^123\\d{2}$" },
+          "phone": { "type": ["string", "null"], "pattern": "^(110|\\d{5})$" },
           "url": { "type": ["string", "null"], "pattern": "^https?://\\S+\\.cn(/\\S*)?$" },
           "scope": { "type": "string", "minLength": 10, "maxLength": 80 },
           "prepare": {

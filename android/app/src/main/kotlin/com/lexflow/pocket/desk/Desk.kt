@@ -51,5 +51,6 @@ class Desk(private val store: MatterStore, private val knowledge: KnowledgeStore
 
     private fun assess(matter: Matter) = Assessment(pack.playbookOf(matter), matter, today)
 
-    private fun KnowledgePack.playbookOf(matter: Matter): Playbook = playbook(matter.playbook) ?: checkNotNull(playbook(KnowledgePack.GENERAL))
+    /** 还没说清处境的，先按「只想弄清真假」讲。 */
+    private fun KnowledgePack.playbookOf(matter: Matter): Playbook = matter.playbook?.let(::playbook) ?: general
 }

@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">LexFlow</string>
-    <string name="capture_label">留个底</string>
-    <string name="tile_label">留个底</string>
-    <string name="watcher_label">LexFlow · 留意到账和回复</string>
+    <string name="check_label">看看是不是 AI</string>
+    <string name="tile_label">看看这个</string>
     <string name="widget_label">最该做的一件事</string>
-    <string name="widget_description">在桌面上看到谁答应的事到期了</string>
-    <string name="channel_reminders">到日子的提醒</string>
-    <string name="channel_found">截图和到账的线索</string>
-    <string name="notification_locked">有件事到日子了</string>
+    <string name="widget_description">在桌面上看到在办的事下一步该做什么</string>
+    <string name="channel_reminders">在办的事</string>
+    <string name="channel_found">新截图里值得留意的内容</string>
+    <string name="channel_sampling">正在看屏幕</string>
+    <string name="sampling_title">正在看屏幕上的内容</string>
+    <string name="sampling_text">取几秒画面和声音就停，只在手机上看</string>
+    <string name="notification_locked">有件事该看看了</string>
 </resources>

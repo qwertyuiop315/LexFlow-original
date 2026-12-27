@@ -1,0 +1,15 @@
+{
+ "cases": [
+  {
+   "id": "sample-face",
+   "title": "换脸视频案（测试样例）",
+   "issuer": "测试",
+   "published_on": "2026-01-01",
+   "url": "https://example.invalid/case",
+   "facts": "某人的脸被换进广告。",
+   "holding": "（测试样例）",
+   "result": "测试",
+   "lesson": "先固定页面，再通知平台。"
+  }
+ ]
+}

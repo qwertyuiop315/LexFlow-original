@@ -1,6 +1,6 @@
-"""日常事务知识包：条文和官网一字不差，引用不断，文稿读得通，推荐会跟着情况变。
+"""手机知识包：条文和案例跟官网一字不差，引用不断，文稿读得通，推荐会跟着情况变。
 
-全部离线运行。检查规则写在 scripts/everyday/validate.py；这里先确认知识包能通过检查，
+全部离线运行。检查规则写在 scripts/everyday/ 里；这里先确认知识包能通过检查，
 再故意改坏，确认这些检查真的拦得住。
 """
 
@@ -13,114 +13,114 @@ import json
 import re
 import shutil
 from collections.abc import Callable
-from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from scripts.everyday import build_laws, validate
-from scripts.everyday.build_laws import DATA, ExtractionError
-from scripts.everyday.validate import Pack, Situation
+from scripts.everyday import build_laws, precedents, validate
+from scripts.everyday.amendments import check_still_current
+from scripts.everyday.articles import ExtractionError, extract, full_text_articles
+from scripts.everyday.build_laws import DATA, read_snapshot
+from scripts.everyday.json_schema import SchemaError, schema_problems
+from scripts.everyday.pack import Pack
+from scripts.everyday.pages import decode, page_lines
+from scripts.everyday.ranking import Situation, rank, suggest
+from scripts.everyday.rules import STANCES, VERDICTS, openings, walk
+from scripts.everyday.templates import ALWAYS_GIVEN, TemplateError, render, sample_values
+
+QUESTIONS = Path(__file__).resolve().parents[2] / "evaluation" / "laws" / "questions.json"
 
 PACK = Pack.load()
 BOOKS = {book["id"]: book for book in PACK.playbooks}
 SOURCES = {source["id"]: source for source in PACK.sources["sources"]}
 ARTICLES = {article["id"]: article for article in PACK.laws["articles"]}
-PAGES = [page for source in SOURCES.values() for page in build_laws.pages_of(source)]
+CASES = {case["id"]: case for case in PACK.cases["cases"]}
+PAGES = {
+    page["snapshot"]: page
+    for source in [*SOURCES.values(), *CASES.values()]
+    for page in build_laws.pages_of(source)
+}
 
 each_book = pytest.mark.parametrize("book", BOOKS.values(), ids=BOOKS)
 
 
-def test_the_whole_pack_passes_every_check() -> None:
+def test_整包通过所有检查() -> None:
     assert validate.problems() == []
 
 
-# ---- 条文 ----
+# ---- 条文和案例 ----
 
 
-def test_laws_are_exactly_what_the_snapshots_say() -> None:
+def test_条文和快照里写的完全一样() -> None:
     rebuilt = build_laws.dump_json(build_laws.build(PACK.sources))
     assert (DATA / "laws.json").read_text(encoding="utf-8") == rebuilt
 
 
-@pytest.mark.parametrize("page", PAGES, ids=lambda page: page["snapshot"])
-def test_snapshot_fingerprint_and_origin(page: dict) -> None:
+@pytest.mark.parametrize("page", PAGES.values(), ids=PAGES)
+def test_快照指纹对得上而且来自官网(page: dict) -> None:
     raw = gzip.decompress((DATA / "snapshots" / page["snapshot"]).read_bytes())
-    assert hashlib.sha256(raw).hexdigest() == page["sha256"]
-    assert len(raw) == page["bytes"]
+    assert (hashlib.sha256(raw).hexdigest(), len(raw)) == (page["sha256"], page["bytes"])
     assert re.match(r"https://www\.(gov|court\.gov)\.cn/", page["url"])
 
 
+def _plain_page(page: dict) -> str:
+    """不经过抽取程序，另用最简单的办法去掉标签和空白。"""
+    text = re.sub(r"(?s)<(script|style)\b.*?</\1>|<[^>]*>", "", decode(read_snapshot(page)))
+    return "".join(html.unescape(text).split())
+
+
 @pytest.mark.parametrize("source", SOURCES.values(), ids=SOURCES)
-def test_every_paragraph_is_on_the_official_page(source: dict) -> None:
-    """不经过抽取程序，另用最简单的办法去掉标签和空白，逐段到网页里找。"""
-    page = build_laws.decode(build_laws.read_snapshot(source))
-    page = re.sub(r"(?s)<(script|style)\b.*?</\1>|<[^>]*>", "", page)
-    page = "".join(html.unescape(page).split())
+def test_每一段条文都能在官网页面上找到(source: dict) -> None:
+    page = _plain_page(source)
     for article in source["articles"]:
         for paragraph in ARTICLES[article["id"]]["text"].split("\n"):
             assert "".join(paragraph.split()) in page, article["id"]
 
 
+@pytest.mark.parametrize("case", CASES.values(), ids=CASES)
+def test_案例的裁判观点能在官网页面上找到(case: dict) -> None:
+    assert "".join(case["holding"].split()) in _plain_page(case)
+
+
 @pytest.mark.parametrize(
     ("article", "sentence"),
     [
+        ("civil-1019", "利用信息技术手段伪造等方式侵害他人的肖像权"),
+        ("civil-1023", "对自然人声音的保护，参照适用肖像权保护的有关规定"),
+        ("civil-1195", "通知应当包括构成侵权的初步证据及权利人的真实身份信息"),
         ("civil-188", "向人民法院请求保护民事权利的诉讼时效期间为三年"),
-        ("civil-195", "从中断、有关程序终结时起，诉讼时效期间重新计算"),
-        ("rental-10", "除住房租赁合同约定的情形以外，出租人无正当理由不得扣减押金"),
-        ("arbrules-26", "应当自劳动人事关系终止之日起一年内提出"),
-        ("labordispute-15", "劳动者以用人单位的工资欠条为证据直接提起诉讼"),
-        ("supervision-20", "在2年内未被劳动保障行政部门发现，也未被举报、投诉的"),
-        ("consumer-25", "消费者有权自收到商品之日起七日内退货，且无需说明理由，但下列商品除外"),
-        ("return7-10", "七日期间自消费者签收商品的次日开始起算"),
-        ("prepaid-14", "消费者自付款之日起七日内请求经营者返还预付款本金的，人民法院应予支持"),
-        ("lending-25", "超过合同成立时一年期贷款市场报价利率四倍的除外"),
-        ("cpl-165", "上年度就业人员年平均工资百分之五十以下的，适用小额诉讼的程序审理"),
-        ("fees-13", "不超过1万元的，每件交纳50元"),
-        ("fees-16", "适用简易程序审理的案件减半交纳案件受理费"),
-        ("evidence-14", "手机短信、电子邮件、即时通信、通讯群组等网络应用服务的通信信息"),
-        ("complaint-11", "还应当提供授权委托书原件以及受托人身份证明"),
         ("aiopinion-19", "在提交法庭时对使用人工智能辅助情况作出说明"),
+        ("label-3", "显式标识是指在生成合成内容或者交互场景界面中添加的"),
+        ("criminal-266", "诈骗公私财物，数额较大的"),
+        ("fundreturn-6", "公安机关冻结涉案资金后，应当主动告知被害人"),
+        ("evidence-14", "手机短信、电子邮件、即时通信、通讯群组等网络应用服务的通信信息"),
     ],
 )
-def test_key_sentences(article: str, sentence: str) -> None:
+def test_关键句子在条文里(article: str, sentence: str) -> None:
     assert sentence in ARTICLES[article]["text"]
 
 
 @pytest.mark.parametrize("article", ARTICLES.values(), ids=ARTICLES)
-def test_article_text_is_clean(article: dict) -> None:
-    """章节标题、网页页脚和修改附注都不能混进条文。"""
+def test_条文里没有混进标题和页脚(article: dict) -> None:
     text = article["text"]
     assert text[-1] in "。；："
     assert not re.search(r"责任编辑|扫一扫|分享到|&[a-z#]|<|\u3000|\u00a0", text)
     assert not re.search(r"(?m)^第[零一二三四五六七八九十百]+[编章节条]", text)
 
 
-def test_versions_are_current() -> None:
-    """后来修改过的法律，写现在的修正年份和施行日期，并说明条文为什么没有变。"""
-    procedure, contract = SOURCES["civil-procedure-law"], SOURCES["labor-contract-law"]
-    assert (procedure["number"], procedure["effective_from"]) == (
-        "主席令第十一号（2023年修正）",
-        "2024-01-01",
-    )
-    assert (contract["number"], contract["effective_from"]) == (
-        "主席令第七十三号（2012年修正）",
-        "2013-07-01",
-    )
-    for source in SOURCES.values():
-        assert bool(source.get("amendments")) == bool(source.get("note")), source["id"]
-
-
-def test_readme_matches_the_data() -> None:
-    """给人看的来源和办法清单要和数据一致，改了数据忘了改说明，这里会发现。"""
+def test_说明文件和数据一致() -> None:
+    """给人看的来源、案例和办法清单要和数据一致，改了数据忘了改说明，这里会发现。"""
     lines = (DATA / "README.md").read_text(encoding="utf-8").splitlines()
+    everything = "\n".join(lines)
     for source in SOURCES.values():
         row = next(line for line in lines if f"[{source['title']}]({source['url']})" in line)
         facts = [source["number"], source["effective_from"], f"{len(source['articles'])} 条"]
         facts += [page["url"] for page in source.get("amendments", [])]
         assert [fact for fact in facts if fact not in row] == [], source["id"]
-    everything = "\n".join(lines)
+    for case in CASES.values():
+        assert f"[{case['title']}]({case['url']})" in everything, case["id"]
     for channel in PACK.channels["channels"]:
         assert channel["source_url"] in everything, channel["id"]
     for book in PACK.playbooks:
@@ -129,48 +129,46 @@ def test_readme_matches_the_data() -> None:
 
 
 @pytest.mark.parametrize(
-    ("name", "label_in_snapshot", "label", "message"),
+    ("name", "label", "message"),
     [
-        # 2023 年的决定改过第一百三十条；2012 年的决定改过第五十七条。
-        ("civil-procedure-law", "第一百三十条", "第一百三十条", "改过这一条"),
-        ("labor-contract-law", "第五十七条", "第五十七条", "改过这一条"),
-        # 前面增加了条文，后面的条号要顺延；照抄旧条号就是引错。
-        ("civil-procedure-law", "第二百零一条", "第二百零一条", "和登记的不一样"),
+        # 2023 年的决定改过第一百三十条，前面又增加了条文，后面的条号要顺延。
+        ("civil-procedure-law", "第一百三十条", "改过这一条"),
+        ("civil-procedure-law", "第二百零一条", "和登记的不一样"),
+        # 2021 年的决定改过第二十九条。
+        ("advertising-law", "第二十九条", "改过这一条"),
     ],
 )
-def test_outdated_articles_are_refused(
-    name: str, label_in_snapshot: str, label: str, message: str
-) -> None:
-    article = {"id": "x", "label": label, "label_in_snapshot": label_in_snapshot}
+def test_过期的条文不收(name: str, label: str, message: str) -> None:
+    article = {"id": "x", "label": label, "label_in_snapshot": label}
     with pytest.raises(ExtractionError, match=message):
-        build_laws.check_still_current(SOURCES[name] | {"articles": [article]}, DATA)
+        check_still_current(SOURCES[name] | {"articles": [article]}, partial(read_snapshot))
 
 
-def test_extraction_copes_with_official_page_layout() -> None:
-    page = """<html><head><meta charset="utf-8"><title>押金办法</title></head><body>
-    <script>第一条 脚本里的字不算</script><h1>押　金　办　法</h1>
+def test_能应付官网页面的排版() -> None:
+    page = """<html><head><meta charset="utf-8"><title>标识办法</title></head><body>
+    <script>第一条 脚本里的字不算</script><h1>标　识　办　法</h1>
     <p>（2020年1月1日公布　根据2024年1月1日《决定》修订）</p>
-    <p>第一章　总　则</p><p>　　第一条　押金应当<b>按时</b>
-    退还。</p><p>按照第二条办理。</p>
-    <p>第二章　退　还</p><p>　　第二条&nbsp;有下列情形的，不退：</p><p>（一）损坏&#12289;遗失；</p>
+    <p>第一章　总　则</p><p>　　第一条　标识应当<b>清楚</b>
+    醒目。</p><p>按照第二条办理。</p>
+    <p>第二章　例　外</p><p>　　第二条&nbsp;有下列情形的，除外：</p>
+    <p>（一）损坏&#12289;遗失；</p>
     <p>第二条之外的情形，另行约定。</p><p>第三条　自 2024 年 1 月 1 日起施行。</p>
     <p>责任编辑：某某</p></body></html>"""
-    articles = build_laws.full_text_articles(build_laws.page_lines(page.encode()), "押金办法")
-    assert articles == {
-        1: "押金应当按时退还。\n按照第二条办理。",
-        2: "有下列情形的，不退：\n（一）损坏、遗失；\n第二条之外的情形，另行约定。",
+    assert full_text_articles(page_lines(page.encode()), "标识办法") == {
+        1: "标识应当清楚醒目。\n按照第二条办理。",
+        2: "有下列情形的，除外：\n（一）损坏、遗失；\n第二条之外的情形，另行约定。",
         3: "自2024年1月1日起施行。",
     }
 
 
-def test_missing_article_is_an_error_not_a_guess() -> None:
-    source = SOURCES["housing-rental"] | {"articles": [{"id": "x", "label": "第九十九条"}]}
-    with pytest.raises(ExtractionError, match="没有找到第九十九条"):
-        build_laws.extract(build_laws.read_snapshot(source), source)
+def test_找不到的条文报错不猜() -> None:
+    source = SOURCES["civil-code"] | {"articles": [{"id": "x", "label": "第九千条"}]}
+    with pytest.raises(ExtractionError, match="没有找到第九千条"):
+        extract(read_snapshot(source), source)
 
 
 @pytest.mark.parametrize("url", ["http://www.gov.cn/a.htm", "https://www.gov.cn.example.com/a"])
-def test_only_official_sites_are_fetched(url: str) -> None:
+def test_只抓官方网站(url: str) -> None:
     with pytest.raises(ExtractionError, match="只抓取官方网站"):
         build_laws.download(url)
 
@@ -184,323 +182,287 @@ def data(tmp_path: Path) -> Path:
     return Path(shutil.copytree(DATA, tmp_path / "everyday"))
 
 
-def _refetch(
-    monkeypatch: pytest.MonkeyPatch, data: Path, name: str, edit: Callable[[bytes], bytes]
-) -> bool:
-    raw = edit(build_laws.read_snapshot(SOURCES[name], data))
-    monkeypatch.setattr(build_laws, "download", lambda _url: raw)
-    monkeypatch.setattr(build_laws, "FETCH_INTERVAL_SECONDS", 0)
-    sources = build_laws.read_json(data / "sources.json")
-    return build_laws.refetch(sources, [name], write=True, data=data)
+@pytest.fixture
+def site(monkeypatch: pytest.MonkeyPatch, data: Path) -> Callable[[dict, str, str], None]:
+    """假装官网把某一页的几个字换掉了。"""
+
+    def change(page: dict, old: str, new: str) -> None:
+        raw = read_snapshot(page, data)
+        assert old.encode() in raw
+        changed = raw.replace(old.encode(), new.encode())
+        monkeypatch.setattr(build_laws, "download", lambda _url: changed)
+        monkeypatch.setattr(build_laws, "FETCH_INTERVAL_SECONDS", 0)
+
+    return change
 
 
-def test_refetch_ignores_page_code_but_records_the_new_page(
-    monkeypatch: pytest.MonkeyPatch, data: Path
-) -> None:
-    unchanged = _refetch(monkeypatch, data, "housing-rental", lambda raw: raw + b"<!-- 1 -->")
-    assert unchanged
+def test_重抓时不管页面代码只看条文(site: Callable, data: Path) -> None:
+    source = SOURCES["ai-content-labeling"]
+    site(source, "</html>", "<!-- 1 --></html>")
     sources = build_laws.read_json(data / "sources.json")
+    assert build_laws.refetch(sources, [source["id"]], write=True, data=data)
     assert sources != PACK.sources
     assert build_laws.build(sources, data)["articles"] == PACK.laws["articles"]
 
 
-def test_refetch_reports_a_changed_article(
-    monkeypatch: pytest.MonkeyPatch, data: Path, capsys: pytest.CaptureFixture[str]
+def test_重抓时条文变了会报告(
+    site: Callable, data: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    old, new = "无正当理由不得扣减押金", "不得扣减押金"
-    unchanged = _refetch(
-        monkeypatch, data, "housing-rental", lambda raw: raw.replace(old.encode(), new.encode())
-    )
-    assert not unchanged
+    site(SOURCES["ai-content-labeling"], "不得恶意删除", "不得删除")
+    sources = build_laws.read_json(data / "sources.json")
+    assert not build_laws.refetch(sources, ["ai-content-labeling"], write=False, data=data)
     assert "1 项有变化" in capsys.readouterr().out
 
 
-# ---- 期限 ----
-
-
-@each_book
-def test_when_time_limits_start_again(book: dict) -> None:
-    """只有法律写明「中断后重新计算」的才重新算；七天退货、劳动监察两年这些不会。"""
-    expected = {"limitation": ["demand", "agree", "pay_part"], "arbitration": ["demand", "agree"]}
-    for limit in book["time_limits"]:
-        assert limit["restarts_on"] == expected.get(limit["id"], []), limit["id"]
-
-
-@pytest.mark.parametrize(
-    ("limit", "length"),
-    [
-        (("wage", "arbitration", "end_date"), (1, 0, 0)),
-        (("wage", "supervision", "due_date"), (2, 0, 0)),
-        (("refund", "return-window", "received_date"), (0, 0, 7)),
-        (("refund", "complaint", "aware_date"), (3, 0, 0)),
-        (("prepaid-card", "cooling-off", "purchase_date"), (0, 0, 7)),
-        *(((name, "limitation", "due_date"), (3, 0, 0)) for name in BOOKS),
-    ],
-)
-def test_length_of_time_limits(limit: tuple[str, str, str], length: tuple[int, int, int]) -> None:
-    book, name, start = limit
-    found = next(item for item in BOOKS[book]["time_limits"] if item["id"] == name)
-    assert (found["from"], (found["years"], found["months"], found["days"])) == (start, length)
+def test_重抓时案例被改了不会更新快照(site: Callable, data: Path) -> None:
+    case = CASES["voice-grandson"]
+    site(case, "伙同他人骗取财物", "骗取财物")
+    before = (data / "snapshots" / case["snapshot"]).read_bytes()
+    cases = build_laws.read_json(data / "cases.json")
+    assert not precedents.refetch(cases, [case["id"]], write=True, data=data)
+    assert (data / "snapshots" / case["snapshot"]).read_bytes() == before
 
 
 # ---- 文稿 ----
 
 
 @each_book
-def test_drafts_read_well_with_and_without_details(book: dict) -> None:
-    values = validate.sample_values(PACK, book)
-    only_dates = {name: values[name] for name in validate.ALWAYS_GIVEN}
-    for draft in book["drafts"]:
-        for template in draft["tones"].values():
-            for given in (values, only_dates):
-                text = validate.render(template, given)
-                assert "{" not in text and "}" not in text
-                assert validate.text_problems(text) == []
-            if draft["form"] == "document":
-                # 不知道的内容留空给用户填，不能编。
-                assert "＿＿" in validate.render(template, only_dates)
-
-
-@each_book
-def test_formal_papers_disclose_ai_help(book: dict) -> None:
-    """交给法院和仲裁委的材料：文书末尾有说明，办理步骤里也要提醒先核对。"""
+def test_交给法院的材料说明用了人工智能(book: dict) -> None:
+    """文书末尾有说明，办理步骤里也要提醒先核对。"""
     for option in book["options"]:
         if option["stage"] < 5:
             continue
         draft = next(draft for draft in book["drafts"] if draft["id"] == option["draft"])
         assert "使用了人工智能辅助起草，本人已经逐项核对" in draft["tones"]["firm"]
         assert any("人工智能" in step and "逐项核对" in step for step in option["steps"])
-        if option["channel"] == "court-online":
-            assert "aiopinion-19" in option["laws"]
+        assert "aiopinion-19" in option["laws"]
+
+
+@each_book
+def test_不知道的内容留空给用户填(book: dict) -> None:
+    values = sample_values(PACK, book)
+    for draft in book["drafts"]:
+        if draft["form"] == "document":
+            text = render(draft["tones"]["firm"], {name: values[name] for name in ALWAYS_GIVEN})
+            assert "＿＿" in text, draft["id"]
+
+
+def test_模板的三种写法() -> None:
+    template = "{{#who}}{{who}}，{{/who}}{{^amount}}钱{{/amount}}{{amount}}还没到"
+    assert render(template, {"who": "老周", "amount": "80 元"}) == "老周，80 元还没到"
+    assert render(template, {"who": " "}) == "钱还没到"
+    for broken in ("{{#who}}你好", "你好{{/who}}"):
+        with pytest.raises(TemplateError):
+            render(broken, {})
+
+
+# ---- 猜处境 ----
 
 
 @pytest.mark.parametrize(
-    ("book", "option", "law", "words"),
+    ("text", "media", "ploys", "first"),
     [
-        ("refund", "complaint-12315", "complaint-11", "授权委托书原件"),
-        ("prepaid-card", "complaint-12315", "complaint-11", "授权委托书原件"),
-        ("wage", "labor-complaint", "supervisionrules-13", "由你本人交"),
+        ("妈，我换号码了，急用钱，你先转账给我", "text", {"money", "hurry"}, "impostor"),
+        ("我是客服，请打开共享屏幕，把验证码告诉我", "audio", {"secret"}, "impostor"),
+        ("他们用我的脸做了换脸视频", "video", set(), "likeness"),
+        ("我画的图被盗图了，还改了背景", "image", set(), "work"),
+        ("直播间里专家推荐的保健品，说能降血压", "video", {"endorsement"}, "goods"),
+        ("买家发来坏果照片，要求仅退款", "image", set(), "merchant"),
+        ("网传明天全城停水，大家快扩散", "text", {"hurry"}, "rumor"),
+        ("我做的视频是用数字人生成的，要不要标", "video", set(), "publish"),
+        ("今天天气不错", "text", set(), "general"),
     ],
 )
-def test_helpers_cannot_complain_for_the_user(book: str, option: str, law: str, words: str) -> None:
-    found = next(item for item in BOOKS[book]["options"] if item["id"] == option)
-    assert law in found["laws"]
-    assert any(words in step for step in found["steps"])
-
-
-def test_template_sections() -> None:
-    template = "{{#other}}{{other}}，{{/other}}{{^amount}}钱{{/amount}}{{amount}}还没到"
-    assert validate.render(template, {"other": "老周", "amount": "80 元"}) == "老周，80 元还没到"
-    assert validate.render(template, {"other": " "}) == "钱还没到"
-    for broken in ("{{#other}}你好", "你好{{/other}}"):
-        with pytest.raises(validate.TemplateError):
-            validate.render(broken, {})
-
-
-# ---- 认出是哪类事 ----
-
-
-@pytest.mark.parametrize(
-    ("said", "playbook"),
-    [
-        ("押金我下周一退你", "rent-deposit"),
-        ("这个月兼职的工资二十号发", "wage"),
-        ("退货收到了，三天内给你退款", "refund"),
-        ("健身房要搬迁，年卡给你退费", "prepaid-card"),
-        ("借你的钱月底还清", "loan"),
-        ("周末把相机带给你", "other"),
-        ("明天见", "other"),
-    ],
-)
-def test_suggested_playbook(said: str, playbook: str) -> None:
-    assert validate.suggest(PACK.playbooks, said) == playbook
+def test_像哪类处境就把哪类排前面(text: str, media: str, ploys: set[str], first: str) -> None:
+    assert suggest(PACK.playbooks, "general", text, media, frozenset(ploys))[0] == first
 
 
 # ---- 推荐 ----
 
-FIRST_CHOICES = {
-    # 依次是：刚到期、被拖了两次、被拒绝、联系不上、证据不足、金额很小、期限快到
-    "rent-deposit": "remind written-notice mediation call confirm-facts settle small-claims",
-    "wage": "remind written-notice labor-complaint call confirm-facts mediation arbitration",
-    "refund": "remind written-notice complaint-12315 platform confirm-facts settle small-claims",
-    "prepaid-card": "remind written-notice complaint-12315 call confirm-balance settle small-claims",
-    "loan": "remind written-notice mediation call confirm-debt repay-plan small-claims",
-    "other": "remind written-notice legal-advice call confirm-facts settle mediation",
-}
-
-
-@each_book
-def test_first_choice_follows_the_situation(book: dict) -> None:
-    ranked = {name: validate.rank(book, now)[0] for name, now in validate.TYPICAL.items()}
-    chosen = [best.option["id"] for best in ranked.values()]
-    assert chosen == FIRST_CHOICES[book["id"]].split()
-    assert len(set(chosen)) == len(chosen)
-    for name, best in ranked.items():
-        assert best.score > 0 and any(rule["score"] > 0 for rule in best.reasons), name
-
-
-def follow_advice(
-    book: dict, reply: str | None, answers: dict[str, str] | None = None
-) -> list[dict]:
-    """每次都照首选办法做，对方每次都是同一种反应（None 是一直不回），直到没有新办法。"""
-    now = Situation(overdue_days=1, evidence_ready=0.8, amount=2800, answers=answers or {})
-    done = []
-    for _ in range(20):
-        best = validate.rank(book, now)[0]
-        if best.score <= 0:
-            return done
-        done.append(best.option)
-        waited = best.option["wait_days"]
-        # 打电话咨询没有联系对方，对方没回复的天数接着算。
-        contacted = best.option["channel"] is None
-        now = replace(
-            now,
-            tried=now.tried | {best.option["id"]},
-            # 对方又答应了新日子的，从新日子重新算过期几天。
-            overdue_days=1 if reply == "PROMISE" else now.overdue_days + waited,
-            replies=now.replies + ((reply,) if reply else ()),
-            silent_days=None if reply else waited + (0 if contacted else now.silent_days or 0),
-        )
-    raise AssertionError(f"{book['id']} 一直在绕圈：{[option['id'] for option in done]}")
-
-
-@each_book
-@pytest.mark.parametrize("reply", ["DELAY", "REFUSE", "PARTIAL", "DENY", "ADMIT", "PROMISE", None])
-def test_advice_moves_forward_until_someone_can_decide(book: dict, reply: str | None) -> None:
-    done = [option["id"] for option in follow_advice(book, reply)]
-    # 第一次总是客气地提醒；提醒最多两次，别的办法不会重复推荐。
-    assert done[0] == "remind" and done.count("remind") <= 2
-    assert len(done) - done.count("remind") == len(set(done) - {"remind"})
-    # 一直谈不拢，最后要走到能给出结果的地方；帮忙这类事走到调解为止。
-    assert ("mediation" if book["id"] == "other" else "small-claims") in done
-
 
 @pytest.mark.parametrize(
-    ("book", "answers", "never"),
+    ("book", "now", "first"),
     [
-        ("wage", {"employer": "person"}, {"labor-complaint", "arbitration"}),
-        ("wage", {"iou": "yes"}, {"arbitration"}),
-        ("refund", {"seller": "person"}, {"complaint-12315"}),
-        ("loan", {"mutual": "some"}, {"payment-order"}),
-        ("other", {"stake": "favor"}, {"legal-advice", "mediation"}),
+        ("impostor", {"answers": {"paid": "no"}}, "stop"),
+        ("impostor", {"answers": {"paid": "yes"}}, "police"),
+        ("impostor", {"answers": {"paid": "yes"}, "tried": {"police"}}, "bank"),
+        ("impostor", {"answers": {"paid": "info"}}, "lock"),
+        ("likeness", {"answers": {"kind": "other"}}, "keep"),
+        ("likeness", {"answers": {"kind": "sexual"}, "tried": {"keep"}}, "police"),
+        ("likeness", {"answers": {"kind": "ad"}, "tried": {"keep", "platform"}}, "market"),
+        ("work", {"answers": {"how": "changed"}}, "keep"),
+        ("work", {"answers": {"how": "changed"}, "tried": {"keep", "compare"}}, "platform"),
+        ("work", {"answers": {"how": "style"}, "tried": {"keep", "compare"}}, "legal-aid"),
+        ("goods", {"answers": {"bought": "no"}}, "pause"),
+        ("goods", {"answers": {"bought": "yes"}, "tried": {"keep"}}, "refund"),
+        ("goods", {"answers": {"bought": "yes", "harm": "yes"}}, "doctor"),
+        ("goods", {"answers": {"bought": "yes", "seller": "no"}, "tried": {"keep"}}, "platform"),
+        ("merchant", {"answers": {"status": "asking"}, "tried": {"keep", "check"}}, "ask"),
+        ("merchant", {"answers": {"status": "refunded"}}, "appeal"),
+        ("merchant", {"answers": {"threat": "money"}, "tried": {"keep", "check"}}, "police"),
+        ("rumor", {"answers": {"about": "other"}}, "check"),
+        ("rumor", {"answers": {"shared": "yes"}, "tried": {"check"}}, "withdraw"),
+        ("rumor", {"answers": {"about": "me"}, "tried": {"keep"}}, "notice"),
+        ("publish", {"answers": {"person": "none"}}, "add-label"),
+        ("publish", {"answers": {"person": "other"}}, "consent"),
+        ("publish", {"answers": {"complaint": "yes"}}, "take-down"),
     ],
 )
-def test_answers_rule_out_options_that_do_not_apply(
-    book: str, answers: dict[str, str], never: set[str]
-) -> None:
-    for reply in ("DELAY", "REFUSE", "DENY", "ADMIT", None):
-        done = {option["id"] for option in follow_advice(BOOKS[book], reply, answers)}
-        assert not done & never, reply
+def test_首选办法跟着情况变(book: str, now: dict[str, Any], first: str) -> None:
+    now["tried"] = frozenset(now.get("tried", ()))
+    for verdict in ("clues", "nothing", "unclear", "captured"):
+        best = rank(BOOKS[book], Situation(verdict=verdict, **now))[0]
+        assert best.option["id"] == first, verdict
 
 
+@pytest.mark.parametrize("verdict", VERDICTS)
+@pytest.mark.parametrize("paid", ["yes", "no", "info"])
+def test_有人冒充时鉴别结果不影响先止损(verdict: str, paid: str) -> None:
+    """没看出痕迹、有拍摄凭证，都不能让人放松：第一步和写明是 AI 时一样。"""
+    first = rank(BOOKS["impostor"], Situation(verdict=verdict, answers={"paid": paid}))[0]
+    assert first.option["id"] == {"yes": "police", "no": "stop", "info": "lock"}[paid]
+
+
+def test_商家发给顾客的消息不提造假() -> None:
+    """只有线索时不能指责顾客，发出去的话里连 AI 都不要提。"""
+    drafts = [draft for draft in BOOKS["merchant"]["drafts"] if draft["form"] == "message"]
+    assert drafts
+    for draft in drafts:
+        for text in draft["tones"].values():
+            assert not re.search("AI|人工智能|造假|假图|骗", text), draft["id"]
+
+
+@each_book
+@pytest.mark.parametrize("reply", [None, *STANCES])
+def test_照着办不会绕圈(book: dict, reply: str | None) -> None:
+    for start in openings(book):
+        done = walk(book, start, reply)
+        assert done and len(done) == len(set(done))
+
+
+@pytest.mark.parametrize("reply", ["REFUSE", "DENY"])
 @pytest.mark.parametrize(
-    ("book", "change", "first"),
+    ("book", "answers"),
     [
-        # 对方是公司或中介的，主管部门管得着。
-        ("rent-deposit", {"replies": ("REFUSE",), "answers": {"landlord": "company"}}, "housing-complaint"),
-        ("rent-deposit", {"replies": ("PARTIAL",)}, "ask-breakdown"),
-        # 七天快到了，先在平台上提交；退卡的要先留下书面要求。
-        ("refund", {"overdue_days": 1, "days_to_limit": {"return-window": 2}}, "platform"),
-        ("prepaid-card", {"overdue_days": 1, "days_to_limit": {"cooling-off": 2}}, "written-notice"),
-        # 对方认账，趁现在把怎么还写下来。
-        ("loan", {"replies": ("ADMIT",)}, "repay-plan"),
-        ("loan", {"replies": ("ADMIT",), "tried": frozenset({"remind", "repay-plan", "written-notice"})}, "payment-order"),
-        # 期限已经过了的，不能再说「快到了」。
-        ("loan", {"replies": ("REFUSE",), "days_to_limit": {"limitation": -5}}, "mediation"),
-        # 对方又给了新日子，还没到，不升级。
-        ("rent-deposit", {"overdue_days": -2, "replies": ("DELAY", "PROMISE")}, "remind"),
+        ("likeness", {"kind": "other", "who": "real"}),
+        ("work", {"how": "copied", "who": "real"}),
+        ("goods", {"bought": "yes", "seller": "yes"}),
     ],
-)  # fmt: skip
-def test_first_choice_in_special_situations(book: str, change: dict[str, Any], first: str) -> None:
-    now = replace(validate.USUAL, **change)
-    assert validate.rank(BOOKS[book], now)[0].option["id"] == first
+)
+def test_对方不认或者拒绝以后最后能走到法院(book: str, answers: dict[str, str], reply: str) -> None:
+    start = Situation(verdict="nothing", answers=answers, evidence_ready=0.8)
+    assert "sue" in walk(BOOKS[book], start, reply)
 
 
-def test_unknown_details_never_count() -> None:
-    """不知道的事不拿来当理由：什么都不知道时，只有「证据齐了」「还没试过」这类条件成立。"""
-    known = {"evidence_ready_gte", "evidence_ready_lt", "tried", "not_tried"}
-    for book in PACK.playbooks:
-        for best in validate.rank(book, Situation()):
-            for rule in best.reasons:
-                assert set(rule["when"]) <= known, (book["id"], best.option["id"], rule)
+@each_book
+def test_不知道的事不拿来当理由(book: dict) -> None:
+    known = {"evidence_ready_gte", "evidence_ready_lt", "element_ready"}
+    known |= {"tried", "not_tried", "fact_missing"}
+    for best in rank(book, Situation()):
+        for rule in best.reasons:
+            assert set(rule["when"]) <= known, (best.option["id"], rule)
+
+
+# ---- 找法条的测评题 ----
+
+
+def test_测评题的答案都在库里而且两半都有() -> None:
+    questions = json.loads(QUESTIONS.read_text(encoding="utf-8"))["questions"]
+    assert {article for item in questions for article in item["relevant"]} <= set(ARTICLES)
+    assert len({item["question"] for item in questions}) == len(questions)
+    for split in ("dev", "test"):
+        part = [item for item in questions if item["split"] == split]
+        assert sum(bool(item["relevant"]) for item in part) >= 40
+        assert sum(not item["relevant"] for item in part) >= 5
 
 
 # ---- 故意改坏，检查要能发现 ----
 
 
-def _edit(path: Path, change: Callable[[dict], None]) -> None:
+def _firm(text: str) -> Callable[[dict], None]:
+    """把第一份短消息换成 [text]。"""
+
+    def change(book: dict) -> None:
+        draft = next(draft for draft in book["drafts"] if draft["form"] == "message")
+        draft["tones"]["firm"] = text
+
+    return change
+
+
+def _caution(text: str) -> Callable[[dict], None]:
+    return lambda book: book["cautions"].append(text)
+
+
+BROKEN: list[tuple[str, Callable[[dict], Any], str]] = [
+    ("laws", lambda d: d["articles"][0].update(text="诉讼时效期间为五年，谁也不能例外。"), "和用快照重新生成的不一致"),
+    ("sources", lambda d: d["sources"][0].update(sha256="0" * 64), "指纹对不上"),
+    ("sources", lambda d: d["sources"][0].update(kind="传说"), "只能是"),
+    ("channels", lambda d: d["channels"][0].update(phone="一二三"), "写法不符合"),
+    ("cases", lambda d: d["cases"][0].update(holding="法院认为，用别人的脸不用经过同意。" * 2), "一字不差"),
+    ("cases", lambda d: d["cases"][0].update(result="有期徒刑九十年，罚金 999 万元。"), "找不到"),
+    ("cases", lambda d: d["cases"][0].update(published_on="2020-01-01"), "发布日期"),
+    ("index", lambda d: d.update(general="nowhere"), "general 要指向一个存在的剧本"),
+    # 引用
+    ("impostor", lambda d: d["options"][0].update(channel="hotline"), "引用了不存在的 hotline"),
+    ("impostor", lambda d: d["options"][0]["laws"].append("civil-9999"), "不存在的 civil-9999"),
+    ("impostor", lambda d: d["options"][0].update(draft="poem"), "引用了不存在的 poem"),
+    ("impostor", lambda d: d["positions"][0]["requires"].append("luck"), "不存在的 luck"),
+    ("impostor", lambda d: d["cases"].append("moon-landing"), "不存在的 moon-landing"),
+    ("impostor", lambda d: d.update(mood="angry"), "多了没有约定的 mood"),
+    # 该说的都说到
+    ("impostor", lambda d: d["replies"].pop(0), "没有说对方 DONE 时怎么办"),
+    ("impostor", lambda d: d["roles"][0]["verdicts"].append("clues"), "clues 出现了不止一次"),
+    ("likeness", lambda d: d["roles"].pop(), "没有说「unclear」起什么作用"),
+    ("likeness", lambda d: d["roles"][3].update(text="没看出 AI 痕迹，说明这份内容是真的，你可以放心相信它，也可以放心转发给别人。"), "不等于是真的"),
+    ("likeness", lambda d: d["elements"].pop(3), "没有放鉴别结果的格子"),
+    # 打分规则和期限
+    ("likeness", lambda d: d["options"][0]["fit"][0].update(when={"mood_gte": 3}), "没有约定的 mood_gte"),
+    ("likeness", lambda d: d["options"][0]["fit"][0].update(when={"tried": "magic"}), "没有 magic 这个办法"),
+    ("likeness", lambda d: d["options"][0]["fit"][0].update(when={"answer": {"question": "kind", "is": "cat"}}), "没有 cat 这个选项"),
+    ("likeness", lambda d: d["options"][0]["fit"].pop(), "没有写办过以后减 50 分"),
+    ("likeness", lambda d: d["time_limits"][0].pop("restarts_on"), "重新起算和依据的条文要一起写"),
+    ("likeness", lambda d: d["time_limits"][0].update({"from": "claim"}), "没有 claim 这个日期"),
+    # 文稿
+    ("likeness", _firm("{{nickname}}，那条内容用了我的脸，请今天就删掉"), "没有约定的变量"),
+    ("likeness", _firm("{{#link}}那条内容用了我的脸，请今天就把它删掉"), "段落没有结束"),
+    ("likeness", _firm("在吗，{{link}}，那条内容用了我的脸，请今天就删掉"), "没写干净"),
+    ("likeness", _firm("你发的内容{{#link}} {{link}}{{/link}}用了我的脸，请今天就删掉"), "里侧多了空格"),
+    ("likeness", _firm("你发的内容用了我的脸，今天不删，否则我把你挂到网上曝光你"), "像在威胁"),
+    ("likeness", _firm("你发的内容用了我的脸，它明显是 AI 合成的，请今天就删掉"), "把线索说成了定论"),
+    ("likeness", _firm("那条内容用了我的脸，{{#finding}}{{finding}}，{{/finding}}请今天就删掉"), "没有说明只是手机初查"),
+    # 措辞
+    ("likeness", _caution("他要是不删，先把页面和链接记录都存好"), "写「对方」"),
+    ("likeness", _caution("对方说“再等等”的时候，问清楚等到哪一天"), "引号写「」"),
+    ("likeness", _caution("有事打 13800138000 找我帮忙处理这件事"), "像是手机号"),
+    ("likeness", _caution("有问题可以打 12366 去问一问怎么处理"), "渠道里没有 12366"),
+    ("likeness", _caution("照这样做，这笔赔偿一定能要回来的"), "说得太满"),
+    ("likeness", _caution("举证责任在你这边，要把证据准备好"), "没解释的行话"),
+    ("likeness", _caution("看看民法典第七百条是怎么规定的再说"), "不要手写条号"),
+    ("likeness", _caution("房东不退押金的，先把聊天记录存好"), "是旧方向的内容"),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize(("file", "change", "message"), BROKEN)
+def test_写错了会被查出来(
+    data: Path, file: str, change: Callable[[dict], None], message: str
+) -> None:
+    paths = (data / f"{file}.json", data / "playbooks" / f"{file}.json")
+    path = next(path for path in paths if path.exists())
     content = json.loads(path.read_text(encoding="utf-8"))
     change(content)
     path.write_text(json.dumps(content, ensure_ascii=False), encoding="utf-8")
-
-
-def _limit(book: dict, name: str) -> dict:
-    return next(limit for limit in book["time_limits"] if limit["id"] == name)
-
-
-@pytest.mark.parametrize(
-    ("file", "change", "message"),
-    [
-        ("laws", lambda d: d["articles"][0].update(text="诉讼时效期间为五年，谁也不能例外。"), "和用快照重新生成的不一致"),
-        ("sources", lambda d: d["sources"][0].update(sha256="0" * 64), "指纹对不上"),
-        ("sources", lambda d: d["sources"][0].update(kind="传说"), "只能是"),
-        ("channels", lambda d: d["channels"][0].update(phone="一二三"), "写法不符合"),
-        ("wage", lambda d: d["options"][0].update(channel="hotline"), "引用了不存在的 hotline"),
-        ("wage", lambda d: d["options"][0]["laws"].append("civil-9999"), "不存在的 civil-9999"),
-        ("wage", lambda d: d["options"][0].update(draft="poem"), "引用了不存在的 poem"),
-        ("wage", lambda d: d["positions"][0]["requires"].append("luck"), "不存在的 luck"),
-        ("wage", lambda d: d["replies"].pop(0), "没有说对方 PROMISE 时怎么办"),
-        ("wage", lambda d: d["elements"][0].update(weight=9), "不能大于 3"),
-        ("wage", lambda d: d.update(mood="angry"), "多了没有约定的 mood"),
-        ("wage", lambda d: d["elements"][0]["evidence"][0].update(holds_promise=True), "正好写明一格"),
-        # 重新起算：必须写，只能是约定的三种，还要有条文依据
-        ("wage", lambda d: _limit(d, "supervision").pop("restarts_on"), "缺少 restarts_on"),
-        ("wage", lambda d: _limit(d, "limitation").update(restarts_on=["cry"]), "只能是"),
-        ("wage", lambda d: _limit(d, "supervision").update(restarts_on=["demand"]), "没有引用"),
-        ("wage", lambda d: _limit(d, "limitation").update(restarts_on=[]), "不能写成空的"),
-        # 打分规则
-        ("loan", lambda d: d["options"][0]["fit"][0].update(when={"mood_gte": 3}), "没有约定的 mood_gte"),
-        ("loan", lambda d: d["options"][0]["fit"][0].update(when={"tried": "magic"}), "没有 magic 这个办法"),
-        ("loan", lambda d: d["options"][0]["fit"][0].update(score=99), "不能大于"),
-        ("loan", lambda d: d["options"][0].update(fit=d["options"][0]["fit"][:3]), "合适和不合适"),
-        # 文稿
-        ("loan", lambda d: d["drafts"][0]["tones"].update(firm="{{nickname}}，之前借的钱麻烦这两天转给我"), "没有约定的变量"),
-        ("loan", lambda d: d["drafts"][0]["tones"].update(firm="{{#other}}之前借的钱麻烦这两天转给我"), "段落没有结束"),
-        ("loan", lambda d: d["drafts"][0]["tones"].update(firm="在吗，{{other}}，之前借的钱麻烦这两天转给我"), "没写干净"),
-        ("loan", lambda d: d["drafts"][0]["tones"].update(firm="之前借给你的{{#amount}} {{amount}}{{/amount}}麻烦这两天转给我"), "里侧多了空格"),
-        ("loan", lambda d: d["drafts"][0]["tones"].update(firm="{{other}}今天再不还钱，我就去你家堵门，你看着办"), "像在威胁"),
-        # 地点：文书里写到了才要说明是什么地方
-        ("wage", lambda d: d.update(place=None), "两边要对上"),
-        ("loan", lambda d: d.update(place="还钱的地方"), "两边要对上"),
-        # 措辞
-        ("wage", lambda d: d["cautions"].append("他要是不给，先把考勤和聊天记录存好"), "写「对方」"),
-        ("wage", lambda d: d["cautions"].append("对方说“再等等”的时候，问清楚等到哪一天"), "引号写「」"),
-        ("rent-deposit", lambda d: d["cautions"].append("有事打 13800138000 找我帮忙"), "像是手机号"),
-        ("rent-deposit", lambda d: d["cautions"].append("有问题可以打 12366 去问一问"), "渠道里没有 12366"),
-        ("rent-deposit", lambda d: d["cautions"].append("照这样做，押金一定能要回来的"), "说得太满"),
-        ("rent-deposit", lambda d: d["cautions"].append("举证责任在你，要把证据准备好"), "没解释的行话"),
-        ("rent-deposit", lambda d: d["cautions"].append("看看民法典第七百条是怎么规定的"), "不要手写条号"),
-        # 例句要能靠关键词认出是哪类事
-        ("other", lambda d: d["promise_examples"].append("押金明天退给你"), "会被认成 rent-deposit"),
-    ],
-)  # fmt: skip
-def test_mistakes_are_caught(
-    data: Path, file: str, change: Callable[[dict], None], message: str
-) -> None:
-    path = data / f"{file}.json"
-    _edit(path if path.exists() else data / "playbooks" / f"{file}.json", change)
     assert any(message in problem for problem in validate.problems(data))
 
 
-def test_stray_and_edited_snapshots_are_caught(data: Path) -> None:
+def test_多出来的和改过的快照会被查出来(data: Path) -> None:
     (data / "snapshots" / "blog.html.gz").write_bytes(b"")
     assert "snapshots/blog.html.gz：清单和目录对不上" in validate.problems(data)
-    page = data / "snapshots" / SOURCES["housing-rental"]["snapshot"]
+    page = data / "snapshots" / SOURCES["civil-code"]["snapshot"]
     page.write_bytes(gzip.compress(gzip.decompress(page.read_bytes()) + b" "))
     assert any("指纹对不上" in problem for problem in validate.problems(data))
 
 
-def test_schema_with_unsupported_keyword_is_refused() -> None:
-    """自己写的校验只认一部分关键字；遇到不认识的要报错，不能当作通过。"""
-    with pytest.raises(validate.SchemaError):
-        validate.schema_problems("a", {"format": "uri"}, "x")
+def test_约定里有不认识的关键字要报错() -> None:
+    """自己写的校验只认一部分关键字；遇到不认识的不能当作通过。"""
+    with pytest.raises(SchemaError):
+        schema_problems("a", {"format": "uri"}, "x")

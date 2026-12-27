@@ -1,21 +1,17 @@
 package com.lexflow.pocket.matter
 
+import com.lexflow.pocket.knowledge.FindingRole
+import com.lexflow.pocket.knowledge.Nature
 import com.lexflow.pocket.knowledge.Playbook
 import com.lexflow.pocket.knowledge.Question
 import com.lexflow.pocket.knowledge.ReplyGuide
-import com.lexflow.pocket.model.Certainty
 import com.lexflow.pocket.model.Day
+import com.lexflow.pocket.model.Verdict
 
 /** 现在最该做的一件事。首页卡片、通知和小组件显示的都是它。 */
 sealed interface NextStep {
-    /** 等到约定那天。 */
-    data class WaitForDue(val due: Day) : NextStep
-
-    /** 对方没说哪天，先要一个准日子。 */
-    data object AskForDate : NextStep
-
-    /** 到期了，问用户兑现了没有。 */
-    data class AskOutcome(val due: Day) : NextStep
+    /** 结果看过了，还没说这件事和自己有什么关系。 */
+    data object ChooseSituation : NextStep
 
     /** 对方有了新回复，先看怎么应对。 */
     data class AnswerReply(val reply: Reply, val guide: ReplyGuide?) : NextStep
@@ -49,46 +45,48 @@ class Assessment(val playbook: Playbook, val matter: Matter, val today: Day) {
     val best: RankedOption? get() = ranked.firstOrNull()?.takeIf { it.score > 0 }
     val next: NextStep by lazy(::decide)
 
+    /** 法律上怎么看，只留和现在情况对得上的。 */
+    val nature: List<Nature> get() = playbook.nature.filter { it.`when`?.holds(situation) ?: true }
+
+    /** 鉴别结果在这件事里起什么作用。没有鉴别过的（比如只有聊天记录）按没法判断算。 */
+    val role: FindingRole? get() = playbook.role(matter.finding?.verdict ?: Verdict.UNCLEAR)
+
     /** 有份要紧的材料以后可能拿不到了，提醒用户趁早存下。它不挡着「下一步」。 */
     val saveSoon: Gap?
         get() {
-            if (matter.outcome != null) return null
+            if (matter.phase != Phase.WORKING) return null
             return board.gaps.firstOrNull { it.slot.perishable != null && it.element.weight >= 2 && (it.element.id to it.slot.id) !in matter.skipped }
         }
 
     /** 还没回答、又会改变办法排序的问题。 */
     val openQuestions: List<Question> get() = playbook.questions.filter { it.id !in matter.answers }
 
-    private fun decide(): NextStep {
-        val due = matter.due
-        val urgent = deadlines.firstOrNull { !it.met && it.daysLeft in 0..URGENT_DAYS }
-        return when (matter.phase(today)) {
+    private fun decide(): NextStep =
+        when (matter.phase) {
+            Phase.LOOKED -> NextStep.ChooseSituation
             Phase.CLOSED -> NextStep.Nothing
-            Phase.NO_DATE -> NextStep.AskForDate
-            Phase.WAITING -> NextStep.WaitForDue(checkNotNull(due))
-            Phase.DUE_TODAY, Phase.OVERDUE -> NextStep.AskOutcome(checkNotNull(due))
-            Phase.WORKING -> urgent?.let(NextStep::MindDeadline) ?: whileWorking()
+            Phase.WORKING -> working()
         }
-    }
 
-    private fun whileWorking(): NextStep {
+    private fun working(): NextStep {
+        val urgent = deadlines.firstOrNull { !it.met && it.daysLeft in 0..URGENT_DAYS }
         val reply = matter.unansweredReply
         val waiting = matter.pending?.takeIf { reply == null }
         val until = waiting?.waitUntil?.takeIf { it > today }
+        val first = openQuestions.firstOrNull { it.first }
         val question = openQuestions.firstOrNull().takeIf { matter.actions.isNotEmpty() || board.ready >= HALF }
         return when {
+            first != null -> NextStep.Answer(first)
             reply != null -> NextStep.AnswerReply(reply, playbook.replies.find { it.act == reply.act })
+            urgent != null -> NextStep.MindDeadline(urgent)
             waiting != null && until != null -> NextStep.WaitForReply(until, waiting)
             question != null -> NextStep.Answer(question)
             else -> best?.let(NextStep::Act) ?: NextStep.WaitForResult
         }
     }
 
-    /** 日期是推算的，要请用户确认一下。 */
-    val dueIsGuess: Boolean get() = matter.promise?.certainty == Certainty.APPROXIMATE
-
     private companion object {
-        const val URGENT_DAYS = 30
+        const val URGENT_DAYS = 14
         const val HALF = 0.5
     }
 }
@@ -99,25 +97,17 @@ data class Change(val title: String, val because: String)
 /** 比较前后两次判断，告诉用户「因为这件事，哪些地方跟着变了」。 */
 object Impact {
     fun between(before: Assessment, after: Assessment): List<Change> =
-        listOfNotNull(due(before, after), amount(before, after), option(before, after), deadline(before, after), evidence(before, after)) +
-            staleDrafts(before, after)
+        listOfNotNull(verdict(before, after), option(before, after), deadline(before, after), evidence(before, after)) + staleDrafts(before, after)
 
-    private fun due(before: Assessment, after: Assessment): Change? {
-        val from = before.matter.due
-        val to = after.matter.due?.takeIf { it != from } ?: return null
-        val phrase = after.matter.promise?.duePhrase?.let { "对方说「$it」" } ?: "约定的日子变了"
-        return Change(if (from == null) "兑现日定为 ${readable(to)}" else "兑现日从 ${readable(from)} 改为 ${readable(to)}", phrase)
-    }
-
-    private fun amount(before: Assessment, after: Assessment): Change? {
-        val from = before.matter.outstanding ?: return null
-        val to = after.matter.outstanding?.takeIf { it != from } ?: return null
-        return Change("还差的钱从 $from 变成 $to", "已经收到 ${after.matter.received}")
+    private fun verdict(before: Assessment, after: Assessment): Change? {
+        val from = before.matter.finding ?: return null
+        val to = after.matter.finding?.takeIf { it.verdict != from.verdict } ?: return null
+        return Change("鉴别结果从「${from.verdict.label}」变为「${to.verdict.label}」", if (to.review != null) "工作台复核过原文件" else "重新看了一遍材料")
     }
 
     private fun option(before: Assessment, after: Assessment): Change? {
         val from = before.best?.option ?: return null
-        val to = after.best?.takeIf { it.option.id != from.id && after.matter.pursuing } ?: return null
+        val to = after.best?.takeIf { it.option.id != from.id && after.matter.phase == Phase.WORKING } ?: return null
         val known = before.ranked.find { it.option.id == to.option.id }?.reasons.orEmpty().map { it.text }
         val reason = to.support.firstOrNull { it.text !in known } ?: to.support.firstOrNull()
         val against = after.ranked.find { it.option.id == from.id }?.against?.firstOrNull { it.text !in before.best?.reasons.orEmpty().map { r -> r.text } }
@@ -137,7 +127,7 @@ object Impact {
 
     private fun staleDrafts(before: Assessment, after: Assessment): List<Change> =
         after.matter.drafts.filter { draft -> before.matter.drafts.any { it.id == draft.id } }.mapNotNull { draft ->
-            val outdated = Drafting.outdatedFacts(draft, after.matter)
+            val outdated = Drafting.outdatedFacts(draft, after.matter, after.playbook)
             if (outdated.isEmpty()) null else Change("《${draft.title}》需要更新", outdated.joinToString("；"))
         }
 

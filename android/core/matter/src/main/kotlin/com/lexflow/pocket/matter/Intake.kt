@@ -1,127 +1,60 @@
 package com.lexflow.pocket.matter
 
+import com.lexflow.pocket.knowledge.FactKind
 import com.lexflow.pocket.knowledge.KnowledgePack
 import com.lexflow.pocket.knowledge.Playbook
 import com.lexflow.pocket.language.Likeness
-import com.lexflow.pocket.language.ReadMessage
-import com.lexflow.pocket.language.Reading
-import com.lexflow.pocket.language.TextSimilarity
-import com.lexflow.pocket.model.Certainty
-import com.lexflow.pocket.model.PromiseCandidate
-import com.lexflow.pocket.model.Speaker
-import com.lexflow.pocket.model.SpeechAct
-import com.lexflow.pocket.model.Transcript
-import java.util.UUID
+import com.lexflow.pocket.model.Inspection
 
-/** 对方这次说了什么、是什么意思。[reasons] 说明判断依据，用户可以改。 */
-data class ReplyCandidate(val text: String, val act: SpeechAct, val reasons: List<String>)
+/** 鉴别完一份内容后的建议：可能是哪类处境、是不是哪件老事的后续。选哪个由用户定。 */
+data class Proposal(val situations: List<Playbook>, val continues: MatterGuess?)
 
-/** 读完一段聊天后的建议：对方是谁、答应了什么、是新事还是旧事的后续。全部等用户确认。 */
-data class Proposal(
-    val transcript: Transcript,
-    val counterpart: String,
-    val title: String,
-    val playbook: Playbook,
-    /** 对方答应的排前面，自己答应对方的排后面。 */
-    val promises: List<PromiseCandidate>,
-    val continues: MatterGuess?,
-    val reply: ReplyCandidate?,
-    /** 对方说已经给了，提醒用户去核对到账。 */
-    val saysDone: String?,
-)
+/** 把一份看过的内容接到要办的事上。 */
+class Intake(private val pack: KnowledgePack, private val matcher: MatterMatcher, private val sorter: EvidenceSorter) {
+    constructor(pack: KnowledgePack, likeness: Likeness) : this(pack, MatterMatcher(likeness), EvidenceSorter(likeness))
 
-/** 用户在留底页上确认过的内容。 */
-data class Confirmed(
-    val counterpart: String,
-    val title: String,
-    val playbook: String,
-    val promise: Promise? = null,
-    val reply: Reply? = null,
-    val evidence: List<Evidence> = emptyList(),
-    /** 用户同意放进拼图的位置，适用于这次的全部材料。 */
-    val placements: List<Pair<String, String>> = emptyList(),
-)
-
-/** 把一段聊天变成可以记下来的事。 */
-class Intake(private val pack: KnowledgePack, private val matcher: MatterMatcher) {
-    constructor(pack: KnowledgePack, likeness: Likeness) : this(pack, MatterMatcher(likeness))
-
-    fun propose(reading: Reading, transcript: Transcript, matters: List<Matter>): Proposal =
-        proposeFor(reading, transcript, matcher.guess(transcript.title, spoken(reading).map { it.message.text }, matters))
-
-    /** 已经知道是哪件事的后续时用；[continues] 为空就当成新的一件。 */
-    fun proposeFor(reading: Reading, transcript: Transcript, continues: MatterGuess?): Proposal {
-        val spoken = spoken(reading)
-        val texts = spoken.map { it.message.text }
-        val playbook = continues?.let { pack.playbook(it.matter.playbook) } ?: pack.suggestPlaybook(texts.joinToString("\n"))
-        val unseen = continues?.let { guess -> spoken.filterNot { guess.matter.remembers(it.message.text) } } ?: spoken
-        val fresh = unseen.map { it.index }.toSet()
-        val promises =
-            reading.promises
-                .filter { continues == null || it.messageIndex in fresh }
-                .sortedWith(compareBy<PromiseCandidate> { it.by != Speaker.OTHER }.thenByDescending { it.confidence })
-        return Proposal(
-            transcript = transcript,
-            counterpart = continues?.matter?.counterpart ?: transcript.title ?: spoken.firstNotNullOfOrNull { it.message.name }.orEmpty(),
-            title = continues?.matter?.title ?: title(playbook, promises.firstOrNull()),
-            playbook = playbook,
-            promises = promises,
-            continues = continues,
-            reply = if (continues == null) null else reply(unseen),
-            saysDone = reading.settledHints.lastOrNull { it in fresh }?.let { reading.messages[it].message.text },
-        )
+    fun propose(evidence: Evidence, chatTitle: String?, matters: List<Matter>): Proposal {
+        val text = evidence.text.orEmpty()
+        val inspection = evidence.inspection
+        val situations = if (inspection == null) pack.playbooks else pack.rank(text, inspection.media, inspection.ploys)
+        return Proposal(situations, matcher.guess(evidence.sha256, chatTitle, text, matters))
     }
 
-    private fun spoken(reading: Reading): List<ReadMessage> = reading.messages.filter { it.message.speaker != Speaker.SYSTEM }
+    /** 用户选了处境。已有的材料先按内容放进拼图，放错了可以改。 */
+    fun pursue(matter: Matter, playbook: Playbook): List<MatterEvent> =
+        listOf(MatterEvent.SituationChosen(playbook.id, playbook.subject)) + matter.evidence.flatMap { place(it, playbook) } + listOfNotNull(link(matter, playbook))
 
-    private fun title(playbook: Playbook, promise: PromiseCandidate?): String =
-        if (playbook.id == KnowledgePack.GENERAL) promise?.what ?: playbook.subject else playbook.subject
-
-    /** 对方最近连着说的几句合起来算一次回复，意思以其中最明确的那句为准。 */
-    private fun reply(unseen: List<ReadMessage>): ReplyCandidate? {
-        val recent = unseen.takeLastWhile { it.message.speaker == Speaker.OTHER }.ifEmpty { unseen.filter { it.message.speaker == Speaker.OTHER } }.takeLast(LONGEST_REPLY)
-        val clearest = recent.filter { it.judgement.act !in VAGUE }.maxByOrNull { it.judgement.confidence } ?: recent.lastOrNull() ?: return null
-        return ReplyCandidate(recent.joinToString("\n") { it.message.text }, clearest.judgement.act, clearest.judgement.reasons)
+    /** 接着一件在办的事补材料。[into] 是用户点着哪一格存的，写成「要件 to 格子」；没点着就按内容猜。 */
+    fun attach(matter: Matter, evidence: List<Evidence>, reply: Reply? = null, into: Pair<String, String>? = null): List<MatterEvent> {
+        val playbook = matter.playbook?.let(pack::playbook)
+        val placed = evidence.flatMap { item -> if (into != null) listOf(MatterEvent.EvidencePlaced(item.id, into.first, into.second)) else playbook?.let { place(item, it) }.orEmpty() }
+        return evidence.map(MatterEvent::EvidenceAdded) + placed +
+            listOfNotNull(reply?.let { MatterEvent.ReplyReceived(it.copy(evidence = it.evidence ?: evidence.firstOrNull()?.id)) })
     }
 
-    /** 存过的材料、回复和承诺原话里已经有的，就不是新说的。 */
-    private fun Matter.remembers(text: String): Boolean {
-        val wanted = TextSimilarity.normalized(text)
-        return (evidence.mapNotNull { it.text } + replies.map { it.text } + promises.mapNotNull { it.quote }).any { wanted in TextSimilarity.normalized(it) }
+    /** 分享来的文字里带着网址的，替用户填到「链接」那一项。 */
+    private fun link(matter: Matter, playbook: Playbook): MatterEvent? {
+        val fact = playbook.facts.firstOrNull { it.kind == FactKind.LINK && it.id !in matter.facts } ?: return null
+        val found = matter.evidence.firstNotNullOfOrNull { item -> item.text?.let(LINK::find)?.value } ?: return null
+        return MatterEvent.FactNoted(fact.id, found)
     }
+
+    private fun place(evidence: Evidence, playbook: Playbook): List<MatterEvent> =
+        sorter.guess(playbook, evidence.kind, evidence.text.orEmpty(), limit = 1).map { MatterEvent.EvidencePlaced(evidence.id, it.element.id, it.slot.id) }
 
     companion object {
-        private const val LONGEST_REPLY = 5
-        private val VAGUE = setOf(SpeechAct.CHAT, SpeechAct.INFORM)
+        private val LINK = Regex("""https?://[^\s\u3000-\u9fff\uff00-\uffef]+""")
 
-        /** 新开一件事要写下的记录。 */
-        fun open(form: Confirmed): List<MatterEvent> = listOf(MatterEvent.Opened(form.title, form.counterpart, form.playbook)) + follow(form)
+        /** 先只记下看过，不立事。 */
+        fun look(title: String, evidence: List<Evidence>, counterpart: String? = null): List<MatterEvent> =
+            listOf(MatterEvent.Opened(title, counterpart = counterpart)) + evidence.map(MatterEvent::EvidenceAdded)
 
-        /** 接着一件已有的事往下记。 */
-        fun follow(form: Confirmed): List<MatterEvent> {
-            val source = form.evidence.firstOrNull()?.id
-            return form.evidence.map(MatterEvent::EvidenceAdded) +
-                form.evidence.flatMap { item -> form.placements.map { (element, slot) -> MatterEvent.EvidencePlaced(item.id, element, slot) } } +
-                listOfNotNull(
-                    form.reply?.let { MatterEvent.ReplyReceived(it.copy(evidence = it.evidence ?: source)) },
-                    form.promise?.let { MatterEvent.PromiseRecorded(it.copy(evidence = it.evidence ?: source)) },
-                )
-        }
+        /** 列表里显示的名字：有字用开头几个字，没有就说从哪来的什么。 */
+        fun title(inspection: Inspection, origin: String, text: String?): String =
+            text?.lineSequence()?.map(String::trim)?.firstOrNull { it.length >= SHORTEST_TITLE }?.let { if (it.length > LONGEST_TITLE) it.take(LONGEST_TITLE) + "…" else it }
+                ?: "${origin}里的${inspection.media.label}"
 
-        /** 把读出的承诺变成可以修改的一条，保留原话和依据。 */
-        fun promise(candidate: PromiseCandidate, transcript: Transcript): Promise =
-            Promise(
-                id = UUID.randomUUID().toString(),
-                by = candidate.by,
-                what = candidate.what,
-                amount = candidate.amount,
-                due = candidate.due?.date,
-                duePhrase = candidate.due?.phrase,
-                certainty = candidate.due?.certainty ?: Certainty.EXACT,
-                quote = candidate.quote,
-                saidAt = transcript.messages.getOrNull(candidate.messageIndex)?.time,
-                condition = candidate.condition,
-                partial = candidate.partial,
-            )
+        private const val SHORTEST_TITLE = 4
+        private const val LONGEST_TITLE = 16
     }
 }

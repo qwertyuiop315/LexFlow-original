@@ -89,7 +89,7 @@ val collectAssets by tasks.registering(CollectAssets::class) {
     models.from(rootDir.resolve("../services/ai-origin/models/cn.json"))
     licenses.from(fileTree("models/licenses"))
     sentencePackage.from(configurations.named("sentencePackage"))
-    knowledge.from(fileTree(backend.resolve("app/data/everyday")) { include("laws.json", "channels.json", "playbooks/*.json") })
+    knowledge.from(fileTree(backend.resolve("app/data/everyday")) { include("laws.json", "cases.json", "channels.json", "playbooks/*.json") })
 }
 
 androidComponents {
@@ -98,7 +98,6 @@ androidComponents {
 
 dependencies {
     api(project(":core:inspect"))
-    api(project(":core:perception"))
     api(project(":core:semantics"))
     api(project(":core:matter"))
     api(project(":core:handoff"))

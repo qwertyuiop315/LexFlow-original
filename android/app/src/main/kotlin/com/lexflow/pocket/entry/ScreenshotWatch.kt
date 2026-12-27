@@ -14,15 +14,19 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.lexflow.pocket.capture.Incoming
-import com.lexflow.pocket.desk.shortDay
 import com.lexflow.pocket.graph
-import com.lexflow.pocket.model.Speaker
+import com.lexflow.pocket.inspect.LabelReader
+import com.lexflow.pocket.inspect.SeenText
+import com.lexflow.pocket.language.PloyReader
+import com.lexflow.pocket.matter.Phase
+import com.lexflow.pocket.model.isRisky
+import com.lexflow.pocket.platform.reading.Images
 import java.io.IOException
 import java.time.Duration
+import java.time.LocalDateTime
 
 /**
- * 截图后自动看一眼，里面有人答应了什么就提醒留底。默认关闭。
+ * 截图后自动看一眼，像骗局或者写着是 AI 做的才提醒。默认关闭。
  *
  * 由系统在相册变化时唤起，不常驻后台。只看「截图」目录里新出现的图，
  * 看完没有结果就丢开，不保存、不上传。
@@ -42,21 +46,24 @@ class ScreenshotWatch(context: Context, parameters: WorkerParameters) : Coroutin
         return Result.success()
     }
 
+    /** 只认字，不跑别的模型：骗术套路和画面上写明的 AI 提示，看字就够了。 */
     private suspend fun look(uri: Uri) {
         val graph = applicationContext.graph
-        val proposal =
+        val image =
             try {
-                graph.capturer.read(Incoming(pictures = listOf(uri))) { _, _ -> }.takeIf { it.chat }?.proposal ?: return
+                Images.load(applicationContext.contentResolver, uri).image
             } catch (_: IOException) {
                 return
             }
-        val promise = proposal.promises.firstOrNull { it.by == Speaker.OTHER && (it.due != null || it.amount != null) }
-        val continues = proposal.continues
-        if (continues != null && proposal.reply != null) {
-            graph.notifier.found(uri, "这是「${continues.matter.title}」的新消息吧？", "记下来，看看怎么应对")
-        } else if (promise != null) {
-            val details = listOfNotNull(promise.due?.let { "${shortDay(it.date, graph.desk.today)}之前" }, promise.what, promise.amount?.toString()).joinToString(" ")
-            graph.notifier.found(uri, "${proposal.counterpart.ifEmpty { "对方" }}答应：$details", "要留个底吗？到日子提醒你")
+        val screen = graph.reader.read(listOf(image), LocalDateTime.now(graph.clock))
+        val lines = screen.screens.single().lines
+        val signs = PloyReader.read(lines.joinToString("\n") { it.text })
+        val label = LabelReader.read(lines.map { SeenText.of(it.text, it.box, image.width, image.height) })
+        val known = screen.stitched.transcript.title?.let { title -> graph.desk.matters().find { it.phase == Phase.WORKING && it.counterpart == title } }
+        when {
+            isRisky(signs) -> graph.notifier.found(uri, "这段对话像是骗局的套路", signs.take(MOST_SIGNS).joinToString("、") { it.ploy.label } + "。先别照做，点开看看")
+            label != null -> graph.notifier.found(uri, "这张截图里写着是 AI 做的", label.cards.first().observation)
+            known != null -> graph.notifier.found(uri, "这是「${known.title}」的新消息吧？", "记下来，看看怎么应对")
         }
     }
 
@@ -65,6 +72,7 @@ class ScreenshotWatch(context: Context, parameters: WorkerParameters) : Coroutin
 
     companion object {
         private const val WORK = "screenshots"
+        private const val MOST_SIGNS = 3
         private val IMAGES = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
 
         fun permissions(): Array<String> =

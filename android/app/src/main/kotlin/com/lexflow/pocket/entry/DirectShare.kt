@@ -14,25 +14,25 @@ import com.lexflow.pocket.MainActivity
 import com.lexflow.pocket.R
 import com.lexflow.pocket.desk.needsYou
 import com.lexflow.pocket.matter.Assessment
-import com.lexflow.pocket.ui.parts.initial
+import com.lexflow.pocket.matter.Phase
 
-/** 把在办的事放进系统分享面板：分享截图时直接点「房东李姐」，就接着那件事往下记。 */
+/** 把在办的事放进系统分享面板：分享截图时直接点那件事，就接着往下记。 */
 object DirectShare {
     private const val CATEGORY = "com.lexflow.pocket.category.MATTER"
     private const val SIDE = 192
 
     fun publish(context: Context, board: List<Assessment>) {
         val most = ShortcutManagerCompat.getMaxShortcutCountPerActivity(context).coerceAtMost(4)
-        val open = board.filter { it.matter.outcome == null }.sortedByDescending { it.needsYou }.take(most)
+        val open = board.filter { it.matter.phase == Phase.WORKING }.sortedByDescending { it.needsYou }.take(most)
         val shortcuts =
             open.mapIndexed { rank, assessment ->
                 val matter = assessment.matter
-                val icon = IconCompat.createWithAdaptiveBitmap(face(context, initial(matter.counterpart)))
+                val icon = IconCompat.createWithAdaptiveBitmap(face(context, matter.title.take(1)))
                 ShortcutInfoCompat.Builder(context, matter.id)
-                    .setShortLabel(matter.counterpart.ifEmpty { matter.title })
-                    .setLongLabel("${matter.counterpart} · ${matter.title}")
+                    .setShortLabel(matter.title)
+                    .setLongLabel(listOfNotNull(matter.title, matter.counterpart).joinToString(" · "))
                     .setIcon(icon)
-                    .setPerson(Person.Builder().setName(matter.counterpart).setIcon(icon).build())
+                    .setPerson(Person.Builder().setName(matter.title).setIcon(icon).build())
                     .setCategories(setOf(CATEGORY))
                     .setIntent(MainActivity.open(context, matter.id).setAction(MainActivity.ACTION_OPEN))
                     .setLongLived(true)

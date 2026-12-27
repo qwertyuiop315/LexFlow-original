@@ -3,7 +3,6 @@ package com.lexflow.pocket
 import android.content.ClipData
 import android.content.Intent
 import android.graphics.BitmapFactory
-import android.net.Uri
 import android.os.Looper
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeTimeoutException
@@ -24,27 +23,29 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.RoborazziTaskType
 import com.github.takahirom.roborazzi.captureScreenRoboImage
-import com.lexflow.pocket.capture.CaptureActivity
+import com.lexflow.pocket.check.CheckActivity
 import com.lexflow.pocket.matter.Matter
 import com.lexflow.pocket.matter.MatterEvent
-import com.lexflow.pocket.matter.Promise
-import com.lexflow.pocket.model.Money
-import com.lexflow.pocket.model.Speaker
 import java.io.File
 import java.time.Duration
-import java.time.LocalDate
-import java.time.LocalDateTime
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 
-/** 界面测试共用的动作。识别、判断和法规库都是真的，只有数据库在内存里、时间可以拨。 */
+/** 界面测试共用的动作。识别、鉴别和法规库都是真的，只有数据库在内存里、时间可以拨。 */
 @RunWith(RobolectricTestRunner::class)
 abstract class ScreenTest {
+    @Before
+    fun files() {
+        Robolectric.buildContentProvider(TestFiles::class.java).create(TestFiles.AUTHORITY)
+    }
+
     @get:Rule
     val compose = createEmptyComposeRule()
 
@@ -81,19 +82,17 @@ abstract class ScreenTest {
     /** 把普通页面滚到这一处。 */
     protected fun reach(text: String) = compose.onAllNodesWithText(text).onFirst().performScrollTo()
 
-    /** 像从微信分享进来那样打开留底页。 */
-    protected fun share(picture: String, matter: String? = null): ActivityScenario<CaptureActivity> {
-        val uri = Uri.parse("content://chat.test/$picture.png")
-        shadowOf(app.contentResolver).registerInputStreamSupplier(uri) { checkNotNull(javaClass.getResourceAsStream("/journey/$picture.png")) }
-        val intent =
-            Intent(app, CaptureActivity::class.java)
-                .setAction(Intent.ACTION_SEND)
-                .setType("image/png")
-                .putExtra(Intent.EXTRA_STREAM, uri)
-                .putExtra("matter", matter)
+    /** 像从别的应用分享进来那样送检。[file] 是测试资源里的文件名，[matter] 是分享面板上直接点的那件事。 */
+    protected fun share(file: String, matter: String? = null): ActivityScenario<CheckActivity> {
+        val uri = TestFiles.uri(file)
+        val intent = Intent(app, CheckActivity::class.java).setAction(Intent.ACTION_SEND).setType(TestFiles.type(file)).putExtra(Intent.EXTRA_STREAM, uri).putExtra("matter", matter)
         intent.clipData = ClipData.newRawUri(null, uri)
         return ActivityScenario.launch(intent)
     }
+
+    /** 选中一段文字送检。 */
+    protected fun select(words: String): ActivityScenario<CheckActivity> =
+        ActivityScenario.launch(Intent(app, CheckActivity::class.java).setAction(Intent.ACTION_PROCESS_TEXT).setType("text/plain").putExtra(Intent.EXTRA_PROCESS_TEXT, words))
 
     protected fun openMatter(id: String): ActivityScenario<MainActivity> = ActivityScenario.launch(MainActivity.open(app, id))
 
@@ -118,20 +117,7 @@ abstract class ScreenTest {
         }
 
     protected companion object {
-        val DEPOSIT =
-            arrayOf(
-                MatterEvent.Opened("押金", "房东李姐", "rent-deposit"),
-                MatterEvent.PromiseRecorded(
-                    Promise(
-                        id = "p1",
-                        by = Speaker.OTHER,
-                        what = "退押金",
-                        amount = Money.yuan(2800),
-                        due = LocalDate.of(2026, 12, 4),
-                        quote = "没什么问题的话，周五前把2800押金退给你",
-                        saidAt = LocalDateTime.of(2026, 12, 1, 20, 8),
-                    ),
-                ),
-            )
+        /** 有人冒用自己的脸卖货，已经选好处境。 */
+        val LIKENESS = arrayOf(MatterEvent.Opened("脸和声音被人用了", "示例鲜果旗舰店"), MatterEvent.SituationChosen("likeness", "脸和声音被人用了"))
     }
 }

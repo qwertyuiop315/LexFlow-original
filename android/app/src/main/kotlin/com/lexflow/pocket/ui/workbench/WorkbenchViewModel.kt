@@ -1,0 +1,231 @@
+package com.lexflow.pocket.ui.workbench
+
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.lexflow.pocket.Graph
+import com.lexflow.pocket.desk.toTheEnd
+import com.lexflow.pocket.handoff.Attachment
+import com.lexflow.pocket.handoff.CasePacker
+import com.lexflow.pocket.handoff.DraftEdit
+import com.lexflow.pocket.handoff.Packets
+import com.lexflow.pocket.handoff.PackingChoice
+import com.lexflow.pocket.handoff.Pairing
+import com.lexflow.pocket.handoff.TamperedException
+import com.lexflow.pocket.matter.Approval
+import com.lexflow.pocket.matter.Assessment
+import com.lexflow.pocket.matter.ExternalAction
+import com.lexflow.pocket.matter.Matter
+import com.lexflow.pocket.matter.MatterEvent
+import com.lexflow.pocket.matter.Review
+import com.lexflow.pocket.matter.readable
+import com.lexflow.pocket.model.Media
+import com.lexflow.pocket.platform.net.HandoffTicket
+import com.lexflow.pocket.platform.net.ServerException
+import com.lexflow.pocket.platform.reading.Images
+import com.lexflow.pocket.privacy.AliasBook
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** 请人帮忙走到哪一步了。 */
+sealed interface WorkbenchState {
+    /** 扫电脑上的二维码。 */
+    data object Scanning : WorkbenchState
+
+    /** 从系统相机扫码进来，还不知道要交哪件事。 */
+    data class ChooseMatter(val pairing: Pairing, val matters: List<Matter>) : WorkbenchState
+
+    data class Packing(val pairing: Pairing, val assessment: Assessment, val originals: Map<String, Attachment>) : WorkbenchState
+
+    /** 已经交出去了，等意见。 */
+    data class Waiting(val ticket: HandoffTicket, val matter: Matter?, val link: Link = Link.OPEN) : WorkbenchState
+}
+
+/** 和中转服务器的联系。 */
+enum class Link {
+    OPEN,
+
+    /** 暂时连不上，连上了接着取。 */
+    LOST,
+
+    /** 对方先结束了，或者过了期限，服务器上已经没有这次移交。 */
+    ENDED,
+}
+
+class WorkbenchViewModel(private val graph: Graph, private var matter: String?) : ViewModel() {
+    private val current = MutableStateFlow<WorkbenchState?>(null)
+    val state: StateFlow<WorkbenchState?> = current.asStateFlow()
+    val problem = MutableStateFlow<String?>(null)
+
+    /** 想结束却连不上服务器，要不要先在手机上结束，由用户定。 */
+    val stranded = MutableStateFlow(false)
+
+    fun start(code: String?) {
+        if (current.value != null) return
+        viewModelScope.launch {
+            val ticket = matter?.let { graph.handoff.ticket(it) }
+            current.value = if (ticket != null) waiting(ticket) else WorkbenchState.Scanning
+            code?.let(::scanned)
+        }
+    }
+
+    fun scanned(text: String) {
+        if (current.value !is WorkbenchState.Scanning) return
+        Pairing.parse(text, graph.clock.instant())
+            .onSuccess { pairing -> viewModelScope.launch { next(pairing) } }
+            .onFailure { problem.value = it.message }
+    }
+
+    fun scanned(picture: Uri) {
+        viewModelScope.launch {
+            try {
+                val text = withContext(Dispatchers.IO) { QrCodes.read(Images.load(graph.context.contentResolver, picture).image) }
+                if (text == null) problem.value = "这张图里没有二维码" else scanned(text)
+            } catch (unreadable: IOException) {
+                problem.value = unreadable.message
+            }
+        }
+    }
+
+    private suspend fun next(pairing: Pairing) {
+        val assessment = matter?.let { graph.desk.assess(it) }
+        current.value = if (assessment != null) WorkbenchState.Packing(pairing, assessment, originals(assessment.matter)) else WorkbenchState.ChooseMatter(pairing, graph.desk.matters().filter { it.outcome == null })
+    }
+
+    fun choose(pairing: Pairing, chosen: Matter) {
+        matter = chosen.id
+        viewModelScope.launch { next(pairing) }
+    }
+
+    /** 整理出要交的内容。代号对照表留在手机上。 */
+    fun pack(state: WorkbenchState.Packing, choice: PackingChoice): Pair<ExternalAction.HandOff, AliasBook> {
+        val aliases = AliasBook()
+        val matter = state.assessment.matter
+        val other = matter.counterpart
+        val names = listOfNotNull(other, other?.takeIf { it.length > 2 }?.takeLast(2))
+        val packet = CasePacker(aliases, names).pack(state.assessment, choice)
+        return ExternalAction.HandOff(packet.readable(), Packets.encode(packet).decodeToString(), "工作台（${state.pairing.server.url}）", choice.attachments.keys.toList()) to aliases
+    }
+
+    fun deliver(approval: Approval, state: WorkbenchState.Packing, aliases: AliasBook) {
+        viewModelScope.launch {
+            try {
+                val matter = state.assessment.matter.id
+                val ticket =
+                    toTheEnd {
+                        graph.handoff.deliver(approval, state.pairing, matter, aliases) { original(state.assessment.matter, it) }?.also {
+                            graph.desk.record(matter, MatterEvent.HandedOff("工作台", approval.digest))
+                        }
+                    }
+                if (ticket == null) {
+                    problem.value = "确认过期了，请再点一次"
+                } else {
+                    current.value = waiting(ticket)
+                }
+            } catch (failed: ServerException) {
+                problem.value = failed.message
+            }
+        }
+    }
+
+    fun codesMatch() {
+        val waiting = current.value as? WorkbenchState.Waiting ?: return
+        viewModelScope.launch { current.value = waiting.copy(ticket = graph.handoff.matched(waiting.ticket)) }
+    }
+
+    /** 每隔几秒取一次，直到这次移交结束。页面不在眼前时由界面停掉，不在后台一直连着。 */
+    suspend fun poll() {
+        while (true) {
+            val waiting = current.value as? WorkbenchState.Waiting ?: return
+            try {
+                current.value = waiting(collect(waiting.ticket))
+            } catch (failed: ServerException) {
+                current.value = waiting.copy(link = if (failed.gone) Link.ENDED else Link.LOST)
+                if (failed.gone) return
+            } catch (_: TamperedException) {
+                problem.value = "收到的意见校验不通过，没有打开"
+                return
+            }
+            delay(POLL_MILLIS)
+        }
+    }
+
+    /** 新到的意见记进这件事的经过。 */
+    private suspend fun collect(ticket: HandoffTicket): HandoffTicket =
+        toTheEnd {
+            graph.handoff.collect(ticket).also { latest ->
+                val events = latest.advice.drop(ticket.advice.size).map { MatterEvent.AdviceReceived("工作台", it.comment, it.laws, accepted(ticket.matter, it.reviews)) }
+                if (events.isNotEmpty()) graph.desk.record(ticket.matter, *events.toTypedArray())
+            }
+        }
+
+    /** 复核的必须是手机上这一份：编号和指纹都对得上才收，免得张冠李戴。 */
+    private suspend fun accepted(matter: String, reviews: List<Review>): List<Review> {
+        val mine = graph.store.get(matter)?.evidence.orEmpty().associate { it.id to it.sha256 }
+        return reviews.filter { mine[it.material] == it.sha256 }
+    }
+
+    private suspend fun waiting(ticket: HandoffTicket) = WorkbenchState.Waiting(ticket, graph.store.get(ticket.matter))
+
+    /** 手机里存着原文件的材料，和它们的大小。 */
+    private suspend fun originals(matter: Matter): Map<String, Attachment> =
+        withContext(Dispatchers.IO) {
+            matter.evidence.mapNotNull { item -> item.file?.let { item.id to Attachment(typeOf(item.inspection?.media), graph.files.size(it)) } }.filter { (_, it) -> it.bytes <= LARGEST }.toMap()
+        }
+
+    private fun typeOf(media: Media?): String =
+        when (media) {
+            Media.IMAGE -> "image"
+            Media.VIDEO -> "video"
+            Media.AUDIO -> "audio"
+            Media.TEXT, null -> "text"
+        }
+
+    private suspend fun original(matter: Matter, evidence: String): ByteArray =
+        withContext(Dispatchers.IO) { graph.files.read(checkNotNull(matter.evidence.first { it.id == evidence }.file)) }
+
+    /** 采用工作台改过的稿子。原稿的记录还在，只是换成新的内容。 */
+    fun accept(edit: DraftEdit) {
+        val waiting = current.value as? WorkbenchState.Waiting ?: return
+        viewModelScope.launch {
+            val draft = graph.store.get(waiting.ticket.matter)?.drafts?.find { it.id == edit.id } ?: return@launch
+            graph.desk.record(waiting.ticket.matter, MatterEvent.DraftSaved(draft.copy(text = edit.text, editedByUser = true)))
+            problem.value = "《${draft.title}》已经换成改过的"
+        }
+    }
+
+    /** 不用再看了：中转服务器上的密文和本机的钥匙一起删。 */
+    fun close(then: () -> Unit) {
+        val waiting = current.value as? WorkbenchState.Waiting ?: return
+        viewModelScope.launch {
+            try {
+                toTheEnd { graph.handoff.close(waiting.ticket) }
+                then()
+            } catch (_: ServerException) {
+                stranded.value = true
+            }
+        }
+    }
+
+    /** 连不上服务器，先在手机上结束。 */
+    fun leave(then: () -> Unit) {
+        val waiting = current.value as? WorkbenchState.Waiting ?: return
+        viewModelScope.launch {
+            toTheEnd { graph.handoff.withdraw(waiting.ticket) }
+            then()
+        }
+    }
+
+    private companion object {
+        const val POLL_MILLIS = 5_000L
+
+        /** 和服务器收的上限一样。 */
+        const val LARGEST = 100L * 1024 * 1024
+    }
+}

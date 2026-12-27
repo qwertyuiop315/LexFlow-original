@@ -25,6 +25,13 @@ object AppNames {
             "com.xunmeng.pinduoduo" to "拼多多",
             "com.jingdong.app.mall" to "京东",
             "com.xingin.xhs" to "小红书",
+            "com.ss.android.ugc.aweme" to "抖音",
+            "com.smile.gifmaker" to "快手",
+            "tv.danmaku.bili" to "哔哩哔哩",
+            "com.sina.weibo" to "微博",
+            "com.zhihu.android" to "知乎",
+            "com.taobao.idlefish" to "闲鱼",
+            "com.eg.android.AlipayGphone" to "支付宝",
             "com.android.mms" to "短信",
             "com.google.android.apps.messaging" to "短信",
         )
