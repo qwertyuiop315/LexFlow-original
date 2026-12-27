@@ -11,16 +11,24 @@ runner="$app.test/$app.PhoneRunner"
 reports=/sdcard/Android/media/$app/report
 failed=0
 
-# 刚开机时安装服务常常还没准备好，装不上就等一会儿再试。
-install() {
-  for _ in 1 2 3 4 5 6; do
-    adb install -r --no-streaming "$1" && return
-    sleep 10
+# 模拟器换系统语言时会把整个系统重启一遍，正好撞上安装或启动就会失败。系统服务连着三次都在，才算准备好。
+ready() {
+  local steady=0
+  for _ in $(seq 60); do
+    if [ "$(adb shell 'getprop sys.boot_completed; for s in package activity window input; do service check $s; done' | tr -d '\r' | grep -c '^1$\|: found$')" = 5 ]; then steady=$((steady + 1)); else steady=0; fi
+    [ "$steady" = 3 ] && return
+    sleep 5
   done
+  echo '系统一直没有准备好'
   exit 1
 }
 
+install() {
+  adb install -r --no-streaming "$1" || exit 1
+}
+
 adb wait-for-device
+ready
 adb uninstall "$app" >/dev/null 2>&1
 adb uninstall "$app.test" >/dev/null 2>&1
 
@@ -48,7 +56,7 @@ recording=$!
 adb shell am instrument -w -e class "$app.FlowOnPhoneTest" -e pause 1200 -e additionalTestOutputDir "$reports" "$runner" | tr -d '\r' > "$out/flow.txt"
 adb shell pkill -INT screenrecord
 wait "$recording"
-grep -q '^OK (' "$out/flow.txt" || { failed=1; cat "$out/flow.txt"; }
+grep -q '^OK (' "$out/flow.txt" || { failed=1; cat "$out/flow.txt"; adb logcat -d -t 3000 AndroidRuntime:E ActivityManager:I ActivityTaskManager:I '*:S' | grep -v 'Start proc.*gms\|Killing' | tail -60; }
 adb pull /sdcard/flow.mp4 "$out/flow.mp4" >/dev/null
 adb pull "$reports/." "$out" >/dev/null
 
@@ -57,6 +65,7 @@ adb pull "$reports/." "$out" >/dev/null
   echo
   echo "- 测试：$(grep -E '^(OK|FAILURES|Tests run)' "$out/tests.txt" | tail -1)"
   echo "- 冷启动中位数：$(sed -n '5p' "$out/cold-start.txt") 毫秒"
+  echo "- 刚打开时占用内存：$(awk '/^ *TOTAL +[0-9]/{print $2; exit}' "$out/meminfo.txt") KB"
   echo "- 从留底到了结的联网流量（系统统计）：$(cat "$out/flow-traffic.txt")"
   echo '- 性能自检：'
   echo

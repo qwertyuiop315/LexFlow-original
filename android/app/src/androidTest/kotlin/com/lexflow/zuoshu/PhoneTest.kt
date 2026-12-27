@@ -63,7 +63,8 @@ abstract class PhoneTest {
     /** 打开聊天应用替身里的一段对话，点它的分享，在系统面板里选「留个底」。 */
     protected fun shareFromChat(picture: String) {
         val chat = "${instrumentation.context.packageName}/com.lexflow.zuoshu.stand.ChatActivity"
-        device.executeShellCommand("am start -W -n $chat --es picture $picture --activity-clear-task --activity-new-task")
+        val answer = device.executeShellCommand("am start -W -n $chat --es picture $picture --activity-clear-task --activity-new-task")
+        checkNotNull(device.wait(Until.findObject(By.text("分享截图")), MOMENT)) { "聊天应用替身没有打开：$answer" }
         tap("分享截图")
         pick(app.getString(R.string.capture_label))
     }

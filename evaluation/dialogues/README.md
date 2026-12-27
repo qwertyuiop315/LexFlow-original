@@ -117,4 +117,4 @@ python3 evaluation/dialogues/check.py [对话目录]
 - 后面带的钟点（「周五下午 5 点前」）和前面的「最晚」「最迟」「大概」「差不多」不影响日期。
 - 春节日期收了 2026–2030 年。
 
-手机端的解析器（`android/core/perception/.../DueDateParser.kt`）按同一张表实现。要调整时，这张表、`check.py` 里的 `RULES` 和解析器一起改。
+手机端的解析器（`android/core/language/.../DueDateParser.kt`）按同一张表实现。要调整时，这张表、`check.py` 里的 `RULES` 和解析器一起改。
