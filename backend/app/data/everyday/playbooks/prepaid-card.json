@@ -1,0 +1,1664 @@
+{
+  "id": "prepaid-card",
+  "title": "预付卡与培训退费",
+  "summary": "健身卡、理发卡、培训课先交了钱，现在想退，或者店关了",
+  "subject": "退费",
+  "counterparty": "商家或培训机构",
+  "place": "店铺地址",
+  "keywords": [
+    {
+      "text": "退费",
+      "weight": 3
+    },
+    {
+      "text": "退课",
+      "weight": 3
+    },
+    {
+      "text": "退卡",
+      "weight": 3
+    },
+    {
+      "text": "预付卡",
+      "weight": 3
+    },
+    {
+      "text": "会员卡",
+      "weight": 2
+    },
+    {
+      "text": "健身房",
+      "weight": 2
+    },
+    {
+      "text": "私教",
+      "weight": 2
+    },
+    {
+      "text": "课时",
+      "weight": 3
+    },
+    {
+      "text": "课包",
+      "weight": 2
+    },
+    {
+      "text": "充值",
+      "weight": 2
+    },
+    {
+      "text": "办卡",
+      "weight": 2
+    },
+    {
+      "text": "年卡",
+      "weight": 2
+    },
+    {
+      "text": "培训",
+      "weight": 2
+    },
+    {
+      "text": "次卡",
+      "weight": 2
+    },
+    {
+      "text": "季卡",
+      "weight": 2
+    },
+    {
+      "text": "储值",
+      "weight": 2
+    },
+    {
+      "text": "报名费",
+      "weight": 2
+    },
+    {
+      "text": "驾校",
+      "weight": 2
+    },
+    {
+      "text": "倒闭",
+      "weight": 2
+    },
+    {
+      "text": "跑路",
+      "weight": 2
+    },
+    {
+      "text": "关门",
+      "weight": 1
+    },
+    {
+      "text": "退钱",
+      "weight": 1
+    },
+    {
+      "text": "余额",
+      "weight": 1
+    },
+    {
+      "text": "学费",
+      "weight": 3
+    },
+    {
+      "text": "闭店",
+      "weight": 3
+    },
+    {
+      "text": "停业",
+      "weight": 2
+    },
+    {
+      "text": "搬迁",
+      "weight": 1
+    },
+    {
+      "text": "理发店",
+      "weight": 1
+    }
+  ],
+  "promise_examples": [
+    "剩下的课时费下周退给你",
+    "闭店了，余额这个月底前统一退",
+    "体验下来不满意，七天内退学费"
+  ],
+  "questions": [
+    {
+      "id": "kind",
+      "text": "你买的是哪一种？",
+      "options": [
+        {
+          "id": "stored",
+          "label": "充值卡，按金额扣"
+        },
+        {
+          "id": "times",
+          "label": "次卡或者课时包"
+        },
+        {
+          "id": "unlimited",
+          "label": "月卡、年卡，不限次数"
+        }
+      ],
+      "why": "剩多少钱，算法不一样。"
+    },
+    {
+      "id": "paid-days",
+      "text": "付钱多久了？办卡之前体验过同样的服务吗？",
+      "options": [
+        {
+          "id": "new",
+          "label": "七天以内，之前没体验过"
+        },
+        {
+          "id": "tried",
+          "label": "七天以内，但之前体验过"
+        },
+        {
+          "id": "over-7",
+          "label": "超过七天"
+        }
+      ],
+      "why": "付款七天内可以要求退本金；办卡时已经在这家或者别家体验过同样服务的，不适用。"
+    },
+    {
+      "id": "reason",
+      "text": "为什么要退？",
+      "options": [
+        {
+          "id": "closed",
+          "label": "店关了，或者人跑了"
+        },
+        {
+          "id": "changed",
+          "label": "店搬远了、转给别家了，或者一直约不上"
+        },
+        {
+          "id": "health",
+          "label": "身体等情况变了，没法继续"
+        },
+        {
+          "id": "self",
+          "label": "我自己不想去了"
+        }
+      ],
+      "why": "原因在商家还是在自己，能退多少差别很大。"
+    },
+    {
+      "id": "contact",
+      "text": "现在还找得到商家吗？",
+      "options": [
+        {
+          "id": "reachable",
+          "label": "能联系上"
+        },
+        {
+          "id": "shop-only",
+          "label": "店还在，但是没人回我"
+        },
+        {
+          "id": "gone",
+          "label": "店关了，也联系不上"
+        }
+      ],
+      "why": "找得到就先谈，找不到就尽快留证据、投诉。"
+    }
+  ],
+  "elements": [
+    {
+      "id": "contract",
+      "title": "你和这家店说好了什么",
+      "why": "买的是什么、多少次、多久有效、能不能退，都从这里看。",
+      "weight": 3,
+      "laws": [
+        "prepaid-1",
+        "prepaid-9",
+        "consumerreg-22",
+        "consumer-26"
+      ],
+      "evidence": [
+        {
+          "id": "agreement",
+          "title": "合同或会员协议",
+          "how": "每一页都拍，尤其是写着退费、转让、有效期的地方",
+          "strength": "strong",
+          "kinds": [
+            "photo",
+            "file",
+            "screenshot"
+          ],
+          "hints": [
+            "合同",
+            "会员协议",
+            "有效期",
+            "退费",
+            "课时"
+          ],
+          "perishable": null
+        },
+        {
+          "id": "member-page",
+          "title": "会员卡或小程序里的会员页面",
+          "how": "截下卡的种类、有效期、门店名字",
+          "strength": "medium",
+          "kinds": [
+            "screenshot",
+            "photo"
+          ],
+          "hints": [
+            "会员",
+            "有效期",
+            "门店",
+            "卡号"
+          ],
+          "perishable": "小程序停用或者账号被移除以后就看不到了"
+        },
+        {
+          "id": "sales-chat",
+          "title": "推销时的聊天和朋友圈",
+          "how": "截下「随时能退」「不限次数」「几个月包会」这类承诺",
+          "strength": "medium",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "随时退",
+            "不限次",
+            "活动",
+            "赠送"
+          ],
+          "perishable": "对方删掉朋友圈或者注销账号以后就看不到了"
+        },
+        {
+          "id": "poster",
+          "title": "宣传单、价目表",
+          "how": "拍下价格、赠送内容和活动日期",
+          "strength": "medium",
+          "kinds": [
+            "photo"
+          ],
+          "hints": [
+            "活动价",
+            "原价",
+            "充值",
+            "赠送"
+          ],
+          "perishable": "活动结束以后，店里的海报会被撤掉"
+        }
+      ]
+    },
+    {
+      "id": "paid",
+      "title": "你付了多少钱",
+      "why": "退多少，要从实际付的数算起，送的不算。",
+      "weight": 3,
+      "laws": [
+        "cplint-90",
+        "prepaid-18"
+      ],
+      "evidence": [
+        {
+          "id": "payment",
+          "title": "付款记录",
+          "how": "在微信、支付宝或者银行账单里找到这一笔，截下金额、时间和收款方",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "file"
+          ],
+          "hints": [
+            "支付成功",
+            "收款方",
+            "交易单号",
+            "付款"
+          ],
+          "perishable": null
+        },
+        {
+          "id": "invoice",
+          "title": "收据或发票",
+          "how": "拍清楚金额、日期和盖章的单位名称",
+          "strength": "strong",
+          "kinds": [
+            "photo",
+            "file"
+          ],
+          "hints": [
+            "收据",
+            "发票",
+            "盖章",
+            "学费"
+          ],
+          "perishable": "热敏纸小票放久了会褪色"
+        },
+        {
+          "id": "payee",
+          "title": "收款账户的名字",
+          "how": "打开转账详情，截下收款方全称；收款的和店名不一样，更要留着",
+          "strength": "medium",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "收款方",
+            "商户全称"
+          ],
+          "perishable": null
+        }
+      ]
+    },
+    {
+      "id": "balance",
+      "title": "还剩多少没用",
+      "why": "剩多少次、多少钱，要在店关门、小程序停用之前存下来。",
+      "weight": 3,
+      "laws": [
+        "prepaid-15",
+        "prepaid-18",
+        "prepaid-19",
+        "prepaid-22",
+        "prepaid-25"
+      ],
+      "evidence": [
+        {
+          "id": "balance-page",
+          "title": "余额或剩余课时的页面",
+          "how": "截下剩余次数、剩余金额和截图时间",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "photo"
+          ],
+          "hints": [
+            "余额",
+            "剩余",
+            "课时",
+            "次数"
+          ],
+          "perishable": "店铺关门、小程序停用以后就查不到了"
+        },
+        {
+          "id": "usage",
+          "title": "每次消费或上课的记录",
+          "how": "把历史记录从头到尾截下来，也可以请店里打印一份",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "photo",
+            "file"
+          ],
+          "hints": [
+            "消费记录",
+            "签到",
+            "核销",
+            "上课记录"
+          ],
+          "perishable": "店铺关门、小程序停用以后就查不到了"
+        },
+        {
+          "id": "booking",
+          "title": "预约和签到的消息",
+          "how": "能对上去过几次就行",
+          "strength": "medium",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "预约成功",
+            "签到",
+            "上课提醒"
+          ],
+          "perishable": null
+        },
+        {
+          "id": "own-log",
+          "title": "你自己记的次数",
+          "how": "写下哪天去过；记录在商家手里、它不肯拿出来的，法院可以按你说的来认定",
+          "strength": "weak",
+          "kinds": [
+            "note"
+          ],
+          "hints": [
+            "次数",
+            "上课"
+          ],
+          "perishable": null
+        }
+      ]
+    },
+    {
+      "id": "breach",
+      "title": "为什么现在要退",
+      "why": "是商家没做到，还是自己不想去了，退多少不一样。",
+      "weight": 2,
+      "laws": [
+        "prepaid-13",
+        "consumer-53"
+      ],
+      "evidence": [
+        {
+          "id": "closed-photo",
+          "title": "关门、搬走的照片",
+          "how": "拍下店门、告示和日期，最好拍到门牌号",
+          "strength": "strong",
+          "kinds": [
+            "photo"
+          ],
+          "hints": [
+            "停业",
+            "搬迁",
+            "通知",
+            "转让"
+          ],
+          "perishable": "新店搬进来以后就拍不到了"
+        },
+        {
+          "id": "notice-chat",
+          "title": "商家通知停课、换地方的消息",
+          "how": "把群公告和私聊都截下来，要看得到群名和日期",
+          "strength": "strong",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "停课",
+            "闭店",
+            "搬到",
+            "暂停营业"
+          ],
+          "perishable": "群被解散以后，没保存的内容可能找不回来"
+        },
+        {
+          "id": "cannot-book",
+          "title": "约不上的记录",
+          "how": "连着几天截下「已约满」「暂无老师」的页面",
+          "strength": "medium",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "已约满",
+            "约不上",
+            "暂无"
+          ],
+          "perishable": null
+        },
+        {
+          "id": "health",
+          "title": "身体不适合继续的证明",
+          "how": "医院的诊断证明或者病历，把和这件事无关的内容遮住",
+          "strength": "medium",
+          "kinds": [
+            "photo",
+            "file"
+          ],
+          "hints": [
+            "诊断",
+            "建议",
+            "休息"
+          ],
+          "perishable": null
+        }
+      ]
+    },
+    {
+      "id": "asked",
+      "title": "你提过退钱，对方怎么回的",
+      "why": "七天内退的，尤其要能证明是哪天提的。",
+      "weight": 1,
+      "laws": [
+        "prepaid-14",
+        "civil-195"
+      ],
+      "evidence": [
+        {
+          "id": "ask-chat",
+          "title": "提出退钱的聊天",
+          "how": "把你说「我要退」的那条和对方的回复一起截，要看得到日期",
+          "strength": "strong",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "退费",
+            "退卡",
+            "退钱",
+            "余额"
+          ],
+          "perishable": null
+        },
+        {
+          "id": "call-record",
+          "title": "你和对方的通话录音",
+          "how": "只录你自己参加的通话；说清还剩多少、什么时候退",
+          "strength": "medium",
+          "kinds": [
+            "audio"
+          ],
+          "hints": [
+            "退费",
+            "录音"
+          ],
+          "perishable": null
+        },
+        {
+          "id": "notice-proof",
+          "title": "寄出书面通知的凭证",
+          "how": "留好寄件单，并截下签收页面",
+          "strength": "strong",
+          "kinds": [
+            "photo",
+            "screenshot"
+          ],
+          "hints": [
+            "签收",
+            "快递单号",
+            "寄件"
+          ],
+          "perishable": "快递公司的物流信息过一段时间就查不到了"
+        }
+      ]
+    }
+  ],
+  "positions": [
+    {
+      "id": "refund-balance",
+      "title": "退还没有用完的钱",
+      "requires": [
+        "paid"
+      ],
+      "laws": [
+        "prepaid-15",
+        "prepaid-18",
+        "prepaid-19",
+        "consumerreg-22"
+      ],
+      "note": "怎么算要看原因。不是你的原因：用掉的按优惠后的价算。比如付 1000 元送 200 元，用了标价 300 元，用掉的算 300 × 1000 ÷ 1200 = 250 元，退 750 元。是你自己不想去：用掉的按打折前的价算，退 700 元。"
+    },
+    {
+      "id": "cooling-off",
+      "title": "按付款七天内可以退款的规定，退回我付的钱",
+      "requires": [],
+      "laws": [
+        "prepaid-14"
+      ],
+      "note": "付款七天内提出的才选。办卡时已经在这家或者别家体验过同样服务的，不适用；商家答应过更长时间的，按答应的来。"
+    },
+    {
+      "id": "refund-by-time",
+      "title": "不限次数的卡，按剩下的时间比例退钱",
+      "requires": [],
+      "laws": [
+        "prepaid-22"
+      ],
+      "note": "月卡、年卡这类不限次数的才选。比如 1200 元的年卡，用了 3 个月店停了，还剩 9 个月，退 1200 × 9 ÷ 12 = 900 元。因为自己没去而浪费掉的时间不退。"
+    },
+    {
+      "id": "interest",
+      "title": "支付退款的利息",
+      "requires": [],
+      "laws": [
+        "prepaid-15",
+        "consumer-53"
+      ],
+      "note": "金额小的话可以不选，先把本金要回来。"
+    },
+    {
+      "id": "punitive",
+      "title": "承担惩罚性赔偿",
+      "requires": [],
+      "laws": [
+        "prepaid-23"
+      ],
+      "note": "只有商家收了钱就关门、既不提供服务又故意躲着不退钱的，才选这一条。赔多少由法院决定。"
+    }
+  ],
+  "options": [
+    {
+      "id": "remind",
+      "title": "先提醒一次",
+      "stage": 1,
+      "action": "message",
+      "channel": null,
+      "cost": "不花钱",
+      "effort": "5 分钟",
+      "wait_days": 3,
+      "laws": [],
+      "draft": "remind",
+      "steps": [
+        "选一个语气，把剩多少、说好哪天退写进消息里发出去",
+        "截图保存，对方回没回都要截",
+        "过三天还没动静，再看下一步"
+      ],
+      "pros": [
+        "不伤和气，可能只是流程没走完",
+        "留下「要过」的记录，以后用得上"
+      ],
+      "cons": [
+        "没有约束力，对方可以不理"
+      ],
+      "fit": [
+        {
+          "when": {
+            "overdue_days_lt": 0
+          },
+          "score": 2,
+          "because": "还没到说好的日子，到期前一天提醒一下就行"
+        },
+        {
+          "when": {
+            "reply": "PROMISE",
+            "overdue_days_gte": 0,
+            "overdue_days_lt": 3
+          },
+          "score": 6,
+          "because": "商家重新说的日子到了，先提醒一次，还不行就发书面的"
+        },
+        {
+          "when": {
+            "overdue_days_gte": 0,
+            "overdue_days_lt": 3
+          },
+          "score": 5,
+          "because": "刚到说好的日子，对方可能还在走流程"
+        },
+        {
+          "when": {
+            "overdue_days_gte": 0,
+            "overdue_days_lt": 7
+          },
+          "score": 3,
+          "because": "过去的时间还不长，先客气地提醒，给对方一次机会"
+        },
+        {
+          "when": {
+            "not_tried": "remind"
+          },
+          "score": 5,
+          "because": "还没提醒过，先发一条消息，给对方一次机会"
+        },
+        {
+          "when": {
+            "reply": "PROMISE",
+            "overdue_days_lt": 1
+          },
+          "score": 5,
+          "because": "商家又给了新日期，到那天前提醒一下就行"
+        },
+        {
+          "when": {
+            "reply": "DELAY"
+          },
+          "score": 4,
+          "because": "商家只说晚点、没说哪天，再追一句要个准日子"
+        },
+        {
+          "when": {
+            "reply": "ADMIT"
+          },
+          "score": 4,
+          "because": "商家认这笔钱，趁现在要一个准日子"
+        },
+        {
+          "when": {
+            "days_to_limit_lt": {
+              "limit": "cooling-off",
+              "days": 3
+            }
+          },
+          "score": -10,
+          "because": "七天内退款的期限快到了，要发正式的书面要求"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "reason",
+              "is": "closed"
+            }
+          },
+          "score": -3,
+          "because": "店都关了，光发提醒没有用"
+        },
+        {
+          "when": {
+            "tried": "remind"
+          },
+          "score": -2,
+          "because": "已经提醒过了，同样的话再说一遍作用不大"
+        },
+        {
+          "when": {
+            "tried": "remind",
+            "overdue_days_gte": 7
+          },
+          "score": -2,
+          "because": "过了一个星期还没结果，光提醒不够了"
+        },
+        {
+          "when": {
+            "reply_times_gte": {
+              "act": "DELAY",
+              "times": 2
+            }
+          },
+          "score": -15,
+          "because": "已经拖了两次，再提醒只会再拖一次"
+        },
+        {
+          "when": {
+            "reply_times_gte": {
+              "act": "PROMISE",
+              "times": 2
+            },
+            "overdue_days_gte": 1
+          },
+          "score": -18,
+          "because": "答应了好几回都没做到，不能再只听口头的"
+        },
+        {
+          "when": {
+            "reply_times_gte": {
+              "act": "ADMIT",
+              "times": 2
+            }
+          },
+          "score": -10,
+          "because": "嘴上认，就是不办，再提醒没有用"
+        },
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": -15,
+          "because": "商家已经明确拒绝，再提醒作用不大"
+        },
+        {
+          "when": {
+            "reply": "PARTIAL"
+          },
+          "score": -12,
+          "because": "商家只肯给一部分，要谈的是数，光提醒没有用"
+        },
+        {
+          "when": {
+            "reply": "DENY"
+          },
+          "score": -12,
+          "because": "商家不认账，要先把事实说清楚"
+        },
+        {
+          "when": {
+            "silent_days_gte": 3
+          },
+          "score": -4,
+          "because": "发出去几天都没人回，要换个办法联系"
+        },
+        {
+          "when": {
+            "tried": "call"
+          },
+          "score": -8,
+          "because": "电话都打过了，再发提醒作用不大"
+        },
+        {
+          "when": {
+            "tried": "written-notice"
+          },
+          "score": -12,
+          "because": "正式通知都发过了，不用再回头提醒"
+        },
+        {
+          "when": {
+            "tried": "small-claims"
+          },
+          "score": -12,
+          "because": "已经起诉了，先等法院的消息"
+        }
+      ]
+    },
+    {
+      "id": "confirm-balance",
+      "title": "先和商家对清楚还剩多少",
+      "stage": 1,
+      "action": "message",
+      "channel": null,
+      "cost": "不花钱",
+      "effort": "15 分钟",
+      "wait_days": 2,
+      "laws": [
+        "evidence-14",
+        "evidence-90",
+        "prepaid-25"
+      ],
+      "draft": "confirm-balance",
+      "steps": [
+        "先把余额、课时和消费记录的页面都截下来",
+        "把付了多少、用了多少、还剩多少写成一句话，请商家回「对」",
+        "说不对，就请它把消费记录发过来"
+      ],
+      "pros": [
+        "数对清楚了，后面就只剩「哪天退」",
+        "记录在商家手里、它不肯拿出来的，对它不利"
+      ],
+      "cons": [
+        "对方可能不回，或者推给「总部」"
+      ],
+      "fit": [
+        {
+          "when": {
+            "evidence_ready_lt": 0.5
+          },
+          "score": 4,
+          "because": "手里的证据还不够，先和商家对清楚还剩多少"
+        },
+        {
+          "when": {
+            "evidence_ready_lt": 0.25
+          },
+          "score": 1,
+          "because": "现在几乎没有能证明的东西，这一步最要紧"
+        },
+        {
+          "when": {
+            "reply": "DENY"
+          },
+          "score": 6,
+          "because": "商家不认账，先把付了多少、用了几次逐条对清楚"
+        },
+        {
+          "when": {
+            "reply": "AGREE"
+          },
+          "score": 7,
+          "because": "商家口头同意了，把金额和日期写成一句话请它确认"
+        },
+        {
+          "when": {
+            "evidence_ready_gte": 0.7
+          },
+          "score": -2,
+          "because": "证据已经比较齐，不用再花时间确认"
+        },
+        {
+          "when": {
+            "tried": "confirm-balance"
+          },
+          "score": -50,
+          "because": "已经确认过一次，不用再问"
+        },
+        {
+          "when": {
+            "silent_days_gte": 3
+          },
+          "score": -4,
+          "because": "对方不回消息，问了也没有结果"
+        },
+        {
+          "when": {
+            "tried": "small-claims"
+          },
+          "score": -20,
+          "because": "已经起诉了，先等法院的消息"
+        }
+      ]
+    },
+    {
+      "id": "call",
+      "title": "打电话找负责人，再问问商场或物业",
+      "stage": 1,
+      "action": "call",
+      "channel": null,
+      "cost": "只有通话费",
+      "effort": "20 分钟",
+      "wait_days": 1,
+      "laws": [
+        "cplint-106"
+      ],
+      "draft": "call-script",
+      "steps": [
+        "先打店里的电话，要求和能做主的人说",
+        "店关了，就去问商场、物业或者隔壁店，老板叫什么、有没有留联系方式",
+        "你自己参加的通话可以录下来，开头说清今天几号、在谈哪件事",
+        "同一家店的其他顾客，也可以互相核对情况"
+      ],
+      "pros": [
+        "能很快分清是忙不过来，还是在躲",
+        "商场、物业常常知道老板是谁"
+      ],
+      "cons": [
+        "口头说的容易赖掉，打完一定要发消息确认"
+      ],
+      "fit": [
+        {
+          "when": {
+            "silent_days_gte": 3
+          },
+          "score": 4,
+          "because": "发消息没人回，先打电话找负责人，也问问商场和物业"
+        },
+        {
+          "when": {
+            "tried": "call"
+          },
+          "score": -50,
+          "because": "电话已经打过了还是没用，该走投诉了"
+        },
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": -2,
+          "because": "对方已经说得很清楚，再打电话容易吵起来"
+        },
+        {
+          "when": {
+            "tried": "small-claims"
+          },
+          "score": -20,
+          "because": "已经起诉了，先等法院的消息"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "contact",
+              "is": "shop-only"
+            }
+          },
+          "score": 1,
+          "because": "店还在，直接找到能做主的人最快"
+        }
+      ]
+    },
+    {
+      "id": "settle",
+      "title": "换个办法：转给别人、换商品，或者少退一点",
+      "stage": 1,
+      "action": "message",
+      "channel": null,
+      "cost": "不花钱",
+      "effort": "15 分钟",
+      "wait_days": 3,
+      "laws": [
+        "prepaid-11"
+      ],
+      "draft": "settle",
+      "steps": [
+        "先想好：能不能把剩下的转给同学、换成商品，或者接受少退一点",
+        "转给别人的，通知商家以后就生效，一般不用它批准；不限次数的卡不能让好几个人轮着用",
+        "谈好了写进消息，钱到账了再把卡交回去"
+      ],
+      "pros": [
+        "不用吵架，当天就可能解决",
+        "自己不想去了的，这样可能比退钱划算"
+      ],
+      "cons": [
+        "会少拿一点",
+        "商家快撑不下去的时候，别换成更长的课或者再充钱"
+      ],
+      "fit": [
+        {
+          "when": {
+            "amount_lt": 300
+          },
+          "score": 4,
+          "because": "金额不大，先看能不能转给别人、换成商品，省得来回折腾"
+        },
+        {
+          "when": {
+            "reply": "PARTIAL"
+          },
+          "score": 6,
+          "because": "商家愿意退一部分，差得不多就能谈拢"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "reason",
+              "is": "self"
+            }
+          },
+          "score": 5,
+          "because": "是自己不想去了，商家没做错，能退多少主要靠商量"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "reason",
+              "is": "closed"
+            }
+          },
+          "score": -4,
+          "because": "店都关了，换课、转卡都没有意义"
+        },
+        {
+          "when": {
+            "overdue_days_lt": 7
+          },
+          "score": -3,
+          "because": "过去的时间还短，不用急着让步"
+        },
+        {
+          "when": {
+            "amount_gte": 5000
+          },
+          "score": -2,
+          "because": "金额不小，别轻易让步"
+        },
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": -1,
+          "because": "对方已经拒绝，主动让步不一定有用"
+        },
+        {
+          "when": {
+            "tried": "settle"
+          },
+          "score": -50,
+          "because": "已经谈过一次没谈成"
+        },
+        {
+          "when": {
+            "silent_days_gte": 3
+          },
+          "score": -4,
+          "because": "人都联系不上，没法谈"
+        },
+        {
+          "when": {
+            "tried": "small-claims"
+          },
+          "score": -3,
+          "because": "已经起诉了，对方松口了再谈"
+        }
+      ]
+    },
+    {
+      "id": "written-notice",
+      "title": "发一份书面退费通知，写明最后日期",
+      "stage": 2,
+      "action": "document",
+      "channel": null,
+      "cost": "不花钱；想寄纸质版的，快递费自己付",
+      "effort": "20 分钟",
+      "wait_days": 7,
+      "laws": [
+        "prepaid-13",
+        "prepaid-14",
+        "consumerreg-22",
+        "limitation-8"
+      ],
+      "draft": "written-notice",
+      "steps": [
+        "核对付了多少、用了多少、还剩多少，空着的地方自己填",
+        "先用微信或者短信发给商家，再把纸质版寄到营业执照上的地址",
+        "留好发送截图、寄件单和签收记录",
+        "过了最后日期还没退，就向 12315 投诉"
+      ],
+      "pros": [
+        "白纸黑字写明「哪天要求退」，七天内退款的特别需要",
+        "投诉和起诉时都能直接用"
+      ],
+      "cons": [
+        "没有强制力，对方仍然可以不退",
+        "店已经搬空的，寄过去没人收"
+      ],
+      "fit": [
+        {
+          "when": {
+            "reply_times_gte": {
+              "act": "DELAY",
+              "times": 2
+            }
+          },
+          "score": 5,
+          "because": "已经拖了两次，要给一个白纸黑字的最后日期"
+        },
+        {
+          "when": {
+            "reply_times_gte": {
+              "act": "PROMISE",
+              "times": 2
+            },
+            "overdue_days_gte": 1
+          },
+          "score": 5,
+          "because": "答应了好几回都没做到，要留下书面的最后日期"
+        },
+        {
+          "when": {
+            "reply_times_gte": {
+              "act": "ADMIT",
+              "times": 2
+            }
+          },
+          "score": 4,
+          "because": "嘴上认，就是不办，要写明最后日期"
+        },
+        {
+          "when": {
+            "reply": "PROMISE",
+            "overdue_days_gte": 1
+          },
+          "score": 2,
+          "because": "重新说的日子也过了，还是没做到"
+        },
+        {
+          "when": {
+            "tried": "call"
+          },
+          "score": 3,
+          "because": "消息发过、电话也打过了，该把要求正式写下来"
+        },
+        {
+          "when": {
+            "overdue_days_gte": 7
+          },
+          "score": 2,
+          "because": "过了一个星期还没退，该正式通知一次了"
+        },
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": 1,
+          "because": "把依据写清楚，再给对方一次机会"
+        },
+        {
+          "when": {
+            "days_to_limit_lt": {
+              "limit": "limitation",
+              "days": 90
+            }
+          },
+          "score": 2,
+          "because": "书面要求送到对方那里，三年期限会从头再算"
+        },
+        {
+          "when": {
+            "days_to_limit_lt": {
+              "limit": "cooling-off",
+              "days": 3
+            }
+          },
+          "score": 8,
+          "because": "付款七天内退款的期限快到了，今天就把书面要求发出去"
+        },
+        {
+          "when": {
+            "tried": "settle"
+          },
+          "score": 3,
+          "because": "谈过了还是差得多，把你的要求正式写下来"
+        },
+        {
+          "when": {
+            "evidence_ready_lt": 0.5
+          },
+          "score": -2,
+          "because": "证据还不够，先把余额和金额对清楚"
+        },
+        {
+          "when": {
+            "overdue_days_lt": 3
+          },
+          "score": -2,
+          "because": "过去的时间还短，马上发正式通知，容易把话说僵"
+        },
+        {
+          "when": {
+            "reply": "PROMISE",
+            "overdue_days_lt": 1
+          },
+          "score": -15,
+          "because": "对方刚给了新日期，先等到那天"
+        },
+        {
+          "when": {
+            "tried": "written-notice"
+          },
+          "score": -50,
+          "because": "通知已经发过了，过了日期就走下一步"
+        },
+        {
+          "when": {
+            "tried": "small-claims"
+          },
+          "score": -20,
+          "because": "已经起诉了，先等法院的消息"
+        }
+      ]
+    },
+    {
+      "id": "complaint-12315",
+      "title": "向 12315 投诉",
+      "stage": 3,
+      "action": "open",
+      "channel": "12315",
+      "cost": "官方规定里没有收费项目",
+      "effort": "30 分钟",
+      "wait_days": 10,
+      "laws": [
+        "consumerreg-46",
+        "consumerreg-22",
+        "complaint-10",
+        "complaint-11",
+        "complaint-16"
+      ],
+      "draft": "complaint-12315",
+      "steps": [
+        "打开全国 12315 平台或者打 12315，填上你的真实姓名、电话和地址",
+        "写清营业执照上的名称、店铺地址、付了多少、还剩多少、要退多少，传上合同、付款记录和余额截图",
+        "要由你本人来投诉。请别人代办的，得交授权委托书原件和代办人的身份证明；帮你看材料、改文字的人，不能直接替你投诉",
+        "七个工作日内会告诉你受不受理；受理以后双方都同意调解的，60 天内调解完"
+      ],
+      "pros": [
+        "由主管部门出面联系商家",
+        "和你情况一样的顾客，也可以各自去投诉"
+      ],
+      "cons": [
+        "调解要商家也同意，谈不成就会终止",
+        "已经起诉、仲裁或者消费者协会处理过的，不再受理",
+        "学科培训、体育培训这类，可能会让你找对应的主管部门"
+      ],
+      "fit": [
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": 5,
+          "because": "商家明确不退，可以请市场监管部门出面调解"
+        },
+        {
+          "when": {
+            "reply": "DENY"
+          },
+          "score": 3,
+          "because": "商家不认账，请市场监管部门来问"
+        },
+        {
+          "when": {
+            "tried": "written-notice"
+          },
+          "score": 4,
+          "because": "正式通知过期没退，该投诉了"
+        },
+        {
+          "when": {
+            "tried": "call",
+            "silent_days_gte": 1
+          },
+          "score": 2,
+          "because": "电话也找不到人，请市场监管部门去找"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "contact",
+              "is": "gone"
+            }
+          },
+          "score": 4,
+          "because": "店关了、人也找不到，越早投诉越好"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "reason",
+              "is": "closed"
+            }
+          },
+          "score": 2,
+          "because": "店已经关了，光等没有用"
+        },
+        {
+          "when": {
+            "days_to_limit_lt": {
+              "limit": "complaint",
+              "days": 60
+            }
+          },
+          "score": 3,
+          "because": "再不投诉就满三年了，到时候不受理"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "reason",
+              "is": "self"
+            }
+          },
+          "score": -2,
+          "because": "是自己不想去了，商家没违约，投诉不一定能退"
+        },
+        {
+          "when": {
+            "overdue_days_lt": 7,
+            "not_tried": "written-notice"
+          },
+          "score": -2,
+          "because": "过去的时间还短，先和商家沟通"
+        },
+        {
+          "when": {
+            "reply": "PROMISE",
+            "overdue_days_lt": 1
+          },
+          "score": -15,
+          "because": "对方刚给了新日期，先等到那天"
+        },
+        {
+          "when": {
+            "tried": "complaint-12315"
+          },
+          "score": -50,
+          "because": "已经投诉过了，没解决就去法院"
+        },
+        {
+          "when": {
+            "tried": "small-claims"
+          },
+          "score": -50,
+          "because": "已经起诉的，12315 不再受理"
+        }
+      ]
+    },
+    {
+      "id": "small-claims",
+      "title": "去法院起诉，金额不大的走小额诉讼",
+      "stage": 5,
+      "action": "open",
+      "channel": "court-online",
+      "cost": "要的钱在 1 万元以内，受理费 50 元，用简易程序审理减半；先由你垫，最后一般由输的一方承担",
+      "effort": "准备材料大约 1 天",
+      "wait_days": 60,
+      "laws": [
+        "cpl-165",
+        "cpl-166",
+        "cpl-168",
+        "aiopinion-19",
+        "fees-13",
+        "fees-16",
+        "fees-29",
+        "limitation-10"
+      ],
+      "draft": "lawsuit",
+      "steps": [
+        "先弄清被告是谁：看合同、发票和收款账户上的名称，再对照营业执照",
+        "一般去店铺所在地的基层法院，合同里另外写了法院的，先看那一条；拿不准就打 12368 问",
+        "在人民法院在线服务上提交起诉状和证据，把怎么算出剩余金额写清楚",
+        "起诉状用人工智能帮忙写过的，交之前逐项核对姓名、金额、日期和条文，交的时候要向法院说明；写错了，责任由你自己承担",
+        "金额在当地上年度就业人员年平均工资一半以内的，一般走小额诉讼：立案后两个月内审完，特殊情况可以再延一个月"
+      ],
+      "pros": [
+        "商家不理你，事情也能往下走",
+        "判下来以后对方还不给，可以申请强制执行，由法院出面要"
+      ],
+      "cons": [
+        "要花时间准备材料、开庭",
+        "商家已经没钱了，赢了官司也不一定马上拿得到",
+        "小额诉讼一审就生效，不能上诉；找不到对方的，不能走小额诉讼，会更慢"
+      ],
+      "fit": [
+        {
+          "when": {
+            "days_to_limit_lt": {
+              "limit": "limitation",
+              "days": 30
+            }
+          },
+          "score": 5,
+          "because": "离起诉期限不到一个月，把起诉状交到法院，就不算过期"
+        },
+        {
+          "when": {
+            "days_to_limit_lt": {
+              "limit": "limitation",
+              "days": 90
+            }
+          },
+          "score": 3,
+          "because": "起诉期限快到了，材料要准备起来"
+        },
+        {
+          "when": {
+            "tried": "complaint-12315"
+          },
+          "score": 4,
+          "because": "投诉没解决，可以请法院来定"
+        },
+        {
+          "when": {
+            "amount_gte": 5000
+          },
+          "score": 1,
+          "because": "金额不小，值得走一趟"
+        },
+        {
+          "when": {
+            "silent_days_gte": 15
+          },
+          "score": 2,
+          "because": "半个月都联系不上，只能请法院来通知对方"
+        },
+        {
+          "when": {
+            "evidence_ready_gte": 0.7
+          },
+          "score": 1,
+          "because": "证据比较齐，起诉更有底"
+        },
+        {
+          "when": {
+            "not_tried": "written-notice"
+          },
+          "score": -1,
+          "because": "还没正式通知过对方，先发一份书面的更稳妥"
+        },
+        {
+          "when": {
+            "evidence_ready_lt": 0.5
+          },
+          "score": -3,
+          "because": "证据不够就起诉，容易白跑一趟"
+        },
+        {
+          "when": {
+            "amount_lt": 300
+          },
+          "score": -2,
+          "because": "金额很小，先试试不花钱的办法"
+        },
+        {
+          "when": {
+            "overdue_days_lt": 7,
+            "not_tried": "written-notice"
+          },
+          "score": -4,
+          "because": "过去的时间还短，还用不着打官司"
+        },
+        {
+          "when": {
+            "reply": "PROMISE",
+            "overdue_days_lt": 1
+          },
+          "score": -15,
+          "because": "对方刚给了新日期，先等到那天"
+        },
+        {
+          "when": {
+            "tried": "small-claims"
+          },
+          "score": -50,
+          "because": "已经起诉了，等法院的消息"
+        }
+      ]
+    }
+  ],
+  "time_limits": [
+    {
+      "id": "cooling-off",
+      "title": "付款七天内退本金的期限",
+      "from": "purchase_date",
+      "years": 0,
+      "months": 0,
+      "days": 7,
+      "restarts_on": [],
+      "laws": [
+        "prepaid-14"
+      ],
+      "note": "从付款那天算起。要在七天内把「我要退」发给商家并留下记录。办卡时已经在这家或者别家体验过同样服务的，不适用；商家答应过更长时间的，按答应的来。"
+    },
+    {
+      "id": "complaint",
+      "title": "向 12315 投诉的期限",
+      "from": "aware_date",
+      "years": 3,
+      "months": 0,
+      "days": 0,
+      "restarts_on": [],
+      "laws": [
+        "complaint-16"
+      ],
+      "note": "从你知道权益受了损害那天算起，超过三年一般不受理。店关了的，越早投诉越好。"
+    },
+    {
+      "id": "limitation",
+      "title": "去法院起诉的期限",
+      "from": "due_date",
+      "years": 3,
+      "months": 0,
+      "days": 0,
+      "restarts_on": [
+        "demand",
+        "agree",
+        "pay_part"
+      ],
+      "laws": [
+        "civil-188",
+        "civil-195",
+        "limitation-8",
+        "limitation-14"
+      ],
+      "note": "从说好退钱的日子过后算起；没说好日子的，从你知道权益受损那天算。你催过并留下记录、对方答应过、退过一部分，三年都会从头再算。"
+    }
+  ],
+  "drafts": [
+    {
+      "id": "remind",
+      "title": "催退费的消息",
+      "form": "message",
+      "tones": {
+        "gentle": "{{other}}您好，想问下退费的事。{{#due_date}}之前说 {{due_date}} 前退，{{/due_date}}我这边还没收到{{#amount}}，一共是 {{amount}}{{/amount}}。您帮我看看走到哪一步了，大概哪天能到？谢谢！",
+        "firm": "{{other}}您好，我的退费{{#amount}}一共 {{amount}}，{{/amount}}{{#due_date}}说好 {{due_date}} 前退，{{/due_date}}到今天还没收到。{{#promise_quote}}你们当时说的是“{{promise_quote}}”。{{/promise_quote}}请在 {{deadline_date}} 前退给我；要走流程的，请告诉我现在卡在谁那里。"
+      }
+    },
+    {
+      "id": "confirm-balance",
+      "title": "核对余额的消息",
+      "form": "message",
+      "tones": {
+        "gentle": "{{other}}您好，我想核对一下我的卡：一共付了 ＿＿ 元，用了 ＿＿ 次，还剩 ＿＿ 次{{#amount}}，折算下来是 {{amount}}{{/amount}}。您那边看到的也是这样吗？对的话回我一个“对”就行，谢谢～",
+        "firm": "{{other}}您好，请确认：我一共付了 ＿＿ 元，用了 ＿＿ 次，还剩 ＿＿ 次{{#amount}}，应退 {{amount}}{{/amount}}。对的话请回复“对”；不对，请把完整的消费记录发给我。请在 {{deadline_date}} 前答复。"
+      }
+    },
+    {
+      "id": "settle",
+      "title": "商量换个办法的消息",
+      "form": "message",
+      "tones": {
+        "gentle": "{{other}}您好，卡里剩下的，想跟您商量个办法：能不能转给我朋友用，或者换成别的商品，再不行您退我 ＿＿ 元？您看哪个方便，{{deadline_date}} 前回我一声就行，谢谢！",
+        "firm": "{{other}}您好，为了早点解决，我可以接受下面任意一种：剩下的转给我指定的人用；或者退我 ＿＿ 元。请在 {{deadline_date}} 前选一个并办好。过了这个时间，我还是要求退还剩下的全部金额{{#amount}}{{amount}}{{/amount}}。"
+      }
+    },
+    {
+      "id": "call-script",
+      "title": "打电话找负责人的提纲",
+      "form": "call-script",
+      "tones": {
+        "firm": "【打之前】\n准备好：付款记录、余额截图、{{#amount}}要退的 {{amount}}、{{/amount}}{{#due_date}}说好的日期 {{due_date}}、{{/due_date}}合同上写的店铺全称。\n\n【打给店里】\n“您好，我是{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿{{/me}}，今天是 {{today}}，在你们这里办过卡，想退剩下的钱。请问这件事谁能做主？”\n1. “我还剩多少，您那边能查到吗？”\n2. “是哪一步卡住了？”\n3. “具体哪天能退，退到哪里？”\n{{#promise_quote}}“之前你们说过：{{promise_quote}}。”\n{{/promise_quote}}“我希望 {{deadline_date}} 前能收到。”\n\n【打不通，就问商场、物业或者隔壁店】\n“您好，我是{{#other}}{{other}}{{/other}}{{^other}}这家店{{/other}}的顾客，店里联系不上了。请问店是什么时候关的？老板或者公司叫什么？有没有留下联系方式，或者别的顾客来登记过？”\n\n【收尾】\n“那我们说好了：＿＿ 月 ＿＿ 日前退 ＿＿ 元。我等下发条消息给您，您回一句‘可以’就行。”\n\n【提醒】\n你自己参加的通话可以录下来。对方说“再充一点就能退”“换成更长的课”，都先不要答应。"
+      }
+    },
+    {
+      "id": "written-notice",
+      "title": "退费通知",
+      "form": "document",
+      "tones": {
+        "firm": "退费通知\n\n{{#other}}{{other}}{{/other}}{{^other}}＿＿＿＿{{/other}}：\n\n我是{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿{{/me}}，在你们这里办过卡或者报过课，现就退费一事通知你们。\n\n一、付款和使用情况\n店铺地址：{{#address}}{{address}}{{/address}}{{^address}}＿＿＿＿＿＿＿＿＿＿＿＿{{/address}}\n付款日期：＿＿＿＿ 年 ＿＿ 月 ＿＿ 日　实际付款：＿＿＿＿ 元　赠送：＿＿＿＿\n已经使用：＿＿＿＿（次数、课时或者金额）　还剩：＿＿＿＿\n应退金额：{{#amount}}{{amount}}{{/amount}}{{^amount}}＿＿＿＿ 元{{/amount}}（算法：＿＿＿＿＿＿＿＿）\n要求退费的原因：＿＿＿＿＿＿＿＿＿＿＿＿（例如：付款七天内改变主意、店铺停业、搬迁后太远、一直约不上课）\n{{#due_date}}你们应当在 {{due_date}} 前退费。\n{{/due_date}}{{#promise_quote}}你们{{#promise_date}}在 {{promise_date}}{{/promise_date}}答应过：“{{promise_quote}}”\n{{/promise_quote}}\n二、我的要求\n{{#positions}}{{positions}}\n{{/positions}}{{^positions}}1. 退还没有用完的 ＿＿＿＿ 元。\n{{/positions}}请在 {{deadline_date}} 前退到我原来付款的账户。如果你们认为金额不对，请在同一日期前把完整的消费记录和计算方法发给我。\n\n{{#law_list}}三、依据\n{{law_list}}\n\n{{/law_list}}如果到期仍没有解决，我会向 12315 投诉或者去法院起诉。\n\n{{#evidence_list}}附：证据清单\n{{evidence_list}}\n\n{{/evidence_list}}通知人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿{{/me}}\n联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿＿＿{{/contact}}\n日期：{{today}}"
+      }
+    },
+    {
+      "id": "complaint-12315",
+      "title": "消费投诉书",
+      "form": "document",
+      "tones": {
+        "firm": "消费投诉书\n\n投诉人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿{{/me}}（请改成身份证上的姓名）\n联系电话：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿＿＿{{/contact}}\n通讯地址：{{#my_address}}{{my_address}}{{/my_address}}{{^my_address}}＿＿＿＿＿＿＿＿＿＿＿＿{{/my_address}}\n\n被投诉人：＿＿＿＿＿＿＿＿（填营业执照上的名称{{#other}}，店名是“{{other}}”{{/other}}）\n地址：{{#address}}{{address}}{{/address}}{{^address}}＿＿＿＿＿＿＿＿＿＿＿＿{{/address}}\n联系电话：＿＿＿＿＿＿＿＿\n\n事情经过\n我在 ＿＿＿＿ 年 ＿＿ 月 ＿＿ 日办了 ＿＿＿＿＿＿（卡或者课程名称），付了 ＿＿＿＿ 元，已经用了 ＿＿＿＿，还剩 ＿＿＿＿{{#amount}}，应退 {{amount}}{{/amount}}。\n要求退费的原因：＿＿＿＿＿＿＿＿＿＿＿＿\n{{#due_date}}说好的退费日期：{{due_date}}。\n{{/due_date}}{{#promise_quote}}商家{{#promise_date}}在 {{promise_date}}{{/promise_date}}答应过：“{{promise_quote}}”\n{{/promise_quote}}到 {{today}}，问题还没有解决。\n\n我的请求\n{{#positions}}{{positions}}\n{{/positions}}{{^positions}}1. 退还没有用完的 ＿＿＿＿ 元。\n{{/positions}}我同意调解。（不同意的，请删掉这一句）\n{{#law_list}}\n依据\n{{law_list}}\n{{/law_list}}{{#evidence_list}}\n证据清单\n{{evidence_list}}\n{{/evidence_list}}\n以上内容属实。\n\n投诉人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿{{/me}}\n日期：{{today}}"
+      }
+    },
+    {
+      "id": "lawsuit",
+      "title": "民事起诉状",
+      "form": "document",
+      "tones": {
+        "firm": "民事起诉状\n\n原告：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿{{/me}}（请改成身份证上的姓名），性别：＿＿，出生日期：＿＿＿＿＿＿，民族：＿＿\n职业和工作单位：＿＿＿＿＿＿＿＿（在校学生写学校）\n住址：{{#my_address}}{{my_address}}{{/my_address}}{{^my_address}}＿＿＿＿＿＿＿＿＿＿＿＿{{/my_address}}\n身份证号：＿＿＿＿＿＿＿＿＿＿＿＿\n联系电话：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿＿＿{{/contact}}\n\n被告：＿＿＿＿＿＿＿＿（填营业执照上的名称{{#other}}，店名是“{{other}}”{{/other}}）\n住所：{{#address}}{{address}}{{/address}}{{^address}}＿＿＿＿＿＿＿＿＿＿＿＿{{/address}}\n法定代表人或经营者：＿＿＿＿＿＿　联系电话：＿＿＿＿＿＿＿＿\n\n诉讼请求\n请求法院判决被告：\n{{#positions}}{{positions}}\n{{/positions}}{{^positions}}1. 退还没有用完的预付款 ＿＿＿＿ 元。\n{{/positions}}{{#amount}}以上涉及的金额是 {{amount}}（和实际要求不一致的，请改成实际数）。\n{{/amount}}诉讼费用由被告承担。\n\n事实和理由\n原告于 ＿＿＿＿＿＿ 在被告处办理 ＿＿＿＿＿＿（卡或者课程名称），实际付款 ＿＿＿＿ 元，约定 ＿＿＿＿＿＿（次数、课时、有效期）。到今天已经使用 ＿＿＿＿，剩余 ＿＿＿＿。\n剩余金额的算法：＿＿＿＿＿＿＿＿＿＿＿＿\n要求退费的原因：＿＿＿＿＿＿＿＿＿＿＿＿（例如：被告停业、搬迁、无法提供约定的服务）\n{{#due_date}}被告应当在 {{due_date}} 前退费。\n{{/due_date}}{{#promise_quote}}被告{{#promise_date}}于 {{promise_date}}{{/promise_date}}承诺：“{{promise_quote}}”\n{{/promise_quote}}原告提出退费以后，被告至今没有退还。（请补充：什么时候提过，被告怎么答复）\n{{#law_list}}\n依据\n{{law_list}}\n{{/law_list}}\n证据清单\n{{#evidence_list}}{{evidence_list}}\n{{/evidence_list}}{{^evidence_list}}1. ＿＿＿＿＿＿（写明证据名称和能证明什么）\n{{/evidence_list}}\n说明：本材料使用了人工智能辅助起草，本人已经逐项核对，并对内容的真实性、准确性负责。（没有用人工智能帮忙写的，请删掉这一句）\n\n此致\n＿＿＿＿＿＿＿＿ 人民法院\n\n起诉人签名：＿＿＿＿＿＿\n日期：{{today}}\n\n附：起诉状副本 ＿＿ 份（按被告人数准备）"
+      }
+    }
+  ],
+  "replies": [
+    {
+      "act": "PROMISE",
+      "meaning": "商家给了一个退费日期",
+      "advice": "把日期和金额写成一句话发回去，请对方回「可以」。截图保存，到期前一天再提醒一次；没到账之前，卡先不要交回去。",
+      "suggest": "remind"
+    },
+    {
+      "act": "DELAY",
+      "meaning": "商家说在走流程、等总部，没说哪天",
+      "advice": "回一句：「请告诉我现在是谁在处理、最晚哪天退。」第二次还是没有准日子，就发书面通知。",
+      "suggest": "written-notice"
+    },
+    {
+      "act": "REFUSE",
+      "meaning": "商家说概不退款",
+      "advice": "问清依据并截图。「一经售出概不退款」这类条款不合理地限制你退款的，法院可以认定无效；接着向 12315 投诉。",
+      "suggest": "complaint-12315"
+    },
+    {
+      "act": "PARTIAL",
+      "meaning": "商家要扣手续费，或者按原价扣",
+      "advice": "请它把算法写出来。是店关了、搬走了，用掉的要按优惠后的价算；是你自己不想去了，才按打折前的价算。",
+      "suggest": "settle"
+    },
+    {
+      "act": "DENY",
+      "meaning": "商家说卡过期了、没有余额，或者不认这张卡",
+      "advice": "把付款记录和余额截图发过去，请它拿出完整的消费记录来对。",
+      "suggest": "confirm-balance"
+    },
+    {
+      "act": "ADMIT",
+      "meaning": "商家承认该退",
+      "advice": "马上截图，再追一句：「那一共退 ＿＿ 元，您看哪天到账？」",
+      "suggest": "remind"
+    }
+  ],
+  "cautions": [
+    "过了七天、商家也没有违约，只是自己不想去了，主要靠商量，不保证能退。",
+    "不要听「再充一点就能一起退」「升级成长期课」的话，先把原来的钱算清楚。",
+    "退费不需要你先交手续费、保证金，也不需要告诉别人验证码。",
+    "店里的人集体联系不上、还在收别人的钱的，可以报警说明情况。是不是犯罪，由公安机关判断。",
+    "不要搬走店里的东西抵债，也不要公开老板家人的信息。",
+    "可以请同学、朋友或者志愿者帮你看材料、改文字，但要由你自己去投诉、申请和起诉。要请人代办，先写好授权委托书；去法院的，先打 12368 问清谁能当代理人。",
+    "如果当时是贷款或者分期付的钱，不要自己停止还款，先问清贷款平台怎么处理。"
+  ],
+  "prevention": [
+    "付钱之前先查一下这家店的营业执照，再到全国 12315 消费投诉信息公示平台上搜一搜店名。",
+    "一次少充一点，先买次卡再买年卡；优惠越大、越催你当天付钱，越要当心。",
+    "合同里写清四件事：一共多少次、多久有效、怎么退、能不能转给别人。",
+    "钱付给合同上写的单位，不要转到教练、店长的个人账户。",
+    "每次用完截一张余额图，店突然关门的时候用得上。"
+  ]
+}

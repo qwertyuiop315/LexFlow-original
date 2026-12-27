@@ -1,0 +1,1615 @@
+{
+  "id": "refund",
+  "title": "网购退款",
+  "summary": "网上买的东西要退，商家不退、少退，或者一直拖着",
+  "subject": "退款",
+  "counterparty": "商家或卖家",
+  "place": null,
+  "keywords": [
+    {
+      "text": "退款",
+      "weight": 3
+    },
+    {
+      "text": "退货",
+      "weight": 3
+    },
+    {
+      "text": "七天无理由",
+      "weight": 3
+    },
+    {
+      "text": "订单",
+      "weight": 2
+    },
+    {
+      "text": "发货",
+      "weight": 2
+    },
+    {
+      "text": "客服",
+      "weight": 2
+    },
+    {
+      "text": "快递单号",
+      "weight": 2
+    },
+    {
+      "text": "运费险",
+      "weight": 2
+    },
+    {
+      "text": "签收",
+      "weight": 2
+    },
+    {
+      "text": "商家",
+      "weight": 2
+    },
+    {
+      "text": "假货",
+      "weight": 2
+    },
+    {
+      "text": "卖家",
+      "weight": 2
+    },
+    {
+      "text": "下单",
+      "weight": 2
+    },
+    {
+      "text": "这单",
+      "weight": 2
+    },
+    {
+      "text": "全额退",
+      "weight": 2
+    },
+    {
+      "text": "质量问题",
+      "weight": 2
+    },
+    {
+      "text": "物流",
+      "weight": 1
+    },
+    {
+      "text": "退钱",
+      "weight": 1
+    },
+    {
+      "text": "店铺",
+      "weight": 1
+    },
+    {
+      "text": "闲鱼",
+      "weight": 1
+    },
+    {
+      "text": "售后",
+      "weight": 1
+    },
+    {
+      "text": "换货",
+      "weight": 1
+    }
+  ],
+  "promise_examples": [
+    "收到退货后三天内给你退款",
+    "这单给你全额退，明天到账",
+    "月底前还不发货就退钱"
+  ],
+  "questions": [
+    {
+      "id": "reason",
+      "text": "为什么要退？",
+      "options": [
+        {
+          "id": "quality",
+          "label": "东西有问题，或者和描述不一样"
+        },
+        {
+          "id": "not-shipped",
+          "label": "付了钱一直不发货"
+        },
+        {
+          "id": "no-reason",
+          "label": "东西没问题，我不想要了"
+        },
+        {
+          "id": "promised",
+          "label": "商家已经答应退，就是不打钱"
+        }
+      ],
+      "why": "理由不同，能用的规则也不同：不想要了，要在七天内提；东西有问题，过了七天也可以要求修、换，或者看能不能退。"
+    },
+    {
+      "id": "received",
+      "text": "签收多久了？",
+      "options": [
+        {
+          "id": "within-7",
+          "label": "七天以内"
+        },
+        {
+          "id": "over-7",
+          "label": "超过七天"
+        },
+        {
+          "id": "not-received",
+          "label": "还没收到"
+        }
+      ],
+      "why": "七天无理由退货，从签收的第二天开始算。"
+    },
+    {
+      "id": "goods",
+      "text": "买的是哪一类东西？",
+      "options": [
+        {
+          "id": "normal",
+          "label": "普通商品"
+        },
+        {
+          "id": "special",
+          "label": "定做的、生鲜，或者已经拆封的音像软件、会员充值"
+        },
+        {
+          "id": "secondhand",
+          "label": "二手闲置"
+        }
+      ],
+      "why": "有几类东西不支持七天无理由退货，但是有质量问题的不受影响。"
+    },
+    {
+      "id": "seller",
+      "text": "卖家是店铺还是个人？",
+      "options": [
+        {
+          "id": "shop",
+          "label": "店铺，或者长期在卖东西的人"
+        },
+        {
+          "id": "person",
+          "label": "个人偶尔卖一件"
+        }
+      ],
+      "why": "是店铺的，可以找 12315；个人偶尔卖闲置的，一般只能找平台或者去法院。"
+    },
+    {
+      "id": "paid",
+      "text": "钱是在哪里付的？",
+      "options": [
+        {
+          "id": "platform",
+          "label": "在购物平台里付的"
+        },
+        {
+          "id": "outside",
+          "label": "加微信或者用别的方式转账的"
+        }
+      ],
+      "why": "在平台里付的，平台能直接处理；转到平台外面的，更要留好付款记录。"
+    }
+  ],
+  "elements": [
+    {
+      "id": "order",
+      "title": "你确实买了东西、付了钱",
+      "why": "先说清哪一单、花了多少、卖家是谁。",
+      "weight": 3,
+      "laws": [
+        "cplint-90",
+        "online-5"
+      ],
+      "evidence": [
+        {
+          "id": "order-page",
+          "title": "订单详情",
+          "how": "截下订单号、商品、金额、下单时间和店铺名，一张截不完就多截几张",
+          "strength": "strong",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "订单编号",
+            "订单号",
+            "实付款",
+            "下单时间",
+            "店铺"
+          ],
+          "perishable": null
+        },
+        {
+          "id": "payment",
+          "title": "付款记录",
+          "how": "在微信、支付宝或者银行账单里找到这一笔，截下金额、时间和收款方",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "file"
+          ],
+          "hints": [
+            "支付成功",
+            "交易单号",
+            "收款方",
+            "付款"
+          ],
+          "perishable": null
+        },
+        {
+          "id": "seller-info",
+          "title": "店铺的营业执照信息",
+          "how": "在店铺主页找「店铺资质」或者「证照信息」，把公司名称和地址截下来",
+          "strength": "medium",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "营业执照",
+            "统一社会信用代码",
+            "经营者",
+            "店铺资质"
+          ],
+          "perishable": "店铺关掉以后就看不到了"
+        }
+      ]
+    },
+    {
+      "id": "reason",
+      "title": "为什么该退",
+      "why": "把「哪里不对」拍清楚，比说一百句都有用。",
+      "weight": 3,
+      "laws": [
+        "consumer-24",
+        "consumer-25",
+        "consumerreg-19",
+        "return7-7",
+        "online-1"
+      ],
+      "evidence": [
+        {
+          "id": "defect-photo",
+          "title": "东西有问题的照片或视频",
+          "how": "拍清楚问题在哪里，连同快递面单和包装一起拍；有开箱视频更好",
+          "strength": "strong",
+          "kinds": [
+            "photo",
+            "file"
+          ],
+          "hints": [
+            "破损",
+            "开箱",
+            "色差",
+            "瑕疵"
+          ],
+          "perishable": null
+        },
+        {
+          "id": "listing",
+          "title": "商品页面当时怎么写的",
+          "how": "截下标题、图片、参数和「七天无理由」的标志，订单里的「交易快照」也截下来",
+          "strength": "strong",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "七天无理由",
+            "商品详情",
+            "交易快照",
+            "包退"
+          ],
+          "perishable": "商家可能会改页面或者下架"
+        },
+        {
+          "id": "not-shipped",
+          "title": "没发货或物流不动的页面",
+          "how": "截下物流页面和说好的发货时间",
+          "strength": "strong",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "待发货",
+            "物流",
+            "预计发货",
+            "未发货"
+          ],
+          "perishable": null
+        },
+        {
+          "id": "defect-chat",
+          "title": "商家承认有问题的聊天",
+          "how": "把商家说「是我们的问题」「发错了」的那几句截下来",
+          "strength": "strong",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "发错",
+            "质量问题",
+            "抱歉",
+            "补发"
+          ],
+          "perishable": "清理聊天记录或者店铺关掉以后，可能找不回来"
+        }
+      ]
+    },
+    {
+      "id": "returned",
+      "title": "东西退回去了，或者还能退",
+      "why": "商家常说「没收到退货」或者「东西被你用坏了」，这一项就是用来回答的。",
+      "weight": 2,
+      "laws": [
+        "return7-9",
+        "return7-10"
+      ],
+      "evidence": [
+        {
+          "id": "return-tracking",
+          "title": "退货的快递单号和签收记录",
+          "how": "截下单号和「已签收」的页面，写清哪天签收的",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "photo"
+          ],
+          "hints": [
+            "退货",
+            "已签收",
+            "快递单号",
+            "寄回"
+          ],
+          "perishable": "快递公司的物流信息过一段时间就查不到了"
+        },
+        {
+          "id": "intact-photo",
+          "title": "东西完好的照片",
+          "how": "寄回去之前拍下外观、吊牌、配件和赠品，要看得出没用过",
+          "strength": "medium",
+          "kinds": [
+            "photo",
+            "file"
+          ],
+          "hints": [
+            "吊牌",
+            "配件",
+            "包装"
+          ],
+          "perishable": null
+        },
+        {
+          "id": "packing-video",
+          "title": "打包寄出的视频",
+          "how": "从装箱拍到贴快递单，拍到单号",
+          "strength": "medium",
+          "kinds": [
+            "file"
+          ],
+          "hints": [
+            "打包",
+            "快递单"
+          ],
+          "perishable": null
+        }
+      ]
+    },
+    {
+      "id": "agreed",
+      "title": "商家答应过退",
+      "why": "页面上写的「包退」，和客服说过的「给你退」，都算答应。",
+      "weight": 2,
+      "laws": [
+        "consumerreg-12",
+        "civil-579"
+      ],
+      "evidence": [
+        {
+          "id": "promise-chat",
+          "title": "答应退款的聊天",
+          "how": "把哪天说的、退多少、几天到账的原话截下来，要看得到日期",
+          "strength": "strong",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "给你退",
+            "退款",
+            "到账",
+            "工作日"
+          ],
+          "perishable": "清理聊天记录或者店铺关掉以后，可能找不回来"
+        },
+        {
+          "id": "refund-status",
+          "title": "平台上的退款进度",
+          "how": "截下「退款中」「商家已同意」的页面和时间",
+          "strength": "strong",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "退款中",
+            "同意退款",
+            "待商家处理",
+            "退款关闭"
+          ],
+          "perishable": "超时没处理，申请可能会自动关闭"
+        },
+        {
+          "id": "shop-promise",
+          "title": "店铺页面写的保障承诺",
+          "how": "「不满意包退」「假一赔十」这类字样，连同页面一起截",
+          "strength": "medium",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "包退",
+            "假一赔",
+            "无忧退"
+          ],
+          "perishable": "商家可能会改页面"
+        }
+      ]
+    },
+    {
+      "id": "asked",
+      "title": "你提过退款，对方怎么回的",
+      "why": "说明你在期限里提过，也说明是对方没处理。",
+      "weight": 1,
+      "laws": [
+        "return7-10",
+        "civil-195"
+      ],
+      "evidence": [
+        {
+          "id": "apply-record",
+          "title": "申请退款的记录",
+          "how": "截下提交时间和你写的理由，被拒绝的也截下来",
+          "strength": "strong",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "申请退款",
+            "退款原因",
+            "申请时间",
+            "拒绝"
+          ],
+          "perishable": null
+        },
+        {
+          "id": "ask-chat",
+          "title": "催退款的聊天",
+          "how": "每催一次就截一次图，对方没回也要截",
+          "strength": "strong",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "退款",
+            "什么时候",
+            "麻烦"
+          ],
+          "perishable": null
+        }
+      ]
+    }
+  ],
+  "positions": [
+    {
+      "id": "refund-all",
+      "title": "退还我付的货款",
+      "requires": [
+        "order"
+      ],
+      "laws": [
+        "civil-577",
+        "civil-579"
+      ],
+      "note": "这一条都要写。再从下面选一条最符合你情况的，说明为什么该退。"
+    },
+    {
+      "id": "refund-promised",
+      "title": "按答应过的金额和日期把退款付清",
+      "requires": [
+        "order",
+        "agreed"
+      ],
+      "laws": [
+        "consumerreg-12"
+      ],
+      "note": "商家在聊天里答应过、或者页面上写过「包退」的，选这一条。"
+    },
+    {
+      "id": "refund-quality",
+      "title": "东西有质量问题，接受退货并承担运费",
+      "requires": [],
+      "laws": [
+        "consumer-24"
+      ],
+      "note": "东西有问题才选。收到货七天内可以退；过了七天，符合法律规定的解除合同条件的也可以退，不符合的先要求换或者修。"
+    },
+    {
+      "id": "refund-no-reason",
+      "title": "按七天无理由退货的规则办理退货退款",
+      "requires": [],
+      "laws": [
+        "consumer-25",
+        "return7-10",
+        "consumerreg-19"
+      ],
+      "note": "东西没问题、只是不想要了，才选这一条。要在签收第二天起算的七天内提出，东西要完好，运费一般自己出。定做的、生鲜等不适用。"
+    },
+    {
+      "id": "refund-not-shipped",
+      "title": "没有按约定发货，把预付的钱退回来",
+      "requires": [],
+      "laws": [
+        "consumer-53"
+      ],
+      "note": "一直没发货才选。你也可以让它继续发货，先想好要哪一样。"
+    },
+    {
+      "id": "triple",
+      "title": "因欺诈按货款的三倍加赔",
+      "requires": [],
+      "laws": [
+        "consumer-55"
+      ],
+      "note": "只有商家故意骗人才选，比如明知是假货还当正品卖；三倍不足 500 元的按 500 元算。普通的质量问题、发货慢都不算，不要乱提。"
+    }
+  ],
+  "options": [
+    {
+      "id": "remind",
+      "title": "先提醒一次",
+      "stage": 1,
+      "action": "message",
+      "channel": null,
+      "cost": "不花钱",
+      "effort": "5 分钟",
+      "wait_days": 2,
+      "laws": [],
+      "draft": "remind",
+      "steps": [
+        "在平台的聊天窗口里发，不要换到别的软件",
+        "带上订单号和说好的日期",
+        "截图保存，两天没动静再看下一步"
+      ],
+      "pros": [
+        "不伤和气，有时只是客服漏了",
+        "平台介入的时候，能看到你催过"
+      ],
+      "cons": [
+        "没有约束力，对方可以不理"
+      ],
+      "fit": [
+        {
+          "when": {
+            "overdue_days_lt": 0
+          },
+          "score": 2,
+          "because": "还没到说好的日子，到期前一天提醒一下就行"
+        },
+        {
+          "when": {
+            "reply": "PROMISE",
+            "overdue_days_gte": 0,
+            "overdue_days_lt": 3
+          },
+          "score": 6,
+          "because": "商家重新说的日子到了，先提醒一次，还不行就发书面的"
+        },
+        {
+          "when": {
+            "overdue_days_gte": 0,
+            "overdue_days_lt": 3
+          },
+          "score": 5,
+          "because": "刚到说好的日子，可能只是还没处理到你这一单"
+        },
+        {
+          "when": {
+            "overdue_days_gte": 0,
+            "overdue_days_lt": 7
+          },
+          "score": 3,
+          "because": "过去的时间还不长，先客气地提醒，给对方一次机会"
+        },
+        {
+          "when": {
+            "not_tried": "remind"
+          },
+          "score": 5,
+          "because": "还没提醒过，先发一条消息，给对方一次机会"
+        },
+        {
+          "when": {
+            "reply": "PROMISE",
+            "overdue_days_lt": 1
+          },
+          "score": 5,
+          "because": "商家又给了新日期，到那天前提醒一下就行"
+        },
+        {
+          "when": {
+            "reply": "DELAY"
+          },
+          "score": 4,
+          "because": "商家只说晚点、没说哪天，再追一句要个准日子"
+        },
+        {
+          "when": {
+            "reply": "ADMIT"
+          },
+          "score": 4,
+          "because": "商家认这笔钱，趁现在要一个准日子"
+        },
+        {
+          "when": {
+            "days_to_limit_lt": {
+              "limit": "return-window",
+              "days": 3
+            }
+          },
+          "score": -10,
+          "because": "七天退货的期限快到了，先去平台上提交申请"
+        },
+        {
+          "when": {
+            "tried": "remind"
+          },
+          "score": -2,
+          "because": "已经提醒过了，同样的话再说一遍作用不大"
+        },
+        {
+          "when": {
+            "tried": "remind",
+            "overdue_days_gte": 7
+          },
+          "score": -2,
+          "because": "过了一个星期还没结果，光提醒不够了"
+        },
+        {
+          "when": {
+            "reply_times_gte": {
+              "act": "DELAY",
+              "times": 2
+            }
+          },
+          "score": -15,
+          "because": "已经拖了两次，再提醒只会再拖一次"
+        },
+        {
+          "when": {
+            "reply_times_gte": {
+              "act": "PROMISE",
+              "times": 2
+            },
+            "overdue_days_gte": 1
+          },
+          "score": -18,
+          "because": "答应了好几回都没做到，不能再只听口头的"
+        },
+        {
+          "when": {
+            "reply_times_gte": {
+              "act": "ADMIT",
+              "times": 2
+            }
+          },
+          "score": -10,
+          "because": "嘴上认，就是不办，再提醒没有用"
+        },
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": -15,
+          "because": "商家已经明确拒绝，再提醒作用不大"
+        },
+        {
+          "when": {
+            "reply": "PARTIAL"
+          },
+          "score": -12,
+          "because": "商家只肯给一部分，要谈的是数，光提醒没有用"
+        },
+        {
+          "when": {
+            "reply": "DENY"
+          },
+          "score": -12,
+          "because": "商家不认账，要先把事实说清楚"
+        },
+        {
+          "when": {
+            "silent_days_gte": 2
+          },
+          "score": -4,
+          "because": "发出去几天都没人回，直接找平台更快"
+        },
+        {
+          "when": {
+            "tried": "written-notice"
+          },
+          "score": -12,
+          "because": "正式通知都发过了，不用再回头提醒"
+        },
+        {
+          "when": {
+            "tried": "small-claims"
+          },
+          "score": -12,
+          "because": "已经起诉了，先等法院的消息"
+        }
+      ]
+    },
+    {
+      "id": "confirm-facts",
+      "title": "先让商家在聊天里认下来",
+      "stage": 1,
+      "action": "message",
+      "channel": null,
+      "cost": "不花钱",
+      "effort": "10 分钟",
+      "wait_days": 1,
+      "laws": [
+        "evidence-14",
+        "evidence-90"
+      ],
+      "draft": "confirm-facts",
+      "steps": [
+        "把哪一单、什么问题、现在东西在哪里写成一句话，请商家回「对」",
+        "趁商品页面还在，先把页面和交易快照截下来",
+        "把东西的照片、快递单号一起存好"
+      ],
+      "pros": [
+        "商家承认了，平台和 12315 处理时就有依据",
+        "顺便把容易消失的页面先存下来"
+      ],
+      "cons": [
+        "客服可能只回套话，要多追问一句"
+      ],
+      "fit": [
+        {
+          "when": {
+            "evidence_ready_lt": 0.5
+          },
+          "score": 4,
+          "because": "手里的证据还不够，先让商家在聊天里认下来"
+        },
+        {
+          "when": {
+            "evidence_ready_lt": 0.25
+          },
+          "score": 1,
+          "because": "现在几乎没有能证明的东西，这一步最要紧"
+        },
+        {
+          "when": {
+            "reply": "DENY"
+          },
+          "score": 6,
+          "because": "商家不认账，先把哪一单、什么问题逐条对清楚"
+        },
+        {
+          "when": {
+            "reply": "AGREE"
+          },
+          "score": 7,
+          "because": "商家口头同意了，把金额和到账日期写成一句话请对方确认"
+        },
+        {
+          "when": {
+            "evidence_ready_gte": 0.7
+          },
+          "score": -2,
+          "because": "证据已经比较齐，不用再花时间确认"
+        },
+        {
+          "when": {
+            "tried": "confirm-facts"
+          },
+          "score": -50,
+          "because": "已经确认过一次，不用再问"
+        },
+        {
+          "when": {
+            "silent_days_gte": 3
+          },
+          "score": -4,
+          "because": "对方不回消息，问了也没有结果"
+        },
+        {
+          "when": {
+            "tried": "small-claims"
+          },
+          "score": -20,
+          "because": "已经起诉了，先等法院的消息"
+        }
+      ]
+    },
+    {
+      "id": "settle",
+      "title": "谈一个双方都能接受的办法",
+      "stage": 1,
+      "action": "message",
+      "channel": null,
+      "cost": "不花钱",
+      "effort": "10 分钟",
+      "wait_days": 2,
+      "laws": [
+        "consumer-24"
+      ],
+      "draft": "settle",
+      "steps": [
+        "先想好能不能接受换货、补发，或者留下东西退一部分钱",
+        "让商家在平台里走退款，不要加别的软件私下转",
+        "钱到账了再点「确认」或者撤销申请"
+      ],
+      "pros": [
+        "谈成了最省时间，不用等别人来处理",
+        "不用再为这件事分心"
+      ],
+      "cons": [
+        "会少拿一点",
+        "先撤销了申请，商家又不给钱，还要重新来"
+      ],
+      "fit": [
+        {
+          "when": {
+            "amount_lt": 100
+          },
+          "score": 4,
+          "because": "金额不大，来回折腾不划算，先谈一个你能接受的办法"
+        },
+        {
+          "when": {
+            "reply": "PARTIAL"
+          },
+          "score": 6,
+          "because": "商家愿意退一部分，差得不多就能谈拢"
+        },
+        {
+          "when": {
+            "overdue_days_lt": 7
+          },
+          "score": -3,
+          "because": "过去的时间还短，不用急着让步"
+        },
+        {
+          "when": {
+            "amount_gte": 2000
+          },
+          "score": -2,
+          "because": "金额不小，别轻易让步"
+        },
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": -1,
+          "because": "对方已经拒绝，主动让步不一定有用"
+        },
+        {
+          "when": {
+            "tried": "settle"
+          },
+          "score": -50,
+          "because": "已经谈过一次没谈成"
+        },
+        {
+          "when": {
+            "silent_days_gte": 3
+          },
+          "score": -4,
+          "because": "人都联系不上，没法谈"
+        },
+        {
+          "when": {
+            "tried": "small-claims"
+          },
+          "score": -3,
+          "because": "已经起诉了，对方松口了再谈"
+        }
+      ]
+    },
+    {
+      "id": "written-notice",
+      "title": "发一份正式的退款通知，写明最后日期",
+      "stage": 2,
+      "action": "document",
+      "channel": null,
+      "cost": "不花钱；想寄纸质版的，快递费自己付",
+      "effort": "15 分钟",
+      "wait_days": 3,
+      "laws": [
+        "consumerreg-12",
+        "civil-579",
+        "limitation-8"
+      ],
+      "draft": "written-notice",
+      "steps": [
+        "核对订单号、金额和日期，空着的地方自己填",
+        "在平台的聊天窗口里发给商家，能查到公司地址的，再寄一份纸质版",
+        "截图保存；过了最后日期还没退，就请平台介入或者找 12315"
+      ],
+      "pros": [
+        "日期写死了，商家不好再往后拖",
+        "平台、12315 和法院都能直接拿来看"
+      ],
+      "cons": [
+        "没有强制力，对方仍然可以不退"
+      ],
+      "fit": [
+        {
+          "when": {
+            "reply_times_gte": {
+              "act": "DELAY",
+              "times": 2
+            }
+          },
+          "score": 5,
+          "because": "已经拖了两次，要给一个白纸黑字的最后日期"
+        },
+        {
+          "when": {
+            "reply_times_gte": {
+              "act": "PROMISE",
+              "times": 2
+            },
+            "overdue_days_gte": 1
+          },
+          "score": 5,
+          "because": "答应了好几回都没做到，要留下书面的最后日期"
+        },
+        {
+          "when": {
+            "reply_times_gte": {
+              "act": "ADMIT",
+              "times": 2
+            }
+          },
+          "score": 4,
+          "because": "嘴上认，就是不办，要写明最后日期"
+        },
+        {
+          "when": {
+            "reply": "PROMISE",
+            "overdue_days_gte": 1
+          },
+          "score": 2,
+          "because": "重新说的日子也过了，还是没做到"
+        },
+        {
+          "when": {
+            "overdue_days_gte": 7
+          },
+          "score": 2,
+          "because": "过了一个星期还没退，该正式通知一次了"
+        },
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": 1,
+          "because": "把依据写清楚，再给对方一次机会"
+        },
+        {
+          "when": {
+            "days_to_limit_lt": {
+              "limit": "limitation",
+              "days": 90
+            }
+          },
+          "score": 2,
+          "because": "书面要求送到对方那里，三年期限会从头再算"
+        },
+        {
+          "when": {
+            "tried": "settle"
+          },
+          "score": 3,
+          "because": "谈过了还是差得多，把你的要求正式写下来"
+        },
+        {
+          "when": {
+            "evidence_ready_lt": 0.5
+          },
+          "score": -2,
+          "because": "证据还不够，先把事实确认下来"
+        },
+        {
+          "when": {
+            "overdue_days_lt": 3
+          },
+          "score": -2,
+          "because": "过去的时间还短，马上发正式通知，容易把话说僵"
+        },
+        {
+          "when": {
+            "reply": "PROMISE",
+            "overdue_days_lt": 1
+          },
+          "score": -15,
+          "because": "对方刚给了新日期，先等到那天"
+        },
+        {
+          "when": {
+            "tried": "written-notice"
+          },
+          "score": -50,
+          "because": "通知已经发过了，过了日期就走下一步"
+        },
+        {
+          "when": {
+            "tried": "small-claims"
+          },
+          "score": -20,
+          "because": "已经起诉了，先等法院的消息"
+        }
+      ]
+    },
+    {
+      "id": "platform",
+      "title": "在购物平台上申请退款，或者请平台介入",
+      "stage": 3,
+      "action": "open",
+      "channel": null,
+      "cost": "以平台页面的说明为准",
+      "effort": "15 分钟",
+      "wait_days": 5,
+      "laws": [
+        "consumer-44",
+        "return7-24",
+        "return7-10",
+        "consumerreg-19"
+      ],
+      "draft": "platform-note",
+      "steps": [
+        "打开订单，点「申请退款」或者「申请售后」，写清理由、传上照片",
+        "商家拒绝或者不回，就点「平台介入」；找不到入口，去平台的官方客服里问",
+        "按页面写的时间补材料，别超时，超时可能会自动关闭",
+        "平台处理不了的，请它把商家的真实名称、地址和联系方式给你"
+      ],
+      "pros": [
+        "钱还压在平台里的，处理起来最直接",
+        "平台看得到订单、聊天和物流，不用你从头证明"
+      ],
+      "cons": [
+        "钱是转到平台外面的，平台不一定处理得了",
+        "每家平台的处理时间不一样，以页面写的为准"
+      ],
+      "fit": [
+        {
+          "when": {
+            "days_to_limit_lt": {
+              "limit": "return-window",
+              "days": 3
+            }
+          },
+          "score": 6,
+          "because": "七天退货的期限快到了，先在平台上提交申请，留下时间记录"
+        },
+        {
+          "when": {
+            "silent_days_gte": 2
+          },
+          "score": 5,
+          "because": "商家不回消息，不用一直等，直接请平台介入"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "reason",
+              "is": "no-reason"
+            }
+          },
+          "score": 2,
+          "because": "不想要了，在七天内直接在订单里申请就行"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "seller",
+              "is": "person"
+            }
+          },
+          "score": 3,
+          "because": "个人卖家不归 12315 管，平台是最快的路"
+        },
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": 3,
+          "because": "商家拒绝了，可以请平台来判断"
+        },
+        {
+          "when": {
+            "reply": "DENY"
+          },
+          "score": 3,
+          "because": "商家不认账，请平台对着订单和聊天记录来判断"
+        },
+        {
+          "when": {
+            "tried": "written-notice"
+          },
+          "score": 3,
+          "because": "正式通知过期没退，请平台介入"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "outside"
+            }
+          },
+          "score": -4,
+          "because": "钱没走平台，平台不一定处理得了"
+        },
+        {
+          "when": {
+            "reply": "PROMISE",
+            "overdue_days_lt": 1
+          },
+          "score": -15,
+          "because": "对方刚给了新日期，先等到那天"
+        },
+        {
+          "when": {
+            "tried": "platform"
+          },
+          "score": -50,
+          "because": "平台已经处理过了，没解决就找 12315 或者法院"
+        },
+        {
+          "when": {
+            "tried": "small-claims"
+          },
+          "score": -20,
+          "because": "已经起诉了，先等法院的消息"
+        }
+      ]
+    },
+    {
+      "id": "complaint-12315",
+      "title": "向 12315 投诉",
+      "stage": 3,
+      "action": "open",
+      "channel": "12315",
+      "cost": "官方规定里没有收费项目；要做质量检测的，检测费由双方商量谁出",
+      "effort": "30 分钟",
+      "wait_days": 10,
+      "laws": [
+        "consumerreg-46",
+        "complaint-10",
+        "complaint-11",
+        "complaint-16",
+        "online-7"
+      ],
+      "draft": "complaint-12315",
+      "steps": [
+        "打开全国 12315 平台或者打 12315，填上你的真实姓名、电话和地址",
+        "写清店铺名称和地址、订单号、哪里不对、你要什么，传上订单、聊天和照片",
+        "要由你本人来投诉。请别人代办的，得交授权委托书原件和代办人的身份证明；帮你看材料、改文字的人，不能直接替你投诉",
+        "七个工作日内会告诉你受不受理；受理以后双方都同意调解的，60 天内调解完"
+      ],
+      "pros": [
+        "由市场监管部门出面联系商家",
+        "商家真有违法行为的，部门可以查"
+      ],
+      "cons": [
+        "卖家只是个人偶尔卖闲置的，一般不受理；在二手平台上长期做买卖的，也可能算商家",
+        "调解要商家也同意，谈不成就会终止",
+        "已经起诉、仲裁或者消费者协会处理过的，不再受理；从知道权益受损起超过三年的，也不受理"
+      ],
+      "fit": [
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": 5,
+          "because": "商家明确不退，可以请市场监管部门出面调解"
+        },
+        {
+          "when": {
+            "reply": "DENY"
+          },
+          "score": 3,
+          "because": "商家不认账，请市场监管部门来问"
+        },
+        {
+          "when": {
+            "tried": "platform"
+          },
+          "score": 4,
+          "because": "平台没有解决，可以找市场监管部门"
+        },
+        {
+          "when": {
+            "tried": "written-notice"
+          },
+          "score": 2,
+          "because": "正式通知过期没退，该投诉了"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "paid",
+              "is": "outside"
+            }
+          },
+          "score": 4,
+          "because": "钱是转到平台外面的，平台不一定管，找 12315 更对路"
+        },
+        {
+          "when": {
+            "silent_days_gte": 7
+          },
+          "score": 1,
+          "because": "商家一直不回应，请部门出面联系"
+        },
+        {
+          "when": {
+            "days_to_limit_lt": {
+              "limit": "complaint",
+              "days": 60
+            }
+          },
+          "score": 3,
+          "because": "再不投诉就满三年了，到时候不受理"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "seller",
+              "is": "person"
+            }
+          },
+          "score": -50,
+          "because": "卖家是个人偶尔卖闲置，12315 一般不受理"
+        },
+        {
+          "when": {
+            "overdue_days_lt": 7,
+            "not_tried": "written-notice"
+          },
+          "score": -2,
+          "because": "过去的时间还短，先和商家沟通"
+        },
+        {
+          "when": {
+            "reply": "PROMISE",
+            "overdue_days_lt": 1
+          },
+          "score": -15,
+          "because": "对方刚给了新日期，先等到那天"
+        },
+        {
+          "when": {
+            "tried": "complaint-12315"
+          },
+          "score": -50,
+          "because": "已经投诉过了，没解决就去法院"
+        },
+        {
+          "when": {
+            "tried": "small-claims"
+          },
+          "score": -50,
+          "because": "已经起诉的，12315 不再受理"
+        }
+      ]
+    },
+    {
+      "id": "small-claims",
+      "title": "去法院起诉，金额不大的走小额诉讼",
+      "stage": 5,
+      "action": "open",
+      "channel": "court-online",
+      "cost": "要的钱在 1 万元以内，受理费 50 元，用简易程序审理减半；先由你垫，最后一般由输的一方承担",
+      "effort": "准备材料大约 1 天",
+      "wait_days": 60,
+      "laws": [
+        "cplint-20",
+        "netcourt-1",
+        "cpl-165",
+        "cpl-166",
+        "cpl-168",
+        "aiopinion-19",
+        "fees-13",
+        "fees-16",
+        "fees-29",
+        "limitation-10"
+      ],
+      "draft": "lawsuit",
+      "steps": [
+        "先弄清被告是谁：查店铺的营业执照信息，或者请平台提供卖家的真实名称和地址",
+        "快递寄到手里的东西，可以找收货地的基层法院；收货地在北京、杭州、广州的，平台上的网购纠纷一般归当地的互联网法院",
+        "在人民法院在线服务上提交起诉状和证据，原手机里的聊天记录不要删",
+        "起诉状用人工智能帮忙写过的，交之前逐项核对姓名、金额、日期和条文，交的时候要向法院说明；写错了，责任由你自己承担",
+        "金额在当地上年度就业人员年平均工资一半以内的，一般走小额诉讼：立案后两个月内审完，特殊情况可以再延一个月"
+      ],
+      "pros": [
+        "商家不理你，事情也能往下走",
+        "判下来以后对方还不给，可以申请强制执行，由法院出面要"
+      ],
+      "cons": [
+        "要花时间准备材料、开庭",
+        "小额诉讼一审就生效，不能上诉；找不到对方的，不能走小额诉讼，会更慢",
+        "订单规则里另外约定了去哪个法院的，要先看那条约定"
+      ],
+      "fit": [
+        {
+          "when": {
+            "days_to_limit_lt": {
+              "limit": "limitation",
+              "days": 30
+            }
+          },
+          "score": 5,
+          "because": "离起诉期限不到一个月，把起诉状交到法院，就不算过期"
+        },
+        {
+          "when": {
+            "days_to_limit_lt": {
+              "limit": "limitation",
+              "days": 90
+            }
+          },
+          "score": 3,
+          "because": "起诉期限快到了，材料要准备起来"
+        },
+        {
+          "when": {
+            "tried": "complaint-12315"
+          },
+          "score": 4,
+          "because": "投诉没解决，可以请法院来定"
+        },
+        {
+          "when": {
+            "tried": "platform"
+          },
+          "score": 1,
+          "because": "平台也没解决"
+        },
+        {
+          "when": {
+            "amount_gte": 5000
+          },
+          "score": 1,
+          "because": "金额不小，值得走一趟"
+        },
+        {
+          "when": {
+            "silent_days_gte": 15
+          },
+          "score": 2,
+          "because": "半个月都联系不上，只能请法院来通知对方"
+        },
+        {
+          "when": {
+            "evidence_ready_gte": 0.7
+          },
+          "score": 1,
+          "because": "证据比较齐，起诉更有底"
+        },
+        {
+          "when": {
+            "not_tried": "written-notice"
+          },
+          "score": -1,
+          "because": "还没正式通知过对方，先发一份书面的更稳妥"
+        },
+        {
+          "when": {
+            "evidence_ready_lt": 0.5
+          },
+          "score": -3,
+          "because": "证据不够就起诉，容易白跑一趟"
+        },
+        {
+          "when": {
+            "amount_lt": 300
+          },
+          "score": -2,
+          "because": "金额很小，先试试不花钱的办法"
+        },
+        {
+          "when": {
+            "overdue_days_lt": 7,
+            "not_tried": "written-notice"
+          },
+          "score": -4,
+          "because": "过去的时间还短，还用不着打官司"
+        },
+        {
+          "when": {
+            "reply": "PROMISE",
+            "overdue_days_lt": 1
+          },
+          "score": -15,
+          "because": "对方刚给了新日期，先等到那天"
+        },
+        {
+          "when": {
+            "tried": "small-claims"
+          },
+          "score": -50,
+          "because": "已经起诉了，等法院的消息"
+        }
+      ]
+    }
+  ],
+  "time_limits": [
+    {
+      "id": "return-window",
+      "title": "七天无理由退货的期限",
+      "from": "received_date",
+      "years": 0,
+      "months": 0,
+      "days": 7,
+      "restarts_on": [],
+      "laws": [
+        "consumer-25",
+        "return7-10"
+      ],
+      "note": "从签收的第二天开始算，不是从下单那天算。要在七天内把「我要退货」告诉商家，最好直接在平台上提交申请。东西有质量问题的，过了七天也可以找商家，不受这一条限制。"
+    },
+    {
+      "id": "complaint",
+      "title": "向 12315 投诉的期限",
+      "from": "aware_date",
+      "years": 3,
+      "months": 0,
+      "days": 0,
+      "restarts_on": [],
+      "laws": [
+        "complaint-16"
+      ],
+      "note": "从你知道权益受了损害那天算起，超过三年一般不受理。越早投诉，越容易查清。"
+    },
+    {
+      "id": "limitation",
+      "title": "去法院起诉的期限",
+      "from": "due_date",
+      "years": 3,
+      "months": 0,
+      "days": 0,
+      "restarts_on": [
+        "demand",
+        "agree",
+        "pay_part"
+      ],
+      "laws": [
+        "civil-188",
+        "civil-195",
+        "limitation-8",
+        "limitation-14"
+      ],
+      "note": "从说好退款的日子过后算起；没说好日子的，从你知道权益受损那天算。你催过并留下记录、对方答应过、退过一部分，三年都会从头再算。"
+    }
+  ],
+  "drafts": [
+    {
+      "id": "remind",
+      "title": "催退款的消息",
+      "form": "message",
+      "tones": {
+        "gentle": "你好，想问下我的退款到哪一步了？{{#due_date}}之前说 {{due_date}} 前退，{{/due_date}}我这边还没收到{{#amount}}，一共是 {{amount}}{{/amount}}。麻烦帮我查一下，大概哪天能到账？谢谢！",
+        "firm": "你好，我的退款{{#amount}}一共 {{amount}}，{{/amount}}{{#due_date}}说好 {{due_date}} 前到账，{{/due_date}}现在还没有收到。{{#promise_quote}}你们当时回复的是“{{promise_quote}}”。{{/promise_quote}}请在 {{deadline_date}} 前退给我，并把退款记录发给我看。"
+      }
+    },
+    {
+      "id": "confirm-facts",
+      "title": "核对订单和问题的消息",
+      "form": "message",
+      "tones": {
+        "gentle": "你好，跟你核对一下这一单：{{#amount}}我付了 {{amount}}，{{/amount}}问题是 ＿＿＿＿＿＿，照片我发在下面了。你看情况对吗？对的话麻烦回一句“确认”，我们好往下处理，谢谢～",
+        "firm": "你好，请确认这一单的情况：{{#amount}}我付了 {{amount}}；{{/amount}}问题是 ＿＿＿＿＿＿，照片在下面；我要求退货退款。情况属实请回复“确认”，不对请说明哪里不对。请在 {{deadline_date}} 前答复。"
+      }
+    },
+    {
+      "id": "settle",
+      "title": "商量解决办法的消息",
+      "form": "message",
+      "tones": {
+        "gentle": "你好，我也不想一直拖着。你看这样行不行：＿＿＿＿＿＿（换一件／补发／东西我留下，退我 ＿＿ 元）。可以的话 {{deadline_date}} 前在平台上处理好，这事就算解决了。",
+        "firm": "你好，我可以接受的办法是：＿＿＿＿＿＿（换一件／补发／东西我留下，退我 ＿＿ 元），请在 {{deadline_date}} 前在平台上处理好。过了这个时间，我还是要求{{#amount}}退 {{amount}}{{/amount}}{{^amount}}全额退款{{/amount}}，并申请平台介入。"
+      }
+    },
+    {
+      "id": "platform-note",
+      "title": "写给平台的情况说明",
+      "form": "message",
+      "tones": {
+        "gentle": "你好，我在{{other}}这里买的东西需要退款{{#amount}}，金额 {{amount}}{{/amount}}。原因是 ＿＿＿＿＿＿。{{#promise_date}}商家在 {{promise_date}} 答应过处理，{{/promise_date}}但是到今天还没有解决。照片和聊天记录已经上传，麻烦平台帮忙处理，谢谢！",
+        "firm": "你好，我申请平台介入。{{#other}}卖家是{{other}}。{{/other}}{{#amount}}金额是 {{amount}}。{{/amount}}原因是 ＿＿＿＿＿＿。{{#promise_quote}}商家答应过“{{promise_quote}}”，但没有做到。{{/promise_quote}}照片、聊天记录和物流信息已经上传。请按规则处理；商家还是不解决的，请把它的真实名称、地址和联系方式提供给我。"
+      }
+    },
+    {
+      "id": "written-notice",
+      "title": "退款通知",
+      "form": "document",
+      "tones": {
+        "firm": "退款通知\n\n{{#other}}{{other}}{{/other}}{{^other}}＿＿＿＿{{/other}}：\n\n我是{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿{{/me}}，在你们店里买过东西，现就退款一事通知你们。\n\n一、订单情况\n订单号：＿＿＿＿＿＿＿＿＿＿＿＿\n买的东西：＿＿＿＿＿＿＿＿\n付的金额：{{#amount}}{{amount}}{{/amount}}{{^amount}}＿＿＿＿ 元{{/amount}}\n现在的问题：＿＿＿＿＿＿＿＿＿＿＿＿（例如：和页面描述不一样、一直没发货、已经退货但没退款）\n{{#due_date}}你们应当在 {{due_date}} 前退款。\n{{/due_date}}{{#promise_quote}}你们{{#promise_date}}在 {{promise_date}}{{/promise_date}}答应过：“{{promise_quote}}”\n{{/promise_quote}}到 {{today}}，我还没有收到退款。\n\n二、我的要求\n{{#positions}}{{positions}}\n{{/positions}}{{^positions}}1. 退还货款 ＿＿＿＿ 元。\n{{/positions}}请在 {{deadline_date}} 前按原来的付款方式退回。如果你们不同意，请在同一日期前写明理由。\n\n{{#law_list}}三、依据\n{{law_list}}\n\n{{/law_list}}如果到期仍没有解决，我会申请平台介入、向 12315 投诉，或者去法院起诉。\n\n{{#evidence_list}}附：证据清单\n{{evidence_list}}\n\n{{/evidence_list}}通知人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿{{/me}}\n联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿＿＿{{/contact}}\n日期：{{today}}"
+      }
+    },
+    {
+      "id": "complaint-12315",
+      "title": "消费投诉书",
+      "form": "document",
+      "tones": {
+        "firm": "消费投诉书\n\n投诉人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿{{/me}}（请改成身份证上的姓名）\n联系电话：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿＿＿{{/contact}}\n通讯地址：{{#my_address}}{{my_address}}{{/my_address}}{{^my_address}}＿＿＿＿＿＿＿＿＿＿＿＿{{/my_address}}\n\n被投诉人：＿＿＿＿＿＿＿＿（填营业执照上的名称{{#other}}，店铺名是“{{other}}”{{/other}}）\n地址：＿＿＿＿＿＿＿＿＿＿＿＿（在店铺的证照信息里找）\n购物平台：＿＿＿＿＿＿　订单号：＿＿＿＿＿＿＿＿＿＿＿＿\n\n事情经过\n我在 ＿＿＿＿ 年 ＿＿ 月 ＿＿ 日买了 ＿＿＿＿＿＿，付了{{#amount}}{{amount}}{{/amount}}{{^amount}}＿＿＿＿ 元{{/amount}}，是买来自己用的。（不是这样的，请改成实际情况）\n出现的问题：＿＿＿＿＿＿＿＿＿＿＿＿\n{{#due_date}}说好的退款日期：{{due_date}}。\n{{/due_date}}{{#promise_quote}}商家{{#promise_date}}在 {{promise_date}}{{/promise_date}}答应过：“{{promise_quote}}”\n{{/promise_quote}}到 {{today}}，问题还没有解决。\n\n我的请求\n{{#positions}}{{positions}}\n{{/positions}}{{^positions}}1. 退还货款 ＿＿＿＿ 元。\n{{/positions}}我同意调解。（不同意的，请删掉这一句）\n{{#law_list}}\n依据\n{{law_list}}\n{{/law_list}}{{#evidence_list}}\n证据清单\n{{evidence_list}}\n{{/evidence_list}}\n以上内容属实。\n\n投诉人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿{{/me}}\n日期：{{today}}"
+      }
+    },
+    {
+      "id": "lawsuit",
+      "title": "民事起诉状",
+      "form": "document",
+      "tones": {
+        "firm": "民事起诉状\n\n原告：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿{{/me}}（请改成身份证上的姓名），性别：＿＿，出生日期：＿＿＿＿＿＿，民族：＿＿\n职业和工作单位：＿＿＿＿＿＿＿＿（在校学生写学校）\n住址：{{#my_address}}{{my_address}}{{/my_address}}{{^my_address}}＿＿＿＿＿＿＿＿＿＿＿＿{{/my_address}}\n身份证号：＿＿＿＿＿＿＿＿＿＿＿＿\n联系电话：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿＿＿{{/contact}}\n\n被告：＿＿＿＿＿＿＿＿（填营业执照上的名称或真实姓名{{#other}}，店铺名是“{{other}}”{{/other}}）\n住址或公司地址：＿＿＿＿＿＿＿＿＿＿＿＿\n联系电话：＿＿＿＿＿＿＿＿\n\n诉讼请求\n请求法院判决被告：\n{{#positions}}{{positions}}\n{{/positions}}{{^positions}}1. 退还货款 ＿＿＿＿ 元。\n{{/positions}}{{#amount}}以上涉及的金额是 {{amount}}（和实际要求不一致的，请改成实际数）。\n{{/amount}}诉讼费用由被告承担。\n\n事实和理由\n原告于 ＿＿＿＿＿＿ 在 ＿＿＿＿＿＿（平台名称）向被告购买 ＿＿＿＿＿＿，订单号 ＿＿＿＿＿＿，支付{{#amount}}{{amount}}{{/amount}}{{^amount}}＿＿＿＿ 元{{/amount}}，收货地址为 ＿＿＿＿＿＿＿＿。\n收到商品后发现（或者被告一直没有发货）：＿＿＿＿＿＿＿＿＿＿＿＿\n{{#due_date}}被告应当在 {{due_date}} 前退款。\n{{/due_date}}{{#promise_quote}}被告{{#promise_date}}于 {{promise_date}}{{/promise_date}}承诺：“{{promise_quote}}”\n{{/promise_quote}}原告提出退款以后，被告至今没有退还。（请补充：什么时候提过，被告怎么答复，平台或者 12315 处理的结果）\n{{#law_list}}\n依据\n{{law_list}}\n{{/law_list}}\n证据清单\n{{#evidence_list}}{{evidence_list}}\n{{/evidence_list}}{{^evidence_list}}1. ＿＿＿＿＿＿（写明证据名称和能证明什么）\n{{/evidence_list}}\n说明：本材料使用了人工智能辅助起草，本人已经逐项核对，并对内容的真实性、准确性负责。（没有用人工智能帮忙写的，请删掉这一句）\n\n此致\n＿＿＿＿＿＿＿＿ 人民法院\n\n起诉人签名：＿＿＿＿＿＿\n日期：{{today}}\n\n附：起诉状副本 ＿＿ 份（按被告人数准备）"
+      }
+    }
+  ],
+  "replies": [
+    {
+      "act": "PROMISE",
+      "meaning": "商家给了一个到账日期",
+      "advice": "截图保存，回一句：「好的，那我 ＿＿ 号前等到账。」到期前一天再问一次，退款申请先不要撤销。",
+      "suggest": "remind"
+    },
+    {
+      "act": "DELAY",
+      "meaning": "商家让你再等等，没说哪天",
+      "advice": "回一句：「可以等，但请给我一个准日子。」第二次还是没有准日子，就发正式通知，同时看好平台的售后期限。",
+      "suggest": "written-notice"
+    },
+    {
+      "act": "REFUSE",
+      "meaning": "商家明确不退",
+      "advice": "问清理由并截图。说「拆封不退」「特价不退」的，看看商品页面当时有没有写明、你有没有确认过；然后找平台或者 12315。",
+      "suggest": "complaint-12315"
+    },
+    {
+      "act": "PARTIAL",
+      "meaning": "商家只肯退一部分，或者让你留下东西少退点",
+      "advice": "先算算这个数你能不能接受。能接受，就让商家在平台上操作；不能接受，就说清你要多少、为什么。",
+      "suggest": "settle"
+    },
+    {
+      "act": "DENY",
+      "meaning": "商家说东西没问题，或者说是你弄坏的",
+      "advice": "把开箱照片、商品页面截图发过去，请对方指出哪里不对。不要在聊天里吵，这些记录平台都会看。",
+      "suggest": "confirm-facts"
+    },
+    {
+      "act": "ADMIT",
+      "meaning": "商家承认是自己的问题",
+      "advice": "马上截图，再追一句：「那请今天在平台上点同意退款，哪天能到账？」",
+      "suggest": "remind"
+    }
+  ],
+  "cautions": [
+    "真正的退款不需要你先转账、下载别的软件、共享屏幕，也不会问你要验证码。有人打电话这样说，直接挂掉。",
+    "退款没到账之前，不要点「确认收货」，也不要撤销退款申请。",
+    "定做的、生鲜、拆封的音像软件、报纸期刊不支持七天无理由；其他不支持的，要商品页面写明、你买的时候确认过才算。",
+    "「签收就算认可质量」「最终解释权归本店」这类条款，不能挡住你要求退货。",
+    "不要拿差评、曝光去要更多的钱，如实评价就好。",
+    "可以请同学、朋友或者志愿者帮你看材料、改文字，但要由你自己去投诉、申请和起诉。要请人代办，先写好授权委托书；去法院的，先打 12368 问清谁能当代理人。"
+  ],
+  "prevention": [
+    "下单前截下商品页面，特别是「七天无理由」「包退」「几天内发货」这些字。",
+    "贵的东西开箱时录一段视频，从快递面单拍起，中间不要停。",
+    "在平台里付款、在平台里聊天，不要加微信转账。",
+    "在全国 12315 平台的消费投诉信息公示里搜一下商家名字，看看投诉多不多。",
+    "退货时拍下东西和快递单，寄出以后把单号填进平台。"
+  ]
+}
