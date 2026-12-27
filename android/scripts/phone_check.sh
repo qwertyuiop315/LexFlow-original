@@ -11,7 +11,7 @@ runner="$app.test/$app.PhoneRunner"
 reports=/sdcard/Android/media/$app/report
 failed=0
 
-# 模拟器换系统语言时会把整个系统重启一遍，正好撞上安装或启动就会失败。系统服务连着三次都在，才算准备好。
+# 刚开机或刚换过系统语言时，系统服务会断一阵，这时安装和启动都会失败。连着三次都在，才算准备好。
 ready() {
   local steady=0
   for _ in $(seq 60); do

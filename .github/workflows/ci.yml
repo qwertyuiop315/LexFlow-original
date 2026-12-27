@@ -151,8 +151,11 @@ jobs:
           cores: 4
           ram-size: 4096M
           disk-size: 8G
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -change-locale zh-CN
-          script: bash android/scripts/phone_check.sh build/phone
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          # 换成中文要重启系统框架。启动参数 -change-locale 会和开机后的设置撞在一起，所以等开机完成再换。
+          script: |
+            adb root && adb wait-for-device && adb shell 'setprop persist.sys.locale zh-CN; setprop ctl.restart zygote; sleep 5'
+            bash android/scripts/phone_check.sh build/phone
       - name: 用时写进摘要
         if: ${{ !cancelled() }}
         run: cat build/phone/summary.md >> "$GITHUB_STEP_SUMMARY" || true

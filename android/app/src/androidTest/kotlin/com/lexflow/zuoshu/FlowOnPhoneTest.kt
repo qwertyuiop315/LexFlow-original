@@ -43,7 +43,7 @@ class FlowOnPhoneTest : PhoneTest() {
         tap("确认，去选应用")
 
         // 发给谁、发不发由用户在系统面板里定，这里看一眼就返回。
-        assertTrue("应该离开作数，到系统的分享面板", device.wait(Condition<UiDevice, Boolean> { it.currentPackageName in SHARE_SHEETS }, PATIENCE))
+        assertTrue("应该离开作数，到系统的分享面板", device.wait(Condition<UiDevice, Boolean> { SHARE_SHEET.matches(it.currentPackageName.orEmpty()) }, PATIENCE))
         device.pressBack()
         see("发出去了吗？")
         tap("记下来")
@@ -81,6 +81,6 @@ class FlowOnPhoneTest : PhoneTest() {
 
     private companion object {
         /** 系统分享面板所在的包，安卓 14 起独立成一个应用。 */
-        val SHARE_SHEETS = setOf("android", "com.android.intentresolver")
+        val SHARE_SHEET = Regex("""android|.*\.intentresolver""")
     }
 }
