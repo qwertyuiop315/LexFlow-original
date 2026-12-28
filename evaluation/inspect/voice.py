@@ -4,7 +4,7 @@
 
 用法：
     uv run --no-project --python 3.12 --with onnxruntime==1.23.2 --with "numpy<2" \\
-        python evaluation/inspect/voice.py 作品材料/frontend/public 公开语料目录 声音权重目录 结果.json
+        python evaluation/inspect/voice.py frontend/public 公开语料目录 声音权重目录 结果.json
 """
 
 from __future__ import annotations

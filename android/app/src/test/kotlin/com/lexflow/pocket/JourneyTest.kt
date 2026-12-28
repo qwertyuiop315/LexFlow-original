@@ -61,6 +61,11 @@ class JourneyTest : ScreenTest() {
             tap("材料")
             see("证据拼图")
             shot("07-materials")
+            // 先存证，再去说。对方一听到风声就可能删掉。
+            tap("看看存什么")
+            see("从手机桌面开始录屏")
+            tap("已经办了，记一笔")
+            waitFor("记下已经录好") { matter().actions.any { it.option == "keep" } }
             tap("办法")
             scrollTo("发消息要求对方删掉")
             tap("发消息要求对方删掉")
@@ -92,6 +97,7 @@ class JourneyTest : ScreenTest() {
             shot("12-reply")
             tap("记下来")
             see("因为这次的新情况")
+            see("换成「发一份正式的书面要求」")
             shot("13-changes")
         }
         assertEquals(1, matter().replies.size)

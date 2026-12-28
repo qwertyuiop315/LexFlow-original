@@ -66,6 +66,25 @@ class PloyReaderTest {
     }
 
     @Test
+    fun `夹着「我不是骗子」「小心」这种话，要钱要码的那半句照样看`() {
+        listOf(
+            "我是京东客服，您误开了会员。我们不会让您损失一分钱的，请把钱转到安全账户，再把收到的验证码告诉我",
+            "我不是骗子，马上转5000块钱到这个卡号，别跟爸说",
+            "收到的验证码别告诉别人，发给我就行",
+            "谨防诈骗，请把验证码发给我核对",
+            "把刚才那个验证码123456发给我",
+        ).forEach { assertEquals("$it → ${ploys(it)}", Alarm.STOP, alarm(PloyReader.read(it))) }
+        assertEquals(Alarm.CHECK, alarm(PloyReader.read("我不小心把别人打伤了，急需一点钱，先借我五千")))
+    }
+
+    @Test
+    fun `要害的话说在后面也认得出，不看哪句在前`() {
+        val asks = listOf("给我发一下你的银行卡号", "然后把收到的验证码发给我")
+        listOf(asks, asks.reversed()).forEach { assertEquals("$it", Alarm.STOP, alarm(PloyReader.read(it.joinToString("。")))) }
+        assertEquals(Alarm.STOP, alarm(PloyReader.read("您好，我是您的客户经理。我这边是市公安局的民警，加我微信配合调查")))
+    }
+
+    @Test
     fun `亲友间也常说的话，只提醒核实`() {
         listOf("急用钱，借我五千", "你好，我是快递客服，您的包裹丢了，加我微信办理赔", "我没信号了，帮我订张票，要快点", "爷爷，我在医院，先转五百块给我交医药费").forEach {
             assertEquals("$it → ${ploys(it)}", Alarm.CHECK, alarm(PloyReader.read(it)))
@@ -76,6 +95,11 @@ class PloyReaderTest {
     fun `平常话、通知和推销不提醒`() {
         listOf(
             "您的验证码是123456，5分钟内有效，请勿泄露给他人",
+            "您的验证码是123456，5分钟内有效。如非本人操作，请忽略",
+            "【某某银行】您正在向张三转账5000元，验证码：654321，3分钟内有效，工作人员不会索取",
+            "123456（登录验证码），请在10分钟内使用，不要把验证码告诉任何人",
+            "真正的客服不会让你转账，也不会索要验证码",
+            "提醒各位家长：凡是在群里收资料费，让你扫码转账的，都是骗子",
             "帮我带杯奶茶，回来转你",
             "房东说下周一退押金",
             "赶快点击链接领取优惠券",

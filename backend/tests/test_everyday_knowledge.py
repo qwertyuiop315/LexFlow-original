@@ -326,7 +326,7 @@ def test_有人冒充时鉴别结果不影响先止损(verdict: str, paid: str) 
 @pytest.mark.parametrize(
     ("book", "answers", "tried", "reply", "first"),
     [
-        ("likeness", {"kind": "ad"}, {"contact"}, "PARTIAL", "letter"),
+        ("likeness", {"kind": "ad"}, {"contact", "keep"}, "PARTIAL", "letter"),
         ("likeness", {"kind": "ad"}, {"contact"}, "REFUSE", "platform"),
         ("likeness", {"kind": "ad"}, {"contact", "platform"}, "REFUSE", "keep"),
         ("work", {"how": "copied"}, {"contact", "keep"}, "DENY", "letter"),
@@ -353,6 +353,29 @@ def test_对方回话以后推荐的办法跟着变(
     best = rank(BOOKS[book], now)[0]
     assert best.option["id"] == first
     assert best.reasons, "推荐都要说得出理由"
+
+
+@pytest.mark.parametrize("reply", ["DONE", "AGREE", "PARTIAL", "DELAY"])
+@pytest.mark.parametrize(
+    ("book", "answers", "missing"),
+    [
+        ("likeness", {"kind": "ad", "who": "real", "spreading": "yes"}, "used"),
+        ("work", {"how": "copied", "who": "real"}, "used"),
+        ("rumor", {"about": "me"}, "post"),
+    ],
+)
+def test_内容要没了还没存证就先存证(
+    book: str, answers: dict[str, str], missing: str, reply: str
+) -> None:
+    now = Situation(
+        verdict="declared",
+        answers=answers,
+        tried=frozenset({"contact"}),
+        replies=(reply,),
+        unanswered=True,
+        missing_elements=frozenset({missing}),
+    )
+    assert rank(BOOKS[book], now)[0].option["id"] == "keep"
 
 
 @pytest.mark.parametrize("reply", STANCES)

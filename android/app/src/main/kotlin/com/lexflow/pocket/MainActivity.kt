@@ -6,9 +6,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.lexflow.pocket.check.Incoming
 import com.lexflow.pocket.ui.PocketNavigation
+import com.lexflow.pocket.ui.home.LockedScreen
 import com.lexflow.pocket.ui.theme.PocketTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -29,7 +32,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) go(intent)
-        setContent { PocketTheme { PocketNavigation(pocket, entry) } }
+        setContent {
+            PocketTheme {
+                val locked by pocket.locked.collectAsStateWithLifecycle()
+                if (locked) LockedScreen(pocket) else PocketNavigation(pocket, entry)
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -1,7 +1,10 @@
 package com.lexflow.pocket.language
 
+import com.lexflow.pocket.model.Alarm
 import com.lexflow.pocket.model.Ploy
 import com.lexflow.pocket.model.PloySign
+import com.lexflow.pocket.model.alarm
+import com.lexflow.pocket.model.claimsBadge
 
 /**
  * 从话里找常见的骗术套路，并指出是哪一句。
@@ -13,17 +16,37 @@ object PloyReader {
     private const val QUOTE_LENGTH = 48
     private val SENTENCE = Regex("""[^。！？!?；;\n]+""")
 
+    private val CLAUSE = Regex("""[^，,]+""")
+
+    /** 反诈宣传。整句都在说骗子怎么骗，里面的「转账」「验证码」不是在要。 */
+    private val PREACHING =
+        Regex(
+            """谨防|警惕|如遇|诈骗分子(?:会|常|往往|冒充|假冒|通过)|(?:都|就|即|一律|肯定|全)是(?:电信|网络)*(?:诈骗|骗子|骗局|骗人|骗术)""" +
+                """|反诈(?:骗)?(?:中心)?(?:提醒|提示|宣传|预警)"""
+        )
+
     /**
-     * 反诈宣传、好心提醒里也有「转账」「验证码」，不能当成套路。「别告诉你妈」不是提醒，所以要看劝的是什么。
-     * 骗子也会说「反诈中心」「接到举报」「为了防止资金损失」，光有这些词不算提醒。
+     * 好心提醒，只放过说这话的半句：「我不是骗子，马上转五千」后面半句照样看。
+     *
+     * 「别告诉你妈」不是提醒，所以要看劝的是什么。骗子也会说「反诈中心」「接到举报」「为了防止资金损失」，光有这些词不算。
      */
     private val WARNING =
         Regex(
             """(?:不要|别|切勿|请勿|勿)(?:再|轻易|随意|随便|盲目|向|给|对|陌生人|他人|任何人|对方)*(?:转|汇|打款|点|扫|信|相信|轻信|透露|泄露|提供|下载|共享|添加|加|刷单)""" +
-                """|谨防|警惕|小心|防范|绝?不会(?:要求|让|向|索要)|如遇|(?:请|可|及时|立即|马上)(?:向[^，。,]{0,8})?(?:举报|报警)|诈骗分子(?:会|常|往往|冒充|假冒|通过|利用)|骗子""" +
-                """|反诈(?:骗)?(?:中心)?(?:提醒|提示|宣传|预警)|国家反诈中心(?:APP|客户端)""",
+                """|(?:不要|别|切勿|请勿|勿)(?:将|把)[^，。,]{0,8}(?:码|信息|账号|卡号)|(?:码|密码|卡号)[^，。,]{0,4}(?:不要|别|切勿|请勿|勿|不能)[^，。,]{0,4}(?:告诉|告知|给|泄露|透露)""" +
+                """|(?<!不)小心|防范|不会(?:(?:要求|让|叫)[^，。,]{0,8}(?:转|汇|付|交|下载|点|扫|提供|透露|告诉|共享)|向[^，。,]{0,8}(?:索|要|收)|索要|索取)""" +
+                """|(?:请|可|及时|立即|马上)(?:向[^，。,]{0,8})?(?:举报|报警)|骗子|国家反诈中心(?:APP|客户端)""",
             RegexOption.IGNORE_CASE,
         )
+
+    /** 「验证码别告诉别人，发给我就行」：要把码交给说话的人，再怎么提醒也不放过。 */
+    private val TO_ME = "(?:发给?|告诉|报给|念给|转给|提供给|给)(?:我|咱)".let { give -> Regex("""码[^。]{0,16}$give|$give[^，。,]{0,8}码""") }
+
+    /** 短信里发来的验证码，不是谁在要。 */
+    private val ISSUED =
+        "(?:验证码|校验码|动态码|动态密码)".let { code ->
+            Regex("""(?:$code[^，。,\d]{0,6}\d{4,8}|(?<!\d)\d{4,8}[^，。,\d]{0,8}$code)(?![^，。,]{0,8}(?:发|告诉|给|报|念))""")
+        }
 
     /** 钱怎么出去：转、打、汇、垫、借、付、交、缴、充、存、补。后面几个字里要有钱数或款项，免得把「打电话」「交流」「补偿您」算进来。 */
     private const val PAY =
@@ -41,7 +64,7 @@ object PloyReader {
                 """验证码|动态码|校验码|支付密码|取款密码|银行卡(?:号|密码|信息|账号)|(?:共享|分享)[^，。,]{0,4}屏幕|屏幕共享|远程(?:协助|控制|操作)|身份证(?:号|照|正反面)|刷(?:一?下)?脸|人脸(?:识别|认证|验证)""" +
                     """|(?:提供|告诉|告知|发|报|说|输入|核对|验证|念)[^，。,]{0,14}(?:密码|余额|流水|卡号|账号信息|账户信息|后[四4六6]位)""",
             Ploy.HURRY to
-                """马上|立刻|立即|赶紧|赶快|尽快|来不及|快点|急用|急需|急事|紧急|抓紧|晚了就|最后[一二三\d]|(?:今天|今晚|[\d一二三半两]+\s*个?(?:分钟|小时))[^，。,]{0,3}(?:之?前|以?内)""" +
+                """马上|立刻|立即|赶紧|赶快|尽快|来不及|快点|急用|急需|急事|紧急|抓紧|晚了就|最后[一二三\d]|(?:今天|今晚|[\d一二三半两]+\s*个?(?:分钟|小时))[^，。,]{0,3}(?:之?前|以?内)(?!有效|免费|使用)""" +
                     """|出了?(?:点|一?些)?(?:事|车祸|交通事故)|(?:被|给)(?:抓|拘|扣)(?:了|住)|抢救|住院|(?:在|进了?|到了?)医院|医药费|手术费|打架|(?:等着|急着)[^，。,]{0,6}(?:用|交|付)|私了|应急""",
             Ploy.HUSH to
                 """(?:别|不要|先别|不能|千万别)(?:跟|和|对|告诉|让|声张|挂|打给|给[^，。,]{1,6}打|打电话|问[^，。,]{0,4}(?:爸|妈|别人|同事))|保密|不方便(?:接|说|视频|讲)|(?:听筒|话筒|手机|摄像头)(?:坏|摔|不好使)""" +
@@ -61,11 +84,25 @@ object PloyReader {
                 """(?:专家|教授|院士|名医|主任医师|明星|航天员)[^，。,]{0,10}(?:推荐|代言|亲测|都在(?:用|吃)|研发)|根治|治愈|神效|特效药|祖传|百分之?百有效|药到病除|包(?:治|好)""",
         ).mapValues { (_, pattern) -> Regex(pattern, RegexOption.IGNORE_CASE) }
 
-    /** 每种套路只留最先出现的一句。 */
+    /** 每种套路留一句：先要最要害的那句，都差不多就要最先出现的。 */
     fun read(text: String): List<PloySign> {
-        val sentences = SENTENCE.findAll(text).map { it.value.trim() }.filter { it.isNotEmpty() && !WARNING.containsMatchIn(it) }.toList()
-        return CUES.mapNotNull { (ploy, cue) -> sentences.firstNotNullOfOrNull { sentence -> cue.find(sentence)?.let { PloySign(ploy, excerpt(sentence, it.range)) } } }
+        val sentences = SENTENCE.findAll(text).map { it.value.trim() }.filter { it.isNotEmpty() }.map { it to withoutWarnings(it) }.toList()
+        return CUES.mapNotNull { (ploy, cue) ->
+            sentences.flatMap { (said, heard) -> cue.findAll(heard).map { PloySign(ploy, excerpt(said, it.range)) } }.maxByOrNull(::weight)
+        }
     }
+
+    /** 单凭这一句就该停手的最重，自称公检法的其次。只看先说的那句，骗子先寒暄几句就漏了。 */
+    private fun weight(sign: PloySign): Int = if (alarm(listOf(sign)) == Alarm.STOP) 2 else if (claimsBadge(listOf(sign))) 1 else 0
+
+    /** 把提醒的话和发来的验证码换成逗号，长短不变，后面还能对着原句截取。 */
+    private fun withoutWarnings(sentence: String): String {
+        if (TO_ME.containsMatchIn(sentence)) return sentence
+        if (PREACHING.containsMatchIn(sentence)) return blank(sentence)
+        return CLAUSE.replace(ISSUED.replace(sentence) { blank(it.value) }) { if (WARNING.containsMatchIn(it.value)) blank(it.value) else it.value }
+    }
+
+    private fun blank(said: String) = "，".repeat(said.length)
 
     /** 句子太长时，截取命中位置前后的一段。 */
     private fun excerpt(sentence: String, hit: IntRange): String {

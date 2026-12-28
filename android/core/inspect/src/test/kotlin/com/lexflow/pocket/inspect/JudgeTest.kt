@@ -39,6 +39,14 @@ class JudgeTest {
     }
 
     @Test
+    fun `相机签过名的照片上写着是 AI 做的，说清楚照片是真拍的、字说的是被拍的东西`() {
+        val result = decide(Says(Verdict.DECLARED, Basis.MARK), Says(Verdict.CAPTURED, Basis.CREDENTIAL))
+        assertEquals(Verdict.DECLARED, result.verdict)
+        assertTrue("说的是被拍的内容" in result.cards.single { it.id == "conflict" }.support)
+        assertTrue("只有凭证，没有冲突", decide(Says(Verdict.CAPTURED, Basis.CREDENTIAL)).cards.none { it.id == "conflict" })
+    }
+
+    @Test
     fun `截图来的，提醒没找到标识说明不了什么`() {
         assertTrue(decide(arrival = Arrival.SCREENSHOT).cards.any { it.id == "indirect" })
         assertTrue(decide().cards.isEmpty())

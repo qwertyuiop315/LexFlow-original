@@ -33,6 +33,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.SocketEffect
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -66,7 +67,7 @@ class OutboundTest {
         database.close()
     }
 
-    private fun approve(action: ExternalAction): Approval = checkNotNull(gate.approve(gate.preview(action), action.content))
+    private fun approve(action: ExternalAction): Approval = checkNotNull(gate.approve(gate.preview(action)))
 
     @Test
     fun `确认过才能打开系统界面，一次凭证只能用一次，并且留下记录`() =
@@ -134,6 +135,19 @@ class OutboundTest {
             val kept = checkNotNull(desk.ticket("m1"))
             assertEquals(listOf("请林小雨先通知平台", "补一张自己的原照片"), kept.advice.map { it.comment })
             assertTrue(kept.confirmed)
+        }
+
+    @Test
+    fun `应答丢在路上，同一份原样再交一次；服务器明确不收就不再试`() =
+        runBlocking {
+            val desk = HandoffDesk(http, NoteStore(database.notes(), box), runner) { now }
+            server.enqueue(MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build())
+            assertEquals("t1", desk.handOver("m1").token)
+            val (first, second) = List(2) { server.takeRequest().body!!.utf8() }
+            assertEquals("一字不差，服务器才认得", first, second)
+            server.enqueue(MockResponse.Builder().code(409).body("""{"detail":"这张二维码已经用过了"}""").build())
+            assertEquals(409, assertThrows(ServerException::class.java) { runBlocking { desk.handOver("m2") } }.status)
+            assertEquals(3, server.requestCount)
         }
 
     /** 交出去一件事，返回存根。 */

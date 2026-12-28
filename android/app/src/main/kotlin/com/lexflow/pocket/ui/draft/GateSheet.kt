@@ -75,7 +75,7 @@ fun GateSheet(graph: Graph, action: ExternalAction, issues: List<Issue> = emptyL
 fun ConfirmSheet(graph: Graph, action: ExternalAction, issues: List<Issue> = emptyList(), onDismiss: () -> Unit, onApprove: (Approval) -> Unit) {
     val preview = remember(action, issues) { graph.gate.preview(action, issues) }
     ModalBottomSheet(onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Look.colors.background) {
-        ConfirmContent(preview, onDismiss) { graph.gate.approve(preview, action.content)?.let(onApprove) }
+        ConfirmContent(preview, onDismiss) { graph.gate.approve(preview)?.let(onApprove) }
     }
 }
 
@@ -145,6 +145,6 @@ private fun promise(action: ExternalAction): String =
         is ExternalAction.OpenSite -> "会用浏览器打开，LexFlow 不会替你填任何内容。"
         is ExternalAction.AddToCalendar -> "接着会打开日历，由你按保存。"
         is ExternalAction.HandOff ->
-            "称呼、号码和地址已经换成代号，内容加密后才离开手机，中转时看不到。" + if (action.files.isEmpty()) "" else "原文件里的人脸和声音没有遮挡，对方复核时会在工作台上解开。"
-        is ExternalAction.AskCloud -> "称呼、号码和地址已经换成代号。改写回来的稿子要你看过才会用。"
+            "认得出的称呼、号码和地址已经换成代号；正文里提到的别人不一定认得全，请先看一遍。内容加密后才离开手机，中转时看不到。" + if (action.files.isEmpty()) "" else "原文件里的人脸和声音没有遮挡，对方复核时会在工作台上解开。"
+        is ExternalAction.AskCloud -> "认得出的称呼、号码和地址已经换成代号；正文里提到的别人不一定认得全，请先看一遍。改写回来的稿子要你看过才会用。"
     }

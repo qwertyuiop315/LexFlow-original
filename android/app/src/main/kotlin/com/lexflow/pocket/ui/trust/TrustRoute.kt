@@ -203,7 +203,13 @@ fun TrustScreen(settings: Settings, photos: Access?, checked: String?, actions: 
 @Composable
 private fun ServerField(settings: Settings, actions: TrustActions) {
     var text by rememberSaveable { mutableStateOf(settings.server.orEmpty()) }
-    val hint = if (text.isBlank() || ServerAddress.parse(text) != null) "自己或对方的 LexFlow 服务器" else "公网地址要以 https:// 开头"
+    val server = ServerAddress.parse(text)
+    val hint =
+        when {
+            text.isBlank() || server?.encrypted == true -> "自己或对方的 LexFlow 服务器"
+            server != null -> "这个地址没有加密，云端润色和更新法规库用不了，要换成 https:// 开头的"
+            else -> "公网地址要以 https:// 开头"
+        }
     Field(text, "服务器地址", hint = hint) { value ->
         text = value
         val address = ServerAddress.parse(value)

@@ -1,6 +1,5 @@
 package com.lexflow.pocket.matter
 
-import com.lexflow.pocket.language.TextSimilarity
 import com.lexflow.pocket.model.Timestamp
 import com.lexflow.pocket.privacy.OutboundCheck
 import java.time.Duration
@@ -77,11 +76,8 @@ class ConfirmationGate(private val clock: () -> Timestamp) {
         )
     }
 
-    /** 用户在确认页点了按钮。[shown] 是当时屏幕上显示的内容，和要执行的对不上就不发凭证。 */
-    fun approve(preview: Preview, shown: String): Approval? {
-        val same = TextSimilarity.normalized(shown) == TextSimilarity.normalized(preview.action.content)
-        return if (preview.blockers.isEmpty() && same) Approval(preview.action, preview.digest, clock()) else null
-    }
+    /** 用户在确认页点了按钮。凭证里装的就是预览过的那一份，没有办法给他看一份、发出去另一份。 */
+    fun approve(preview: Preview): Approval? = if (preview.blockers.isEmpty()) Approval(preview.action, preview.digest, clock()) else null
 
     /** 执行前核销凭证。过期或用过的返回空。 */
     @Synchronized

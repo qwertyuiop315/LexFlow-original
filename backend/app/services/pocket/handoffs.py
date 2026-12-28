@@ -54,7 +54,11 @@ def open_handoff(db: Session) -> tuple[PocketHandoff, str]:
 
 
 def receive_case(db: Session, session: str, delivery: CaseDelivery) -> str:
-    """收下手机交来的材料，返回手机令牌。只收一次。"""
+    """收下手机交来的材料，返回手机令牌。只收一次。
+
+    上次的应答可能丢在路上，手机没拿到令牌，就取不回意见，也删不掉密文。
+    所以一字不差的同一份再交来时，换一个新令牌给它；别的内容不收。
+    """
     if delivery.sealed.size > MAX_CASE_BYTES:
         raise HTTPException(413, "这次要交的内容太多了。请去掉一些材料里的文字，再试一次。")
     phone_token = secrets.token_urlsafe(32)
@@ -79,8 +83,25 @@ def receive_case(db: Session, session: str, delivery: CaseDelivery) -> str:
         return phone_token
     handoff = db.get(PocketHandoff, session)
     if handoff and handoff.expires_at > utc_now():
+        if _same_case(handoff, delivery):
+            handoff.phone_token_hash = _digest(phone_token)
+            db.commit()
+            return phone_token
         raise HTTPException(409, "这张二维码已经用过了。请在电脑上换一张新的，再扫一次。")
     raise not_found()
+
+
+def _same_case(handoff: PocketHandoff, delivery: CaseDelivery) -> bool:
+    """密文带着随机数和校验码，只有原来那部手机拿得出一模一样的。"""
+    sealed = delivery.sealed
+    return bool(handoff.ciphertext) and all(
+        hmac.compare_digest(stored.encode(), given.encode())
+        for stored, given in (
+            (handoff.phone_key, delivery.phone_key),
+            (handoff.nonce, sealed.nonce),
+            (handoff.ciphertext, sealed.ciphertext),
+        )
+    )
 
 
 def status(db: Session, session: str, token: str) -> HandoffStatus:

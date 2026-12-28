@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.lexflow.pocket.Graph
 import com.lexflow.pocket.R
+import com.lexflow.pocket.desk.toTheEnd
 import com.lexflow.pocket.matter.Assessment
 import com.lexflow.pocket.matter.Evidence
 import com.lexflow.pocket.matter.ExternalAction
@@ -47,6 +48,7 @@ import com.lexflow.pocket.ui.Page
 import com.lexflow.pocket.ui.draft.GateSheet
 import com.lexflow.pocket.ui.model
 import com.lexflow.pocket.ui.parts.Card
+import com.lexflow.pocket.ui.parts.DeleteDialog
 import com.lexflow.pocket.ui.parts.EvidenceCardView
 import com.lexflow.pocket.ui.parts.Glyph
 import com.lexflow.pocket.ui.parts.Hint
@@ -89,6 +91,14 @@ class EvidenceViewModel(private val graph: Graph, private val matter: String, pr
         viewModelScope.launch { graph.desk.record(matter, MatterEvent.CardsAdopted(finding.evidence.id, adopted)) }
     }
 
+    /** [toTheEnd]：删到一半离开页面，也要删完。 */
+    fun discard(item: Evidence, then: () -> Unit) {
+        viewModelScope.launch {
+            toTheEnd { graph.discard(matter, item) }
+            then()
+        }
+    }
+
     fun play(item: Evidence) {
         val file = item.file ?: return
         viewModelScope.launch(Dispatchers.IO) { playing.value = graph.files.expose(if (item.inspection?.media == Media.VIDEO) "播放.mp4" else "播放.m4a") { graph.files.copyTo(file, it) } }
@@ -112,6 +122,7 @@ fun EvidenceRoute(frame: Frame, page: Page.Evidence) {
     val opened by model.opened.collectAsStateWithLifecycle()
     val playing by model.playing.collectAsStateWithLifecycle()
     var sharing by remember { mutableStateOf<ExternalAction?>(null) }
+    var discarding by remember { mutableStateOf(false) }
     val matter = assessment?.matter ?: return
     val evidence = matter.evidence.find { it.id == page.evidence } ?: return
     val finding = matter.findings.find { it.evidence.id == page.evidence }
@@ -126,12 +137,22 @@ fun EvidenceRoute(frame: Frame, page: Page.Evidence) {
             adopt = { cards -> finding?.let { model.adopt(it, cards) } },
             play = { model.play(evidence) },
             share = { sharing = finding?.let(model::card) },
+            discard = { discarding = true },
         ),
     )
+    if (discarding) {
+        DeleteDialog(
+            "删掉「${evidence.title}」？",
+            "存下的原件会从手机上删掉，找不回来。认出来的文字还留在这件事的加密记录里，删掉整件事才会一起清掉。",
+            "删掉",
+            onKeep = { discarding = false },
+            onDelete = { model.discard(evidence, frame::back) },
+        )
+    }
     sharing?.let { action -> GateSheet(frame, action, onDismiss = { sharing = null }) { sharing = null } }
 }
 
-class EvidenceActions(val back: () -> Unit, val adopt: (Set<String>) -> Unit, val play: () -> Unit, val share: () -> Unit)
+class EvidenceActions(val back: () -> Unit, val adopt: (Set<String>) -> Unit, val play: () -> Unit, val share: () -> Unit, val discard: () -> Unit)
 
 /** 一份材料：原件还在不在、有没有动过，鉴别出了什么，哪些依据可以写进文书。[adopted] 为空表示还没有要办的事。 */
 @Composable
@@ -147,6 +168,7 @@ fun EvidenceScreen(evidence: Evidence, finding: Finding?, opened: OpenedFile?, a
             }
             Hint(listOfNotNull(evidence.origin, evidence.happenedAt?.toLocalDate()?.let(::readable)).joinToString(" · "))
             Hint("真要打官司，请保留原来的手机、聊天记录和原文件，不要删，也不要重新导出。")
+            PlainButton("删掉这份材料", color = Look.colors.urgent.text, onClick = actions.discard)
         }
     }
 

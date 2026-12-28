@@ -1,5 +1,6 @@
 package com.lexflow.pocket.check
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -44,6 +45,14 @@ class CheckActivity : ComponentActivity() {
     private fun Content() {
         val view by model.view.collectAsStateWithLifecycle()
         var asking by remember { mutableStateOf<ExternalAction?>(null) }
+        val locked by pocket.locked.collectAsStateWithLifecycle()
+        // 数据钥匙打不开，什么都做不了，到主界面去说明。
+        LaunchedEffect(locked) {
+            if (locked) {
+                startActivity(Intent(this@CheckActivity, MainActivity::class.java))
+                finish()
+            }
+        }
         // 选了处境的直接去看分析；只是补了材料的，先让用户看看变了什么。
         LaunchedEffect(view.saved) { view.saved?.takeIf { it.openNow }?.let { open(it.matter) } }
         CheckScreen(

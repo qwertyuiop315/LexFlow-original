@@ -7,7 +7,9 @@ import com.lexflow.pocket.entry.Notifier
 import com.lexflow.pocket.entry.ReminderSchedule
 import com.lexflow.pocket.entry.ShareChosen
 import com.lexflow.pocket.matter.ConfirmationGate
+import com.lexflow.pocket.matter.Evidence
 import com.lexflow.pocket.matter.Matter
+import com.lexflow.pocket.matter.MatterEvent
 import com.lexflow.pocket.platform.actions.ActionRunner
 import com.lexflow.pocket.platform.inspect.Inspector
 import com.lexflow.pocket.platform.inspect.Specimen
@@ -16,7 +18,6 @@ import com.lexflow.pocket.platform.net.HandoffDesk
 import com.lexflow.pocket.platform.net.KnowledgeStore
 import com.lexflow.pocket.platform.net.MeteredHttp
 import com.lexflow.pocket.platform.reading.OnDeviceReader
-import com.lexflow.pocket.platform.storage.DeviceKey
 import com.lexflow.pocket.platform.storage.EvidenceFiles
 import com.lexflow.pocket.platform.storage.KeySource
 import com.lexflow.pocket.platform.storage.MatterStore
@@ -39,13 +40,13 @@ class Graph(
     val context: Context,
     val clock: Clock = Clock.systemDefaultZone(),
     private val database: PocketDatabase = PocketDatabase.open(context),
-    private val keys: KeySource = DeviceKey(context),
+    private val keys: KeySource,
 ) {
     private val box = SecretBox(keys.load())
     private val asset: (String) -> InputStream = { context.assets.open(it) }
 
     val store = MatterStore(database.records(), box, clock::instant)
-    val files = EvidenceFiles(context.filesDir.resolve("evidence"), context.cacheDir.resolve("shared"), box)
+    val files = EvidenceFiles(evidence(context), context.cacheDir.resolve("shared"), box)
     val notes = NoteStore(database.notes(), box)
     val settings = SettingsStore(notes)
     val ledger = OutboundLedger(database.outbound(), box, clock::instant)
@@ -80,11 +81,23 @@ class Graph(
         withContext(Dispatchers.IO) {
             handoff.ticket(matter.id)?.let { handoff.withdraw(it) }
             store.delete(matter.id)
-            val needed = store.all().flatMap { it.evidence }.flatMap { listOfNotNull(it.file, it.preview) }.toSet()
-            (matter.evidence.flatMap { listOfNotNull(it.file, it.preview) }.toSet() - needed).forEach(files::delete)
+            sweep(matter.evidence)
             notifier.cancel(matter.id)
             reminders.plan()
         }
+
+    /** 从一件事里拿掉一份材料，存下的原件和小图一起删。经过里留一条「删了一份材料」。 */
+    suspend fun discard(matter: String, evidence: Evidence) =
+        withContext(Dispatchers.IO) {
+            desk.record(matter, MatterEvent.EvidenceRemoved(evidence.id))
+            sweep(listOf(evidence))
+        }
+
+    /** 删掉这些材料的原件，别处还在用的留着。 */
+    private suspend fun sweep(gone: List<Evidence>) {
+        fun List<Evidence>.stored() = flatMap { listOfNotNull(it.file, it.preview) }.toSet()
+        (gone.stored() - store.all().flatMap { it.evidence }.stored()).forEach(files::delete)
+    }
 
     /** 清空手机上的全部内容，连钥匙也换掉。交出去还没结束的移交、已经弹出的通知和排好的提醒一并撤掉。 */
     suspend fun eraseEverything() =
@@ -97,4 +110,8 @@ class Graph(
             notifier.cancelAll()
             reminders.plan()
         }
+
+    companion object {
+        fun evidence(context: Context) = context.filesDir.resolve("evidence")
+    }
 }

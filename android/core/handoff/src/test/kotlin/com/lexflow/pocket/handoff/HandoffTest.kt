@@ -75,6 +75,11 @@ class HandoffTest {
         address("http://10.0.2.2:8000")
     }
 
+    @Test
+    fun `没另外加密的内容，只走https或者本机`() {
+        assertEquals(listOf(true, true, false), listOf("https://desk.example.com", "http://127.0.0.1:8000", "http://192.168.1.8:8000").map { address(it).encrypted })
+    }
+
     private fun address(text: String) = checkNotNull(ServerAddress.parse(text))
 
     /** 与网页端 frontend/tests 用同一组数据，保证两种实现算出的结果一样。 */

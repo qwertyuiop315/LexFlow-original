@@ -65,6 +65,20 @@ def test_only_the_first_delivery_counts() -> None:
     assert handoff.status()["sealed"] == case
 
 
+def test_a_lost_answer_can_be_asked_for_again() -> None:
+    """应答丢在路上时，手机把同一份再交一次：换新令牌，旧的作废，还能亲手删掉。"""
+    handoff = Handoff()
+    body = {"phone_key": phone_key(), "sealed": sealed()}
+    lost, again = (client.put(f"{handoff.url}/case", json=body) for _ in range(2))
+    assert (lost.status_code, again.status_code) == (200, 200)
+    old, new = (
+        {"Authorization": f"Bearer {answer.json()['phone_token']}"} for answer in (lost, again)
+    )
+    assert client.get(f"{handoff.url}/advice", headers=old).status_code == 404
+    assert client.get(f"{handoff.url}/advice", headers=new).json() == {"advice": []}
+    assert client.delete(handoff.url, headers=new).status_code == 204
+
+
 def test_advice_has_to_wait_for_the_case() -> None:
     handoff = Handoff()
     early = client.post(f"{handoff.url}/advice", json=sealed(), headers=handoff.desktop)

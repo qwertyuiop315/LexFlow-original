@@ -58,6 +58,8 @@ class AboutViewModel(private val graph: Graph) : ViewModel() {
             refreshed.value =
                 if (server == null) {
                     "先在「隐私与授权」里填服务器地址"
+                } else if (!server.encrypted) {
+                    "更新法规库要用 https:// 开头的地址，免得路上被人换掉"
                 } else {
                     try {
                         when (val result = graph.knowledge.refresh(server)) {

@@ -732,6 +732,42 @@
         },
         {
           "when": {
+            "not_tried": "keep",
+            "element_missing": "used",
+            "reply": "DONE"
+          },
+          "score": 20,
+          "because": "说删了也先去看，还在的、别处转的马上录下来"
+        },
+        {
+          "when": {
+            "not_tried": "keep",
+            "element_missing": "used",
+            "reply": "AGREE"
+          },
+          "score": 20,
+          "because": "对方一删就没了，趁还在先录下来"
+        },
+        {
+          "when": {
+            "not_tried": "keep",
+            "element_missing": "used",
+            "reply": "PARTIAL"
+          },
+          "score": 20,
+          "because": "还没下架的随时会没，先录下来"
+        },
+        {
+          "when": {
+            "not_tried": "keep",
+            "element_missing": "used",
+            "reply": "DELAY"
+          },
+          "score": 20,
+          "because": "对方随时会删，先录下来"
+        },
+        {
+          "when": {
             "element_missing": "used"
           },
           "score": 3,

@@ -17,6 +17,13 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
+/** 一打开就读不到钥匙的手机。 */
+class LockedApp : TestApp() {
+    init {
+        keys.broken = true
+    }
+}
+
 /** 其余页面，以及深色、小屏和大字号下的样子。 */
 class PagesTest : ScreenTest() {
     @Test
@@ -75,6 +82,40 @@ class PagesTest : ScreenTest() {
             waitFor("从格子里拿出来") { matter(id).placements.isEmpty() }
         }
         assertEquals("和小林的聊天", matter(id).evidence.single().title)
+    }
+
+    @Test
+    fun `存错的材料可以删掉，原件一起删，经过里留一条`() {
+        val file = app.graph.files.save("示例".toByteArray())
+        val id = start(*LIKENESS, MatterEvent.EvidenceAdded(Evidence("e1", "存错的照片", EvidenceKind.PHOTO, "从手机里选的", sha256 = file, file = file)))
+        openMatter(id).use {
+            tap("材料")
+            scrollTo("存错的照片")
+            tap("存错的照片")
+            reach("删掉这份材料")
+            tap("删掉这份材料")
+            tap("删掉")
+            waitFor("删掉材料") { matter(id).evidence.isEmpty() }
+            waitFor("原件也删了") { !app.graph.files.intact(file) }
+            see("脸和声音被人用了")
+            tap("经过")
+            see("删了一份材料")
+        }
+    }
+
+    @Test
+    @Config(application = LockedApp::class)
+    fun `数据钥匙坏了，说清楚打不开的原因，由用户决定清空重来`() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            see("以前存的内容打不开")
+            shot("38-locked")
+            tap("再试一次")
+            see("以前存的内容打不开")
+            tap("清空，重新开始")
+            tap("清空")
+            see("在别的应用里看到，不用先回来")
+            assertEquals(1, app.keys.renewed)
+        }
     }
 
     @Test

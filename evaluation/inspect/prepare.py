@@ -6,7 +6,7 @@ android/tools/evaluate 的 models 命令。
 用法：
     uv run --no-project --python 3.12 --with onnxruntime==1.23.2 --with "numpy<2" --with pillow==11.3.0 \\
         --with opencv-python-headless==4.11.0.86 \\
-        python evaluation/inspect/prepare.py 作品材料/frontend/public 公开语料目录 输出目录 [没压过的画面权重]
+        python evaluation/inspect/prepare.py frontend/public 公开语料目录 输出目录 [没压过的画面权重]
 """
 
 from __future__ import annotations

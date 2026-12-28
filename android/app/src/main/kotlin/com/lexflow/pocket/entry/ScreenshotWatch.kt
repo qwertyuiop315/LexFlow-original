@@ -58,7 +58,7 @@ class ScreenshotWatch(context: Context, parameters: WorkerParameters) : Coroutin
             }
         val screen = graph.reader.read(listOf(image), LocalDateTime.now(graph.clock))
         val lines = screen.screens.single().lines
-        val signs = PloyReader.read(lines.joinToString("\n") { it.text })
+        val signs = PloyReader.read(screen.told)
         val label = LabelReader.read(lines.map { SeenText.of(it.text, it.box, image.width, image.height) })
         val known = screen.stitched.transcript.title?.let { title -> graph.desk.matters().find { it.phase == Phase.WORKING && it.counterpart == title } }
         when {

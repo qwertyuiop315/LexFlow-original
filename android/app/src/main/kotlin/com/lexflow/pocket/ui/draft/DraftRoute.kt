@@ -87,7 +87,7 @@ class DraftViewModel(private val graph: Graph, private val matter: String, priva
             val saved = assessment.matter.drafts.find { it.template == template.id && Drafting.outdatedFacts(it, assessment.matter, assessment.playbook).isEmpty() }
             val positions = Drafting(graph.desk.pack, assessment.playbook).suggestedPositions(assessment.matter)
             val draft = saved ?: write(assessment, template, Tone.GENTLE, positions)
-            val cloud = settings.server.takeIf { settings.cloudAssist }?.let(ServerAddress::parse)
+            val cloud = settings.server.takeIf { settings.cloudAssist }?.let(ServerAddress::parse)?.takeIf { it.encrypted }
             current.value = checked(DraftView(assessment, option, template, draft, emptyList(), positions, cloud))
         }
     }
