@@ -145,6 +145,6 @@ private fun promise(action: ExternalAction): String =
         is ExternalAction.OpenSite -> "会用浏览器打开，LexFlow 不会替你填任何内容。"
         is ExternalAction.AddToCalendar -> "接着会打开日历，由你按保存。"
         is ExternalAction.HandOff ->
-            "称呼、号码和地址已经换成代号，内容加密后才离开手机，中转的服务器看不到。" + if (action.files.isEmpty()) "" else "原文件里的人脸和声音没有遮挡，工作台上看得到。"
+            "称呼、号码和地址已经换成代号，内容加密后才离开手机，中转时看不到。" + if (action.files.isEmpty()) "" else "原文件里的人脸和声音没有遮挡，对方复核时会在工作台上解开。"
         is ExternalAction.AskCloud -> "称呼、号码和地址已经换成代号。改写回来的稿子要你看过才会用。"
     }

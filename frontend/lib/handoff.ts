@@ -3,7 +3,7 @@
  * 要改就两边一起改，再用 contracts/handoff-vector.json 核对。
  *
  * 电脑的公钥印在二维码里，手机的公钥由服务器转来。两边各自算出同样的密钥和四位核对码，
- * 服务器只经手密文。这个文件不依赖 React，测试直接用 Node 跑。
+ * 中转的服务器只经手密文；深度复核时才由这一页解开，交给工作台自己的检测服务。这个文件不依赖 React，测试直接用 Node 跑。
  */
 
 export type Sealed = { nonce: string; ciphertext: string };

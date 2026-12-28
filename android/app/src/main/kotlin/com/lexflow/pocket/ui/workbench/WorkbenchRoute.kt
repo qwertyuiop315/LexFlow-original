@@ -158,7 +158,7 @@ fun PackingView(state: WorkbenchState.Packing, onPack: (PackingChoice) -> Unit) 
     }
     if (state.originals.isNotEmpty()) {
         Section("要不要连同原文件") {
-            Hint("默认不带。带上原文件，工作台才能重新鉴别；它会先在手机上加密，只有那台电脑打得开，结束或过三天就删。每份不超过 30 MB，最多带 $MOST_ORIGINALS 份")
+            Hint("默认不带。带上原文件，工作台才能重新鉴别；它先在手机上加密再传；复核时要在工作台上解开，结束移交或过三天就删，对方转成案件的会留下。每份不超过 30 MB，最多带 $MOST_ORIGINALS 份")
             Card {
                 state.originals.forEach { (id, attachment) ->
                     val title = matter.evidence.first { it.id == id }.title

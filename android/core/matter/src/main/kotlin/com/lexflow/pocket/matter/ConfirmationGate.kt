@@ -56,7 +56,7 @@ class Preview internal constructor(val action: ExternalAction, val warnings: Lis
  * 用户点了确认之后才有的凭证。
  *
  * 构造函数不公开，只有 [ConfirmationGate] 能发；所有对外动作的执行接口都要求传入它。
- * 所以「没确认就发出去」这种代码写不出来，编译不过。
+ * 所以没有凭证，就调不动执行器，编译不过。绕开执行器自己发起分享、拨号、联网的，由应用里的 RulesTest 扫源码拦下。
  */
 class Approval internal constructor(val action: ExternalAction, val digest: String, internal val grantedAt: Timestamp)
 

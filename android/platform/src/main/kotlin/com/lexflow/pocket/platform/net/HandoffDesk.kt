@@ -56,7 +56,7 @@ private data class Receipt(@SerialName("phone_token") val phoneToken: String)
 @Serializable
 private data class SealedAdvice(val advice: List<Sealed>)
 
-/** 手机这一侧的移交。服务器只经手密文，核对码在两边屏幕上比对。 */
+/** 手机这一侧的移交。中转的服务器只经手密文，核对码在两边屏幕上比对。 */
 class HandoffDesk(
     private val http: MeteredHttp,
     private val notes: NoteStore,
