@@ -8,6 +8,7 @@ import zipfile
 from html import escape
 from io import BytesIO
 
+from ..pdf_font import report_font
 from ..software_p2.bundle import package
 
 
@@ -16,7 +17,6 @@ def clean(s):
 
 
 def documents(parts):
-    import pymupdf as pdf
     from docx import Document
     from docx.oxml.ns import qn
 
@@ -27,50 +27,57 @@ def documents(parts):
     doc.sections[0].footer.paragraphs[
         0
     ].text = "LexFlow    /    软件作品技术比较     ·     技术复核记录"
-    paper = pdf.open()
-    y = 900
-    font = pdf.Font("china-s")
     for heading, value in parts:
-        value = clean(value)
         if heading:
-            doc.add_heading(value, 1)
+            doc.add_heading(clean(value), 1)
         else:
-            doc.add_paragraph(value)
+            doc.add_paragraph(clean(value))
+    buf = BytesIO()
+    doc.save(buf)
+    return {"report.docx": buf.getvalue(), "report.pdf": printable(parts)}
+
+
+def printable(parts):
+    """同样的内容排成 A4 的 PDF，超出版心就换行、换页。"""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+    from reportlab.pdfgen.canvas import Canvas
+
+    font = report_font()
+    buf = BytesIO()
+    paper = Canvas(buf, pagesize=A4)
+    paper.setTitle("软件作品技术比较")
+    left, right, top = 48, 547, A4[1]
+    y = 0  # 离页面上沿多远；0 表示还没有开始这一页
+
+    def start_page():
+        if y:
+            paper.showPage()
+        paper.setFont(font, 10)
+        paper.setFillColorRGB(0.1, 0.4, 0.45)
+        paper.drawString(left, top - 40, "LEXFLOW    /    SOFTWARE REVIEW")
+        paper.drawRightString(right, top - 40, f"{paper.getPageNumber():02}")
+        paper.setStrokeColorRGB(0.6, 0.8, 0.8)
+        paper.line(left, top - 52, right, top - 52)
+
+    for heading, value in parts:
         size = 15 if heading else 10
-        for line in value.splitlines():
+        for line in clean(value).expandtabs(4).splitlines():
             while line:
-                if y > (735 if heading else 770):
-                    page = paper.new_page(width=595, height=842)
-                    page.insert_font(fontname="CJKReport", fontbuffer=font.buffer)
-                    page.insert_text(
-                        (48, 40),
-                        f"LEXFLOW    /    SOFTWARE REVIEW                                      {len(paper):02}",
-                        fontsize=10,
-                        color=(0.1, 0.4, 0.45),
-                    )
-                    page.draw_line((48, 52), (547, 52), color=(0.6, 0.8, 0.8))
+                if not y or y > (735 if heading else 770):
+                    start_page()
                     y = 83
-                n = 0
-                width = 0
-                for char in line:
-                    width += max(0.52, font.glyph_advance(ord(char))) * size
-                    if width > 480:
-                        break
+                n = 1
+                while n < len(line) and stringWidth(line[: n + 1], font, size) <= right - left:
                     n += 1
-                page.insert_text(
-                    (48, y),
-                    line[:n],
-                    fontsize=size,
-                    fontname="CJKReport",
-                    color=(0.04, 0.36, 0.4) if heading else (0.12, 0.2, 0.28),
-                )
+                paper.setFont(font, size)
+                paper.setFillColorRGB(*((0.04, 0.36, 0.4) if heading else (0.12, 0.2, 0.28)))
+                paper.drawString(left, top - y, line[:n])
                 line = line[n:]
                 y += size + 7
         y += 6
-    buf = BytesIO()
-    doc.save(buf)
-    paper.subset_fonts()
-    return {"report.docx": buf.getvalue(), "report.pdf": paper.tobytes(deflate=True)}
+    paper.save()
+    return buf.getvalue()
 
 
 def workbook(tables):

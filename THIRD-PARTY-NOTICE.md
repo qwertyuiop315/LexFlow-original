@@ -71,7 +71,6 @@ frontend/public 内含研究演示素材和来源元数据，其中部分 HiDF /
 | tree-sitter 及十种语言的语法包、openpyxl、pefile | MIT | 解析源码、表格和程序文件 |
 | psutil | BSD-3-Clause | 性能测试脚本用它量内存和处理器占用 |
 | pyelftools | 公有领域 | 解析程序文件 |
-| PyMuPDF | AGPL-3.0 或商业许可 | 软件比较导出 PDF 时用。要是部署时不公开源码，就别装它，或者买商业许可 |
 | 80 份开源 JavaScript 文件的指纹 | 各包的许可记在 `library.json` | 用来排除公共代码；只存摘要，不含源码 |
 
 `services/ai-origin/models/` 里的几份参数是团队用公开数据训练的逻辑回归，数据来自 NLP2CT/NLPCC-2025-Task1 和 Shinwoo-Park/LPcode，使用前请核对原仓库的许可。律师建议的步骤参考了三个公开仓库，仓库名和固定的提交号写在 `backend/app/services/counsel.py` 的 `SOURCES`，没有运行其中的脚本。

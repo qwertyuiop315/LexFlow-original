@@ -3,11 +3,9 @@
 from __future__ import annotations
 
 import html
-import threading
 from io import BytesIO
-from pathlib import Path
 
-_font_lock = threading.Lock()
+from .pdf_font import report_font
 
 
 def render_forensic_pdf(run) -> bytes:
@@ -15,9 +13,6 @@ def render_forensic_pdf(run) -> bytes:
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib.units import mm
-    from reportlab.pdfbase import pdfmetrics
-    from reportlab.pdfbase.cidfonts import UnicodeCIDFont
-    from reportlab.pdfbase.ttfonts import TTFont
     from reportlab.platypus import (
         CondPageBreak,
         Paragraph,
@@ -27,16 +22,7 @@ def render_forensic_pdf(run) -> bytes:
         TableStyle,
     )
 
-    with _font_lock:
-        if "LexFlowCJK" not in pdfmetrics.getRegisteredFontNames():
-            font_path = Path("C:/Windows/Fonts/simsun.ttc")
-            if font_path.is_file():
-                pdfmetrics.registerFont(TTFont("LexFlowCJK", str(font_path), subfontIndex=0))
-            else:
-                pdfmetrics.registerFont(UnicodeCIDFont("STSong-Light"))
-        font = (
-            "LexFlowCJK" if "LexFlowCJK" in pdfmetrics.getRegisteredFontNames() else "STSong-Light"
-        )
+    font = report_font()
     green, ink, muted = (
         colors.HexColor("#285f4b"),
         colors.HexColor("#24382d"),

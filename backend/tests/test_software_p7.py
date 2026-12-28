@@ -45,7 +45,7 @@ def test_bounded_index():
 def test_review_delivery(client_db, tmp_path):
     import docx
     import openpyxl
-    import pymupdf
+    import pypdfium2
 
     client, _ = client_db
     client.app.include_router(router)
@@ -79,8 +79,12 @@ def test_review_delivery(client_db, tmp_path):
             digest, name = line.split("  ")
             assert hashlib.sha256(z.read(name)).hexdigest() == digest
         assert "architecture-A.svg" in z.namelist()
-        pdf = pymupdf.open(stream=z.read("report.pdf"))
-        assert max(w[2] for page in pdf for w in page.get_text("words")) < 555
+        pages = [page.get_textpage() for page in pypdfium2.PdfDocument(z.read("report.pdf"))]
+        text = "".join(page.get_text_bounded() for page in pages)
+        assert "软件作品技术比较" in text and "测试复核" in text and r["sha256"][:40] in text
+        for page in pages:
+            boxes = [page.get_charbox(i) for i in range(page.count_chars())]
+            assert max(box[2] for box in boxes) < 555 and min(box[1] for box in boxes) > 40
         assert "测试复核" in [
             p.text for p in docx.Document(io.BytesIO(z.read("report.docx"))).paragraphs
         ]
