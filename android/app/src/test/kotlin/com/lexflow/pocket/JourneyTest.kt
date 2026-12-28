@@ -80,6 +80,8 @@ class JourneyTest : ScreenTest() {
             assertFalse("模板没有填完", "{{" in sent)
             tap("记下来")
             waitFor("记下已经发了") { matter().pending != null }
+            // 写稿页关掉、回到这件事，看到在等谁、等到哪天，才算走完这一步。
+            see("回话，到")
             shot("11-waiting")
         }
 
