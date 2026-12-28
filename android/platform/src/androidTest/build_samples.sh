@@ -19,3 +19,8 @@ run "${tone[@]}" -c:a libmp3lame -b:a 64k tone.mp3
 run "${tone[@]}" -c:a libopus -b:a 32k tone.ogg
 run "${tone[@]}" -c:a flac -sample_fmt s16 tone.flac
 run -f lavfi -i "sine=440:r=8000:d=2,volume=2" -c:a pcm_s24le tone.wav
+
+# 半分钟的竖屏视频，用来量用时：示例海报慢慢移过去，配自带的那段合成语音，放几遍凑够时长。
+app=../../../../app/src
+run -loop 1 -framerate 30 -i "$app/test/resources/journey/poster.jpg" -stream_loop -1 -i "$app/main/assets/sample/voice.wav" -t 30 \
+    -vf "scale=-2:1920,crop=1080:1920:(in_w-out_w)*t/30:0,format=yuv420p" -c:v libx264 -preset slow -crf 30 -c:a aac -b:a 64k -map_metadata -1 clip.mp4

@@ -77,6 +77,12 @@ adb pull "$reports/." "$out" >/dev/null
   cat "$out/self-check.json"
   echo
   echo '```'
+  echo '- 整屏截图和半分钟视频（毫秒，头一遍含装载模型）：'
+  echo
+  echo '```json'
+  cat "$out/bigger-files.json"
+  echo
+  echo '```'
 } > "$out/summary.md"
 cat "$out/summary.md"
 exit "$failed"
