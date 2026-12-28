@@ -133,6 +133,12 @@ android/tools/evaluate/build/install/evaluate/bin/evaluate speech /tmp/speech/sp
 android/tools/evaluate/build/install/evaluate/bin/evaluate laws evaluation/laws/questions.json
 ```
 
+测骗局话术提醒了多少、普通短信误报了多少。语料怎么取、结果说明什么，见 [evaluation/ploys/README.md](../evaluation/ploys/README.md)：
+
+```bash
+android/tools/evaluate/build/install/evaluate/bin/evaluate ploys /tmp/ploys.tsv
+```
+
 ## 约定
 
 - 警告按错误处理，不留「以后再改」。

@@ -1,6 +1,8 @@
 package com.lexflow.pocket.language
 
+import com.lexflow.pocket.model.Alarm
 import com.lexflow.pocket.model.Ploy
+import com.lexflow.pocket.model.alarm
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,5 +39,49 @@ class PloyReaderTest {
     fun `很长的句子只截取说到要害的那一段`() {
         val quote = ploys("这是一段很长很长的话".repeat(8) + "你先把保证金打过来再说" + "后面还有很多别的内容".repeat(4)).getValue(Ploy.MONEY)
         assertTrue(quote, "保证金" in quote && quote.length <= 50 && quote.startsWith("…") && quote.endsWith("…"))
+    }
+
+    @Test
+    fun `付、交、缴、充值、押金、卡密也是要钱，打电话、交流、补偿不是`() {
+        listOf("先交两千押金", "帮忙垫付一下", "去缴一下保证金", "给这个号充值500", "买几张礼品卡把卡密拍给我", "把钱存进这张卡").forEach {
+            assertTrue(it, Ploy.MONEY in ploys(it))
+        }
+        listOf("打电话问一下12315", "我们先交流一下", "店家说补偿您一张券", "合同转发给我看看", "汇报一下进度").forEach { assertTrue("$it → ${ploys(it)}", Ploy.MONEY !in ploys(it)) }
+    }
+
+    @Test
+    fun `说自己办不了，让人代付代买，也是套路`() {
+        listOf("我在国外付不了款，帮我订张机票", "我微信限额了，你先替我转一下", "国外的卡无法付款").forEach { assertTrue("$it → ${ploys(it)}", Ploy.PROXY in ploys(it)) }
+    }
+
+    @Test
+    fun `牵涉钱和密码，或者冒充公检法引人私聊，要先停手`() {
+        listOf(
+            "我是你舅舅，这是我的新号码。先转8000到这张卡上",
+            "把收到的验证码告诉我就行",
+            "您好，我是市公安局的民警，您名下的银行卡涉嫌洗钱。请加我的微信配合调查",
+            "这里是反诈中心，您涉及一起案件，请找个没人的地方，不要挂断电话",
+            "为了防止资金损失，请立即把钱转到安全账户",
+        ).forEach { assertEquals(it, Alarm.STOP, alarm(PloyReader.read(it))) }
+    }
+
+    @Test
+    fun `亲友间也常说的话，只提醒核实`() {
+        listOf("急用钱，借我五千", "你好，我是快递客服，您的包裹丢了，加我微信办理赔", "我没信号了，帮我订张票，要快点", "爷爷，我在医院，先转五百块给我交医药费").forEach {
+            assertEquals("$it → ${ploys(it)}", Alarm.CHECK, alarm(PloyReader.read(it)))
+        }
+    }
+
+    @Test
+    fun `平常话、通知和推销不提醒`() {
+        listOf(
+            "您的验证码是123456，5分钟内有效，请勿泄露给他人",
+            "帮我带杯奶茶，回来转你",
+            "房东说下周一退押金",
+            "赶快点击链接领取优惠券",
+            "国家反诈中心提醒：凡是要求转账到安全账户的都是诈骗",
+            "老板，昨天买的那箱苹果坏了三个，能退点钱吗",
+            "今天之前把报名表交给李老师",
+        ).forEach { assertEquals("$it → ${ploys(it)}", Alarm.NONE, alarm(PloyReader.read(it))) }
     }
 }

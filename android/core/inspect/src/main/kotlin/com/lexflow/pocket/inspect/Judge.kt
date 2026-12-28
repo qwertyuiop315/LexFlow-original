@@ -16,9 +16,13 @@ data class Judgement(val verdict: Verdict, val cards: List<EvidenceCard>)
 object Judge {
     fun decide(readings: List<Reading>, arrival: Arrival): Judgement {
         val verdict = combine(readings.mapNotNull { it.verdict })
-        val cards = readings.flatMap { it.cards } + listOfNotNull(conflict(readings), indirect(arrival))
-        return Judgement(verdict, cards.sortedBy { it.basis })
+        val indirect = indirect(arrival)
+        val cards = (readings.flatMap { it.cards } + listOfNotNull(conflict(readings), indirect)).sortedBy { it.basis }
+        return Judgement(verdict, if (indirect != null && askForOriginal(verdict, arrival)) listOf(indirect) + (cards - indirect) else cards)
     }
+
+    /** 截图上什么都没看出来时，最有用的不是模型分数，是「去要原来的文件」，所以放在最前面。 */
+    private fun askForOriginal(verdict: Verdict, arrival: Arrival) = arrival != Arrival.TYPED && (verdict == Verdict.NOTHING || verdict == Verdict.UNCLEAR)
 
     private fun combine(verdicts: List<Verdict>): Verdict =
         when {

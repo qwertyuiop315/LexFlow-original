@@ -109,6 +109,19 @@ class EntryTest : ScreenTest() {
     }
 
     @Test
+    fun `同一张海报，原文件写明是 AI 生成，只剩截图就写明不是原来的文件`() {
+        share("poster.jpg").use {
+            see("写明是 AI 生成")
+        }
+        share("Screenshot_20261201_201530.jpg").use {
+            see("没看出 AI 痕迹")
+            see("这不等于是真的")
+            see("能拿到原文件的话，把原文件分享过来再看一次")
+            shot("17-screenshot-of-poster")
+        }
+    }
+
+    @Test
     fun `标识没查成时不说没看出，说没法判断，再写明哪一步没做成`() =
         runBlocking {
             suspend fun look(fails: Int?) = app.graph.inspector.inspect(Specimen.file(app.contentResolver, TestFiles.uri("poster.jpg", fails), Arrival.SHARED)).inspection

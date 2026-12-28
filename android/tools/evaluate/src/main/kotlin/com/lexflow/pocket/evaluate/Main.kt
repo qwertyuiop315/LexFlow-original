@@ -27,6 +27,7 @@ private const val USAGE = """
   laws <测评题.json>    测用大白话找法条，比较只看字面、只看意思和两者结合
   models <材料.json>    测看画面和看写作风格的模型（材料用 evaluation/inspect/prepare.py 备好）
   speech <材料.json>    测听写（材料用 evaluation/inspect/speech.py 备好）
+  ploys <语料.tsv>      测骗局提醒（语料用 evaluation/ploys/prepare.py 备好）
     --weights 目录      识别权重所在目录，默认 backend/models/ocr；鉴别权重固定用仓库里的
     --short 736         检测时短边缩放到多少像素
     --threads 4         推理线程数
@@ -48,6 +49,7 @@ fun main(arguments: Array<String>) {
             LawBenchmark(File(options["knowledge"] ?: "backend/app/data/everyday"), options.has("verbose")).run(target).forEach(::println)
         command == "models" && target != null -> models(target, options)
         command == "speech" && target != null -> speech(target, options)
+        command == "ploys" && target != null -> ploys(target, options)
         else -> {
             println(USAGE.trim())
             exitProcess(2)
@@ -105,6 +107,15 @@ private fun speech(list: File, options: Options) {
     report.versions.forEach { println("%s  %d 段 %d 字，错 %d 字，字错率 %.1f%%".format(it.version, it.count, it.characters, it.errors, 100 * it.rate)) }
     println("和官方程序写得一样的 ${report.same} 段，官方的字错率 %.1f%%".format(100 * report.official))
     println("听 ${report.seconds} 秒：装载 ${report.loadingMillis} 毫秒，听写 ${report.listeningMillis} 毫秒，多占 ${report.megabytes} MB 内存")
+    options.report(report)
+}
+
+private fun ploys(corpus: File, options: Options) {
+    val report = PloyBenchmark.run(corpus)
+    for ((half, scores) in listOf("报数用的一半" to report.held, "改规则用的一半" to report.rules)) {
+        println(half)
+        scores.forEach { println("  %s  %d 条，先停 %d，先核实 %d，有提醒 %.1f%%（%.1f%%～%.1f%%）".format(it.kind, it.total, it.stop, it.check, 100 * it.alerted, 100 * it.interval[0], 100 * it.interval[1])) }
+    }
     options.report(report)
 }
 

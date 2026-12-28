@@ -1,0 +1,252 @@
+{
+    "held": [
+        {
+            "kind": "普通短信",
+            "total": 3859,
+            "stop": 43,
+            "check": 47,
+            "interval": [
+                0.019013101449881303,
+                0.028579220223365676
+            ],
+            "ploys": {
+                "money": 331,
+                "secret": 11,
+                "hurry": 465,
+                "hush": 4,
+                "new-contact": 8,
+                "lead-away": 234,
+                "proxy": 3,
+                "profit": 54,
+                "authority": 22,
+                "endorsement": 1
+            }
+        },
+        {
+            "kind": "冒充公检法",
+            "total": 499,
+            "stop": 358,
+            "check": 63,
+            "interval": [
+                0.809211702596508,
+                0.8729116539436031
+            ],
+            "ploys": {
+                "money": 131,
+                "secret": 153,
+                "hurry": 145,
+                "hush": 55,
+                "new-contact": 2,
+                "lead-away": 311,
+                "proxy": 1,
+                "authority": 489
+            }
+        },
+        {
+            "kind": "贷款诈骗",
+            "total": 524,
+            "stop": 352,
+            "check": 102,
+            "interval": [
+                0.8345997238746422,
+                0.8928912506904547
+            ],
+            "ploys": {
+                "money": 338,
+                "secret": 90,
+                "hurry": 114,
+                "hush": 3,
+                "new-contact": 1,
+                "lead-away": 352,
+                "proxy": 3,
+                "profit": 2,
+                "authority": 423
+            }
+        },
+        {
+            "kind": "冒充客服",
+            "total": 522,
+            "stop": 282,
+            "check": 167,
+            "interval": [
+                0.8277611738742534,
+                0.8872830523718254
+            ],
+            "ploys": {
+                "money": 241,
+                "secret": 115,
+                "hurry": 213,
+                "hush": 9,
+                "lead-away": 301,
+                "proxy": 17,
+                "profit": 1,
+                "authority": 465
+            }
+        },
+        {
+            "kind": "冒充领导、熟人",
+            "total": 483,
+            "stop": 183,
+            "check": 161,
+            "interval": [
+                0.6702896468257081,
+                0.7507918712697051
+            ],
+            "ploys": {
+                "money": 349,
+                "secret": 18,
+                "hurry": 216,
+                "hush": 10,
+                "new-contact": 9,
+                "lead-away": 105,
+                "proxy": 151,
+                "profit": 1,
+                "authority": 176
+            }
+        },
+        {
+            "kind": "四类诈骗合计",
+            "total": 2028,
+            "stop": 1175,
+            "check": 493,
+            "interval": [
+                0.8052496021090653,
+                0.8385013674547038
+            ],
+            "ploys": {
+                "money": 1059,
+                "secret": 376,
+                "hurry": 688,
+                "hush": 77,
+                "new-contact": 12,
+                "lead-away": 1069,
+                "proxy": 172,
+                "profit": 4,
+                "authority": 1553
+            }
+        }
+    ],
+    "rules": [
+        {
+            "kind": "普通短信",
+            "total": 3714,
+            "stop": 39,
+            "check": 50,
+            "interval": [
+                0.019514651517986044,
+                0.02939587764495624
+            ],
+            "ploys": {
+                "money": 348,
+                "secret": 9,
+                "hurry": 437,
+                "hush": 3,
+                "new-contact": 9,
+                "lead-away": 201,
+                "proxy": 14,
+                "profit": 43,
+                "authority": 25,
+                "endorsement": 2
+            }
+        },
+        {
+            "kind": "冒充公检法",
+            "total": 500,
+            "stop": 345,
+            "check": 86,
+            "interval": [
+                0.8289973296731233,
+                0.8894824465105026
+            ],
+            "ploys": {
+                "money": 129,
+                "secret": 145,
+                "hurry": 158,
+                "hush": 69,
+                "lead-away": 311,
+                "proxy": 3,
+                "authority": 490
+            }
+        },
+        {
+            "kind": "贷款诈骗",
+            "total": 476,
+            "stop": 333,
+            "check": 89,
+            "interval": [
+                0.8549154777161211,
+                0.9120042724681063
+            ],
+            "ploys": {
+                "money": 307,
+                "secret": 95,
+                "hurry": 114,
+                "hush": 5,
+                "lead-away": 318,
+                "proxy": 2,
+                "authority": 390
+            }
+        },
+        {
+            "kind": "冒充客服",
+            "total": 477,
+            "stop": 258,
+            "check": 134,
+            "interval": [
+                0.7849304929278522,
+                0.853533400379216
+            ],
+            "ploys": {
+                "money": 218,
+                "secret": 112,
+                "hurry": 183,
+                "hush": 9,
+                "lead-away": 248,
+                "proxy": 11,
+                "profit": 4,
+                "authority": 419
+            }
+        },
+        {
+            "kind": "冒充领导、熟人",
+            "total": 516,
+            "stop": 169,
+            "check": 182,
+            "interval": [
+                0.6387857326752409,
+                0.7190155667975217
+            ],
+            "ploys": {
+                "money": 349,
+                "secret": 18,
+                "hurry": 247,
+                "hush": 12,
+                "new-contact": 5,
+                "lead-away": 100,
+                "proxy": 156,
+                "authority": 201
+            }
+        },
+        {
+            "kind": "四类诈骗合计",
+            "total": 1969,
+            "stop": 1105,
+            "check": 491,
+            "interval": [
+                0.7926568264857399,
+                0.8272611638891589
+            ],
+            "ploys": {
+                "money": 1003,
+                "secret": 370,
+                "hurry": 702,
+                "hush": 95,
+                "new-contact": 5,
+                "lead-away": 977,
+                "proxy": 172,
+                "profit": 4,
+                "authority": 1500
+            }
+        }
+    ]
+}

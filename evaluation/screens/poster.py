@@ -3,7 +3,8 @@
 
 画面取自 GenBuster-Bench 里一段 AI 生成的视频（gb-cogvideox-01.mp4，数据卡写明 MIT 许可），画中人不是真人；
 店名和文案是编的。这份数据没有随仓库发布，取法见 docs/history/AIGC-WORKSPACE-UPDATE.md。
-用法：python3 evaluation/screens/poster.py 视频 思源黑体.otf 输出.jpg    依赖：pillow、ffmpeg
+用法：python3 evaluation/screens/poster.py 视频 思源黑体.otf 输出.jpg [截图.jpg]    依赖：pillow、ffmpeg
+给了第四个参数，就再画一张「在手机上打开海报以后截的图」：像素还在，标识没有了。
 """
 
 from __future__ import annotations
@@ -30,7 +31,17 @@ XMP = """<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmln
 <TC260:AIGC>{label}</TC260:AIGC></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>"""
 
 
-def main(video: str, font: str, output: str) -> None:
+def screenshot(poster: Image.Image, font: str, output: str) -> None:
+    screen = Image.new("RGB", (1080, 2340), "black")
+    screen.paste(poster, (0, (screen.height - poster.height) // 2))
+    draw = ImageDraw.Draw(screen)
+    for text, left in [("20:15", 64), ("5G 76%", 868)]:
+        draw.text((left, 46), text, font=ImageFont.truetype(font, 36), fill="#ebebeb")
+    draw.rounded_rectangle((380, 2310, 700, 2320), 5, fill="#c8c8c8")
+    screen.save(output, quality=92)
+
+
+def main(video: str, font: str, output: str, captured: str | None = None) -> None:
     raw = subprocess.run(
         ["ffmpeg", "-loglevel", "error", "-ss", "1", "-i", video, "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"],
         check=True,
@@ -50,7 +61,10 @@ def main(video: str, font: str, output: str) -> None:
         draw.text((64, top), text, font=ImageFont.truetype(font, size), fill=colour)
     label = json.dumps(LABEL, ensure_ascii=False, separators=(",", ":"))
     poster.save(output, quality=90, xmp=XMP.format(label=label).encode())
+    if captured:
+        with Image.open(output) as saved:
+            screenshot(saved.convert("RGB"), font, captured)
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])

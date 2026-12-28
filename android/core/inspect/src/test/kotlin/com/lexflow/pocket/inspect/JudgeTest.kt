@@ -43,4 +43,11 @@ class JudgeTest {
         assertTrue(decide(arrival = Arrival.SCREENSHOT).cards.any { it.id == "indirect" })
         assertTrue(decide().cards.isEmpty())
     }
+
+    @Test
+    fun `截图上没看出来，先请用户去要原文件；写明了的，还是能核对的在前`() {
+        assertEquals(listOf("indirect", "MODEL"), decide(picture(Verdict.NOTHING), arrival = Arrival.SCREENSHOT).cards.map { it.id })
+        assertEquals(listOf("MARK", "MODEL", "indirect"), decide(picture(Verdict.NOTHING), Says(Verdict.DECLARED, Basis.MARK), arrival = Arrival.SCREENSHOT).cards.map { it.id })
+        assertEquals("复制来的文字没有原文件可要", listOf("MODEL", "indirect"), decide(picture(Verdict.NOTHING), arrival = Arrival.TYPED).cards.map { it.id })
+    }
 }
