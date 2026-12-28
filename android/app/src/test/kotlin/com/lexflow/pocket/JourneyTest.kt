@@ -121,6 +121,10 @@ class JourneyTest : ScreenTest() {
             see("打这个电话？")
             tap("确认，去拨号")
             waitFor("打开拨号界面") { generateSequence { shadowOf(app).nextStartedActivity }.any { it.action == Intent.ACTION_DIAL && it.data.toString() == "tel:96110" } }
+            tap("发给家人")
+            see("把这份文件发出去？")
+            shot("19-card-stop")
+            tap("再想想")
             tap("看看该怎么办")
             tap("有人冒充熟人、领导或客服找我")
             waitFor("记下了") { runBlocking { desk.matters() }.isNotEmpty() }

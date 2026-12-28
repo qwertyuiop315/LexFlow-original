@@ -113,13 +113,13 @@ fun PocketNavigation(app: PocketApp, entry: MutableStateFlow<Entry?>) {
     val frame = remember(controller) { Frame(app, controller, SnackbarHostState()) }
     val opening by entry.collectAsStateWithLifecycle()
     LaunchedEffect(opening) {
-        when (val target = opening) {
+        val target = opening ?: return@LaunchedEffect
+        when (target) {
             is Entry.OpenMatter -> frame.go(Page.Matter(target.matter))
             is Entry.Pair -> frame.go(Page.Workbench(null, target.code))
             is Entry.Pick -> frame.go(Page.Home(pick = true))
-            null -> Unit
         }
-        entry.value = null
+        entry.compareAndSet(target, null) // 只清掉刚去过的，这中间又来的留着
     }
     Box(Modifier.fillMaxSize().background(Look.colors.background).safeDrawingPadding()) {
         NavHost(controller, Page.Home()) {

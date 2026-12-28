@@ -81,8 +81,12 @@ const origin = (...signals) => originFinding({ engine: "来源分析", signals }
 test("文件标识：写明的才算数，签名坏了的、只是素材的、猜的都不算", () => {
   const written = origin(signal());
   assert.deepEqual([written.reading, written.card.basis], ["declared", "mark"]);
-  assert.match(written.card.observation, /写明是 AI 生成：XMP\.DigitalSourceType/);
-  assert.equal(origin(signal({ source: "c2pa", field: null, validation: "trusted" })).card.basis, "credential");
+  assert.match(written.card.observation, /写在国际通用的 AI 来源标注里/);
+  assert.match(written.card.details[0], /XMP\.DigitalSourceType/); // 字段名留在细节里，懂的人能去文件里找
+  const label = ["Label", "ContentProducer"].map((name) => signal({ field: `XMP.TC260.AIGC.${name}` }));
+  assert.match(origin(...label).card.observation, /^文件里写明是 AI 生成，写在国家标准规定的 AI 标识里。$/);
+  const signed = origin(signal({ source: "c2pa", field: null, validation: "trusted" })).card;
+  assert.deepEqual([signed.basis, signed.observation], ["credential", "文件里写明是 AI 生成，写在签名凭证里。"]);
 
   assert.equal(origin().reading, null);
   assert.match(origin().card.limit, /不等于不是 AI 做的/);

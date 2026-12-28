@@ -85,6 +85,14 @@ export function voiceFinding(run: VoiceRun): Finding {
   };
 }
 
+/** 几种标识的名字，换成不懂技术的人也认得的说法；原来的字段名留在细节里。 */
+const MARKS: [RegExp, string][] = [
+  [/^c2pa/i, "签名凭证"],
+  [/AIGC/i, "国家标准规定的 AI 标识"],
+  [/DigitalSourceType/i, "国际通用的 AI 来源标注"],
+];
+const markName = ({ field, source }: OriginResult["signals"][number]) => MARKS.find(([pattern]) => pattern.test(`${source} ${field}`))?.[1] ?? field ?? source.toUpperCase();
+
 /**
  * 文件里的标识和签名凭证。写明是 AI 的才算数。
  *
@@ -108,7 +116,7 @@ export function originFinding({ engine, signals }: OriginResult): Finding {
       id: "desk-origin",
       basis: credential ? "credential" : "mark",
       observation: (written.length
-        ? `文件里写明是 AI 生成：${written.map(({ field, source }) => field ?? source.toUpperCase()).join("、")}。`
+        ? `文件里写明是 AI 生成，写在${Array.from(new Set(written.map(markName))).join("和")}里。`
         : "没有找到写明是 AI 的标识或凭证。") + notes,
       support: written.length
         ? "标识和凭证是随文件写进去的，可以当场打开文件核对原文，直接支持「这个文件是 AI 生成的」。"

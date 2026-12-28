@@ -5,6 +5,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.Intent
 import android.content.IntentFilter
+import androidx.activity.compose.setContent
 import androidx.core.content.ContextCompat
 import androidx.test.core.app.ActivityScenario
 import com.lexflow.pocket.check.CheckActivity
@@ -14,8 +15,11 @@ import com.lexflow.pocket.matter.Outcome
 import com.lexflow.pocket.model.Arrival
 import com.lexflow.pocket.model.Verdict
 import com.lexflow.pocket.platform.inspect.Specimen
+import com.lexflow.pocket.ui.PocketNavigation
+import com.lexflow.pocket.ui.theme.PocketTheme
 import java.time.LocalDate
 import java.time.LocalDateTime
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -37,6 +41,21 @@ class EntryTest : ScreenTest() {
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         // 测试环境不会按清单登记没有过滤条件的接收器，手动登记一次。
         ContextCompat.registerReceiver(app, ReminderActions(), IntentFilter(ReminderActions.SOLVED), ContextCompat.RECEIVER_NOT_EXPORTED)
+    }
+
+    @Test
+    fun `页面刚搭好的那一刻送到的去处不会丢，不停在首页`() {
+        val id = start(*LIKENESS)
+        val entry = MutableStateFlow<Entry?>(null)
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity {
+                it.setContent {
+                    PocketTheme { PocketNavigation(app, entry) }
+                    entry.tryEmit(Entry.OpenMatter(id)) // 页面已经按「没有去处」搭好，副作用还没跑
+                }
+            }
+            tap("经过")
+        }
     }
 
     @Test

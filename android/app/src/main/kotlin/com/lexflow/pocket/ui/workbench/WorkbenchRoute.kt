@@ -221,7 +221,9 @@ private fun AdviceView(advice: AdvicePacket, matter: Matter?, pack: KnowledgePac
             Text("改过的稿子", style = Look.text.titleSmall)
             Text(edit.text, color = Look.colors.inkSoft, style = Look.text.bodyMedium)
             if (edit.reason.isNotBlank()) Hint("为什么这么改：${edit.reason}")
-            SecondaryButton("用这一版") { onAccept(edit) }
+            // 换好了就写在原处，不弹提示条：提示条会盖住页面最下面的按钮。
+            val used = matter?.drafts?.any { it.id == edit.id && it.text == edit.text } == true
+            if (used) Hint("已经换成这一版", color = Look.colors.confirmed.text) else SecondaryButton("用这一版") { onAccept(edit) }
         }
     }
 

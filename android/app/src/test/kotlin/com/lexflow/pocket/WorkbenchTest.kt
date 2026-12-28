@@ -86,7 +86,7 @@ class WorkbenchTest : ScreenTest() {
     @Test
     fun `称呼不出手机，原文件勾了才带，复核和改好的稿子回来换成真名`() {
         val poster = app.graph.files.save(File("src/test/resources/journey/poster.jpg").readBytes())
-        val seen = Evidence("e1", "手机里的图片", EvidenceKind.PHOTO, "从别的应用分享来的", sha256 = poster, file = poster, inspection = CLUES)
+        val seen = Evidence("e1", "手机里的图片", EvidenceKind.PHOTO, "从别的应用分享来的", sha256 = poster, file = poster, inspection = MARKED)
         val draft = Draft("d1", "contact", "要求删除的消息", Tone.GENTLE, "示例鲜果旗舰店你好，请删掉这条内容。")
         val id = start(*LIKENESS, MatterEvent.EvidenceAdded(seen), MatterEvent.DraftSaved(draft))
         desktop.advice = REVIEWED.replace("DIGEST", poster)
@@ -121,7 +121,8 @@ class WorkbenchTest : ScreenTest() {
             shot("27-advice")
             reach("用这一版")
             tap("用这一版")
-            waitFor("稿子换成改过的") { matter(id).drafts.any { it.editedByUser } }
+            see("已经换成这一版")
+            assertTrue(matter(id).drafts.single().editedByUser)
             reach("不用再看了，删掉中转的内容")
             tap("不用再看了，删掉中转的内容")
             waitFor("服务器上的密文删掉") { desktop.deleted }
@@ -131,12 +132,22 @@ class WorkbenchTest : ScreenTest() {
         val sealed = checkNotNull(desktop.files["e1"])
         assertArrayEquals("原文件加密后才传", desktop.channel.sealFile("e1", app.graph.files.read(poster), sealed.copyOf(12)), sealed)
         assertEquals("示例鲜果旗舰店你好，请在 12 月 4 日以前删掉这条内容。", matter(id).drafts.single().text)
-        assertEquals("复核过的结论接着用", Verdict.DECLARED, matter(id).finding?.verdict)
         waitFor("手机上的钥匙和存根也删掉") { runBlocking { app.graph.handoff.ticket(id) } == null }
         openMatter(id).use {
             see("工作台复核过原文件")
             shot("32-reviewed")
         }
+    }
+
+    @Test
+    fun `手机上只有线索，工作台查到了标识，结论跟着改`() {
+        val digest = "a".repeat(64)
+        val seen = Evidence("e1", "手机里的图片", EvidenceKind.PHOTO, "从别的应用分享来的", sha256 = digest, inspection = CLUES)
+        val id = start(*LIKENESS, MatterEvent.EvidenceAdded(seen))
+        desktop.advice = REVIEWED.replace("DIGEST", digest)
+        handOver(id)
+        openWorkbench(id).use { see("先通知平台") }
+        assertEquals(Verdict.DECLARED, matter(id).finding?.verdict)
     }
 
     @Test
@@ -260,6 +271,17 @@ class WorkbenchTest : ScreenTest() {
 
     private companion object {
         const val SESSION = "s-0123456789abcdef"
+
+        /** 手机看那张海报的真实结果：文件里写着标识，画面模型没看出来。 */
+        val MARKED =
+            Inspection(
+                Media.IMAGE, Arrival.SHARED, Verdict.DECLARED,
+                listOf(
+                    EvidenceCard("label", Basis.MARK, "文件里有国家标准规定的 AI 标识，写着属于人工智能生成合成内容。", "按规定，提供生成服务的一方要在文件里写上这个标识。", "这段文字没有签名保护，能改、能删，也能抄到别的文件里。"),
+                    EvidenceCard("picture", Basis.MODEL, "看画面的模型给了 0.01 分。满分 1 分，越高越像 AI 图。", "支持不了任何一边。", "模型会看错。"),
+                ),
+                engine = listOf("GB 45438-2025", "community-forensics-int8"), at = Instant.EPOCH, millis = 900,
+            )
         val CLUES = Inspection(Media.IMAGE, Arrival.SHARED, Verdict.CLUES, listOf(EvidenceCard("picture", Basis.MODEL, "画面里有些像 AI 做的痕迹。", "可以当线索。", "模型会看错。")), engine = listOf("community-forensics-int8"), at = Instant.EPOCH, millis = 900)
         const val ADVICE =
             """{"comment":"先通知平台下架，再和【自然人_001】谈赔偿。","laws":["civil-1019"],"evidence_requests":["自己的原照片"],
@@ -269,8 +291,9 @@ class WorkbenchTest : ScreenTest() {
         val REVIEWED =
             ADVICE.replaceFirst(
                 "{",
-                """{"reviews":[{"material":"e1","sha256":"DIGEST","verdict":"declared","cards":[{"id":"label","basis":"mark","observation":"文件里写着「属于」AI 生成合成内容。",
-                "support":"能说明制作方自己标明了这是 AI 做的。","limit":"标识可以被别人改写。"}],"engine":["国家标准标识"],"on":"2026-12-01"}],""",
+                """{"reviews":[{"material":"e1","sha256":"DIGEST","verdict":"declared","cards":[{"id":"desk-origin","basis":"mark","observation":"文件里写明是 AI 生成，写在国家标准规定的 AI 标识里。",
+                "support":"标识和凭证是随文件写进去的，可以当场打开文件核对原文，直接支持「这个文件是 AI 生成的」。","limit":"标识可以改，也可以删。它说明不了是谁做的，也说明不了 AI 做了多少。"}],
+                "engine":["AICheck 0.2.0"],"on":"2026-12-01"}],""",
             )
     }
 }

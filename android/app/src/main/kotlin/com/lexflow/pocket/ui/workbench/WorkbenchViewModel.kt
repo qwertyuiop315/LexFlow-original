@@ -33,6 +33,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -183,14 +184,15 @@ class WorkbenchViewModel(private val graph: Graph, private var matter: String?) 
             val waiting = current.value as? WorkbenchState.Waiting ?: return@withLock
             val matter = waiting.matter
             if (waiting.ticket.unsent.isEmpty() || matter == null) return@withLock
-            current.value = waiting.copy(sending = true)
-            current.value =
-                try {
-                    waiting.copy(ticket = toTheEnd { graph.handoff.sendFiles(waiting.ticket) { original(matter, it) } }, link = Link.OPEN)
-                } catch (failed: ServerException) {
-                    problem.value = "原文件没传完：${failed.message}"
-                    waiting.copy(ticket = graph.handoff.ticket(matter.id) ?: waiting.ticket)
-                }
+            change { it.copy(sending = true) }
+            try {
+                val sent = toTheEnd { graph.handoff.sendFiles(waiting.ticket) { original(matter, it) } }
+                change { it.copy(ticket = sent, link = Link.OPEN, sending = false) }
+            } catch (failed: ServerException) {
+                problem.value = "原文件没传完：${failed.message}"
+                val left = graph.handoff.ticket(matter.id) ?: waiting.ticket
+                change { it.copy(ticket = left, sending = false) }
+            }
         }
 
     /** 每隔几秒取一次，直到这次移交结束。页面不在眼前时由界面停掉，不在后台一直连着。 */
@@ -205,7 +207,7 @@ class WorkbenchViewModel(private val graph: Graph, private var matter: String?) 
             current.value = waiting(collect(waiting.ticket))
             true
         } catch (failed: ServerException) {
-            current.value = waiting.copy(link = if (failed.gone) Link.ENDED else Link.LOST)
+            change { it.copy(link = if (failed.gone) Link.ENDED else Link.LOST) }
             !failed.gone
         } catch (_: TamperedException) {
             problem.value = "收到的意见校验不通过，没有打开"
@@ -228,6 +230,9 @@ class WorkbenchViewModel(private val graph: Graph, private var matter: String?) 
         val mine = graph.store.get(matter)?.evidence.orEmpty().associate { it.id to it.sha256 }
         return reviews.filter { mine[it.material] == it.sha256 }
     }
+
+    /** 只改自己管的那几样。传文件要好一会儿，这中间别处改过的不能盖回去。 */
+    private fun change(step: (WorkbenchState.Waiting) -> WorkbenchState.Waiting) = current.update { if (it is WorkbenchState.Waiting) step(it) else it }
 
     private suspend fun waiting(ticket: HandoffTicket) = WorkbenchState.Waiting(ticket, graph.store.get(ticket.matter))
 
@@ -261,7 +266,8 @@ class WorkbenchViewModel(private val graph: Graph, private var matter: String?) 
         viewModelScope.launch {
             val draft = graph.store.get(waiting.ticket.matter)?.drafts?.find { it.id == edit.id } ?: return@launch
             graph.desk.record(waiting.ticket.matter, MatterEvent.DraftSaved(draft.copy(text = edit.text, editedByUser = true)))
-            problem.value = "《${draft.title}》已经换成改过的"
+            val matter = graph.store.get(waiting.ticket.matter)
+            change { it.copy(matter = matter) }
         }
     }
 
