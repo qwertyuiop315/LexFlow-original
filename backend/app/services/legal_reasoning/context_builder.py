@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -15,11 +15,7 @@ from .errors import (
 from .hashing import canonical_hash
 from .review_service import LegalReasoningReviewService
 from .schemas import (
-    AnalysisClaimContext,
     AnalysisContext,
-    AnalysisElementContext,
-    AnalysisFactLinkContext,
-    AnalysisIssueNodeContext,
 )
 
 
@@ -93,10 +89,7 @@ class LegalReasoningContextBuilder:
                 "The requested issue node was not adopted for formal analysis.",
             )
 
-        elements_by_id = {
-            item["id"]: item["effective"]
-            for item in element_items
-        }
+        elements_by_id = {item["id"]: item["effective"] for item in element_items}
         fact_links = (
             self.db.query(models.ReasoningFactLink)
             .filter(
@@ -229,8 +222,7 @@ def reasoning_context_for_external(context: AnalysisContext) -> dict[str, Any]:
 
     claim = context.claim.model_dump(mode="json", exclude={"claim_id"})
     elements = [
-        element.model_dump(mode="json", exclude={"element_id"})
-        for element in context.elements
+        element.model_dump(mode="json", exclude={"element_id"}) for element in context.elements
     ]
     fact_links = [
         link.model_dump(

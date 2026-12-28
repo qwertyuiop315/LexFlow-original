@@ -1,5 +1,4 @@
 from sqlalchemy.orm import Session
-from typing import Optional
 
 from .. import models
 from ..utils import join_tags
@@ -8,7 +7,7 @@ from ..utils import join_tags
 def create_trace(
     db: Session,
     case_id: int,
-    ai_output_id: Optional[int],
+    ai_output_id: int | None,
     ai_suggestion: str,
     human_revision: str,
     revision_reason: str,
@@ -23,6 +22,5 @@ def create_trace(
         tags=join_tags(tags),
     )
     db.add(trace)
-    db.commit()
-    db.refresh(trace)
+    db.flush()
     return trace

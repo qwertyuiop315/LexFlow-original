@@ -1,13 +1,13 @@
 """Static dependency graph. Run in the isolated worker or from the offline kit."""
 
+import importlib
+import json
+import posixpath
+import sys
 from bisect import bisect_left
 from collections import Counter, defaultdict
 from hashlib import sha256
-import importlib
-import json
 from pathlib import Path, PurePosixPath
-import posixpath
-import sys
 
 HERE = Path(__file__).resolve().parent
 if __package__:
@@ -15,11 +15,7 @@ if __package__:
 else:
     sys.path.insert(
         0,
-        str(
-            HERE
-            if (HERE / "correspondence.py").exists()
-            else HERE.parent / "software_p3"
-        ),
+        str(HERE if (HERE / "correspondence.py").exists() else HERE.parent / "software_p3"),
     )
     import correspondence as ir
 
@@ -29,7 +25,7 @@ MAX_SITES = 16384
 
 
 def parse(path, raw):
-    from tree_sitter import Parser, Language
+    from tree_sitter import Language, Parser
 
     suffix = PurePosixPath(path).suffix.lower()
     grammar = ir.GRAMMARS[ir.LANGUAGES[suffix]]
@@ -72,14 +68,8 @@ def parse(path, raw):
             "method_invocation",
             "invocation_expression",
         }:
-            target = node.child_by_field_name("function") or node.child_by_field_name(
-                "name"
-            )
-            if (
-                not target
-                or target.type != "identifier"
-                or node.child_by_field_name("object")
-            ):
+            target = node.child_by_field_name("function") or node.child_by_field_name("name")
+            if not target or target.type != "identifier" or node.child_by_field_name("object"):
                 target = None
         elif node.type in {
             "import_statement",
@@ -124,7 +114,7 @@ def parse(path, raw):
 
 def snapshot(snapshot, cache, prior):
     records = {}
-    info = dict(skipped=[], omitted=0, reused=0, files=0)
+    info = {"skipped": [], "omitted": 0, "reused": 0, "files": 0}
     for path, raw in sorted(ir.sources(*snapshot)):
         info["files"] += 1
         key = PurePosixPath(path).suffix.lower() + sha256(raw).hexdigest()
@@ -206,12 +196,8 @@ def resolve(path, name, modules):
         local = len(name) - len(name.lstrip("."))
         name = name[local:].replace(".", "/")
         if local:
-            name = posixpath.normpath(
-                posixpath.join(folder, "../" * (local - 1) + name)
-            )
-    elif name.startswith(".") or path.endswith(
-        (".c", ".cpp", ".h", ".hpp", ".cc", ".hh", ".cxx")
-    ):
+            name = posixpath.normpath(posixpath.join(folder, "../" * (local - 1) + name))
+    elif name.startswith(".") or path.endswith((".c", ".cpp", ".h", ".hpp", ".cc", ".hh", ".cxx")):
         name = posixpath.normpath(posixpath.join(folder, name))
     return modules.get(name, set())
 
@@ -221,7 +207,7 @@ def graph(records, info, base):
     labels = sorted({p if flat else posixpath.dirname(p) or "." for p in records})
     ids = {label: i for i, label in enumerate(labels)}
     components = {p: ids[p if flat else posixpath.dirname(p) or "."] for p in records}
-    nodes = [dict(label=label, files=[], functions=0, anchors=0) for label in labels]
+    nodes = [{"label": label, "files": [], "functions": 0, "anchors": 0} for label in labels]
     definitions = defaultdict(list)
     modules = defaultdict(set)
     anchors = defaultdict(list)
@@ -235,9 +221,7 @@ def graph(records, info, base):
         for name, key, size, line in defs:
             node["functions"] += 1
             if name != "〈匿名〉":
-                definitions[
-                    ir.LANGUAGES[PurePosixPath(path).suffix.lower()], name
-                ].append(path)
+                definitions[ir.LANGUAGES[PurePosixPath(path).suffix.lower()], name].append(path)
             if key in base:
                 excluded += 1
             elif size >= 12:
@@ -277,7 +261,7 @@ def graph(records, info, base):
                 continue
             edge = edges.setdefault(
                 (a, b),
-                dict(src=a, dst=b, sites=0, kinds=[], at=[path, line], target=target),
+                {"src": a, "dst": b, "sites": 0, "kinds": [], "at": [path, line], "target": target},
             )
             edge["sites"] += 1
             if kind not in edge["kinds"]:
@@ -310,8 +294,7 @@ def align(left, right):
     conflicts = 0
     for rows, cols in ir.components(votes):
         weights = [
-            [sum(min(128, a[-1]) for a, b in votes.get((i, j), ())) for j in cols]
-            for i in rows
+            [sum(min(128, a[-1]) for a, b in votes.get((i, j), ())) for j in cols] for i in rows
         ]
         for r, c in ir.assign(weights):
             i, j = rows[r], cols[c]
@@ -327,14 +310,14 @@ def align(left, right):
             mapping[i] = j
             a, b = max(votes[i, j], key=lambda pair: pair[0][-1])
             links.append(
-                dict(
-                    a=i,
-                    b=j,
-                    count=len(votes[i, j]),
-                    names=[a[2], b[2]],
-                    left=a[:2],
-                    right=b[:2],
-                )
+                {
+                    "a": i,
+                    "b": j,
+                    "count": len(votes[i, j]),
+                    "names": [a[2], b[2]],
+                    "left": a[:2],
+                    "right": b[:2],
+                }
             )
     return mapping, sorted(links, key=lambda x: (-x["count"], x["a"])), conflicts
 
@@ -361,12 +344,12 @@ def analyze(snapshots, prior=None, cache=None):
             return
         item["preview"] = len(pairs)
         pairs.append(
-            dict(
-                left=item["left"],
-                right=item["right"],
-                kind=kind,
-                fingerprint="p4-" + str(len(pairs) + 1),
-            )
+            {
+                "left": item["left"],
+                "right": item["right"],
+                "kind": kind,
+                "fingerprint": "p4-" + str(len(pairs) + 1),
+            }
         )
 
     for link in links[:16]:
@@ -385,7 +368,7 @@ def analyze(snapshots, prior=None, cache=None):
             if counterpart:
                 e["state"] = "common"
                 if side is sides[0]:
-                    ref = dict(left=e["at"], right=counterpart["at"])
+                    ref = {"left": e["at"], "right": counterpart["at"]}
                     preview(ref, "架构依赖")
                     if "preview" in ref:
                         e["preview"] = counterpart["preview"] = ref["preview"]
@@ -403,37 +386,34 @@ def analyze(snapshots, prior=None, cache=None):
     common = sides[0]["shared"]
     union = sum(s["eligible"] for s in sides) - common
     preserved = sum(
-        all(i in mapping for i in group)
-        and sorted(mapping[i] for i in group) in sides[1]["cycles"]
+        all(i in mapping for i in group) and sorted(mapping[i] for i in group) in sides[1]["cycles"]
         for group in sides[0]["cycles"]
     )
-    return dict(
-        version="p4-v1",
-        sides=sides,
-        upstream=inputs[2][1] if len(inputs) == 3 else None,
-        links=links,
-        conflicts=conflicts,
-        partial=partial,
-        uncertain=uncertain,
-        common=common,
-        union=union,
-        cycle_groups=preserved,
-        similarity=round(common / union, 6)
+    return {
+        "version": "p4-v1",
+        "sides": sides,
+        "upstream": inputs[2][1] if len(inputs) == 3 else None,
+        "links": links,
+        "conflicts": conflicts,
+        "partial": partial,
+        "uncertain": uncertain,
+        "common": common,
+        "union": union,
+        "cycle_groups": preserved,
+        "similarity": round(common / union, 6)
         if union and not uncertain and all(s["eligible"] for s in sides)
         else None,
-        pairs=pairs,
-        limit=LIMIT,
-    )
+        "pairs": pairs,
+        "limit": LIMIT,
+    }
 
 
 def worker(payload):
     # Cache only parse facts from the last request. Rebuild graph and links on every run.
-    from importlib.metadata import version, PackageNotFoundError
+    from importlib.metadata import PackageNotFoundError, version
 
     versions = []
-    for pkg in ["tree-sitter"] + [
-        "tree-sitter-" + g for g in sorted(set(ir.GRAMMARS.values()))
-    ]:
+    for pkg in ["tree-sitter"] + ["tree-sitter-" + g for g in sorted(set(ir.GRAMMARS.values()))]:
         try:
             versions.append(version(pkg))
         except PackageNotFoundError:
@@ -470,7 +450,7 @@ def worker(payload):
         if cost <= remaining:
             items[key] = entry
             remaining -= cost
-    return dict(result=result, cache=dict(signature=signature, items=items))
+    return {"result": result, "cache": {"signature": signature, "items": items}}
 
 
 if __name__ == "__main__":

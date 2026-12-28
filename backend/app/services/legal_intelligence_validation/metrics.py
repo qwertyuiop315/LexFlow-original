@@ -125,7 +125,5 @@ def simulate_workflow_efficiency(
         manual_intervention_ratio=assisted / baseline if baseline else 0.0,
         workflow_blocker_count=blocker_count,
         return_step_count=0,
-        note=(
-            "由固定流程操作模型计算；未测量律师工时，不代表真实用户研究中的效率提升。"
-        ),
+        note=("由固定流程操作模型计算；未测量律师工时，不代表真实用户研究中的效率提升。"),
     )

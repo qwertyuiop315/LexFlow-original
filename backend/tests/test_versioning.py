@@ -9,12 +9,14 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app import models
 from app.services.versioning import (
+    CaseNotFoundError,
+    ConcurrentVersionUpdateError,
     advance_material_version,
     compute_material_digest,
     publish_fact_version,
     publish_issue_version,
 )
-from app.services.versioning.common import case_lock_statement
+from app.services.versioning.common import advance_locked_version, case_lock_statement
 
 
 @pytest.fixture()
@@ -144,14 +146,16 @@ def test_material_digest_is_stable_and_tracks_structural_inputs(db: Session) -> 
     case = add_case(db)
     first = add_document(db, case, filename="B.txt", checksum="b" * 64)
     second = add_document(db, case, filename="A.txt", checksum="a" * 64)
-    db.add(models.RedactionRecord(
-        case_id=case.id,
-        document_id=second.id,
-        source_checksum=second.checksum,
-        version=2,
-        status="confirmed",
-        analysis_mode="redacted",
-    ))
+    db.add(
+        models.RedactionRecord(
+            case_id=case.id,
+            document_id=second.id,
+            source_checksum=second.checksum,
+            version=2,
+            status="confirmed",
+            analysis_mode="redacted",
+        )
+    )
     db.commit()
 
     initial = compute_material_digest(db, case.id)
@@ -163,14 +167,16 @@ def test_material_digest_is_stable_and_tracks_structural_inputs(db: Session) -> 
     status_changed = compute_material_digest(db, case.id)
     assert status_changed != initial
 
-    db.add(models.RedactionRecord(
-        case_id=case.id,
-        document_id=second.id,
-        source_checksum=second.checksum,
-        version=3,
-        status="original_confirmed",
-        analysis_mode="original",
-    ))
+    db.add(
+        models.RedactionRecord(
+            case_id=case.id,
+            document_id=second.id,
+            source_checksum=second.checksum,
+            version=3,
+            status="original_confirmed",
+            analysis_mode="original",
+        )
+    )
     db.commit()
     assert compute_material_digest(db, case.id) != status_changed
 
@@ -195,10 +201,14 @@ def test_material_advance_records_workflow_event(db: Session) -> None:
         reason="脱敏版本确认",
         source="redaction_confirm",
     )
-    event = db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="MATERIAL_VERSION_ADVANCED",
-    ).one()
+    event = (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="MATERIAL_VERSION_ADVANCED",
+        )
+        .one()
+    )
     payload = json.loads(event.payload_json)
 
     assert payload == {
@@ -218,10 +228,12 @@ def test_material_advance_marks_previous_fact_failure_for_regeneration(db: Sessi
         title="事实提取",
         sequence=1,
         status="失败",
-        output_json=json.dumps({
-            "error": {"code": "llm_timeout"},
-            "input_snapshot": {"material_version": case.material_version},
-        }),
+        output_json=json.dumps(
+            {
+                "error": {"code": "llm_timeout"},
+                "input_snapshot": {"material_version": case.material_version},
+            }
+        ),
     )
     db.add(unit)
     db.commit()
@@ -256,6 +268,19 @@ def test_material_version_and_event_rollback_together(db: Session) -> None:
     assert db.query(models.WorkflowEvent).filter_by(case_id=case.id).count() == 0
 
 
+def test_missing_case_and_lost_race_are_explained_in_chinese(db: Session) -> None:
+    """发布接口会把这些报错原样给用户看。"""
+    with pytest.raises(CaseNotFoundError) as missing:
+        publish_fact_version(db, 999)
+    assert str(missing.value) == "未找到案件"
+
+    case = add_case(db)
+    db.query(models.Case).update({"fact_version": 9}, synchronize_session=False)
+    with pytest.raises(ConcurrentVersionUpdateError) as lost_race:
+        advance_locked_version(db, case, "fact_version")
+    assert str(lost_race.value) == "案件刚刚被另一次操作更新过，请刷新页面后重试。"
+
+
 def test_material_operation_id_is_idempotent(db: Session) -> None:
     case = add_case(db)
     first = advance_material_version(
@@ -279,7 +304,12 @@ def test_material_operation_id_is_idempotent(db: Session) -> None:
 
     assert repeated == first
     assert case.material_version == 2
-    assert db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="MATERIAL_VERSION_ADVANCED",
-    ).count() == 1
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="MATERIAL_VERSION_ADVANCED",
+        )
+        .count()
+        == 1
+    )

@@ -5,8 +5,10 @@ import hashlib
 import json
 import re
 import zipfile
-from io import BytesIO
 from html import escape
+from io import BytesIO
+
+from ..pdf_font import report_font
 from ..software_p2.bundle import package
 
 
@@ -15,7 +17,6 @@ def clean(s):
 
 
 def documents(parts):
-    import pymupdf as pdf
     from docx import Document
     from docx.oxml.ns import qn
 
@@ -26,55 +27,62 @@ def documents(parts):
     doc.sections[0].footer.paragraphs[
         0
     ].text = "LexFlow    /    软件作品技术比较     ·     技术复核记录"
-    paper = pdf.open()
-    y = 900
-    font = pdf.Font("china-s")
     for heading, value in parts:
-        value = clean(value)
         if heading:
-            doc.add_heading(value, 1)
+            doc.add_heading(clean(value), 1)
         else:
-            doc.add_paragraph(value)
+            doc.add_paragraph(clean(value))
+    buf = BytesIO()
+    doc.save(buf)
+    return {"report.docx": buf.getvalue(), "report.pdf": printable(parts)}
+
+
+def printable(parts):
+    """同样的内容排成 A4 的 PDF，超出版心就换行、换页。"""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+    from reportlab.pdfgen.canvas import Canvas
+
+    font = report_font()
+    buf = BytesIO()
+    paper = Canvas(buf, pagesize=A4)
+    paper.setTitle("软件作品技术比较")
+    left, right, top = 48, 547, A4[1]
+    y = 0  # 离页面上沿多远；0 表示还没有开始这一页
+
+    def start_page():
+        if y:
+            paper.showPage()
+        paper.setFont(font, 10)
+        paper.setFillColorRGB(0.1, 0.4, 0.45)
+        paper.drawString(left, top - 40, "LEXFLOW    /    SOFTWARE REVIEW")
+        paper.drawRightString(right, top - 40, f"{paper.getPageNumber():02}")
+        paper.setStrokeColorRGB(0.6, 0.8, 0.8)
+        paper.line(left, top - 52, right, top - 52)
+
+    for heading, value in parts:
         size = 15 if heading else 10
-        for line in value.splitlines():
+        for line in clean(value).expandtabs(4).splitlines():
             while line:
-                if y > (735 if heading else 770):
-                    page = paper.new_page(width=595, height=842)
-                    page.insert_font(fontname="CJKReport", fontbuffer=font.buffer)
-                    page.insert_text(
-                        (48, 40),
-                        f"LEXFLOW    /    SOFTWARE REVIEW                                      {len(paper):02}",
-                        fontsize=10,
-                        color=(0.1, 0.4, 0.45),
-                    )
-                    page.draw_line((48, 52), (547, 52), color=(0.6, 0.8, 0.8))
+                if not y or y > (735 if heading else 770):
+                    start_page()
                     y = 83
-                n = 0
-                width = 0
-                for char in line:
-                    width += max(0.52, font.glyph_advance(ord(char))) * size
-                    if width > 480:
-                        break
+                n = 1
+                while n < len(line) and stringWidth(line[: n + 1], font, size) <= right - left:
                     n += 1
-                page.insert_text(
-                    (48, y),
-                    line[:n],
-                    fontsize=size,
-                    fontname="CJKReport",
-                    color=(0.04, 0.36, 0.4) if heading else (0.12, 0.2, 0.28),
-                )
+                paper.setFont(font, size)
+                paper.setFillColorRGB(*((0.04, 0.36, 0.4) if heading else (0.12, 0.2, 0.28)))
+                paper.drawString(left, top - y, line[:n])
                 line = line[n:]
                 y += size + 7
         y += 6
-    buf = BytesIO()
-    doc.save(buf)
-    paper.subset_fonts()
-    return {"report.docx": buf.getvalue(), "report.pdf": paper.tobytes(deflate=True)}
+    paper.save()
+    return buf.getvalue()
 
 
 def workbook(tables):
     from openpyxl import Workbook
-    from openpyxl.styles import Font, Alignment, PatternFill
+    from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import get_column_letter
 
     book = Workbook()
@@ -95,19 +103,13 @@ def workbook(tables):
                 )
                 cell.fill = PatternFill(
                     "solid",
-                    fgColor="14646A"
-                    if i == 1
-                    else ("F0F6F7" if i % 2 == 0 else "FFFFFF"),
+                    fgColor="14646A" if i == 1 else ("F0F6F7" if i % 2 == 0 else "FFFFFF"),
                 )
                 cell.alignment = Alignment(vertical="center", wrap_text=True)
                 if i == 1:
-                    ws.column_dimensions[get_column_letter(j)].width = (
-                        21 if j == 1 else 50
-                    )
+                    ws.column_dimensions[get_column_letter(j)].width = 21 if j == 1 else 50
             ws.row_dimensions[i].height = (
-                27
-                if i == 1
-                else min(380, 24 + 15 * (max(map(lambda s: len(str(s)), row)) // 22))
+                27 if i == 1 else min(380, 24 + 15 * (max(len(str(s)) for s in row) // 22))
             )
         ws.auto_filter.ref = ws.dimensions
     buf = BytesIO()
@@ -148,12 +150,10 @@ def build(case, result, review):
         "证据": [["编号", "观测", "支持", "限制"]],
         "定位": [["类型", "作品 A", "作品 B", "定位标识"]],
     }
-    for role, p in zip(["作品 A", "作品 B", "共同上游"], report["profiles"]):
+    for role, p in zip(["作品 A", "作品 B", "共同上游"], report["profiles"], strict=False):
         tables["材料"].append([role, p["name"], p["sha256"]])
         parts.extend([(0, role + "   " + p["name"]), (0, p["sha256"])])
-        for repo in p.get("repositories", []) or (
-            [p["github"]] if p.get("github") else []
-        ):
+        for repo in p.get("repositories", []) or ([p["github"]] if p.get("github") else []):
             parts.append((0, repo["url"] + "/commit/" + repo["commit"]))
     for c in cards:
         tables["证据"].append([c[k] for k in ("id", "observation", "support", "limit")])
@@ -173,15 +173,11 @@ def build(case, result, review):
             places = [
                 f"{path}  L{start}–{end}"
                 for (path, start), end in zip(
-                    (pair["left"], pair["right"]), pair["ends"]
+                    (pair["left"], pair["right"]), pair["ends"], strict=False
                 )
             ]
-            tables["表达复核"].append(
-                [index, *places, pair["tokens"], pair["fingerprint"]]
-            )
-            parts.append(
-                (0, f"{index}. {places[0]} ↔ {places[1]}  ·  {pair['tokens']} 词元")
-            )
+            tables["表达复核"].append([index, *places, pair["tokens"], pair["fingerprint"]])
+            parts.append((0, f"{index}. {places[0]} ↔ {places[1]}  ·  {pair['tokens']} 词元"))
         if not ranges["pairs"]:
             parts.append((0, "本次范围内无可列示片段，请核对索引覆盖。"))
     for pairs in [report["pairs"], report.get("ir_pairs", [])] + [
@@ -223,7 +219,7 @@ def build(case, result, review):
         ("history", report.get("archaeology", {"status": "未启用"})),
     ]:
         files[name + ".json"] = json.dumps(data, ensure_ascii=False, indent=2).encode()
-    for role, side in zip("AB", report.get("architecture", {}).get("sides", [])):
+    for role, side in zip("AB", report.get("architecture", {}).get("sides", []), strict=False):
         files[f"architecture-{role}.svg"] = diagram(side)
     files["verification.zip"] = base64.b64decode(package(report)["archive"])
     files["manifest.sha256"] = "".join(
@@ -233,7 +229,7 @@ def build(case, result, review):
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for k, v in files.items():
             z.writestr(k, v)
-    return dict(
-        archive=base64.b64encode(buf.getvalue()).decode(),
-        sha256=hashlib.sha256(buf.getvalue()).hexdigest(),
-    )
+    return {
+        "archive": base64.b64encode(buf.getvalue()).decode(),
+        "sha256": hashlib.sha256(buf.getvalue()).hexdigest(),
+    }

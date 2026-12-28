@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from .contract_reasoning_v1 import PromptDefinition
 
-
 CONTRACT_REASONING_PROMPT_V2 = PromptDefinition(
     version="contract-reasoning.prompt.v2",
     framework_code="contract.breach_liability.v1",

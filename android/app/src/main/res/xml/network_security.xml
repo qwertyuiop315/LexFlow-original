@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  这里没法按网段限制，所以放开明文，由代码里的 ServerAddress 把关：
+  公网地址必须是 https，只有本机和局域网可以用 http，而且移交内容本身已经端到端加密。
+-->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config
+        cleartextTrafficPermitted="true"
+        tools:ignore="InsecureBaseConfiguration" />
+</network-security-config>

@@ -8,8 +8,8 @@ creates a source and never makes the final applicability decision.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 import json
+from dataclasses import dataclass, field
 from typing import Any
 
 from ..base import BaseSkill, SkillInputError, SkillMetadata, SkillOutputError
@@ -67,7 +67,10 @@ class NormValidationSkillV1(BaseSkill[NormValidationContext, NormValidationResul
             raise SkillInputError("norm validation requires a valid case_id")
         if not context.sources:
             raise SkillInputError("norm validation requires validated sources")
-        if any(not source.get("citation_id") and not source.get("source_id") for source in context.sources):
+        if any(
+            not source.get("citation_id") and not source.get("source_id")
+            for source in context.sources
+        ):
             raise SkillInputError("each norm source requires an immutable source identifier")
 
     def run(self, context: NormValidationContext, *, provider=None) -> NormValidationResult:
@@ -83,14 +86,17 @@ class NormValidationSkillV1(BaseSkill[NormValidationContext, NormValidationResul
                     },
                     {
                         "role": "user",
-                        "content": json.dumps({
-                            "sources": context.sources,
-                            "facts": context.facts,
-                            "case_date": context.case_date,
-                            "territory": context.territory,
-                            "subject": context.subject,
-                            "procedure_stage": context.procedure_stage,
-                        }, ensure_ascii=False),
+                        "content": json.dumps(
+                            {
+                                "sources": context.sources,
+                                "facts": context.facts,
+                                "case_date": context.case_date,
+                                "territory": context.territory,
+                                "subject": context.subject,
+                                "procedure_stage": context.procedure_stage,
+                            },
+                            ensure_ascii=False,
+                        ),
                     },
                 ],
                 task_type="legal_norm_validation",
@@ -99,8 +105,15 @@ class NormValidationSkillV1(BaseSkill[NormValidationContext, NormValidationResul
                 skill_name=self.metadata.name,
             )
             payload = json.loads(content)
-            allowed_ids = {str(source.get("citation_id") or source.get("source_id")) for source in context.sources}
-            reviews = [item for item in payload.get("source_reviews", []) if str(item.get("source_id")) in allowed_ids]
+            allowed_ids = {
+                str(source.get("citation_id") or source.get("source_id"))
+                for source in context.sources
+            }
+            reviews = [
+                item
+                for item in payload.get("source_reviews", [])
+                if str(item.get("source_id")) in allowed_ids
+            ]
             if {str(item.get("source_id")) for item in reviews} != allowed_ids:
                 raise SkillOutputError("norm validation must cover exactly the supplied sources")
             scope = payload.get("application_scope") or {}
@@ -116,22 +129,44 @@ class NormValidationSkillV1(BaseSkill[NormValidationContext, NormValidationResul
                 risks=[str(item) for item in payload.get("risks", [])],
                 confidence=str(payload.get("confidence") or "medium"),
                 assessment=str(payload.get("assessment") or "适用风险待律师复核。"),
-                execution_metadata={**meta, "execution_mode": "llm", "review_status": "pending_review"},
+                execution_metadata={
+                    **meta,
+                    "execution_mode": "llm",
+                    "review_status": "pending_review",
+                },
             )
         # The conservative local path only identifies review triggers visible in
         # source metadata. It does not infer a legal rule from a title alone.
         risks: list[str] = []
         for source in context.sources:
-            if source.get("validation_status") not in {"VALID", "VALID_WITH_WARNING", "valid", "valid_with_warning"}:
-                risks.append(f"来源 {source.get('citation_id') or source.get('source_id')} 的形式效力尚未确认")
-            if context.case_date and source.get("effective_date") and str(context.case_date) < str(source["effective_date"]):
+            if source.get("validation_status") not in {
+                "VALID",
+                "VALID_WITH_WARNING",
+                "valid",
+                "valid_with_warning",
+            }:
+                risks.append(
+                    f"来源 {source.get('citation_id') or source.get('source_id')} 的形式效力尚未确认"
+                )
+            if (
+                context.case_date
+                and source.get("effective_date")
+                and str(context.case_date) < str(source["effective_date"])
+            ):
                 risks.append("案件事实时间早于来源生效日期，需核验时际适用")
             if source.get("repealed") or source.get("status") in {"废止", "repealed"}:
                 risks.append("来源标记为废止或可能失效，需核验过渡规则")
             if source.get("special_law_conflict"):
                 risks.append("存在特别法优先适用风险")
         result = NormValidationResult(
-            source_reviews=[{"source_id": source.get("citation_id") or source.get("source_id"), "source_status": "provided", "risks": []} for source in context.sources],
+            source_reviews=[
+                {
+                    "source_id": source.get("citation_id") or source.get("source_id"),
+                    "source_status": "provided",
+                    "risks": [],
+                }
+                for source in context.sources
+            ],
             validity="source_validity_requires_citation_validator",
             application_scope=NormApplicationScope(
                 temporal="review_required" if context.case_date else "unknown",
@@ -142,12 +177,20 @@ class NormValidationSkillV1(BaseSkill[NormValidationContext, NormValidationResul
             risks=list(dict.fromkeys(risks)),
             confidence="medium",
             assessment="已完成适用边界风险整理；最终适用规范、版本和特别法关系仍由律师确认。",
-            execution_metadata={"execution_mode": "deterministic", "provider_mode": "DETERMINISTIC_REVIEW_ONLY", "review_status": "pending_review"},
+            execution_metadata={
+                "execution_mode": "deterministic",
+                "provider_mode": "DETERMINISTIC_REVIEW_ONLY",
+                "review_status": "pending_review",
+            },
         )
         return result
 
     def validate_output(self, result: NormValidationResult) -> None:
-        if result.validity not in {"confirmed", "review_required", "source_validity_requires_citation_validator"}:
+        if result.validity not in {
+            "confirmed",
+            "review_required",
+            "source_validity_requires_citation_validator",
+        }:
             raise SkillOutputError("invalid norm validity status")
         if not result.assessment.strip() or not result.source_reviews:
             raise SkillOutputError("norm validation must preserve review context")
@@ -173,16 +216,36 @@ def _norm_schema() -> dict[str, Any]:
                     "required": ["source_id", "source_status", "risks"],
                 },
             },
-            "validity": {"type": "string", "enum": ["confirmed", "review_required", "source_validity_requires_citation_validator"]},
+            "validity": {
+                "type": "string",
+                "enum": [
+                    "confirmed",
+                    "review_required",
+                    "source_validity_requires_citation_validator",
+                ],
+            },
             "application_scope": {
                 "type": "object",
                 "additionalProperties": False,
-                "properties": {name: {"type": "string", "enum": ["applicable", "risk", "unknown", "review_required"]} for name in ("temporal", "territorial", "subject", "procedure")},
+                "properties": {
+                    name: {
+                        "type": "string",
+                        "enum": ["applicable", "risk", "unknown", "review_required"],
+                    }
+                    for name in ("temporal", "territorial", "subject", "procedure")
+                },
                 "required": ["temporal", "territorial", "subject", "procedure"],
             },
             "risks": {"type": "array", "items": {"type": "string"}},
             "confidence": {"type": "string", "enum": ["low", "medium", "high"]},
             "assessment": {"type": "string"},
         },
-        "required": ["source_reviews", "validity", "application_scope", "risks", "confidence", "assessment"],
+        "required": [
+            "source_reviews",
+            "validity",
+            "application_scope",
+            "risks",
+            "confidence",
+            "assessment",
+        ],
     }

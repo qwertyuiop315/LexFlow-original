@@ -7,10 +7,10 @@ import hashlib
 import json
 import os
 import sys
+from collections.abc import Iterable, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, Sequence
 
 from sqlalchemy.orm import Session
 
@@ -46,26 +46,23 @@ from app import models
 from app.agents.p1_workflow import render_analysis
 from app.clock import utc_now
 from app.database import SessionLocal
-from app.main import (
-    FACT_VERSION_PUBLISHED_EVENT,
-    ISSUE_VERSION_PUBLISHED_EVENT,
-    generate_legal_report,
-    reconcile_ai_case_workflow,
-    serialize_fact,
-    serialize_issue,
-    sync_analysis_units,
-)
+from app.presenters import serialize_fact, serialize_issue
 from app.services.case_comparison.prompts import DISCLAIMER
 from app.services.case_comparison.service import CaseComparisonService
 from app.services.case_retrieval.providers.fake import FakeCaseRetrievalProvider
 from app.services.case_retrieval.schemas import CaseSearchRequest, ProviderCaseRecord
 from app.services.case_retrieval.service import CaseRetrievalService
+from app.services.facts.publishing import FACT_VERSION_PUBLISHED_EVENT
+from app.services.issues.publishing import ISSUE_VERSION_PUBLISHED_EVENT
 from app.services.legal_research.client import LegalResearchClient
 from app.services.legal_research.providers.fake import FakeLegalResearchProvider
 from app.services.legal_research.schemas import LegalSearchRequest, ProviderSource
 from app.services.legal_research.service import LegalResearchService
 from app.services.redaction_gateway import confirmed_redacted_material
+from app.services.reports.generation import generate_legal_report
 from app.services.versioning import publish_analysis_version, publish_report_version
+from app.services.work_units.provisioning import sync_analysis_units
+from app.services.work_units.status import reconcile_ai_case_workflow
 from app.utils import join_tags, to_json
 
 
@@ -116,10 +113,26 @@ SHOWCASE_CASES: tuple[ShowcaseCase, ...] = (
         claims="请求确认解除违法并支付违法解除赔偿金、未休年休假工资及年度奖金。",
         defenses="公司主张劳动者连续两个季度未达绩效目标，已完成培训、改进计划和工会通知程序。",
         facts=(
-            ("劳动关系", "委托方于2022年3月入职并连续工作至2026年4月，离职前十二个月平均工资为27,300元。", "劳动合同与工资流水"),
-            ("绩效过程", "2025年第四季度绩效被评为待改进，但评分表缺少委托方签字，后续改进计划仅执行三周。", "绩效材料"),
-            ("解除程序", "相对方于2026年4月18日发出解除通知，通知载明的理由为不能胜任工作。", "解除通知"),
-            ("证据状态", "工作群记录显示解除前仍安排委托方负责核心项目，现有聊天记录已保全原始载体。", "电子数据保全记录"),
+            (
+                "劳动关系",
+                "委托方于2022年3月入职并连续工作至2026年4月，离职前十二个月平均工资为27,300元。",
+                "劳动合同与工资流水",
+            ),
+            (
+                "绩效过程",
+                "2025年第四季度绩效被评为待改进，但评分表缺少委托方签字，后续改进计划仅执行三周。",
+                "绩效材料",
+            ),
+            (
+                "解除程序",
+                "相对方于2026年4月18日发出解除通知，通知载明的理由为不能胜任工作。",
+                "解除通知",
+            ),
+            (
+                "证据状态",
+                "工作群记录显示解除前仍安排委托方负责核心项目，现有聊天记录已保全原始载体。",
+                "电子数据保全记录",
+            ),
         ),
         analyses=(
             AnalysisFixture(
@@ -127,7 +140,10 @@ SHOWCASE_CASES: tuple[ShowcaseCase, ...] = (
                 "审查绩效标准、考核过程、培训或调岗以及再次不能胜任的证据链。",
                 "现有材料不足以形成完整的不能胜任工作证据链，解除被认定违法的风险较高。",
                 "高",
-                ("绩效标准是否明确并已向劳动者公示仍有缺口。", "改进计划持续时间较短，尚不足以证明培训或调岗后的再次不能胜任。"),
+                (
+                    "绩效标准是否明确并已向劳动者公示仍有缺口。",
+                    "改进计划持续时间较短，尚不足以证明培训或调岗后的再次不能胜任。",
+                ),
                 ("相对方可能主张岗位具有高度结果导向，连续未达指标足以证明不能胜任。",),
                 ("需核验绩效制度的民主制定与公示记录。",),
                 ("绩效制度原件", "培训或调岗安排", "完整项目交付记录"),
@@ -138,7 +154,10 @@ SHOWCASE_CASES: tuple[ShowcaseCase, ...] = (
                 "审查奖金条件、往年发放惯例以及未休年休假天数和工资基数。",
                 "年休假请求具备较明确的计算基础；年度奖金仍取决于制度条件与同类人员发放情况。",
                 "中",
-                ("考勤与工资流水能够交叉证明未休假天数。", "奖金制度未明确规定解除即当然丧失全部奖金。"),
+                (
+                    "考勤与工资流水能够交叉证明未休假天数。",
+                    "奖金制度未明确规定解除即当然丧失全部奖金。",
+                ),
                 ("相对方可能以奖金属于酌情激励且考核未达标为由抗辩。",),
                 ("同岗位员工2025年度奖金发放口径尚待核验。",),
                 ("年度奖金制度", "同岗位发放记录", "年休假台账"),
@@ -160,8 +179,16 @@ SHOWCASE_CASES: tuple[ShowcaseCase, ...] = (
         defenses="系统未达到验收条件，延期构成根本违约，并造成替代采购损失。",
         facts=(
             ("合同履行", "合同约定分三阶段交付，最终验收后十日内支付尾款。", "软件采购合同"),
-            ("需求变更", "项目群记录与三份确认单显示采购方在实施期新增报表和接口需求。", "变更确认单"),
-            ("试运行", "试运行报告列明五项一般缺陷，但未记载系统无法使用或核心功能缺失。", "试运行报告"),
+            (
+                "需求变更",
+                "项目群记录与三份确认单显示采购方在实施期新增报表和接口需求。",
+                "变更确认单",
+            ),
+            (
+                "试运行",
+                "试运行报告列明五项一般缺陷，但未记载系统无法使用或核心功能缺失。",
+                "试运行报告",
+            ),
             ("付款情况", "前两阶段款项已支付，争议尾款占合同总价的百分之三十。", "付款凭证"),
         ),
         analyses=(
@@ -205,7 +232,11 @@ SHOWCASE_CASES: tuple[ShowcaseCase, ...] = (
             ("合同关系", "双方签订施工总承包合同并约定按月计量、竣工结算。", "施工合同"),
             ("工程交付", "项目于2025年9月完成竣工验收并于同月交付使用。", "竣工验收记录"),
             ("结算资料", "双方签署十二份月度计量单和一份阶段结算确认书。", "计量与结算资料"),
-            ("付款催告", "承包方在交付后连续三次书面催告，发包方未否认已确认工程量。", "催款函与送达记录"),
+            (
+                "付款催告",
+                "承包方在交付后连续三次书面催告，发包方未否认已确认工程量。",
+                "催款函与送达记录",
+            ),
         ),
         analyses=(
             AnalysisFixture(
@@ -213,7 +244,10 @@ SHOWCASE_CASES: tuple[ShowcaseCase, ...] = (
                 "审查计量单签章权限、工程量确认和未决审价范围。",
                 "已签署的计量单可作为已确认工程量的重要依据，未决部分仍需鉴定或补充审价。",
                 "中",
-                ("月度计量单连续且与付款记录能够相互印证。", "阶段结算确认书明确保留的仅是部分变更价款。"),
+                (
+                    "月度计量单连续且与付款记录能够相互印证。",
+                    "阶段结算确认书明确保留的仅是部分变更价款。",
+                ),
                 ("发包方可能以签署人员无授权及质量扣款为由否认结算效力。",),
                 ("签署人员的授权链仍需补充。",),
                 ("项目授权文件", "质量整改闭环资料", "未决签证原件"),
@@ -245,10 +279,26 @@ SHOWCASE_CASES: tuple[ShowcaseCase, ...] = (
         claims="支付股权回购价款及资金占用损失。",
         defenses="上市进程受政策变化影响，投资人未配合重组文件签署，且回购安排可能损害公司债权人利益。",
         facts=(
-            ("协议条款", "投资协议明确列明回购义务主体、触发条件、计算公式和履行期限。", "投资协议"),
-            ("触发事实", "目标期限届满时公司尚未提交上市申请，董事会已于此前暂停申报准备。", "董事会纪要"),
-            ("催告事实", "投资人在触发日后五日发出书面回购通知并取得送达回证。", "律师函与送达回证"),
-            ("资产线索", "创始股东持有目标公司及关联企业股权，部分股权尚未设定质押。", "企业信息查询"),
+            (
+                "协议条款",
+                "投资协议明确列明回购义务主体、触发条件、计算公式和履行期限。",
+                "投资协议",
+            ),
+            (
+                "触发事实",
+                "目标期限届满时公司尚未提交上市申请，董事会已于此前暂停申报准备。",
+                "董事会纪要",
+            ),
+            (
+                "催告事实",
+                "投资人在触发日后五日发出书面回购通知并取得送达回证。",
+                "律师函与送达回证",
+            ),
+            (
+                "资产线索",
+                "创始股东持有目标公司及关联企业股权，部分股权尚未设定质押。",
+                "企业信息查询",
+            ),
         ),
         analyses=(
             AnalysisFixture(
@@ -288,8 +338,16 @@ SHOWCASE_CASES: tuple[ShowcaseCase, ...] = (
         claims="停止侵权、消除影响并赔偿经济损失及合理开支。",
         defenses="被诉标识来源于企业字号，整体视觉存在差异，相关公众不会产生混淆。",
         facts=(
-            ("权利基础", "委托方注册商标核定使用于零售与推广服务，当前处于有效期内。", "商标注册证"),
-            ("持续使用", "连续三年的合同、发票、门店照片及广告材料反映稳定商业使用。", "品牌使用证据册"),
+            (
+                "权利基础",
+                "委托方注册商标核定使用于零售与推广服务，当前处于有效期内。",
+                "商标注册证",
+            ),
+            (
+                "持续使用",
+                "连续三年的合同、发票、门店照片及广告材料反映稳定商业使用。",
+                "品牌使用证据册",
+            ),
             ("被诉行为", "公证购买页面显示近似标识用于同类门店、商品包装和线上销售。", "公证书"),
             ("损失线索", "平台销量、门店数量与推广范围可用于估算侵权规模。", "平台数据与门店清单"),
         ),
@@ -310,7 +368,10 @@ SHOWCASE_CASES: tuple[ShowcaseCase, ...] = (
                 "审查权利人损失、侵权获利、许可费参照及维权合理开支。",
                 "现有数据可支持以侵权规模和合理开支为基础提出赔偿，但金额仍受销量真实性与利润率证据影响。",
                 "中",
-                ("平台销量和门店范围可以反映持续侵权规模。", "公证、律师及调查费用均有合同和票据。"),
+                (
+                    "平台销量和门店范围可以反映持续侵权规模。",
+                    "公证、律师及调查费用均有合同和票据。",
+                ),
                 ("相对方可能主张销量包含其他品牌商品且利润率较低。",),
                 ("真实销售额和毛利率需通过平台披露或法院调查取得。",),
                 ("平台后台数据", "财务账册调查申请", "合理开支票据"),
@@ -360,12 +421,8 @@ def _ai_showcase_case(
                     "现有技术报告能够固定内容对应关系、编辑方式和传播节点。",
                     "权利基础、授权范围与平台处置记录已形成初步证据链。",
                 ),
-                (
-                    "相对方可能对技术方法、相似性阈值、合理使用或平台中立地位提出抗辩。",
-                ),
-                (
-                    "最终责任仍取决于原始文件、授权合同、完整传播数据和司法鉴定意见。",
-                ),
+                ("相对方可能对技术方法、相似性阈值、合理使用或平台中立地位提出抗辩。",),
+                ("最终责任仍取决于原始文件、授权合同、完整传播数据和司法鉴定意见。",),
                 (
                     "原始母版及完整性哈希",
                     "模型或编辑过程记录",
@@ -395,9 +452,21 @@ AI_SHOWCASE_CASES: tuple[ShowcaseCase, ...] = (
         issue="合成人脸是否达到特定自然人的可识别性并构成未经许可的商业利用",
         conclusion="如跨帧身份特征、公众评论和制作素材能够共同指向权利人，可识别性与商业使用事实具有较强证明力。",
         facts=(
-            ("权利基础", "顾某长期从事影视表演，其面部形象具有稳定公众识别度。", "公开作品与职业资料"),
-            ("合成内容", "涉案短剧共二十四集，主要角色在多个正面镜头中与顾某面部特征高度对应。", "剧集母版与换脸技术报告"),
-            ("传播范围", "剧集在三个平台累计播放超过二百万次，并用于会员付费引流。", "平台页面与公证记录"),
+            (
+                "权利基础",
+                "顾某长期从事影视表演，其面部形象具有稳定公众识别度。",
+                "公开作品与职业资料",
+            ),
+            (
+                "合成内容",
+                "涉案短剧共二十四集，主要角色在多个正面镜头中与顾某面部特征高度对应。",
+                "剧集母版与换脸技术报告",
+            ),
+            (
+                "传播范围",
+                "剧集在三个平台累计播放超过二百万次，并用于会员付费引流。",
+                "平台页面与公证记录",
+            ),
         ),
         tags=("AI换脸", "短剧", "肖像权", "可识别性"),
     ),
@@ -414,8 +483,16 @@ AI_SHOWCASE_CASES: tuple[ShowcaseCase, ...] = (
         issue="同音色不同文案的合成声音是否足以识别权利人以及委托方是否尽到审核义务",
         conclusion="声纹、语调、停连和公众关联认知可共同证明可识别性；委托推广关系不能当然切断审核责任。",
         facts=(
-            ("声音来源", "训练样本取自李某公开授课视频，未取得声音建模与商业推广授权。", "原始授课视频与取证记录"),
-            ("技术比对", "待核声音与基准声在音色嵌入和共振峰轨迹上高度接近，但文案从未由李某录制。", "双音轨声纹报告"),
+            (
+                "声音来源",
+                "训练样本取自李某公开授课视频，未取得声音建模与商业推广授权。",
+                "原始授课视频与取证记录",
+            ),
+            (
+                "技术比对",
+                "待核声音与基准声在音色嵌入和共振峰轨迹上高度接近，但文案从未由李某录制。",
+                "双音轨声纹报告",
+            ),
             ("商业使用", "视频直接关联图书购买链接并使用推荐性表述。", "带货页面公证书"),
         ),
         tags=("AI仿声", "声音权", "带货", "声纹"),
@@ -434,7 +511,11 @@ AI_SHOWCASE_CASES: tuple[ShowcaseCase, ...] = (
         conclusion="应逐项固定人类创作贡献与成片表达；感知哈希、时序对齐和传播链记录可支持同源性与规模认定。",
         facts=(
             ("作品形成", "权利人保留剧本、分镜、提示迭代、配音和剪辑工程文件。", "制作工程归档"),
-            ("同源比对", "盗录版与母版存在连续高相似片段，镜像后关键帧结构和音轨指纹仍可对齐。", "视频技术核验报告"),
+            (
+                "同源比对",
+                "盗录版与母版存在连续高相似片段，镜像后关键帧结构和音轨指纹仍可对齐。",
+                "视频技术核验报告",
+            ),
             ("传播获利", "被诉方通过二手交易平台销售一千七百余部短剧合集。", "交易记录与网盘目录"),
         ),
         tags=("AI短剧", "盗录", "镜像混剪", "信息网络传播权"),
@@ -452,9 +533,21 @@ AI_SHOWCASE_CASES: tuple[ShowcaseCase, ...] = (
         issue="AI 改谱、变奏和和声重配是否保留作品具有独创性的旋律表达",
         conclusion="不能仅以整体听感判断，应分别比较旋律轮廓、音高序列、节奏骨架、和声功能与可保护表达。",
         facts=(
-            ("权利作品", "涉案歌曲的词曲与录音权属链完整，并存在稳定商业许可记录。", "版权登记与授权合同"),
-            ("输出样本", "多次生成结果在移调和变速后仍保留十二个核心音符及主要节奏骨架。", "旋律指纹与乐谱对照"),
-            ("训练线索", "平台输出可稳定复现特定旋律片段，训练数据来源尚待披露。", "重复生成实验记录"),
+            (
+                "权利作品",
+                "涉案歌曲的词曲与录音权属链完整，并存在稳定商业许可记录。",
+                "版权登记与授权合同",
+            ),
+            (
+                "输出样本",
+                "多次生成结果在移调和变速后仍保留十二个核心音符及主要节奏骨架。",
+                "旋律指纹与乐谱对照",
+            ),
+            (
+                "训练线索",
+                "平台输出可稳定复现特定旋律片段，训练数据来源尚待披露。",
+                "重复生成实验记录",
+            ),
         ),
         tags=("生成音乐", "AI改谱", "旋律指纹", "训练数据"),
     ),
@@ -471,9 +564,21 @@ AI_SHOWCASE_CASES: tuple[ShowcaseCase, ...] = (
         issue="低字面相似但高语义与结构重合的生成摘要是否形成实质替代",
         conclusion="应区分事实与表达，综合比较命题选择、论证顺序、独家材料、引证去除和对访问市场的替代效果。",
         facts=(
-            ("抓取范围", "机器人在短时间内访问数千篇付费文章并绕过常规用户浏览路径。", "服务器访问日志"),
-            ("内容比对", "待核答案字面相似度较低，但命题顺序、独家事实组合与论证结构高度一致。", "文本语义比对报告"),
-            ("市场影响", "AI 答案完整覆盖核心内容，原文点击率在相关查询中明显下降。", "流量与订阅数据"),
+            (
+                "抓取范围",
+                "机器人在短时间内访问数千篇付费文章并绕过常规用户浏览路径。",
+                "服务器访问日志",
+            ),
+            (
+                "内容比对",
+                "待核答案字面相似度较低，但命题顺序、独家事实组合与论证结构高度一致。",
+                "文本语义比对报告",
+            ),
+            (
+                "市场影响",
+                "AI 答案完整覆盖核心内容，原文点击率在相关查询中明显下降。",
+                "流量与订阅数据",
+            ),
         ),
         tags=("新闻抓取", "AI洗稿", "语义相似", "市场替代"),
     ),
@@ -491,8 +596,16 @@ AI_SHOWCASE_CASES: tuple[ShowcaseCase, ...] = (
         conclusion="应排除通用题材后，比较具体事件排列、角色功能关系、悬念设置、因果链和独特反转组合。",
         facts=(
             ("原作表达", "原作保留连续章节草稿、发布时间和编辑沟通记录。", "创作底稿与平台存证"),
-            ("换皮模式", "待核小说系统替换人名、地点和道具，但四组核心事件顺序与人物功能逐项对应。", "章节结构比对表"),
-            ("生成线索", "被诉方后台记录显示先提取原文章节摘要，再批量调用模型扩写。", "平台操作日志"),
+            (
+                "换皮模式",
+                "待核小说系统替换人名、地点和道具，但四组核心事件顺序与人物功能逐项对应。",
+                "章节结构比对表",
+            ),
+            (
+                "生成线索",
+                "被诉方后台记录显示先提取原文章节摘要，再批量调用模型扩写。",
+                "平台操作日志",
+            ),
         ),
         tags=("网络小说", "番茄式洗稿", "情节结构", "AI扩写"),
     ),
@@ -509,8 +622,16 @@ AI_SHOWCASE_CASES: tuple[ShowcaseCase, ...] = (
         issue="训练用途、资料取得方式、模型记忆与具体输出应如何分层评价",
         conclusion="需分别审查来源副本合法性、训练中间复制、模型可复现性和输出责任，不能以单一合理使用结论覆盖全部行为。",
         facts=(
-            ("来源线索", "训练目录文件名、哈希和影子库版本与权利人电子书高度对应。", "数据集清单与哈希对照"),
-            ("复现实验", "离线环境下特定提示可稳定输出多个近似段落和章节标题。", "可重复提示与输出记录"),
+            (
+                "来源线索",
+                "训练目录文件名、哈希和影子库版本与权利人电子书高度对应。",
+                "数据集清单与哈希对照",
+            ),
+            (
+                "复现实验",
+                "离线环境下特定提示可稳定输出多个近似段落和章节标题。",
+                "可重复提示与输出记录",
+            ),
             ("许可市场", "权利人已向其他模型企业提供专业语料训练许可。", "训练许可合同"),
         ),
         tags=("训练数据", "影子库", "模型记忆", "输出复现"),
@@ -549,37 +670,41 @@ class ShowcaseLegalResearchProvider(LegalResearchClient):
 
     def search_laws(self, request: LegalSearchRequest) -> list[ProviderSource]:
         seed = hashlib.sha256(
-            to_json({
-                "case_type": request.case_type,
-                "issue_title": request.issue_title,
-                "terms": request.confirmed_terms,
-                "document_types": request.document_types,
-            }).encode("utf-8")
+            to_json(
+                {
+                    "case_type": request.case_type,
+                    "issue_title": request.issue_title,
+                    "terms": request.confirmed_terms,
+                    "document_types": request.document_types,
+                }
+            ).encode("utf-8")
         ).hexdigest()[:16]
         document_type = request.document_types[0]
         terms = "、".join(request.confirmed_terms[:4]) or request.issue_title
-        return [ProviderSource(
-            provider="FAKE_MCP",
-            provider_record_id=f"roadshow-law-{seed}",
-            title=f"争点研究指引：{request.issue_title}",
-            document_type=document_type,
-            issuing_authority="LexFlow 法律研究资料库",
-            jurisdiction=request.jurisdiction,
-            article_number="审查要点一",
-            article_text=(
-                f"本研究要点用于组织法律检索与律师复核，不替代现行法律规范原文。"
-                f"对于“{request.issue_title}”，应围绕{terms}核验构成要件、证明责任、抗辩和救济范围。"
-            ),
-            provider_summary="研究资料已绑定当前争点和检索条件，正式引用前应核验现行规范原文。",
-            promulgation_date="2025-01-01",
-            effective_date="2025-02-01",
-            expiry_date=None,
-            status="effective",
-            version_label="2025 审查版",
-            source_url=f"https://example.invalid/lexflow-roadshow/law/{seed}",
-            raw_response_reference=f"showcase:{seed}",
-            content_kind="ARTICLE_TEXT",
-        )]
+        return [
+            ProviderSource(
+                provider="FAKE_MCP",
+                provider_record_id=f"roadshow-law-{seed}",
+                title=f"争点研究指引：{request.issue_title}",
+                document_type=document_type,
+                issuing_authority="LexFlow 法律研究资料库",
+                jurisdiction=request.jurisdiction,
+                article_number="审查要点一",
+                article_text=(
+                    f"本研究要点用于组织法律检索与律师复核，不替代现行法律规范原文。"
+                    f"对于“{request.issue_title}”，应围绕{terms}核验构成要件、证明责任、抗辩和救济范围。"
+                ),
+                provider_summary="研究资料已绑定当前争点和检索条件，正式引用前应核验现行规范原文。",
+                promulgation_date="2025-01-01",
+                effective_date="2025-02-01",
+                expiry_date=None,
+                status="effective",
+                version_label="2025 审查版",
+                source_url=f"https://example.invalid/lexflow-roadshow/law/{seed}",
+                raw_response_reference=f"showcase:{seed}",
+                content_kind="ARTICLE_TEXT",
+            )
+        ]
 
     def get_law_article(
         self,
@@ -612,11 +737,13 @@ class ShowcaseCaseRetrievalProvider(FakeCaseRetrievalProvider):
 
     def search_cases(self, request: CaseSearchRequest) -> list[ProviderCaseRecord]:
         seed = hashlib.sha256(
-            to_json({
-                "case_type": request.case_type,
-                "cause": request.cause_of_action,
-                "terms": request.confirmed_terms,
-            }).encode("utf-8")
+            to_json(
+                {
+                    "case_type": request.case_type,
+                    "cause": request.cause_of_action,
+                    "terms": request.confirmed_terms,
+                }
+            ).encode("utf-8")
         ).hexdigest()[:10]
         cause = request.cause_of_action or request.case_type or "民事争议"
         issue = "、".join(request.confirmed_terms[:3]) or cause
@@ -664,40 +791,43 @@ def _comparison_payload(context: list[dict], fixture: ShowcaseCase) -> dict:
     items = []
     for entry in context:
         source = entry["source"]
-        items.append({
-            "citation_id": entry["citation_id"],
-            "source_record_id": entry["source_record_id"],
-            "issue_id": entry["issue_id"],
-            "case_name": source.get("case_name"),
-            "case_number": source.get("case_number"),
-            "court": source.get("court_name"),
-            "judgment_date": source.get("judgment_date"),
-            "similarity": {
-                "similar_facts": ["均围绕当前争点审查核心履行事实和证据链。"],
-                "similar_issues": ["均涉及请求基础、抗辩成立与证明责任。"],
-                "similar_legal_relationships": [fixture.case_type],
-                "key_fact_differences": ["参考案例的证据完整度和履行节点与本案不同。"],
-                "procedural_differences": ["参考案例已进入裁判阶段，本案程序阶段不同。"],
-                "legal_application_differences": ["仍需以本案已确认事实和正式法规来源为准。"],
-            },
-            "difference": {
-                "similar_facts": [],
-                "similar_issues": [],
-                "similar_legal_relationships": [],
-                "key_fact_differences": ["关键证据的形成时间、原始载体和证明强度不同。"],
-                "procedural_differences": ["审级、举证期限和救济路径不同。"],
-                "legal_application_differences": ["裁判要旨不能替代本案律师对适用规则的判断。"],
-            },
-            "legal_value": (
-                entry["legal_treatment"]
-                if entry["legal_treatment"] in {"supporting", "adverse", "distinguished", "neutral"}
-                else "neutral"
-            ),
-            "risk": {
-                "usage_risks": ["来源为内置类案资料，正式引用前必须回查裁判文书原文。"],
-                "applicability_limits": ["仅用于类案因素比较、版本追踪和人工采用复核。"],
-            },
-        })
+        items.append(
+            {
+                "citation_id": entry["citation_id"],
+                "source_record_id": entry["source_record_id"],
+                "issue_id": entry["issue_id"],
+                "case_name": source.get("case_name"),
+                "case_number": source.get("case_number"),
+                "court": source.get("court_name"),
+                "judgment_date": source.get("judgment_date"),
+                "similarity": {
+                    "similar_facts": ["均围绕当前争点审查核心履行事实和证据链。"],
+                    "similar_issues": ["均涉及请求基础、抗辩成立与证明责任。"],
+                    "similar_legal_relationships": [fixture.case_type],
+                    "key_fact_differences": ["参考案例的证据完整度和履行节点与本案不同。"],
+                    "procedural_differences": ["参考案例已进入裁判阶段，本案程序阶段不同。"],
+                    "legal_application_differences": ["仍需以本案已确认事实和正式法规来源为准。"],
+                },
+                "difference": {
+                    "similar_facts": [],
+                    "similar_issues": [],
+                    "similar_legal_relationships": [],
+                    "key_fact_differences": ["关键证据的形成时间、原始载体和证明强度不同。"],
+                    "procedural_differences": ["审级、举证期限和救济路径不同。"],
+                    "legal_application_differences": ["裁判要旨不能替代本案律师对适用规则的判断。"],
+                },
+                "legal_value": (
+                    entry["legal_treatment"]
+                    if entry["legal_treatment"]
+                    in {"supporting", "adverse", "distinguished", "neutral"}
+                    else "neutral"
+                ),
+                "risk": {
+                    "usage_risks": ["来源为内置类案资料，正式引用前必须回查裁判文书原文。"],
+                    "applicability_limits": ["仅用于类案因素比较、版本追踪和人工采用复核。"],
+                },
+            }
+        )
     return {
         "items": items,
         "disclaimer": DISCLAIMER,
@@ -706,12 +836,14 @@ def _comparison_payload(context: list[dict], fixture: ShowcaseCase) -> dict:
 
 
 def _create_case(db: Session, fixture: ShowcaseCase) -> models.Case:
-    material_text = "\n".join([
-        fixture.summary,
-        f"诉讼请求：{fixture.claims}",
-        f"主要抗辩：{fixture.defenses}",
-        *(fact[1] for fact in fixture.facts),
-    ])
+    material_text = "\n".join(
+        [
+            fixture.summary,
+            f"诉讼请求：{fixture.claims}",
+            f"主要抗辩：{fixture.defenses}",
+            *(fact[1] for fact in fixture.facts),
+        ]
+    )
     digest = hashlib.sha256(material_text.encode("utf-8")).hexdigest()
     case = models.Case(
         title=fixture.title,
@@ -754,19 +886,21 @@ def _create_case(db: Session, fixture: ShowcaseCase) -> models.Case:
     )
     db.add(document)
     db.flush()
-    db.add(models.RedactionRecord(
-        case_id=case.id,
-        document_id=document.id,
-        source_checksum=digest,
-        version=1,
-        status="confirmed",
-        redacted_text=material_text,
-        analysis_mode="redacted",
-        detection_mode="REGEX_ONLY",
-        policy="BALANCED",
-        source_material_version=1,
-        confirmed_at=utc_now(),
-    ))
+    db.add(
+        models.RedactionRecord(
+            case_id=case.id,
+            document_id=document.id,
+            source_checksum=digest,
+            version=1,
+            status="confirmed",
+            redacted_text=material_text,
+            analysis_mode="redacted",
+            detection_mode="REGEX_ONLY",
+            policy="BALANCED",
+            source_material_version=1,
+            confirmed_at=utc_now(),
+        )
+    )
 
     facts: list[models.CaseFact] = []
     for category, text, source in fixture.facts:
@@ -827,95 +961,105 @@ def _create_case(db: Session, fixture: ShowcaseCase) -> models.Case:
         version=1,
     )
     db.add_all([fact_unit, issue_unit])
-    db.add_all([
-        models.WorkflowEvent(
-            case_id=case.id,
-            event_type=FACT_VERSION_PUBLISHED_EVENT,
-            message="案件事实版本已发布为 V1",
-            payload_json=to_json({
-                "old_version": 0,
-                "new_version": 1,
-                "material_version": 1,
-                "fact_ids": [item.id for item in facts],
-                "reason": "承办律师已核验并确认当前事实。",
-                "source": "showcase_seed",
-                "operation_id": f"{fixture.case_no}:facts:publish",
-            }),
-        ),
-        models.WorkflowEvent(
-            case_id=case.id,
-            event_type=ISSUE_VERSION_PUBLISHED_EVENT,
-            message="案件争点版本已发布为 V1",
-            payload_json=to_json({
-                "old_version": 0,
-                "new_version": 1,
-                "fact_version": 1,
-                "issue_ids": [item.id for item in issues],
-                "reason": "承办律师已核验并确认当前争点。",
-                "source": "showcase_seed",
-                "operation_id": f"{fixture.case_no}:issues:publish",
-            }),
-        ),
-    ])
-    db.add_all([
-        models.Evidence(
-            case_id=case.id,
-            name="核心合同、通知及附件",
-            category="书证",
-            fact_to_prove="证明法律关系、主要义务、履行节点及责任约定。",
-            source_document=document.original_filename,
-            strength="strong",
-            notes="已完成目录、页码和关键条款核对。",
-        ),
-        models.Evidence(
-            case_id=case.id,
-            name="往来沟通与履行记录",
-            category="电子数据",
-            fact_to_prove="证明履行过程、通知、异议和争议形成时间。",
-            source_document=document.original_filename,
-            strength="medium",
-            notes="已标记原始载体和完整上下文核验要求。",
-        ),
-        models.Evidence(
-            case_id=case.id,
-            name="金额、损失与救济计算表",
-            category="计算资料",
-            fact_to_prove="证明请求金额、计算口径、损失范围及合理开支。",
-            source_document=document.original_filename,
-            strength="strong",
-            notes="已与请求项目、计算口径和证据来源逐项对应。",
-        ),
-        models.CaseTodo(
-            case_id=case.id,
-            title="完成正式法律意见书复核",
-            due_date="2026-08-28",
-            priority="高",
-            completed=True,
-        ),
-        models.CaseTodo(
-            case_id=case.id,
-            title="归档类案与法规来源核验记录",
-            due_date="2026-08-29",
-            priority="普通",
-            completed=True,
-        ),
-        models.CaseWorkRecord(
-            case_id=case.id,
-            content="已完成材料脱敏、事实确认、争点发布、法规研究、类案比较、逐项分析及意见书发布。",
-        ),
-        models.CaseFollowUp(
-            case_id=case.id,
-            progress="案件已形成完整正式版本链。",
-            next_action=case.next_action,
-            follow_up_at=case.next_follow_up_at,
-            stage=case.stage,
-        ),
-    ])
+    db.add_all(
+        [
+            models.WorkflowEvent(
+                case_id=case.id,
+                event_type=FACT_VERSION_PUBLISHED_EVENT,
+                message="案件事实版本已发布为 V1",
+                payload_json=to_json(
+                    {
+                        "old_version": 0,
+                        "new_version": 1,
+                        "material_version": 1,
+                        "fact_ids": [item.id for item in facts],
+                        "reason": "承办律师已核验并确认当前事实。",
+                        "source": "showcase_seed",
+                        "operation_id": f"{fixture.case_no}:facts:publish",
+                    }
+                ),
+            ),
+            models.WorkflowEvent(
+                case_id=case.id,
+                event_type=ISSUE_VERSION_PUBLISHED_EVENT,
+                message="案件争点版本已发布为 V1",
+                payload_json=to_json(
+                    {
+                        "old_version": 0,
+                        "new_version": 1,
+                        "fact_version": 1,
+                        "issue_ids": [item.id for item in issues],
+                        "reason": "承办律师已核验并确认当前争点。",
+                        "source": "showcase_seed",
+                        "operation_id": f"{fixture.case_no}:issues:publish",
+                    }
+                ),
+            ),
+        ]
+    )
+    db.add_all(
+        [
+            models.Evidence(
+                case_id=case.id,
+                name="核心合同、通知及附件",
+                category="书证",
+                fact_to_prove="证明法律关系、主要义务、履行节点及责任约定。",
+                source_document=document.original_filename,
+                strength="strong",
+                notes="已完成目录、页码和关键条款核对。",
+            ),
+            models.Evidence(
+                case_id=case.id,
+                name="往来沟通与履行记录",
+                category="电子数据",
+                fact_to_prove="证明履行过程、通知、异议和争议形成时间。",
+                source_document=document.original_filename,
+                strength="medium",
+                notes="已标记原始载体和完整上下文核验要求。",
+            ),
+            models.Evidence(
+                case_id=case.id,
+                name="金额、损失与救济计算表",
+                category="计算资料",
+                fact_to_prove="证明请求金额、计算口径、损失范围及合理开支。",
+                source_document=document.original_filename,
+                strength="strong",
+                notes="已与请求项目、计算口径和证据来源逐项对应。",
+            ),
+            models.CaseTodo(
+                case_id=case.id,
+                title="完成正式法律意见书复核",
+                due_date="2026-08-28",
+                priority="高",
+                completed=True,
+            ),
+            models.CaseTodo(
+                case_id=case.id,
+                title="归档类案与法规来源核验记录",
+                due_date="2026-08-29",
+                priority="普通",
+                completed=True,
+            ),
+            models.CaseWorkRecord(
+                case_id=case.id,
+                content="已完成材料脱敏、事实确认、争点发布、法规研究、类案比较、逐项分析及意见书发布。",
+            ),
+            models.CaseFollowUp(
+                case_id=case.id,
+                progress="案件已形成完整正式版本链。",
+                next_action=case.next_action,
+                follow_up_at=case.next_follow_up_at,
+                stage=case.stage,
+            ),
+        ]
+    )
     db.flush()
     return case
 
 
-def _publish_research(db: Session, case: models.Case, operation_prefix: str) -> models.LegalResearchRun:
+def _publish_research(
+    db: Session, case: models.Case, operation_prefix: str
+) -> models.LegalResearchRun:
     service = LegalResearchService(db, client=ShowcaseLegalResearchProvider())
     run = service.generate_queries(
         case,
@@ -948,7 +1092,8 @@ def _publish_research(db: Session, case: models.Case, operation_prefix: str) -> 
             operation_id=f"{operation_prefix}:research:run:{query.id}",
         )
         valid = [
-            item for item in sorted(query.citations, key=lambda item: item.id)
+            item
+            for item in sorted(query.citations, key=lambda item: item.id)
             if item.source.validation_status != "INVALID"
         ]
         if not valid:
@@ -1002,7 +1147,9 @@ def _publish_case_retrieval(
             query.id,
             operation_id=f"{operation_prefix}:retrieval:rank:{query.id}",
         )
-        citations = sorted(query.citations, key=lambda item: (item.provider_rank or 10_000, item.id))
+        citations = sorted(
+            query.citations, key=lambda item: (item.provider_rank or 10_000, item.id)
+        )
         for index, citation in enumerate(citations):
             service.decide_citation(
                 case,
@@ -1092,20 +1239,20 @@ def _publish_analysis_and_report(
                 str(item.source_record_id): item.validation_status for item in citations
             },
         }
-        snapshot["input_hash"] = hashlib.sha256(
-            to_json(snapshot).encode("utf-8")
-        ).hexdigest()
+        snapshot["input_hash"] = hashlib.sha256(to_json(snapshot).encode("utf-8")).hexdigest()
         output = models.AIOutput(
             case_id=case.id,
             work_unit_id=unit.id,
             output_type="legal_analysis",
             title=f"法律分析：{issue.title}",
             content=render_analysis(structured),
-            meta_json=to_json({
-                "structured": structured,
-                "llm": structured["_llm"],
-                "legal_citations": [item.model_dump(mode="json") for item in citations],
-            }),
+            meta_json=to_json(
+                {
+                    "structured": structured,
+                    "llm": structured["_llm"],
+                    "legal_citations": [item.model_dump(mode="json") for item in citations],
+                }
+            ),
             review_status="已接受",
             version=1,
             material_version=case.material_version,
@@ -1119,18 +1266,20 @@ def _publish_analysis_and_report(
         unit.status = "已批准"
         unit.output_json = to_json({"output_id": output.id, "structured": structured})
         issue.status = "已完成"
-        db.add(models.DecisionTrace(
-            case_id=case.id,
-            work_unit_id=unit.id,
-            ai_output_id=output.id,
-            ai_suggestion=output.content,
-            human_revision=output.content,
-            revision_reason="承办律师已复核并接受当前分析。",
-            tags="AI复核,接受",
-            action="接受",
-            object_type="AI输出",
-            object_id=output.id,
-        ))
+        db.add(
+            models.DecisionTrace(
+                case_id=case.id,
+                work_unit_id=unit.id,
+                ai_output_id=output.id,
+                ai_suggestion=output.content,
+                human_revision=output.content,
+                revision_reason="承办律师已复核并接受当前分析。",
+                tags="AI复核,接受",
+                action="接受",
+                object_type="AI输出",
+                object_id=output.id,
+            )
+        )
         outputs.append(output)
 
     publication = publish_analysis_version(
@@ -1143,18 +1292,20 @@ def _publish_analysis_and_report(
     )
     report = generate_legal_report(db, case)
     report.review_status = "已接受"
-    db.add(models.DecisionTrace(
-        case_id=case.id,
-        work_unit_id=report.work_unit_id,
-        ai_output_id=report.id,
-        ai_suggestion=report.content,
-        human_revision=report.content,
-        revision_reason="承办律师已完成意见书复核。",
-        tags="意见书,发布",
-        action="接受",
-        object_type="AI输出",
-        object_id=report.id,
-    ))
+    db.add(
+        models.DecisionTrace(
+            case_id=case.id,
+            work_unit_id=report.work_unit_id,
+            ai_output_id=report.id,
+            ai_suggestion=report.content,
+            human_revision=report.content,
+            revision_reason="承办律师已完成意见书复核。",
+            tags="意见书,发布",
+            action="接受",
+            object_type="AI输出",
+            object_id=report.id,
+        )
+    )
     publish_report_version(
         db,
         case.id,
@@ -1164,40 +1315,54 @@ def _publish_analysis_and_report(
         operation_id=f"{operation_prefix}:report:publish",
     )
     memory_title = f"{fixture.case_type}案件审查方法"
-    if not db.query(models.LegalMemory).filter(
-        models.LegalMemory.title == memory_title,
-        models.LegalMemory.category == "办案方法",
-    ).first():
-        db.add(models.LegalMemory(
-            title=memory_title,
-            scenario=fixture.summary,
-            legal_issue=fixture.analyses[0].title,
-            rule_summary=fixture.analyses[0].conclusion,
-            decision_pattern="先固定正式事实与争点，再核验法规来源、比较类案差异并形成双向分析。",
-            tags=join_tags(fixture.tags),
-            category="办案方法",
-            status="已沉淀",
-            review_reason="承办律师复核后沉淀。",
-        ))
-    db.add(models.WorkflowEvent(
-        case_id=case.id,
-        event_type="SHOWCASE_CASE_COMPLETED",
-        message="案件已形成完整正式版本链",
-        payload_json=to_json({
-            "synthetic": True,
-            "analysis_version": publication.new_version,
-            "report_version": case.report_version,
-            "operation_id": f"{operation_prefix}:complete",
-        }),
-    ))
+    if (
+        not db.query(models.LegalMemory)
+        .filter(
+            models.LegalMemory.title == memory_title,
+            models.LegalMemory.category == "办案方法",
+        )
+        .first()
+    ):
+        db.add(
+            models.LegalMemory(
+                title=memory_title,
+                scenario=fixture.summary,
+                legal_issue=fixture.analyses[0].title,
+                rule_summary=fixture.analyses[0].conclusion,
+                decision_pattern="先固定正式事实与争点，再核验法规来源、比较类案差异并形成双向分析。",
+                tags=join_tags(fixture.tags),
+                category="办案方法",
+                status="已沉淀",
+                review_reason="承办律师复核后沉淀。",
+            )
+        )
+    db.add(
+        models.WorkflowEvent(
+            case_id=case.id,
+            event_type="SHOWCASE_CASE_COMPLETED",
+            message="案件已形成完整正式版本链",
+            payload_json=to_json(
+                {
+                    "synthetic": True,
+                    "analysis_version": publication.new_version,
+                    "report_version": case.report_version,
+                    "operation_id": f"{operation_prefix}:complete",
+                }
+            ),
+        )
+    )
     reconcile_ai_case_workflow(db, case)
 
 
 def _remove_incomplete_showcase_case(db: Session, case: models.Case) -> None:
-    completion = db.query(models.WorkflowEvent).filter(
-        models.WorkflowEvent.case_id == case.id,
-        models.WorkflowEvent.event_type == "SHOWCASE_CASE_COMPLETED",
-    ).first()
+    completion = (
+        db.query(models.WorkflowEvent)
+        .filter(
+            models.WorkflowEvent.case_id == case.id,
+            models.WorkflowEvent.event_type == "SHOWCASE_CASE_COMPLETED",
+        )
+        .first()
+    )
     if completion and case.report_version > 0:
         return
     db.delete(case)
@@ -1213,20 +1378,18 @@ def seed_showcase_dataset(
     require_safe_environment()
     seeded_ids: list[int] = []
     if reset:
-        for legacy in db.query(models.Case).filter(
-            models.Case.case_no.like("ROADSHOW-%")
-        ).all():
+        for legacy in db.query(models.Case).filter(models.Case.case_no.like("ROADSHOW-%")).all():
             db.delete(legacy)
-        for legacy_memory in db.query(models.LegalMemory).filter(
-            models.LegalMemory.category == "路演模拟方法"
-        ).all():
+        for legacy_memory in (
+            db.query(models.LegalMemory).filter(models.LegalMemory.category == "路演模拟方法").all()
+        ):
             db.delete(legacy_memory)
         db.flush()
     with allow_explicit_fake_case_sources():
         for fixture in fixtures:
-            existing = db.query(models.Case).filter(
-                models.Case.case_no == fixture.case_no
-            ).one_or_none()
+            existing = (
+                db.query(models.Case).filter(models.Case.case_no == fixture.case_no).one_or_none()
+            )
             if existing and reset:
                 db.delete(existing)
                 db.flush()
@@ -1254,9 +1417,9 @@ def seed(*, reset: bool = False) -> tuple[list[int], int]:
     require_safe_environment()
     with SessionLocal() as db:
         case_ids = seed_showcase_dataset(db, reset=reset)
-        memory_count = db.query(models.LegalMemory).filter(
-            models.LegalMemory.category == "办案方法"
-        ).count()
+        memory_count = (
+            db.query(models.LegalMemory).filter(models.LegalMemory.category == "办案方法").count()
+        )
         return case_ids, memory_count
 
 
@@ -1277,12 +1440,17 @@ def main(argv: Iterable[str] | None = None) -> int:
     args = build_parser().parse_args(list(argv) if argv is not None else None)
     load_env(args.env_file.resolve())
     case_ids, memory_count = seed(reset=args.reset)
-    print(json.dumps({
-        "status": "SHOWCASE_SEEDED",
-        "case_ids": case_ids,
-        "case_count": len(case_ids),
-        "memory_count": memory_count,
-    }, ensure_ascii=False))
+    print(
+        json.dumps(
+            {
+                "status": "SHOWCASE_SEEDED",
+                "case_ids": case_ids,
+                "case_count": len(case_ids),
+                "memory_count": memory_count,
+            },
+            ensure_ascii=False,
+        )
+    )
     return 0
 
 

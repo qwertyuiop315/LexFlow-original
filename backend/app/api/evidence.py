@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
@@ -8,13 +8,12 @@ from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from .. import models, schemas
-from ..services.evidence_cards import edition, verified_base
-from ..services.local_vision import VisionError
-from ..services.evidence_advice import AdviceRequest, AdviceResponse, GatewayAdviceProvider, advise
 from ..clock import utc_now
 from ..database import get_db
+from ..services.evidence_advice import AdviceRequest, AdviceResponse, GatewayAdviceProvider, advise
+from ..services.evidence_cards import edition, verified_base
+from ..services.local_vision import VisionError
 from ..utils import from_json, to_json
-
 
 router = APIRouter(tags=["evidence"])
 
@@ -74,7 +73,7 @@ def _require_artifact(db: Session, artifact_id: int) -> models.EvidenceArtifact:
     return artifact
 
 
-def _decode(value: Optional[str]) -> Any:
+def _decode(value: str | None) -> Any:
     if not value:
         return None
     return from_json(value, None)
@@ -156,11 +155,20 @@ def create_evidence_artifact(
         # Fold an optional idempotency handle into the stored engine payload so a
         # replayed request returns the existing artifact instead of duplicating.
         engine_payload = body.payload
-        if body.engine == 'lexflow-origin-v1' or body.created_by == 'ai-origin' or (isinstance(engine_payload, dict) and 'origin_report' in engine_payload):
-            raise _EvidenceError(422, '来源报告由服务端归档', '请使用来源分析页面')
-        if body.engine == 'os-compare-v1' or (isinstance(engine_payload, dict) and 'software_report' in engine_payload):
-            raise _EvidenceError(422, '软件比较报告须由比较服务生成', '请使用软件作品技术比较')
-        if isinstance(engine_payload, dict) and {"evidence_cards", "explanation_reviews"}.intersection(engine_payload):
+        if (
+            body.engine == "lexflow-origin-v1"
+            or body.created_by == "ai-origin"
+            or (isinstance(engine_payload, dict) and "origin_report" in engine_payload)
+        ):
+            raise _EvidenceError(422, "来源报告由服务端归档", "请使用来源分析页面")
+        if body.engine == "os-compare-v1" or (
+            isinstance(engine_payload, dict) and "software_report" in engine_payload
+        ):
+            raise _EvidenceError(422, "软件比较报告须由比较服务生成", "请使用软件作品技术比较")
+        if isinstance(engine_payload, dict) and {
+            "evidence_cards",
+            "explanation_reviews",
+        }.intersection(engine_payload):
             raise _EvidenceError(422, "解释版本只能来自服务端检测归档", "请使用检测归档接口")
         if body.operation_id:
             if isinstance(engine_payload, dict):
@@ -177,10 +185,15 @@ def create_evidence_artifact(
             if body.source_sha256 is None:
                 dedup_query = dedup_query.filter(models.EvidenceArtifact.source_sha256.is_(None))
             else:
-                dedup_query = dedup_query.filter(models.EvidenceArtifact.source_sha256 == body.source_sha256)
+                dedup_query = dedup_query.filter(
+                    models.EvidenceArtifact.source_sha256 == body.source_sha256
+                )
             for existing in dedup_query.all():
                 existing_payload = from_json(existing.payload, None)
-                if isinstance(existing_payload, dict) and existing_payload.get("operation_id") == body.operation_id:
+                if (
+                    isinstance(existing_payload, dict)
+                    and existing_payload.get("operation_id") == body.operation_id
+                ):
                     return _artifact_out(existing)
 
         artifact = models.EvidenceArtifact(
@@ -240,15 +253,16 @@ def get_evidence_artifact(artifact_id: int, db: Session = Depends(get_db)):
 
 
 def _verified_cards(artifact, payload):
-    if artifact.engine == 'lexflow-origin-v1':
-        raise _EvidenceError(409, '请在来源分析页面核对当前版本', '选择案件并打开归档复核')
-    if artifact.engine == 'os-compare-v1':
+    if artifact.engine == "lexflow-origin-v1":
+        raise _EvidenceError(409, "请在来源分析页面核对当前版本", "选择案件并打开归档复核")
+    if artifact.engine == "os-compare-v1":
         from ..services.software_comparison import verify
+
         try:
             return verify(artifact, payload)
         except (ValueError, KeyError, TypeError, IndexError) as error:
-            raise _EvidenceError(409, '软件报告校验失败', '请重新比较原件') from error
-    if not isinstance(payload, dict) or 'evidence_cards' not in payload:
+            raise _EvidenceError(409, "软件报告校验失败", "请重新比较原件") from error
+    if not isinstance(payload, dict) or "evidence_cards" not in payload:
         return None
     try:
         return verified_base(artifact, payload)
@@ -286,7 +300,10 @@ def create_evidence_review(
         if snapshot:
             db.flush()
             # Immutable base + selected wording identifies the exact reviewed edition.
-            payload.setdefault("explanation_reviews", {})[str(review.id)] = {"tip": snapshot["tip"], "sha256": snapshot["sha256"]}
+            payload.setdefault("explanation_reviews", {})[str(review.id)] = {
+                "tip": snapshot["tip"],
+                "sha256": snapshot["sha256"],
+            }
             artifact.payload = to_json(payload)
         if base and body.decision != "confirmed":
             artifact.status = "pending_review"
@@ -414,9 +431,13 @@ def delete_evidence_artifact(artifact_id: int, db: Session = Depends(get_db)):
         return _error_response(error)
 
 
-@router.post("/evidence-artifacts/{artifact_id}/explanation-suggestion", response_model=AdviceResponse)
+@router.post(
+    "/evidence-artifacts/{artifact_id}/explanation-suggestion", response_model=AdviceResponse
+)
 @router.post("/v1/evidence-artifacts/{artifact_id}/advice", response_model=AdviceResponse)
-def suggest_review_order(artifact_id: int, body: AdviceRequest | None = None, db: Session = Depends(get_db)):
+def suggest_review_order(
+    artifact_id: int, body: AdviceRequest | None = None, db: Session = Depends(get_db)
+):
     """Read-only advice. The legacy endpoint also accepts an empty POST body."""
     try:
         artifact = _require_artifact(db, artifact_id)
@@ -425,7 +446,10 @@ def suggest_review_order(artifact_id: int, body: AdviceRequest | None = None, db
         if not base:
             raise _EvidenceError(409, "本记录没有可用的版本化解释", "请查看原始检测报告")
         request = body or AdviceRequest()
-        if request.expected_result_sha256 and request.expected_result_sha256 != artifact.derived_sha256:
+        if (
+            request.expected_result_sha256
+            and request.expected_result_sha256 != artifact.derived_sha256
+        ):
             raise _EvidenceError(409, "检测结果版本不一致", "请刷新后重新选择证据卡")
         provider = GatewayAdviceProvider(db) if request.strategy == "ai" else None
         answer = advise(base, provider)

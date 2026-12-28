@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Mapping
 from urllib.parse import urlsplit
 
 from ..client import LegalResearchClient
@@ -11,7 +11,6 @@ from .fake import FakeLegalResearchProvider
 from .mcp_transport import McpHttpTransport, McpTransportConfig
 from .pkulaw import PkulawLegalResearchProvider, PkulawProviderConfig
 from .pkulaw_schemas import PkulawToolContract
-
 
 DEFAULT_TIMEOUT_SECONDS = 10.0
 DEFAULT_MAX_RESULTS = 20
@@ -29,7 +28,7 @@ class PkulawEnvironmentSettings:
     def from_environment(
         cls,
         environment: Mapping[str, str],
-    ) -> "PkulawEnvironmentSettings":
+    ) -> PkulawEnvironmentSettings:
         url = environment.get("PKULAW_MCP_URL", "").strip()
         token = environment.get("PKULAW_MCP_TOKEN", "").strip()
         missing = [
@@ -48,9 +47,7 @@ class PkulawEnvironmentSettings:
         token = _normalize_token(token)
         parsed_url = urlsplit(url)
         if parsed_url.scheme.lower() != "https" or not parsed_url.netloc:
-            raise _configuration_error(
-                "PKULAW_MCP_URL 必须是有效的 HTTPS 地址。"
-            )
+            raise _configuration_error("PKULAW_MCP_URL 必须是有效的 HTTPS 地址。")
         timeout_seconds = _parse_float(
             environment.get("PKULAW_MCP_TIMEOUT_SECONDS"),
             default=DEFAULT_TIMEOUT_SECONDS,
@@ -95,8 +92,9 @@ def create_legal_research_provider(
 ) -> LegalResearchClient:
     values = environment if environment is not None else os.environ
     provider = values.get("LEGAL_RESEARCH_PROVIDER", "fake").strip().lower()
-    if provider=="verified_catalog":
+    if provider == "verified_catalog":
         from ...verified_legal_catalog import VerifiedLegalResearchProvider
+
         return VerifiedLegalResearchProvider()
     if provider == "fake":
         return FakeLegalResearchProvider()

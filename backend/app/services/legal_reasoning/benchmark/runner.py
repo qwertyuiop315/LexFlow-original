@@ -5,7 +5,7 @@ import time
 from ..errors import LegalReasoningRuntimeError
 from ..frameworks.contract_breach_v1 import CONTRACT_BREACH_FRAMEWORK_V1
 from ..hashing import canonical_hash, fact_content_hash
-from ..providers.base import ReasoningProvider, ReasoningProviderRequest, build_provider_request
+from ..providers.base import ReasoningProvider, build_provider_request
 from ..schemas import ReasoningFactReference, ReasoningInputContext, ReasoningInputFact
 from ..validator import validate_contract_reasoning
 from .cases import CONTRACT_REASONING_BENCHMARK_CASES
@@ -30,11 +30,18 @@ class ContractReasoningBenchmarkRunner:
         scores = tuple(self._run_case(index, case) for index, case in enumerate(cases, start=1))
         categories = sorted({case.category for case in cases})
         by_category = {
-            category: aggregate_scores(tuple(score for score in scores if score.category == category))
+            category: aggregate_scores(
+                tuple(score for score in scores if score.category == category)
+            )
             for category in categories
         }
-        model = next((score.model for score in scores if score.model), getattr(self.provider, "model_name", None))
-        prompt_version = next((score.prompt_version for score in scores if score.prompt_version), None)
+        model = next(
+            (score.model for score in scores if score.model),
+            getattr(self.provider, "model_name", None),
+        )
+        prompt_version = next(
+            (score.prompt_version for score in scores if score.prompt_version), None
+        )
         if prompt_version is None and hasattr(self.provider, "prompt_registry"):
             try:
                 prompt_version = self.provider.prompt_registry.resolve(
@@ -173,7 +180,8 @@ def _safe_error_details(details: dict[str, object]) -> dict[str, object]:
     return {
         key: value
         for key, value in details.items()
-        if key in allowed and (
+        if key in allowed
+        and (
             isinstance(value, (str, int, float, bool, type(None)))
             or (
                 key == "builder_details"

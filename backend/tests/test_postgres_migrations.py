@@ -15,9 +15,8 @@ from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 
-
 BACKEND_DIR = Path(__file__).resolve().parents[1]
-HEAD_REVISION = "0016_skill_execution_policy_audit"
+HEAD_REVISION = "0019_pocket_files"
 REASONING_TABLES = {
     "legal_reasoning_snapshots",
     "reasoning_claims",
@@ -97,7 +96,9 @@ def temporary_postgres_database():
                 "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = %s AND pid <> pg_backend_pid()",
                 (database_name,),
             )
-            cursor.execute(sql.SQL("DROP DATABASE IF EXISTS {}").format(sql.Identifier(database_name)))
+            cursor.execute(
+                sql.SQL("DROP DATABASE IF EXISTS {}").format(sql.Identifier(database_name))
+            )
         admin_connection.close()
 
 
@@ -107,34 +108,46 @@ def seed_unversioned_mvp1_database(database_url: str) -> None:
     try:
         with engine.begin() as connection:
             connection.execute(text("DROP TABLE alembic_version"))
-            connection.execute(text(
-                "INSERT INTO cases (id, title, claimant, employer, workflow_mode, fact_version, issue_version) "
-                "VALUES (1, '旧案件', '张某', '某公司', 'ai_case', 2, 3)"
-            ))
-            connection.execute(text(
-                "INSERT INTO documents (id, case_id, filename, file_type, raw_text, uploaded_at) VALUES "
-                "(1, 1, '材料.pdf', 'pdf', '已有解析文本', TIMESTAMP '2026-07-01 10:00:00'), "
-                "(2, 1, '空材料.docx', 'docx', '', TIMESTAMP '2026-07-02 11:00:00'), "
-                "(3, 1, '陈述.txt', 'txt', '陈述内容', TIMESTAMP '2026-07-03 12:00:00')"
-            ))
-            connection.execute(text(
-                "INSERT INTO case_facts (id, case_id, ai_fact, human_fact, status, fact_version) "
-                "VALUES (1, 1, '既有事实', '既有事实', '已确认', 2)"
-            ))
-            connection.execute(text(
-                "INSERT INTO case_issues (id, case_id, title, status, related_fact_ids, issue_version) "
-                "VALUES (1, 1, '既有争点', '人工确认', '[\"1\"]', 3)"
-            ))
-            connection.execute(text(
-                "INSERT INTO ai_outputs "
-                "(id, case_id, output_type, title, content, review_status, version, fact_version, issue_version) "
-                "VALUES (1, 1, 'legal_analysis', '既有分析', '分析内容', '已接受', 1, 2, 3)"
-            ))
-            connection.execute(text(
-                "INSERT INTO decision_traces "
-                "(id, case_id, ai_output_id, ai_suggestion, human_revision, revision_reason, action, object_type) "
-                "VALUES (1, 1, 1, 'AI 原始结论', '人工确认结论', '旧库复核记录', '接受', 'AI输出')"
-            ))
+            connection.execute(
+                text(
+                    "INSERT INTO cases (id, title, claimant, employer, workflow_mode, fact_version, issue_version) "
+                    "VALUES (1, '旧案件', '张某', '某公司', 'ai_case', 2, 3)"
+                )
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO documents (id, case_id, filename, file_type, raw_text, uploaded_at) VALUES "
+                    "(1, 1, '材料.pdf', 'pdf', '已有解析文本', TIMESTAMP '2026-07-01 10:00:00'), "
+                    "(2, 1, '空材料.docx', 'docx', '', TIMESTAMP '2026-07-02 11:00:00'), "
+                    "(3, 1, '陈述.txt', 'txt', '陈述内容', TIMESTAMP '2026-07-03 12:00:00')"
+                )
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO case_facts (id, case_id, ai_fact, human_fact, status, fact_version) "
+                    "VALUES (1, 1, '既有事实', '既有事实', '已确认', 2)"
+                )
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO case_issues (id, case_id, title, status, related_fact_ids, issue_version) "
+                    "VALUES (1, 1, '既有争点', '人工确认', '[\"1\"]', 3)"
+                )
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO ai_outputs "
+                    "(id, case_id, output_type, title, content, review_status, version, fact_version, issue_version) "
+                    "VALUES (1, 1, 'legal_analysis', '既有分析', '分析内容', '已接受', 1, 2, 3)"
+                )
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO decision_traces "
+                    "(id, case_id, ai_output_id, ai_suggestion, human_revision, revision_reason, action, object_type) "
+                    "VALUES (1, 1, 1, 'AI 原始结论', '人工确认结论', '旧库复核记录', '接受', 'AI输出')"
+                )
+            )
             for table_name in (
                 "cases",
                 "documents",
@@ -143,10 +156,12 @@ def seed_unversioned_mvp1_database(database_url: str) -> None:
                 "ai_outputs",
                 "decision_traces",
             ):
-                connection.execute(text(
-                    f"SELECT setval(pg_get_serial_sequence('{table_name}', 'id'), "
-                    f"(SELECT max(id) FROM {table_name}), true)"
-                ))
+                connection.execute(
+                    text(
+                        f"SELECT setval(pg_get_serial_sequence('{table_name}', 'id'), "
+                        f"(SELECT max(id) FROM {table_name}), true)"
+                    )
+                )
     finally:
         engine.dispose()
 
@@ -156,9 +171,9 @@ def assert_postgres_head_structure(database_url: str) -> None:
     try:
         inspector = inspect(engine)
         tables = set(inspector.get_table_names())
-        assert MVP1_TABLES <= tables
+        assert tables >= MVP1_TABLES
         assert {"fact_sources", "redaction_records", "redaction_items", "alembic_version"} <= tables
-        assert DOCUMENT_COLUMNS <= {item["name"] for item in inspector.get_columns("documents")}
+        assert {item["name"] for item in inspector.get_columns("documents")} >= DOCUMENT_COLUMNS
         assert "analysis_version" in {item["name"] for item in inspector.get_columns("cases")}
         assert {"deleted_at", "deleted_from_status"} <= {
             item["name"] for item in inspector.get_columns("cases")
@@ -174,9 +189,7 @@ def assert_postgres_head_structure(database_url: str) -> None:
         assert {"report_version", "report_digest"} <= {
             item["name"] for item in inspector.get_columns("cases")
         }
-        assert "report_version" in {
-            item["name"] for item in inspector.get_columns("ai_outputs")
-        }
+        assert "report_version" in {item["name"] for item in inspector.get_columns("ai_outputs")}
         assert {
             "ix_documents_case_id",
             "ix_documents_checksum",
@@ -191,7 +204,9 @@ def assert_postgres_head_structure(database_url: str) -> None:
             "ix_redaction_records_document_id",
             "ix_redaction_records_source_checksum",
         } <= {item["name"] for item in inspector.get_indexes("redaction_records")}
-        assert {"ix_redaction_items_redaction_id"} <= {item["name"] for item in inspector.get_indexes("redaction_items")}
+        assert {"ix_redaction_items_redaction_id"} <= {
+            item["name"] for item in inspector.get_indexes("redaction_items")
+        }
         assert {
             "detection_mode",
             "policy",
@@ -213,7 +228,7 @@ def assert_postgres_head_structure(database_url: str) -> None:
             "ix_redaction_items_canonical_entity_id",
             "ix_redaction_items_redaction_risk",
         } <= {item["name"] for item in inspector.get_indexes("redaction_items")}
-        assert REASONING_TABLES <= tables
+        assert tables >= REASONING_TABLES
         assert {
             "case_id",
             "work_unit_id",
@@ -277,7 +292,9 @@ def assert_postgres_head_structure(database_url: str) -> None:
         assert by_column[("document_id",)]["options"].get("ondelete") == "CASCADE"
 
         redaction_foreign_keys = inspector.get_foreign_keys("redaction_records")
-        redaction_by_column = {tuple(item["constrained_columns"]): item for item in redaction_foreign_keys}
+        redaction_by_column = {
+            tuple(item["constrained_columns"]): item for item in redaction_foreign_keys
+        }
         assert redaction_by_column[("case_id",)]["referred_table"] == "cases"
         assert redaction_by_column[("document_id",)]["referred_table"] == "documents"
         assert redaction_by_column[("case_id",)]["options"].get("ondelete") == "CASCADE"
@@ -291,19 +308,23 @@ def assert_postgres_head_structure(database_url: str) -> None:
         for table_name, column_name in expected_work_unit_foreign_keys:
             table_foreign_keys = inspector.get_foreign_keys(table_name)
             matching = [
-                item for item in table_foreign_keys
-                if item["constrained_columns"] == [column_name]
+                item for item in table_foreign_keys if item["constrained_columns"] == [column_name]
             ]
             assert len(matching) == 1
             assert matching[0]["referred_table"] == "work_units"
 
         with engine.connect() as connection:
-            assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == HEAD_REVISION
-            revision_length = connection.execute(text(
-                "SELECT character_maximum_length FROM information_schema.columns "
-                "WHERE table_schema = current_schema() "
-                "AND table_name = 'alembic_version' AND column_name = 'version_num'"
-            )).scalar_one()
+            assert (
+                connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
+                == HEAD_REVISION
+            )
+            revision_length = connection.execute(
+                text(
+                    "SELECT character_maximum_length FROM information_schema.columns "
+                    "WHERE table_schema = current_schema() "
+                    "AND table_name = 'alembic_version' AND column_name = 'version_num'"
+                )
+            ).scalar_one()
             assert revision_length is not None and revision_length >= len(HEAD_REVISION)
     finally:
         engine.dispose()
@@ -327,7 +348,7 @@ def test_postgres_0011_upgrade_and_0012_downgrade() -> None:
         run_alembic(database_url, "upgrade", HEAD_REVISION)
         engine = create_engine(database_url)
         try:
-            assert REASONING_TABLES <= set(inspect(engine).get_table_names())
+            assert set(inspect(engine).get_table_names()) >= REASONING_TABLES
         finally:
             engine.dispose()
 
@@ -343,7 +364,9 @@ def test_postgres_0011_upgrade_and_0012_downgrade() -> None:
             engine.dispose()
 
 
-def test_existing_postgres_upgrade_regression_and_downgrade(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_existing_postgres_upgrade_regression_and_downgrade(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     with temporary_postgres_database() as database_url:
         seed_unversioned_mvp1_database(database_url)
         run_alembic(database_url, "stamp", "0001_baseline")
@@ -353,29 +376,64 @@ def test_existing_postgres_upgrade_regression_and_downgrade(monkeypatch: pytest.
         engine = create_engine(database_url)
         try:
             with engine.connect() as connection:
-                documents = connection.execute(text(
-                    "SELECT id, original_filename, mime_type, processing_status, storage_provider, updated_at, "
-                    "file_size, checksum, storage_key FROM documents ORDER BY id"
-                )).mappings().all()
+                documents = (
+                    connection.execute(
+                        text(
+                            "SELECT id, original_filename, mime_type, processing_status, storage_provider, updated_at, "
+                            "file_size, checksum, storage_key FROM documents ORDER BY id"
+                        )
+                    )
+                    .mappings()
+                    .all()
+                )
                 assert documents[0]["original_filename"] == "材料.pdf"
                 assert documents[0]["mime_type"] == "application/pdf"
                 assert documents[0]["processing_status"] == "ready"
-                assert documents[1]["mime_type"] == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                assert (
+                    documents[1]["mime_type"]
+                    == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                )
                 assert documents[1]["processing_status"] == "uploaded"
                 assert documents[2]["mime_type"] == "text/plain"
                 assert documents[2]["processing_status"] == "ready"
                 assert all(item["storage_provider"] == "legacy_local" for item in documents)
-                assert documents[0]["updated_at"] == connection.execute(
-                    text("SELECT uploaded_at FROM documents WHERE id = 1")
-                ).scalar_one()
+                assert (
+                    documents[0]["updated_at"]
+                    == connection.execute(
+                        text("SELECT uploaded_at FROM documents WHERE id = 1")
+                    ).scalar_one()
+                )
                 assert all(item["file_size"] is None for item in documents)
                 assert all(item["checksum"] is None for item in documents)
                 assert all(item["storage_key"] is None for item in documents)
-                assert connection.execute(text("SELECT count(*) FROM cases WHERE id = 1")).scalar_one() == 1
-                assert connection.execute(text("SELECT count(*) FROM case_facts WHERE id = 1")).scalar_one() == 1
-                assert connection.execute(text("SELECT count(*) FROM case_issues WHERE id = 1")).scalar_one() == 1
-                assert connection.execute(text("SELECT count(*) FROM ai_outputs WHERE id = 1")).scalar_one() == 1
-                assert connection.execute(text("SELECT count(*) FROM decision_traces WHERE id = 1")).scalar_one() == 1
+                assert (
+                    connection.execute(text("SELECT count(*) FROM cases WHERE id = 1")).scalar_one()
+                    == 1
+                )
+                assert (
+                    connection.execute(
+                        text("SELECT count(*) FROM case_facts WHERE id = 1")
+                    ).scalar_one()
+                    == 1
+                )
+                assert (
+                    connection.execute(
+                        text("SELECT count(*) FROM case_issues WHERE id = 1")
+                    ).scalar_one()
+                    == 1
+                )
+                assert (
+                    connection.execute(
+                        text("SELECT count(*) FROM ai_outputs WHERE id = 1")
+                    ).scalar_one()
+                    == 1
+                )
+                assert (
+                    connection.execute(
+                        text("SELECT count(*) FROM decision_traces WHERE id = 1")
+                    ).scalar_one()
+                    == 1
+                )
 
             run_mvp1_regression(engine, monkeypatch)
         finally:
@@ -388,12 +446,20 @@ def test_existing_postgres_upgrade_regression_and_downgrade(monkeypatch: pytest.
             assert "fact_sources" not in inspector.get_table_names()
             assert "redaction_records" not in inspector.get_table_names()
             assert "redaction_items" not in inspector.get_table_names()
-            assert DOCUMENT_COLUMNS.isdisjoint({item["name"] for item in inspector.get_columns("documents")})
-            assert "analysis_version" not in {item["name"] for item in inspector.get_columns("cases")}
-            assert "analysis_version" not in {item["name"] for item in inspector.get_columns("ai_outputs")}
+            assert DOCUMENT_COLUMNS.isdisjoint(
+                {item["name"] for item in inspector.get_columns("documents")}
+            )
+            assert "analysis_version" not in {
+                item["name"] for item in inspector.get_columns("cases")
+            }
+            assert "analysis_version" not in {
+                item["name"] for item in inspector.get_columns("ai_outputs")
+            }
             assert "report_version" not in {item["name"] for item in inspector.get_columns("cases")}
             assert "report_digest" not in {item["name"] for item in inspector.get_columns("cases")}
-            assert "report_version" not in {item["name"] for item in inspector.get_columns("ai_outputs")}
+            assert "report_version" not in {
+                item["name"] for item in inspector.get_columns("ai_outputs")
+            }
             for table_name, column_name in (
                 ("ai_outputs", "work_unit_id"),
                 ("decision_traces", "work_unit_id"),
@@ -404,13 +470,24 @@ def test_existing_postgres_upgrade_regression_and_downgrade(monkeypatch: pytest.
                     for item in inspector.get_foreign_keys(table_name)
                 )
             with downgraded_engine.connect() as connection:
-                assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "0001_baseline"
-                assert connection.execute(text("SELECT title FROM cases WHERE id = 1")).scalar_one() == "旧案件"
+                assert (
+                    connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
+                    == "0001_baseline"
+                )
+                assert (
+                    connection.execute(text("SELECT title FROM cases WHERE id = 1")).scalar_one()
+                    == "旧案件"
+                )
                 assert connection.execute(text("SELECT count(*) FROM documents")).scalar_one() == 3
                 assert connection.execute(text("SELECT count(*) FROM case_facts")).scalar_one() >= 1
-                assert connection.execute(text("SELECT count(*) FROM case_issues")).scalar_one() >= 1
+                assert (
+                    connection.execute(text("SELECT count(*) FROM case_issues")).scalar_one() >= 1
+                )
                 assert connection.execute(text("SELECT count(*) FROM ai_outputs")).scalar_one() >= 1
-                assert connection.execute(text("SELECT count(*) FROM decision_traces")).scalar_one() >= 1
+                assert (
+                    connection.execute(text("SELECT count(*) FROM decision_traces")).scalar_one()
+                    >= 1
+                )
         finally:
             downgraded_engine.dispose()
 
@@ -420,7 +497,15 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LLM_PROVIDER", "openai")
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
-    from app import main, models, schemas
+    from app import models, schemas
+    from app.api import analyses as analyses_api
+    from app.api import facts as facts_api
+    from app.api import issues as issues_api
+    from app.services.analyses.generation import run_ai_legal_analysis
+    from app.services.current_versions import current_facts, current_issues
+    from app.services.facts.extraction import run_ai_fact_extraction
+    from app.services.issues.identification import run_ai_issue_identification
+    from app.services.reports.generation import generate_legal_report
 
     session = sessionmaker(bind=engine)()
     try:
@@ -447,16 +532,23 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
         session.add(fact_unit)
         session.flush()
 
-        main.run_ai_fact_extraction(session, case, fact_unit)
+        run_ai_fact_extraction(session, case, fact_unit)
         session.commit()
         assert fact_unit.status == "待人工复核"
-        assert session.query(models.AIOutput).filter_by(case_id=case.id, output_type="fact_extraction").count() == 1
+        assert (
+            session.query(models.AIOutput)
+            .filter_by(case_id=case.id, output_type="fact_extraction")
+            .count()
+            == 1
+        )
 
         draft_fact_version = case.fact_version
-        main.confirm_all_facts(case.id, schemas.BatchReview(reason="回归测试批量确认事实"), session)
+        facts_api.confirm_all_facts(
+            case.id, schemas.BatchReview(reason="回归测试批量确认事实"), session
+        )
         session.refresh(case)
         assert case.fact_version == draft_fact_version
-        main.publish_facts(
+        facts_api.publish_facts(
             case.id,
             schemas.FactPublishRequest(
                 operation_id="postgres-regression-facts-publish",
@@ -466,16 +558,22 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
         )
         session.refresh(case)
         assert case.fact_version == draft_fact_version + 1
-        assert all(item.status in {"已确认", "已驳回"} for item in main.current_facts(session, case))
+        assert all(item.status in {"已确认", "已驳回"} for item in current_facts(session, case))
 
-        issue_unit = session.query(models.WorkUnit).filter_by(case_id=case.id, code="issue_identification").one()
-        main.run_ai_issue_identification(session, case, issue_unit)
+        issue_unit = (
+            session.query(models.WorkUnit)
+            .filter_by(case_id=case.id, code="issue_identification")
+            .one()
+        )
+        run_ai_issue_identification(session, case, issue_unit)
         session.commit()
         draft_issue_version = case.issue_version
-        main.confirm_all_issues(case.id, schemas.BatchReview(reason="回归测试批量确认争点"), session)
+        issues_api.confirm_all_issues(
+            case.id, schemas.BatchReview(reason="回归测试批量确认争点"), session
+        )
         session.refresh(case)
         assert case.issue_version == draft_issue_version
-        main.publish_issues(
+        issues_api.publish_issues(
             case.id,
             schemas.IssuePublishRequest(
                 operation_id="postgres-regression-issues-publish",
@@ -485,37 +583,47 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
         )
         session.refresh(case)
         assert case.issue_version == draft_issue_version + 1
-        assert all(item.status == "人工确认" for item in main.current_issues(session, case))
+        assert all(item.status == "人工确认" for item in current_issues(session, case))
 
-        analysis_units = session.query(models.WorkUnit).filter(
-            models.WorkUnit.case_id == case.id,
-            models.WorkUnit.code.like("legal_analysis:%"),
-        ).order_by(models.WorkUnit.id).all()
+        analysis_units = (
+            session.query(models.WorkUnit)
+            .filter(
+                models.WorkUnit.case_id == case.id,
+                models.WorkUnit.code.like("legal_analysis:%"),
+            )
+            .order_by(models.WorkUnit.id)
+            .all()
+        )
         assert analysis_units
         for index, unit in enumerate(analysis_units):
-            main.run_ai_legal_analysis(session, case, unit)
+            run_ai_legal_analysis(session, case, unit)
             session.commit()
             if index == 0:
-                main.run_ai_legal_analysis(session, case, unit)
+                run_ai_legal_analysis(session, case, unit)
                 session.commit()
-                versions = [item.version for item in session.query(models.AIOutput).filter_by(
-                    case_id=case.id,
-                    work_unit_id=unit.id,
-                    output_type="legal_analysis",
-                ).order_by(models.AIOutput.version).all()]
+                versions = [
+                    item.version
+                    for item in session.query(models.AIOutput)
+                    .filter_by(
+                        case_id=case.id,
+                        work_unit_id=unit.id,
+                        output_type="legal_analysis",
+                    )
+                    .order_by(models.AIOutput.version)
+                    .all()
+                ]
                 assert versions == [1, 2]
             current_output = session.get(models.AIOutput, unit.ai_output_id)
-            main.review_ai_output(
+            analyses_api.review_ai_output(
                 current_output.id,
                 schemas.AIReview(action="接受", reason="回归测试人工批准"),
                 session,
             )
 
         analysis_ids = [
-            session.get(models.WorkUnit, unit.id).ai_output_id
-            for unit in analysis_units
+            session.get(models.WorkUnit, unit.id).ai_output_id for unit in analysis_units
         ]
-        main.publish_analyses(
+        analyses_api.publish_analyses(
             case.id,
             schemas.AnalysisPublishRequest(
                 analysis_ids=analysis_ids,
@@ -525,9 +633,9 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
             session,
         )
         session.refresh(case)
-        report = main.generate_legal_report(session, case)
+        report = generate_legal_report(session, case)
         session.commit()
-        main.review_ai_output(
+        analyses_api.review_ai_output(
             report.id,
             schemas.AIReview(action="接受", reason="回归测试确认报告"),
             session,
@@ -552,7 +660,14 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
         assert report.report_version == case.report_version
         assert case.report_digest
         assert "法律分析报告" in report.content
-        assert session.query(models.DecisionTrace).filter(models.DecisionTrace.case_id == case.id).count() > 0
-        assert session.query(models.AIOutput).filter_by(case_id=case.id, review_status="已接受").count() >= len(analysis_units)
+        assert (
+            session.query(models.DecisionTrace)
+            .filter(models.DecisionTrace.case_id == case.id)
+            .count()
+            > 0
+        )
+        assert session.query(models.AIOutput).filter_by(
+            case_id=case.id, review_status="已接受"
+        ).count() >= len(analysis_units)
     finally:
         session.close()

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-from ..errors import LegalResearchError, MCP_TIMEOUT, MCP_UNAVAILABLE
+from ..errors import MCP_TIMEOUT, MCP_UNAVAILABLE, LegalResearchError
 from ..privacy import guarded_payload
 from ..schemas import LegalSearchRequest, ProviderSource
 
@@ -65,9 +65,13 @@ class FakeLegalResearchProvider:
 
     def _raise_transport_error(self) -> None:
         if self.mode == "timeout":
-            raise LegalResearchError(MCP_TIMEOUT, "Fake MCP 请求超时。", status_code=504, retryable=True)
+            raise LegalResearchError(
+                MCP_TIMEOUT, "Fake MCP 请求超时。", status_code=504, retryable=True
+            )
         if self.mode == "unavailable":
-            raise LegalResearchError(MCP_UNAVAILABLE, "Fake MCP 服务不可用。", status_code=503, retryable=True)
+            raise LegalResearchError(
+                MCP_UNAVAILABLE, "Fake MCP 服务不可用。", status_code=503, retryable=True
+            )
 
 
 _FAKE_RECORDS = [

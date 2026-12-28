@@ -1,5 +1,4 @@
 from io import BytesIO
-from pathlib import Path
 
 import pytest
 from fastapi import HTTPException, UploadFile
@@ -9,12 +8,17 @@ from starlette.datastructures import Headers
 
 from app.agents.document_parser import parse_document
 from app.services.document_files import prepare_upload
-from app.services.local_ocr import LocalOCR, MAX_PDF_PAGES, MODEL_DIR
+from app.services.local_ocr import MAX_PDF_PAGES, MODEL_DIR, LocalOCR
 from app.services.local_vision import VisionError
+from tests.assets import OCR_WEIGHTS, needs_weights
 
 
 def test_image_upload_rejects_disguised_binary():
-    upload = UploadFile(filename="evidence.png", file=BytesIO(b"not a png"), headers=Headers({"content-type": "image/png"}))
+    upload = UploadFile(
+        filename="evidence.png",
+        file=BytesIO(b"not a png"),
+        headers=Headers({"content-type": "image/png"}),
+    )
     with pytest.raises(HTTPException) as caught:
         prepare_upload(upload)
     assert caught.value.status_code == 400
@@ -65,7 +69,12 @@ def test_real_ocr_image_and_scanned_pdf(printed_image, monkeypatch):
     result = parse_document(printed_image)
     assert "8000" in result["raw_text"]
     assert result["parsed_json"]["requires_review"] is True
-    assert all(0 <= p <= 1 for line in result["parsed_json"]["pages"][0]["lines"] for point in line["box"] for p in point)
+    assert all(
+        0 <= p <= 1
+        for line in result["parsed_json"]["pages"][0]["lines"]
+        for point in line["box"]
+        for p in point
+    )
     with Image.open(printed_image) as image:
         image.save(printed_image.with_suffix(".pdf"), resolution=150)
     scanned = parse_document(printed_image.with_suffix(".pdf"))
@@ -74,6 +83,7 @@ def test_real_ocr_image_and_scanned_pdf(printed_image, monkeypatch):
     assert scanned["parsed_json"]["pages"][0]["method"] == "ocr"
 
 
+@needs_weights(*OCR_WEIGHTS)
 def test_blank_scan_fails_without_fabricated_text(tmp_path, monkeypatch):
     monkeypatch.setenv("LEXFLOW_LOCAL_OCR", "true")
     path = tmp_path / "blank.pdf"
@@ -84,10 +94,13 @@ def test_blank_scan_fails_without_fabricated_text(tmp_path, monkeypatch):
         parse_document(path)
 
 
+@needs_weights(*OCR_WEIGHTS)
 def test_ocr_api_runs_real_model_and_checks_origin(printed_image, monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
+
     from app.api.local_ocr import router
+
     monkeypatch.setenv("LEXFLOW_LOCAL_VISION", "true")
     monkeypatch.setenv("LEXFLOW_LOCAL_OCR", "true")
     app = FastAPI()
@@ -98,7 +111,18 @@ def test_ocr_api_runs_real_model_and_checks_origin(printed_image, monkeypatch):
         assert response.status_code == 200
         assert "8000" in response.json()["raw_text"]
         assert len(response.json()["source_sha256"]) == 64
-        assert client.post("/vision/ocr/recognize", files=files, headers={"Origin": "https://invalid.example"}).status_code == 403
-        assert client.post("/vision/ocr/recognize", files={"file": ("broken.pdf", b"%PDF-broken", "application/pdf")}).status_code == 422
+        assert (
+            client.post(
+                "/vision/ocr/recognize", files=files, headers={"Origin": "https://invalid.example"}
+            ).status_code
+            == 403
+        )
+        assert (
+            client.post(
+                "/vision/ocr/recognize",
+                files={"file": ("broken.pdf", b"%PDF-broken", "application/pdf")},
+            ).status_code
+            == 422
+        )
         monkeypatch.setenv("MAX_UPLOAD_SIZE_BYTES", "100")
         assert client.post("/vision/ocr/recognize", files=files).status_code == 413

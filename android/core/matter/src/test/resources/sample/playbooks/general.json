@@ -1,0 +1,62 @@
+{
+ "id": "general",
+ "title": "只想弄清真假",
+ "subject": "核实一份内容",
+ "summary": "……",
+ "counterparty": "对方",
+ "nature": [
+  {
+   "title": "先弄清来源",
+   "text": "……"
+  }
+ ],
+ "roles": [
+  {
+   "verdicts": [
+    "declared"
+   ],
+   "title": "写明了是 AI",
+   "text": "……"
+  },
+  {
+   "verdicts": [
+    "clues"
+   ],
+   "title": "有线索",
+   "text": "……"
+  },
+  {
+   "verdicts": [
+    "captured",
+    "nothing",
+    "unclear"
+   ],
+   "title": "没有结论",
+   "text": "……"
+  }
+ ],
+ "options": [
+  {
+   "id": "source",
+   "title": "找到最早发布的地方",
+   "stage": 1,
+   "action": "open",
+   "cost": "免费",
+   "effort": "十分钟",
+   "wait_days": 0,
+   "fit": [
+    {
+     "when": {
+      "verdict_in": [
+       "clues",
+       "nothing",
+       "unclear"
+      ]
+     },
+     "score": 20,
+     "because": "来源比画面更可靠"
+    }
+   ]
+  }
+ ]
+}

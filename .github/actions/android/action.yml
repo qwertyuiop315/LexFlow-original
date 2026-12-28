@@ -1,0 +1,30 @@
+name: 准备安卓构建环境
+description: 装好 Java、Gradle 缓存和文字识别权重
+
+inputs:
+  cache:
+    description: 要存的依赖目录，按 setup-java 的写法
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: 21
+        cache: ${{ inputs.cache }}
+        cache-dependency-path: android/gradle/libs.versions.toml
+    # 默认只有主分支会写缓存，其他分支每次都要重新下载全部依赖，容易被依赖仓库限流。
+    - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      with:
+        cache-read-only: ${{ github.event_name == 'pull_request' }}
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        enable-cache: false
+    # 权重不进仓库，从固定版本的开源包里取，打包时再核对一次指纹。
+    - shell: bash
+      run: |
+        uv venv --python 3.12 "$RUNNER_TEMP/ocr"
+        uv pip install --python "$RUNNER_TEMP/ocr" --no-deps rapidocr-onnxruntime==1.4.4
+        "$RUNNER_TEMP/ocr/bin/python" backend/scripts/install_ocr_models.py

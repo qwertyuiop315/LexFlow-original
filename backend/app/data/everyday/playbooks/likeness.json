@@ -1,0 +1,1769 @@
+{
+  "id": "likeness",
+  "title": "我的脸或声音被 AI 用了",
+  "subject": "肖像或声音被盗用",
+  "summary": "有人没经你同意，把你的脸、声音做进了视频、图片或者配音",
+  "counterparty": "发布者",
+  "signals": {
+    "keywords": [
+      {
+        "text": "我的脸",
+        "weight": 3
+      },
+      {
+        "text": "我的声音",
+        "weight": 3
+      },
+      {
+        "text": "我的照片",
+        "weight": 3
+      },
+      {
+        "text": "换脸",
+        "weight": 3
+      },
+      {
+        "text": "配音",
+        "weight": 2
+      },
+      {
+        "text": "冒用",
+        "weight": 2
+      },
+      {
+        "text": "没经我同意",
+        "weight": 3
+      },
+      {
+        "text": "肖像",
+        "weight": 3
+      },
+      {
+        "text": "不雅",
+        "weight": 3
+      },
+      {
+        "text": "造谣",
+        "weight": 1
+      },
+      {
+        "text": "带货",
+        "weight": 1
+      },
+      {
+        "text": "代言",
+        "weight": 2
+      },
+      {
+        "text": "像我",
+        "weight": 3
+      }
+    ],
+    "media": {
+      "video": 2,
+      "image": 2,
+      "audio": 2
+    },
+    "ploys": {
+      "endorsement": 1
+    }
+  },
+  "nature": [
+    {
+      "title": "没经你同意，不能用你的脸",
+      "text": "只要别人认得出是你，照片、视频、画像都算你的肖像。没经你同意，谁都不能制作、使用、公开，也不能用技术伪造。新闻报道、公共场合拍到等几种情况除外，但也要用得合理。",
+      "laws": [
+        "civil-1018",
+        "civil-1019",
+        "civil-1020",
+        "aiopinion-4"
+      ]
+    },
+    {
+      "title": "声音也按同样的规矩保护",
+      "text": "声音参照肖像来保护。拿你的声音去训练、做出听得出是你的合成声音，再拿去用，也要先经你同意。你以前同意过录音，不等于同意拿去做 AI。",
+      "laws": [
+        "civil-1023",
+        "aiopinion-4"
+      ]
+    },
+    {
+      "title": "让人觉得是你说的、你做的，还伤名誉",
+      "text": "用你的脸或声音说假话、做丑事，让别人对你的评价变低，就可能侵害名誉。编造事实在网上散布，情节严重的可能构成诽谤罪。",
+      "laws": [
+        "civil-1024",
+        "violence-2",
+        "defame-1",
+        "defame-2"
+      ],
+      "when": {
+        "answer": {
+          "question": "kind",
+          "is": "smear"
+        }
+      }
+    },
+    {
+      "title": "不雅内容，先报警",
+      "text": "拿你的脸做不雅图片或者视频，侵害你的肖像、隐私和名誉。拿 AI 去侮辱、诽谤别人或者做淫秽物品，构成犯罪的要追究刑事责任。先存证，别和对方谈价钱。",
+      "laws": [
+        "civil-1019",
+        "civil-1033",
+        "aiopinion-20",
+        "violence-8"
+      ],
+      "when": {
+        "answer": {
+          "question": "kind",
+          "is": "sexual"
+        }
+      }
+    },
+    {
+      "title": "拿你去卖货，商家也跑不掉",
+      "text": "广告里用别人的名字或者形象，要先拿到本人的书面同意。直播卖货的，不能用 AI 假冒别人来宣传。出钱找人推广的商家没有好好审核，也可能和发布者一起负责。",
+      "laws": [
+        "ad-33",
+        "livestream-34",
+        "civil-1019"
+      ],
+      "when": {
+        "answer": {
+          "question": "kind",
+          "is": "ad"
+        }
+      }
+    }
+  ],
+  "roles": [
+    {
+      "verdicts": [
+        "declared"
+      ],
+      "title": "能说明内容是合成的",
+      "text": "这一格最有力，对方很难再说「这是你自己拍的」。但还差两件事：别人认得出是你，以及是谁发的。标识里如果写着做内容的公司，可以通知它停止生成。",
+      "laws": [
+        "label-5",
+        "aiopinion-7"
+      ]
+    },
+    {
+      "verdicts": [
+        "clues"
+      ],
+      "title": "可以当线索，别当主要依据",
+      "text": "疑点是模型估计的，对方可以不认。先证明「认得出是你」和「你没有同意」，这两样够了，是不是 AI 做的就没那么要紧。争议大的，把原文件交给电脑端再查。",
+      "laws": [
+        "civil-1018"
+      ]
+    },
+    {
+      "verdicts": [
+        "captured"
+      ],
+      "title": "可能是拿你的真视频去用",
+      "text": "凭证说明文件里有拍摄记录。对方可能没有做假，而是直接搬了你的照片或视频。没经你同意就公开，照样要停下来。把你自己的原件找出来对比，看是从哪里搬的。",
+      "laws": [
+        "civil-1019"
+      ]
+    },
+    {
+      "verdicts": [
+        "nothing"
+      ],
+      "title": "没看出痕迹，不影响你维权",
+      "text": "没看出 AI 痕迹，不等于是真的。发到平台上的内容大多被压过，痕迹会变少。只要别人认得出是你，你又没有同意，不管是不是 AI 做的，都可能侵权。",
+      "laws": [
+        "civil-1018",
+        "civil-1019"
+      ]
+    },
+    {
+      "verdicts": [
+        "unclear"
+      ],
+      "title": "判断不了，换个办法证明",
+      "text": "这份内容太短、太模糊或者被压过，看不出结果。去证明另外两件事更实在：认得出是你，你没有同意。能拿到发布页面上的原视频，再送检一次。",
+      "laws": [
+        "civil-1018"
+      ]
+    }
+  ],
+  "cases": [
+    "voice-rights",
+    "celebrity-voice-ad",
+    "face-swap-app",
+    "deepfake-defamation"
+  ],
+  "facts": [
+    {
+      "id": "link",
+      "label": "内容的链接",
+      "kind": "link",
+      "why": "平台和法院都要按链接找到这条内容",
+      "hint": "在分享菜单里点「复制链接」"
+    },
+    {
+      "id": "platform",
+      "label": "在哪个平台",
+      "kind": "text",
+      "why": "通知要写给它，告平台时也要用"
+    },
+    {
+      "id": "poster",
+      "label": "发布者的账号",
+      "kind": "text",
+      "holds": "person",
+      "why": "有些账号会改名，要记下名称和编号",
+      "hint": "写账号名和主页上的编号",
+      "other": true
+    },
+    {
+      "id": "real_name",
+      "label": "对方的姓名或单位全称",
+      "kind": "text",
+      "holds": "person",
+      "why": "起诉时被告要写清是谁",
+      "hint": "店铺的营业执照上有单位全称"
+    },
+    {
+      "id": "found_on",
+      "label": "哪天发现的",
+      "kind": "date",
+      "why": "要求赔偿的三年期限，一般从这天算起"
+    },
+    {
+      "id": "source_clip",
+      "label": "被拿去用的原素材",
+      "kind": "text",
+      "why": "能说明对方是从哪里拿的",
+      "hint": "比如「我在某月发的自拍视频」"
+    },
+    {
+      "id": "spread",
+      "label": "播放、转发的数量",
+      "kind": "text",
+      "why": "说明影响有多大，也影响赔多少"
+    },
+    {
+      "id": "noticed_on",
+      "label": "哪天通知的平台",
+      "kind": "date",
+      "why": "平台没有及时处理的，扩大的损失也要负责"
+    },
+    {
+      "id": "claim",
+      "label": "想要多少赔偿",
+      "kind": "money",
+      "why": "起诉状要写清数额，受理费也按它算",
+      "hint": "按损失、对方获利和你花的钱来算"
+    }
+  ],
+  "questions": [
+    {
+      "id": "kind",
+      "text": "你的脸或声音被拿去做什么了？",
+      "options": [
+        {
+          "id": "sexual",
+          "label": "做成不雅内容"
+        },
+        {
+          "id": "ad",
+          "label": "拿去卖东西、打广告"
+        },
+        {
+          "id": "smear",
+          "label": "编我没说过的话、造谣"
+        },
+        {
+          "id": "other",
+          "label": "换脸玩笑或者其他"
+        }
+      ],
+      "why": "不雅内容要先报警，卖货的可以找市场监管，走的路不一样",
+      "first": true
+    },
+    {
+      "id": "who",
+      "text": "你知道是谁发的吗？",
+      "options": [
+        {
+          "id": "real",
+          "label": "知道真实姓名或者公司"
+        },
+        {
+          "id": "account",
+          "label": "只知道账号"
+        },
+        {
+          "id": "no",
+          "label": "完全不知道"
+        }
+      ],
+      "why": "只知道账号，也能先找平台；起诉时要有对方的真实身份，可以请法院帮忙问"
+    },
+    {
+      "id": "spreading",
+      "text": "现在还在传吗？",
+      "options": [
+        {
+          "id": "yes",
+          "label": "还在传，越来越多"
+        },
+        {
+          "id": "slow",
+          "label": "还在，看的人不多"
+        },
+        {
+          "id": "gone",
+          "label": "已经删掉了"
+        }
+      ],
+      "why": "传得快、等不及判决的，可以请法院先叫停"
+    },
+    {
+      "id": "consent",
+      "text": "你同意过对方使用吗？",
+      "options": [
+        {
+          "id": "never",
+          "label": "从来没有同意过"
+        },
+        {
+          "id": "partial",
+          "label": "同意过别的用途"
+        },
+        {
+          "id": "yes",
+          "label": "签过同意用的合同"
+        }
+      ],
+      "why": "同意过一部分的，要先看清同意的范围"
+    }
+  ],
+  "elements": [
+    {
+      "id": "recognizable",
+      "title": "别人认得出是你",
+      "why": "认得出是你，才能说用了你的肖像或声音。这是最要紧的一格",
+      "weight": 3,
+      "laws": [
+        "civil-1018",
+        "aiopinion-4"
+      ],
+      "evidence": [
+        {
+          "id": "my-original",
+          "title": "你本人的照片、视频或录音",
+          "how": "找原来的文件，和对方的内容并排放，标出一样的地方",
+          "strength": "strong",
+          "kinds": [
+            "photo",
+            "video",
+            "audio",
+            "file"
+          ],
+          "hints": [
+            "原图",
+            "自拍",
+            "原视频"
+          ]
+        },
+        {
+          "id": "comments",
+          "title": "有人认出你的评论",
+          "how": "截下「这不是某某吗」这类评论和朋友发来的消息",
+          "strength": "medium",
+          "kinds": [
+            "screenshot",
+            "note"
+          ],
+          "hints": [
+            "这不是",
+            "是你吗",
+            "看到你",
+            "认出",
+            "就是你",
+            "一模一样"
+          ],
+          "perishable": "评论可能被删或者被隐藏"
+        }
+      ]
+    },
+    {
+      "id": "used",
+      "title": "内容里用了你的脸或声音",
+      "why": "要让别人看得到这条内容、知道它在哪里",
+      "weight": 3,
+      "laws": [
+        "civil-1019",
+        "civil-1023",
+        "evidence-14"
+      ],
+      "evidence": [
+        {
+          "id": "page",
+          "title": "打开内容的录屏",
+          "how": "从打开平台开始录，录到账号主页、链接、发布时间和完整内容",
+          "strength": "strong",
+          "kinds": [
+            "video",
+            "screenshot"
+          ],
+          "hints": [
+            "发布于",
+            "播放",
+            "点赞",
+            "链接"
+          ],
+          "perishable": "对方或者平台随时可能删掉"
+        },
+        {
+          "id": "file",
+          "title": "内容的原文件",
+          "how": "能下载就下载，不要只留压过的录屏",
+          "strength": "medium",
+          "kinds": [
+            "video",
+            "photo",
+            "audio",
+            "file"
+          ],
+          "perishable": "删掉以后就下载不到了",
+          "hints": []
+        }
+      ]
+    },
+    {
+      "id": "no-consent",
+      "title": "你没有同意这样用",
+      "why": "用的人要证明你同意过。你先把约定找出来，免得被动",
+      "weight": 2,
+      "laws": [
+        "civil-1019",
+        "cplint-90"
+      ],
+      "evidence": [
+        {
+          "id": "contract",
+          "title": "以前签过的合同或者约定",
+          "how": "看清同意用在哪里、用多久，有没有写可以拿去做 AI",
+          "strength": "strong",
+          "kinds": [
+            "file",
+            "photo",
+            "screenshot"
+          ],
+          "hints": [
+            "授权",
+            "合同",
+            "用途",
+            "期限"
+          ]
+        },
+        {
+          "id": "statement",
+          "title": "你自己的说明",
+          "how": "写清没有同意过，哪天发现的，写完签名",
+          "strength": "weak",
+          "kinds": [
+            "note"
+          ],
+          "hints": []
+        }
+      ]
+    },
+    {
+      "id": "synthetic",
+      "title": "内容是合成的",
+      "why": "能防止对方说「这是你自己拍的」。不是每件事都非要不可",
+      "weight": 1,
+      "laws": [
+        "label-3"
+      ],
+      "evidence": [
+        {
+          "id": "finding",
+          "title": "鉴别结果",
+          "how": "用能下载到的原文件送检，录屏和截图查不准",
+          "strength": "strong",
+          "kinds": [
+            "finding"
+          ],
+          "hints": []
+        },
+        {
+          "id": "label",
+          "title": "平台或者画面上的 AI 提示",
+          "how": "把「内容由 AI 生成」这类字样和账号一起截下来",
+          "strength": "medium",
+          "kinds": [
+            "screenshot",
+            "video"
+          ],
+          "hints": [
+            "AI 生成",
+            "人工智能生成",
+            "合成内容",
+            "作者声明"
+          ],
+          "perishable": "发布者可能修改声明"
+        }
+      ]
+    },
+    {
+      "id": "publisher",
+      "title": "是谁发的、谁在赚钱",
+      "why": "要找对人，才能要求道歉和赔偿",
+      "weight": 3,
+      "laws": [
+        "civil-1194",
+        "netpersonal-3"
+      ],
+      "evidence": [
+        {
+          "id": "account",
+          "title": "对方的账号主页",
+          "how": "截下名称、编号、认证信息和所在地",
+          "strength": "medium",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "抖音号",
+            "主页",
+            "关注",
+            "粉丝",
+            "认证"
+          ],
+          "perishable": "账号可能改名或者注销"
+        },
+        {
+          "id": "business",
+          "title": "店铺和营业执照",
+          "how": "点进商品链接，截下跳转过程、店铺名和营业执照",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "video",
+            "file"
+          ],
+          "hints": [
+            "营业执照",
+            "店铺",
+            "统一社会信用代码"
+          ],
+          "perishable": "链接可能会换成别的店"
+        }
+      ]
+    },
+    {
+      "id": "harm",
+      "title": "给你造成了什么影响",
+      "why": "要求赔钱、要求赔精神损害时，数额靠它来定",
+      "weight": 2,
+      "laws": [
+        "civil-1182",
+        "civil-1183",
+        "netpersonal-11"
+      ],
+      "evidence": [
+        {
+          "id": "spread",
+          "title": "播放、转发和评论的数量",
+          "how": "每隔一两天截一次，带上日期",
+          "strength": "medium",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "播放量",
+            "转发",
+            "评论"
+          ],
+          "perishable": "数量每天都在变"
+        },
+        {
+          "id": "loss",
+          "title": "丢了工作、合作或者看病的材料",
+          "how": "解约消息、病历、收入变化都算",
+          "strength": "strong",
+          "kinds": [
+            "file",
+            "photo",
+            "screenshot"
+          ],
+          "hints": [
+            "解约",
+            "取消合作",
+            "诊断",
+            "病历"
+          ]
+        },
+        {
+          "id": "cost",
+          "title": "为维权花的钱",
+          "how": "公证费、律师费、打印费都要留票",
+          "strength": "strong",
+          "kinds": [
+            "photo",
+            "file"
+          ],
+          "hints": [
+            "发票",
+            "公证",
+            "律师费",
+            "收据"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notice",
+      "title": "你通知过平台或对方",
+      "why": "平台收到通知还不处理，要对扩大的损失负责",
+      "weight": 2,
+      "laws": [
+        "civil-1195",
+        "civil-1197"
+      ],
+      "evidence": [
+        {
+          "id": "ticket",
+          "title": "投诉记录和编号",
+          "how": "提交后截下时间、内容和编号",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "file"
+          ],
+          "hints": [
+            "投诉成功",
+            "受理",
+            "工单",
+            "投诉编号"
+          ]
+        },
+        {
+          "id": "answer",
+          "title": "平台或者对方的回复",
+          "how": "整段截下来，别只截一句",
+          "strength": "medium",
+          "kinds": [
+            "screenshot",
+            "file"
+          ],
+          "hints": [
+            "不违规",
+            "已处理",
+            "审核结果"
+          ]
+        }
+      ]
+    }
+  ],
+  "positions": [
+    {
+      "id": "stop",
+      "title": "马上停止使用我的肖像和声音，删除相关内容",
+      "requires": [
+        "recognizable",
+        "used"
+      ],
+      "laws": [
+        "civil-1019",
+        "civil-1023",
+        "civil-995"
+      ]
+    },
+    {
+      "id": "apology",
+      "title": "在发布内容的账号上公开道歉，消除影响",
+      "requires": [
+        "recognizable",
+        "used"
+      ],
+      "laws": [
+        "civil-1000",
+        "civil-995"
+      ],
+      "note": "道歉的方式要和影响的范围差不多。只在一个小账号上传过的，一般不会要求登报。"
+    },
+    {
+      "id": "compensate",
+      "title": "赔偿我的损失和为维权花的合理费用",
+      "requires": [
+        "recognizable",
+        "used",
+        "publisher"
+      ],
+      "laws": [
+        "civil-1182",
+        "netpersonal-11",
+        "netpersonal-12"
+      ],
+      "note": "损失和对方赚的钱都说不清时，由法院在五十万元以下定。类似案子里有赔几千元的，也有赔十几万元的。"
+    },
+    {
+      "id": "mental",
+      "title": "赔偿精神损害",
+      "requires": [],
+      "laws": [
+        "civil-1183",
+        "mental-5"
+      ],
+      "note": "要造成严重的精神损害才行。有病历、停工停学这些材料再写，不要习惯性加上。"
+    },
+    {
+      "id": "identity",
+      "title": "提供发布者的姓名、联系方式和网络地址",
+      "requires": [],
+      "laws": [
+        "netpersonal-3"
+      ],
+      "note": "这一条是告平台时用的，请法院根据情况让平台交出来。平台一般不会直接告诉你。"
+    },
+    {
+      "id": "erase",
+      "title": "删除保存的人脸、声音素材，不再用来生成内容",
+      "requires": [],
+      "laws": [
+        "civil-1034",
+        "civil-1035",
+        "aiopinion-4"
+      ],
+      "note": "适合对方拿你的素材做成软件、模型或者模板的情况。"
+    }
+  ],
+  "options": [
+    {
+      "id": "keep",
+      "title": "先录屏，把证据固定下来",
+      "stage": 0,
+      "action": "keep",
+      "cost": "不花钱；请公证处做的，按公证处的收费",
+      "effort": "半小时",
+      "wait_days": 0,
+      "laws": [
+        "evidence-14",
+        "evidence-15",
+        "evidence-94"
+      ],
+      "steps": [
+        "从手机桌面开始录屏，点开平台、账号主页和这条内容，从头播到尾",
+        "复制链接，记下发布时间和播放量",
+        "能下载的把原文件下载下来",
+        "找出你自己的原照片、原视频",
+        "影响大的，可以请公证处做一份公证"
+      ],
+      "pros": [
+        "删掉以后也说得清",
+        "后面每一步都要用"
+      ],
+      "cons": [
+        "先别去骂对方，惊动了可能就删了"
+      ],
+      "fit": [
+        {
+          "when": {
+            "not_tried": "keep"
+          },
+          "score": 16,
+          "because": "内容随时可能被删，先留下来"
+        },
+        {
+          "when": {
+            "element_missing": "used"
+          },
+          "score": 3,
+          "because": "还没有能证明内容在哪里的材料"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "kind",
+              "is": "sexual"
+            }
+          },
+          "score": 6,
+          "because": "报警时要用，存好就行，不要再转给别人"
+        },
+        {
+          "when": {
+            "tried": "keep"
+          },
+          "score": -50,
+          "because": "已经存好了，有新情况再补"
+        }
+      ]
+    },
+    {
+      "id": "police",
+      "title": "去报警，请警方查",
+      "stage": 3,
+      "action": "call",
+      "channel": "police",
+      "cost": "不收费",
+      "effort": "半天",
+      "wait_days": 0,
+      "laws": [
+        "aiopinion-20",
+        "violence-2",
+        "violence-8",
+        "defame-2"
+      ],
+      "draft": "police-call",
+      "steps": [
+        "打 110 或者去派出所，带上手机和身份证",
+        "说清内容是什么、在哪里、是谁发的",
+        "有人拿它要挟你给钱的，先说这一条",
+        "要一份回执，记下编号"
+      ],
+      "pros": [
+        "公安机关能依法查账号背后是谁",
+        "对方在威胁你时，能最快制止"
+      ],
+      "cons": [
+        "只是一般的换脸玩笑，警方可能建议你走民事途径"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "kind",
+              "is": "sexual"
+            }
+          },
+          "score": 20,
+          "because": "不雅内容可能是犯罪，先报警"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "kind",
+              "is": "sexual"
+            },
+            "tried": "keep"
+          },
+          "score": 20,
+          "because": "证据存好了，马上去报警"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "kind",
+              "is": "smear"
+            }
+          },
+          "score": 4,
+          "because": "造谣传得广的，可能构成诽谤罪"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "kind",
+              "is": "ad"
+            }
+          },
+          "score": -4,
+          "because": "主要是商业侵权，先找平台和市场监管"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "kind",
+              "is": "other"
+            }
+          },
+          "score": -6,
+          "because": "一般先走平台和民事途径"
+        },
+        {
+          "when": {
+            "tried": "police"
+          },
+          "score": -50,
+          "because": "已经报过警了，记下编号，按约定时间问进度"
+        }
+      ]
+    },
+    {
+      "id": "platform",
+      "title": "通知平台删除",
+      "stage": 2,
+      "action": "document",
+      "channel": "platform-report",
+      "cost": "不收费",
+      "effort": "半小时",
+      "wait_days": 3,
+      "laws": [
+        "civil-1195",
+        "civil-1197",
+        "netcontent-16"
+      ],
+      "draft": "platform-notice",
+      "steps": [
+        "在平台里点「投诉」，选「侵犯肖像」或者「侵犯权益」",
+        "贴上通知，写清链接、理由和你要什么",
+        "附上身份证明和对比图，身份证照片上写「仅供投诉使用」",
+        "截下提交时间和编号，三天后去看"
+      ],
+      "pros": [
+        "不用知道对方是谁",
+        "平台收到有证据的通知还不处理，要对扩大的损失负责"
+      ],
+      "cons": [
+        "对方可以交声明说没侵权，你要跟着起诉或者投诉，不然内容会恢复",
+        "通知要写真话，写错害了别人要赔"
+      ],
+      "fit": [
+        {
+          "when": {
+            "not_tried": "platform"
+          },
+          "score": 12,
+          "because": "最快能让内容下架的办法"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "spreading",
+              "is": "yes"
+            }
+          },
+          "score": 3,
+          "because": "还在扩散，先断掉传播"
+        },
+        {
+          "when": {
+            "silent_days_gte": 3
+          },
+          "score": 3,
+          "because": "对方不回，改找平台"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "spreading",
+              "is": "gone"
+            }
+          },
+          "score": -10,
+          "because": "已经删了，改成问谁发的、怎么赔"
+        },
+        {
+          "when": {
+            "tried": "platform"
+          },
+          "score": -50,
+          "because": "已经通知过了，没处理就起诉或者再补材料"
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "title": "发消息要求对方删掉",
+      "stage": 1,
+      "action": "message",
+      "direct": true,
+      "cost": "不花钱",
+      "effort": "几分钟",
+      "wait_days": 3,
+      "laws": [
+        "civil-1019",
+        "civil-195"
+      ],
+      "draft": "demand",
+      "steps": [
+        "在平台私信里发，别约见面",
+        "只说事实和要求，不骂人、不威胁",
+        "发完截图，记下时间"
+      ],
+      "pros": [
+        "认识的人、开玩笑的，常常说一声就删",
+        "能证明你明确反对过"
+      ],
+      "cons": [
+        "对方可能马上删掉内容，所以要先存证"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "who",
+              "is": "account"
+            }
+          },
+          "score": 7,
+          "because": "有账号就能私信说"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "who",
+              "is": "real"
+            }
+          },
+          "score": 9,
+          "because": "知道是谁，先说清楚最省事"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "kind",
+              "is": "other"
+            }
+          },
+          "score": 4,
+          "because": "玩笑类的，对方多半愿意删"
+        },
+        {
+          "when": {
+            "reply": "AGREE"
+          },
+          "score": -6,
+          "because": "对方已经答应，先等结果"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "kind",
+              "is": "sexual"
+            }
+          },
+          "score": -25,
+          "because": "不要和对方私下谈，容易被要挟"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "who",
+              "is": "no"
+            }
+          },
+          "score": -15,
+          "because": "还不知道找谁"
+        },
+        {
+          "when": {
+            "tried": "contact"
+          },
+          "score": -50,
+          "because": "已经说过一次，不用反复发"
+        }
+      ]
+    },
+    {
+      "id": "provider",
+      "title": "通知做出内容的 AI 工具公司",
+      "stage": 2,
+      "action": "document",
+      "channel": "platform-report",
+      "cost": "不收费",
+      "effort": "半小时",
+      "wait_days": 7,
+      "laws": [
+        "aiopinion-7",
+        "genai-15",
+        "label-5"
+      ],
+      "draft": "provider-notice",
+      "steps": [
+        "看标识里、画面角落有没有写工具名字",
+        "到那家公司的官网或者应用里找投诉入口",
+        "写清哪条内容、为什么侵权，要求停止继续生成"
+      ],
+      "pros": [
+        "能从源头拦住，不让别人接着做"
+      ],
+      "cons": [
+        "已经发出去的内容，还是要找发布的平台删"
+      ],
+      "fit": [
+        {
+          "when": {
+            "verdict_in": [
+              "declared"
+            ]
+          },
+          "score": 8,
+          "because": "标识里可能写着是哪个工具"
+        },
+        {
+          "when": {
+            "verdict_in": [
+              "nothing",
+              "captured",
+              "unclear"
+            ]
+          },
+          "score": -5,
+          "because": "不知道是哪个工具，找不到人"
+        },
+        {
+          "when": {
+            "tried": "provider"
+          },
+          "score": -50,
+          "because": "已经通知过了"
+        }
+      ]
+    },
+    {
+      "id": "market",
+      "title": "向市场监管举报假冒代言",
+      "stage": 3,
+      "action": "open",
+      "channel": "12315",
+      "cost": "不收费",
+      "effort": "半小时",
+      "wait_days": 15,
+      "laws": [
+        "livestream-34",
+        "ad-28",
+        "ad-33",
+        "complaint-3"
+      ],
+      "draft": "ad-report",
+      "steps": [
+        "打开 12315 平台，选「举报」",
+        "写清店铺名称、商品和假冒你的视频",
+        "附上录屏和跳转到店铺的过程",
+        "顺便提醒买家别上当"
+      ],
+      "pros": [
+        "查的是商家，能让货下架"
+      ],
+      "cons": [
+        "举报不会替你要赔偿，赔偿要自己谈或者起诉"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "kind",
+              "is": "ad"
+            }
+          },
+          "score": 9,
+          "because": "拿你去卖货，市场监管能查"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "kind",
+              "is": "sexual"
+            }
+          },
+          "score": -30,
+          "because": "不是卖货的事，不归这里管"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "kind",
+              "is": "smear"
+            }
+          },
+          "score": -30,
+          "because": "不是卖货的事，不归这里管"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "kind",
+              "is": "other"
+            }
+          },
+          "score": -30,
+          "because": "不是卖货的事，不归这里管"
+        },
+        {
+          "when": {
+            "tried": "market"
+          },
+          "score": -50,
+          "because": "已经举报过了"
+        }
+      ]
+    },
+    {
+      "id": "letter",
+      "title": "发一份正式的书面要求",
+      "stage": 2,
+      "action": "document",
+      "direct": true,
+      "cost": "不花钱；用快递寄的，付快递费",
+      "effort": "一小时",
+      "wait_days": 7,
+      "laws": [
+        "civil-995",
+        "civil-1000",
+        "civil-1182",
+        "civil-195"
+      ],
+      "draft": "letter",
+      "steps": [
+        "写清哪条内容、侵犯了什么、要对方做什么、什么时候以前做到",
+        "发到对方的邮箱、私信或者公司地址",
+        "留好寄出和送达的记录"
+      ],
+      "pros": [
+        "要赔偿的三年期限会重新算",
+        "打官司时能证明你提过要求"
+      ],
+      "cons": [
+        "只有账号、没有地址的，可能送不到"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "who",
+              "is": "real"
+            }
+          },
+          "score": 9,
+          "because": "知道是谁，书面说清楚更正式"
+        },
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": 4,
+          "because": "对方不肯，正式提一次要求"
+        },
+        {
+          "when": {
+            "reply": "DENY"
+          },
+          "score": 3,
+          "because": "对方不认，把依据摆出来"
+        },
+        {
+          "when": {
+            "reply": "PARTIAL"
+          },
+          "score": 3,
+          "because": "只删不赔的，写清还差什么"
+        },
+        {
+          "when": {
+            "tried": "contact"
+          },
+          "score": 2,
+          "because": "私信说过了，再正式提一次"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "who",
+              "is": "no"
+            }
+          },
+          "score": -15,
+          "because": "还不知道寄给谁"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "kind",
+              "is": "sexual"
+            }
+          },
+          "score": -12,
+          "because": "先让警察处理，不急着联系对方"
+        },
+        {
+          "when": {
+            "tried": "letter"
+          },
+          "score": -50,
+          "because": "已经发过了，到期没做到就走下一步"
+        }
+      ]
+    },
+    {
+      "id": "legal-aid",
+      "title": "打 12348 问一次",
+      "stage": 1,
+      "action": "call",
+      "channel": "12348",
+      "cost": "免费",
+      "effort": "半小时",
+      "wait_days": 0,
+      "laws": [],
+      "steps": [
+        "先把事情写成三句话",
+        "问清该告谁、去哪个法院、材料还差什么",
+        "问你能不能申请法律援助"
+      ],
+      "pros": [
+        "不花钱，先听听专业的说法"
+      ],
+      "cons": [
+        "电话里只能给一般建议"
+      ],
+      "fit": [
+        {
+          "when": {
+            "not_tried": "legal-aid"
+          },
+          "score": 3,
+          "because": "拿不准时免费问一次"
+        },
+        {
+          "when": {
+            "reply": "DENY"
+          },
+          "score": 2,
+          "because": "对方不认账，先问清怎么证明"
+        },
+        {
+          "when": {
+            "tried": "legal-aid"
+          },
+          "score": -50,
+          "because": "已经打电话问过了"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "title": "交给律师工作台深度复核",
+      "stage": 2,
+      "action": "review",
+      "cost": "看你找的律师怎么收",
+      "effort": "半小时",
+      "wait_days": 0,
+      "laws": [],
+      "steps": [
+        "选好要交出去的材料，不想给的别勾",
+        "在电脑端核对接收设备，再点确认",
+        "原文件、你自己的原照片都带上，才能对比"
+      ],
+      "pros": [
+        "能逐帧查原文件，也能帮着看合同范围和赔偿怎么算"
+      ],
+      "cons": [
+        "要花时间；复核结果也不是司法鉴定"
+      ],
+      "fit": [
+        {
+          "when": {
+            "verdict_in": [
+              "clues"
+            ]
+          },
+          "score": 5,
+          "because": "只有疑点，换电脑再查一遍"
+        },
+        {
+          "when": {
+            "verdict_in": [
+              "unclear"
+            ]
+          },
+          "score": 2,
+          "because": "手机上看不出来"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "consent",
+              "is": "partial"
+            }
+          },
+          "score": 5,
+          "because": "同意过一部分，要看清合同的范围"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "consent",
+              "is": "yes"
+            }
+          },
+          "score": 6,
+          "because": "签过合同，先看对方有没有超出约定"
+        },
+        {
+          "when": {
+            "amount_gte": 50000
+          },
+          "score": 4,
+          "because": "要求的钱多，材料值得再核一遍"
+        },
+        {
+          "when": {
+            "tried": "review"
+          },
+          "score": -50,
+          "because": "已经交给电脑复核了"
+        }
+      ]
+    },
+    {
+      "id": "injunction",
+      "title": "请法院先叫停",
+      "stage": 5,
+      "action": "document",
+      "channel": "court-online",
+      "cost": "怎么收费，立案前问法院",
+      "effort": "两三天",
+      "wait_days": 7,
+      "laws": [
+        "civil-997",
+        "aiopinion-8",
+        "aiopinion-19",
+        "violence-15"
+      ],
+      "draft": "injunction",
+      "steps": [
+        "准备三类材料：对方正在传、传得多快、不停下来会有什么补不回来的损害",
+        "写申请书，写清要停掉哪些内容、哪些账号",
+        "交以前逐项核对，保留「使用了人工智能辅助起草」那句说明",
+        "交给法院，可以在起诉的同时交"
+      ],
+      "pros": [
+        "不用等判决，就能先停下来"
+      ],
+      "cons": [
+        "条件比较严，要拿得出证据",
+        "只管叫停，不管赔钱"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "spreading",
+              "is": "yes"
+            },
+            "tried": "platform"
+          },
+          "score": 11,
+          "because": "平台没拦住，还在扩散"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "kind",
+              "is": "sexual"
+            }
+          },
+          "score": 4,
+          "because": "不雅内容多传一天，伤害就多一天"
+        },
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": 2,
+          "because": "对方明说不停"
+        },
+        {
+          "when": {
+            "evidence_ready_lt": 0.4
+          },
+          "score": -4,
+          "because": "材料还不够，先补"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "spreading",
+              "is": "gone"
+            }
+          },
+          "score": -30,
+          "because": "已经删了，不用再叫停"
+        },
+        {
+          "when": {
+            "tried": "injunction"
+          },
+          "score": -50,
+          "because": "已经申请过，等法院决定"
+        }
+      ]
+    },
+    {
+      "id": "sue",
+      "title": "到法院起诉",
+      "stage": 5,
+      "action": "document",
+      "channel": "court-online",
+      "cost": "每件 100 元到 500 元；赔偿超过 5 万元的部分另外按比例收",
+      "effort": "几天到几个月",
+      "wait_days": 30,
+      "laws": [
+        "cplint-25",
+        "cplint-90",
+        "cplint-94",
+        "aiopinion-19",
+        "netpersonal-3",
+        "netpersonal-12",
+        "fees-13",
+        "cpl-166",
+        "netcourt-1"
+      ],
+      "draft": "complaint",
+      "steps": [
+        "可以去你自己住的地方的法院，也可以去被告住的地方的法院",
+        "不知道对方是谁，先告平台，请法院让平台提供信息",
+        "起诉状逐项核对，保留「使用了人工智能辅助起草」那句说明",
+        "交起诉状、身份证明和证据，网上就能立案",
+        "立案前打 12368 问一声该去哪个法院"
+      ],
+      "pros": [
+        "能同时要求停止、道歉和赔偿",
+        "判了对方不做，可以申请强制执行"
+      ],
+      "cons": [
+        "花时间，要自己拿证据",
+        "这类案子涉及人身关系，不能走一审就结束的小额程序"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "who",
+              "is": "real"
+            }
+          },
+          "score": 4,
+          "because": "被告清楚，可以立案"
+        },
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": 5,
+          "because": "对方明确拒绝，谈不下去"
+        },
+        {
+          "when": {
+            "reply": "DENY"
+          },
+          "score": 2,
+          "because": "双方说法对不上，让法院来判断"
+        },
+        {
+          "when": {
+            "tried": "platform"
+          },
+          "score": 2,
+          "because": "平台这条路走过了"
+        },
+        {
+          "when": {
+            "tried": "letter"
+          },
+          "score": 3,
+          "because": "书面要求过，还没解决"
+        },
+        {
+          "when": {
+            "evidence_ready_gte": 0.6
+          },
+          "score": 3,
+          "because": "材料比较齐了"
+        },
+        {
+          "when": {
+            "days_to_limit_lt": {
+              "limit": "claim",
+              "days": 60
+            }
+          },
+          "score": 9,
+          "because": "要赔偿的期限快到了"
+        },
+        {
+          "when": {
+            "evidence_ready_lt": 0.4
+          },
+          "score": -8,
+          "because": "材料还差得多，先补"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "who",
+              "is": "no"
+            }
+          },
+          "score": -5,
+          "because": "还不知道告谁，要先告平台问信息"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "consent",
+              "is": "yes"
+            }
+          },
+          "score": -5,
+          "because": "签过合同的，先看清范围再决定"
+        },
+        {
+          "when": {
+            "tried": "sue"
+          },
+          "score": -50,
+          "because": "已经起诉了，按法院通知办"
+        }
+      ]
+    }
+  ],
+  "time_limits": [
+    {
+      "id": "claim",
+      "title": "要求赔偿的三年期限",
+      "from": "found_on",
+      "years": 3,
+      "restarts_on": [
+        "demand",
+        "agree"
+      ],
+      "laws": [
+        "civil-188",
+        "civil-195",
+        "civil-995"
+      ],
+      "note": "三年说的是要求赔钱。要求停止、道歉、消除影响，不受这个期限限制。你书面提过要求、对方答应处理，都会重新算，记录要留好。"
+    }
+  ],
+  "drafts": [
+    {
+      "id": "demand",
+      "title": "要求删除的消息",
+      "form": "message",
+      "tones": {
+        "gentle": "你好，{{#platform}}你在{{platform}}发的{{/platform}}{{^platform}}你发的{{/platform}}一条内容用了我的脸或声音，我没有同意过。麻烦你在{{deadline_date}}以前删掉，转发和别的平台上的也一起删。删好告诉我一声，谢谢。",
+        "firm": "{{#platform}}你在{{platform}}发的{{/platform}}{{^platform}}你发的{{/platform}}内容用了我的脸或声音，没有经过我同意，侵犯了我的权利。请在{{deadline_date}}以前全部删除，并告诉我素材从哪里来。内容和发布记录我已经保存。到期没有处理，我会通知平台，并考虑起诉。"
+      }
+    },
+    {
+      "id": "platform-notice",
+      "title": "给平台的侵权通知",
+      "form": "document",
+      "laws": [
+        "civil-1195"
+      ],
+      "tones": {
+        "firm": "侵权通知\n\n通知人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿＿＿{{/me}}\n联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿{{/contact}}\n（身份证明附在后面，仅供这次投诉使用）\n\n一、要处理的内容\n平台：{{#platform}}{{platform}}{{/platform}}{{^platform}}＿＿＿＿＿＿{{/platform}}\n链接：{{#link}}{{link}}{{/link}}{{^link}}＿＿＿＿＿＿{{/link}}\n发布账号：{{#poster}}{{poster}}{{/poster}}{{^poster}}＿＿＿＿＿＿{{/poster}}\n\n二、为什么侵权\n这条内容使用了我的肖像或者声音，别人能认出是我。我没有同意过。\n{{#source_clip}}被拿去用的是我的原素材：{{source_clip}}。{{/source_clip}}\n{{#finding}}\n我用手机初查过这份内容，结果：{{finding}}。这只是初查，不是司法鉴定。\n{{/finding}}\n不管内容是不是 AI 做的，没有经过我同意就使用我的肖像或者声音，都侵害我的权利。\n\n三、请你们做的事\n1. 删除或者断开这条内容，相同内容一起处理；\n2. 把这份通知转给发布者；\n3. 保存发布者的注册信息和发布记录；\n4. 在{{deadline_date}}以前告诉我处理结果。\n\n四、依据\n{{law_list}}{{^law_list}}＿＿＿＿＿＿{{/law_list}}\n\n五、附上的材料\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}\n\n我保证以上内容真实，愿意承担通知错误的责任。\n\n通知人（签名）：＿＿＿＿＿＿\n日期：{{today}}"
+      }
+    },
+    {
+      "id": "provider-notice",
+      "title": "给 AI 工具公司的通知",
+      "form": "document",
+      "tones": {
+        "firm": "停止生成侵权内容的通知\n\n通知人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿＿＿{{/me}}\n联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿{{/contact}}\n\n有人用你们的工具，做出了使用我的肖像或者声音的内容。\n内容链接：{{#link}}{{link}}{{/link}}{{^link}}＿＿＿＿＿＿{{/link}}\n发布账号：{{#poster}}{{poster}}{{/poster}}{{^poster}}＿＿＿＿＿＿{{/poster}}\n{{#finding}}\n我判断它和你们的工具有关，依据是手机初查的结果：{{finding}}。这只是初查，不是司法鉴定，请你们用内容编号核对。\n{{/finding}}\n\n我没有同意过用我的肖像、声音生成内容。请你们：\n1. 核对这份内容是不是你们的工具生成的；\n2. 停止用我的肖像、声音继续生成；\n3. 删除相关素材和模板；\n4. 在{{deadline_date}}以前回复处理结果。\n\n附：\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}\n\n通知人（签名）：＿＿＿＿＿＿\n日期：{{today}}"
+      }
+    },
+    {
+      "id": "police-call",
+      "title": "报警要点",
+      "form": "call-script",
+      "tones": {
+        "firm": "打 110，或者当面这样说：\n1. 有人用我的脸或声音做了一条内容，发在{{#platform}}{{platform}}{{/platform}}{{^platform}}＿＿＿＿{{/platform}}。\n2. 发布的账号：{{#poster}}{{poster}}{{/poster}}{{^poster}}＿＿＿＿{{/poster}}。\n3. 我是{{#found_on}}{{found_on}}{{/found_on}}{{^found_on}}＿＿＿＿{{/found_on}}发现的，现在的播放、转发数量：{{#spread}}{{spread}}{{/spread}}{{^spread}}＿＿＿＿{{/spread}}。\n4. 我没有同意过，内容是编出来的，对我的影响是＿＿＿＿。\n有这几种情况的，先说：\n1. 内容是不雅的；\n2. 有人拿它要挟我给钱；\n3. 对方知道我的住址、学校或者单位。\n再问：回执怎么拿？要我补什么材料？\n录屏和原文件留在手机里，当面给民警看，不要发到群里。"
+      }
+    },
+    {
+      "id": "ad-report",
+      "title": "假冒代言的举报",
+      "form": "document",
+      "tones": {
+        "firm": "举报假冒他人做宣传\n\n举报人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿＿＿{{/me}}\n联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿{{/contact}}\n被举报的商家：{{#real_name}}{{real_name}}{{/real_name}}{{^real_name}}＿＿＿＿＿＿{{/real_name}}\n发布宣传的账号：{{#poster}}{{poster}}{{/poster}}{{^poster}}＿＿＿＿＿＿{{/poster}}\n宣传内容的链接：{{#link}}{{link}}{{/link}}{{^link}}＿＿＿＿＿＿{{/link}}\n\n这条宣传使用了我的肖像或者声音，让人以为是我在推荐。我没有给这个商家做过推荐，也没有同意过使用。\n{{#finding}}\n我用手机初查过这份内容，结果：{{finding}}。这只是初查，不是司法鉴定。\n{{/finding}}\n\n请你们查一查：\n1. 商家有没有取得书面同意；\n2. 有没有用人工智能假冒他人宣传；\n3. 商品和宣传是不是一致。\n\n附：\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}\n\n日期：{{today}}"
+      }
+    },
+    {
+      "id": "letter",
+      "title": "停止侵权的书面要求",
+      "form": "document",
+      "tones": {
+        "firm": "停止侵权的要求\n\n{{other}}：\n\n{{#found_on}}{{found_on}}{{/found_on}}{{^found_on}}＿＿＿＿＿＿{{/found_on}}，我发现你发布的内容使用了我的肖像或者声音。\n链接：{{#link}}{{link}}{{/link}}{{^link}}＿＿＿＿＿＿{{/link}}\n发布账号：{{#poster}}{{poster}}{{/poster}}{{^poster}}＿＿＿＿＿＿{{/poster}}\n\n我没有同意过。别人能认出是我，已经给我造成影响。\n{{#finding}}\n我用手机初查过这份内容，结果：{{finding}}。这只是初查，不是司法鉴定。\n{{/finding}}\n\n请你在{{deadline_date}}以前做到：\n{{positions}}{{^positions}}＿＿＿＿＿＿{{/positions}}\n\n依据：\n{{law_list}}{{^law_list}}＿＿＿＿＿＿{{/law_list}}\n\n内容和发布记录我已经保存。到期没有做到，我会向法院起诉。\n如果你认为已经得到同意，请在同一天以前把书面材料发给我。\n\n{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿＿＿{{/me}}\n联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿{{/contact}}\n{{today}}"
+      }
+    },
+    {
+      "id": "injunction",
+      "title": "请法院叫停的申请",
+      "form": "document",
+      "tones": {
+        "firm": "人格权侵害禁令申请书\n\n申请人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿＿＿{{/me}}，联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿{{/contact}}\n住址：{{#my_address}}{{my_address}}{{/my_address}}{{^my_address}}＿＿＿＿＿＿{{/my_address}}\n被申请人：{{#real_name}}{{real_name}}{{/real_name}}{{^real_name}}＿＿＿＿＿＿{{/real_name}}\n\n请求事项\n责令被申请人马上停止发布、传播使用我肖像、声音的内容，并删除已经发布的内容。\n链接：{{#link}}{{link}}{{/link}}{{^link}}＿＿＿＿＿＿{{/link}}\n\n事实和理由\n1. 正在发生：{{#found_on}}{{found_on}}{{/found_on}}{{^found_on}}＿＿＿＿＿＿{{/found_on}}我发现上面的内容，现在的播放、转发数量是{{#spread}}{{spread}}{{/spread}}{{^spread}}＿＿＿＿＿＿{{/spread}}。\n2. 我没有同意过，别人能认出是我。\n3. 等到判决会来不及：＿＿＿＿＿＿（写已经造成的影响，和再传下去会怎样）。\n{{#findings}}\n\n手机初查看到的情况\n{{findings}}\n这只是初查，不是司法鉴定。\n{{/findings}}\n\n依据\n{{law_list}}{{^law_list}}＿＿＿＿＿＿{{/law_list}}\n\n证据\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}\n\n说明：本材料使用了人工智能辅助起草，本人已经逐项核对。\n\n此致\n＿＿＿＿＿＿人民法院\n\n申请人（签名）：＿＿＿＿＿＿\n日期：{{today}}"
+      }
+    },
+    {
+      "id": "complaint",
+      "title": "民事起诉状",
+      "form": "document",
+      "tones": {
+        "firm": "民事起诉状\n\n原告：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿＿＿{{/me}}，联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿{{/contact}}\n住址：{{#my_address}}{{my_address}}{{/my_address}}{{^my_address}}＿＿＿＿＿＿{{/my_address}}\n被告：{{#real_name}}{{real_name}}{{/real_name}}{{^real_name}}＿＿＿＿＿＿（不知道是谁的，先写平台的公司全称）{{/real_name}}\n\n诉讼请求\n{{positions}}{{^positions}}＿＿＿＿＿＿{{/positions}}\n赔偿数额：{{#claim}}{{claim}}{{/claim}}{{^claim}}＿＿＿＿＿＿{{/claim}}。\n诉讼费由被告承担。\n\n事实和理由\n{{#found_on}}{{found_on}}{{/found_on}}{{^found_on}}＿＿＿＿＿＿{{/found_on}}，我在{{#platform}}{{platform}}{{/platform}}{{^platform}}＿＿＿＿＿＿{{/platform}}发现账号{{#poster}}{{poster}}{{/poster}}{{^poster}}＿＿＿＿＿＿{{/poster}}发布的内容使用了我的肖像或者声音。\n链接：{{#link}}{{link}}{{/link}}{{^link}}＿＿＿＿＿＿{{/link}}\n被拿去用的原素材：{{#source_clip}}{{source_clip}}{{/source_clip}}{{^source_clip}}＿＿＿＿＿＿{{/source_clip}}\n传播情况：{{#spread}}{{spread}}{{/spread}}{{^spread}}＿＿＿＿＿＿{{/spread}}\n我没有同意过。别人能认出是我。\n{{#noticed_on}}{{noticed_on}}，我通知过平台，平台的处理结果是＿＿＿＿＿＿。{{/noticed_on}}\n{{#findings}}\n\n手机初查看到的情况\n{{findings}}\n这只是初查，不是司法鉴定。有争议的，我申请由法院组织鉴定。\n{{/findings}}\n\n依据\n{{law_list}}{{^law_list}}＿＿＿＿＿＿{{/law_list}}\n\n证据\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}\n\n说明：本材料使用了人工智能辅助起草，本人已经逐项核对。\n\n此致\n＿＿＿＿＿＿人民法院\n\n原告（签名）：＿＿＿＿＿＿\n日期：{{today}}"
+      }
+    }
+  ],
+  "replies": [
+    {
+      "act": "DONE",
+      "meaning": "对方说已经删了",
+      "advice": "换一部手机、退出登录再打开链接看看，截图留好。转发的、别的平台上的也要查。要道歉和赔偿的，删除以后照样可以提。",
+      "suggest": "letter"
+    },
+    {
+      "act": "AGREE",
+      "meaning": "对方答应处理",
+      "advice": "请对方写清楚哪天以前、做到哪几件事。答应的话截图保存，要求赔偿的期限会从这天重新算。"
+    },
+    {
+      "act": "PARTIAL",
+      "meaning": "只删一部分，或者只删不赔",
+      "advice": "先确认删掉的部分，再把还没做到的写成书面要求。收了对方的钱，要看清有没有写「以后不再追究」。",
+      "suggest": "letter"
+    },
+    {
+      "act": "ASK_MORE",
+      "meaning": "对方要你证明身份或者证明是你",
+      "advice": "给对比图就行。身份证只交给平台或者法院，不直接发给对方；要发的，写上「仅供这次使用」，遮掉号码中间几位。",
+      "suggest": "platform"
+    },
+    {
+      "act": "DELAY",
+      "meaning": "对方说过几天再删",
+      "advice": "内容多传一天影响就大一天。不用等，同一天就通知平台。",
+      "suggest": "platform"
+    },
+    {
+      "act": "DENY",
+      "meaning": "对方说不是你、不是自己发的",
+      "advice": "不争论像不像。把你的原照片和对方的画面并排放，附上别人认出你的评论，交给平台或者法院判断。",
+      "suggest": "platform"
+    },
+    {
+      "act": "REFUSE",
+      "meaning": "对方不肯删",
+      "advice": "别再私下吵。把拒绝的话截下来，通知平台；还在大量传的，请法院先叫停。",
+      "suggest": "platform"
+    },
+    {
+      "act": "INFORM",
+      "meaning": "对方说有同意书，或者说是 AI 做的不算你",
+      "advice": "有同意书就请对方拿出来，看清用途和期限。用 AI 做的、改过几处的，只要还认得出是你，照样要经你同意。",
+      "suggest": "review"
+    }
+  ],
+  "cautions": [
+    "先存证，再联系对方。对方一删，很多东西就说不清了。",
+    "不雅内容不要转给朋友看，也不要发到群里求助，存好交给警察。",
+    "不要在网上公开对方的住址、电话去骂，那样你也可能侵权。",
+    "不要说「不赔钱就把你挂出来」，这种话会让你变成理亏的一方。",
+    "花钱找人删帖不可靠，这种协议法律上也不认。"
+  ],
+  "prevention": [
+    "以后授权拍照、录音，合同里写明能用在哪里、用多久，能不能拿去做 AI。",
+    "清楚的正脸和长段说话录音，尽量设成朋友可见。",
+    "每隔一段时间搜一搜自己的名字和头像，早发现早处理。"
+  ]
+}

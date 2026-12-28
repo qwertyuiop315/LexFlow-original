@@ -26,7 +26,9 @@ from tests.test_legal_reasoning_service import add_ready_case
 
 @pytest.fixture()
 def db() -> Session:
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
     models.Base.metadata.create_all(engine)
     session = sessionmaker(bind=engine)()
     try:
@@ -58,9 +60,7 @@ def test_fake_provider_implements_versioned_request_response_interface(db: Sessi
     assert all(template.exclusion_signals for template in request.claim_templates)
     assert all(template.compatible_reliefs for template in request.claim_templates)
     assert {
-        element.template_version
-        for claim in request.claim_templates
-        for element in claim.elements
+        element.template_version for claim in request.claim_templates for element in claim.elements
     } == {"contract-elements-v1"}
     assert not hasattr(response, "raw_response")
 
@@ -80,7 +80,9 @@ def test_provider_hashes_are_deterministic_and_tampering_is_rejected(db: Session
         )
 
 
-def test_framework_registry_is_immutable_and_contract_adapter_remains_compatible(db: Session) -> None:
+def test_framework_registry_is_immutable_and_contract_adapter_remains_compatible(
+    db: Session,
+) -> None:
     case_id = add_ready_case(db)
     context = assemble_reasoning_input(db, db.get(models.Case, case_id))
     descriptions = DEFAULT_FRAMEWORK_REGISTRY.describe()

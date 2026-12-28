@@ -1,6 +1,6 @@
 # 本地文字识别模型
 
-模型从固定版本 `rapidocr-onnxruntime==1.4.4` 的 PyPI wheel 提取，并随项目保存。推理不需要联网，不下载远程代码。
+模型从固定版本 `rapidocr-onnxruntime==1.4.4` 的 PyPI wheel 提取，权重文件不进仓库，运行 `python scripts/install_ocr_models.py` 从该包复制并校验。推理不需要联网，不下载远程代码。
 
 - PP-OCRv4 文字检测：`ch_PP-OCRv4_det_infer.onnx`
 - 移动端方向分类：`ch_ppocr_mobile_v2.0_cls_infer.onnx`

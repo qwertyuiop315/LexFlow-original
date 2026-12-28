@@ -8,20 +8,27 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app import main, models
+from app import models
 from app.clock import utc_now
-from app.services.legal_reasoning.review_service import LegalReasoningReviewService
+from app.services.analyses import generation as analysis_generation
 from app.services.legal_reasoning.errors import LegalReasoningRuntimeError
-from app.services.legal_reasoning.schemas import ReasoningClaimReviewPatch, ReasoningIssueNodeReviewPatch
+from app.services.legal_reasoning.review_service import LegalReasoningReviewService
+from app.services.legal_reasoning.schemas import (
+    ReasoningClaimReviewPatch,
+    ReasoningIssueNodeReviewPatch,
+)
 from app.services.legal_reasoning.service import LegalReasoningService
 from app.services.legal_research.service import analysis_research_is_stale
+from app.services.work_units.provisioning import sync_analysis_units
 from tests.fixtures.contract_reasoning_cases import FICTIONAL_CONTRACT_CASES, FictionalContractCase
 from tests.legal_research_helpers import publish_research
 
 
 @pytest.fixture()
 def db() -> Session:
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
     models.Base.metadata.create_all(engine)
     session = sessionmaker(bind=engine)()
     try:
@@ -96,7 +103,9 @@ def test_three_fictional_contract_cases_complete_runtime_chain(
     fixture: FictionalContractCase,
 ) -> None:
     case = persist_fixture(db, fixture)
-    assert db.query(models.CaseFact).filter_by(case_id=case.id, status="已确认").count() == len(fixture.facts)
+    assert db.query(models.CaseFact).filter_by(case_id=case.id, status="已确认").count() == len(
+        fixture.facts
+    )
 
     if fixture.case_type == "建设工程施工合同纠纷":
         with pytest.raises(LegalReasoningRuntimeError) as error:
@@ -127,11 +136,17 @@ def test_three_fictional_contract_cases_complete_runtime_chain(
     adoption = review.adopt_snapshot(case.id, snapshot.id, reason="虚构案件验收：采用法律推理")
     db.expire_all()
     case = db.get(models.Case, case.id)
-    issue = db.query(models.CaseIssue).filter_by(case_id=case.id, issue_version=case.issue_version).one()
+    issue = (
+        db.query(models.CaseIssue)
+        .filter_by(case_id=case.id, issue_version=case.issue_version)
+        .one()
+    )
     assert adoption["status"] == "adopted"
     assert case.issue_version == 1
 
-    research_run, _, citation = publish_research(db, case, operation_prefix=f"fixture:{fixture.key}")
+    research_run, _, citation = publish_research(
+        db, case, operation_prefix=f"fixture:{fixture.key}"
+    )
     assert research_run.status == "published"
     assert citation.selection_status == "adopted"
 
@@ -151,9 +166,9 @@ def test_three_fictional_contract_cases_complete_runtime_chain(
             "confidence": "中",
         }
 
-    monkeypatch.setattr(main, "legal_analysis", fake_legal_analysis)
-    unit = main.sync_analysis_units(db, case)[0]
-    main.run_ai_legal_analysis(db, case, unit)
+    monkeypatch.setattr(analysis_generation, "legal_analysis", fake_legal_analysis)
+    unit = sync_analysis_units(db, case)[0]
+    analysis_generation.run_ai_legal_analysis(db, case, unit)
     db.commit()
     output = db.get(models.AIOutput, unit.ai_output_id)
     lineage = json.loads(output.input_snapshot_json)

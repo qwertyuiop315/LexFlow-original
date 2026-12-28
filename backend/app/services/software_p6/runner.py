@@ -1,17 +1,17 @@
 """Repeatable evaluation of shipped analyzers. No case files or arbitrary programs."""
 
-from collections import Counter
-from datetime import datetime, timezone
-from hashlib import sha256
-from importlib import metadata
 import json
-from math import ceil
-from pathlib import Path
 import platform
 import statistics
 import sys
-from time import perf_counter_ns, process_time_ns
 import tracemalloc
+from collections import Counter
+from datetime import UTC, datetime
+from hashlib import sha256
+from importlib import metadata
+from math import ceil
+from pathlib import Path
+from time import perf_counter_ns, process_time_ns
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -45,19 +45,19 @@ def ratio(a, b):
 def metrics(rows):
     c = Counter(r["outcome"] for r in rows)
     tp, fp, fn, tn = [c[k] for k in ("TP", "FP", "FN", "TN")]
-    result = dict(
-        tp=tp,
-        fp=fp,
-        fn=fn,
-        tn=tn,
-        total=len(rows),
-        skipped=c["NA"],
-        precision=ratio(tp, tp + fp),
-        recall=ratio(tp, tp + fn),
-        f1=ratio(2 * tp, 2 * tp + fp + fn),
-        fpr=ratio(fp, fp + tn),
-        coverage=ratio(tp + fp + fn + tn, len(rows)),
-    )
+    result = {
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "tn": tn,
+        "total": len(rows),
+        "skipped": c["NA"],
+        "precision": ratio(tp, tp + fp),
+        "recall": ratio(tp, tp + fn),
+        "f1": ratio(2 * tp, 2 * tp + fp + fn),
+        "fpr": ratio(fp, fp + tn),
+        "coverage": ratio(tp + fp + fn + tn, len(rows)),
+    }
     if tp + fn and tn + fp:
         intervals = rates(
             [
@@ -72,36 +72,34 @@ def metrics(rows):
     return result
 
 
-def run_case(case,professional=False):
+def run_case(case, professional=False):
     start = perf_counter_ns()
     result = engine.analyze(case.inputs)
-    if professional and case.target=='singles':
+    if professional and case.target == "singles":
         import logic
-        extra=logic.analyze(case.inputs)
-        result['partial']=extra['partial']
-        result['singles']=extra['matched']
+
+        extra = logic.analyze(case.inputs)
+        result["partial"] = extra["partial"]
+        result["singles"] = extra["matched"]
     elapsed = perf_counter_ns() - start
     status = "NA"
     if not result["partial"] and all(s["found"] for s in result["sides"]):
         predicted = result[case.target] > 0
-        status = ("T" if predicted == case.positive else "F") + (
-            "P" if predicted else "N"
-        )
-    return dict(
-        id=case.id,
-        language=case.language,
-        family=case.family,
-        positive=case.positive,
-        outcome=status,
-        target=case.target,
-        hits=result[case.target],
-        elapsed_ns=elapsed,
-        excluded=[s["excluded"] for s in result["sides"][:2]],
-        inputs=[
-            dict(name=name, sha256=sha256(blob).hexdigest())
-            for name, blob in case.inputs
+        status = ("T" if predicted == case.positive else "F") + ("P" if predicted else "N")
+    return {
+        "id": case.id,
+        "language": case.language,
+        "family": case.family,
+        "positive": case.positive,
+        "outcome": status,
+        "target": case.target,
+        "hits": result[case.target],
+        "elapsed_ns": elapsed,
+        "excluded": [s["excluded"] for s in result["sides"][:2]],
+        "inputs": [
+            {"name": name, "sha256": sha256(blob).hexdigest()} for name, blob in case.inputs
         ],
-    )
+    }
 
 
 def workload():
@@ -117,12 +115,12 @@ def workload():
     for name, fn in funcs.items():
         actual = fn()
         records.append(
-            dict(
-                name=name,
-                output=digest(actual),
-                mismatches=sum(x != y for x, y in zip(actual, expected)),
-                samples_ns=[],
-            )
+            {
+                "name": name,
+                "output": digest(actual),
+                "mismatches": sum(x != y for x, y in zip(actual, expected, strict=False)),
+                "samples_ns": [],
+            }
         )
     for i in range(10):
         for j in [0, 1] if i % 2 == 0 else [1, 0]:
@@ -136,46 +134,45 @@ def workload():
     for row in records:
         times = row["samples_ns"]
         row["median_ns"] = int(statistics.median(times)) if times else None
-    return dict(
-        count=len(numbers),
-        input=digest(numbers),
-        expected=digest(expected),
-        runs=records,
-    )
+    return {
+        "count": len(numbers),
+        "input": digest(numbers),
+        "expected": digest(expected),
+        "runs": records,
+    }
 
 
 def model_probe():
     import os
+
     import semantic
 
     inputs = fixtures.retrieval()
-    model = Path(
-        os.environ.get("LEXFLOW_CODE_MODEL", semantic.TOOLS / "software-model")
-    )
+    model = Path(os.environ.get("LEXFLOW_CODE_MODEL", semantic.TOOLS / "software-model"))
     try:
         result = semantic.infer(inputs, model, expanded=True)
     except (OSError, ValueError, ImportError, RuntimeError):
-        return dict(status="unavailable")
+        return {"status": "unavailable"}
     expected = {1: 2, 4: 3, 7: 1}
     found = {p["left"][1]: p for p in result["pairs"]}
     rows = [
-        dict(
-            source=n,
-            target=t,
-            actual=found[n]["right"][1] if n in found else None,
-            score=found[n]["score"] if n in found else None,
-        )
+        {
+            "source": n,
+            "target": t,
+            "actual": found[n]["right"][1] if n in found else None,
+            "score": found[n]["score"] if n in found else None,
+        }
         for n, t in expected.items()
     ]
-    return dict(
-        status="ok",
-        suite=digest([(n, sha256(blob).hexdigest()) for n, blob in inputs]),
-        model=result["model"],
-        revision=result["revision"],
-        hashes=result["hashes"],
-        rows=rows,
-        correct=sum(r["actual"] == r["target"] for r in rows),
-    )
+    return {
+        "status": "ok",
+        "suite": digest([(n, sha256(blob).hexdigest()) for n, blob in inputs]),
+        "model": result["model"],
+        "revision": result["revision"],
+        "hashes": result["hashes"],
+        "rows": rows,
+        "correct": sum(r["actual"] == r["target"] for r in rows),
+    }
 
 
 def run(professional=False):
@@ -197,58 +194,57 @@ def run(professional=False):
         Path(fixtures.__file__),
     ]
     if professional:
-        sys.path.insert(0,str(ROOT/"software_p7"))
-        files.extend([ROOT/"software_p7"/"logic.py",ROOT/"software_p0"/"flow.py"])
+        sys.path.insert(0, str(ROOT / "software_p7"))
+        files.extend([ROOT / "software_p7" / "logic.py", ROOT / "software_p0" / "flow.py"])
     hashes = {p.name: sha256(p.read_bytes()).hexdigest() for p in files}
     # Warm up parser loading outside timing. Missing grammars remain explicit abstentions.
     for case in cases:
         if case.id.endswith("-0"):
-            run_case(case,professional)
+            run_case(case, professional)
     tracemalloc.start()
     start = perf_counter_ns()
     cpu = process_time_ns()
-    rows = [run_case(case,professional) for case in cases]
+    rows = [run_case(case, professional) for case in cases]
     cpu = process_time_ns() - cpu
     wall = perf_counter_ns() - start
     peak = tracemalloc.get_traced_memory()[1]
     tracemalloc.stop()
     samples = sorted(r["elapsed_ns"] for r in rows)
-    report = dict(
-        schema="lexflow.benchmark.v1",engine="P7" if professional else "P3",
-        time=datetime.now(timezone.utc).isoformat(),
-        toolchain=dict(
-            python=platform.python_version(),
-            system=platform.system(),
-            arch=platform.machine(),
-            versions=versions,
-        ),
-        hashes=hashes,
-        suite=digest(
-            [[r[k] for k in ("id", "inputs", "positive", "target")] for r in rows]
-        ),
-        rows=rows,
-        summary=metrics(rows),
-        timing=dict(
-            wall_ns=wall,
-            cpu_ns=cpu,
-            python_peak=peak,
-            median_ns=int(statistics.median(samples)),
-            p95_ns=samples[ceil(len(samples) * 0.95) - 1],
-        ),
-        behavior=workload(),
-    )
+    report = {
+        "schema": "lexflow.benchmark.v1",
+        "engine": "P7" if professional else "P3",
+        "time": datetime.now(UTC).isoformat(),
+        "toolchain": {
+            "python": platform.python_version(),
+            "system": platform.system(),
+            "arch": platform.machine(),
+            "versions": versions,
+        },
+        "hashes": hashes,
+        "suite": digest([[r[k] for k in ("id", "inputs", "positive", "target")] for r in rows]),
+        "rows": rows,
+        "summary": metrics(rows),
+        "timing": {
+            "wall_ns": wall,
+            "cpu_ns": cpu,
+            "python_peak": peak,
+            "median_ns": int(statistics.median(samples)),
+            "p95_ns": samples[ceil(len(samples) * 0.95) - 1],
+        },
+        "behavior": workload(),
+    }
     for field in ("language", "family"):
         report[field] = {
-            v: metrics([r for r in rows if r[field] == v])
-            for v in sorted({r[field] for r in rows})
+            v: metrics([r for r in rows if r[field] == v]) for v in sorted({r[field] for r in rows})
         }
-    report["outcomes"] = digest(
-        [(r["id"], r["outcome"], r["hits"], r["excluded"]) for r in rows]
-    )
+    report["outcomes"] = digest([(r["id"], r["outcome"], r["hits"], r["excluded"]) for r in rows])
     return report
 
 
 if __name__ == "__main__":
     print(
-        json.dumps(model_probe() if "--model" in sys.argv else run("--professional" in sys.argv), allow_nan=False)
+        json.dumps(
+            model_probe() if "--model" in sys.argv else run("--professional" in sys.argv),
+            allow_nan=False,
+        )
     )

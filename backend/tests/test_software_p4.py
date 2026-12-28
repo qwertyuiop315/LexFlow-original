@@ -1,20 +1,20 @@
 import json
 import subprocess
-from app.api.software_tools import router
-from app.services.software_comparison import report_digest
-from app.services.software_p4 import topology as graph, attach
-from test_software_comparison import client_db as client_db, URL, bundle
+
+from test_software_comparison import URL, bundle
+from test_software_comparison import client_db as client_db
 from test_software_p2 import unpack, verify
 
+from app.api.software_tools import router
+from app.services.software_comparison import report_digest
+from app.services.software_p4 import attach
+from app.services.software_p4 import topology as graph
 
-def project(
-    names=("orders", "billing", "ledger"), edges=((0, 1), (1, 2), (2, 1)), prefix=""
-):
+
+def project(names=("orders", "billing", "ledger"), edges=((0, 1), (1, 2), (2, 1)), prefix=""):
     entries = {}
     for i, name in enumerate(names):
-        refs = "".join(
-            f"from {names[t]}.core import work_{t}\n" for s, t in edges if s == i
-        )
+        refs = "".join(f"from {names[t]}.core import work_{t}\n" for s, t in edges if s == i)
         entries[f"{prefix}{name}/core.py"] = (
             refs + f"def work_{i}(x):\n    n = x * {i + 2} + 7\n    return n - x * 13\n"
         ).encode()
@@ -117,9 +117,7 @@ def test_api_archive_replay(client_db, tmp_path):
     files = {"left": ("a.zip", bundle(data)), "right": ("b.zip", bundle(data))}
     old = client.post(URL, files=files).json()["report"]
     assert "architecture" not in old
-    result = client.post(
-        URL, files=files, data={"architecture": True, "case_id": 1}
-    ).json()
+    result = client.post(URL, files=files, data={"architecture": True, "case_id": 1}).json()
     report = result["report"]
     assert old["metrics"] == report["metrics"] and "refactoring" not in report
     assert report["architecture"]["similarity"] == 1
@@ -128,6 +126,7 @@ def test_api_archive_replay(client_db, tmp_path):
     assert client.get(URL + "/cases/1").json()[0]["report"] == report
     unpack(client, report, tmp_path)
     import shutil
+
     from test_software_p2 import MODELS
 
     parser = MODELS.parent / "software-parsers" / "tree_sitter_python"

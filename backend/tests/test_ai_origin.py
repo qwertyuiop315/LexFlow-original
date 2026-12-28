@@ -1,10 +1,13 @@
-from uuid import uuid4
 import hashlib
+from uuid import uuid4
+
 import pytest
 from fastapi import HTTPException
-from app.api import origin_records as records, origin_report
-from app.api.ai_origin import Start
 from pydantic import ValidationError
+
+from app.api import origin_records as records
+from app.api import origin_report
+from app.api.ai_origin import Start
 
 
 def test_only_server_owned_scores():
@@ -17,28 +20,28 @@ def test_record_read_and_tamper(tmp_path, monkeypatch):
     rid = str(uuid4())
     directory = records.runs.run_dir(rid)
     directory.mkdir(parents=True)
-    result = dict(
-        id=rid,
-        complete=True,
-        state="complete",
-        kind="image",
-        source_sha256=hashlib.sha256(b"image").hexdigest(),
-        model={"id": "verify"},
-        created="2026-12-16",
-        duration=0,
-        summary={},
-        limitations=[],
-        frames=[
-            dict(
-                time=0,
-                index=0,
-                model_scores={"general": 0.1, "community": 0.9},
-                thumbnail="data:image/jpeg;base64,...",
-                frame_sha256="a" * 64,
-                band="uncertain",
-            )
+    result = {
+        "id": rid,
+        "complete": True,
+        "state": "complete",
+        "kind": "image",
+        "source_sha256": hashlib.sha256(b"image").hexdigest(),
+        "model": {"id": "verify"},
+        "created": "2026-12-16",
+        "duration": 0,
+        "summary": {},
+        "limitations": [],
+        "frames": [
+            {
+                "time": 0,
+                "index": 0,
+                "model_scores": {"general": 0.1, "community": 0.9},
+                "thumbnail": "data:image/jpeg;base64,...",
+                "frame_sha256": "a" * 64,
+                "band": "uncertain",
+            }
         ],
-    )
+    }
     records.runs._persist_run(directory, result)
     row, _ = records.read_record(None, None, rid)
     projection = records.project(row)
@@ -57,17 +60,13 @@ def test_record_read_and_tamper(tmp_path, monkeypatch):
 def test_export_escapes_fields():
     payload = "<script>alert(1)</script>"
     html = origin_report.render(
-        dict(
-            card=dict(observation=payload),
-            metadata=[],
-            software=[["Encoder", payload]],
-            engine="test",
-            elapsed_ms=1,
-            run_id="test",
-        )
+        {
+            "card": {"observation": payload},
+            "metadata": [],
+            "software": [["Encoder", payload]],
+            "engine": "test",
+            "elapsed_ms": 1,
+            "run_id": "test",
+        }
     )
-    assert (
-        payload not in html
-        and "&lt;script&gt;" in html
-        and "default-src 'none'" in html
-    )
+    assert payload not in html and "&lt;script&gt;" in html and "default-src 'none'" in html

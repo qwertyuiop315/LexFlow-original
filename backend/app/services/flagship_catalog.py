@@ -4,7 +4,6 @@ from copy import deepcopy
 
 from .flagship_case_expansion import ADDITIONAL_AI_CASES
 
-
 AI_CASE_MAP = {
     "summary": {
         "title": "全球 AI 法律案例地图",
@@ -430,16 +429,66 @@ AI_CASE_MAP = {
         },
     ],
     "relations": [
-        {"source": "cn-bic-ai-image", "target": "us-thaler-perlmutter", "type": "contrast", "label": "人类贡献边界"},
-        {"source": "cn-bic-ai-image", "target": "cn-dreamwriter", "type": "same_issue", "label": "生成物权利"},
-        {"source": "cn-guangzhou-ultraman", "target": "us-github-copilot", "type": "same_issue", "label": "平台注意义务"},
-        {"source": "us-andersen-stability", "target": "uk-getty-stability", "type": "same_technology", "label": "扩散模型"},
-        {"source": "us-andersen-stability", "target": "us-nyt-openai", "type": "same_issue", "label": "训练数据"},
-        {"source": "us-nyt-openai", "target": "us-bartz-anthropic", "type": "same_technology", "label": "大语言模型"},
-        {"source": "us-thomson-ross", "target": "us-bartz-anthropic", "type": "contrast", "label": "合理使用要素"},
-        {"source": "de-laion", "target": "eu-ai-act-gpai", "type": "regulatory", "label": "TDM 与权利保留"},
-        {"source": "uk-getty-stability", "target": "de-laion", "type": "jurisdiction", "label": "欧洲数据规则"},
-        {"source": "us-github-copilot", "target": "eu-ai-act-gpai", "type": "regulatory", "label": "透明度义务"},
+        {
+            "source": "cn-bic-ai-image",
+            "target": "us-thaler-perlmutter",
+            "type": "contrast",
+            "label": "人类贡献边界",
+        },
+        {
+            "source": "cn-bic-ai-image",
+            "target": "cn-dreamwriter",
+            "type": "same_issue",
+            "label": "生成物权利",
+        },
+        {
+            "source": "cn-guangzhou-ultraman",
+            "target": "us-github-copilot",
+            "type": "same_issue",
+            "label": "平台注意义务",
+        },
+        {
+            "source": "us-andersen-stability",
+            "target": "uk-getty-stability",
+            "type": "same_technology",
+            "label": "扩散模型",
+        },
+        {
+            "source": "us-andersen-stability",
+            "target": "us-nyt-openai",
+            "type": "same_issue",
+            "label": "训练数据",
+        },
+        {
+            "source": "us-nyt-openai",
+            "target": "us-bartz-anthropic",
+            "type": "same_technology",
+            "label": "大语言模型",
+        },
+        {
+            "source": "us-thomson-ross",
+            "target": "us-bartz-anthropic",
+            "type": "contrast",
+            "label": "合理使用要素",
+        },
+        {
+            "source": "de-laion",
+            "target": "eu-ai-act-gpai",
+            "type": "regulatory",
+            "label": "TDM 与权利保留",
+        },
+        {
+            "source": "uk-getty-stability",
+            "target": "de-laion",
+            "type": "jurisdiction",
+            "label": "欧洲数据规则",
+        },
+        {
+            "source": "us-github-copilot",
+            "target": "eu-ai-act-gpai",
+            "type": "regulatory",
+            "label": "透明度义务",
+        },
     ],
     "updates": [
         {
@@ -571,33 +620,97 @@ def get_ai_case_map() -> dict:
     """Return an isolated catalog so request handlers cannot mutate module data."""
     from .ai_legal_workbench import catalog
     from .flagship_case_expansion import case as map_case
-    result=deepcopy(AI_CASE_MAP)
-    for item in result["cases"]:item["source_count"]=1 if item.get("source_url") else 0
-    legal=catalog()
-    by_id={item["id"]:item for item in result["cases"]}
-    reference=next(item for item in legal["cases"] if item["id"]=="cn-shanghai-ai-face-copyright")
+
+    result = deepcopy(AI_CASE_MAP)
+    for item in result["cases"]:
+        item["source_count"] = 1 if item.get("source_url") else 0
+    legal = catalog()
+    by_id = {item["id"]: item for item in result["cases"]}
+    reference = next(
+        item for item in legal["cases"] if item["id"] == "cn-shanghai-ai-face-copyright"
+    )
     if reference["id"] not in by_id:
-        addition=map_case(reference["id"],"AI 换脸短视频案",reference["title"],"中国","CN",reference["court"],
-            "310000","上海市","上海",(121.4737,31.2304),2024,"裁判已公开","decided","output-copyright","AI换脸短视频",
-            reference["holding"],reference["issues"][0],reference["sources"][0]["url"])
-        result["cases"].append(addition);by_id[addition["id"]]=addition
-        result["relations"].append({"source":"cn-bic-ai-image","target":addition["id"],"type":"same_issue","label":"生成与使用作品的权利边界"})
-    refreshed=[]
+        addition = map_case(
+            reference["id"],
+            "AI 换脸短视频案",
+            reference["title"],
+            "中国",
+            "CN",
+            reference["court"],
+            "310000",
+            "上海市",
+            "上海",
+            (121.4737, 31.2304),
+            2024,
+            "裁判已公开",
+            "decided",
+            "output-copyright",
+            "AI换脸短视频",
+            reference["holding"],
+            reference["issues"][0],
+            reference["sources"][0]["url"],
+        )
+        result["cases"].append(addition)
+        by_id[addition["id"]] = addition
+        result["relations"].append(
+            {
+                "source": "cn-bic-ai-image",
+                "target": addition["id"],
+                "type": "same_issue",
+                "label": "生成与使用作品的权利边界",
+            }
+        )
+    refreshed = []
     for reference in legal["cases"]:
-        item=by_id.get(reference["id"])
-        if not item:continue
-        item.update(title=reference["title"],holding=reference["holding"],facts=reference["facts"],analysis=reference["applicability"],
-            question="；".join(reference["issues"]),source_url=reference["sources"][0]["url"],source_count=len(reference["sources"]),
-            case_number=reference["case_number"],legal_reference_id=reference["id"],sources=reference["sources"],evidence=reference["evidence"],
-            updated_at=reference["reviewed_at"])
-        if reference["case_number"]:item["court"]=reference["court"]
-        refreshed.append({"id":"source-review-"+reference["id"],"case_id":reference["id"],"date":reference["reviewed_at"],
-            "kind":"evidence","title":reference["title"]+" · 来源与取证要点入库","detail":reference["holding"],
-            "verified":True,"source_url":reference["sources"][0]["url"]})
+        item = by_id.get(reference["id"])
+        if not item:
+            continue
+        item.update(
+            title=reference["title"],
+            holding=reference["holding"],
+            facts=reference["facts"],
+            analysis=reference["applicability"],
+            question="；".join(reference["issues"]),
+            source_url=reference["sources"][0]["url"],
+            source_count=len(reference["sources"]),
+            case_number=reference["case_number"],
+            legal_reference_id=reference["id"],
+            sources=reference["sources"],
+            evidence=reference["evidence"],
+            updated_at=reference["reviewed_at"],
+        )
+        if reference["case_number"]:
+            item["court"] = reference["court"]
+        refreshed.append(
+            {
+                "id": "source-review-" + reference["id"],
+                "case_id": reference["id"],
+                "date": reference["reviewed_at"],
+                "kind": "evidence",
+                "title": reference["title"] + " · 来源与取证要点入库",
+                "detail": reference["holding"],
+                "verified": True,
+                "source_url": reference["sources"][0]["url"],
+            }
+        )
     # Historic catalog notes are research entries, not verified procedural news.
-    result["updates"]=refreshed+[{**update,"verified":False,"kind":"analysis","source_url":by_id[update["case_id"]]["source_url"]} for update in result["updates"]]
-    result["summary"].update(case_count=len(result["cases"]),jurisdiction_count=len({(item["region"],item["admin_code"]) for item in result["cases"]}),
-        source_count=sum(item["source_count"] for item in result["cases"]),last_reviewed_at=legal["reviewed_at"])
-    for region in result["regions"]:region["count"]=sum(item["region"]==region["code"] for item in result["cases"])
-    for topic in result["topics"]:topic["count"]=sum(item["topic"]==topic["code"] for item in result["cases"])
+    result["updates"] = refreshed + [
+        {
+            **update,
+            "verified": False,
+            "kind": "analysis",
+            "source_url": by_id[update["case_id"]]["source_url"],
+        }
+        for update in result["updates"]
+    ]
+    result["summary"].update(
+        case_count=len(result["cases"]),
+        jurisdiction_count=len({(item["region"], item["admin_code"]) for item in result["cases"]}),
+        source_count=sum(item["source_count"] for item in result["cases"]),
+        last_reviewed_at=legal["reviewed_at"],
+    )
+    for region in result["regions"]:
+        region["count"] = sum(item["region"] == region["code"] for item in result["cases"])
+    for topic in result["topics"]:
+        topic["count"] = sum(item["topic"] == topic["code"] for item in result["cases"])
     return result

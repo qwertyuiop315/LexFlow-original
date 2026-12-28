@@ -17,7 +17,6 @@ from typing import Any
 from ..base import BaseSkill, SkillInputError, SkillMetadata, SkillOutputError
 from ..runtime.policy import SkillExecutionPolicy
 
-
 SUPPORT_REQUIREMENTS = {"required", "contextual", "not_required"}
 SUPPORT_SLOT_TYPES = {
     "claim_basis",
@@ -127,9 +126,13 @@ class LegalSupportPlanningSkillV1(BaseSkill[LegalSupportPlanContext, LegalSuppor
             raise SkillOutputError("unsupported support_requirement")
         if result.issue_id <= 0 or not result.reason.strip():
             raise SkillOutputError("support plan must identify its issue and reason")
-        if result.support_requirement == "required" and not any(item.required for item in result.support_slots):
+        if result.support_requirement == "required" and not any(
+            item.required for item in result.support_slots
+        ):
             raise SkillOutputError("required plan must contain a required support slot")
-        if result.support_requirement == "not_required" and any(item.required for item in result.support_slots):
+        if result.support_requirement == "not_required" and any(
+            item.required for item in result.support_slots
+        ):
             raise SkillOutputError("not_required plan cannot contain required slots")
         if len(result.support_slots) > 8:
             raise SkillOutputError("support plan exceeds eight slots")
@@ -141,9 +144,15 @@ class LegalSupportPlanningSkillV1(BaseSkill[LegalSupportPlanContext, LegalSuppor
                 raise SkillOutputError(f"unsupported support slot type: {slot.type}")
             if not slot.title.strip() or not slot.question.strip():
                 raise SkillOutputError("support slot title and question are required")
-            if not slot.evidence_requirement.strip() or not slot.burden_party.strip() or not slot.proof_standard.strip():
+            if (
+                not slot.evidence_requirement.strip()
+                or not slot.burden_party.strip()
+                or not slot.proof_standard.strip()
+            ):
                 raise SkillOutputError("support slot evidence requirement is incomplete")
-            if len(slot.suggested_terms) > 8 or any(not term.strip() or len(term) > 80 for term in slot.suggested_terms):
+            if len(slot.suggested_terms) > 8 or any(
+                not term.strip() or len(term) > 80 for term in slot.suggested_terms
+            ):
                 raise SkillOutputError("support slot suggested terms are invalid")
             seen.add(slot.slot_key)
 
@@ -168,7 +177,7 @@ class LegalSupportPlanningSkillV1(BaseSkill[LegalSupportPlanContext, LegalSuppor
 争点：{context.issue_title}
 说明：{context.issue_description}
 争点类型：{context.issue_type}
-分析目标：{context.analysis_goal or '形成可审查法律分析'}
+分析目标：{context.analysis_goal or "形成可审查法律分析"}
 请求权类型：{claims}
 
 已确认事实：
@@ -186,22 +195,30 @@ class LegalSupportPlanningSkillV1(BaseSkill[LegalSupportPlanContext, LegalSuppor
         ]
 
     @staticmethod
-    def _from_payload(payload: dict[str, Any], context: LegalSupportPlanContext) -> LegalSupportPlanResult:
+    def _from_payload(
+        payload: dict[str, Any], context: LegalSupportPlanContext
+    ) -> LegalSupportPlanResult:
         slots: list[LegalSupportSlotDecision] = []
         for item in payload.get("support_slots") or []:
-            slots.append(LegalSupportSlotDecision(
-                slot_key=str(item.get("slot_key") or "").strip(),
-                type=str(item.get("type") or "").strip(),
-                title=str(item.get("title") or "").strip(),
-                required=bool(item.get("required", False)),
-                question=str(item.get("question") or "").strip(),
-                suggested_terms=_unique_terms(item.get("suggested_terms") or []),
-                rationale=str(item.get("rationale") or "").strip(),
-                evidence_requirement=str(item.get("evidence_requirement") or "").strip(),
-                burden_party=str(item.get("burden_party") or "待律师确认").strip(),
-                proof_standard=str(item.get("proof_standard") or "高度盖然性（具体标准待律师结合程序确认）").strip(),
-                expected_evidence_terms=_unique_terms(item.get("expected_evidence_terms") or []),
-            ))
+            slots.append(
+                LegalSupportSlotDecision(
+                    slot_key=str(item.get("slot_key") or "").strip(),
+                    type=str(item.get("type") or "").strip(),
+                    title=str(item.get("title") or "").strip(),
+                    required=bool(item.get("required", False)),
+                    question=str(item.get("question") or "").strip(),
+                    suggested_terms=_unique_terms(item.get("suggested_terms") or []),
+                    rationale=str(item.get("rationale") or "").strip(),
+                    evidence_requirement=str(item.get("evidence_requirement") or "").strip(),
+                    burden_party=str(item.get("burden_party") or "待律师确认").strip(),
+                    proof_standard=str(
+                        item.get("proof_standard") or "高度盖然性（具体标准待律师结合程序确认）"
+                    ).strip(),
+                    expected_evidence_terms=_unique_terms(
+                        item.get("expected_evidence_terms") or []
+                    ),
+                )
+            )
         _attach_evidence_requirements(context, slots)
         return LegalSupportPlanResult(
             issue_id=context.issue_id,
@@ -230,14 +247,34 @@ def _support_plan_schema() -> dict[str, Any]:
                         "title": {"type": "string"},
                         "required": {"type": "boolean"},
                         "question": {"type": "string"},
-                        "suggested_terms": {"type": "array", "items": {"type": "string"}, "maxItems": 8},
+                        "suggested_terms": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                            "maxItems": 8,
+                        },
                         "rationale": {"type": "string"},
                         "evidence_requirement": {"type": "string"},
                         "burden_party": {"type": "string"},
                         "proof_standard": {"type": "string"},
-                        "expected_evidence_terms": {"type": "array", "items": {"type": "string"}, "maxItems": 8},
+                        "expected_evidence_terms": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                            "maxItems": 8,
+                        },
                     },
-                    "required": ["slot_key", "type", "title", "required", "question", "suggested_terms", "rationale", "evidence_requirement", "burden_party", "proof_standard", "expected_evidence_terms"],
+                    "required": [
+                        "slot_key",
+                        "type",
+                        "title",
+                        "required",
+                        "question",
+                        "suggested_terms",
+                        "rationale",
+                        "evidence_requirement",
+                        "burden_party",
+                        "proof_standard",
+                        "expected_evidence_terms",
+                    ],
                 },
             },
             "reason": {"type": "string"},
@@ -249,82 +286,116 @@ def _support_plan_schema() -> dict[str, Any]:
 def _deterministic_plan(context: LegalSupportPlanContext) -> LegalSupportPlanResult:
     """Conservative non-AI plan used only when no LLM provider is supplied."""
 
-    text = " ".join([
-        context.issue_title,
-        context.issue_description,
-        context.issue_type,
-        *context.elements,
-        *context.burden_of_proof,
-    ])
+    text = " ".join(
+        [
+            context.issue_title,
+            context.issue_description,
+            context.issue_type,
+            *context.elements,
+            *context.burden_of_proof,
+        ]
+    )
     factual_only = any(token in context.issue_type for token in ("事实", "证据")) and not any(
-        token in text for token in ("法律关系", "责任", "请求", "效力", "解除", "赔偿", "违约", "时效", "程序")
+        token in text
+        for token in ("法律关系", "责任", "请求", "效力", "解除", "赔偿", "违约", "时效", "程序")
     )
     if factual_only:
         result = LegalSupportPlanResult(
             issue_id=context.issue_id,
             support_requirement="contextual",
-            support_slots=[LegalSupportSlotDecision(
-                slot_key="burden_of_proof",
-                type="burden_of_proof",
-                title="举证与证明规则",
-                required=False,
-                question=f"围绕“{context.issue_title}”的举证责任和证明标准如何分配？",
-                suggested_terms=[context.issue_title, "举证责任", "证明标准"],
-                rationale="该争点主要依赖事实证据，规范用于提供证明框架。",
-            )],
+            support_slots=[
+                LegalSupportSlotDecision(
+                    slot_key="burden_of_proof",
+                    type="burden_of_proof",
+                    title="举证与证明规则",
+                    required=False,
+                    question=f"围绕“{context.issue_title}”的举证责任和证明标准如何分配？",
+                    suggested_terms=[context.issue_title, "举证责任", "证明标准"],
+                    rationale="该争点主要依赖事实证据，规范用于提供证明框架。",
+                )
+            ],
             reason="该争点主要依赖事实与证据判断，法律规则仅提供证明框架。",
         )
         _attach_evidence_requirements(context, result.support_slots)
         return result
 
-    slots = [LegalSupportSlotDecision(
-        slot_key="claim_basis",
-        type="claim_basis",
-        title="请求权或法律关系基础",
-        required=True,
-        question=f"处理“{context.issue_title}”所依据的请求权或法律关系规范是什么？",
-        suggested_terms=_unique_terms([context.issue_title, context.case_type, *context.claim_types]),
-        rationale="先确定法律关系与请求权基础，避免直接跳到责任结论。",
-    )]
-    slots.append(LegalSupportSlotDecision(
-        slot_key="elements",
-        type="element",
-        title="构成要件",
-        required=True,
-        question=f"“{context.issue_title}”成立需要满足哪些构成要件？",
-        suggested_terms=_unique_terms([context.issue_title, "构成要件", *context.elements]),
-        rationale="争点结论需要逐项对应规范构成要件。",
-    ))
+    slots = [
+        LegalSupportSlotDecision(
+            slot_key="claim_basis",
+            type="claim_basis",
+            title="请求权或法律关系基础",
+            required=True,
+            question=f"处理“{context.issue_title}”所依据的请求权或法律关系规范是什么？",
+            suggested_terms=_unique_terms(
+                [context.issue_title, context.case_type, *context.claim_types]
+            ),
+            rationale="先确定法律关系与请求权基础，避免直接跳到责任结论。",
+        )
+    ]
+    slots.append(
+        LegalSupportSlotDecision(
+            slot_key="elements",
+            type="element",
+            title="构成要件",
+            required=True,
+            question=f"“{context.issue_title}”成立需要满足哪些构成要件？",
+            suggested_terms=_unique_terms([context.issue_title, "构成要件", *context.elements]),
+            rationale="争点结论需要逐项对应规范构成要件。",
+        )
+    )
     if any(token in text for token in ("解除", "通知", "程序", "仲裁", "诉讼")):
-        slots.append(LegalSupportSlotDecision(
-            slot_key="procedure",
-            type="procedure",
-            title="程序与通知要求",
-            required=True,
-            question=f"围绕“{context.issue_title}”需要履行哪些程序或通知义务？",
-            suggested_terms=_unique_terms([context.issue_title, "程序", "通知义务"]),
-            rationale="实体条件满足不当然代表程序合法。",
-        ))
-    if any(token in text for token in ("赔偿", "补偿", "金额", "费用", "返修", "工资", "违约金", "损失", "价款", "工程款", "尾款")):
-        slots.append(LegalSupportSlotDecision(
-            slot_key="remedy_calculation",
-            type="calculation",
-            title="责任方式与计算规则",
-            required=True,
-            question=f"“{context.issue_title}”对应的责任方式和金额计算标准是什么？",
-            suggested_terms=_unique_terms([context.issue_title, "责任方式", "计算标准"]),
-            rationale="责任成立后仍需独立核验责任方式和金额算法。",
-        ))
+        slots.append(
+            LegalSupportSlotDecision(
+                slot_key="procedure",
+                type="procedure",
+                title="程序与通知要求",
+                required=True,
+                question=f"围绕“{context.issue_title}”需要履行哪些程序或通知义务？",
+                suggested_terms=_unique_terms([context.issue_title, "程序", "通知义务"]),
+                rationale="实体条件满足不当然代表程序合法。",
+            )
+        )
+    if any(
+        token in text
+        for token in (
+            "赔偿",
+            "补偿",
+            "金额",
+            "费用",
+            "返修",
+            "工资",
+            "违约金",
+            "损失",
+            "价款",
+            "工程款",
+            "尾款",
+        )
+    ):
+        slots.append(
+            LegalSupportSlotDecision(
+                slot_key="remedy_calculation",
+                type="calculation",
+                title="责任方式与计算规则",
+                required=True,
+                question=f"“{context.issue_title}”对应的责任方式和金额计算标准是什么？",
+                suggested_terms=_unique_terms([context.issue_title, "责任方式", "计算标准"]),
+                rationale="责任成立后仍需独立核验责任方式和金额算法。",
+            )
+        )
     if context.burden_of_proof:
-        slots.append(LegalSupportSlotDecision(
-            slot_key="burden_of_proof",
-            type="burden_of_proof",
-            title="举证责任",
-            required=False,
-            question=f"“{context.issue_title}”各要件由谁承担举证责任？",
-            suggested_terms=_unique_terms([context.issue_title, "举证责任", *context.burden_of_proof]),
-            rationale="举证责任影响现有事实和证据的评价。",
-        ))
+        slots.append(
+            LegalSupportSlotDecision(
+                slot_key="burden_of_proof",
+                type="burden_of_proof",
+                title="举证责任",
+                required=False,
+                question=f"“{context.issue_title}”各要件由谁承担举证责任？",
+                suggested_terms=_unique_terms(
+                    [context.issue_title, "举证责任", *context.burden_of_proof]
+                ),
+                rationale="举证责任影响现有事实和证据的评价。",
+            )
+        )
     _attach_evidence_requirements(context, slots)
     return LegalSupportPlanResult(
         issue_id=context.issue_id,
@@ -353,13 +424,15 @@ def _attach_evidence_requirements(
     burden allocation is legally final.
     """
 
-    text = " ".join((
-        context.case_type,
-        context.issue_title,
-        context.issue_description,
-        context.analysis_goal,
-        *context.confirmed_facts,
-    ))
+    text = " ".join(
+        (
+            context.case_type,
+            context.issue_title,
+            context.issue_description,
+            context.analysis_goal,
+            *context.confirmed_facts,
+        )
+    )
     for slot in slots:
         defaults = _evidence_defaults(slot.type, text)
         slot.evidence_requirement = slot.evidence_requirement or defaults[0]
@@ -378,7 +451,12 @@ def _evidence_defaults(slot_type: str, text: str) -> tuple[str, str, str, list[s
             terms.extend(["工会程序材料", "规章制度公示记录"])
         if any(token in text for token in ("绩效", "不能胜任", "考核")):
             terms.extend(["绩效考核记录", "培训或调岗记录"])
-        return "证明通知、送达及法定或约定程序已经履行", "主张程序合法的一方", common_standard, terms
+        return (
+            "证明通知、送达及法定或约定程序已经履行",
+            "主张程序合法的一方",
+            common_standard,
+            terms,
+        )
     if slot_type == "calculation":
         terms = ["付款凭证", "计算明细", "损失凭证"]
         if "工程" in text:
@@ -392,7 +470,12 @@ def _evidence_defaults(slot_type: str, text: str) -> tuple[str, str, str, list[s
         terms = ["证据目录", "原始载体", "取得方式说明"]
         if "工程" in text:
             terms.extend(["监理签章工程量确认单", "验收记录"])
-        return "明确各待证事实的举证主体及现有材料状态", "按具体待证事实分别确认", common_standard, terms
+        return (
+            "明确各待证事实的举证主体及现有材料状态",
+            "按具体待证事实分别确认",
+            common_standard,
+            terms,
+        )
     if slot_type == "claim_basis":
         terms = ["合同或法律关系凭证", "主体身份材料"]
         if "劳动" in text:
@@ -401,9 +484,19 @@ def _evidence_defaults(slot_type: str, text: str) -> tuple[str, str, str, list[s
             terms = ["施工合同", "招投标及主体资质材料", "工程范围文件"]
         return "证明请求权基础所依赖的法律关系和主体资格", "提出请求的一方", common_standard, terms
     if slot_type == "exception_defense":
-        return "证明例外、免责或抗辩事实", "提出例外或抗辩的一方", common_standard, ["抗辩事实材料", "免责事由记录"]
+        return (
+            "证明例外、免责或抗辩事实",
+            "提出例外或抗辩的一方",
+            common_standard,
+            ["抗辩事实材料", "免责事由记录"],
+        )
     if slot_type == "remedy":
-        return "证明责任方式和救济条件已经满足", "提出救济请求的一方", common_standard, ["请求及通知记录", "损失或履行状态材料"]
+        return (
+            "证明责任方式和救济条件已经满足",
+            "提出救济请求的一方",
+            common_standard,
+            ["请求及通知记录", "损失或履行状态材料"],
+        )
     terms = ["构成要件事实的直接材料", "相关沟通及履行记录"]
     if "解除" in text:
         terms.extend(["解除事由材料", "书面解除通知", "送达记录"])

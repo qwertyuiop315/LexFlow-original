@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from .schemas import LegalIntelligenceValidationReport
 
-
 CORE_METRICS = (
     "aggregate:claim_precision",
     "aggregate:claim_recall",
@@ -35,13 +34,15 @@ def render_markdown(report: LegalIntelligenceValidationReport) -> str:
         lines.append(
             f"| {metric.name} | {metric.status} | {value} | {metric.execution_basis or '-'} | {metric.note or '-'} |"
         )
-    lines.extend([
-        "",
-        "## Methodology And Safety Guardrails",
-        "",
-        "| Metric | Status | Value | Basis | Note |",
-        "|---|---|---:|---|---|",
-    ])
+    lines.extend(
+        [
+            "",
+            "## Methodology And Safety Guardrails",
+            "",
+            "| Metric | Status | Value | Basis | Note |",
+            "|---|---|---:|---|---|",
+        ]
+    )
     for metric in report.aggregate_metrics:
         if metric.name in CORE_METRICS:
             continue
@@ -50,13 +51,15 @@ def render_markdown(report: LegalIntelligenceValidationReport) -> str:
             f"| {metric.name} | {metric.status} | {value} | {metric.execution_basis or '-'} | {metric.note or '-'} |"
         )
     for case in report.cases:
-        lines.extend([
-            "",
-            f"## Case: `{case.case_key}`",
-            "",
-            "| Skill | Status | Basis | Traceable | Review | Metrics |",
-            "|---|---|---|---:|---:|---|",
-        ])
+        lines.extend(
+            [
+                "",
+                f"## Case: `{case.case_key}`",
+                "",
+                "| Skill | Status | Basis | Traceable | Review | Metrics |",
+                "|---|---|---|---:|---:|---|",
+            ]
+        )
         for skill in case.skills:
             metric_text = "; ".join(
                 f"{metric.name}={'not measured' if metric.value is None else f'{metric.value * 100:.1f}%'}"
@@ -82,17 +85,19 @@ def render_markdown(report: LegalIntelligenceValidationReport) -> str:
         else:
             lines.append("- No metric below the 80% regression-review threshold.")
         efficiency = case.efficiency
-        lines.extend([
-            "",
-            "### Workflow Efficiency Simulation",
-            "",
-            f"- Manual baseline operations: `{efficiency.baseline_manual_operations}`",
-            f"- Assisted review decisions: `{efficiency.assisted_review_decisions}`",
-            f"- Automatically organized items: `{efficiency.automatically_organized_items}`",
-            f"- Manual intervention ratio: `{efficiency.manual_intervention_ratio * 100:.1f}%`",
-            f"- Workflow blockers: `{efficiency.workflow_blocker_count}`",
-            f"- Note: {efficiency.note}",
-        ])
+        lines.extend(
+            [
+                "",
+                "### Workflow Efficiency Simulation",
+                "",
+                f"- Manual baseline operations: `{efficiency.baseline_manual_operations}`",
+                f"- Assisted review decisions: `{efficiency.assisted_review_decisions}`",
+                f"- Automatically organized items: `{efficiency.automatically_organized_items}`",
+                f"- Manual intervention ratio: `{efficiency.manual_intervention_ratio * 100:.1f}%`",
+                f"- Workflow blockers: `{efficiency.workflow_blocker_count}`",
+                f"- Note: {efficiency.note}",
+            ]
+        )
     lines.extend(["", "## Limitations", ""])
     lines.extend(f"- {item}" for item in report.limitations)
     lines.append("")

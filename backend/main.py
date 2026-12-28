@@ -8,11 +8,13 @@ existing Render deployment.
 
 from __future__ import annotations
 
-from contextlib import asynccontextmanager
-from collections.abc import AsyncIterator
 import os
-from pathlib import Path
 import shutil
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI
 
 
 def configure_vercel_preview_database() -> None:
@@ -37,9 +39,8 @@ def configure_vercel_preview_database() -> None:
 
 configure_vercel_preview_database()
 
-from fastapi import FastAPI
-
-from app.main import app as core_app
+# app 在导入时就会读取 DATABASE_URL，所以必须先完成上面的设置再导入。
+from app.main import app as core_app  # noqa: E402
 
 
 def create_vercel_app(application: FastAPI) -> FastAPI:

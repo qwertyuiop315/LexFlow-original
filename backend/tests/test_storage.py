@@ -9,11 +9,15 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from starlette.datastructures import Headers
 
+from app.api.documents import delete_document
 from app.database import Base
-from app import main as main_module
-from app.main import delete_document, document_storage, persist_prepared_document, serialize_document
-from app.models import Case, Document
+from app.models import Case, Document, WorkflowEvent
+from app.presenters import serialize_document
+from app.services import document_intake
+from app.services import documents as document_service
 from app.services.document_files import PreparedUpload, calculate_checksum, prepare_upload
+from app.services.document_intake import persist_prepared_document
+from app.services.documents import document_storage
 from app.services.storage import (
     LocalStorageService,
     S3CompatibleStorageService,
@@ -24,7 +28,9 @@ from app.services.storage import (
 )
 
 
-def make_prepared(content: bytes = b"example legal text", filename: str = "case.txt") -> PreparedUpload:
+def make_prepared(
+    content: bytes = b"example legal text", filename: str = "case.txt"
+) -> PreparedUpload:
     stream = io.BytesIO(content)
     return PreparedUpload(
         original_filename=filename,
@@ -118,6 +124,39 @@ def test_object_upload_failure_keeps_error_document(db_session, tmp_path: Path):
     assert document.storage_key is None
 
 
+@pytest.mark.parametrize("provider", ["s3", "local"])
+def test_upload_explains_that_storage_is_not_configured(
+    provider: str, db_session, tmp_path: Path, monkeypatch
+):
+    db, case = db_session
+    blocked = tmp_path / "blocked"
+    blocked.write_text("这里是文件，建不了存储目录")
+    monkeypatch.setenv("STORAGE_PROVIDER", provider)
+    monkeypatch.delenv("S3_BUCKET_NAME", raising=False)
+    monkeypatch.setenv("UPLOAD_DIR", str(blocked / "uploads"))
+    prepared = make_prepared()
+
+    with pytest.raises(HTTPException) as refused:
+        persist_prepared_document(db, case.id, prepared)
+
+    assert refused.value.status_code == 503
+    assert "存储还没有配置好" in refused.value.detail
+    assert prepared.stream.closed
+    assert db.query(Document).count() == 0
+
+
+def test_unwritable_storage_folder_keeps_a_record_to_retry(db_session, tmp_path: Path):
+    db, case = db_session
+    storage = LocalStorageService(tmp_path / "objects")
+    (storage.root / "cases").write_text("这里是文件，建不了子目录")
+
+    with pytest.raises(HTTPException) as failed:
+        persist_prepared_document(db, case.id, make_prepared(), storage)
+
+    assert failed.value.status_code == 502
+    assert db.query(Document).one().processing_status == "upload_failed"
+
+
 def test_partial_upload_failure_compensates_object(db_session, tmp_path: Path):
     class PartiallyFailingStorage(LocalStorageService):
         provider_name = "local"
@@ -135,7 +174,9 @@ def test_partial_upload_failure_compensates_object(db_session, tmp_path: Path):
     assert not any(path.is_file() for path in root.rglob("*"))
 
 
-def test_database_state_failure_compensates_uploaded_object(db_session, tmp_path: Path, monkeypatch):
+def test_database_state_failure_compensates_uploaded_object(
+    db_session, tmp_path: Path, monkeypatch
+):
     db, case = db_session
     root = tmp_path / "objects"
     storage = LocalStorageService(root)
@@ -157,7 +198,7 @@ def test_database_state_failure_compensates_uploaded_object(db_session, tmp_path
     assert db.query(Document).filter(Document.case_id == case.id).count() == 0
     db.refresh(case)
     assert case.material_version == 0
-    assert db.query(main_module.models.WorkflowEvent).filter_by(case_id=case.id).count() == 0
+    assert db.query(WorkflowEvent).filter_by(case_id=case.id).count() == 0
 
 
 def test_parse_failure_keeps_original_object(db_session, tmp_path: Path, monkeypatch):
@@ -167,32 +208,92 @@ def test_parse_failure_keeps_original_object(db_session, tmp_path: Path, monkeyp
     def fail_parse(_path):
         raise ValueError("simulated parse failure")
 
-    monkeypatch.setattr(main_module, "parse_document", fail_parse)
+    monkeypatch.setattr(document_intake, "parse_document", fail_parse)
     document = persist_prepared_document(db, case.id, make_prepared(), storage)
     assert document.processing_status == "parse_failed"
     assert document.storage_key
     assert storage.exists(document.storage_key)
 
 
-def test_delete_failure_keeps_database_record(db_session, tmp_path: Path, monkeypatch):
-    class FailingDeleteStorage(LocalStorageService):
-        provider_name = "local"
+class UndeletableStorage(LocalStorageService):
+    def delete(self, key):
+        raise StorageError("simulated delete failure")
 
-        def delete(self, key):
-            raise StorageError("simulated delete failure")
 
+def use_storage(monkeypatch: pytest.MonkeyPatch, storage: LocalStorageService) -> None:
+    monkeypatch.setattr(document_service, "get_storage_service", lambda provider=None: storage)
+
+
+def event_types(db, case_id: int) -> list[str]:
+    events = db.query(WorkflowEvent).filter_by(case_id=case_id).order_by(WorkflowEvent.id)
+    return [event.event_type for event in events]
+
+
+def test_original_file_survives_when_recording_the_deletion_fails(
+    db_session, tmp_path: Path, monkeypatch
+):
+    db, case = db_session
+    storage = LocalStorageService(tmp_path / "objects")
+    document = persist_prepared_document(db, case.id, make_prepared(), storage)
+    use_storage(monkeypatch, storage)
+
+    def fail_trace(*_args, **_kwargs):
+        raise RuntimeError("simulated trace failure")
+
+    monkeypatch.setattr(document_service, "record_human_trace", fail_trace)
+    with pytest.raises(RuntimeError, match="simulated trace failure"):
+        delete_document(case.id, document.id, db)
+
+    assert db.query(Document).filter_by(id=document.id).one_or_none() is not None
+    assert storage.exists(document.storage_key)
+
+
+def test_failed_file_delete_is_recorded_and_retried_by_the_next_delete(
+    db_session, tmp_path: Path, monkeypatch
+):
     db, case = db_session
     root = tmp_path / "objects"
     storage = LocalStorageService(root)
-    document = persist_prepared_document(db, case.id, make_prepared(), storage)
-    failing_storage = FailingDeleteStorage(root)
-    monkeypatch.setattr(main_module, "get_storage_service", lambda provider=None: failing_storage)
+    first = persist_prepared_document(db, case.id, make_prepared(b"first"), storage)
+    second = persist_prepared_document(db, case.id, make_prepared(b"second"), storage)
+    first_key, second_key = first.storage_key, second.storage_key
 
-    with pytest.raises(HTTPException) as exc:
-        delete_document(case.id, document.id, db)
-    assert exc.value.status_code == 503
-    assert db.query(Document).filter(Document.id == document.id).one_or_none() is not None
-    assert storage.exists(document.storage_key)
+    use_storage(monkeypatch, UndeletableStorage(root))
+    assert delete_document(case.id, first.id, db) == {"ok": True}
+    assert [item.id for item in db.query(Document)] == [second.id]
+    assert storage.exists(first_key)
+    assert event_types(db, case.id)[-2:] == ["document_deleted", "document_file_delete_failed"]
+
+    use_storage(monkeypatch, storage)
+    delete_document(case.id, second.id, db)
+    assert not storage.exists(first_key)
+    assert not storage.exists(second_key)
+
+
+def test_retry_keeps_a_file_that_was_uploaded_again(db_session, tmp_path: Path, monkeypatch):
+    db, case = db_session
+    root = tmp_path / "objects"
+    storage = LocalStorageService(root)
+    original = persist_prepared_document(db, case.id, make_prepared(b"same"), storage)
+    original_key = original.storage_key
+    use_storage(monkeypatch, UndeletableStorage(root))
+    delete_document(case.id, original.id, db)
+
+    # SQLite 会重用编号，再传同一份文件就回到同一个存储位置。
+    uploaded_again = persist_prepared_document(db, case.id, make_prepared(b"same"), storage)
+    assert uploaded_again.storage_key == original_key
+    other = persist_prepared_document(db, case.id, make_prepared(b"other"), storage)
+    use_storage(monkeypatch, storage)
+    delete_document(case.id, other.id, db)
+
+    assert storage.exists(uploaded_again.storage_key)
+
+
+def test_local_delete_failure_is_reported_as_storage_error(tmp_path: Path):
+    storage = LocalStorageService(tmp_path / "objects")
+    (storage.root / "cases/1/occupied").mkdir(parents=True)
+    with pytest.raises(StorageError):
+        storage.delete("cases/1/occupied")
 
 
 def test_legacy_local_document_remains_readable_without_fake_download(db_session):
@@ -225,7 +326,10 @@ def test_s3_presigned_url_uses_private_get_object():
             return "https://storage.example/signed"
 
     storage = S3CompatibleStorageService(bucket_name="private-bucket", client=FakeS3Client())
-    assert storage.create_presigned_download_url("cases/1/file.txt") == "https://storage.example/signed"
+    assert (
+        storage.create_presigned_download_url("cases/1/file.txt")
+        == "https://storage.example/signed"
+    )
 
 
 def test_s3_operations_use_configured_private_bucket():

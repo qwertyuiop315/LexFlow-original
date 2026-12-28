@@ -1,10 +1,10 @@
 """Source-range comparison with explicit exclusions and original evidence hashes."""
 
+import json
+import re
 from bisect import bisect_left
 from collections import Counter, defaultdict
 from hashlib import sha256
-import re
-import json
 
 WINDOW = 24
 INDEX_LIMIT = 60000
@@ -42,10 +42,7 @@ def constant(node, language, depth=0):
         return int(node.text, 0)
     if node.type == "parenthesized_expression" and node.named_child_count == 1:
         return constant(node.named_children[0], language, depth + 1)
-    if (
-        node.type not in ("binary_expression", "binary_operator")
-        or node.child_count != 3
-    ):
+    if node.type not in ("binary_expression", "binary_operator") or node.child_count != 3:
         return None
     a, op, b = node.children
     x, y = constant(a, language, depth + 1), constant(b, language, depth + 1)
@@ -78,12 +75,10 @@ def tokens(body, params, language, counts, lines, version):
             if (
                 node.type in ("while_statement", "for_statement", "do_statement")
                 and node.end_byte - node.start_byte <= 16384
+                and re.search(rb"\bswitch\s*\(", node.text)
+                and node.text.count(b"case ") >= 3
             ):
-                if (
-                    re.search(rb"\bswitch\s*\(", node.text)
-                    and node.text.count(b"case ") >= 3
-                ):
-                    counts["dispatch"] += 1
+                counts["dispatch"] += 1
             if language in (
                 "Java",
                 "JavaScript",
@@ -107,11 +102,7 @@ def tokens(body, params, language, counts, lines, version):
             value = str(folded).encode()
         elif node.type in STRINGS:
             value = b"string:" + sha256(node.text).digest()
-        elif (
-            version != "ranges-v1"
-            and language == "Java"
-            and node.type == "type_identifier"
-        ):
+        elif version != "ranges-v1" and language == "Java" and node.type == "type_identifier":
             value = b"type:" + types.setdefault(node.text, str(len(types))).encode()
         elif node.type.endswith("identifier"):
             if DISGUISED.fullmatch(node.text):
@@ -231,32 +222,32 @@ def compare(indexes, partial):
         else:
             runs.append([group, start, start + WINDOW])
     pairs = []
-    for (first, second, delta), start, end in sorted(
-        runs, key=lambda run: run[1] - run[2]
-    )[:PREVIEW_LIMIT]:
+    for (first, second, delta), start, end in sorted(runs, key=lambda run: run[1] - run[2])[
+        :PREVIEW_LIMIT
+    ]:
         path_a, stream_a, encoded = left.streams[first]
         path_b, stream_b, _ = right.streams[second]
         pairs.append(
-            dict(
-                left=[path_a, stream_a[start][1]],
-                right=[path_b, stream_b[start + delta][1]],
-                ends=[stream_a[end - 1][2], stream_b[end + delta - 1][2]],
-                tokens=end - start,
-                fingerprint=sha256(b"".join(encoded[start:end])).hexdigest(),
-                kind="表达复核",
-            )
+            {
+                "left": [path_a, stream_a[start][1]],
+                "right": [path_b, stream_b[start + delta][1]],
+                "ends": [stream_a[end - 1][2], stream_b[end + delta - 1][2]],
+                "tokens": end - start,
+                "fingerprint": sha256(b"".join(encoded[start:end])).hexdigest(),
+                "kind": "表达复核",
+            }
         )
     incomplete = partial or any(
         item.counts["omitted"] or not item.counts["indexed"] for item in indexes
     )
-    return dict(
-        version=left.version,
-        window=WINDOW,
-        shared=len(shared),
-        filters=dict(counts),
-        sides=[dict(item.counts) for item in indexes],
-        partial=incomplete,
-        baseline=bool(len(indexes) == 3),
-        total=len(runs),
-        pairs=pairs,
-    )
+    return {
+        "version": left.version,
+        "window": WINDOW,
+        "shared": len(shared),
+        "filters": dict(counts),
+        "sides": [dict(item.counts) for item in indexes],
+        "partial": incomplete,
+        "baseline": bool(len(indexes) == 3),
+        "total": len(runs),
+        "pairs": pairs,
+    }

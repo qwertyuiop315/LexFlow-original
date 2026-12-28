@@ -9,13 +9,14 @@ from pathlib import Path
 import pytest
 from sqlalchemy import create_engine
 
-
 BACKEND_DIR = Path(__file__).resolve().parents[1]
-HEAD_REVISION = "0017_evidence_artifacts"
+HEAD_REVISION = "0019_pocket_files"
 
 
 def test_head_revision_fits_widened_alembic_version_column() -> None:
     assert len(HEAD_REVISION) <= 64
+
+
 REASONING_TABLES = {
     "legal_reasoning_snapshots",
     "reasoning_claims",
@@ -59,9 +60,28 @@ def test_fresh_sqlite_upgrade_head(tmp_path: Path) -> None:
     run_alembic(database_path, "upgrade", "head")
 
     with sqlite3.connect(database_path) as connection:
-        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        assert {"cases", "documents", "case_facts", "case_issues", "ai_outputs", "fact_sources", "redaction_records", "redaction_items", "evidence_artifacts"} <= tables
-        assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == HEAD_REVISION
+        tables = {
+            row[0]
+            for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
+        assert {
+            "cases",
+            "documents",
+            "case_facts",
+            "case_issues",
+            "ai_outputs",
+            "fact_sources",
+            "redaction_records",
+            "redaction_items",
+            "evidence_artifacts",
+            "pocket_handoffs",
+            "pocket_advice",
+            "pocket_files",
+        } <= tables
+        assert (
+            connection.execute("SELECT version_num FROM alembic_version").fetchone()[0]
+            == HEAD_REVISION
+        )
         assert {
             "original_filename",
             "mime_type",
@@ -73,15 +93,19 @@ def test_fresh_sqlite_upgrade_head(tmp_path: Path) -> None:
             "extraction_error",
             "updated_at",
         } <= columns(connection, "documents")
-        assert {"ix_documents_case_id", "ix_documents_checksum", "ix_documents_processing_status"} <= indexes(
-            connection, "documents"
-        )
+        assert {
+            "ix_documents_case_id",
+            "ix_documents_checksum",
+            "ix_documents_processing_status",
+        } <= indexes(connection, "documents")
         assert {"ix_fact_sources_fact_id", "ix_fact_sources_document_id"} <= indexes(
             connection, "fact_sources"
         )
-        assert {"ix_redaction_records_case_id", "ix_redaction_records_document_id", "ix_redaction_records_source_checksum"} <= indexes(
-            connection, "redaction_records"
-        )
+        assert {
+            "ix_redaction_records_case_id",
+            "ix_redaction_records_document_id",
+            "ix_redaction_records_source_checksum",
+        } <= indexes(connection, "redaction_records")
         assert {"ix_redaction_items_redaction_id"} <= indexes(connection, "redaction_items")
         assert {
             "detection_mode",
@@ -107,7 +131,9 @@ def test_fresh_sqlite_upgrade_head(tmp_path: Path) -> None:
         assert "analysis_version" in columns(connection, "cases")
         assert {"deleted_at", "deleted_from_status"} <= columns(connection, "cases")
         assert {"claims", "defenses", "procedural_posture"} <= columns(connection, "cases")
-        assert {"issue_type", "elements_json", "burden_of_proof_json"} <= columns(connection, "case_issues")
+        assert {"issue_type", "elements_json", "burden_of_proof_json"} <= columns(
+            connection, "case_issues"
+        )
         assert "ix_cases_deleted_at" in indexes(connection, "cases")
         assert "analysis_version" in columns(connection, "ai_outputs")
         assert {"report_version", "report_digest"} <= columns(connection, "cases")
@@ -171,7 +197,7 @@ def test_fresh_sqlite_upgrade_head(tmp_path: Path) -> None:
             "ix_issue_case_citations_case_issue",
             "ix_issue_case_citations_query_selection",
         } <= indexes(connection, "issue_case_citations")
-        assert REASONING_TABLES <= tables
+        assert tables >= REASONING_TABLES
         assert {
             "case_id",
             "work_unit_id",
@@ -244,14 +270,23 @@ def test_sqlite_0008_upgrade_and_0009_downgrade(tmp_path: Path) -> None:
     }
     run_alembic(database_path, "upgrade", "0007_redaction_metadata")
     with sqlite3.connect(database_path) as connection:
-        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        tables = {
+            row[0]
+            for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
         assert research_tables.isdisjoint(tables)
 
     run_alembic(database_path, "upgrade", "0008_legal_research")
     with sqlite3.connect(database_path) as connection:
-        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        tables = {
+            row[0]
+            for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
         assert research_tables <= tables
-        assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0008_legal_research"
+        assert (
+            connection.execute("SELECT version_num FROM alembic_version").fetchone()[0]
+            == "0008_legal_research"
+        )
         assert "necessary_amounts_json" in columns(connection, "legal_search_queries")
         assert {
             "ix_legal_research_runs_case_status",
@@ -280,7 +315,9 @@ def test_sqlite_0008_upgrade_and_0009_downgrade(tmp_path: Path) -> None:
         assert "ck_legal_search_queries_revision_positive" in table_sql
         assert "ck_legal_source_records_content_hash_nonempty" in table_sql
         assert "ck_issue_legal_citations_selection_status" in table_sql
-        issue_foreign_keys = connection.execute("PRAGMA foreign_key_list(issue_legal_citations)").fetchall()
+        issue_foreign_keys = connection.execute(
+            "PRAGMA foreign_key_list(issue_legal_citations)"
+        ).fetchall()
         assert {row[2]: row[6] for row in issue_foreign_keys} == {
             "legal_source_records": "CASCADE",
             "legal_search_queries": "CASCADE",
@@ -296,24 +333,84 @@ def test_sqlite_0008_upgrade_and_0009_downgrade(tmp_path: Path) -> None:
             "judicial_case_records",
             "issue_case_citations",
         }
-        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        tables = {
+            row[0]
+            for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
         assert retrieval_tables <= tables
-        assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0009_case_retrieval"
+        assert (
+            connection.execute("SELECT version_num FROM alembic_version").fetchone()[0]
+            == "0009_case_retrieval"
+        )
         assert {
-            "id", "case_id", "work_unit_id", "generation_version", "published_version", "status", "phase",
-            "material_version", "fact_version", "issue_version", "redaction_digest", "redaction_references_json",
-            "legal_research_run_id", "legal_research_published_version", "legal_research_digest", "input_hash",
-            "query_set_digest", "retrieval_digest", "stale_reason", "error_code", "error_message", "created_at",
-            "updated_at", "published_at",
+            "id",
+            "case_id",
+            "work_unit_id",
+            "generation_version",
+            "published_version",
+            "status",
+            "phase",
+            "material_version",
+            "fact_version",
+            "issue_version",
+            "redaction_digest",
+            "redaction_references_json",
+            "legal_research_run_id",
+            "legal_research_published_version",
+            "legal_research_digest",
+            "input_hash",
+            "query_set_digest",
+            "retrieval_digest",
+            "stale_reason",
+            "error_code",
+            "error_message",
+            "created_at",
+            "updated_at",
+            "published_at",
         } <= columns(connection, "case_retrieval_runs")
         assert {
-            "jurisdiction", "case_type", "cause_of_action", "abstract_facts_json", "legal_relationships_json",
-            "procedural_posture", "court_levels_json", "date_range_json", "legal_anchor_citation_ids_json",
-            "base_terms_json", "ai_suggested_terms_json", "confirmed_terms_json", "query_hash", "status",
-            "result_status", "result_count", "no_results_confirmed_at",
+            "jurisdiction",
+            "case_type",
+            "cause_of_action",
+            "abstract_facts_json",
+            "legal_relationships_json",
+            "procedural_posture",
+            "court_levels_json",
+            "date_range_json",
+            "legal_anchor_citation_ids_json",
+            "base_terms_json",
+            "ai_suggested_terms_json",
+            "confirmed_terms_json",
+            "query_hash",
+            "status",
+            "result_status",
+            "result_count",
+            "no_results_confirmed_at",
         } <= columns(connection, "case_search_queries")
-        assert {"provider", "provider_record_id", "case_name", "case_number", "court_name", "judgment_date", "outcome", "content_kind", "validation_status", "source_identity_hash", "content_hash"} <= columns(connection, "judicial_case_records")
-        assert {"provider_rank", "ranking_model_version", "ranking_features_json", "ranking_digest", "selection_status", "legal_treatment", "similarity_notes", "difference_notes", "applicability_limits"} <= columns(connection, "issue_case_citations")
+        assert {
+            "provider",
+            "provider_record_id",
+            "case_name",
+            "case_number",
+            "court_name",
+            "judgment_date",
+            "outcome",
+            "content_kind",
+            "validation_status",
+            "source_identity_hash",
+            "content_hash",
+        } <= columns(connection, "judicial_case_records")
+        assert {
+            "provider_rank",
+            "ranking_model_version",
+            "ranking_features_json",
+            "ranking_digest",
+            "selection_status",
+            "legal_treatment",
+            "similarity_notes",
+            "difference_notes",
+            "applicability_limits",
+        } <= columns(connection, "issue_case_citations")
         table_sql = "\n".join(
             row[0] or ""
             for row in connection.execute(
@@ -328,40 +425,71 @@ def test_sqlite_0008_upgrade_and_0009_downgrade(tmp_path: Path) -> None:
 
     run_alembic(database_path, "downgrade", "0007_redaction_metadata")
     with sqlite3.connect(database_path) as connection:
-        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        tables = {
+            row[0]
+            for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
         assert research_tables.isdisjoint(tables)
-        assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0007_redaction_metadata"
+        assert (
+            connection.execute("SELECT version_num FROM alembic_version").fetchone()[0]
+            == "0007_redaction_metadata"
+        )
 
     run_alembic(database_path, "upgrade", "0009_case_retrieval")
     run_alembic(database_path, "downgrade", "0008_legal_research")
     with sqlite3.connect(database_path) as connection:
-        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        assert {"case_retrieval_runs", "case_search_queries", "judicial_case_records", "issue_case_citations"}.isdisjoint(tables)
-        assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0008_legal_research"
+        tables = {
+            row[0]
+            for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
+        assert {
+            "case_retrieval_runs",
+            "case_search_queries",
+            "judicial_case_records",
+            "issue_case_citations",
+        }.isdisjoint(tables)
+        assert (
+            connection.execute("SELECT version_num FROM alembic_version").fetchone()[0]
+            == "0008_legal_research"
+        )
 
 
 def test_sqlite_0009_upgrade_and_0010_downgrade(tmp_path: Path) -> None:
     database_path = tmp_path / "case-lifecycle.db"
     run_alembic(database_path, "upgrade", "0009_case_retrieval")
     with sqlite3.connect(database_path) as connection:
-        assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0009_case_retrieval"
+        assert (
+            connection.execute("SELECT version_num FROM alembic_version").fetchone()[0]
+            == "0009_case_retrieval"
+        )
         assert "deleted_at" not in columns(connection, "cases")
 
     run_alembic(database_path, "upgrade", "0010_case_lifecycle")
     with sqlite3.connect(database_path) as connection:
-        assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0010_case_lifecycle"
+        assert (
+            connection.execute("SELECT version_num FROM alembic_version").fetchone()[0]
+            == "0010_case_lifecycle"
+        )
         assert {"deleted_at", "deleted_from_status"} <= columns(connection, "cases")
         assert "ix_cases_deleted_at" in indexes(connection, "cases")
 
     run_alembic(database_path, "upgrade", "0011_issue_quality")
     with sqlite3.connect(database_path) as connection:
-        assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0011_issue_quality"
+        assert (
+            connection.execute("SELECT version_num FROM alembic_version").fetchone()[0]
+            == "0011_issue_quality"
+        )
         assert {"claims", "defenses", "procedural_posture"} <= columns(connection, "cases")
-        assert {"issue_type", "elements_json", "burden_of_proof_json"} <= columns(connection, "case_issues")
+        assert {"issue_type", "elements_json", "burden_of_proof_json"} <= columns(
+            connection, "case_issues"
+        )
 
     run_alembic(database_path, "downgrade", "0009_case_retrieval")
     with sqlite3.connect(database_path) as connection:
-        assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0009_case_retrieval"
+        assert (
+            connection.execute("SELECT version_num FROM alembic_version").fetchone()[0]
+            == "0009_case_retrieval"
+        )
         assert "deleted_at" not in columns(connection, "cases")
 
 
@@ -369,15 +497,27 @@ def test_sqlite_0011_upgrade_and_0012_downgrade(tmp_path: Path) -> None:
     database_path = tmp_path / "legal-reasoning-cycle.db"
     run_alembic(database_path, "upgrade", "0011_issue_quality")
     with sqlite3.connect(database_path) as connection:
-        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        tables = {
+            row[0]
+            for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
         assert REASONING_TABLES.isdisjoint(tables)
-        assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0011_issue_quality"
+        assert (
+            connection.execute("SELECT version_num FROM alembic_version").fetchone()[0]
+            == "0011_issue_quality"
+        )
 
     run_alembic(database_path, "upgrade", "0012_legal_reasoning_engine")
     with sqlite3.connect(database_path) as connection:
-        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        assert REASONING_TABLES <= tables
-        assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0012_legal_reasoning_engine"
+        tables = {
+            row[0]
+            for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
+        assert tables >= REASONING_TABLES
+        assert (
+            connection.execute("SELECT version_num FROM alembic_version").fetchone()[0]
+            == "0012_legal_reasoning_engine"
+        )
         table_sql = "\n".join(
             row[0] or ""
             for row in connection.execute(
@@ -391,13 +531,17 @@ def test_sqlite_0011_upgrade_and_0012_downgrade(tmp_path: Path) -> None:
         assert "ck_reasoning_elements_assessment" in table_sql
         assert "ck_reasoning_fact_links_relation_type" in table_sql
         assert "ck_reasoning_issue_nodes_review_status" in table_sql
-        snapshot_foreign_keys = connection.execute("PRAGMA foreign_key_list(legal_reasoning_snapshots)").fetchall()
+        snapshot_foreign_keys = connection.execute(
+            "PRAGMA foreign_key_list(legal_reasoning_snapshots)"
+        ).fetchall()
         assert {row[2]: row[6] for row in snapshot_foreign_keys} == {
             "ai_outputs": "SET NULL",
             "work_units": "SET NULL",
             "cases": "CASCADE",
         }
-        fact_link_foreign_keys = connection.execute("PRAGMA foreign_key_list(reasoning_fact_links)").fetchall()
+        fact_link_foreign_keys = connection.execute(
+            "PRAGMA foreign_key_list(reasoning_fact_links)"
+        ).fetchall()
         assert {row[2]: row[6] for row in fact_link_foreign_keys} == {
             "case_facts": "SET NULL",
             "reasoning_elements": "CASCADE",
@@ -408,17 +552,31 @@ def test_sqlite_0011_upgrade_and_0012_downgrade(tmp_path: Path) -> None:
 
     run_alembic(database_path, "downgrade", "0011_issue_quality")
     with sqlite3.connect(database_path) as connection:
-        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        tables = {
+            row[0]
+            for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
         assert REASONING_TABLES.isdisjoint(tables)
-        assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0011_issue_quality"
+        assert (
+            connection.execute("SELECT version_num FROM alembic_version").fetchone()[0]
+            == "0011_issue_quality"
+        )
         assert {"claims", "defenses", "procedural_posture"} <= columns(connection, "cases")
-        assert {"issue_type", "elements_json", "burden_of_proof_json"} <= columns(connection, "case_issues")
+        assert {"issue_type", "elements_json", "burden_of_proof_json"} <= columns(
+            connection, "case_issues"
+        )
 
     run_alembic(database_path, "upgrade", "head")
     with sqlite3.connect(database_path) as connection:
-        assert connection.execute("SELECT version_num FROM alembic_version").fetchone()[0] == HEAD_REVISION
-        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        assert REASONING_TABLES <= tables
+        assert (
+            connection.execute("SELECT version_num FROM alembic_version").fetchone()[0]
+            == HEAD_REVISION
+        )
+        tables = {
+            row[0]
+            for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
+        assert tables >= REASONING_TABLES
 
 
 def test_existing_sqlite_upgrade_backfills_and_preserves_mvp1_data(tmp_path: Path) -> None:
@@ -494,29 +652,45 @@ def test_existing_sqlite_upgrade_backfills_and_preserves_mvp1_data(tmp_path: Pat
         assert documents[2][1:5] == ("陈述.txt", "text/plain", "ready", "legacy_local")
         assert documents[0][5].startswith("2026-07-01 10:00:00")
         assert documents[0][6:] == (None, None, None)
-        assert connection.execute("SELECT title, fact_version, issue_version FROM cases WHERE id = 1").fetchone() == (
+        assert connection.execute(
+            "SELECT title, fact_version, issue_version FROM cases WHERE id = 1"
+        ).fetchone() == (
             "旧案件",
             2,
             3,
         )
-        assert connection.execute("SELECT ai_fact, fact_version FROM case_facts WHERE id = 1").fetchone() == (
+        assert connection.execute(
+            "SELECT ai_fact, fact_version FROM case_facts WHERE id = 1"
+        ).fetchone() == (
             "既有事实",
             2,
         )
-        assert connection.execute("SELECT title, issue_version FROM case_issues WHERE id = 1").fetchone() == (
+        assert connection.execute(
+            "SELECT title, issue_version FROM case_issues WHERE id = 1"
+        ).fetchone() == (
             "既有争点",
             3,
         )
-        assert connection.execute("SELECT title, content FROM ai_outputs WHERE id = 1").fetchone() == (
+        assert connection.execute(
+            "SELECT title, content FROM ai_outputs WHERE id = 1"
+        ).fetchone() == (
             "既有分析",
             "分析内容",
         )
-        assert connection.execute("SELECT analysis_version FROM cases WHERE id = 1").fetchone()[0] == 0
-        assert connection.execute("SELECT analysis_version FROM ai_outputs WHERE id = 1").fetchone()[0] == 0
+        assert (
+            connection.execute("SELECT analysis_version FROM cases WHERE id = 1").fetchone()[0] == 0
+        )
+        assert (
+            connection.execute("SELECT analysis_version FROM ai_outputs WHERE id = 1").fetchone()[0]
+            == 0
+        )
         assert connection.execute(
             "SELECT report_version, report_digest FROM cases WHERE id = 1"
         ).fetchone() == (0, None)
-        assert connection.execute("SELECT report_version FROM ai_outputs WHERE id = 1").fetchone()[0] == 0
+        assert (
+            connection.execute("SELECT report_version FROM ai_outputs WHERE id = 1").fetchone()[0]
+            == 0
+        )
         assert connection.execute(
             "SELECT ai_suggestion, human_revision, revision_reason FROM decision_traces WHERE id = 1"
         ).fetchone() == ("AI 原始结论", "人工确认结论", "旧库复核记录")
@@ -531,7 +705,10 @@ def test_existing_sqlite_upgrade_backfills_and_preserves_mvp1_data(tmp_path: Pat
 
     run_alembic(database_path, "downgrade", "0001_baseline")
     with sqlite3.connect(database_path) as connection:
-        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        tables = {
+            row[0]
+            for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
         assert "fact_sources" not in tables
         assert "redaction_records" not in tables
         assert "redaction_items" not in tables
@@ -541,15 +718,22 @@ def test_existing_sqlite_upgrade_backfills_and_preserves_mvp1_data(tmp_path: Pat
         assert "report_version" not in columns(connection, "cases")
         assert "report_digest" not in columns(connection, "cases")
         assert "report_version" not in columns(connection, "ai_outputs")
-        assert connection.execute("SELECT filename FROM documents WHERE id = 1").fetchone()[0] == "材料.pdf"
+        assert (
+            connection.execute("SELECT filename FROM documents WHERE id = 1").fetchone()[0]
+            == "材料.pdf"
+        )
 
 
-def test_startup_revision_guard_rejects_empty_revision_and_accepts_runtime_revision(tmp_path: Path) -> None:
-    from app.main import EXPECTED_ALEMBIC_REVISION, verify_database_revision
+def test_startup_revision_guard_rejects_empty_revision_and_accepts_runtime_revision(
+    tmp_path: Path,
+) -> None:
+    from app.services.startup_checks import EXPECTED_ALEMBIC_REVISION, verify_database_revision
 
     empty_path = tmp_path / "empty-revision.db"
     with sqlite3.connect(empty_path) as connection:
-        connection.execute("CREATE TABLE alembic_version (version_num VARCHAR(32) NOT NULL PRIMARY KEY)")
+        connection.execute(
+            "CREATE TABLE alembic_version (version_num VARCHAR(32) NOT NULL PRIMARY KEY)"
+        )
     empty_engine = create_engine(f"sqlite:///{empty_path}")
     try:
         with pytest.raises(RuntimeError, match="<empty>"):

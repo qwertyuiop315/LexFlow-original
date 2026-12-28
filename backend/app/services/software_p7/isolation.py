@@ -1,12 +1,12 @@
 """One-shot offline worker for untrusted source and release comparisons."""
 
 import base64
-from hashlib import sha256
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from hashlib import sha256
+from pathlib import Path
 from tempfile import TemporaryFile
 from threading import Timer
 from uuid import uuid4
@@ -46,9 +46,7 @@ def run(items, mode):
     if not runtime:
         raise RuntimeError("隔离运行环境不可用")
     name = "lexflow-" + uuid4().hex
-    request = dict(
-        mode=mode, files=[[n, base64.b64encode(d).decode()] for n, d in items]
-    )
+    request = {"mode": mode, "files": [[n, base64.b64encode(d).decode()] for n, d in items]}
     with TemporaryFile() as stream:
         stream.write(json.dumps(request).encode())
         stream.seek(0)
@@ -71,9 +69,7 @@ def run(items, mode):
                 timer.cancel()
                 if proc.poll() is None or proc.returncode:
                     proc.kill()
-                    subprocess.run(
-                        [runtime, "rm", "-f", name], timeout=10, capture_output=True
-                    )
+                    subprocess.run([runtime, "rm", "-f", name], timeout=10, capture_output=True)
     result = json.loads(raw)
     if (
         not isinstance(result, dict)
@@ -85,7 +81,7 @@ def run(items, mode):
 
 
 def evaluate(items, mode):
-    report = dict(mode=mode, hashes=[sha256(d).hexdigest() for _, d in items])
+    report = {"mode": mode, "hashes": [sha256(d).hexdigest() for _, d in items]}
     if mode == "source":
         from .logic import analyze
 
@@ -118,18 +114,16 @@ if __name__ == "__main__":
     from app.services.software_p7.isolation import evaluate as worker
 
     payload = json.load(sys.stdin)
-    items = [
-        (name, base64.b64decode(text, validate=True)) for name, text in payload["files"]
-    ]
+    items = [(name, base64.b64decode(text, validate=True)) for name, text in payload["files"]]
     try:
         print(json.dumps(worker(items, payload["mode"])))
     except ValueError:
         print(
             json.dumps(
-                dict(
-                    mode=payload["mode"],
-                    hashes=[sha256(d).hexdigest() for _, d in items],
-                    invalid=True,
-                )
+                {
+                    "mode": payload["mode"],
+                    "hashes": [sha256(d).hexdigest() for _, d in items],
+                    "invalid": True,
+                }
             )
         )

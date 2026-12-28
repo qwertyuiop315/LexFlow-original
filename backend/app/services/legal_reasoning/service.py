@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import logging
 
-from typing import Optional
-
 from pydantic import ValidationError
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -11,16 +9,14 @@ from sqlalchemy.orm import Session
 from ... import models
 from ...utils import to_json
 from ..versioning.common import lock_case
+from .claim_integration import ClaimFilterError, filter_candidate_by_claims, run_claim_filter
 from .errors import CANDIDATE_INVALID, LegalReasoningRuntimeError, LegalReasoningValidationError
 from .hashing import calculate_input_hash, calculate_intake_digest, calculate_output_digest
 from .input_boundary import assemble_reasoning_input
 from .providers.base import ReasoningProvider
 from .router import classify_case_type, get_framework
-from .claim_integration import ClaimFilterError, filter_candidate_by_claims, run_claim_filter
 from .schemas import ContractReasoningCandidate, ReasoningFactReference, ReasoningInputContext
 from .validator import validate_contract_reasoning
-
-
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +27,7 @@ AI_OUTPUT_TYPE = "legal_reasoning_snapshot"
 
 
 class LegalReasoningService:
-    def __init__(self, db: Session, provider: Optional[ReasoningProvider] = None) -> None:
+    def __init__(self, db: Session, provider: ReasoningProvider | None = None) -> None:
         self.db = db
         self.provider = provider
 
@@ -94,7 +90,7 @@ class LegalReasoningService:
                 ClaimFilterError.__name__,
                 "请求权判断：当前案件没有任何可主张的请求权类别。受控推理无法生成，请复核请求目标。",
                 details={"claim_kept": []},
-            )
+            ) from None
         except Exception as gate_error:
             # Claim Decision is a mandatory precondition. Any infrastructure
             # failure must stop Controlled Generation; proceeding would restore
@@ -121,12 +117,15 @@ class LegalReasoningService:
         input_hash = calculate_input_hash(context, framework)
         output_digest = calculate_output_digest(candidate)
         intake_digest = calculate_intake_digest(context)
-        generation_version = int(
-            self.db.query(func.max(models.LegalReasoningSnapshot.generation_version))
-            .filter(models.LegalReasoningSnapshot.case_id == case.id)
-            .scalar()
-            or 0
-        ) + 1
+        generation_version = (
+            int(
+                self.db.query(func.max(models.LegalReasoningSnapshot.generation_version))
+                .filter(models.LegalReasoningSnapshot.case_id == case.id)
+                .scalar()
+                or 0
+            )
+            + 1
+        )
         self._supersede_pending_snapshots(case.id)
 
         output = models.AIOutput(
@@ -140,20 +139,29 @@ class LegalReasoningService:
                     "engine_version": ENGINE_VERSION,
                     "framework_code": framework.code,
                     "methodology_version": framework.methodology_version,
-                    "provider": provider_response.provider_code if provider_response else framework_adapter.provider.provider_code,
+                    "provider": provider_response.provider_code
+                    if provider_response
+                    else framework_adapter.provider.provider_code,
                     "provider_mode": provider_response.provider_mode if provider_response else None,
                     "provider_model": provider_response.model_name if provider_response else None,
-                    "prompt_version": provider_response.prompt_version if provider_response else None,
-                "claim_skill_version": ("claim_analysis_skill_v1" if claim_filter else None),
-                "claim_decisions": (
-                    [
-                        {"claim_type": c.claim_type, "applicable": c.applicable}
-                        for c in claim_filter.claim_decisions.claims
-                    ]
-                    if claim_filter else None
-                ),
-                    "provider_request_hash": provider_response.request_hash if provider_response else None,
-                    "provider_response_hash": provider_response.response_hash if provider_response else None,
+                    "prompt_version": provider_response.prompt_version
+                    if provider_response
+                    else None,
+                    "claim_skill_version": ("claim_analysis_skill_v1" if claim_filter else None),
+                    "claim_decisions": (
+                        [
+                            {"claim_type": c.claim_type, "applicable": c.applicable}
+                            for c in claim_filter.claim_decisions.claims
+                        ]
+                        if claim_filter
+                        else None
+                    ),
+                    "provider_request_hash": provider_response.request_hash
+                    if provider_response
+                    else None,
+                    "provider_response_hash": provider_response.response_hash
+                    if provider_response
+                    else None,
                     "input_hash": input_hash,
                     "output_digest": output_digest,
                 }
@@ -303,7 +311,11 @@ class LegalReasoningService:
         nodes_by_key: dict[str, models.ReasoningIssueNode] = {}
         for node in candidate.issue_nodes:
             claim_record = claims_by_key[node.claim_key]
-            element_record = elements_by_key.get((node.claim_key, node.element_key)) if node.element_key else None
+            element_record = (
+                elements_by_key.get((node.claim_key, node.element_key))
+                if node.element_key
+                else None
+            )
             node_record = models.ReasoningIssueNode(
                 snapshot_id=snapshot.id,
                 case_id=case_id,

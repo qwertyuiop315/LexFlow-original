@@ -7,8 +7,26 @@ from sqlalchemy.orm import Session
 
 from app import models
 from app.clock import utc_now
+from app.services.legal_research.errors import MCP_TIMEOUT, LegalResearchError
+from app.services.legal_research.providers.fake import FakeLegalResearchProvider
 from app.services.legal_research.service import LegalResearchService, research_digest
 from app.utils import from_json, to_json
+
+
+class FlakyLegalProvider(FakeLegalResearchProvider):
+    """第几次检索超时由 timeouts 指定，其余照常返回。"""
+
+    def __init__(self, timeouts: set[int]) -> None:
+        super().__init__()
+        self.timeouts = timeouts
+
+    def search_laws(self, request):
+        records = super().search_laws(request)
+        if len(self.requests) in self.timeouts:
+            raise LegalResearchError(
+                MCP_TIMEOUT, "法律数据服务响应超时。", status_code=504, retryable=True
+            )
+        return records
 
 
 def confirm_support_plans(
@@ -63,18 +81,20 @@ def add_research_case(
     )
     db.add(document)
     db.flush()
-    db.add(models.RedactionRecord(
-        case_id=case.id,
-        document_id=document.id,
-        source_checksum=hashlib.sha256(text.encode("utf-8")).hexdigest(),
-        version=1,
-        status="confirmed",
-        redacted_text=text,
-        analysis_mode="redacted",
-        detection_mode="REGEX_ONLY",
-        source_material_version=case.material_version,
-        confirmed_at=utc_now(),
-    ))
+    db.add(
+        models.RedactionRecord(
+            case_id=case.id,
+            document_id=document.id,
+            source_checksum=hashlib.sha256(text.encode("utf-8")).hexdigest(),
+            version=1,
+            status="confirmed",
+            redacted_text=text,
+            analysis_mode="redacted",
+            detection_mode="REGEX_ONLY",
+            source_material_version=case.material_version,
+            confirmed_at=utc_now(),
+        )
+    )
     fact = models.CaseFact(
         case_id=case.id,
         ai_fact=text,
@@ -172,10 +192,15 @@ def add_published_research(
     issue: models.CaseIssue | None = None,
 ) -> tuple[models.LegalResearchRun, models.IssueLegalCitation]:
     if issue is None:
-        issue = db.query(models.CaseIssue).filter(
-            models.CaseIssue.case_id == case.id,
-            models.CaseIssue.issue_version == case.issue_version,
-        ).order_by(models.CaseIssue.id).first()
+        issue = (
+            db.query(models.CaseIssue)
+            .filter(
+                models.CaseIssue.case_id == case.id,
+                models.CaseIssue.issue_version == case.issue_version,
+            )
+            .order_by(models.CaseIssue.id)
+            .first()
+        )
     assert issue is not None
     unit = db.query(models.WorkUnit).filter_by(case_id=case.id, code="legal_research").first()
     if unit is None:
@@ -269,27 +294,41 @@ def add_published_research(
 
 
 def bind_analysis_to_current_research(db: Session, output: models.AIOutput) -> None:
-    run = db.query(models.LegalResearchRun).filter_by(
-        case_id=output.case_id,
-        status="published",
-    ).order_by(models.LegalResearchRun.published_version.desc()).first()
+    run = (
+        db.query(models.LegalResearchRun)
+        .filter_by(
+            case_id=output.case_id,
+            status="published",
+        )
+        .order_by(models.LegalResearchRun.published_version.desc())
+        .first()
+    )
     assert run is not None
-    citation = db.query(models.IssueLegalCitation).join(models.LegalSearchQuery).filter(
-        models.IssueLegalCitation.case_id == output.case_id,
-        models.LegalSearchQuery.run_id == run.id,
-        models.IssueLegalCitation.selection_status == "adopted",
-    ).first()
+    citation = (
+        db.query(models.IssueLegalCitation)
+        .join(models.LegalSearchQuery)
+        .filter(
+            models.IssueLegalCitation.case_id == output.case_id,
+            models.LegalSearchQuery.run_id == run.id,
+            models.IssueLegalCitation.selection_status == "adopted",
+        )
+        .first()
+    )
     assert citation is not None
     snapshot = from_json(output.input_snapshot_json, {})
-    snapshot.update({
-        "legal_research_run_id": run.id,
-        "legal_research_published_version": run.published_version,
-        "legal_research_digest": run.query_set_digest,
-        "query_ids": [citation.query_id],
-        "citation_ids": [citation.id],
-        "source_record_ids": [citation.source_record_id],
-        "source_content_hashes": {str(citation.source_record_id): citation.source.content_hash},
-        "validation_statuses": {str(citation.source_record_id): citation.source.validation_status},
-    })
+    snapshot.update(
+        {
+            "legal_research_run_id": run.id,
+            "legal_research_published_version": run.published_version,
+            "legal_research_digest": run.query_set_digest,
+            "query_ids": [citation.query_id],
+            "citation_ids": [citation.id],
+            "source_record_ids": [citation.source_record_id],
+            "source_content_hashes": {str(citation.source_record_id): citation.source.content_hash},
+            "validation_statuses": {
+                str(citation.source_record_id): citation.source.validation_status
+            },
+        }
+    )
     output.input_snapshot_json = to_json(snapshot)
     db.flush()

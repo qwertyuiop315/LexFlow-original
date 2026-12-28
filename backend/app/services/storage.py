@@ -6,8 +6,9 @@ import re
 import shutil
 import tempfile
 from abc import ABC, abstractmethod
+from contextlib import suppress
 from pathlib import Path, PurePosixPath
-from typing import BinaryIO, Optional
+from typing import BinaryIO
 
 
 class StorageError(RuntimeError):
@@ -46,7 +47,7 @@ class StorageService(ABC):
         """Return whether an object exists."""
 
     @abstractmethod
-    def create_presigned_download_url(self, key: str, expires_in: int = 300) -> Optional[str]:
+    def create_presigned_download_url(self, key: str, expires_in: int = 300) -> str | None:
         """Return a short-lived download URL when supported by the provider."""
 
 
@@ -88,7 +89,10 @@ class LocalStorageService(StorageService):
 
     def __init__(self, root: Path | str):
         self.root = Path(root).expanduser().resolve()
-        self.root.mkdir(parents=True, exist_ok=True)
+        try:
+            self.root.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            raise StorageConfigurationError(f"无法创建存储目录 {self.root}") from exc
 
     def _path_for(self, key: str) -> Path:
         normalized = _validate_object_key(key)
@@ -102,15 +106,16 @@ class LocalStorageService(StorageService):
     def put(self, key: str, source: BinaryIO, content_type: str) -> str:
         del content_type
         target = self._path_for(key)
-        target.parent.mkdir(parents=True, exist_ok=True)
         temporary = target.with_name(f".{target.name}.uploading")
         try:
+            target.parent.mkdir(parents=True, exist_ok=True)
             source.seek(0)
             with temporary.open("wb") as output:
                 shutil.copyfileobj(source, output)
             temporary.replace(target)
         except Exception as exc:
-            temporary.unlink(missing_ok=True)
+            with suppress(OSError):
+                temporary.unlink()
             raise StorageError("本地文件存储失败") from exc
         return key
 
@@ -136,7 +141,10 @@ class LocalStorageService(StorageService):
 
     def delete(self, key: str) -> None:
         target = self._path_for(key)
-        target.unlink(missing_ok=True)
+        try:
+            target.unlink(missing_ok=True)
+        except OSError as exc:
+            raise StorageError("本地文件删除失败") from exc
         parent = target.parent
         while parent != self.root:
             try:
@@ -148,7 +156,7 @@ class LocalStorageService(StorageService):
     def exists(self, key: str) -> bool:
         return self._path_for(key).is_file()
 
-    def create_presigned_download_url(self, key: str, expires_in: int = 300) -> Optional[str]:
+    def create_presigned_download_url(self, key: str, expires_in: int = 300) -> str | None:
         del key, expires_in
         return None
 
@@ -158,9 +166,9 @@ class S3CompatibleStorageService(StorageService):
         self,
         *,
         bucket_name: str,
-        endpoint_url: Optional[str] = None,
-        access_key_id: Optional[str] = None,
-        secret_access_key: Optional[str] = None,
+        endpoint_url: str | None = None,
+        access_key_id: str | None = None,
+        secret_access_key: str | None = None,
         region: str = "auto",
         provider_name: str = "s3",
         client=None,
@@ -236,7 +244,7 @@ class S3CompatibleStorageService(StorageService):
                 return False
             raise StorageError("对象存储状态检查失败") from exc
 
-    def create_presigned_download_url(self, key: str, expires_in: int = 300) -> Optional[str]:
+    def create_presigned_download_url(self, key: str, expires_in: int = 300) -> str | None:
         normalized = _validate_object_key(key)
         expires = max(60, min(int(expires_in), 3600))
         try:
@@ -262,9 +270,9 @@ class VercelBlobStorageService(StorageService):
     def __init__(
         self,
         *,
-        token: Optional[str] = None,
+        token: str | None = None,
         client=None,
-        not_found_exceptions: Optional[tuple[type[BaseException], ...]] = None,
+        not_found_exceptions: tuple[type[BaseException], ...] | None = None,
         timeout_seconds: float = 30.0,
     ):
         resolved_token = (token or os.getenv("BLOB_READ_WRITE_TOKEN", "")).strip()
@@ -285,8 +293,7 @@ class VercelBlobStorageService(StorageService):
 
     def _is_not_found(self, exc: BaseException) -> bool:
         return (
-            bool(self._not_found_exceptions)
-            and isinstance(exc, self._not_found_exceptions)
+            bool(self._not_found_exceptions) and isinstance(exc, self._not_found_exceptions)
         ) or exc.__class__.__name__ == "BlobNotFoundError"
 
     def put(self, key: str, source: BinaryIO, content_type: str) -> str:
@@ -375,7 +382,7 @@ class VercelBlobStorageService(StorageService):
                 return False
             raise StorageError("Vercel Blob 文件状态检查失败") from exc
 
-    def create_presigned_download_url(self, key: str, expires_in: int = 300) -> Optional[str]:
+    def create_presigned_download_url(self, key: str, expires_in: int = 300) -> str | None:
         _validate_object_key(key)
         del expires_in
         # Private Blob does not expose an unauthenticated presigned URL. The
@@ -383,9 +390,11 @@ class VercelBlobStorageService(StorageService):
         return None
 
 
-def get_storage_service(provider: Optional[str] = None) -> StorageService:
+def get_storage_service(provider: str | None = None) -> StorageService:
     configured_provider = provider or os.getenv("STORAGE_PROVIDER")
-    if not configured_provider and (os.getenv("RENDER") or os.getenv("VERCEL") or os.getenv("VERCEL_ENV")):
+    if not configured_provider and (
+        os.getenv("RENDER") or os.getenv("VERCEL") or os.getenv("VERCEL_ENV")
+    ):
         raise StorageConfigurationError("托管环境必须显式配置 STORAGE_PROVIDER")
     provider = (configured_provider or "local").strip().lower()
     if provider in {"local", "filesystem"}:

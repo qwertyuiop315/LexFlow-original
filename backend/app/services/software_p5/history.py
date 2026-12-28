@@ -1,13 +1,15 @@
 """Read a bounded first-parent chain from pinned public GitHub snapshots."""
 
-from datetime import datetime, timezone
-from hashlib import sha256
 import json
 import re
 import time
+from datetime import UTC, datetime
+from hashlib import sha256
 from urllib.parse import quote
+
 import httpx
 from fastapi import HTTPException
+
 from ..software_github import read, repository
 
 ERRORS = (
@@ -42,7 +44,7 @@ def valid_path(path):
 
 
 def fetch(origin, anchor):
-    trace = dict(status="local", events=[], refs=[], hotspots=[], gaps=[])
+    trace = {"status": "local", "events": [], "refs": [], "hotspots": [], "gaps": []}
     versions = []
     if not origin:
         return trace, versions
@@ -66,9 +68,7 @@ def fetch(origin, anchor):
                     base + route,
                     524288 if raw else 1536 * 1024,
                     deadline,
-                    "application/vnd.github.raw+json"
-                    if raw
-                    else "application/vnd.github+json",
+                    "application/vnd.github.raw+json" if raw else "application/vnd.github+json",
                 )
 
             for depth in range(5):
@@ -94,18 +94,17 @@ def fetch(origin, anchor):
                     trace["gaps"].append("变更文件清单可能被截断")
                 if len(parents) > 1:
                     trace["gaps"].append("合并提交只沿第一父提交回溯")
-                event = dict(
-                    commit=sha,
-                    parents=parents,
-                    date=date.astimezone(timezone.utc).isoformat(),
-                    path=path,
-                    changes=len(files),
-                    response_sha256=sha256(body).hexdigest(),
-                    state="untracked",
-                )
+                event = {
+                    "commit": sha,
+                    "parents": parents,
+                    "date": date.astimezone(UTC).isoformat(),
+                    "path": path,
+                    "changes": len(files),
+                    "response_sha256": sha256(body).hexdigest(),
+                    "state": "untracked",
+                }
                 if not isinstance(row["commit"]["message"], str) or any(
-                    not isinstance(f, dict) or not isinstance(f.get("filename"), str)
-                    for f in files
+                    not isinstance(f, dict) or not isinstance(f.get("filename"), str) for f in files
                 ):
                     raise ValueError("invalid metadata")
                 trace["events"].append(event)
@@ -135,9 +134,7 @@ def fetch(origin, anchor):
                         path = valid_path(file["previous_filename"])
                         event["previous"] = path
                     elif file and file.get("status") == "added":
-                        trace["gaps"].append(
-                            "在当前路径新增处停止函数追踪，可能另有旧路径"
-                        )
+                        trace["gaps"].append("在当前路径新增处停止函数追踪，可能另有旧路径")
                         path = None
                 if not parents:
                     trace["status"] = "root"
@@ -159,17 +156,16 @@ def fetch(origin, anchor):
                         kind = "pull" if "pull_request" in item else "issues"
                         if (
                             item["number"] != int(number)
-                            or item["html_url"]
-                            != f"https://github.com/{repo}/{kind}/{number}"
+                            or item["html_url"] != f"https://github.com/{repo}/{kind}/{number}"
                         ):
                             raise ValueError("reference")
                         trace["refs"].append(
-                            dict(
-                                commit=commit,
-                                kind=kind,
-                                number=int(number),
-                                response_sha256=sha256(raw).hexdigest(),
-                            )
+                            {
+                                "commit": commit,
+                                "kind": kind,
+                                "number": int(number),
+                                "response_sha256": sha256(raw).hexdigest(),
+                            }
                         )
                     except ERRORS:
                         trace["gaps"].append("存在未通过核对的提交引用，已排除")
@@ -178,10 +174,8 @@ def fetch(origin, anchor):
         trace["gaps"].append("GitHub 请求受限、超时或返回信息不完整")
     trace["hotspots"] = (
         [
-            dict(path=p, count=n)
-            for p, n in sorted(changes.items(), key=lambda item: (-item[1], item[0]))[
-                :5
-            ]
+            {"path": p, "count": n}
+            for p, n in sorted(changes.items(), key=lambda item: (-item[1], item[0]))[:5]
         ]
         if trace["events"]
         else []

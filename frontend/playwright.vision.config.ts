@@ -1,23 +1,21 @@
 import { defineConfig, devices } from "@playwright/test";
+import ffmpeg from "ffmpeg-static";
+import base from "./playwright.config";
 
+// 自己起后端时顺便把本机引擎和转码打开。
+process.env.LEXFLOW_LOCAL_VISION ??= "true";
+if (ffmpeg) process.env.LEXFLOW_FFMPEG ??= ffmpeg;
+
+/** 要用本机模型和内置样例的三个文件：多跑两种浏览器；后端一次只检测一份，所以一条一条来。 */
 export default defineConfig({
-  testDir: "./e2e",
-  testMatch: "local-vision.spec.ts",
+  ...base,
+  testMatch: ["AI内容检测.spec.ts", "视频定位.spec.ts", "内置样例播放.spec.ts"],
   workers: 1,
-  retries: 0,
   timeout: 90_000,
   expect: { timeout: 15_000 },
-  outputDir: "../artifacts/local-vision/e2e",
-  reporter: [["list"], ["json", { outputFile: "../artifacts/local-vision/e2e-results.json" }]],
-  use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:8784",
-    trace: "retain-on-failure",
-    screenshot: "only-on-failure",
-  },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1512, height: 1100 } } },
-    { name: "webkit", use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 1000 } } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"], viewport: { width: 1440, height: 1000 } } },
-    { name: "mobile", use: { ...devices["iPhone 13"], browserName: "chromium" } },
+    ...base.projects!,
+    { name: "desktop-webkit", use: { ...devices["Desktop Safari"] } },
+    { name: "desktop-firefox", use: { ...devices["Desktop Firefox"] } },
   ],
 });

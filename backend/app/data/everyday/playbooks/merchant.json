@@ -1,0 +1,1420 @@
+{
+  "id": "merchant",
+  "title": "顾客发来的破损图像是 AI 做的",
+  "subject": "可疑的退款图片",
+  "summary": "我是小商家，顾客发图说东西坏了要退款，图片看着不对劲",
+  "counterparty": "顾客",
+  "signals": {
+    "keywords": [
+      {
+        "text": "仅退款",
+        "weight": 3
+      },
+      {
+        "text": "顾客",
+        "weight": 2
+      },
+      {
+        "text": "买家",
+        "weight": 3
+      },
+      {
+        "text": "售后",
+        "weight": 2
+      },
+      {
+        "text": "破损",
+        "weight": 3
+      },
+      {
+        "text": "坏果",
+        "weight": 3
+      },
+      {
+        "text": "发霉",
+        "weight": 2
+      },
+      {
+        "text": "烂了",
+        "weight": 2
+      },
+      {
+        "text": "退款申请",
+        "weight": 3
+      },
+      {
+        "text": "差评",
+        "weight": 2
+      },
+      {
+        "text": "我的店",
+        "weight": 3
+      },
+      {
+        "text": "店铺",
+        "weight": 1
+      },
+      {
+        "text": "理赔",
+        "weight": 1
+      },
+      {
+        "text": "开箱",
+        "weight": 2
+      }
+    ],
+    "media": {
+      "image": 2
+    },
+    "ploys": {}
+  },
+  "nature": [
+    {
+      "title": "不能只凭疑点就说顾客造假",
+      "text": "手机给出的疑点会看错，美颜、夜景、压缩都可能造成误会。东西真有问题，顾客有权退换。在店铺、群里公开说顾客骗钱，说错了可能侵害对方的名誉。先请对方补材料。",
+      "laws": [
+        "consumer-24",
+        "civil-1024"
+      ]
+    },
+    {
+      "title": "用假图骗钱，对方要承担后果",
+      "text": "用掉包、造假、捏造事实的办法骗商家赔钱，或者借机敲诈的，不适用加倍赔偿，按治安管理的规定处理，构成犯罪的追究刑事责任。骗到的钱数额较大，可能是诈骗。",
+      "laws": [
+        "consumerreg-49",
+        "criminal-266"
+      ]
+    },
+    {
+      "title": "平台不能强迫你只退款不退货",
+      "text": "平台不能用规则强制商家承担「退款不退货」，损害你的合法权益。对你采取不利措施，要说清事实和依据，还要给你申诉的入口。只用机器判的，你要求人工，就要转人工。",
+      "laws": [
+        "platformrules-19",
+        "platformrules-27"
+      ],
+      "when": {
+        "answer": {
+          "question": "status",
+          "is": "refunded"
+        }
+      }
+    },
+    {
+      "title": "七天内要退货的，不需要理由",
+      "text": "网购的东西一般收到七天内可以退，顾客不用说理由。所以货愿意寄回来的，先按退货走，比争论图片真假省事。生鲜易腐、定做的、购买时确认过不能退的除外。",
+      "laws": [
+        "consumer-25",
+        "consumerreg-19"
+      ]
+    },
+    {
+      "title": "拿差评、曝光要钱，不是正常维权",
+      "text": "正常差评你要接受。反复用同一个办法、拿投诉或者发帖逼你给钱的，数额较大或者次数多，可能构成敲诈勒索。把要钱的话存下来，别急着转账。",
+      "laws": [
+        "defame-6",
+        "foodpunish-15",
+        "consumerreg-49"
+      ],
+      "when": {
+        "answer": {
+          "question": "threat",
+          "is": "money"
+        }
+      }
+    }
+  ],
+  "roles": [
+    {
+      "verdicts": [
+        "declared"
+      ],
+      "title": "图里写着 AI 生成，可以拿来申诉",
+      "text": "这是能当场核对的依据，可以写进申诉。但它说明不了是谁做的，图也可能是网上找的。回复时只说「这张图里有 AI 生成的标识，请补一段实物视频」，不要写「你在骗人」。",
+      "laws": [
+        "label-3",
+        "label-5"
+      ]
+    },
+    {
+      "verdicts": [
+        "clues"
+      ],
+      "title": "只够多问一句，不能拿来指责",
+      "text": "疑点是模型估计出来的，不能单独证明图是假的，也别写进申诉当主要理由。先请顾客补原图、开箱视频和快递面单，再核对图里的东西是不是你家的、是不是这一单。",
+      "laws": [
+        "cplint-90"
+      ]
+    },
+    {
+      "verdicts": [
+        "captured"
+      ],
+      "title": "图多半是拍的，接着核对货",
+      "text": "有拍摄凭证，说明图片留着拍摄记录。接下来看三样：图里的东西是不是你家的款式和批次，是不是这一单，拍摄时间是不是在签收以后。都对得上的，按正常售后处理。",
+      "laws": [
+        "consumer-24"
+      ]
+    },
+    {
+      "verdicts": [
+        "nothing"
+      ],
+      "title": "没看出痕迹，也别就此放过疑点",
+      "text": "没看出 AI 痕迹，不等于是真的，也可能是旧图、别家的图。反过来，也不能因此说顾客有问题。照样请对方补一段实物视频，对得上就爽快处理，别伤了正常顾客。",
+      "laws": [
+        "consumer-24"
+      ]
+    },
+    {
+      "verdicts": [
+        "unclear"
+      ],
+      "title": "聊天里的图被压过，请对方传原图",
+      "text": "聊天软件会压缩图片，压过就看不准了。请顾客在平台的售后页面上传原图和视频，那里保存得更完整，平台审核时也看得到。货物对不对得上，比图片真假更要紧。",
+      "laws": [
+        "evidence-93"
+      ]
+    }
+  ],
+  "cases": [
+    "fake-complaint-extortion",
+    "paid-takedown-extortion"
+  ],
+  "facts": [
+    {
+      "id": "order_no",
+      "label": "订单号",
+      "kind": "text",
+      "why": "平台和你都靠它找到这一单"
+    },
+    {
+      "id": "customer",
+      "label": "顾客的昵称",
+      "kind": "text",
+      "holds": "person",
+      "why": "申诉时要写清是哪一位，不用写真名",
+      "other": true
+    },
+    {
+      "id": "goods_name",
+      "label": "商品名称和规格",
+      "kind": "text",
+      "why": "要拿它和图片里的东西对比"
+    },
+    {
+      "id": "amount",
+      "label": "这一单的金额",
+      "kind": "money",
+      "why": "决定值不值得花时间，也写进申诉"
+    },
+    {
+      "id": "shipped_on",
+      "label": "哪天发货",
+      "kind": "date",
+      "why": "和图片的拍摄时间对一对"
+    },
+    {
+      "id": "signed_on",
+      "label": "哪天签收",
+      "kind": "date",
+      "why": "看有没有过七天，图片是不是签收以后拍的"
+    },
+    {
+      "id": "asked_on",
+      "label": "哪天申请的退款",
+      "kind": "date",
+      "why": "看平台给你的处理时间还剩多少"
+    },
+    {
+      "id": "reason",
+      "label": "顾客说的退款理由",
+      "kind": "text",
+      "why": "照原话写，后面好核对"
+    },
+    {
+      "id": "ticket",
+      "label": "平台的售后单号",
+      "kind": "text",
+      "why": "填申诉的时候要用"
+    },
+    {
+      "id": "shop",
+      "label": "你的店铺名称",
+      "kind": "text",
+      "why": "写申诉和报案材料时用得上"
+    }
+  ],
+  "questions": [
+    {
+      "id": "status",
+      "text": "这一单现在到哪一步了？",
+      "options": [
+        {
+          "id": "asking",
+          "label": "顾客刚申请，我还没处理"
+        },
+        {
+          "id": "refunded",
+          "label": "平台已经判了退款"
+        },
+        {
+          "id": "agreed",
+          "label": "我已经同意退了"
+        }
+      ],
+      "why": "还没处理的，先请顾客补材料；平台已经判了的，要赶快申诉",
+      "first": true
+    },
+    {
+      "id": "repeat",
+      "text": "同样的情况出现过几次？",
+      "options": [
+        {
+          "id": "once",
+          "label": "第一次遇到"
+        },
+        {
+          "id": "again",
+          "label": "同一个人或者同一张图来过多次"
+        }
+      ],
+      "why": "第一次先当正常顾客对待；多次用同样办法的，才考虑报警"
+    },
+    {
+      "id": "threat",
+      "text": "对方有没有拿差评要钱？",
+      "options": [
+        {
+          "id": "none",
+          "label": "没有"
+        },
+        {
+          "id": "money",
+          "label": "说不给钱就差评、投诉、曝光"
+        }
+      ],
+      "why": "这句话会改变事情的性质，要先存下来"
+    },
+    {
+      "id": "back",
+      "text": "顾客愿意把东西寄回来吗？",
+      "options": [
+        {
+          "id": "yes",
+          "label": "愿意寄回"
+        },
+        {
+          "id": "no",
+          "label": "不愿意，或者说扔掉了"
+        }
+      ],
+      "why": "愿意寄回的，按退货处理最省事"
+    }
+  ],
+  "elements": [
+    {
+      "id": "sent-ok",
+      "title": "发货时东西是好的",
+      "why": "商家这边最有力的一格，比说对方的图有问题管用",
+      "weight": 3,
+      "laws": [
+        "cplint-90"
+      ],
+      "evidence": [
+        {
+          "id": "packing",
+          "title": "打包和发货的视频",
+          "how": "找这一单的打包录像，要看得见面单和商品",
+          "strength": "strong",
+          "kinds": [
+            "video",
+            "photo"
+          ],
+          "hints": [
+            "打包",
+            "发货",
+            "出库",
+            "面单"
+          ],
+          "perishable": "监控录像一般只保存一段时间"
+        },
+        {
+          "id": "weight",
+          "title": "快递称重和物流记录",
+          "how": "在快递后台导出重量、签收和有没有登记破损",
+          "strength": "medium",
+          "kinds": [
+            "screenshot",
+            "file"
+          ],
+          "hints": [
+            "重量",
+            "签收",
+            "物流",
+            "揽收"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mismatch",
+      "title": "图和这一单对不上",
+      "why": "款式、批次、包装对不上，不用鉴别也能说明问题",
+      "weight": 3,
+      "evidence": [
+        {
+          "id": "compare",
+          "title": "对比图",
+          "how": "左边放顾客的图，右边放你家同一批的商品，圈出不同",
+          "strength": "strong",
+          "kinds": [
+            "photo",
+            "file",
+            "note",
+            "screenshot"
+          ],
+          "hints": [
+            "批次",
+            "款式",
+            "包装",
+            "标签",
+            "不一样"
+          ]
+        },
+        {
+          "id": "same-photo",
+          "title": "别处出现过同一张图",
+          "how": "用图片搜索查一查，或者问问同行，截下出处",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "note"
+          ],
+          "hints": [
+            "同一张图",
+            "网图",
+            "同行"
+          ]
+        }
+      ],
+      "laws": []
+    },
+    {
+      "id": "photo",
+      "title": "顾客发来的原图和理由",
+      "why": "申诉和鉴别都要用原图，截图会丢掉信息",
+      "weight": 2,
+      "laws": [
+        "evidence-14",
+        "evidence-15"
+      ],
+      "evidence": [
+        {
+          "id": "original",
+          "title": "顾客发来的图片和视频",
+          "how": "在售后页面里下载原图，不要截图",
+          "strength": "medium",
+          "kinds": [
+            "photo",
+            "video",
+            "file"
+          ],
+          "perishable": "售后关闭后可能看不到",
+          "hints": []
+        },
+        {
+          "id": "chat",
+          "title": "聊天记录",
+          "how": "从顾客第一次说有问题开始，完整截下来",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "file"
+          ],
+          "hints": [
+            "坏了",
+            "破损",
+            "退款",
+            "赔偿"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "finding",
+      "title": "图片的鉴别结果",
+      "why": "能提醒你往哪里查。只有线索的，不要当主要理由",
+      "weight": 1,
+      "evidence": [
+        {
+          "id": "finding",
+          "title": "鉴别结果",
+          "how": "用售后页面下载的原图送检，聊天里的压缩图查不准",
+          "strength": "strong",
+          "kinds": [
+            "finding"
+          ],
+          "hints": []
+        }
+      ],
+      "laws": []
+    },
+    {
+      "id": "asked",
+      "title": "你请对方补过材料",
+      "why": "说明你在认真处理，对方不肯补，平台会考虑",
+      "weight": 3,
+      "laws": [
+        "platformrules-21"
+      ],
+      "evidence": [
+        {
+          "id": "request",
+          "title": "请求补材料的聊天",
+          "how": "要看得见你要了什么、对方怎么答的",
+          "strength": "strong",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "麻烦",
+            "开箱",
+            "视频",
+            "原图",
+            "补充"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pattern",
+      "title": "同样的办法用过多次",
+      "why": "一次可能是误会，多次才能说明是故意的",
+      "weight": 2,
+      "laws": [
+        "consumerreg-49"
+      ],
+      "evidence": [
+        {
+          "id": "orders",
+          "title": "以前的售后记录",
+          "how": "在后台搜这位顾客和这张图，列出日期、单号和金额",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "file",
+            "note"
+          ],
+          "hints": [
+            "多次",
+            "历史订单",
+            "售后记录"
+          ]
+        }
+      ]
+    }
+  ],
+  "positions": [
+    {
+      "id": "human",
+      "title": "请人工重新审核这一单，不要只由系统判断",
+      "requires": [
+        "photo"
+      ],
+      "laws": [
+        "platformrules-19"
+      ]
+    },
+    {
+      "id": "undo",
+      "title": "撤销仅退款的决定，把货款退还给我",
+      "requires": [
+        "sent-ok"
+      ],
+      "laws": [
+        "platformrules-27",
+        "platformrules-21"
+      ]
+    },
+    {
+      "id": "goods-back",
+      "title": "顾客要退款的，请先把商品寄回",
+      "requires": [
+        "photo"
+      ],
+      "laws": [
+        "platformrules-27",
+        "civil-157"
+      ]
+    },
+    {
+      "id": "more",
+      "title": "请顾客补交原图、开箱视频和快递面单照片",
+      "requires": [],
+      "laws": [
+        "platformrules-21"
+      ],
+      "note": "顾客还没有补过材料的，把这一条写上。"
+    },
+    {
+      "id": "stop-threat",
+      "title": "处理拿差评、曝光要钱的行为",
+      "requires": [],
+      "laws": [
+        "defame-6",
+        "consumerreg-49"
+      ],
+      "note": "只有对方明确说过「不给钱就怎样」才写，要附上原话。"
+    }
+  ],
+  "options": [
+    {
+      "id": "keep",
+      "title": "下载原图，存好聊天和打包录像",
+      "stage": 0,
+      "action": "keep",
+      "cost": "不花钱",
+      "effort": "二十分钟",
+      "wait_days": 0,
+      "laws": [
+        "evidence-14",
+        "evidence-15"
+      ],
+      "steps": [
+        "在售后页面下载原图和视频，不要截图",
+        "聊天从头截到尾",
+        "找出这一单的打包录像，另存一份",
+        "看清平台给你多久处理，记下时间"
+      ],
+      "pros": [
+        "录像过期会被覆盖，早存早安心"
+      ],
+      "cons": [
+        "先别在聊天里说「我去鉴定一下」，容易吵起来"
+      ],
+      "fit": [
+        {
+          "when": {
+            "not_tried": "keep"
+          },
+          "score": 15,
+          "because": "打包录像和原图都可能过期"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "threat",
+              "is": "money"
+            }
+          },
+          "score": 3,
+          "because": "要钱的话一定要先存下来"
+        },
+        {
+          "when": {
+            "tried": "keep"
+          },
+          "score": -50,
+          "because": "已经存好了，有新消息再补"
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "拿图和自家的货对一遍",
+      "stage": 1,
+      "action": "hold",
+      "cost": "不花钱",
+      "effort": "十几分钟",
+      "wait_days": 0,
+      "laws": [],
+      "steps": [
+        "看款式、标签、批次、包装是不是你家的",
+        "看损坏的样子合不合常理，比如压坏的箱子有没有变形",
+        "用图片搜索查一查有没有在别处出现过",
+        "看拍摄时间是不是在签收以后"
+      ],
+      "pros": [
+        "对不上的地方，谁都看得明白",
+        "对得上的，就不用再怀疑顾客"
+      ],
+      "cons": [
+        "拍糊了的图可能对不出来"
+      ],
+      "fit": [
+        {
+          "when": {
+            "not_tried": "check"
+          },
+          "score": 12,
+          "because": "先看货对不对得上，比看图真假更有用"
+        },
+        {
+          "when": {
+            "verdict_in": [
+              "clues"
+            ]
+          },
+          "score": 2,
+          "because": "只有疑点，更要找看得见的依据"
+        },
+        {
+          "when": {
+            "tried": "check"
+          },
+          "score": -50,
+          "because": "已经和货对过了"
+        }
+      ]
+    },
+    {
+      "id": "ask",
+      "title": "客气地请顾客补材料",
+      "stage": 1,
+      "action": "message",
+      "direct": true,
+      "cost": "不花钱",
+      "effort": "几分钟",
+      "wait_days": 2,
+      "laws": [
+        "consumer-24",
+        "consumerreg-19"
+      ],
+      "draft": "ask-more",
+      "steps": [
+        "先表示会处理，再说要什么：原图、带面单的视频、外包装照片",
+        "说清用途：平台审核、找快递理赔都用得上",
+        "不提 AI，不说怀疑，更不要骂人",
+        "发完截图，记下时间"
+      ],
+      "pros": [
+        "真坏了的顾客一般马上就能拍",
+        "对方不肯补，申诉时更有说服力"
+      ],
+      "cons": [
+        "平台有处理时限，别等太久"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "status",
+              "is": "asking"
+            }
+          },
+          "score": 11,
+          "because": "还没处理，先把情况问清楚"
+        },
+        {
+          "when": {
+            "verdict_in": [
+              "clues",
+              "nothing",
+              "unclear"
+            ]
+          },
+          "score": 2,
+          "because": "没有定论，只能请对方补材料"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "status",
+              "is": "refunded"
+            }
+          },
+          "score": -3,
+          "because": "平台已经判了，先申诉"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "status",
+              "is": "agreed"
+            }
+          },
+          "score": -10,
+          "because": "已经同意退了，不用再问"
+        },
+        {
+          "when": {
+            "reply": "AGREE"
+          },
+          "score": -5,
+          "because": "对方答应补了，先等材料"
+        },
+        {
+          "when": {
+            "tried": "ask"
+          },
+          "score": -50,
+          "because": "已经问过了，看对方怎么回"
+        }
+      ]
+    },
+    {
+      "id": "make-good",
+      "title": "爽快处理：补发、换货或者退一部分",
+      "stage": 1,
+      "action": "message",
+      "direct": true,
+      "cost": "一件货或者一部分货款",
+      "effort": "几分钟",
+      "wait_days": 2,
+      "laws": [
+        "consumer-24"
+      ],
+      "draft": "offer",
+      "steps": [
+        "材料对得上的，直接道歉，给两个方案让顾客选",
+        "是快递弄坏的，同时找快递理赔",
+        "说定了就在平台里办，不要私下转账"
+      ],
+      "pros": [
+        "省时间，也留住正常顾客"
+      ],
+      "cons": [
+        "材料明显对不上的，不要用这个办法"
+      ],
+      "fit": [
+        {
+          "when": {
+            "verdict_in": [
+              "captured"
+            ]
+          },
+          "score": 5,
+          "because": "图是拍的，东西很可能真有问题"
+        },
+        {
+          "when": {
+            "amount_lt": 100
+          },
+          "score": 4,
+          "because": "金额不大，争下去不划算"
+        },
+        {
+          "when": {
+            "reply": "DONE"
+          },
+          "score": 3,
+          "because": "顾客补来了材料，对得上就处理"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "repeat",
+              "is": "again"
+            }
+          },
+          "score": -8,
+          "because": "同样的办法用过多次，不能一直让"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "threat",
+              "is": "money"
+            }
+          },
+          "score": -12,
+          "because": "对方在要挟，别用钱摆平"
+        },
+        {
+          "when": {
+            "verdict_in": [
+              "declared"
+            ]
+          },
+          "score": -4,
+          "because": "图里写着 AI 生成，先弄清楚"
+        },
+        {
+          "when": {
+            "tried": "make-good"
+          },
+          "score": -50,
+          "because": "已经提过处理方案了"
+        }
+      ]
+    },
+    {
+      "id": "return",
+      "title": "同意退货，收到货再退款",
+      "stage": 1,
+      "action": "message",
+      "direct": true,
+      "cost": "来回运费，谁出看退货的原因",
+      "effort": "几分钟",
+      "wait_days": 5,
+      "laws": [
+        "consumer-24",
+        "consumer-25",
+        "civil-157"
+      ],
+      "draft": "return-first",
+      "steps": [
+        "在平台里选「退货退款」，不要选「仅退款」",
+        "告诉顾客包装和坏掉的部分都要寄回",
+        "收到后开箱录像，再点退款"
+      ],
+      "pros": [
+        "不用争图片真假，东西回来就清楚了"
+      ],
+      "cons": [
+        "生鲜、不值得寄回的东西用不上"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "back",
+              "is": "yes"
+            }
+          },
+          "score": 9,
+          "because": "对方愿意寄回，这样最省事"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "status",
+              "is": "asking"
+            }
+          },
+          "score": 5,
+          "because": "退货退款，两边都说得过去"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "back",
+              "is": "no"
+            }
+          },
+          "score": -6,
+          "because": "对方不愿意寄，先问清楚原因"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "status",
+              "is": "refunded"
+            }
+          },
+          "score": -8,
+          "because": "平台已经退了款，先申诉"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "status",
+              "is": "agreed"
+            }
+          },
+          "score": -12,
+          "because": "已经同意退了"
+        },
+        {
+          "when": {
+            "tried": "return"
+          },
+          "score": -50,
+          "because": "已经提过退货了"
+        }
+      ]
+    },
+    {
+      "id": "appeal",
+      "title": "向平台申诉，要求人工审核",
+      "stage": 3,
+      "action": "document",
+      "channel": "platform-report",
+      "cost": "不收费",
+      "effort": "半小时",
+      "wait_days": 5,
+      "laws": [
+        "platformrules-19",
+        "platformrules-21",
+        "platformrules-27"
+      ],
+      "draft": "appeal",
+      "steps": [
+        "在商家后台找「申诉」，看清还剩多少时间",
+        "先写「货是好的」「图和货对不上」，再附鉴别结果",
+        "写明「请转人工审核」",
+        "记下申诉编号"
+      ],
+      "pros": [
+        "平台只用机器判的，你要求人工，就应当转人工"
+      ],
+      "cons": [
+        "材料不够的，可能维持原来的决定"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "status",
+              "is": "refunded"
+            }
+          },
+          "score": 16,
+          "because": "平台已经判了，申诉有时间限制"
+        },
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": 6,
+          "because": "顾客不肯补材料，请平台判断"
+        },
+        {
+          "when": {
+            "reply": "DENY"
+          },
+          "score": 4,
+          "because": "双方说法不一样，请平台判断"
+        },
+        {
+          "when": {
+            "verdict_in": [
+              "declared"
+            ]
+          },
+          "score": 4,
+          "because": "图里的 AI 标识可以当场核对"
+        },
+        {
+          "when": {
+            "silent_days_gte": 2
+          },
+          "score": 3,
+          "because": "顾客一直不回，先把材料交上去"
+        },
+        {
+          "when": {
+            "element_ready": "sent-ok"
+          },
+          "score": 3,
+          "because": "有打包录像，申诉更有把握"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "status",
+              "is": "agreed"
+            }
+          },
+          "score": -5,
+          "because": "自己同意退的，申诉很难改过来"
+        },
+        {
+          "when": {
+            "tried": "appeal"
+          },
+          "score": -50,
+          "because": "已经申诉了，等人工结果"
+        }
+      ]
+    },
+    {
+      "id": "courier",
+      "title": "找快递公司理赔",
+      "stage": 2,
+      "action": "call",
+      "cost": "不花钱",
+      "effort": "半小时",
+      "wait_days": 3,
+      "laws": [],
+      "steps": [
+        "把顾客的图和打包录像发给快递网点",
+        "问清要什么材料、多久给答复",
+        "快递那边登记过破损的，说明东西可能真坏在路上"
+      ],
+      "pros": [
+        "真是路上弄坏的，损失可以找快递"
+      ],
+      "cons": [
+        "没有保价的，赔的钱可能不多"
+      ],
+      "fit": [
+        {
+          "when": {
+            "verdict_in": [
+              "captured"
+            ]
+          },
+          "score": 3,
+          "because": "图是拍的，可能坏在路上"
+        },
+        {
+          "when": {
+            "not_tried": "courier"
+          },
+          "score": 1,
+          "because": "顺便问一句有没有破损登记"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "status",
+              "is": "agreed"
+            }
+          },
+          "score": 4,
+          "because": "已经退了，损失看能不能找快递"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "repeat",
+              "is": "again"
+            }
+          },
+          "score": -3,
+          "because": "多次出现的，多半不是快递的问题"
+        },
+        {
+          "when": {
+            "tried": "courier"
+          },
+          "score": -50,
+          "because": "已经找过快递了"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "title": "交给律师工作台深度复核",
+      "stage": 2,
+      "action": "review",
+      "cost": "看你找的律师怎么收",
+      "effort": "半小时",
+      "wait_days": 0,
+      "laws": [],
+      "steps": [
+        "选好要交出去的材料，顾客的住址电话先遮掉",
+        "把几单的原图放在一起，能看出是不是同一张改的",
+        "在电脑端核对接收设备，再点确认"
+      ],
+      "pros": [
+        "几张图放在一起比，比单看一张清楚"
+      ],
+      "cons": [
+        "单子小、只有一次的，不值得花这个时间"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "repeat",
+              "is": "again"
+            }
+          },
+          "score": 6,
+          "because": "出现过多次，放在一起查更清楚"
+        },
+        {
+          "when": {
+            "verdict_in": [
+              "clues",
+              "unclear"
+            ]
+          },
+          "score": 2,
+          "because": "手机上看不准，换电脑再查"
+        },
+        {
+          "when": {
+            "amount_gte": 2000
+          },
+          "score": 5,
+          "because": "金额大，材料值得再核一遍"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "threat",
+              "is": "money"
+            }
+          },
+          "score": 3,
+          "because": "牵涉要挟，先请人看清楚"
+        },
+        {
+          "when": {
+            "amount_lt": 100
+          },
+          "score": -4,
+          "because": "金额不大，不用查这么细"
+        },
+        {
+          "when": {
+            "tried": "review"
+          },
+          "score": -50,
+          "because": "已经交给电脑复核了"
+        }
+      ]
+    },
+    {
+      "id": "regulator",
+      "title": "平台不讲理，向主管部门反映",
+      "stage": 3,
+      "action": "call",
+      "channel": "12345",
+      "cost": "官方规定里没有收费项目，通话费看你的手机套餐",
+      "effort": "半小时",
+      "wait_days": 10,
+      "laws": [
+        "platformrules-19",
+        "platformrules-27"
+      ],
+      "steps": [
+        "准备好申诉编号和平台的答复",
+        "说清楚：平台强制只退款不退货，或者不给人工申诉",
+        "请 12345 转给市场监管部门，记下工单编号"
+      ],
+      "pros": [
+        "平台的规则有主管部门管"
+      ],
+      "cons": [
+        "只管平台的做法，不会替你判断这一单"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "status",
+              "is": "refunded"
+            },
+            "tried": "appeal"
+          },
+          "score": 8,
+          "because": "申诉过了，平台还是不改"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "status",
+              "is": "refunded"
+            },
+            "not_tried": "appeal"
+          },
+          "score": -10,
+          "because": "先申诉，再往上反映"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "status",
+              "is": "asking"
+            }
+          },
+          "score": -10,
+          "because": "平台还没有做决定"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "status",
+              "is": "agreed"
+            }
+          },
+          "score": -10,
+          "because": "是自己同意退的"
+        },
+        {
+          "when": {
+            "tried": "regulator"
+          },
+          "score": -50,
+          "because": "已经反映过了"
+        }
+      ]
+    },
+    {
+      "id": "police",
+      "title": "多次被骗或者被要挟，去报警",
+      "stage": 3,
+      "action": "visit",
+      "channel": "police",
+      "cost": "不收费",
+      "effort": "半天",
+      "wait_days": 7,
+      "laws": [
+        "consumerreg-49",
+        "foodpunish-15",
+        "criminal-266",
+        "defame-6"
+      ],
+      "draft": "police-note",
+      "steps": [
+        "把每一单列成表：日期、单号、金额、用的图",
+        "附上要钱的原话、打包录像和平台记录",
+        "先打 110 问清去哪个派出所，去了要一份回执",
+        "只说事实，由警察判断对方是不是故意"
+      ],
+      "pros": [
+        "公安机关能依法查账号背后是谁"
+      ],
+      "cons": [
+        "只有一单、金额又小的，很难立案"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "threat",
+              "is": "money"
+            }
+          },
+          "score": 14,
+          "because": "拿差评、曝光要钱，可能是敲诈"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "repeat",
+              "is": "again"
+            }
+          },
+          "score": 9,
+          "because": "同样的办法用过多次，像是故意的"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "repeat",
+              "is": "once"
+            }
+          },
+          "score": -8,
+          "because": "只有一次，先按正常售后处理"
+        },
+        {
+          "when": {
+            "evidence_ready_lt": 0.3
+          },
+          "score": -4,
+          "because": "材料太少，先补齐"
+        },
+        {
+          "when": {
+            "tried": "police"
+          },
+          "score": -50,
+          "because": "已经报过警了"
+        }
+      ]
+    }
+  ],
+  "time_limits": [],
+  "drafts": [
+    {
+      "id": "ask-more",
+      "title": "请顾客补材料",
+      "form": "message",
+      "tones": {
+        "gentle": "您好，看到您说东西有问题，给您添麻烦了，我们会认真处理。麻烦您补几样：商品原图、一段带快递面单的实物视频、外包装的照片。平台审核、找快递理赔都用得上。收到以后我们马上给您办，辛苦了。",
+        "firm": "您好，您的退款申请我们收到了。{{#order_no}}订单号{{order_no}}。{{/order_no}}请在{{deadline_date}}以前补充商品原图、带快递面单的实物视频和外包装照片。材料和这一单对得上的，我们马上退换。没有补充材料的，我们会请平台人工审核。"
+      }
+    },
+    {
+      "id": "offer",
+      "title": "提出处理办法",
+      "form": "message",
+      "tones": {
+        "gentle": "您好，您发来的情况我们看过了，给您添麻烦了。有两个办法您挑一个：一是给您补发一件，二是您留下能用的部分，我们退您一部分货款。您选好告诉我，我们在平台上给您办。",
+        "firm": "您好，这一单我们愿意补发一件，或者按损坏的部分退款，请在{{deadline_date}}以前选一个。处理都在平台上办，不私下转账。"
+      }
+    },
+    {
+      "id": "return-first",
+      "title": "请顾客先寄回",
+      "form": "message",
+      "tones": {
+        "gentle": "您好，可以给您退。麻烦在平台上选「退货退款」，把商品、包装和坏掉的部分一起寄回来。我们收到以后当天开箱检查，没有问题马上退款。",
+        "firm": "您好，同意退货退款。请在{{deadline_date}}以前把商品、包装和坏掉的部分一起寄回，我们收到检查以后退款。不寄回商品只退款的，我们不能同意，有不同意见可以请平台人工审核。"
+      }
+    },
+    {
+      "id": "appeal",
+      "title": "平台申诉书",
+      "form": "document",
+      "tones": {
+        "firm": "售后申诉，请转人工审核\n\n店铺：{{#shop}}{{shop}}{{/shop}}{{^shop}}＿＿＿＿＿＿{{/shop}}\n订单号：{{#order_no}}{{order_no}}{{/order_no}}{{^order_no}}＿＿＿＿＿＿{{/order_no}}，售后单号：{{#ticket}}{{ticket}}{{/ticket}}{{^ticket}}＿＿＿＿＿＿{{/ticket}}\n商品和金额：{{#goods_name}}{{goods_name}}{{/goods_name}}{{^goods_name}}＿＿＿＿＿＿{{/goods_name}}，{{#amount}}{{amount}}{{/amount}}{{^amount}}＿＿＿＿＿＿{{/amount}}\n顾客昵称：{{#customer}}{{customer}}{{/customer}}{{^customer}}＿＿＿＿＿＿{{/customer}}\n发货日期：{{#shipped_on}}{{shipped_on}}{{/shipped_on}}{{^shipped_on}}＿＿＿＿＿＿{{/shipped_on}}，签收日期：{{#signed_on}}{{signed_on}}{{/signed_on}}{{^signed_on}}＿＿＿＿＿＿{{/signed_on}}\n\n一、顾客的说法\n{{#asked_on}}{{asked_on}}{{/asked_on}}{{^asked_on}}＿＿＿＿＿＿{{/asked_on}}，顾客申请退款，理由是：{{#reason}}{{reason}}{{/reason}}{{^reason}}＿＿＿＿＿＿{{/reason}}。\n\n二、我们核对到的情况\n1. 发货时的状态：＿＿＿＿＿＿（写打包录像里看到什么）。\n2. 图片和这一单对不上的地方：＿＿＿＿＿＿（写款式、批次、包装、拍摄时间）。\n3. 我们请顾客补材料的情况：＿＿＿＿＿＿。\n{{#findings}}\n\n三、图片的手机初查情况，供参考\n{{findings}}\n以上只是初查，不是司法鉴定。我们不认定是顾客做的假，请平台核对原图。\n{{/findings}}\n\n四、我们的请求\n{{positions}}{{^positions}}＿＿＿＿＿＿{{/positions}}\n\n五、依据\n{{law_list}}{{^law_list}}＿＿＿＿＿＿{{/law_list}}\n\n六、附上的材料\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}\n\n以上内容真实。\n日期：{{today}}"
+      }
+    },
+    {
+      "id": "police-note",
+      "title": "报案材料",
+      "form": "document",
+      "tones": {
+        "firm": "报案材料\n\n报案人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿＿＿{{/me}}，联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿{{/contact}}\n店铺：{{#shop}}{{shop}}{{/shop}}{{^shop}}＿＿＿＿＿＿{{/shop}}\n\n一、经过\n顾客{{#customer}}{{customer}}{{/customer}}{{^customer}}＿＿＿＿＿＿{{/customer}}在{{#asked_on}}{{asked_on}}{{/asked_on}}{{^asked_on}}＿＿＿＿＿＿{{/asked_on}}对订单{{#order_no}}{{order_no}}{{/order_no}}{{^order_no}}＿＿＿＿＿＿{{/order_no}}申请退款，金额{{#amount}}{{amount}}{{/amount}}{{^amount}}＿＿＿＿＿＿{{/amount}}，理由是：{{#reason}}{{reason}}{{/reason}}{{^reason}}＿＿＿＿＿＿{{/reason}}。\n同样的情况还有：＿＿＿＿＿＿（按日期写单号、金额和用的图片）。\n\n二、为什么觉得有问题\n1. 打包录像里，商品发出时是好的；\n2. 图片和我们的商品对不上的地方：＿＿＿＿＿＿；\n3. 对方提出要钱的话：＿＿＿＿＿＿（没有的划掉）。\n{{#findings}}\n\n三、图片的手机初查情况\n{{findings}}\n以上只是初查，不是司法鉴定，请你们检查原图。\n{{/findings}}\n\n四、附上的材料\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}\n\n对方是不是故意，请你们调查后判断。以上是我经历的事，我对真实性负责。\n\n报案人（签名）：＿＿＿＿＿＿\n日期：{{today}}"
+      }
+    }
+  ],
+  "replies": [
+    {
+      "act": "DONE",
+      "meaning": "顾客补来了材料，或者撤回了申请",
+      "advice": "对得上的，马上退换，说声谢谢。撤回申请的，也别追着问，把记录存好就行。",
+      "suggest": "make-good"
+    },
+    {
+      "act": "AGREE",
+      "meaning": "顾客答应补材料或者寄回",
+      "advice": "说清楚要补哪几样、什么时候以前。平台快到处理时间的，先把聊天记录提交上去。",
+      "suggest": "return"
+    },
+    {
+      "act": "PARTIAL",
+      "meaning": "顾客只补了一部分",
+      "advice": "看补来的够不够说明是这一单。够了就处理；还差面单或者视频的，再客气地要一次。",
+      "suggest": "check"
+    },
+    {
+      "act": "ASK_MORE",
+      "meaning": "顾客要更多赔偿",
+      "advice": "赔偿要有依据，请对方说清损失。明说「不给就差评、曝光」的，把话截下来，不要转账。"
+    },
+    {
+      "act": "DELAY",
+      "meaning": "顾客说过几天再拍",
+      "advice": "可以等，但别超过平台给你的处理时间。时间快到了，就把聊天记录交给平台。",
+      "suggest": "appeal"
+    },
+    {
+      "act": "DENY",
+      "meaning": "顾客说图是自己拍的，没有造假",
+      "advice": "别争图片真假。说「我们相信您，平台审核需要一段带面单的实物视频」，只谈货对不对得上。",
+      "suggest": "ask"
+    },
+    {
+      "act": "REFUSE",
+      "meaning": "顾客不肯补、只要退款",
+      "advice": "不用再说服对方。写清楚你要过什么、对方怎么答的，交给平台人工审核。",
+      "suggest": "appeal"
+    },
+    {
+      "act": "INFORM",
+      "meaning": "顾客说东西已经扔了",
+      "advice": "问有没有留照片、哪天扔的。说不清的，和打包录像、快递记录一起交给平台判断。",
+      "suggest": "appeal"
+    }
+  ],
+  "cautions": [
+    "别在店铺、群聊、短视频里贴出顾客的图说对方骗钱，说错了要负责。",
+    "鉴别结果只有疑点的，不要单独拿来拒绝退款。",
+    "不要把顾客的姓名、电话、地址发给同行。",
+    "平台有处理时限，边问顾客边准备申诉，别干等。"
+  ],
+  "prevention": [
+    "打包时录一段视频，拍到面单、商品和封箱，至少留到售后期结束。",
+    "在商品或者包装上放一个不起眼的批次记号，方便核对。",
+    "商品页写清破损怎么处理，要拍哪几张图。",
+    "贵重、易碎的东西保价，出了问题好找快递。"
+  ]
+}

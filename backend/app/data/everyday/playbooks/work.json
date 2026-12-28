@@ -1,0 +1,1630 @@
+{
+  "id": "work",
+  "title": "我的作品被 AI 改了或搬走了",
+  "subject": "作品被搬走或改动",
+  "summary": "你写的、画的、拍的、做的东西，被人搬走、换脸、洗稿，或者拿去做模板",
+  "counterparty": "发布者",
+  "signals": {
+    "keywords": [
+      {
+        "text": "我的作品",
+        "weight": 3
+      },
+      {
+        "text": "洗稿",
+        "weight": 3
+      },
+      {
+        "text": "搬运",
+        "weight": 3
+      },
+      {
+        "text": "盗图",
+        "weight": 3
+      },
+      {
+        "text": "抄袭",
+        "weight": 3
+      },
+      {
+        "text": "抄了我",
+        "weight": 3
+      },
+      {
+        "text": "原创",
+        "weight": 2
+      },
+      {
+        "text": "我画的",
+        "weight": 3
+      },
+      {
+        "text": "我拍的",
+        "weight": 3
+      },
+      {
+        "text": "我写的",
+        "weight": 3
+      },
+      {
+        "text": "水印",
+        "weight": 2
+      },
+      {
+        "text": "版权",
+        "weight": 3
+      },
+      {
+        "text": "二改",
+        "weight": 2
+      },
+      {
+        "text": "模板",
+        "weight": 1
+      }
+    ],
+    "media": {
+      "image": 1,
+      "text": 1,
+      "video": 1
+    },
+    "ploys": {}
+  },
+  "nature": [
+    {
+      "title": "你独立做出来的，就有著作权",
+      "text": "文字、图片、照片、视频，只要是你自己创作、有你的取舍和表达，发没发表都受保护，登记不登记由你定。登记证书是一种证明，没有也能维权。",
+      "laws": [
+        "copyright-2",
+        "copyright-3",
+        "copyright-11",
+        "copyright-12"
+      ]
+    },
+    {
+      "title": "换脸、洗稿，也可能是侵权",
+      "text": "别人改了几处，主要内容还和你的一样，又说不出合理的理由，就可能侵权。没经你同意就改编、搬到网上传播、抹掉署名，也要停下来并赔偿。",
+      "laws": [
+        "copyright-52",
+        "copyright-53",
+        "aiopinion-12"
+      ]
+    },
+    {
+      "title": "用 AI 做的，看你投入了多少",
+      "text": "法律保护的是人的智力成果。你反复改提示词、挑选、修改，做出了自己的表达，就有机会受保护。随手一句话生成的，不一定算作品。把过程留好。",
+      "laws": [
+        "copyright-3"
+      ],
+      "when": {
+        "answer": {
+          "question": "made",
+          "is": "ai"
+        }
+      }
+    },
+    {
+      "title": "风格像、题材一样，不等于抄袭",
+      "text": "不同的人画同一个题材，各自独立完成的，各有各的权利。要比的是具体的构图、句子、画面，不是感觉像。只有风格接近的，先别急着发侵权通知，通知错了要赔。",
+      "laws": [
+        "copyrightint-13",
+        "aiopinion-12",
+        "netcopy-24"
+      ],
+      "when": {
+        "answer": {
+          "question": "how",
+          "is": "style"
+        }
+      }
+    },
+    {
+      "title": "有几种使用不用经过你同意",
+      "text": "个人学习、为了介绍评论适当引用、新闻报道不可避免地用到，这些可以不经同意，但要写明作者和作品名，也不能影响你正常使用。拿去卖钱、当模板的，一般不在里面。",
+      "laws": [
+        "copyright-24"
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "verdicts": [
+        "declared"
+      ],
+      "title": "说明对方用 AI 处理过",
+      "text": "这能说明对方那份经过 AI，不能直接说明抄了你的。还要拿你的原作和它放在一起比，标出一样的地方。用 AI 改过，不等于换成了一件新作品，主要内容还一样的，照样可能侵权。",
+      "laws": [
+        "aiopinion-12"
+      ]
+    },
+    {
+      "verdicts": [
+        "clues"
+      ],
+      "title": "能提示往哪里查，不能当定论",
+      "text": "疑点提醒你，对方可能是拿 AI 改的。通知里别写「就是 AI 洗稿」，写你看得见的：哪一段、哪个画面和你的一样。要紧的是两份东西像不像，不是用了什么工具。",
+      "laws": [
+        "aiopinion-12"
+      ]
+    },
+    {
+      "verdicts": [
+        "captured"
+      ],
+      "title": "对方那份可能是真拍的",
+      "text": "对方的文件带着拍摄凭证，可能真是对方自己拍的，也可能是对着你的照片、屏幕翻拍的。先核对它的拍摄时间和你首次发布的时间，再看两份的细节，别急着发通知。",
+      "laws": [
+        "copyrightint-13"
+      ]
+    },
+    {
+      "verdicts": [
+        "nothing"
+      ],
+      "title": "没有 AI 痕迹，照样可能侵权",
+      "text": "原样搬走的，本来就没有 AI 痕迹。没看出痕迹，不等于是真的原创，也不影响你维权。证明三件事就行：是你做的，对方用了，两份实质上一样。",
+      "laws": [
+        "copyright-53",
+        "copyrightint-6"
+      ]
+    },
+    {
+      "verdicts": [
+        "unclear"
+      ],
+      "title": "不用等鉴别，直接比对",
+      "text": "判断不了不影响你维权。著作权的案子主要看两份东西像不像、谁先做出来。把你的底稿、发布时间和对方的内容放在一起，比鉴别结果更有用。",
+      "laws": [
+        "copyrightint-6"
+      ]
+    }
+  ],
+  "cases": [
+    "hanfu-face-swap",
+    "ai-image-copyright",
+    "ai-fake-reviews"
+  ],
+  "facts": [
+    {
+      "id": "work_name",
+      "label": "你的作品叫什么",
+      "kind": "text",
+      "why": "通知和起诉状都要写清是哪一件",
+      "hint": "没有名字的，写「某年某月拍的某某照片」"
+    },
+    {
+      "id": "work_link",
+      "label": "你的作品链接",
+      "kind": "link",
+      "why": "能看出是你先发布的",
+      "hint": "第一次公开发布的那个链接"
+    },
+    {
+      "id": "made_on",
+      "label": "哪天做完或首次发布",
+      "kind": "date",
+      "why": "谁在前谁在后，是最先要比的"
+    },
+    {
+      "id": "link",
+      "label": "对方内容的链接",
+      "kind": "link",
+      "why": "平台按链接删除，通知里必须写"
+    },
+    {
+      "id": "platform",
+      "label": "在哪个平台",
+      "kind": "text",
+      "why": "通知要写给这个平台"
+    },
+    {
+      "id": "poster",
+      "label": "发布者的账号",
+      "kind": "text",
+      "holds": "person",
+      "why": "要记下名称和编号，账号可能改名",
+      "other": true
+    },
+    {
+      "id": "real_name",
+      "label": "对方的姓名或单位全称",
+      "kind": "text",
+      "holds": "person",
+      "why": "起诉时被告要写清是谁"
+    },
+    {
+      "id": "found_on",
+      "label": "哪天发现的",
+      "kind": "date",
+      "why": "要求赔偿的三年期限，一般从这天算起"
+    },
+    {
+      "id": "noticed_on",
+      "label": "哪天通知的平台",
+      "kind": "date",
+      "why": "平台没有及时处理的，这个日期很重要"
+    },
+    {
+      "id": "claim",
+      "label": "想要多少赔偿",
+      "kind": "money",
+      "why": "起诉状要写清数额，受理费也按它算",
+      "hint": "可以参照你平时的授权费或稿费"
+    }
+  ],
+  "questions": [
+    {
+      "id": "how",
+      "text": "对方是怎么用的？",
+      "options": [
+        {
+          "id": "copied",
+          "label": "原样搬走"
+        },
+        {
+          "id": "changed",
+          "label": "换脸、换背景、改了几处"
+        },
+        {
+          "id": "rewritten",
+          "label": "把文章改写了一遍"
+        },
+        {
+          "id": "style",
+          "label": "只是风格或者题材像"
+        }
+      ],
+      "why": "只是风格像的，不一定侵权，走的路不一样",
+      "first": true
+    },
+    {
+      "id": "who",
+      "text": "你知道是谁发的吗？",
+      "options": [
+        {
+          "id": "real",
+          "label": "知道真实姓名或者公司"
+        },
+        {
+          "id": "account",
+          "label": "只知道账号"
+        },
+        {
+          "id": "no",
+          "label": "完全不知道"
+        }
+      ],
+      "why": "只知道账号，可以先找平台；起诉时要有对方的真实身份"
+    },
+    {
+      "id": "profit",
+      "text": "对方拿它赚钱了吗？",
+      "options": [
+        {
+          "id": "yes",
+          "label": "在卖、收会员费或者带货"
+        },
+        {
+          "id": "no",
+          "label": "看不出来"
+        }
+      ],
+      "why": "对方赚了钱，影响赔多少，也影响要不要谈授权费"
+    },
+    {
+      "id": "made",
+      "text": "你的作品是怎么做的？",
+      "options": [
+        {
+          "id": "self",
+          "label": "自己写的、画的、拍的"
+        },
+        {
+          "id": "ai",
+          "label": "主要用 AI 做的"
+        },
+        {
+          "id": "hired",
+          "label": "替单位或者客户做的"
+        }
+      ],
+      "why": "替别人做的，权利可能归别人；用 AI 做的，要多准备过程材料"
+    }
+  ],
+  "elements": [
+    {
+      "id": "ownership",
+      "title": "作品是你做的",
+      "why": "先证明有权利，才能让别人停下来",
+      "weight": 3,
+      "laws": [
+        "copyright-11",
+        "copyright-12",
+        "copyrightint-6"
+      ],
+      "evidence": [
+        {
+          "id": "source",
+          "title": "底稿、原片、工程文件",
+          "how": "找带时间的原始文件，别另存、别压缩，复制一份备着",
+          "strength": "strong",
+          "kinds": [
+            "file",
+            "photo",
+            "video",
+            "audio"
+          ],
+          "hints": [
+            "原片",
+            "底稿",
+            "工程文件",
+            "草稿",
+            "图层"
+          ]
+        },
+        {
+          "id": "first-post",
+          "title": "首次发布的页面",
+          "how": "截下你的账号、发布时间和作品，能看出早于对方",
+          "strength": "medium",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "发布于",
+            "我的主页",
+            "投稿"
+          ]
+        },
+        {
+          "id": "certificate",
+          "title": "作品登记证书或合同",
+          "how": "有登记的拿证书；替别人做的，找出写明权利归谁的合同",
+          "strength": "strong",
+          "kinds": [
+            "file",
+            "photo"
+          ],
+          "hints": [
+            "登记证书",
+            "著作权",
+            "委托",
+            "归属"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "creative",
+      "title": "里面有你自己的创作",
+      "why": "受保护的是你的表达，不是一个想法或者一种风格",
+      "weight": 2,
+      "laws": [
+        "copyright-3"
+      ],
+      "evidence": [
+        {
+          "id": "process",
+          "title": "创作过程记录",
+          "how": "草图、多次修改的版本、提示词和参数，按时间排好",
+          "strength": "medium",
+          "kinds": [
+            "file",
+            "screenshot",
+            "note",
+            "video"
+          ],
+          "hints": [
+            "提示词",
+            "参数",
+            "修改稿",
+            "版本",
+            "草图"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "used",
+      "title": "对方用了你的作品",
+      "why": "要让别人看得到对方发了什么、什么时候发的",
+      "weight": 3,
+      "laws": [
+        "copyright-53",
+        "evidence-14"
+      ],
+      "evidence": [
+        {
+          "id": "page",
+          "title": "打开对方内容的录屏",
+          "how": "录到账号、链接、发布时间和完整内容",
+          "strength": "strong",
+          "kinds": [
+            "video",
+            "screenshot"
+          ],
+          "hints": [
+            "发布于",
+            "播放",
+            "链接"
+          ],
+          "perishable": "对方看到投诉后可能马上删掉"
+        },
+        {
+          "id": "copy",
+          "title": "对方内容的原文件",
+          "how": "能下载就下载，小程序、模板的把使用过程录下来",
+          "strength": "medium",
+          "kinds": [
+            "video",
+            "photo",
+            "file",
+            "audio"
+          ],
+          "perishable": "下架以后就拿不到了",
+          "hints": []
+        }
+      ]
+    },
+    {
+      "id": "similar",
+      "title": "两份东西实质上一样",
+      "why": "改过几处的，主要靠这一格来说明",
+      "weight": 3,
+      "laws": [
+        "aiopinion-12"
+      ],
+      "evidence": [
+        {
+          "id": "compare",
+          "title": "对比图或者对比表",
+          "how": "左边放你的，右边放对方的，把一样的地方圈出来编号",
+          "strength": "strong",
+          "kinds": [
+            "photo",
+            "file",
+            "screenshot",
+            "note",
+            "video"
+          ],
+          "hints": [
+            "对比",
+            "一样",
+            "相同",
+            "重合"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "synthetic",
+      "title": "对方是用 AI 改的",
+      "why": "能说明对方是怎么改的。没有这一格也能维权",
+      "weight": 1,
+      "evidence": [
+        {
+          "id": "finding",
+          "title": "鉴别结果",
+          "how": "用从平台下载的原文件送检，别用截图",
+          "strength": "strong",
+          "kinds": [
+            "finding"
+          ],
+          "hints": []
+        }
+      ],
+      "laws": []
+    },
+    {
+      "id": "publisher",
+      "title": "是谁用的、赚了多少",
+      "why": "要找对人，赔多少也看对方赚了多少",
+      "weight": 2,
+      "laws": [
+        "copyright-54"
+      ],
+      "evidence": [
+        {
+          "id": "account",
+          "title": "对方账号和店铺信息",
+          "how": "截下账号编号、认证信息、营业执照",
+          "strength": "medium",
+          "kinds": [
+            "screenshot",
+            "file"
+          ],
+          "hints": [
+            "认证",
+            "营业执照",
+            "店铺",
+            "主体"
+          ],
+          "perishable": "账号可能改名或者注销"
+        },
+        {
+          "id": "revenue",
+          "title": "收费和销量的画面",
+          "how": "会员价格、下载次数、销量、广告都截下来",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "video"
+          ],
+          "hints": [
+            "会员",
+            "销量",
+            "已售",
+            "下载量",
+            "广告"
+          ],
+          "perishable": "数字和价格会变"
+        }
+      ]
+    },
+    {
+      "id": "loss",
+      "title": "你损失了多少、花了多少",
+      "why": "赔偿先看损失，也包括为维权花的合理费用",
+      "weight": 2,
+      "laws": [
+        "copyright-54",
+        "copyrightint-24"
+      ],
+      "evidence": [
+        {
+          "id": "price",
+          "title": "你平时的授权费、稿费",
+          "how": "以前的合同、报价和收款记录",
+          "strength": "strong",
+          "kinds": [
+            "file",
+            "screenshot",
+            "photo"
+          ],
+          "hints": [
+            "授权费",
+            "稿费",
+            "报价",
+            "约稿"
+          ]
+        },
+        {
+          "id": "cost",
+          "title": "为维权花的钱",
+          "how": "公证费、律师费、购买取证的钱都要留票",
+          "strength": "strong",
+          "kinds": [
+            "photo",
+            "file"
+          ],
+          "hints": [
+            "发票",
+            "公证",
+            "律师费"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notice",
+      "title": "你通知过平台或对方",
+      "why": "平台收到通知还不处理，要对扩大的损失负责",
+      "weight": 2,
+      "laws": [
+        "netcopy-14",
+        "civil-1195"
+      ],
+      "evidence": [
+        {
+          "id": "ticket",
+          "title": "投诉记录和回复",
+          "how": "提交时间、编号和平台的回复整段截下来",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "file"
+          ],
+          "hints": [
+            "投诉成功",
+            "工单",
+            "受理",
+            "申诉",
+            "声明"
+          ]
+        }
+      ]
+    }
+  ],
+  "positions": [
+    {
+      "id": "stop",
+      "title": "停止使用我的作品，删除改动后的版本和模板",
+      "requires": [
+        "ownership",
+        "used"
+      ],
+      "laws": [
+        "copyright-52",
+        "copyright-53"
+      ]
+    },
+    {
+      "id": "credit",
+      "title": "说明内容取自我的作品，写明作者",
+      "requires": [
+        "ownership",
+        "used"
+      ],
+      "laws": [
+        "copyright-10",
+        "copyright-52"
+      ],
+      "note": "适合愿意让对方继续用、只要求署名的情况。要求全部删除的，这一条可以去掉。"
+    },
+    {
+      "id": "compensate",
+      "title": "赔偿损失和为维权花的合理费用",
+      "requires": [
+        "ownership",
+        "used",
+        "similar"
+      ],
+      "laws": [
+        "copyright-54",
+        "copyrightint-23",
+        "copyrightint-24"
+      ],
+      "note": "先按损失或者对方赚的钱算，再参照授权费；都算不清的，法院在五百元到五百万元之间定。金额写高了，受理费也会多。"
+    },
+    {
+      "id": "apology",
+      "title": "公开道歉",
+      "requires": [],
+      "laws": [
+        "copyright-52"
+      ],
+      "note": "抹掉你的署名、歪曲作品、伤了名声的，写这一条更有理由。"
+    },
+    {
+      "id": "punitive",
+      "title": "按损失的一倍到五倍赔偿",
+      "requires": [],
+      "laws": [
+        "copyright-54",
+        "civil-1185"
+      ],
+      "note": "要同时证明对方是故意的，而且情节严重，比如通知过还继续卖。平常的案子不要写。"
+    }
+  ],
+  "options": [
+    {
+      "id": "keep",
+      "title": "先录屏，把对方的内容存下来",
+      "stage": 0,
+      "action": "keep",
+      "cost": "不花钱；请公证处做的，按公证处的收费",
+      "effort": "半小时",
+      "wait_days": 0,
+      "laws": [
+        "evidence-14",
+        "evidence-15",
+        "evidence-94"
+      ],
+      "steps": [
+        "从手机桌面开始录屏，点开平台、账号和内容，从头播到尾",
+        "复制链接，记下发布时间、销量和价格",
+        "能下载的把原文件下载下来",
+        "数额大的，可以请公证处做一份公证"
+      ],
+      "pros": [
+        "对方删了也说得清"
+      ],
+      "cons": [
+        "先别去评论区吵，惊动了可能就删了"
+      ],
+      "fit": [
+        {
+          "when": {
+            "not_tried": "keep"
+          },
+          "score": 16,
+          "because": "对方随时可能下架，先留下来"
+        },
+        {
+          "when": {
+            "element_missing": "used"
+          },
+          "score": 3,
+          "because": "还没有对方用了的材料"
+        },
+        {
+          "when": {
+            "tried": "keep"
+          },
+          "score": -50,
+          "because": "已经存好了，有新情况再补"
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "title": "做一张对比图，找出底稿",
+      "stage": 0,
+      "action": "keep",
+      "cost": "不花钱",
+      "effort": "一两个小时",
+      "wait_days": 0,
+      "laws": [
+        "copyrightint-6",
+        "aiopinion-12"
+      ],
+      "steps": [
+        "左边放你的，右边放对方的，一样的地方圈出来编号",
+        "文字类的，把相同的句子标出来，算一算有多少处",
+        "找出带时间的底稿、原片，和首次发布的页面放在一起",
+        "用 AI 做的，把提示词、参数和每一版都排好"
+      ],
+      "pros": [
+        "平台审核的人一眼就能看懂",
+        "找不到相同的地方，也能及早发现不该投诉"
+      ],
+      "cons": [
+        "要花点时间"
+      ],
+      "fit": [
+        {
+          "when": {
+            "not_tried": "compare"
+          },
+          "score": 13,
+          "because": "能不能维权，主要看这张图"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "how",
+              "is": "changed"
+            }
+          },
+          "score": 2,
+          "because": "改过几处的，要靠它说明还是你的"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "how",
+              "is": "rewritten"
+            }
+          },
+          "score": 2,
+          "because": "洗稿的要一句一句对"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "how",
+              "is": "style"
+            }
+          },
+          "score": 3,
+          "because": "先弄清是像风格，还是像具体内容"
+        },
+        {
+          "when": {
+            "tried": "compare"
+          },
+          "score": -50,
+          "because": "已经比对过了"
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "title": "发消息要求对方删掉",
+      "stage": 1,
+      "action": "message",
+      "direct": true,
+      "cost": "不花钱",
+      "effort": "几分钟",
+      "wait_days": 3,
+      "laws": [
+        "copyright-52",
+        "civil-195"
+      ],
+      "draft": "demand",
+      "steps": [
+        "在平台私信里说，附上你的作品链接",
+        "只说事实和要求，不骂人、不威胁",
+        "发完截图，记下时间"
+      ],
+      "pros": [
+        "不少人看到作者找来就会删"
+      ],
+      "cons": [
+        "对方可能删掉内容不认账，所以要先存证"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "who",
+              "is": "account"
+            }
+          },
+          "score": 7,
+          "because": "有账号就能私信说"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "who",
+              "is": "real"
+            }
+          },
+          "score": 8,
+          "because": "知道是谁，先说清楚最省事"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "profit",
+              "is": "yes"
+            }
+          },
+          "score": -3,
+          "because": "靠它赚钱的，多半要正式一点才肯停"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "how",
+              "is": "style"
+            }
+          },
+          "score": -12,
+          "because": "只是风格像，先别说对方抄袭"
+        },
+        {
+          "when": {
+            "reply": "AGREE"
+          },
+          "score": -6,
+          "because": "对方已经答应，先等结果"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "who",
+              "is": "no"
+            }
+          },
+          "score": -15,
+          "because": "还不知道找谁"
+        },
+        {
+          "when": {
+            "tried": "contact"
+          },
+          "score": -50,
+          "because": "已经说过一次，不用反复发"
+        }
+      ]
+    },
+    {
+      "id": "license",
+      "title": "谈一个授权费",
+      "stage": 1,
+      "action": "message",
+      "direct": true,
+      "cost": "不花钱",
+      "effort": "半小时",
+      "wait_days": 5,
+      "laws": [
+        "copyright-10",
+        "copyright-54",
+        "copyrightint-23"
+      ],
+      "draft": "license-offer",
+      "steps": [
+        "想好价格：你平时的授权费，加上已经用掉的这段时间",
+        "写清能用在哪里、用多久、要不要署名、能不能再改",
+        "谈成了写成合同，先收钱再授权"
+      ],
+      "pros": [
+        "不用打官司就能拿到钱，还可能变成长期合作"
+      ],
+      "cons": [
+        "不想让对方继续用的，不要走这条路"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "profit",
+              "is": "yes"
+            }
+          },
+          "score": 6,
+          "because": "对方靠它赚钱，有得谈"
+        },
+        {
+          "when": {
+            "reply": "PARTIAL"
+          },
+          "score": 5,
+          "because": "对方愿意给一点，把条件谈清楚"
+        },
+        {
+          "when": {
+            "reply": "AGREE"
+          },
+          "score": 4,
+          "because": "对方有诚意，可以谈怎么补"
+        },
+        {
+          "when": {
+            "not_tried": "keep"
+          },
+          "score": -5,
+          "because": "先存好证据再谈钱"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "how",
+              "is": "style"
+            }
+          },
+          "score": -12,
+          "because": "只是风格像，没有依据要授权费"
+        },
+        {
+          "when": {
+            "tried": "license"
+          },
+          "score": -50,
+          "because": "已经谈过一次了"
+        }
+      ]
+    },
+    {
+      "id": "platform",
+      "title": "通知平台删除",
+      "stage": 2,
+      "action": "document",
+      "channel": "platform-report",
+      "cost": "不收费",
+      "effort": "半小时",
+      "wait_days": 3,
+      "laws": [
+        "netcopy-14",
+        "netcopy-15",
+        "netcopy-16",
+        "netcopy-17",
+        "civil-1195"
+      ],
+      "draft": "platform-notice",
+      "steps": [
+        "在平台里点「投诉」，选「侵犯著作权」",
+        "通知里写三样：你的姓名、联系方式和地址，侵权内容的名称和链接，能证明侵权的材料",
+        "附上对比图和首次发布的页面",
+        "截下提交时间和编号，三天后去看"
+      ],
+      "pros": [
+        "不用知道对方是谁",
+        "平台收到通知应当马上删除或者断开链接"
+      ],
+      "cons": [
+        "对方交了书面说明，平台要恢复，你不能再就同一内容要求删除，只能起诉",
+        "通知错了害别人受损，你要赔"
+      ],
+      "fit": [
+        {
+          "when": {
+            "not_tried": "platform"
+          },
+          "score": 11,
+          "because": "最快能让内容下架的办法"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "profit",
+              "is": "yes"
+            }
+          },
+          "score": 2,
+          "because": "早一天下架，少亏一天"
+        },
+        {
+          "when": {
+            "silent_days_gte": 3
+          },
+          "score": 3,
+          "because": "对方不回，改找平台"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "how",
+              "is": "style"
+            }
+          },
+          "score": -14,
+          "because": "只是风格像，通知错了要赔"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "made",
+              "is": "hired"
+            }
+          },
+          "score": -3,
+          "because": "先看合同，权利可能不在你手里"
+        },
+        {
+          "when": {
+            "tried": "platform"
+          },
+          "score": -50,
+          "because": "已经通知过了，对方提出异议的，考虑起诉"
+        }
+      ]
+    },
+    {
+      "id": "letter",
+      "title": "发一份正式的书面要求",
+      "stage": 2,
+      "action": "document",
+      "direct": true,
+      "cost": "不花钱；用快递寄的，付快递费",
+      "effort": "一小时",
+      "wait_days": 7,
+      "laws": [
+        "copyright-52",
+        "copyright-54",
+        "copyright-59",
+        "civil-195"
+      ],
+      "draft": "letter",
+      "steps": [
+        "写清是哪件作品、对方怎么用的、要做到什么、什么时候以前",
+        "请对方拿出得到同意的证据，拿不出来就说明问题",
+        "发到邮箱、私信或者公司地址，留好寄出记录"
+      ],
+      "pros": [
+        "要赔偿的三年期限会重新算",
+        "收到以后还继续用，能说明对方是故意的"
+      ],
+      "cons": [
+        "只有账号、没有地址的，可能送不到"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "who",
+              "is": "real"
+            }
+          },
+          "score": 8,
+          "because": "知道是谁，书面说清楚更正式"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "profit",
+              "is": "yes"
+            }
+          },
+          "score": 3,
+          "because": "对方在赚钱，要正式提出赔偿"
+        },
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": 4,
+          "because": "对方不肯，正式提一次要求"
+        },
+        {
+          "when": {
+            "reply": "DENY"
+          },
+          "score": 3,
+          "because": "对方不认，把对比图摆出来"
+        },
+        {
+          "when": {
+            "tried": "contact"
+          },
+          "score": 2,
+          "because": "私信说过了，再正式提一次"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "how",
+              "is": "style"
+            }
+          },
+          "score": -12,
+          "because": "只是风格像，依据不够"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "who",
+              "is": "no"
+            }
+          },
+          "score": -15,
+          "because": "还不知道寄给谁"
+        },
+        {
+          "when": {
+            "tried": "letter"
+          },
+          "score": -50,
+          "because": "已经发过了，到期没做到就走下一步"
+        }
+      ]
+    },
+    {
+      "id": "register",
+      "title": "去做作品登记",
+      "stage": 1,
+      "action": "visit",
+      "cost": "看登记机构的规定，先问清楚",
+      "effort": "几天到几周",
+      "wait_days": 0,
+      "laws": [
+        "copyright-12",
+        "copyrightint-6"
+      ],
+      "steps": [
+        "找国家认定的登记机构，先问要什么材料、收不收费",
+        "用原始文件去登记，写清做完的日期",
+        "登记前就被用掉的，照样可以维权"
+      ],
+      "pros": [
+        "以后再被搬走，拿出证书就能说明是你的"
+      ],
+      "cons": [
+        "登记不是得到权利的条件，也不能证明对方抄了你"
+      ],
+      "fit": [
+        {
+          "when": {
+            "not_tried": "register"
+          },
+          "score": 2,
+          "because": "手里还有别的作品的，早登记早省心"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "made",
+              "is": "ai"
+            }
+          },
+          "score": 2,
+          "because": "多一份证明，过程材料也一起交"
+        },
+        {
+          "when": {
+            "element_missing": "ownership"
+          },
+          "score": 3,
+          "because": "还缺能证明是你做的材料"
+        },
+        {
+          "when": {
+            "tried": "register"
+          },
+          "score": -50,
+          "because": "已经在办登记了"
+        }
+      ]
+    },
+    {
+      "id": "legal-aid",
+      "title": "打 12348 问一次",
+      "stage": 1,
+      "action": "call",
+      "channel": "12348",
+      "cost": "免费",
+      "effort": "半小时",
+      "wait_days": 0,
+      "laws": [],
+      "steps": [
+        "先把事情写成三句话",
+        "问清权利归不归你、能不能算侵权",
+        "问清该去哪个法院"
+      ],
+      "pros": [
+        "不花钱，先听听专业的说法"
+      ],
+      "cons": [
+        "电话里只能给一般建议"
+      ],
+      "fit": [
+        {
+          "when": {
+            "not_tried": "legal-aid"
+          },
+          "score": 3,
+          "because": "拿不准时免费问一次"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "how",
+              "is": "style"
+            }
+          },
+          "score": 7,
+          "because": "像不像、算不算侵权，先问清楚"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "made",
+              "is": "hired"
+            }
+          },
+          "score": 5,
+          "because": "替别人做的，先弄清权利归谁"
+        },
+        {
+          "when": {
+            "reply": "DENY"
+          },
+          "score": 2,
+          "because": "对方不认账，先问清怎么证明"
+        },
+        {
+          "when": {
+            "tried": "legal-aid"
+          },
+          "score": -50,
+          "because": "已经打电话问过了"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "title": "交给律师工作台深度复核",
+      "stage": 2,
+      "action": "review",
+      "cost": "看你找的律师怎么收",
+      "effort": "半小时",
+      "wait_days": 0,
+      "laws": [],
+      "steps": [
+        "选好要交出去的材料，不想给的别勾",
+        "你的底稿和对方的原文件都带上，才能对比",
+        "在电脑端核对接收设备，再点确认"
+      ],
+      "pros": [
+        "能把两份原文件放在一起查，也能帮着看赔偿怎么算"
+      ],
+      "cons": [
+        "要花时间；复核结果也不是司法鉴定"
+      ],
+      "fit": [
+        {
+          "when": {
+            "verdict_in": [
+              "clues",
+              "unclear"
+            ]
+          },
+          "score": 3,
+          "because": "手机上看不准，换电脑再查"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "how",
+              "is": "rewritten"
+            }
+          },
+          "score": 4,
+          "because": "洗稿像不像，要一段一段看"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "how",
+              "is": "style"
+            }
+          },
+          "score": 6,
+          "because": "容易有争议，先请人判断"
+        },
+        {
+          "when": {
+            "amount_gte": 50000
+          },
+          "score": 5,
+          "because": "要求的钱多，材料值得再核一遍"
+        },
+        {
+          "when": {
+            "reply": "INFORM"
+          },
+          "score": 3,
+          "because": "对方说有同意书或者是自己做的，要核对"
+        },
+        {
+          "when": {
+            "tried": "review"
+          },
+          "score": -50,
+          "because": "已经交给电脑复核了"
+        }
+      ]
+    },
+    {
+      "id": "sue",
+      "title": "到法院起诉",
+      "stage": 5,
+      "action": "document",
+      "channel": "court-online",
+      "cost": "要赔偿的按金额收，1 万元以内每件 50 元，往上分段加",
+      "effort": "几个月",
+      "wait_days": 30,
+      "laws": [
+        "copyrightint-3",
+        "copyrightint-24",
+        "copyrightint-25",
+        "copyright-57",
+        "copyright-59",
+        "fees-13",
+        "fees-29",
+        "cplint-90",
+        "aiopinion-17",
+        "aiopinion-19"
+      ],
+      "draft": "complaint",
+      "steps": [
+        "可以去侵权行为发生的地方，或者被告住的地方的法院，先打 12368 问清去哪一个",
+        "证据可能被删掉的，可以在起诉前申请法院先保全",
+        "起诉状逐项核对，保留「使用了人工智能辅助起草」那句说明",
+        "交起诉状、身份证明、底稿和对比图"
+      ],
+      "pros": [
+        "能同时要求停止、赔偿和道歉",
+        "维权花的合理费用可以一起要"
+      ],
+      "cons": [
+        "花时间，要自己拿证据",
+        "数额小的案子，赔到的钱可能不多"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "who",
+              "is": "real"
+            }
+          },
+          "score": 4,
+          "because": "被告清楚，可以立案"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "profit",
+              "is": "yes"
+            }
+          },
+          "score": 2,
+          "because": "对方在赚钱，值得要赔偿"
+        },
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": 5,
+          "because": "对方明确拒绝，谈不下去"
+        },
+        {
+          "when": {
+            "reply": "DENY"
+          },
+          "score": 2,
+          "because": "双方说法对不上，让法院来判断"
+        },
+        {
+          "when": {
+            "tried": "letter"
+          },
+          "score": 3,
+          "because": "书面要求过，还没解决"
+        },
+        {
+          "when": {
+            "evidence_ready_gte": 0.6
+          },
+          "score": 3,
+          "because": "材料比较齐了"
+        },
+        {
+          "when": {
+            "days_to_limit_lt": {
+              "limit": "claim",
+              "days": 60
+            }
+          },
+          "score": 9,
+          "because": "要赔偿的期限快到了"
+        },
+        {
+          "when": {
+            "evidence_ready_lt": 0.4
+          },
+          "score": -8,
+          "because": "材料还差得多，先补"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "how",
+              "is": "style"
+            }
+          },
+          "score": -10,
+          "because": "只是风格像，赢面小"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "who",
+              "is": "no"
+            }
+          },
+          "score": -5,
+          "because": "还不知道告谁"
+        },
+        {
+          "when": {
+            "tried": "sue"
+          },
+          "score": -50,
+          "because": "已经起诉了，按法院通知办"
+        }
+      ]
+    }
+  ],
+  "time_limits": [
+    {
+      "id": "claim",
+      "title": "要求赔偿的三年期限",
+      "from": "found_on",
+      "years": 3,
+      "restarts_on": [
+        "demand",
+        "agree"
+      ],
+      "laws": [
+        "copyrightint-25",
+        "civil-188",
+        "civil-195"
+      ],
+      "note": "超过三年但对方还在用的，仍然可以要求停下来，赔偿从起诉那天往前算三年。书面提过要求、对方答应处理，都会重新算，记录要留好。"
+    }
+  ],
+  "drafts": [
+    {
+      "id": "demand",
+      "title": "要求删除的消息",
+      "form": "message",
+      "tones": {
+        "gentle": "你好，{{#platform}}你在{{platform}}发的{{/platform}}{{^platform}}你发的{{/platform}}内容用了我的作品{{#work_name}}《{{work_name}}》{{/work_name}}，我没有同意过。麻烦你在{{deadline_date}}以前删掉。想继续用的，可以跟我谈授权。谢谢。",
+        "firm": "{{#platform}}你在{{platform}}发的{{/platform}}{{^platform}}你发的{{/platform}}内容用了我的作品{{#work_name}}《{{work_name}}》{{/work_name}}，改动以后主要内容还是一样的，没有经过我同意。请在{{deadline_date}}以前全部删除。两份内容的对比和发布记录我已经保存。到期没有处理，我会通知平台，并考虑起诉。"
+      }
+    },
+    {
+      "id": "license-offer",
+      "title": "谈授权的消息",
+      "form": "message",
+      "tones": {
+        "gentle": "你好，你用的是我的作品{{#work_name}}《{{work_name}}》{{/work_name}}。我可以授权给你用，已经用掉的这段时间也算在里面。授权费＿＿＿＿元，用在哪里、用多久、怎么署名，我们写进合同。请在{{deadline_date}}以前回复我。",
+        "firm": "你正在使用我的作品{{#work_name}}《{{work_name}}》{{/work_name}}，没有得到同意。愿意补签授权的，授权费＿＿＿＿元，请在{{deadline_date}}以前书面回复并付款；不愿意的，请在同一天以前全部删除。没有签合同以前，不等于我同意你继续使用。"
+      }
+    },
+    {
+      "id": "platform-notice",
+      "title": "给平台的侵权通知",
+      "form": "document",
+      "laws": [
+        "netcopy-14",
+        "civil-1195"
+      ],
+      "tones": {
+        "firm": "侵犯著作权的通知\n\n通知人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿＿＿{{/me}}\n联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿{{/contact}}\n地址：{{#my_address}}{{my_address}}{{/my_address}}{{^my_address}}＿＿＿＿＿＿{{/my_address}}\n\n一、我的作品\n名称：{{#work_name}}{{work_name}}{{/work_name}}{{^work_name}}＿＿＿＿＿＿{{/work_name}}\n做完或者首次发布的日期：{{#made_on}}{{made_on}}{{/made_on}}{{^made_on}}＿＿＿＿＿＿{{/made_on}}\n首次发布的链接：{{#work_link}}{{work_link}}{{/work_link}}{{^work_link}}＿＿＿＿＿＿{{/work_link}}\n\n二、要处理的内容\n平台：{{#platform}}{{platform}}{{/platform}}{{^platform}}＿＿＿＿＿＿{{/platform}}\n链接：{{#link}}{{link}}{{/link}}{{^link}}＿＿＿＿＿＿{{/link}}\n发布账号：{{#poster}}{{poster}}{{/poster}}{{^poster}}＿＿＿＿＿＿{{/poster}}\n\n三、为什么侵权\n上面的内容使用了我的作品，我没有同意过。对方改动了一部分，主要内容仍然和我的作品一样，具体见附上的对比图。\n{{#finding}}\n对方那份我用手机初查过，结果：{{finding}}。这只是初查，不是司法鉴定。\n{{/finding}}\n\n四、请你们做的事\n1. 删除或者断开这条内容，相同内容一起处理；\n2. 把这份通知转给发布者；\n3. 保存发布者的注册信息和收入记录；\n4. 在{{deadline_date}}以前告诉我处理结果。\n\n五、依据\n{{law_list}}{{^law_list}}＿＿＿＿＿＿{{/law_list}}\n\n六、附上的材料\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}\n\n我保证以上内容真实，愿意承担通知错误的责任。\n\n通知人（签名）：＿＿＿＿＿＿\n日期：{{today}}"
+      }
+    },
+    {
+      "id": "letter",
+      "title": "停止侵权的书面要求",
+      "form": "document",
+      "tones": {
+        "firm": "停止使用作品的要求\n\n{{other}}：\n\n{{#found_on}}{{found_on}}{{/found_on}}{{^found_on}}＿＿＿＿＿＿{{/found_on}}，我发现你发布的内容使用了我的作品。\n我的作品：{{#work_name}}{{work_name}}{{/work_name}}{{^work_name}}＿＿＿＿＿＿{{/work_name}}，{{#made_on}}{{made_on}}{{/made_on}}{{^made_on}}＿＿＿＿＿＿{{/made_on}}做完或者首次发布。\n你的内容：{{#link}}{{link}}{{/link}}{{^link}}＿＿＿＿＿＿{{/link}}，发布账号：{{#poster}}{{poster}}{{/poster}}{{^poster}}＿＿＿＿＿＿{{/poster}}\n\n两份内容的对比附在后面。改动以后主要内容还是一样，我没有同意过。\n{{#finding}}\n你那份我用手机初查过，结果：{{finding}}。这只是初查，不是司法鉴定。\n{{/finding}}\n\n请你在{{deadline_date}}以前做到：\n{{positions}}{{^positions}}＿＿＿＿＿＿{{/positions}}\n\n依据：\n{{law_list}}{{^law_list}}＿＿＿＿＿＿{{/law_list}}\n\n你认为已经得到同意，或者属于不用经过同意的情况的，请在同一天以前把书面材料发给我。到期没有做到，我会向法院起诉。\n\n{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿＿＿{{/me}}\n联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿{{/contact}}\n{{today}}"
+      }
+    },
+    {
+      "id": "complaint",
+      "title": "民事起诉状",
+      "form": "document",
+      "tones": {
+        "firm": "民事起诉状\n\n原告：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿＿＿{{/me}}，联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿{{/contact}}\n住址：{{#my_address}}{{my_address}}{{/my_address}}{{^my_address}}＿＿＿＿＿＿{{/my_address}}\n被告：{{#real_name}}{{real_name}}{{/real_name}}{{^real_name}}＿＿＿＿＿＿{{/real_name}}\n\n诉讼请求\n{{positions}}{{^positions}}＿＿＿＿＿＿{{/positions}}\n赔偿数额：{{#claim}}{{claim}}{{/claim}}{{^claim}}＿＿＿＿＿＿{{/claim}}。\n诉讼费由被告承担。\n\n事实和理由\n原告是作品{{#work_name}}{{work_name}}{{/work_name}}{{^work_name}}＿＿＿＿＿＿{{/work_name}}的作者，{{#made_on}}{{made_on}}{{/made_on}}{{^made_on}}＿＿＿＿＿＿{{/made_on}}做完或者首次发布，链接：{{#work_link}}{{work_link}}{{/work_link}}{{^work_link}}＿＿＿＿＿＿{{/work_link}}。\n{{#found_on}}{{found_on}}{{/found_on}}{{^found_on}}＿＿＿＿＿＿{{/found_on}}，原告在{{#platform}}{{platform}}{{/platform}}{{^platform}}＿＿＿＿＿＿{{/platform}}发现账号{{#poster}}{{poster}}{{/poster}}{{^poster}}＿＿＿＿＿＿{{/poster}}发布的内容使用了这件作品，链接：{{#link}}{{link}}{{/link}}{{^link}}＿＿＿＿＿＿{{/link}}。\n两份内容的相同之处见对比材料。原告没有同意过。\n{{#noticed_on}}{{noticed_on}}，原告通知过平台，平台的处理结果是＿＿＿＿＿＿。{{/noticed_on}}\n{{#findings}}\n\n手机初查看到的情况\n{{findings}}\n这只是初查，不是司法鉴定。有争议的，原告申请由法院组织鉴定。\n{{/findings}}\n\n依据\n{{law_list}}{{^law_list}}＿＿＿＿＿＿{{/law_list}}\n\n证据\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}\n\n说明：本材料使用了人工智能辅助起草，本人已经逐项核对。\n\n此致\n＿＿＿＿＿＿人民法院\n\n原告（签名）：＿＿＿＿＿＿\n日期：{{today}}"
+      }
+    }
+  ],
+  "replies": [
+    {
+      "act": "DONE",
+      "meaning": "对方说已经删了",
+      "advice": "退出登录再打开链接看看，截图留好。小程序、模板、别的平台也要查。要赔偿的，删除以后照样可以提。",
+      "suggest": "letter"
+    },
+    {
+      "act": "AGREE",
+      "meaning": "对方答应删除或者愿意谈",
+      "advice": "请对方写清楚哪天以前删、用过哪些地方。愿意继续用的，可以顺势谈授权。",
+      "suggest": "license"
+    },
+    {
+      "act": "PARTIAL",
+      "meaning": "只删一部分，或者只肯给一点钱",
+      "advice": "先确认删掉的部分。给钱的话，写清这笔钱算什么，是赔偿还是授权费，能不能继续用。",
+      "suggest": "license"
+    },
+    {
+      "act": "ASK_MORE",
+      "meaning": "对方要你证明是你做的",
+      "advice": "给首次发布的页面和一张对比图就够了。底稿、工程文件别直接发原件，给截图，原件留给平台或者法院。",
+      "suggest": "compare"
+    },
+    {
+      "act": "DELAY",
+      "meaning": "对方说过几天再删",
+      "advice": "问清是哪一天。对方在靠它赚钱的，不用等，同一天就通知平台。",
+      "suggest": "platform"
+    },
+    {
+      "act": "DENY",
+      "meaning": "对方说是自己做的、只是碰巧像",
+      "advice": "比时间，比细节。请对方也拿出底稿和做完的日期。你的更早、细节又对得上，就交给平台或者法院判断。",
+      "suggest": "letter"
+    },
+    {
+      "act": "REFUSE",
+      "meaning": "对方不肯删",
+      "advice": "别在评论区吵。通知平台删除，书面要求也发一份，以后能说明对方是故意继续用的。",
+      "suggest": "platform"
+    },
+    {
+      "act": "INFORM",
+      "meaning": "对方说改过了、AI 做的、网上找来的",
+      "advice": "改过几处、用 AI 处理过、从别处转来的，都不等于得到了你的同意。请对方说清素材从哪里来，把来源也记下来。",
+      "suggest": "letter"
+    }
+  ],
+  "cautions": [
+    "先存证，再联系对方。内容一下架，很多细节就说不清了。",
+    "只是风格像、题材一样的，别发侵权通知，通知错了要赔。",
+    "替单位、客户做的作品，先看合同，权利可能不在你手里。",
+    "不要公开说对方「抄袭、造假」，说清事实、贴对比图就行。"
+  ],
+  "prevention": [
+    "发布前留好底稿、原片和每一版修改记录，别只留成品。",
+    "图片视频加上不挡画面的署名，简介里写明不许搬运和二次改动。",
+    "用 AI 创作的，把提示词、参数和挑选修改的过程一起存下来。",
+    "要紧的作品早点去登记。"
+  ]
+}

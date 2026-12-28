@@ -1,12 +1,16 @@
 import json
-from pathlib import Path
 import subprocess
+from pathlib import Path
+
 import pytest
-from app.services.software_p3 import correspondence as engine, attach
-from app.services.software_comparison import report_digest
+from test_software_comparison import FILES, URL, bundle
+from test_software_comparison import client_db as client_db
+from test_software_p2 import MODELS, unpack, verify
+
 from app.api.software_tools import router
-from test_software_comparison import client_db as client_db, URL, FILES, bundle
-from test_software_p2 import unpack, verify, MODELS
+from app.services.software_comparison import report_digest
+from app.services.software_p3 import attach
+from app.services.software_p3 import correspondence as engine
 
 ORIGINAL = b"def main(x):\n    cost = x * 17 + 3\n    tax = x * 24 - 9\n    return cost + tax\n"
 PARTS = b"def first(y):\n    cost = y * 17 + 3\n    return cost\ndef second(y):\n    tax = y * 24 - 9\n    return tax\n"
@@ -19,9 +23,7 @@ def test_assignment_and_intervals():
         (2, 2),
     }
     assert engine.assign([[0], [85], [82]]) == [(1, 0)]
-    assert (
-        engine.union_size([("a", 1, 9), ("a", 5, 8), ("a", 8, 11), ("b", 1, 7)]) == 16
-    )
+    assert engine.union_size([("a", 1, 9), ("a", 5, 8), ("a", 8, 11), ("b", 1, 7)]) == 16
 
 
 def test_repeated_occurrences_and_ambiguity():
@@ -47,9 +49,7 @@ def test_rename_move_and_upstream():
     assert result["sides"][1]["excluded"] == 1
 
 
-@pytest.mark.parametrize(
-    "a,b,field", [(ORIGINAL, PARTS, "splits"), (PARTS, ORIGINAL, "merges")]
-)
+@pytest.mark.parametrize("a,b,field", [(ORIGINAL, PARTS, "splits"), (PARTS, ORIGINAL, "merges")])
 def test_split_merge(a, b, field):
     data = engine.analyze([("a.py", a), ("b.py", b)])
     assert data[field] == 1 and data["links"] == 2
@@ -82,13 +82,9 @@ def test_opt_in_archive_replay_tamper(client_db, tmp_path):
     client.app.include_router(router)
     old = client.post(URL, files=FILES).json()["report"]
     assert "refactoring" not in old
-    response = client.post(
-        URL, files=FILES, data={"refactoring": True, "case_id": 1}
-    ).json()
+    response = client.post(URL, files=FILES, data={"refactoring": True, "case_id": 1}).json()
     report = response["report"]
-    assert old["metrics"] == report["metrics"] and report["sha256"] == report_digest(
-        report
-    )
+    assert old["metrics"] == report["metrics"] and report["sha256"] == report_digest(report)
     assert report["refactoring"]["singles"] == 1 and response["preview"][-1]["left"]
     assert [c["id"] for c in response["explanation"]["cards"]][-2:] == ["S15", "S16"]
     assert client.get(URL + "/cases/1").json()[0]["report"] == report
@@ -108,9 +104,9 @@ def test_late_function_and_expanded_model(client_db):
     client, _ = client_db
     prefix = b"".join(f"def f{i}(z): return z + {i}\n".encode() for i in range(48))
     files = {"left": ("a.py", prefix + ORIGINAL), "right": ("b.py", ORIGINAL)}
-    report = client.post(
-        URL, files=files, data={"refactoring": True, "semantic": True}
-    ).json()["report"]
+    report = client.post(URL, files=files, data={"refactoring": True, "semantic": True}).json()[
+        "report"
+    ]
     assert report["refactoring"]["pairs"][0]["left"] == ["a.py", 49]
     assert report["semantic"]["coverage"][0]["encoded"] == 49
     assert report["semantic"]["pairs"][0]["left"] == ["a.py", 49]
@@ -122,13 +118,9 @@ def test_realworld_fixed_inputs():
     from hashlib import sha256
 
     if not os.getenv("LEXFLOW_REALWORLD"):
-        pytest.skip(
-            "set LEXFLOW_REALWORLD to the pinned checkout or flat sample directory"
-        )
+        pytest.skip("set LEXFLOW_REALWORLD to the pinned checkout or flat sample directory")
     root = Path(os.environ["LEXFLOW_REALWORLD"])
-    manifest = json.loads(
-        Path(__file__).with_name("realworld_p3.json").read_text("utf8")
-    )
+    manifest = json.loads(Path(__file__).with_name("realworld_p3.json").read_text("utf8"))
     samples = {}
     for path, h in manifest["files"].items():
         name = path.split("/")[1] + ".java"
@@ -159,9 +151,7 @@ def test_many_duplicate_candidates_are_not_negative_evidence():
 
 
 def test_one_to_one_display_limit_is_not_measurement_limit():
-    source = b"".join(
-        f"def m{i}(x): return x * {i} + {i + 5}\n".encode() for i in range(40)
-    )
+    source = b"".join(f"def m{i}(x): return x * {i} + {i + 5}\n".encode() for i in range(40))
     data = engine.analyze([("a.py", source), ("b.py", source)])
     assert data["singles"] == 40 and len(data["pairs"]) == 32
     assert data["sides"][0]["coverage"] == 1

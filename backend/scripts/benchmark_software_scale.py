@@ -1,22 +1,22 @@
 """Run an isolated loopback comparison benchmark against a trusted local Python tree."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
-from hashlib import sha256
 import io
 import json
-from math import ceil
 import multiprocessing
 import os
-from pathlib import Path
 import platform
 import socket
 import sys
-from tempfile import TemporaryDirectory
 import threading
 import time
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager, suppress
+from hashlib import sha256
+from math import ceil
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import httpx
 import psutil
@@ -28,8 +28,9 @@ sys.path.insert(0, str(ROOT))
 def serve(sock, folder):
     os.environ["DATABASE_URL"] = "sqlite:///" + (Path(folder) / "bench.db").as_posix()
     os.environ["UPLOAD_DIR"] = folder
-    from fastapi import FastAPI
     import uvicorn
+    from fastapi import FastAPI
+
     from app.api.software_comparison import router
 
     app = FastAPI()
@@ -43,9 +44,7 @@ def local_server():
     with TemporaryDirectory() as folder, socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         url = f"http://127.0.0.1:{sock.getsockname()[1]}"
-        server = multiprocessing.get_context("spawn").Process(
-            target=serve, args=(sock, folder)
-        )
+        server = multiprocessing.get_context("spawn").Process(target=serve, args=(sock, folder))
         server.start()
         try:
             with httpx.Client(trust_env=False, timeout=1) as client:
@@ -64,10 +63,8 @@ def local_server():
         finally:
             if server.is_alive():
                 for child in psutil.Process(server.pid).children(recursive=True):
-                    try:
+                    with suppress(psutil.NoSuchProcess):
                         child.terminate()
-                    except psutil.NoSuchProcess:
-                        pass
                 server.terminate()
             server.join(5)
             if server.is_alive():
@@ -135,15 +132,13 @@ def request(url, files, barrier=None):
             barrier.wait(timeout=20)
         start = time.perf_counter()
         response = client.post(url, files=files)
-        row = dict(
-            status=response.status_code, seconds=round(time.perf_counter() - start, 4)
-        )
+        row = {"status": response.status_code, "seconds": round(time.perf_counter() - start, 4)}
         if response.status_code == 200:
             report = response.json()["report"]
             profiles = report["profiles"]
-            if report_digest(report) != report["sha256"] or [
-                p["sha256"] for p in profiles
-            ] != [sha256(files[side][1]).hexdigest() for side in ("left", "right")]:
+            if report_digest(report) != report["sha256"] or [p["sha256"] for p in profiles] != [
+                sha256(files[side][1]).hexdigest() for side in ("left", "right")
+            ]:
                 raise ValueError("Report or input digest mismatch")
             row.update(
                 lines=[p["lines"] for p in profiles],
@@ -161,19 +156,14 @@ def burst(url, count):
 
     def send(i):
         data = f"def calculate_{i}(x):\n return x * 3 + {i}\n".encode()
-        return request(
-            url, {key: (f"{key}.py", data) for key in ("left", "right")}, barrier
-        )
+        return request(url, {key: (f"{key}.py", data) for key in ("left", "right")}, barrier)
 
     with ThreadPoolExecutor(max_workers=count) as pool:
         return list(pool.map(send, range(count)))
 
 
 def measure(url, entries, previous, rows, save, depth=0):
-    files = {
-        key: (key + ".zip", archive(entries, key == "right"))
-        for key in ("left", "right")
-    }
+    files = {key: (key + ".zip", archive(entries, key == "right")) for key in ("left", "right")}
     digests = tuple(sha256(data).hexdigest() for _, data in files.values())
     expected = sum(e[2] for e in entries)
     target = variant_index(entries)
@@ -199,9 +189,7 @@ def measure(url, entries, previous, rows, save, depth=0):
     )
     row["split"] = row["status"] == 504 and len(entries) > 1 and depth < 5
     rows.append(row)
-    print(
-        len(rows), row["status"], expected, row["seconds"], row["verified"], flush=True
-    )
+    print(len(rows), row["status"], expected, row["seconds"], row["verified"], flush=True)
     save()
     if row["split"]:
         mid = len(entries) // 2
@@ -227,8 +215,7 @@ def summarize(result, minimum):
         result["verified_lines"] >= minimum
         and len(valid) == len(rows)
         and all(
-            any(r["status"] == 200 for r in group)
-            and all(r["status"] in (200, 429) for r in group)
+            any(r["status"] == 200 for r in group) and all(r["status"] in (200, 429) for r in group)
             for group in result["bursts"]
         )
     )
@@ -237,10 +224,7 @@ def summarize(result, minimum):
 def sample(process, stop, stats):
     while not stop.is_set():
         try:
-            total = sum(
-                p.memory_info().rss
-                for p in [process, *process.children(recursive=True)]
-            )
+            total = sum(p.memory_info().rss for p in [process, *process.children(recursive=True)])
             stats["peak_rss_bytes"] = max(stats.get("peak_rss_bytes", 0), total)
             stats["samples"] += 1
         except (psutil.NoSuchProcess, psutil.AccessDenied):
@@ -260,24 +244,18 @@ def main():
         help="Trusted JSON from this same build and machine. Match both archive digests.",
     )
     args = parser.parse_args()
-    if (
-        not args.source.is_dir()
-        or not 512 <= args.batch_kib <= 4096
-        or args.minimum_lines < 1
-    ):
-        parser.error(
-            "Expected directory, batch size 512..4096 KiB and positive line target"
-        )
-    result = dict(
-        python=platform.python_version(),
-        system=platform.system(),
-        batch_kib=args.batch_kib,
-        inventory=dict(ignored=0, oversize=0),
-        batches=[],
-        memory=dict(samples=0),
-        bursts=[],
-        passed=False,
-    )
+    if not args.source.is_dir() or not 512 <= args.batch_kib <= 4096 or args.minimum_lines < 1:
+        parser.error("Expected directory, batch size 512..4096 KiB and positive line target")
+    result = {
+        "python": platform.python_version(),
+        "system": platform.system(),
+        "batch_kib": args.batch_kib,
+        "inventory": {"ignored": 0, "oversize": 0},
+        "batches": [],
+        "memory": {"samples": 0},
+        "bursts": [],
+        "passed": False,
+    }
     previous = {}
     if args.resume:
         prior = json.loads(args.resume.read_bytes())

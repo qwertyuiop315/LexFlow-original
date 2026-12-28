@@ -9,8 +9,13 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import main, models, schemas
+from app.api import issues as issues_api
+from app.database import get_db
+from app.services.analyses import generation as analysis_generation
+from app.services.legal_research import LegalResearchService
+from app.services.legal_research import service as research_service
 from app.services.legal_research.providers import mcp_transport
-from tests.legal_research_helpers import add_research_case
+from tests.legal_research_helpers import FlakyLegalProvider, add_research_case
 
 
 @pytest.fixture()
@@ -58,22 +63,26 @@ def test_fake_mcp_public_api_closes_research_and_unlocks_analysis(
         raise AssertionError("FAKE_MCP acceptance flow attempted a network connection")
 
     monkeypatch.setattr(mcp_transport, "urlopen", no_network)
-    monkeypatch.setattr(main, "legal_analysis", lambda *_args: {
-        "core_conclusion": "虚构测试结论",
-        "risk_level": "中",
-        "main_reasons": ["虚构测试理由"],
-        "legal_directions": ["模型分析方向，不作为法律依据"],
-        "counter_arguments": [],
-        "uncertainties": [],
-        "evidence_needs": [],
-        "next_actions": [],
-        "confidence": "中",
-    })
+    monkeypatch.setattr(
+        analysis_generation,
+        "legal_analysis",
+        lambda *_args: {
+            "core_conclusion": "虚构测试结论",
+            "risk_level": "中",
+            "main_reasons": ["虚构测试理由"],
+            "legal_directions": ["模型分析方向，不作为法律依据"],
+            "counter_arguments": [],
+            "uncertainties": [],
+            "evidence_needs": [],
+            "next_actions": [],
+            "confidence": "中",
+        },
+    )
 
     def override_db():
         yield db
 
-    main.app.dependency_overrides[main.get_db] = override_db
+    main.app.dependency_overrides[get_db] = override_db
     try:
         client = TestClient(main.app)
         generated = operation(
@@ -151,16 +160,15 @@ def test_fake_mcp_public_api_closes_research_and_unlocks_analysis(
         assert {item["provider"] for item in sources.json()} == {"FAKE_MCP"}
 
         valid = next(
-            item for item in query["citations"]
-            if item["source"]["validation_status"] == "VALID"
+            item for item in query["citations"] if item["source"]["validation_status"] == "VALID"
         )
         warning = next(
-            item for item in query["citations"]
+            item
+            for item in query["citations"]
             if item["source"]["validation_status"] in {"VALID_WITH_WARNING", "UNKNOWN"}
         )
         invalid = [
-            item for item in query["citations"]
-            if item["source"]["validation_status"] == "INVALID"
+            item for item in query["citations"] if item["source"]["validation_status"] == "INVALID"
         ]
         unacknowledged = operation(
             client,
@@ -238,7 +246,8 @@ def test_fake_mcp_public_api_closes_research_and_unlocks_analysis(
             )
             assert other_executed.status_code == 200
             other_valid = next(
-                item for item in other_executed.json()["citations"]
+                item
+                for item in other_executed.json()["citations"]
                 if item["source"]["validation_status"] == "VALID"
             )
             other_adopted = operation(
@@ -266,19 +275,21 @@ def test_fake_mcp_public_api_closes_research_and_unlocks_analysis(
         assert published.status_code == 200
         assert published.json()["published_version"] == 1
 
-        analysis = client.post(
-            f"/cases/{case.id}/work-units/{analysis_unit.id}/run"
-        )
+        analysis = client.post(f"/cases/{case.id}/work-units/{analysis_unit.id}/run")
         assert analysis.status_code == 200
         output = db.get(models.AIOutput, analysis.json()["ai_output_id"])
         assert output is not None
         snapshot = json.loads(output.input_snapshot_json)
         assert snapshot["legal_research_run_id"] == run["id"]
         assert snapshot["citation_ids"] == sorted([valid["id"], *other_valid_ids])
-        assert all(item_id not in snapshot["citation_ids"] for item_id in [row["id"] for row in invalid])
+        assert all(
+            item_id not in snapshot["citation_ids"] for item_id in [row["id"] for row in invalid]
+        )
         metadata = json.loads(output.meta_json)
         assert metadata["structured"]["legal_directions"] == ["模型分析方向，不作为法律依据"]
-        assert [item["citation_id"] for item in metadata["legal_citations"]] == sorted([valid["id"], *other_valid_ids])
+        assert [item["citation_id"] for item in metadata["legal_citations"]] == sorted(
+            [valid["id"], *other_valid_ids]
+        )
     finally:
         main.app.dependency_overrides.clear()
 
@@ -293,12 +304,12 @@ def test_issue_adoption_publishes_before_legal_research_preparation(
         raise AssertionError("争点发布事务不得初始化法律研究")
 
     monkeypatch.setattr(
-        main.LegalResearchService,
+        LegalResearchService,
         "generate_queries",
         unexpected_research_initialization,
     )
 
-    result = main.adopt_issues(
+    result = issues_api.adopt_issues(
         case.id,
         schemas.IssuePublishRequest(
             operation_id="issue-adopt-auto-research",
@@ -310,10 +321,14 @@ def test_issue_adoption_publishes_before_legal_research_preparation(
 
     assert result.new_version == case.issue_version
     assert db.query(models.LegalResearchRun).filter_by(case_id=case.id).count() == 0
-    event = db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="ISSUE_VERSION_PUBLISHED",
-    ).one()
+    event = (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="ISSUE_VERSION_PUBLISHED",
+        )
+        .one()
+    )
     event_payload = json.loads(event.payload_json)
     assert event_payload["operation_id"] == "issue-adopt-auto-research"
     assert "legal_research_run_id" not in event_payload
@@ -330,7 +345,7 @@ def test_prepare_draft_returns_structured_error_for_unexpected_failure(
         raise AttributeError("unexpected runtime contract failure")
 
     monkeypatch.setattr(
-        main.LegalResearchService,
+        LegalResearchService,
         "prepare_recommendation_draft",
         fail_preparation,
     )
@@ -338,7 +353,7 @@ def test_prepare_draft_returns_structured_error_for_unexpected_failure(
     def override_db():
         yield db
 
-    main.app.dependency_overrides[main.get_db] = override_db
+    main.app.dependency_overrides[get_db] = override_db
     try:
         response = operation(
             TestClient(main.app, raise_server_exceptions=False),
@@ -356,3 +371,55 @@ def test_prepare_draft_returns_structured_error_for_unexpected_failure(
         "message": "法律依据准备失败，后端未创建研究任务。请稍后重试或联系管理员查看服务日志。",
     }
     assert db.query(models.LegalResearchRun).filter_by(case_id=case.id).count() == 0
+
+
+def test_round_that_found_nothing_can_be_retried(
+    db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case, _issue = add_research_case(db)
+    provider = FlakyLegalProvider(timeouts=set(range(1, 20)))
+    monkeypatch.setattr(research_service, "create_legal_research_provider", lambda: provider)
+    main.app.dependency_overrides[get_db] = lambda: db
+    try:
+        client = TestClient(main.app)
+
+        def prepare():
+            return operation(
+                client,
+                "POST",
+                f"/cases/{case.id}/legal-research/prepare-draft",
+                {"reason": "准备法律依据"},
+                "prepare-again",
+            )
+
+        timed_out = prepare()
+        workspace = client.get(f"/cases/{case.id}/legal-research").json()
+        provider.timeouts.clear()
+        retried = prepare()
+    finally:
+        main.app.dependency_overrides.clear()
+
+    assert timed_out.status_code == 504
+    assert timed_out.json()["detail"]["message"] == "法律数据服务响应超时。"
+    # 失败的一轮照样看得到，每条都写明没成功。
+    assert {item["status"] for item in workspace["active_run"]["queries"]} == {"failed"}
+    assert retried.status_code == 200, retried.text
+    assert retried.json()["id"] == workspace["active_run"]["id"]
+    assert {item["status"] for item in retried.json()["queries"]} == {"executed"}
+
+
+def test_prepare_draft_says_when_the_case_does_not_exist(db: Session) -> None:
+    main.app.dependency_overrides[get_db] = lambda: db
+    try:
+        response = operation(
+            TestClient(main.app),
+            "POST",
+            "/cases/999999/legal-research/prepare-draft",
+            {"reason": "准备法律依据"},
+            "prepare-missing-case",
+        )
+    finally:
+        main.app.dependency_overrides.clear()
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "未找到案件"

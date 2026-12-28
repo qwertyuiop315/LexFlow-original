@@ -1,0 +1,1004 @@
+{
+  "id": "publish",
+  "title": "我要发 AI 做的内容",
+  "subject": "发布前自查",
+  "summary": "用 AI 做了图、视频、声音或者文章，发出去以前看看有没有问题",
+  "counterparty": "素材的主人",
+  "signals": {
+    "keywords": [
+      {
+        "text": "我用",
+        "weight": 1
+      },
+      {
+        "text": "生成的图",
+        "weight": 3
+      },
+      {
+        "text": "发布",
+        "weight": 1
+      },
+      {
+        "text": "投稿",
+        "weight": 2
+      },
+      {
+        "text": "商用",
+        "weight": 3
+      },
+      {
+        "text": "海报",
+        "weight": 2
+      },
+      {
+        "text": "标识",
+        "weight": 2
+      },
+      {
+        "text": "要不要标",
+        "weight": 3
+      },
+      {
+        "text": "我做的视频",
+        "weight": 3
+      },
+      {
+        "text": "数字人",
+        "weight": 2
+      },
+      {
+        "text": "提示词",
+        "weight": 2
+      }
+    ],
+    "media": {
+      "image": 1,
+      "video": 1
+    },
+    "ploys": {}
+  },
+  "nature": [
+    {
+      "title": "发布时要说明是 AI 做的",
+      "text": "在平台上发 AI 生成、合成的内容，要主动声明，并用平台的功能标出来。文字、图片、声音、视频都算。平台查到了却没有声明的，也会给它加上提示。",
+      "laws": [
+        "label-3",
+        "label-6",
+        "label-10"
+      ]
+    },
+    {
+      "title": "标识不能删、不能改",
+      "text": "工具加上的标识，谁都不能恶意删掉、改掉、藏起来，也不能帮别人这样做。想要不带明显标识的版本，要按工具公司的约定来，发布时仍然要自己声明。",
+      "laws": [
+        "label-9",
+        "label-10",
+        "deepsynth-18"
+      ]
+    },
+    {
+      "title": "用别人的脸和声音，先拿到同意",
+      "text": "只要别人认得出是谁，除了法律允许的少数情况，都要先经本人同意。拍过照、录过音，不等于同意拿去做 AI。工具里有编辑人脸、人声功能的，也要先告诉本人，取得单独同意。",
+      "laws": [
+        "civil-1019",
+        "civil-1023",
+        "aiopinion-4",
+        "deepsynth-14"
+      ]
+    },
+    {
+      "title": "用别人的作品，也要有授权",
+      "text": "拿别人的图、视频、文章去改，做出来的和原来实质上一样，又说不出合理理由的，要负责。商家用 AI 做宣传，不能编功效、编评价，也不能假冒别人推荐。",
+      "laws": [
+        "aiopinion-12",
+        "copyright-13",
+        "livestream-34",
+        "ad-28"
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "verdicts": [
+        "declared"
+      ],
+      "title": "标识还在，这一关过了",
+      "text": "成品里还带着 AI 标识，说明导出时没有丢。发布时再点一次平台的声明就好。注意别截图后再发，截图会把文件里的标识弄丢。",
+      "laws": [
+        "label-4",
+        "label-10"
+      ]
+    },
+    {
+      "verdicts": [
+        "clues"
+      ],
+      "title": "标识可能丢了，记得自己声明",
+      "text": "手机只看出疑点，说明成品里没有清楚的标识。平台也可能把它标成「疑似 AI 生成」。与其被动加上，不如发布时自己声明，再在画面上写明。",
+      "laws": [
+        "label-6",
+        "label-10"
+      ]
+    },
+    {
+      "verdicts": [
+        "captured"
+      ],
+      "title": "用了实拍素材，改过的照样要标",
+      "text": "文件里有拍摄凭证，说明原始素材是拍的。只要后来用 AI 换脸、换声、加内容，让人可能误会的，仍然要声明。只是裁剪、调色的，按平台的提示来选。",
+      "laws": [
+        "label-10",
+        "deepsynth-17"
+      ]
+    },
+    {
+      "verdicts": [
+        "nothing"
+      ],
+      "title": "没看出痕迹，也要声明",
+      "text": "你自己知道是用 AI 做的，就要标。手机没看出来，不等于是真的实拍，更不等于可以不标。没有标识的内容别人更容易当真，出了误会，责任也更难说清。",
+      "laws": [
+        "label-10"
+      ]
+    },
+    {
+      "verdicts": [
+        "unclear"
+      ],
+      "title": "判断不了，不影响你要做的事",
+      "text": "要不要标，看的是你怎么做的，不是能不能被看出来。拿导出的原文件再送检一次，看标识在不在；不在的，自己在画面上加，发布时再声明。",
+      "laws": [
+        "label-10"
+      ]
+    }
+  ],
+  "cases": [
+    "voice-rights",
+    "hanfu-face-swap",
+    "ai-fake-reviews"
+  ],
+  "facts": [
+    {
+      "id": "work_name",
+      "label": "内容的名称",
+      "kind": "text",
+      "why": "写同意书和留底时要写清是哪一件"
+    },
+    {
+      "id": "tool",
+      "label": "用的什么工具",
+      "kind": "text",
+      "why": "有人来问时，说得清是怎么做的"
+    },
+    {
+      "id": "person",
+      "label": "用了谁的脸或声音",
+      "kind": "text",
+      "holds": "person",
+      "why": "要请这个人书面同意"
+    },
+    {
+      "id": "usage",
+      "label": "打算用在哪里",
+      "kind": "text",
+      "why": "同意的范围要写清，超出范围也算没同意",
+      "hint": "比如「某平台短视频，用一年，可以商用」"
+    },
+    {
+      "id": "publish_on",
+      "label": "打算哪天发",
+      "kind": "date",
+      "why": "要在这天以前拿到同意"
+    }
+  ],
+  "questions": [
+    {
+      "id": "person",
+      "text": "里面有真人的脸或声音吗？",
+      "options": [
+        {
+          "id": "none",
+          "label": "没有"
+        },
+        {
+          "id": "mine",
+          "label": "只有我自己的"
+        },
+        {
+          "id": "other",
+          "label": "有别人的，还没书面同意"
+        },
+        {
+          "id": "agreed",
+          "label": "有别人的，已经书面同意"
+        }
+      ],
+      "why": "有别人的脸或声音，没同意就不能发",
+      "first": true
+    },
+    {
+      "id": "business",
+      "text": "是用来卖货或者打广告的吗？",
+      "options": [
+        {
+          "id": "yes",
+          "label": "是，要商用"
+        },
+        {
+          "id": "no",
+          "label": "不是"
+        }
+      ],
+      "why": "商用的要求更严，还要看宣传实不实"
+    },
+    {
+      "id": "material",
+      "text": "用了别人的图、视频或文章吗？",
+      "options": [
+        {
+          "id": "no",
+          "label": "没有"
+        },
+        {
+          "id": "yes",
+          "label": "用了，还没问过对方"
+        },
+        {
+          "id": "licensed",
+          "label": "用了，有授权"
+        }
+      ],
+      "why": "用别人的作品，要先看授权"
+    },
+    {
+      "id": "complaint",
+      "text": "已经发出去，有人来投诉了吗？",
+      "options": [
+        {
+          "id": "no",
+          "label": "没有"
+        },
+        {
+          "id": "yes",
+          "label": "有人投诉了"
+        }
+      ],
+      "why": "有人投诉的，先停下来核对，再决定怎么回"
+    }
+  ],
+  "elements": [
+    {
+      "id": "label",
+      "title": "成品上有看得见的标识",
+      "why": "让看的人一眼就知道是 AI 做的",
+      "weight": 3,
+      "laws": [
+        "label-3",
+        "label-10"
+      ],
+      "evidence": [
+        {
+          "id": "visible",
+          "title": "带标识的成品截图",
+          "how": "截下写着「AI 生成」的画面和平台上的声明",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "photo",
+            "video"
+          ],
+          "hints": [
+            "AI 生成",
+            "人工智能生成",
+            "作者声明"
+          ]
+        },
+        {
+          "id": "finding",
+          "title": "成品的鉴别结果",
+          "how": "把导出的成品送检，看文件里的标识还在不在",
+          "strength": "medium",
+          "kinds": [
+            "finding"
+          ],
+          "hints": []
+        }
+      ]
+    },
+    {
+      "id": "consent",
+      "title": "用到的人都同意了",
+      "why": "没有同意就用别人的脸和声音，可能要道歉赔钱",
+      "weight": 3,
+      "laws": [
+        "civil-1019",
+        "civil-1023",
+        "deepsynth-14"
+      ],
+      "evidence": [
+        {
+          "id": "paper",
+          "title": "书面同意",
+          "how": "写清用在哪里、用多久、能不能商用、能不能拿去做 AI",
+          "strength": "strong",
+          "kinds": [
+            "file",
+            "photo",
+            "screenshot"
+          ],
+          "hints": [
+            "同意",
+            "授权",
+            "用途",
+            "期限"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "source",
+      "title": "素材来源清楚",
+      "why": "有人来问，拿得出授权或者原创的证明",
+      "weight": 2,
+      "laws": [
+        "copyright-59"
+      ],
+      "evidence": [
+        {
+          "id": "license",
+          "title": "素材的授权记录",
+          "how": "购买记录、授权说明、免费素材的许可页面都截下来",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "file"
+          ],
+          "hints": [
+            "授权",
+            "许可",
+            "购买",
+            "商用"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "process",
+      "title": "你自己的创作过程",
+      "why": "以后别人搬走你的作品，靠它证明是你做的",
+      "weight": 1,
+      "laws": [
+        "copyright-3"
+      ],
+      "evidence": [
+        {
+          "id": "log",
+          "title": "提示词和修改记录",
+          "how": "提示词、参数、每一版草稿按日期存好",
+          "strength": "medium",
+          "kinds": [
+            "file",
+            "screenshot",
+            "note"
+          ],
+          "hints": [
+            "提示词",
+            "参数",
+            "版本"
+          ]
+        }
+      ]
+    }
+  ],
+  "positions": [
+    {
+      "id": "use-image",
+      "title": "同意我在约定的范围内使用你的肖像",
+      "requires": [],
+      "laws": [
+        "civil-1019"
+      ],
+      "note": "只用到声音的，去掉这一条。"
+    },
+    {
+      "id": "use-voice",
+      "title": "同意我用你的声音生成新的内容",
+      "requires": [],
+      "laws": [
+        "civil-1023",
+        "aiopinion-4"
+      ],
+      "note": "只用到照片、视频画面的，去掉这一条。"
+    },
+    {
+      "id": "show-first",
+      "title": "发布以前先给你看成品，你不同意就不发",
+      "requires": [],
+      "laws": [
+        "deepsynth-14"
+      ],
+      "note": "多写这一条，对方更愿意答应。"
+    }
+  ],
+  "options": [
+    {
+      "id": "add-label",
+      "title": "在成品上写明「AI 生成」",
+      "stage": 0,
+      "action": "hold",
+      "cost": "不花钱",
+      "effort": "几分钟",
+      "wait_days": 0,
+      "laws": [
+        "label-3",
+        "label-4",
+        "label-10"
+      ],
+      "steps": [
+        "图片在看得清的角落写上「AI 生成」",
+        "视频在开头和画面角落写上",
+        "声音在开头说一句「本内容由 AI 合成」",
+        "文章在开头或者结尾写一句"
+      ],
+      "pros": [
+        "别人不会误会，被转走了标识也还在"
+      ],
+      "cons": [
+        "画面上会多几个字，挑个不挡内容的位置"
+      ],
+      "fit": [
+        {
+          "when": {
+            "not_tried": "add-label"
+          },
+          "score": 11,
+          "because": "不管给谁看，都先标清楚"
+        },
+        {
+          "when": {
+            "verdict_in": [
+              "nothing",
+              "unclear",
+              "clues",
+              "captured"
+            ]
+          },
+          "score": 2,
+          "because": "成品里没有清楚的标识"
+        },
+        {
+          "when": {
+            "tried": "add-label"
+          },
+          "score": -50,
+          "because": "已经加上标识了"
+        }
+      ]
+    },
+    {
+      "id": "consent",
+      "title": "请本人写一份书面同意",
+      "stage": 2,
+      "action": "document",
+      "direct": true,
+      "cost": "看双方怎么谈",
+      "effort": "半小时",
+      "wait_days": 3,
+      "laws": [
+        "civil-1019",
+        "civil-1023",
+        "aiopinion-4",
+        "deepsynth-14"
+      ],
+      "draft": "consent-form",
+      "steps": [
+        "把要做成什么样、用在哪里、用多久说清楚",
+        "写明能不能商用、能不能拿去做 AI、能不能收回",
+        "对方未满十八岁的，请监护人一起签",
+        "没拿到以前不要发"
+      ],
+      "pros": [
+        "以后有争议，拿得出凭据"
+      ],
+      "cons": [
+        "对方可以不答应，那就换素材"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "person",
+              "is": "other"
+            }
+          },
+          "score": 16,
+          "because": "用了别人的脸或声音，还没有书面同意"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "person",
+              "is": "none"
+            }
+          },
+          "score": -30,
+          "because": "没有真人，用不上"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "person",
+              "is": "mine"
+            }
+          },
+          "score": -30,
+          "because": "只有自己，用不上"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "person",
+              "is": "agreed"
+            }
+          },
+          "score": -12,
+          "because": "已经有书面同意"
+        },
+        {
+          "when": {
+            "tried": "consent"
+          },
+          "score": -50,
+          "because": "已经发给对方了，等答复"
+        }
+      ]
+    },
+    {
+      "id": "replace",
+      "title": "换掉有问题的素材",
+      "stage": 1,
+      "action": "hold",
+      "cost": "不花钱，或者买正版素材的钱",
+      "effort": "一两个小时",
+      "wait_days": 0,
+      "laws": [
+        "aiopinion-12",
+        "copyright-52"
+      ],
+      "steps": [
+        "没有授权的图、视频、音乐，换成自己拍的或者有授权的",
+        "名人的脸和声音直接去掉",
+        "换完再导出，检查标识还在不在"
+      ],
+      "pros": [
+        "不用等别人同意，马上就能发"
+      ],
+      "cons": [
+        "效果可能不如原来"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "material",
+              "is": "yes"
+            }
+          },
+          "score": 13,
+          "because": "用了别人的作品，还没有授权"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "person",
+              "is": "other"
+            }
+          },
+          "score": 9,
+          "because": "拿不到同意的，换掉最稳妥"
+        },
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": 8,
+          "because": "对方不同意，就不能用"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "material",
+              "is": "no"
+            }
+          },
+          "score": -5,
+          "because": "没有用别人的作品"
+        },
+        {
+          "when": {
+            "tried": "replace"
+          },
+          "score": -50,
+          "because": "已经换过素材了"
+        }
+      ]
+    },
+    {
+      "id": "declare",
+      "title": "发布时点上平台的声明",
+      "stage": 0,
+      "action": "open",
+      "cost": "不花钱",
+      "effort": "一分钟",
+      "wait_days": 0,
+      "laws": [
+        "label-6",
+        "label-10"
+      ],
+      "steps": [
+        "发布页面里找「作者声明」或者「添加声明」",
+        "选「内容由 AI 生成」",
+        "发完用另一个账号看一眼，有没有显示出来",
+        "以前发过没加标识的，也补上"
+      ],
+      "pros": [
+        "按规定做到了，看的人也不会误会"
+      ],
+      "cons": [
+        "声明不能代替同意，用别人的脸还是要先问"
+      ],
+      "fit": [
+        {
+          "when": {
+            "not_tried": "declare"
+          },
+          "score": 9,
+          "because": "发 AI 内容，要主动声明"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "person",
+              "is": "other"
+            },
+            "not_tried": "consent"
+          },
+          "score": -4,
+          "because": "先拿到同意，再谈发布"
+        },
+        {
+          "when": {
+            "tried": "declare"
+          },
+          "score": -50,
+          "because": "已经声明过了"
+        }
+      ]
+    },
+    {
+      "id": "recheck",
+      "title": "把成品再送检一次",
+      "stage": 1,
+      "action": "hold",
+      "cost": "不花钱",
+      "effort": "几分钟",
+      "wait_days": 0,
+      "laws": [
+        "label-5"
+      ],
+      "steps": [
+        "用要发布的那个文件送检，不要用截图",
+        "看能不能查到标识",
+        "查不到的，用工具自带的导出再导一次"
+      ],
+      "pros": [
+        "发出去以前就知道标识丢没丢"
+      ],
+      "cons": [
+        "平台可能会再压缩，画面上的标识更可靠"
+      ],
+      "fit": [
+        {
+          "when": {
+            "tried": "add-label"
+          },
+          "score": 6,
+          "because": "加完标识，看一眼有没有成功"
+        },
+        {
+          "when": {
+            "verdict_in": [
+              "nothing",
+              "unclear"
+            ]
+          },
+          "score": 1,
+          "because": "上次没有查到标识"
+        },
+        {
+          "when": {
+            "tried": "recheck"
+          },
+          "score": -50,
+          "because": "已经再查过了"
+        }
+      ]
+    },
+    {
+      "id": "ad-check",
+      "title": "商用的，把宣传内容过一遍",
+      "stage": 1,
+      "action": "hold",
+      "cost": "不花钱",
+      "effort": "半小时",
+      "wait_days": 0,
+      "laws": [
+        "ad-28",
+        "ad-33",
+        "livestream-34",
+        "livestream-37"
+      ],
+      "steps": [
+        "功效、销量、获奖，每一句都要有依据",
+        "用 AI 画的商品图，不能和实物差太多",
+        "用数字人直播的，全程提示这是 AI 生成的",
+        "出现真人的，要有书面同意"
+      ],
+      "pros": [
+        "少一些退货和投诉"
+      ],
+      "cons": [
+        "有的好听的话不能再说"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "business",
+              "is": "yes"
+            }
+          },
+          "score": 12,
+          "because": "商用的要求更严"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "business",
+              "is": "no"
+            }
+          },
+          "score": -20,
+          "because": "不是商用，用不上"
+        },
+        {
+          "when": {
+            "tried": "ad-check"
+          },
+          "score": -50,
+          "because": "已经检查过了"
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "title": "存好提示词和授权",
+      "stage": 0,
+      "action": "keep",
+      "cost": "不花钱",
+      "effort": "十分钟",
+      "wait_days": 0,
+      "laws": [
+        "copyright-3",
+        "copyright-59"
+      ],
+      "steps": [
+        "提示词、参数、每一版草稿放进一个文件夹",
+        "同意书、素材授权也放进去",
+        "文件夹名写上日期和发布的链接"
+      ],
+      "pros": [
+        "别人质疑你、搬走你的作品，都拿得出材料"
+      ],
+      "cons": [
+        "别把别人的身份证照片到处存"
+      ],
+      "fit": [
+        {
+          "when": {
+            "not_tried": "record"
+          },
+          "score": 4,
+          "because": "留个底，以后说得清"
+        },
+        {
+          "when": {
+            "tried": "record"
+          },
+          "score": -50,
+          "because": "已经留好底了"
+        }
+      ]
+    },
+    {
+      "id": "take-down",
+      "title": "有人投诉，先设成不可见再核对",
+      "stage": 1,
+      "action": "hold",
+      "cost": "不花钱",
+      "effort": "几分钟",
+      "wait_days": 0,
+      "laws": [
+        "civil-1195",
+        "civil-1196",
+        "civil-1165"
+      ],
+      "steps": [
+        "先把内容设成仅自己可见，不要急着删，留着核对",
+        "看投诉说的是脸、声音还是作品，有没有同意或者授权",
+        "确实没有的，删除并道歉，商量怎么补",
+        "有授权的，按平台的办法交一份说明"
+      ],
+      "pros": [
+        "及时停下来，影响和损失都小"
+      ],
+      "cons": [
+        "会少一些流量"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "complaint",
+              "is": "yes"
+            }
+          },
+          "score": 19,
+          "because": "有人投诉，先停下来核对"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "complaint",
+              "is": "no"
+            }
+          },
+          "score": -30,
+          "because": "没有人投诉，用不上"
+        },
+        {
+          "when": {
+            "tried": "take-down"
+          },
+          "score": -50,
+          "because": "已经停下来核对了"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "title": "交给律师工作台深度复核",
+      "stage": 2,
+      "action": "review",
+      "cost": "看你找的律师怎么收",
+      "effort": "半小时",
+      "wait_days": 0,
+      "laws": [],
+      "steps": [
+        "选好要交出去的材料，不想给的别勾",
+        "成品、同意书和素材授权都带上",
+        "在电脑端核对接收设备，再点确认"
+      ],
+      "pros": [
+        "发以前请人把一遍关，有问题还来得及改"
+      ],
+      "cons": [
+        "自己发着玩的，不用花这个时间"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "business",
+              "is": "yes"
+            }
+          },
+          "score": 4,
+          "because": "商用的，发以前请人看看"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "complaint",
+              "is": "yes"
+            }
+          },
+          "score": 5,
+          "because": "有人投诉，先弄清有没有理"
+        },
+        {
+          "when": {
+            "reply": "DENY"
+          },
+          "score": 3,
+          "because": "双方对同意的范围说法不一样"
+        },
+        {
+          "when": {
+            "tried": "review"
+          },
+          "score": -50,
+          "because": "已经交给电脑复核了"
+        }
+      ]
+    }
+  ],
+  "time_limits": [],
+  "drafts": [
+    {
+      "id": "consent-form",
+      "title": "肖像和声音使用同意书",
+      "form": "document",
+      "tones": {
+        "firm": "肖像和声音使用同意书\n\n同意人：{{#person}}{{person}}{{/person}}{{^person}}＿＿＿＿＿＿{{/person}}\n使用人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿＿＿{{/me}}，联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿{{/contact}}\n\n一、要做的内容\n名称：{{#work_name}}{{work_name}}{{/work_name}}{{^work_name}}＿＿＿＿＿＿{{/work_name}}\n用的工具：{{#tool}}{{tool}}{{/tool}}{{^tool}}＿＿＿＿＿＿{{/tool}}\n使用人会用人工智能处理同意人的肖像或者声音，做成上面的内容。\n\n二、同意的事项\n{{positions}}{{^positions}}＿＿＿＿＿＿{{/positions}}\n\n三、范围\n用在哪里、用多久、能不能商用：{{#usage}}{{usage}}{{/usage}}{{^usage}}＿＿＿＿＿＿{{/usage}}\n超出上面范围的，要另外取得书面同意。\n\n四、使用人答应做到\n1. 发布时写明内容由人工智能生成；\n2. 不把同意人的照片、录音给别人，也不用来做别的内容；\n3. 同意人提出停止使用的，在＿＿＿＿天以内删除。\n\n五、费用：＿＿＿＿＿＿（没有的写「无」）\n\n同意人（签名）：＿＿＿＿＿＿\n监护人（同意人未满十八岁的，签名）：＿＿＿＿＿＿\n使用人（签名）：＿＿＿＿＿＿\n日期：{{today}}"
+      }
+    }
+  ],
+  "replies": [
+    {
+      "act": "DONE",
+      "meaning": "对方签好了",
+      "advice": "看清范围和日期，拍照存好。发布时照着范围来，别多用一次。",
+      "suggest": "declare"
+    },
+    {
+      "act": "AGREE",
+      "meaning": "对方口头答应了",
+      "advice": "口头的容易说不清。请对方在同意书上签字，或者至少在聊天里把范围重复一遍。",
+      "suggest": "consent"
+    },
+    {
+      "act": "PARTIAL",
+      "meaning": "对方只同意一部分",
+      "advice": "按对方同意的来。只同意用照片的，不要用声音；不同意商用的，就不要拿去卖货。",
+      "suggest": "replace"
+    },
+    {
+      "act": "ASK_MORE",
+      "meaning": "对方要看成品或者要报酬",
+      "advice": "先给看成品，价钱谈好写进同意书。没谈成以前不要发。"
+    },
+    {
+      "act": "DELAY",
+      "meaning": "对方说再想想",
+      "advice": "等对方想好。赶时间的，先换成不涉及对方的素材。",
+      "suggest": "replace"
+    },
+    {
+      "act": "DENY",
+      "meaning": "对方说从来没有同意过",
+      "advice": "先把内容停下来。找出当时的聊天或者书面材料，核对有没有超出范围。",
+      "suggest": "take-down"
+    },
+    {
+      "act": "REFUSE",
+      "meaning": "对方不同意",
+      "advice": "那就不能用。换掉素材，已经做好的不要发，也不要传给别人。",
+      "suggest": "replace"
+    },
+    {
+      "act": "INFORM",
+      "meaning": "对方提了条件或者说明",
+      "advice": "把条件写进同意书，做不到的当面说清楚，不要先发再说。"
+    }
+  ],
+  "cautions": [
+    "「自己做着玩」发出去也算公开，用别人的脸同样要同意。",
+    "不要用去水印的工具抹掉 AI 标识，也别帮别人抹。",
+    "未成年人的脸和声音，尽量不用；要用，请监护人书面同意。"
+  ],
+  "prevention": [
+    "做一个自己的发布清单：标识、声明、同意、素材来源，四样都有再发。",
+    "尽量用写明可以商用的素材和工具，把许可页面截图存好。"
+  ]
+}

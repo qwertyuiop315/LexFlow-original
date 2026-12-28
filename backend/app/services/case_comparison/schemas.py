@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-from typing import Any, Literal, Optional
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
-
 
 LegalValue = Literal["supporting", "adverse", "distinguished", "neutral"]
 
@@ -32,10 +31,10 @@ class CaseComparisonItem(BaseModel):
     citation_id: int
     source_record_id: int
     issue_id: int
-    case_name: Optional[str] = None
-    case_number: Optional[str] = None
-    court: Optional[str] = None
-    judgment_date: Optional[str] = None
+    case_name: str | None = None
+    case_number: str | None = None
+    court: str | None = None
+    judgment_date: str | None = None
     similarity: ComparisonSection
     difference: ComparisonSection
     legal_value: LegalValue

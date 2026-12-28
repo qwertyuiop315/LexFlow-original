@@ -74,16 +74,18 @@ def add_document(
     db.add(document)
     db.flush()
     if confirmed:
-        db.add(models.RedactionRecord(
-            case_id=case.id,
-            document_id=document.id,
-            source_checksum=hashlib.sha256(raw_text.encode("utf-8")).hexdigest(),
-            version=1,
-            status="confirmed",
-            redacted_text=raw_text,
-            analysis_mode="redacted",
-            source_material_version=case.material_version,
-        ))
+        db.add(
+            models.RedactionRecord(
+                case_id=case.id,
+                document_id=document.id,
+                source_checksum=hashlib.sha256(raw_text.encode("utf-8")).hexdigest(),
+                version=1,
+                status="confirmed",
+                redacted_text=raw_text,
+                analysis_mode="redacted",
+                source_material_version=case.material_version,
+            )
+        )
     db.commit()
     db.refresh(document)
     return document
@@ -335,7 +337,9 @@ def test_facts_pending_review_returns_blocker(db: Session) -> None:
     state = compute_workflow_state(db, case)
 
     assert state.current_step == "fact_review"
-    blocker = next(item for item in state.blockers if item.code == BlockerCode.FACTS_PENDING_REVIEW.value)
+    blocker = next(
+        item for item in state.blockers if item.code == BlockerCode.FACTS_PENDING_REVIEW.value
+    )
     assert blocker.entity_ids == [fact.id]
 
 
@@ -417,7 +421,9 @@ def test_report_stale_when_analysis_set_changes(db: Session) -> None:
     assert analysis.id not in json.loads(report.input_snapshot_json)["analysis_ids"]
 
 
-def test_compute_workflow_state_does_not_write(db: Session, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_compute_workflow_state_does_not_write(
+    db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
     case = add_case(db)
     issue = prepare_through_issues(db, case)
     unit, analysis = add_analysis(db, case, issue)

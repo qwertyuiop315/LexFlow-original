@@ -106,7 +106,8 @@ export function VideoTrackingStudio() {
   function releaseCamera() {
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
-    if (videoRef.current) videoRef.current.srcObject = null;
+    // 没接摄像头时别碰 srcObject：一赋值浏览器就重新加载。放不出来的视频会再报一次错，把正在打开的摄像头取消掉。
+    if (videoRef.current?.srcObject) videoRef.current.srcObject = null;
   }
 
   function stop() {

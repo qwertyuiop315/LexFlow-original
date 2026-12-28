@@ -132,9 +132,7 @@ def provider(transport: MockTransport, *, max_results: int = 8):
 
 
 def test_factory_maps_fake_pkulaw_and_rejects_unknown_without_token_exposure() -> None:
-    fake = create_legal_research_provider(
-        environment={"LEGAL_RESEARCH_PROVIDER": "fake"}
-    )
+    fake = create_legal_research_provider(environment={"LEGAL_RESEARCH_PROVIDER": "fake"})
     assert isinstance(fake, FakeLegalResearchProvider)
 
     pkulaw = create_legal_research_provider(
@@ -148,9 +146,7 @@ def test_factory_maps_fake_pkulaw_and_rejects_unknown_without_token_exposure() -
     assert pkulaw.provider_name == "PKULAW_MCP"
 
     with pytest.raises(LegalResearchError) as caught:
-        create_legal_research_provider(
-            environment={"LEGAL_RESEARCH_PROVIDER": "unknown"}
-        )
+        create_legal_research_provider(environment={"LEGAL_RESEARCH_PROVIDER": "unknown"})
     assert caught.value.code == PROVIDER_CONFIGURATION_ERROR
     assert "factory-secret-token" not in str(caught.value.as_detail())
 
@@ -172,13 +168,15 @@ def test_factory_rejects_missing_pkulaw_configuration_without_fake_fallback(
 
 
 def test_settings_validate_timeout_result_limit_and_tls() -> None:
-    settings = PkulawEnvironmentSettings.from_environment({
-        "PKULAW_MCP_URL": "https://mcp.example.invalid/rpc",
-        "PKULAW_MCP_TOKEN": "secret-token",
-        "PKULAW_MCP_TIMEOUT_SECONDS": "12.5",
-        "PKULAW_MCP_MAX_RESULTS": "7",
-        "PKULAW_MCP_VERIFY_TLS": "false",
-    })
+    settings = PkulawEnvironmentSettings.from_environment(
+        {
+            "PKULAW_MCP_URL": "https://mcp.example.invalid/rpc",
+            "PKULAW_MCP_TOKEN": "secret-token",
+            "PKULAW_MCP_TIMEOUT_SECONDS": "12.5",
+            "PKULAW_MCP_MAX_RESULTS": "7",
+            "PKULAW_MCP_VERIFY_TLS": "false",
+        }
+    )
     assert settings.timeout_seconds == 12.5
     assert settings.max_results == 7
     assert settings.verify_tls is False
@@ -186,25 +184,31 @@ def test_settings_validate_timeout_result_limit_and_tls() -> None:
 
 def test_settings_reject_non_https_url() -> None:
     with pytest.raises(LegalResearchError) as caught:
-        PkulawEnvironmentSettings.from_environment({
-            "PKULAW_MCP_URL": "http://mcp.example.invalid/rpc",
-            "PKULAW_MCP_TOKEN": "secret-token",
-        })
+        PkulawEnvironmentSettings.from_environment(
+            {
+                "PKULAW_MCP_URL": "http://mcp.example.invalid/rpc",
+                "PKULAW_MCP_TOKEN": "secret-token",
+            }
+        )
     assert caught.value.code == PROVIDER_CONFIGURATION_ERROR
 
 
 def test_settings_normalize_optional_bearer_prefix_without_exposing_token() -> None:
-    settings = PkulawEnvironmentSettings.from_environment({
-        "PKULAW_MCP_URL": "https://mcp.example.invalid/rpc",
-        "PKULAW_MCP_TOKEN": "Bearer secret-token",
-    })
+    settings = PkulawEnvironmentSettings.from_environment(
+        {
+            "PKULAW_MCP_URL": "https://mcp.example.invalid/rpc",
+            "PKULAW_MCP_TOKEN": "Bearer secret-token",
+        }
+    )
     assert settings.token == "secret-token"
 
 
 def test_builtin_provider_uses_verified_search_contract() -> None:
-    mock = MockTransport({
-        "search_article": mcp_content([pkulaw_record()]),
-    })
+    mock = MockTransport(
+        {
+            "search_article": mcp_content([pkulaw_record()]),
+        }
+    )
     adapter = PkulawLegalResearchProvider(
         mock,  # type: ignore[arg-type]
         PkulawProviderConfig(max_results=3),
@@ -212,9 +216,7 @@ def test_builtin_provider_uses_verified_search_contract() -> None:
 
     sources = adapter.search_laws(request(max_results=20))
 
-    assert [source.provider_record_id for source in sources] == [
-        "aa00daaeb5a4fe4ebdfb"
-    ]
+    assert [source.provider_record_id for source in sources] == ["aa00daaeb5a4fe4ebdfb"]
     assert sources[0].article_number == "第五百七十七条"
     assert sources[0].article_text == "公开测试法条正文。"
     assert sources[0].document_type == "LAW"
@@ -240,9 +242,7 @@ def test_builtin_prefers_standard_text_content_over_structured_wrapper() -> None
 
     sources = adapter.search_laws(request())
 
-    assert [item.provider_record_id for item in sources] == [
-        "aa00daaeb5a4fe4ebdfb"
-    ]
+    assert [item.provider_record_id for item in sources] == ["aa00daaeb5a4fe4ebdfb"]
 
 
 def test_builtin_search_allows_empty_results() -> None:
@@ -255,9 +255,11 @@ def test_builtin_search_allows_empty_results() -> None:
 
 
 def test_builtin_missing_article_remains_empty_without_generated_summary() -> None:
-    mock = MockTransport({
-        "search_article": mcp_content([pkulaw_record(article="")]),
-    })
+    mock = MockTransport(
+        {
+            "search_article": mcp_content([pkulaw_record(article="")]),
+        }
+    )
     adapter = PkulawLegalResearchProvider(
         mock,  # type: ignore[arg-type]
         PkulawProviderConfig(max_results=20),
@@ -272,9 +274,11 @@ def test_builtin_missing_article_remains_empty_without_generated_summary() -> No
 
 
 def test_builtin_rejects_non_json_tool_text() -> None:
-    mock = MockTransport({
-        "search_article": {"content": [{"type": "text", "text": "not-json"}]},
-    })
+    mock = MockTransport(
+        {
+            "search_article": {"content": [{"type": "text", "text": "not-json"}]},
+        }
+    )
     adapter = PkulawLegalResearchProvider(
         mock,  # type: ignore[arg-type]
         PkulawProviderConfig(max_results=20),
@@ -285,9 +289,11 @@ def test_builtin_rejects_non_json_tool_text() -> None:
 
 
 def test_search_uses_only_guarded_fields_caps_results_and_maps_sources() -> None:
-    mock = MockTransport({
-        "test-only.search-law": {"records": [canonical_source()]},
-    })
+    mock = MockTransport(
+        {
+            "test-only.search-law": {"records": [canonical_source()]},
+        }
+    )
     sources = provider(mock, max_results=5).search_laws(request(max_results=20))
 
     assert len(sources) == 1
@@ -298,9 +304,17 @@ def test_search_uses_only_guarded_fields_caps_results_and_maps_sources() -> None
     assert tool == "test-only.search-law"
     safe_query = arguments["safe_query"]
     assert set(safe_query) == {
-        "jurisdiction", "case_type", "issue_title", "abstract_facts",
-        "legal_relationships", "key_dates", "necessary_amounts",
-        "confirmed_terms", "document_types", "effective_at", "max_results",
+        "jurisdiction",
+        "case_type",
+        "issue_title",
+        "abstract_facts",
+        "legal_relationships",
+        "key_dates",
+        "necessary_amounts",
+        "confirmed_terms",
+        "document_types",
+        "effective_at",
+        "max_results",
     }
     assert safe_query["max_results"] == 5
     assert "timeout_seconds" not in safe_query
@@ -314,11 +328,11 @@ def test_search_allows_empty_results() -> None:
 
 
 def test_missing_article_text_stays_empty_and_summary_is_not_promoted() -> None:
-    mock = MockTransport({
-        "test-only.search-law": {
-            "records": [canonical_source(article_text=None, status=None)]
-        },
-    })
+    mock = MockTransport(
+        {
+            "test-only.search-law": {"records": [canonical_source(article_text=None, status=None)]},
+        }
+    )
     source = provider(mock).search_laws(request())[0]
     assert source.article_text is None
     assert source.provider_summary == "与正文分离的公开摘要。"
@@ -327,17 +341,15 @@ def test_missing_article_text_stays_empty_and_summary_is_not_promoted() -> None:
 
 
 def test_article_and_version_status_use_fixed_contract_tools() -> None:
-    mock = MockTransport({
-        "test-only.get-article": {
-            "record": canonical_source(status="amended")
-        },
-    })
+    mock = MockTransport(
+        {
+            "test-only.get-article": {"record": canonical_source(status="amended")},
+        }
+    )
     adapter = provider(mock)
     source = current_source()
 
-    article = adapter.get_law_article(
-        "public-law-1", current_source=source, timeout_seconds=4.0
-    )
+    article = adapter.get_law_article("public-law-1", current_source=source, timeout_seconds=4.0)
     version = adapter.get_law_version_status(
         "public-law-1", current_source=source, timeout_seconds=6.0
     )
@@ -372,9 +384,7 @@ def test_builtin_article_and_version_status_use_title_and_number() -> None:
         article_text="旧正文。",
     )
 
-    article = adapter.get_law_article(
-        remote["gid"], current_source=source, timeout_seconds=4.0
-    )
+    article = adapter.get_law_article(remote["gid"], current_source=source, timeout_seconds=4.0)
     version = adapter.get_law_version_status(
         remote["gid"], current_source=source, timeout_seconds=6.0
     )
@@ -401,16 +411,20 @@ def test_builtin_article_requires_saved_title_and_number_context() -> None:
 
 
 def test_partial_repeal_stays_unknown_and_unsupported_document_is_filtered() -> None:
-    mock = MockTransport({
-        "search_article": mcp_content([
-            pkulaw_record(timeliness="部分废止或失效"),
-            pkulaw_record(
-                gid="unsupported-record",
-                title="公开测试工作文件",
-                effectiveness="两高工作文件",
+    mock = MockTransport(
+        {
+            "search_article": mcp_content(
+                [
+                    pkulaw_record(timeliness="部分废止或失效"),
+                    pkulaw_record(
+                        gid="unsupported-record",
+                        title="公开测试工作文件",
+                        effectiveness="两高工作文件",
+                    ),
+                ]
             ),
-        ]),
-    })
+        }
+    )
     adapter = PkulawLegalResearchProvider(
         mock,  # type: ignore[arg-type]
         PkulawProviderConfig(max_results=20),

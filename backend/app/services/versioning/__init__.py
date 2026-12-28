@@ -1,13 +1,13 @@
+from .analysis import (
+    AnalysisVersionPublishResult,
+    compute_analysis_digest,
+    publish_analysis_version,
+)
 from .common import (
     CaseNotFoundError,
     ConcurrentVersionUpdateError,
     VersionAdvanceResult,
     VersioningError,
-)
-from .analysis import (
-    AnalysisVersionPublishResult,
-    compute_analysis_digest,
-    publish_analysis_version,
 )
 from .fact import publish_fact_version
 from .issue import publish_issue_version

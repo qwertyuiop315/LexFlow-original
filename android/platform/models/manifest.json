@@ -1,0 +1,85 @@
+{
+  "说明": "随安装包发布的模型。看写作风格的一份是团队自己训练的，其余都是第三方开源权重；前后处理和使用方式为自行实现。打包时逐个核对指纹。",
+  "models": [
+    {
+      "role": "detection",
+      "file": "ch_PP-OCRv4_det_infer.onnx",
+      "purpose": "找出图片里每一行字的位置",
+      "source": "PaddleOCR PP-OCRv4，经 rapidocr-onnxruntime 1.4.4 转换",
+      "license": "Apache-2.0",
+      "sha256": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9"
+    },
+    {
+      "role": "recognition",
+      "file": "ch_PP-OCRv4_rec_infer.onnx",
+      "purpose": "把一行字的图片认成文字",
+      "source": "PaddleOCR PP-OCRv4，经 rapidocr-onnxruntime 1.4.4 转换",
+      "license": "Apache-2.0",
+      "sha256": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b"
+    },
+    {
+      "role": "sentence",
+      "file": "bge-small-zh-v1.5-q.onnx",
+      "purpose": "把一句话变成向量，用来比较意思是否接近",
+      "source": "BAAI bge-small-zh-v1.5 量化版，取自 Maven 包 langchain4j-embeddings-bge-small-zh-v15-q",
+      "license": "MIT",
+      "sha256": "15b717c382bcb518ba457b93ea6850ede7f4f1cd8937454aa06972366cd19bcc"
+    },
+    {
+      "role": "tokenizer",
+      "file": "bge-small-zh-v1.5-q-tokenizer.json",
+      "purpose": "句向量模型的词表",
+      "source": "同上",
+      "license": "MIT",
+      "sha256": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26"
+    },
+    {
+      "role": "picture",
+      "file": "community-forensics-int8.onnx",
+      "purpose": "看画面里有没有和 AI 图相似的痕迹",
+      "source": "Community Forensics ViT-S/16，huggingface.co/buildborderless/CommunityForensics-DeepfakeDet-ViT 版本 ac6ee457，由 android/scripts/build_picture_model.py 把权重改存成 INT8",
+      "license": "MIT",
+      "sha256": "b725c024597f53ff10e8ee4a03d6cd2d8dd6ffbf928c3b811e82b898b2db75db"
+    },
+    {
+      "role": "speech",
+      "file": "silero_vad.onnx",
+      "purpose": "找出录音里哪些时候有人在说话",
+      "source": "Silero VAD，github.com/snakers4/silero-vad 版本 1e261b03",
+      "license": "MIT",
+      "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3"
+    },
+    {
+      "role": "dictation-encoder",
+      "file": "zipformer-zh-encoder.onnx",
+      "purpose": "把录音里的普通话写成字",
+      "source": "k2-fsa 流式 zipformer 中文 14M，取自 github.com/k2-fsa/sherpa-onnx 发布的 sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23，由 android/scripts/build_speech_model.py 把权重改存成 16 位",
+      "license": "Apache-2.0",
+      "sha256": "9f37d92a2253d9c9ec0597ccef5a3d6e4dbe808ab7be231ca5fc6acaa6b91883"
+    },
+    {
+      "role": "dictation-decoder",
+      "file": "zipformer-zh-decoder.onnx",
+      "purpose": "把录音里的普通话写成字",
+      "source": "k2-fsa 流式 zipformer 中文 14M，取自 github.com/k2-fsa/sherpa-onnx 发布的 sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23，由 android/scripts/build_speech_model.py 把权重改存成 16 位",
+      "license": "Apache-2.0",
+      "sha256": "f9fb3325aab1b672eb0311d0bcb39606344dc078b7aa948152c3113b8a81d60e"
+    },
+    {
+      "role": "dictation-joiner",
+      "file": "zipformer-zh-joiner.onnx",
+      "purpose": "把录音里的普通话写成字",
+      "source": "k2-fsa 流式 zipformer 中文 14M，取自 github.com/k2-fsa/sherpa-onnx 发布的 sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23，由 android/scripts/build_speech_model.py 把权重改存成 16 位",
+      "license": "Apache-2.0",
+      "sha256": "44949fb5334b48b716b3f0cb074ea3724d63e7f4d1fa4e18d50626cced078d8a"
+    },
+    {
+      "role": "writing",
+      "file": "cn.json",
+      "purpose": "看中文文章的用字习惯像不像 AI 写的",
+      "source": "团队用公开数据 NLPCC-2025-Task1 训练的逻辑回归，在 services/ai-origin/models 里",
+      "license": "自有",
+      "sha256": "7b73dd2b19e70b86f1344ecf02185078065214327ec5dd39916b901a29c34acd"
+    }
+  ]
+}

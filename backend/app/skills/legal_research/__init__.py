@@ -2,8 +2,8 @@
 
 from .legal_support_planning_v1 import (
     LegalSupportPlanContext,
-    LegalSupportPlanResult,
     LegalSupportPlanningSkillV1,
+    LegalSupportPlanResult,
     LegalSupportSlotDecision,
 )
 

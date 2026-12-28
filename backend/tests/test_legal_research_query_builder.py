@@ -8,7 +8,11 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import models
-from app.services.legal_research.errors import ISSUE_NOT_PUBLISHED, PRIVACY_BOUNDARY_VIOLATION, LegalResearchError
+from app.services.legal_research.errors import (
+    ISSUE_NOT_PUBLISHED,
+    PRIVACY_BOUNDARY_VIOLATION,
+    LegalResearchError,
+)
 from app.services.legal_research.privacy import ALLOWED_SENT_FIELDS, guarded_payload
 from app.services.legal_research.query_builder import build_case_queries
 from app.services.legal_research.schemas import LegalSearchRequest
@@ -17,7 +21,9 @@ from tests.legal_research_helpers import add_research_case
 
 @pytest.fixture()
 def db() -> Session:
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
     models.Base.metadata.create_all(engine)
     session = sessionmaker(bind=engine)()
     try:
@@ -69,9 +75,17 @@ def test_privacy_guard_uses_exact_whitelist_and_blocks_sentinels() -> None:
         confirmed_terms=["付款"],
     )
     expected = {
-        "jurisdiction", "case_type", "issue_title", "abstract_facts",
-        "legal_relationships", "key_dates", "necessary_amounts",
-        "confirmed_terms", "document_types", "effective_at", "max_results",
+        "jurisdiction",
+        "case_type",
+        "issue_title",
+        "abstract_facts",
+        "legal_relationships",
+        "key_dates",
+        "necessary_amounts",
+        "confirmed_terms",
+        "document_types",
+        "effective_at",
+        "max_results",
     }
     assert set(ALLOWED_SENT_FIELDS) == expected
     assert set(guarded_payload(safe)) == expected

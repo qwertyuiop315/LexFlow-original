@@ -7,13 +7,11 @@ non-null AIExecutionLog row with execution_mode=fallback is actually persisted
 
 from __future__ import annotations
 
-import json
 import sys
 import types
 
 import pytest
-from pydantic import BaseModel, Field
-from sqlalchemy import create_engine
+from pydantic import BaseModel
 from sqlalchemy.orm import Session, sessionmaker
 
 from app import models
@@ -39,7 +37,9 @@ def db(tmp_path) -> Session:
     import sqlalchemy
 
     db_file = tmp_path / "fallback.db"
-    engine = sqlalchemy.create_engine(f"sqlite:///{db_file}", connect_args={"check_same_thread": False})
+    engine = sqlalchemy.create_engine(
+        f"sqlite:///{db_file}", connect_args={"check_same_thread": False}
+    )
     models.Base.metadata.create_all(engine)
     factory = sessionmaker(bind=engine)
     # Replace app.database.SessionLocal so independent gateway sessions hit the same DB.
@@ -102,6 +102,7 @@ def test_gateway_audit_uses_flush_not_commit_on_shared_session(
     so an uncommitted business change on that session survives the audit call.
     """
     import inspect
+
     # _audit logic: uses db.commit only when owns_session (owned session).
     src = inspect.getsource(LLMGateway._audit)
     # Both a flush path and an owned-commit path should exist.

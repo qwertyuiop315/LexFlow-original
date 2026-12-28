@@ -17,9 +17,7 @@ def assess(report, data):
     if report.get("lineage", {}).get("conflicts"):
         cautions.append("原有结构检测发现参数或常量冲突")
     arch = report.get("architecture", {})
-    git = report.get("archaeology", {}).get(
-        "git", report.get("advanced", {}).get("git", {})
-    )
+    git = report.get("archaeology", {}).get("git", report.get("advanced", {}).get("git", {}))
     if git.get("common"):
         cautions.append("发现共同提交，优先查验继承范围与授权")
     if any(p.get("repositories") for p in report["profiles"]):
@@ -37,9 +35,7 @@ def assess(report, data):
     if preserved:
         reasons.append(f"已对齐组件共有 {preserved} 条静态依赖")
     if report["metrics"]["remaining"]:
-        reasons.append(
-            "存在未被所给上游解释的词元片段" if baseline else "存在共同词元片段"
-        )
+        reasons.append("存在未被所给上游解释的词元片段" if baseline else "存在共同词元片段")
     if not a["indexed"] or not b["indexed"] or data["partial"]:
         level = "材料不足，无法判断"
     elif data["strong"] >= 2 and preserved and not cautions:

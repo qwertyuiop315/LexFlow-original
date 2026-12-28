@@ -58,9 +58,7 @@ class PkulawLegalResearchProvider:
             contract.build_article_arguments(provider_record_id, current_source),
             timeout_seconds=timeout_seconds,
         )
-        return to_provider_source(
-            contract.parse_article_result(result, current_source)
-        )
+        return to_provider_source(contract.parse_article_result(result, current_source))
 
     def get_law_version_status(
         self,
@@ -77,9 +75,7 @@ class PkulawLegalResearchProvider:
             contract.build_article_arguments(provider_record_id, current_source),
             timeout_seconds=timeout_seconds,
         )
-        return to_provider_source(
-            contract.parse_article_result(result, current_source)
-        )
+        return to_provider_source(contract.parse_article_result(result, current_source))
 
     def _contract(self) -> PkulawToolContract:
         return self._configured_contract or load_builtin_pkulaw_contract()

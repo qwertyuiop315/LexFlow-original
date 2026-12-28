@@ -1,10 +1,12 @@
 """Read-only projections of completed LexFlow media runs. No inference or writes."""
 
 import math
+
 from fastapi import HTTPException
+
+from ..models import EvidenceArtifact
 from ..services import forensic_runs as runs
 from ..services.local_vision import VisionError
-from ..models import EvidenceArtifact
 
 
 def permitted(db, case_id):
@@ -26,8 +28,7 @@ def records(db, case_id):
     return [
         r
         for r in runs.list_runs()
-        if r["state"] == "complete"
-        and (allowed is None or r["result_sha256"] in allowed)
+        if r["state"] == "complete" and (allowed is None or r["result_sha256"] in allowed)
     ]
 
 
@@ -39,11 +40,7 @@ def read_record(db, case_id, record_id):
     allowed = permitted(db, case_id)
     if allowed is not None and run["result_sha256"] not in allowed:
         raise HTTPException(404, "该案件中没有此检测记录")
-    if (
-        run["state"] != "complete"
-        or not run.get("complete")
-        or run["id"] != str(record_id)
-    ):
+    if run["state"] != "complete" or not run.get("complete") or run["id"] != str(record_id):
         raise HTTPException(409, "仅可引用已完成的检测记录")
     return run, runs.run_dir(str(record_id)) / "original.media"
 
@@ -71,36 +68,34 @@ def project(run):
     for frame in run["segments" if audio else "frames"]:
         if audio:
             scores = {"aasist": frame["score"]} if frame["score"] is not None else {}
-            point = dict(
-                start=frame["start"],
-                end=frame["end"],
-                sha256=frame["pcm_sha256"],
-                input_sha256=frame["model_input_sha256"],
-                reason=frame.get("excluded_reason"),
-                padded=frame.get("repeated_padding"),
-            )
-        else:
-            scores = frame.get("model_scores") or {
-                run["engine"]: frame["synthetic_score"]
+            point = {
+                "start": frame["start"],
+                "end": frame["end"],
+                "sha256": frame["pcm_sha256"],
+                "input_sha256": frame["model_input_sha256"],
+                "reason": frame.get("excluded_reason"),
+                "padded": frame.get("repeated_padding"),
             }
-            point = dict(
-                start=frame["time"],
-                index=frame["index"],
-                sha256=frame.get("original_frame_sha256", frame["frame_sha256"]),
-                input_sha256=frame["frame_sha256"],
-                box=frame.get("box"),
-            )
+        else:
+            scores = frame.get("model_scores") or {run["engine"]: frame["synthetic_score"]}
+            point = {
+                "start": frame["time"],
+                "index": frame["index"],
+                "sha256": frame.get("original_frame_sha256", frame["frame_sha256"]),
+                "input_sha256": frame["frame_sha256"],
+                "box": frame.get("box"),
+            }
         if any(not math.isfinite(v) or not 0 <= v <= 1 for v in scores.values()):
             raise ValueError("score")
         data["points"].append(dict(**point, scores=scores, band=frame["band"]))
     for omitted in run.get("excluded_samples", []):
         data["points"].append(
-            dict(
-                start=omitted["time"],
-                reason=omitted["reason"],
-                scores={},
-                band="excluded",
-            )
+            {
+                "start": omitted["time"],
+                "reason": omitted["reason"],
+                "scores": {},
+                "band": "excluded",
+            }
         )
     data["points"].sort(key=lambda p: p["start"])
     return data

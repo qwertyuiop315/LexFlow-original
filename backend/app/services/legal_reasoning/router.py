@@ -1,9 +1,12 @@
 from __future__ import annotations
 
-from .errors import FRAMEWORK_NOT_AVAILABLE, UNSUPPORTED_CASE_CLASSIFICATION, LegalReasoningRuntimeError
+from .errors import (
+    FRAMEWORK_NOT_AVAILABLE,
+    UNSUPPORTED_CASE_CLASSIFICATION,
+    LegalReasoningRuntimeError,
+)
 from .providers.base import ReasoningProvider
 from .registry import DEFAULT_FRAMEWORK_REGISTRY, FrameworkRegistry
-
 
 CONTRACT_CLASSIFICATION = "contract"
 
@@ -32,4 +35,4 @@ def get_framework(
             FRAMEWORK_NOT_AVAILABLE,
             "No server-owned reasoning framework is registered for this classification.",
             details={"classification": classification},
-        )
+        ) from None

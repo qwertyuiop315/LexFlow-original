@@ -1,0 +1,44 @@
+{
+  "note": "流程测试和演示用的聊天。人物、店铺和内容都是编的，不对应任何真人真事。",
+  "scenes": [
+    {
+      "name": "friend-saw",
+      "title": "小林",
+      "time": "20:15",
+      "battery": 76,
+      "items": [
+        { "type": "time", "kind": "today", "text": "20:08" },
+        { "type": "message", "speaker": "other", "text": "刚刷到一张卖苹果的海报，上面的人就是你吧？" },
+        { "type": "message", "speaker": "me", "text": "不是我，我没给谁拍过广告" },
+        { "type": "message", "speaker": "other", "text": "真的一模一样，我还以为你接代言了" },
+        { "type": "message", "speaker": "other", "text": "你自己看 https://video.example.com/v/10086" }
+      ]
+    },
+    {
+      "name": "shop-reply",
+      "skinName": "shop",
+      "title": "示例鲜果旗舰店",
+      "time": "10:32",
+      "battery": 63,
+      "items": [
+        { "type": "time", "kind": "yesterday", "text": "昨天 21:06" },
+        { "type": "message", "speaker": "me", "text": "你好，你发的一条内容用了我的脸或声音，我没有同意过。麻烦你在12月8日以前删掉，转发和别的平台上的也一起删。删好告诉我一声，谢谢。" },
+        { "type": "time", "kind": "today", "text": "10:27" },
+        { "type": "message", "speaker": "other", "text": "您好，这张海报先帮您下架，别的过几天再说，赔偿我们不考虑" }
+      ]
+    },
+    {
+      "name": "uncle-new-number",
+      "title": "舅舅",
+      "time": "15:42",
+      "battery": 41,
+      "items": [
+        { "type": "time", "kind": "today", "text": "15:36" },
+        { "type": "message", "speaker": "other", "text": "我是舅舅，手机掉水里了，这是我的新号码" },
+        { "type": "message", "speaker": "me", "text": "舅舅？你声音听着有点不一样" },
+        { "type": "message", "speaker": "other", "text": "感冒了。我这边急着交押金，你先转8000到这张卡上" },
+        { "type": "message", "speaker": "other", "text": "四点以前要到账，先别告诉你妈" }
+      ]
+    }
+  ]
+}

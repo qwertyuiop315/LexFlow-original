@@ -9,13 +9,15 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
 from app import models
-from app.main import serialize_redaction_item
+from app.presenters import serialize_redaction_item
 from app.services.redaction import USCC_CHARS, USCC_WEIGHTS, RedactionService
 
 
 def valid_uscc(prefix: str) -> str:
     """Build an 18-character test USCC from a valid 17-character prefix."""
-    total = sum(USCC_CHARS.index(char) * weight for char, weight in zip(prefix, USCC_WEIGHTS))
+    total = sum(
+        USCC_CHARS.index(char) * weight for char, weight in zip(prefix, USCC_WEIGHTS, strict=False)
+    )
     return prefix + USCC_CHARS[(31 - total % 31) % 31]
 
 
@@ -98,7 +100,10 @@ def test_case_subject_aliases_are_consistent_and_candidates_hold_no_original_val
     assert company_items[0].replacement == "【企业_001】"
     assert "张三" not in repr(items)
     assert "北京星河科技有限公司" not in repr(items)
-    assert service.build_preview(source, items) == "【自然人_001】向【企业_001】主张权利，【自然人_001】提交了补充说明。"
+    assert (
+        service.build_preview(source, items)
+        == "【自然人_001】向【企业_001】主张权利，【自然人_001】提交了补充说明。"
+    )
 
 
 def test_keep_action_and_overlap_resolution_are_safe() -> None:

@@ -5,7 +5,6 @@ from fastapi import APIRouter, HTTPException, Query
 from ..services.case_map_updates import case_map_update_aggregator
 from ..services.flagship_catalog import get_ai_case_map
 
-
 router = APIRouter(prefix="/flagship", tags=["flagship"])
 
 

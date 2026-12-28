@@ -5,6 +5,7 @@ import { ArrowUpRight, ChevronDown, Eye, EyeOff, LockKeyhole, RefreshCw } from "
 import {
   api,
   apiErrorMessage,
+  headerToken,
   type AIExecutionLog,
   type IntegrationStatus,
   type IntegrationTestResult,
@@ -55,7 +56,7 @@ export default function AISettingsPage() {
   const confirmAction = useConfirmation();
 
   function authHeaders(token = adminToken) {
-    return token ? { "X-Admin-Token": token } : undefined;
+    return token ? { "X-Admin-Token": headerToken(token) } : undefined;
   }
 
   async function load(token = adminToken) {

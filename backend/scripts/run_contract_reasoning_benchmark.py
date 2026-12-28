@@ -7,7 +7,6 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
@@ -22,7 +21,9 @@ from app.services.legal_reasoning.providers.factory import create_reasoning_prov
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run the fictional Contract Reasoning Benchmark v1.")
+    parser = argparse.ArgumentParser(
+        description="Run the fictional Contract Reasoning Benchmark v1."
+    )
     parser.add_argument("--provider", required=True, choices=("openai", "claude", "glm"))
     parser.add_argument("--output", type=Path)
     parser.add_argument(
@@ -43,7 +44,9 @@ def main() -> int:
     provider = create_reasoning_provider(environment=environment)
     cases = benchmark_suite(args.suite)
     if args.case_key:
-        cases = tuple(case for case in CONTRACT_REASONING_BENCHMARK_CASES if case.key == args.case_key)
+        cases = tuple(
+            case for case in CONTRACT_REASONING_BENCHMARK_CASES if case.key == args.case_key
+        )
         if not cases:
             parser.error(f"Unknown benchmark case key: {args.case_key}")
     report = ContractReasoningBenchmarkRunner(provider).run(cases, execution_mode="real_provider")

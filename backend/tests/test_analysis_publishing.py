@@ -11,6 +11,11 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import main, models, schemas
+from app.agents.llm_provider import StructuredOutputError
+from app.api import analyses as analyses_api
+from app.api import work_units as work_units_api
+from app.database import get_db
+from app.services.analyses import generation
 from app.services.workflow import compute_workflow_state
 from tests.legal_research_helpers import add_published_research, bind_analysis_to_current_research
 
@@ -56,25 +61,29 @@ def add_case(db: Session, *, analysis_version: int = 0) -> models.Case:
     )
     db.add(document)
     db.flush()
-    db.add(models.RedactionRecord(
-        case_id=case.id,
-        document_id=document.id,
-        source_checksum=hashlib.sha256(case.raw_facts.encode("utf-8")).hexdigest(),
-        status="confirmed",
-        redacted_text=case.raw_facts,
-        analysis_mode="redacted",
-        source_material_version=case.material_version,
-    ))
+    db.add(
+        models.RedactionRecord(
+            case_id=case.id,
+            document_id=document.id,
+            source_checksum=hashlib.sha256(case.raw_facts.encode("utf-8")).hexdigest(),
+            status="confirmed",
+            redacted_text=case.raw_facts,
+            analysis_mode="redacted",
+            source_material_version=case.material_version,
+        )
+    )
     db.commit()
     db.refresh(case)
-    db.add(models.CaseFact(
-        case_id=case.id,
-        ai_fact="已发布事实",
-        human_fact="已发布事实",
-        status="已确认",
-        material_version=case.material_version,
-        fact_version=case.fact_version,
-    ))
+    db.add(
+        models.CaseFact(
+            case_id=case.id,
+            ai_fact="已发布事实",
+            human_fact="已发布事实",
+            status="已确认",
+            material_version=case.material_version,
+            fact_version=case.fact_version,
+        )
+    )
     issue = models.CaseIssue(
         case_id=case.id,
         title="已发布争点",
@@ -125,9 +134,7 @@ def add_analysis(
         content=f"分析正文 V{output_version}",
         review_status=review_status,
         version=output_version,
-        material_version=(
-            case.material_version if material_version is None else material_version
-        ),
+        material_version=(case.material_version if material_version is None else material_version),
         fact_version=case.fact_version if fact_version is None else fact_version,
         issue_version=case.issue_version if issue_version is None else issue_version,
         analysis_version=analysis_version,
@@ -159,7 +166,7 @@ def publish(
     *,
     operation_id: str = "publish-analyses-001",
 ) -> schemas.AnalysisPublishOut:
-    return main.publish_analyses(
+    return analyses_api.publish_analyses(
         case_id,
         request_payload(analysis_ids, operation_id=operation_id),
         db,
@@ -174,7 +181,7 @@ def test_analysis_publish_api_advances_version_and_records_event(db: Session) ->
     def override_db():
         yield db
 
-    main.app.dependency_overrides[main.get_db] = override_db
+    main.app.dependency_overrides[get_db] = override_db
     try:
         response = TestClient(main.app).post(
             f"/cases/{case.id}/analyses/publish",
@@ -200,10 +207,14 @@ def test_analysis_publish_api_advances_version_and_records_event(db: Session) ->
     assert case.analysis_version == 1
     assert output.analysis_version == 1
 
-    event = db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="ANALYSIS_VERSION_PUBLISHED",
-    ).one()
+    event = (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="ANALYSIS_VERSION_PUBLISHED",
+        )
+        .one()
+    )
     event_payload = json.loads(event.payload_json)
     assert event_payload["analysis_ids"] == [output.id]
     assert event_payload["analysis_digest"] == payload["analysis_digest"]
@@ -221,8 +232,8 @@ def test_prepare_analysis_work_units_repairs_published_issues_without_tasks(db: 
     )
     assert analysis_query.count() == 0
 
-    first = main.prepare_analysis_work_units(case.id, db)
-    repeated = main.prepare_analysis_work_units(case.id, db)
+    first = work_units_api.prepare_analysis_work_units(case.id, db)
+    repeated = work_units_api.prepare_analysis_work_units(case.id, db)
 
     assert len(first) == 1
     assert len(repeated) == 1
@@ -239,7 +250,7 @@ def test_analysis_delivery_confirms_complete_set_publishes_and_forms_report(db: 
         reason="律师集中审阅后确认完整分析集合并形成意见书。",
     )
 
-    delivered = main.deliver_analysis_and_report(
+    delivered = analyses_api.deliver_analysis_and_report(
         case.id,
         request,
         db,
@@ -258,17 +269,58 @@ def test_analysis_delivery_confirms_complete_set_publishes_and_forms_report(db: 
     assert "的法律意见书" in delivered["content"]
     assert "#" not in delivered["content"]
 
-    repeated = main.deliver_analysis_and_report(
+    repeated = analyses_api.deliver_analysis_and_report(
         case.id,
         request,
         db,
         idempotency_key=request.operation_id,
     )
     assert repeated["id"] == delivered["id"]
-    assert db.query(models.AIOutput).filter_by(
-        case_id=case.id,
-        output_type="legal_report",
-    ).count() == 1
+    assert (
+        db.query(models.AIOutput)
+        .filter_by(
+            case_id=case.id,
+            output_type="legal_report",
+        )
+        .count()
+        == 1
+    )
+
+
+def test_analysis_delivery_explains_a_missing_case_in_chinese(db: Session) -> None:
+    main.app.dependency_overrides[get_db] = lambda: db
+    try:
+        response = TestClient(main.app).post(
+            "/cases/999/analyses/deliver",
+            json={"operation_id": "deliver-missing-case", "reason": "案件已不存在"},
+        )
+    finally:
+        main.app.dependency_overrides.clear()
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "未找到案件"}
+
+
+def test_analysis_delivery_retried_after_an_edit_asks_for_a_refresh(db: Session) -> None:
+    case = add_case(db)
+    output = add_analysis(db, case, review_status="待复核")
+    request = schemas.AnalysisDeliveryRequest(operation_id="deliver-once", reason="确认分析")
+    analyses_api.deliver_analysis_and_report(
+        case.id, request, db, idempotency_key=request.operation_id
+    )
+    analyses_api.review_ai_output(
+        output.id,
+        schemas.AIReview(action="修改", human_revision="律师改过的正文", reason="补充理由"),
+        db,
+    )
+
+    with pytest.raises(HTTPException) as exc_info:
+        analyses_api.deliver_analysis_and_report(
+            case.id, request, db, idempotency_key=request.operation_id
+        )
+
+    assert exc_info.value.status_code == 409
+    assert exc_info.value.detail == "这次操作已经提交过，但分析后来又改过，请刷新页面后重新提交。"
 
 
 def test_analysis_delivery_refuses_to_invent_missing_issue_analysis(db: Session) -> None:
@@ -279,7 +331,7 @@ def test_analysis_delivery_refuses_to_invent_missing_issue_analysis(db: Session)
     )
 
     with pytest.raises(HTTPException) as exc_info:
-        main.deliver_analysis_and_report(
+        analyses_api.deliver_analysis_and_report(
             case.id,
             request,
             db,
@@ -288,10 +340,76 @@ def test_analysis_delivery_refuses_to_invent_missing_issue_analysis(db: Session)
 
     assert exc_info.value.status_code == 409
     assert exc_info.value.detail["code"] == "ANALYSIS_SET_INCOMPLETE"
-    assert db.query(models.AIOutput).filter_by(
-        case_id=case.id,
-        output_type="legal_report",
-    ).count() == 0
+    assert (
+        db.query(models.AIOutput)
+        .filter_by(
+            case_id=case.id,
+            output_type="legal_report",
+        )
+        .count()
+        == 0
+    )
+
+
+@pytest.mark.parametrize("changed", ["材料", "法规"])
+def test_analysis_delivery_refuses_analysis_whose_basis_changed(db: Session, changed: str) -> None:
+    case = add_case(db)
+    output = add_analysis(db, case, review_status="待复核")
+    if changed == "材料":
+        case.material_version += 1
+    else:
+        db.query(models.IssueLegalCitation).one().selection_status = "rejected"
+    db.commit()
+    request = schemas.AnalysisDeliveryRequest(
+        operation_id="deliver-stale-analysis-001",
+        reason="依据更新后仍尝试确认。",
+    )
+
+    with pytest.raises(HTTPException) as exc_info:
+        analyses_api.deliver_analysis_and_report(
+            case.id,
+            request,
+            db,
+            idempotency_key=request.operation_id,
+        )
+
+    assert exc_info.value.status_code == 409
+    assert exc_info.value.detail["code"] == "ANALYSIS_STALE"
+    assert exc_info.value.detail["analysis_ids"] == [output.id]
+    db.refresh(case)
+    db.refresh(output)
+    assert case.analysis_version == 0
+    assert output.review_status == "待复核"
+
+
+def test_failed_reanalysis_is_not_reported_as_success(
+    db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case = add_case(db)
+    output = add_analysis(db, case, review_status="待复核")
+    unit = db.query(models.WorkUnit).filter_by(id=output.work_unit_id).one()
+    unit.ai_output_id = output.id
+    db.commit()
+
+    def fail(*_args) -> None:
+        raise StructuredOutputError("模型响应失败", code="schema_validation_failed", attempts=2)
+
+    monkeypatch.setattr(generation, "legal_analysis", fail)
+    with pytest.raises(HTTPException) as exc_info:
+        analyses_api.review_ai_output(
+            output.id,
+            schemas.AIReview(action="补充材料后重新分析", reason="补充了付款记录"),
+            db,
+        )
+
+    assert exc_info.value.status_code == 502
+    assert exc_info.value.detail["message"] == "模型响应失败"
+    # 失败本身已经存下：回滚以后任务仍是失败，也没有「已重新生成」的记录。
+    db.rollback()
+    assert unit.status == "失败"
+    logged = [event.event_type for event in db.query(models.WorkflowEvent)]
+    assert "structured_ai_failed" in logged
+    assert "analysis_regenerated" not in logged
 
 
 def test_repeated_analysis_publish_is_idempotent(db: Session) -> None:
@@ -305,10 +423,15 @@ def test_repeated_analysis_publish_is_idempotent(db: Session) -> None:
     assert first.replayed is False
     assert repeated == first.model_copy(update={"replayed": True})
     assert case.analysis_version == 1
-    assert db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="ANALYSIS_VERSION_PUBLISHED",
-    ).count() == 1
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="ANALYSIS_VERSION_PUBLISHED",
+        )
+        .count()
+        == 1
+    )
 
 
 def test_stale_analysis_is_rejected(db: Session) -> None:
@@ -397,10 +520,15 @@ def test_analysis_publish_rolls_back_version_output_and_event(
     stored_output = db.get(models.AIOutput, output.id)
     assert stored_case is not None and stored_case.analysis_version == 0
     assert stored_output is not None and stored_output.analysis_version == 0
-    assert db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="ANALYSIS_VERSION_PUBLISHED",
-    ).count() == 0
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="ANALYSIS_VERSION_PUBLISHED",
+        )
+        .count()
+        == 0
+    )
 
 
 def test_workflow_state_switches_to_new_published_analysis_version(db: Session) -> None:

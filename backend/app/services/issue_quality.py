@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any, Iterable
+from typing import Any
 
 
 class IssueQualityError(ValueError):
@@ -21,18 +22,41 @@ class IssueQualityPolicy:
 
 
 POLICIES: tuple[tuple[tuple[str, ...], IssueQualityPolicy], ...] = (
-    (("劳动", "仲裁"), IssueQualityPolicy(
-        issue_types=("劳动关系", "劳动报酬", "解除与终止", "工伤与社会保险", "程序", "一般法律争点"),
-        default_issue_type="一般法律争点",
-    )),
-    (("建设工程", "施工", "合同"), IssueQualityPolicy(
-        issue_types=("合同成立与效力", "履行与违约", "工程价款", "解除与终止", "程序", "一般法律争点"),
-        default_issue_type="一般法律争点",
-    )),
-    (("知识产权", "著作权", "商标", "专利"), IssueQualityPolicy(
-        issue_types=("权利归属", "侵权成立", "损害赔偿", "抗辩", "程序", "一般法律争点"),
-        default_issue_type="一般法律争点",
-    )),
+    (
+        ("劳动", "仲裁"),
+        IssueQualityPolicy(
+            issue_types=(
+                "劳动关系",
+                "劳动报酬",
+                "解除与终止",
+                "工伤与社会保险",
+                "程序",
+                "一般法律争点",
+            ),
+            default_issue_type="一般法律争点",
+        ),
+    ),
+    (
+        ("建设工程", "施工", "合同"),
+        IssueQualityPolicy(
+            issue_types=(
+                "合同成立与效力",
+                "履行与违约",
+                "工程价款",
+                "解除与终止",
+                "程序",
+                "一般法律争点",
+            ),
+            default_issue_type="一般法律争点",
+        ),
+    ),
+    (
+        ("知识产权", "著作权", "商标", "专利"),
+        IssueQualityPolicy(
+            issue_types=("权利归属", "侵权成立", "损害赔偿", "抗辩", "程序", "一般法律争点"),
+            default_issue_type="一般法律争点",
+        ),
+    ),
 )
 
 GENERIC_TITLE_PATTERNS = (
@@ -95,25 +119,38 @@ def normalize_issue_candidates(
         if not related or not elements or not burden:
             continue
 
-        key = _compact(title).rstrip("？?").replace("是否", "").replace("能否", "").replace("应否", "")
+        key = (
+            _compact(title)
+            .rstrip("？?")
+            .replace("是否", "")
+            .replace("能否", "")
+            .replace("应否", "")
+        )
         description = str(candidate.get("description") or "").strip()
         if "待裁判的法律问题" not in description:
             description = f"待裁判的法律问题：{description or title.rstrip('？?')}。"
         item = {
             "title": title,
             "description": description,
-            "analysis_hint": str(candidate.get("analysis_hint") or "").strip() or "围绕构成要件、举证责任和抗辩逐项核验。",
+            "analysis_hint": str(candidate.get("analysis_hint") or "").strip()
+            or "围绕构成要件、举证责任和抗辩逐项核验。",
             "issue_type": issue_type,
             "elements": elements,
             "burden_of_proof": burden,
-            "importance": str(candidate.get("importance") or "中").strip() if str(candidate.get("importance") or "中").strip() in {"高", "中", "低"} else "中",
+            "importance": str(candidate.get("importance") or "中").strip()
+            if str(candidate.get("importance") or "中").strip() in {"高", "中", "低"}
+            else "中",
             "related_fact_ids": related,
         }
         previous = merged.get(key)
         if previous:
-            previous["related_fact_ids"] = _unique_strings([*previous["related_fact_ids"], *related], allowed=fact_ids)
+            previous["related_fact_ids"] = _unique_strings(
+                [*previous["related_fact_ids"], *related], allowed=fact_ids
+            )
             previous["elements"] = _unique_strings([*previous["elements"], *elements], limit=8)
-            previous["burden_of_proof"] = _unique_strings([*previous["burden_of_proof"], *burden], limit=8)
+            previous["burden_of_proof"] = _unique_strings(
+                [*previous["burden_of_proof"], *burden], limit=8
+            )
             if item["description"] not in previous["description"]:
                 previous["description"] += f"；{item['description']}"
         else:
@@ -121,7 +158,7 @@ def normalize_issue_candidates(
 
     if errors:
         raise IssueQualityError("；".join(errors))
-    result = list(merged.values())[:policy.max_issues]
+    result = list(merged.values())[: policy.max_issues]
     if not result:
         raise IssueQualityError("未形成可供人工采用的法律争点")
     return result

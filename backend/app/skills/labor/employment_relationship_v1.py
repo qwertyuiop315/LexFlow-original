@@ -13,7 +13,6 @@ from typing import Any
 from ..base import BaseSkill, SkillInputError, SkillMetadata, SkillOutputError
 from ..runtime.policy import SkillExecutionPolicy
 
-
 EMPLOYMENT_FACTORS = (
     ("主体", ("公司", "单位", "个人", "雇主", "员工")),
     ("管理控制", ("管理", "安排", "指派", "考核", "规章")),
@@ -49,7 +48,9 @@ class EmploymentRelationshipResult:
     execution_metadata: dict[str, Any] = field(default_factory=dict)
 
 
-class EmploymentRelationshipSkillV1(BaseSkill[EmploymentRelationshipContext, EmploymentRelationshipResult]):
+class EmploymentRelationshipSkillV1(
+    BaseSkill[EmploymentRelationshipContext, EmploymentRelationshipResult]
+):
     metadata = SkillMetadata(
         name="employment_relationship_skill_v1",
         category="labor",
@@ -71,7 +72,9 @@ class EmploymentRelationshipSkillV1(BaseSkill[EmploymentRelationshipContext, Emp
         if not context.facts:
             raise SkillInputError("employment_relationship requires facts")
 
-    def run(self, context: EmploymentRelationshipContext, *, provider=None) -> EmploymentRelationshipResult:
+    def run(
+        self, context: EmploymentRelationshipContext, *, provider=None
+    ) -> EmploymentRelationshipResult:
         if provider is not None and hasattr(provider, "generate"):
             content, meta = provider.generate(
                 messages=self._messages(context),
@@ -81,10 +84,18 @@ class EmploymentRelationshipSkillV1(BaseSkill[EmploymentRelationshipContext, Emp
                 skill_name=self.metadata.name,
             )
             result = self._from_payload(json.loads(content), context)
-            result.execution_metadata = {**meta, "execution_mode": "llm", "review_status": "pending_review"}
+            result.execution_metadata = {
+                **meta,
+                "execution_mode": "llm",
+                "review_status": "pending_review",
+            }
             return result
         result = _deterministic_result(context)
-        result.execution_metadata = {"execution_mode": "deterministic", "provider_mode": "DETERMINISTIC_REVIEW_ONLY", "review_status": "pending_review"}
+        result.execution_metadata = {
+            "execution_mode": "deterministic",
+            "provider_mode": "DETERMINISTIC_REVIEW_ONLY",
+            "review_status": "pending_review",
+        }
         return result
 
     def validate_output(self, result: EmploymentRelationshipResult) -> None:
@@ -97,18 +108,37 @@ class EmploymentRelationshipSkillV1(BaseSkill[EmploymentRelationshipContext, Emp
     @staticmethod
     def _messages(context: EmploymentRelationshipContext) -> list[dict[str, str]]:
         return [
-            {"role": "system", "content": "按劳动关系审查因素输出结构化复核表。只引用输入事实，不下确定法律结论；结论必须保留待律师核验事项。"},
-            {"role": "user", "content": f"事实：{json.dumps(context.facts, ensure_ascii=False)}\n争点：{json.dumps(context.issues, ensure_ascii=False)}"},
+            {
+                "role": "system",
+                "content": "按劳动关系审查因素输出结构化复核表。只引用输入事实，不下确定法律结论；结论必须保留待律师核验事项。",
+            },
+            {
+                "role": "user",
+                "content": f"事实：{json.dumps(context.facts, ensure_ascii=False)}\n争点：{json.dumps(context.issues, ensure_ascii=False)}",
+            },
         ]
 
     @staticmethod
-    def _from_payload(payload: dict[str, Any], context: EmploymentRelationshipContext) -> EmploymentRelationshipResult:
-        factors = [EmploymentFactor(
-            name=str(item.get("name") or ""), status=str(item.get("status") or "uncertain"),
-            supporting_facts=[fact for fact in item.get("supporting_facts", []) if fact in context.facts],
-            missing=[str(item) for item in item.get("missing", [])], note=str(item.get("note") or ""),
-        ) for item in payload.get("factors", [])]
-        return EmploymentRelationshipResult(factors=factors, missing=[str(item) for item in payload.get("missing", [])], assessment=str(payload.get("assessment") or "待律师复核"))
+    def _from_payload(
+        payload: dict[str, Any], context: EmploymentRelationshipContext
+    ) -> EmploymentRelationshipResult:
+        factors = [
+            EmploymentFactor(
+                name=str(item.get("name") or ""),
+                status=str(item.get("status") or "uncertain"),
+                supporting_facts=[
+                    fact for fact in item.get("supporting_facts", []) if fact in context.facts
+                ],
+                missing=[str(item) for item in item.get("missing", [])],
+                note=str(item.get("note") or ""),
+            )
+            for item in payload.get("factors", [])
+        ]
+        return EmploymentRelationshipResult(
+            factors=factors,
+            missing=[str(item) for item in payload.get("missing", [])],
+            assessment=str(payload.get("assessment") or "待律师复核"),
+        )
 
 
 def _deterministic_result(context: EmploymentRelationshipContext) -> EmploymentRelationshipResult:
@@ -120,11 +150,29 @@ def _deterministic_result(context: EmploymentRelationshipContext) -> EmploymentR
         factor_missing = [] if matched else [f"补充{name}相关材料"]
         if factor_missing:
             missing.extend(factor_missing)
-        factors.append(EmploymentFactor(name=name, status=status, supporting_facts=matched, missing=factor_missing, note="仅表示输入材料中的初步关联"))
+        factors.append(
+            EmploymentFactor(
+                name=name,
+                status=status,
+                supporting_facts=matched,
+                missing=factor_missing,
+                note="仅表示输入材料中的初步关联",
+            )
+        )
     supported = sum(factor.status == "supporting" for factor in factors)
     assessment = f"当前材料对{supported}/{len(factors)}项审查因素存在初步支持；不据此直接认定劳动关系成立，仍需律师核验缺失因素。"
-    return EmploymentRelationshipResult(factors=factors, missing=list(dict.fromkeys(missing)), assessment=assessment)
+    return EmploymentRelationshipResult(
+        factors=factors, missing=list(dict.fromkeys(missing)), assessment=assessment
+    )
 
 
 def _schema() -> dict[str, Any]:
-    return {"type": "object", "properties": {"factors": {"type": "array"}, "missing": {"type": "array", "items": {"type": "string"}}, "assessment": {"type": "string"}}, "required": ["factors", "missing", "assessment"]}
+    return {
+        "type": "object",
+        "properties": {
+            "factors": {"type": "array"},
+            "missing": {"type": "array", "items": {"type": "string"}},
+            "assessment": {"type": "string"},
+        },
+        "required": ["factors", "missing", "assessment"],
+    }

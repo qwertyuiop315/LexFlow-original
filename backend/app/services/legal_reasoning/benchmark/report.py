@@ -65,7 +65,10 @@ def render_markdown(report: BenchmarkReport) -> str:
         ]
     )
     lines.extend(["", "## Categories", "", _table_header()])
-    lines.extend(_aggregate_row(category, aggregate, report) for category, aggregate in sorted(report.by_category.items()))
+    lines.extend(
+        _aggregate_row(category, aggregate, report)
+        for category, aggregate in sorted(report.by_category.items())
+    )
     lines.extend(
         [
             "",
@@ -76,8 +79,16 @@ def render_markdown(report: BenchmarkReport) -> str:
         ]
     )
     for claim_type, score in sorted(report.by_claim_type.items()):
-        predicted = str(score.predicted_case_count) if report.quality_metrics_status == "measured" else "not measured"
-        matched = str(score.matched_case_count) if report.quality_metrics_status == "measured" else "not measured"
+        predicted = (
+            str(score.predicted_case_count)
+            if report.quality_metrics_status == "measured"
+            else "not measured"
+        )
+        matched = (
+            str(score.matched_case_count)
+            if report.quality_metrics_status == "measured"
+            else "not measured"
+        )
         lines.append(
             f"| {claim_type} | {score.expected_case_count} | {predicted} | "
             f"{matched} | {_quality_metric(report, score.precision)} | {_quality_metric(report, score.recall)} | "
@@ -94,7 +105,11 @@ def render_markdown(report: BenchmarkReport) -> str:
         ]
     )
     for score in report.scores:
-        valid = "yes" if score.valid else ("not measured" if report.structural_validity_status != "measured" else "no")
+        valid = (
+            "yes"
+            if score.valid
+            else ("not measured" if report.structural_validity_status != "measured" else "no")
+        )
         lines.append(
             f"| {score.case_key} | {valid} | {_quality_metric(report, score.classification_accuracy)} | "
             f"{_quality_metric(report, score.claim_f1)} | {_quality_metric(report, score.element_completeness)} | "
@@ -140,7 +155,11 @@ def _table_header() -> str:
 
 
 def _aggregate_row(label: str, aggregate: BenchmarkAggregate, report: BenchmarkReport) -> str:
-    valid = str(aggregate.valid_case_count) if report.structural_validity_status == "measured" else "not measured"
+    valid = (
+        str(aggregate.valid_case_count)
+        if report.structural_validity_status == "measured"
+        else "not measured"
+    )
     return (
         f"| {label} | {aggregate.case_count} | {valid} | "
         f"{_quality_metric(report, aggregate.classification_accuracy)} | {_quality_metric(report, aggregate.claim_f1)} | "
@@ -175,7 +194,15 @@ def _failure_reason(score) -> str:
             )
         diagnostic = ", ".join(
             f"{key}={diagnostic_values[key]}"
-            for key in ("failure_category", "validation_stage", "path", "rule", "builder_details", "error_type", "remote_status")
+            for key in (
+                "failure_category",
+                "validation_stage",
+                "path",
+                "rule",
+                "builder_details",
+                "error_type",
+                "remote_status",
+            )
             if diagnostic_values.get(key) is not None
         )
         suffix = f" ({diagnostic})" if diagnostic else ""

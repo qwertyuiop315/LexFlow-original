@@ -1,0 +1,16 @@
+# 打开应用、送检要走到的代码。手机空闲时，系统照这份清单把它们提前编译好，之后打开更快。
+HSPLcom/lexflow/pocket/MainActivity;->**(**)**
+HSPLcom/lexflow/pocket/PocketApp**;->**(**)**
+HSPLcom/lexflow/pocket/Graph;->**(**)**
+HSPLcom/lexflow/pocket/check/**;->**(**)**
+HSPLcom/lexflow/pocket/desk/**;->**(**)**
+HSPLcom/lexflow/pocket/ui/theme/**;->**(**)**
+HSPLcom/lexflow/pocket/ui/parts/**;->**(**)**
+HSPLcom/lexflow/pocket/ui/home/**;->**(**)**
+HSPLcom/lexflow/pocket/ui/check/**;->**(**)**
+HSPLcom/lexflow/pocket/ui/Navigation**;->**(**)**
+HSPLcom/lexflow/pocket/knowledge/**;->**(**)**
+HSPLcom/lexflow/pocket/matter/**;->**(**)**
+HSPLcom/lexflow/pocket/platform/storage/**;->**(**)**
+HSPLcom/lexflow/pocket/platform/inspect/**;->**(**)**
+Lcom/lexflow/pocket/**;

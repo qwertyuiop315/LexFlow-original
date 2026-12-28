@@ -1,17 +1,21 @@
 import json
 import subprocess
+
 import pytest
-from app.services import software_p5 as p5
-from app.services.software_p5 import archaeology as engine, history
-from app.services.software_comparison import report_digest
-from app.api.software_tools import router
-from test_software_comparison import client_db as client_db, URL, FILES, bundle
+from test_software_comparison import FILES, URL, bundle
+from test_software_comparison import client_db as client_db
 from test_software_p2 import unpack, verify
+
+from app.api.software_tools import router
+from app.services import software_p5 as p5
+from app.services.software_comparison import report_digest
+from app.services.software_p5 import archaeology as engine
+from app.services.software_p5 import history
 
 SRC = b"def total(x):\n    y = x * 12 + 11\n    return y - x * 13\n"
 HEAD = "a" * 40
 OLD = "b" * 40
-ORIGIN = dict(url="https://github.com/example/demo", commit=HEAD)
+ORIGIN = {"url": "https://github.com/example/demo", "commit": HEAD}
 
 
 def test_local_and_baseline():
@@ -49,30 +53,28 @@ def test_rename_parent_and_references(monkeypatch):
             return SRC.replace(b"total", b"prior")
         if "/issues/" in url:
             n = int(url.split("/")[-1])
-            data = dict(
-                number=n,
-                html_url=ORIGIN["url"] + ("/pull/4" if n == 4 else "/issues/5"),
-            )
+            data = {
+                "number": n,
+                "html_url": ORIGIN["url"] + ("/pull/4" if n == 4 else "/issues/5"),
+            }
             if n == 4:
                 data["pull_request"] = {}
             return json.dumps(data).encode()
         head = url.endswith(HEAD)
         return json.dumps(
-            dict(
-                sha=HEAD if head else OLD,
-                parents=[dict(sha=OLD), dict(sha="d" * 40)] if head else [],
-                commit=dict(
-                    committer=dict(date="2024-01-01T01:30:00+08:00"),
-                    message="Merge #4 refs #5 #6 other/repo#7",
-                ),
-                files=[
-                    dict(
-                        filename="main.py", status="renamed", previous_filename="old.py"
-                    )
+            {
+                "sha": HEAD if head else OLD,
+                "parents": [{"sha": OLD}, {"sha": "d" * 40}] if head else [],
+                "commit": {
+                    "committer": {"date": "2024-01-01T01:30:00+08:00"},
+                    "message": "Merge #4 refs #5 #6 other/repo#7",
+                },
+                "files": [
+                    {"filename": "main.py", "status": "renamed", "previous_filename": "old.py"}
                 ]
                 if head
                 else [],
-            )
+            }
         ).encode()
 
     monkeypatch.setattr(history, "read", read)
@@ -82,10 +84,7 @@ def test_rename_parent_and_references(monkeypatch):
     data = report["archaeology"]
     trace = data["history"][0]
     assert trace["status"] == "root"
-    assert (
-        trace["events"][1]["state"] == "renamed"
-        and trace["events"][1]["path"] == "old.py"
-    )
+    assert trace["events"][1]["state"] == "renamed" and trace["events"][1]["path"] == "old.py"
     assert trace["events"][0]["date"].startswith("2023-12-31")
     assert [r["number"] for r in trace["refs"]] == [4, 5]
     assert trace["gaps"] and not data["history"][1]["events"]
@@ -131,13 +130,9 @@ def test_api_local_replay(client_db, tmp_path, monkeypatch):
     monkeypatch.setattr(history, "read", forbidden)
     base = client.post(URL, files=FILES).json()["report"]
     assert "archaeology" not in base
-    result = client.post(
-        URL, files=FILES, data={"archaeology": True, "case_id": 1}
-    ).json()
+    result = client.post(URL, files=FILES, data={"archaeology": True, "case_id": 1}).json()
     report = result["report"]
-    assert report["metrics"] == base["metrics"] and report["sha256"] == report_digest(
-        report
-    )
+    assert report["metrics"] == base["metrics"] and report["sha256"] == report_digest(report)
     assert [c["id"] for c in result["explanation"]["cards"]][-3:] == [
         "S19",
         "S20",
@@ -154,26 +149,21 @@ def test_api_local_replay(client_db, tmp_path, monkeypatch):
 
 
 def test_memo_source_guard():
-    from app.services.counsel import inspect, HEADINGS
+    from app.services.counsel import HEADINGS, inspect
 
     records = [
-        dict(
-            id=1,
-            cards=[dict(id="S21")],
-            source_links=[ORIGIN["url"] + "/pull/4", ORIGIN["url"] + "/commit/" + HEAD],
-        )
+        {
+            "id": 1,
+            "cards": [{"id": "S21"}],
+            "source_links": [ORIGIN["url"] + "/pull/4", ORIGIN["url"] + "/commit/" + HEAD],
+        }
     ]
     text = "\n".join(h + "\n正文" for h in HEADINGS["memo"])
-    assert (
-        inspect(text + " PR #4 提交 " + HEAD[:12], "memo", records)["status"] == "PASS"
-    )
+    assert inspect(text + " PR #4 提交 " + HEAD[:12], "memo", records)["status"] == "PASS"
     for suffix in [
         " PR #7",
         " Issue #4",
         " 提交 " + OLD,
         " https://github.com/other/demo/pull/4",
     ]:
-        assert (
-            inspect(text + suffix, "memo", records)["status"]
-            == "NEEDS_BUSINESS_REVISION"
-        )
+        assert inspect(text + suffix, "memo", records)["status"] == "NEEDS_BUSINESS_REVISION"

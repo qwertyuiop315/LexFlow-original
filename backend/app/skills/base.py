@@ -7,13 +7,13 @@ they are invoked by the SkillRouter as part of a larger workflow.
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
 import hashlib
 import json
-import time
 import os
-from typing import Any, Generic, TypeVar
+import time
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
+from typing import Any, TypeVar
 
 from .runtime.policy import SkillExecutionPolicy
 
@@ -76,7 +76,7 @@ class SkillInvocation:
 
 
 @dataclass
-class SkillExecutionResult(Generic[OutputResult]):
+class SkillExecutionResult[OutputResult]:
     """Uniform contract returned by ``BaseSkill.execute()``.
 
     Always returned, whether the skill succeeded or failed, so callers can rely
@@ -93,7 +93,7 @@ class SkillExecutionResult(Generic[OutputResult]):
         cls,
         invocation: SkillInvocation,
         output: OutputResult,
-    ) -> "SkillExecutionResult[OutputResult]":
+    ) -> SkillExecutionResult[OutputResult]:
         return cls(success=True, invocation=invocation, output=output)
 
     @classmethod
@@ -101,13 +101,13 @@ class SkillExecutionResult(Generic[OutputResult]):
         cls,
         invocation: SkillInvocation,
         error_code: str,
-    ) -> "SkillExecutionResult[OutputResult]":
+    ) -> SkillExecutionResult[OutputResult]:
         invocation.status = "failed"
         invocation.error_code = error_code
         return cls(success=False, invocation=invocation, output=None)
 
 
-class BaseSkill(ABC, Generic[InputContext, OutputResult]):
+class BaseSkill[InputContext, OutputResult](ABC):
     """Base class for all LexFlow Skills.
 
     Concrete skills must implement ``validate_input`` and ``run``. ``run``
@@ -125,7 +125,7 @@ class BaseSkill(ABC, Generic[InputContext, OutputResult]):
     def run(self, context: InputContext, *, provider=None) -> OutputResult:
         """Execute the skill and return a structured result."""
 
-    def validate_output(self, result: OutputResult) -> None:
+    def validate_output(self, result: OutputResult) -> None:  # noqa: B027 - 可选步骤，默认不检查
         """Optional: raise SkillOutputError if result is invalid."""
 
     def execute(
@@ -164,30 +164,41 @@ class BaseSkill(ABC, Generic[InputContext, OutputResult]):
         invocation.latency_ms = int((time.monotonic() - started) * 1000)
         execution_metadata = getattr(result, "execution_metadata", None)
         if isinstance(execution_metadata, dict):
-            invocation.execution_mode = str(execution_metadata.get("execution_mode") or invocation.execution_mode)
+            invocation.execution_mode = str(
+                execution_metadata.get("execution_mode") or invocation.execution_mode
+            )
             invocation.provider = execution_metadata.get("provider")
             invocation.model = execution_metadata.get("model")
             invocation.input_digest = str(execution_metadata.get("input_digest") or "")
             invocation.output_digest = str(execution_metadata.get("output_digest") or "")
             invocation.review_status = str(
-                execution_metadata.get("review_status")
-                or "pending_review"
+                execution_metadata.get("review_status") or "pending_review"
             )
         elif isinstance(result, dict) and isinstance(result.get("_llm"), dict):
             metadata = result["_llm"]
-            invocation.execution_mode = str(metadata.get("execution_mode") or invocation.execution_mode)
+            invocation.execution_mode = str(
+                metadata.get("execution_mode") or invocation.execution_mode
+            )
             invocation.provider = metadata.get("provider")
             invocation.model = metadata.get("model")
         else:
             invocation.execution_mode = "deterministic"
         invocation.input_digest = invocation.input_digest or _digest(context)
         invocation.output_digest = invocation.output_digest or _digest(result)
-        if _production_policy_enforced() and self.metadata.execution_policy.require_llm and invocation.execution_mode != "llm":
+        if (
+            _production_policy_enforced()
+            and self.metadata.execution_policy.require_llm
+            and invocation.execution_mode != "llm"
+        ):
             invocation.status = "failed"
             invocation.error_code = "llm_required"
             invocation.review_status = "blocked"
             return SkillExecutionResult.failure_result(invocation, "llm_required")
-        if _production_policy_enforced() and not self.metadata.execution_policy.allow_fallback and invocation.execution_mode in {"fallback", "deterministic"}:
+        if (
+            _production_policy_enforced()
+            and not self.metadata.execution_policy.allow_fallback
+            and invocation.execution_mode in {"fallback", "deterministic"}
+        ):
             invocation.status = "failed"
             invocation.error_code = "fallback_forbidden"
             invocation.review_status = "blocked"
@@ -198,7 +209,9 @@ class BaseSkill(ABC, Generic[InputContext, OutputResult]):
         """Public metadata for the audit layer."""
         return {
             "skill": self.metadata.name,
-            "version": self.metadata.version.replace("v", "", 1) if self.metadata.version.startswith("v") else self.metadata.version,
+            "version": self.metadata.version.replace("v", "", 1)
+            if self.metadata.version.startswith("v")
+            else self.metadata.version,
             "category": self.metadata.category,
             "description": self.metadata.description,
             "methodology_source": self.metadata.methodology_source,
@@ -220,7 +233,9 @@ def _digest(value: Any) -> str:
     """Stable prompt-free digest for Skill audit records."""
 
     try:
-        encoded = json.dumps(value, ensure_ascii=False, sort_keys=True, default=str, separators=(",", ":"))
+        encoded = json.dumps(
+            value, ensure_ascii=False, sort_keys=True, default=str, separators=(",", ":")
+        )
     except TypeError:
         encoded = repr(value)
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
@@ -229,4 +244,9 @@ def _digest(value: Any) -> str:
 def _production_policy_enforced() -> bool:
     """Honor the deployment switch without changing offline unit-test behavior."""
 
-    return os.getenv("ALLOW_LOCAL_AI_FALLBACK", "true").strip().lower() in {"0", "false", "no", "off"}
+    return os.getenv("ALLOW_LOCAL_AI_FALLBACK", "true").strip().lower() in {
+        "0",
+        "false",
+        "no",
+        "off",
+    }

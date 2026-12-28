@@ -1,0 +1,16 @@
+{
+  "说明": "手机端（Java 密码库）和网页端（WebCrypto）的移交加密对照数据，由网页端实现算出。file_ 开头的是一起交来的原文件，传输时随机数接在密文前面。密钥只用于测试。",
+  "session": "s-contract-vector-0001",
+  "phone_public": "BATwDj97Xt9OB8Di61q342EH6v7VuIwdyE3ihmf8CUpt07YVz_SLXgst1UMVIM97lBL2qEf7u4wkBMTAe_HOjFk",
+  "phone_private_hex": "66a917971d0c049885d8368ade6f2ba56df8a99e2b85f9709c0c158b24315c30",
+  "desktop_public": "BFY3ynYll71O5td_DWRKjaG8RjjA9izjSg7Hop95qUckiCPwZakAZl2DXWlfVU33W4kUO8vi1aqoRbqqOumZ5SM",
+  "desktop_private_jwk_d": "bByoN0j9uiWoDDhrIpW0_f3pqeDrB0lIYziCY40Ve8c",
+  "nonce": "y1R3G8GzrjOOMFcp",
+  "plaintext": "【自然人_001】又发了一条用我的脸做的带货视频",
+  "ciphertext": "iLygDTtdySm7iWZ1pb8E7kyV1y1g20vzQexjJR0VrjrK68cnIzaQQWeyHsCriXKQdt0VmwXV4dK4u1vWQGMLektJFLFKp4yEl-9USgOl938",
+  "check_code": "7211",
+  "file_material": "9b1f7c52-3a5e-4c0d-8f21-6f0a2f6f7d10",
+  "file_content": "iVBORw0KGgoA__6AwygAAQ",
+  "file_nonce": "G7eBf3kjNUuhP78L",
+  "file_ciphertext": "HwizntjbjS-87mSMjrj7WzM426DCBAnGlQQyhd3gq2c"
+}

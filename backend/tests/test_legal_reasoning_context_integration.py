@@ -9,8 +9,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app import main, models, schemas
+from app import models, schemas
+from app.api import analyses as analyses_api
 from app.clock import utc_now
+from app.services.analyses import generation as analysis_generation
 from app.services.legal_reasoning.context_builder import (
     LegalReasoningContextBuilder,
     analysis_reasoning_is_stale,
@@ -24,7 +26,9 @@ from app.services.legal_reasoning.schemas import (
 )
 from app.services.legal_reasoning.service import LegalReasoningService
 from app.services.legal_research.service import LegalResearchService
+from app.services.reports.generation import generate_legal_report
 from app.services.versioning import publish_analysis_version, publish_report_version
+from app.services.work_units.provisioning import sync_analysis_units
 from app.services.workflow.stale import analysis_is_stale, current_analysis_lineage, report_is_stale
 from tests.legal_research_helpers import publish_research
 from tests.test_legal_reasoning_service import add_ready_case
@@ -32,7 +36,9 @@ from tests.test_legal_reasoning_service import add_ready_case
 
 @pytest.fixture()
 def db() -> Session:
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
     models.Base.metadata.create_all(engine)
     session = sessionmaker(bind=engine)()
     try:
@@ -73,7 +79,9 @@ def add_confirmed_redaction(db: Session, case: models.Case) -> None:
     db.commit()
 
 
-def adopt_single_issue_reasoning(db: Session) -> tuple[models.Case, models.LegalReasoningSnapshot, models.CaseIssue]:
+def adopt_single_issue_reasoning(
+    db: Session,
+) -> tuple[models.Case, models.LegalReasoningSnapshot, models.CaseIssue]:
     case_id = add_ready_case(db)
     case = db.get(models.Case, case_id)
     add_confirmed_redaction(db, case)
@@ -81,8 +89,14 @@ def adopt_single_issue_reasoning(db: Session) -> tuple[models.Case, models.Legal
     review = LegalReasoningReviewService(db)
     workspace = review.get_workspace(case_id, snapshot.id)
     claim = workspace["claims"][0]
-    breach_element = next(item for item in workspace["elements"] if item["effective"]["element_key"] == "breach")
-    foreseeability = next(item for item in workspace["elements"] if item["effective"]["element_key"] == "foreseeability")
+    breach_element = next(
+        item for item in workspace["elements"] if item["effective"]["element_key"] == "breach"
+    )
+    foreseeability = next(
+        item
+        for item in workspace["elements"]
+        if item["effective"]["element_key"] == "foreseeability"
+    )
     review.revise_claim(
         case_id,
         snapshot.id,
@@ -121,7 +135,9 @@ def adopt_single_issue_reasoning(db: Session) -> tuple[models.Case, models.Legal
                 case_id,
                 snapshot.id,
                 node["id"],
-                ReasoningIssueNodeReviewPatch(title="被告是否应承担违约损害赔偿责任", importance="critical"),
+                ReasoningIssueNodeReviewPatch(
+                    title="被告是否应承担违约损害赔偿责任", importance="critical"
+                ),
                 reason="律师确认核心争点",
             )
         else:
@@ -136,7 +152,11 @@ def adopt_single_issue_reasoning(db: Session) -> tuple[models.Case, models.Legal
     db.expire_all()
     case = db.get(models.Case, case_id)
     adopted = db.get(models.LegalReasoningSnapshot, snapshot.id)
-    issue = db.query(models.CaseIssue).filter_by(case_id=case_id, issue_version=case.issue_version).one()
+    issue = (
+        db.query(models.CaseIssue)
+        .filter_by(case_id=case_id, issue_version=case.issue_version)
+        .one()
+    )
     return case, adopted, issue
 
 
@@ -161,15 +181,15 @@ def generate_reasoning_analysis(
     monkeypatch: pytest.MonkeyPatch,
 ) -> tuple[models.AIOutput, dict]:
     publish_research(db, case, operation_prefix=f"reasoning-context:{case.issue_version}")
-    unit = main.sync_analysis_units(db, case)[0]
+    unit = sync_analysis_units(db, case)[0]
     captured: dict = {}
 
     def fake_legal_analysis(*args):
         captured["reasoning_context"] = args[6]
         return fake_analysis_result()
 
-    monkeypatch.setattr(main, "legal_analysis", fake_legal_analysis)
-    main.run_ai_legal_analysis(db, case, unit)
+    monkeypatch.setattr(analysis_generation, "legal_analysis", fake_legal_analysis)
+    analysis_generation.run_ai_legal_analysis(db, case, unit)
     db.commit()
     output = db.get(models.AIOutput, unit.ai_output_id)
     return output, captured
@@ -206,7 +226,9 @@ def test_legal_research_query_uses_claim_elements_defense_and_burden(db: Session
     queries = service._latest_queries_by_issue(run.id)[issue.id]
     serialized_queries = [service.serialize_query(query) for query in queries]
     base_terms = [term for query in serialized_queries for term in query["base_terms"]]
-    legal_relationships = [value for query in serialized_queries for value in query["legal_relationships"]]
+    legal_relationships = [
+        value for query in serialized_queries for value in query["legal_relationships"]
+    ]
 
     assert len(queries) >= 2
     assert "BREACH_DAMAGES" in base_terms
@@ -227,7 +249,10 @@ def test_analysis_receives_adopted_human_context_and_binds_lineage(
     lineage = json.loads(output.input_snapshot_json)
 
     assert reasoning["claim"]["requested_relief"] == "律师确认：请求赔偿替代采购差价"
-    assert next(item for item in reasoning["elements"] if item["element_key"] == "breach")["reasoning"] == "律师确认延期交付事实支持违约行为要件。"
+    assert (
+        next(item for item in reasoning["elements"] if item["element_key"] == "breach")["reasoning"]
+        == "律师确认延期交付事实支持违约行为要件。"
+    )
     assert "foreseeability" not in {item["element_key"] for item in reasoning["elements"]}
     assert lineage["issue_id"] == issue.id
     assert lineage["legal_reasoning_snapshot_id"] == snapshot.id
@@ -253,7 +278,7 @@ def test_fact_change_stales_reasoning_and_blocks_analysis_context(
     assert error.value.code == REASONING_CONTEXT_STALE
     unit = db.get(models.WorkUnit, output.work_unit_id)
     with pytest.raises(HTTPException) as blocked:
-        main.run_ai_legal_analysis(db, case, unit)
+        analysis_generation.run_ai_legal_analysis(db, case, unit)
     assert blocked.value.status_code == 409
     assert blocked.value.detail["code"] == REASONING_CONTEXT_STALE
 
@@ -273,9 +298,9 @@ def test_new_claim_reasoning_adoption_stales_research_analysis_and_report(
         source="reasoning_context_test",
     )
     db.commit()
-    report = main.generate_legal_report(db, case)
+    report = generate_legal_report(db, case)
     db.commit()
-    main.review_ai_output(
+    analyses_api.review_ai_output(
         report.id,
         schemas.AIReview(action="接受", reason="律师确认测试报告"),
         db,

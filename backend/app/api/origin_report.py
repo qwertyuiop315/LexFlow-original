@@ -13,8 +13,7 @@ def render(report):
             + "".join(f"<th>{text(x)}</th>" for x in labels)
             + "</tr></thead><tbody>"
             + "".join(
-                "<tr>" + "".join(f"<td>{text(x)}</td>" for x in row) + "</tr>"
-                for row in rows
+                "<tr>" + "".join(f"<td>{text(x)}</td>" for x in row) + "</tr>" for row in rows
             )
             + "</tbody></table>"
         )
@@ -94,11 +93,7 @@ def render(report):
                         s.get("field") or "—",
                         "声明" if s["kind"] == "declaration" else "启发式",
                         state,
-                        " · ".join(
-                            filter(
-                                None, [s.get("tool"), s.get("model"), s["description"]]
-                            )
-                        ),
+                        " · ".join(filter(None, [s.get("tool"), s.get("model"), s["description"]])),
                     ]
                 )
             html.append(
@@ -137,17 +132,13 @@ def render(report):
             rows = []
             for p in record["points"]:
                 pos = f"{p['start']:.4f} s" + (
-                    f" – {p['end']:.4f} s"
-                    if "end" in p
-                    else f" · 帧 {p.get('index', '—')}"
+                    f" – {p['end']:.4f} s" if "end" in p else f" · 帧 {p.get('index', '—')}"
                 )
                 rows.append(
                     [
                         pos,
-                        " / ".join(f"{k} {v}" for k, v in p["scores"].items())
-                        or "排除",
-                        p.get("reason")
-                        or ("重复填充" if p.get("padded") else p["band"]),
+                        " / ".join(f"{k} {v}" for k, v in p["scores"].items()) or "排除",
+                        p.get("reason") or ("重复填充" if p.get("padded") else p["band"]),
                         p.get("sha256"),
                         p.get("input_sha256"),
                     ]
@@ -180,9 +171,7 @@ def render(report):
         ("raw", "原始输出"),
         ("result", "核验结果"),
     ]:
-        html.append(
-            f"<div>{label} SHA-256　<code>{text(report.get(key + '_sha256'))}</code></div>"
-        )
+        html.append(f"<div>{label} SHA-256　<code>{text(report.get(key + '_sha256'))}</code></div>")
     if remote := report.get("remote"):
         result = remote["result"]
         target = remote["target"]

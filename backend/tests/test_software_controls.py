@@ -93,9 +93,7 @@ def test_java_type_binding_and_legacy_replay():
 
 
 def test_swap_is_only_filtered_when_entire_method_is_idiomatic():
-    source = (
-        b"class A { void f(int[] a,int x,int y){int tmp=a[x];a[x]=a[y];a[y]=tmp;} }"
-    )
+    source = b"class A { void f(int[] a,int x,int y){int tmp=a[x];a[x]=a[y];a[y]=tmp;} }"
     result = logic.analyze([("A.java", source)] * 2, True)["expression"]
     assert result["filters"]["idiom"] and not result["pairs"]
     extended = source.replace(b"=tmp;", b"=tmp;audit(a,x,y);")

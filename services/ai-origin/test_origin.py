@@ -117,6 +117,24 @@ def test_cancel(client, monkeypatch):
     assert client.get(url + "/results").status_code == 409
 
 
+def test_forget_deletes_the_original_with_its_last_run(client):
+    m = client.post("/materials", content=png()).json()
+    urls = [
+        "/runs/"
+        + client.post(
+            "/runs", json=dict(material_id=m["id"], operation_id=str(uuid4()))
+        ).json()["id"]
+        for _ in range(2)
+    ]
+    for url in urls:
+        wait(client, url, "completed")
+    assert client.delete(urls[0]).json()["state"] == "deleted"
+    assert list(main.HOME.glob("*.png")), "the other run still needs it"
+    client.delete(urls[1])
+    assert not list(main.HOME.glob("*.png"))
+    assert client.get(urls[1]).status_code == 404
+
+
 def test_cleanup(client):
     client.post("/materials", content=png())
     with closing(main.connect()) as db:

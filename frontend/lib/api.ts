@@ -879,6 +879,15 @@ export type AICaseMapCatalog = {
   updates: AICaseMapUpdate[];
 };
 
+/** 服务器拒绝了请求。message 是响应原文；要按情况分别处理时看 status。 */
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
 export function apiErrorMessage(error: unknown, fallback: string) {
   if (!(error instanceof Error)) return fallback;
   try {
@@ -929,10 +938,15 @@ function retryDelay(attempt: number) {
 
 const ACCESS_TOKEN_KEY = "lexflow:access-token";
 
+/** 请求头只能放单字节字符：口令里有中文时按 UTF-8 字节发送，后端按字节比对。 */
+export function headerToken(token: string) {
+  return Array.from(new TextEncoder().encode(token), (byte) => String.fromCharCode(byte)).join("");
+}
+
 export function apiAccessHeaders(): Record<string, string> {
   if (typeof window === "undefined") return {};
   const token = window.sessionStorage.getItem(ACCESS_TOKEN_KEY)?.trim();
-  return token ? { "X-LexFlow-Access": token } : {};
+  return token ? { "X-LexFlow-Access": headerToken(token) } : {};
 }
 
 export function setApiAccessToken(token: string) {
@@ -1006,7 +1020,7 @@ export async function api<T>(path: string, options?: RequestInit): Promise<T> {
           setApiAccessToken("");
           window.dispatchEvent(new CustomEvent("lexflow:access-denied"));
         }
-        const error = new Error(responseText);
+        const error = new ApiError(responseText, response.status);
         if (attempt < attempts - 1 && [502, 503, 504].includes(response.status)) {
           lastError = error;
           await retryDelay(attempt);

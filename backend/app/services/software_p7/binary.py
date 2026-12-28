@@ -1,14 +1,14 @@
 """Read bounded release metadata in a separate interpreter. Never load uploaded binaries."""
 
-from pathlib import Path
+import json
+import re
+import subprocess
+import sys
+import tempfile
 from hashlib import sha256
 from io import BytesIO
 from itertools import islice
-import sys
-import re
-import json
-import subprocess
-import tempfile
+from pathlib import Path
 
 
 def metadata(data, files, words):
@@ -27,9 +27,7 @@ def metadata(data, files, words):
             for sym in group.imports[:1024]:
                 if sym.name:
                     imports.add(sym.name[:128].decode("ascii", "replace"))
-        for sym in getattr(getattr(pe, "DIRECTORY_ENTRY_EXPORT", None), "symbols", [])[
-            :4096
-        ]:
+        for sym in getattr(getattr(pe, "DIRECTORY_ENTRY_EXPORT", None), "symbols", [])[:4096]:
             if sym.name:
                 exports.add(sym.name[:128].decode("ascii", "replace"))
         for s in pe.sections:
@@ -39,15 +37,11 @@ def metadata(data, files, words):
             path = getattr(getattr(entry, "entry", None), "PdbFileName", None)
             if path:
                 debug.add(
-                    re.split(rb"[\\/]", path.rstrip(b"\0"))[-1][:128].decode(
-                        "utf8", "replace"
-                    )
+                    re.split(rb"[\\/]", path.rstrip(b"\0"))[-1][:128].decode("utf8", "replace")
                 )
         for v in getattr(pe, "VS_FIXEDFILEINFO", []):
             version = ".".join(
-                str(x)
-                for a in (v.FileVersionMS, v.FileVersionLS)
-                for x in (a >> 16, a & 65535)
+                str(x) for a in (v.FileVersionMS, v.FileVersionLS) for x in (a >> 16, a & 65535)
             )
     else:
         from elftools.elf.elffile import ELFFile
@@ -64,9 +58,7 @@ def metadata(data, files, words):
                     if sym["st_info"]["type"] == "STT_FILE":
                         debug.add(sym.name.split("/")[-1][:128])
                     if sym["st_info"]["bind"] == "STB_GLOBAL" and sym.name:
-                        (imports if sym["st_shndx"] == "SHN_UNDEF" else exports).add(
-                            sym.name[:128]
-                        )
+                        (imports if sym["st_shndx"] == "SHN_UNDEF" else exports).add(sym.name[:128])
     strings = set()
     for pattern in (rb"[ -~]{8,256}", rb"(?:[ -~]\x00){8,256}"):
         for m in islice(re.finditer(pattern, data), 10000):
@@ -75,15 +67,15 @@ def metadata(data, files, words):
             base = re.split(rb"[\\/]", s)[-1].decode("ascii")
             if base in files:
                 debug.add(base)
-    return dict(
-        version=version,
-        imports=len(imports),
-        exports=len(exports),
-        resources=resources,
-        debug=sorted(debug)[:16],
-        source_names=sorted(debug & files)[:24],
-        source_symbols=sorted(exports & words)[:24],
-    ), (imports, exports, strings, set(resources))
+    return {
+        "version": version,
+        "imports": len(imports),
+        "exports": len(exports),
+        "resources": resources,
+        "debug": sorted(debug)[:16],
+        "source_names": sorted(debug & files)[:24],
+        "source_symbols": sorted(exports & words)[:24],
+    }, (imports, exports, strings, set(resources))
 
 
 def compare(items):
@@ -128,9 +120,13 @@ if __name__ == "__main__":
                 if len(words) >= 100000:
                     break
                 words.add(m.group().decode())
-    sides, sets = zip(*(metadata(data, files, words) for _, data in items[:2]))
+    sides, sets = zip(*(metadata(data, files, words) for _, data in items[:2]), strict=False)
     print(
         json.dumps(
-            dict(sides=sides, source=digest, common=[len(a & b) for a, b in zip(*sets)])
+            {
+                "sides": sides,
+                "source": digest,
+                "common": [len(a & b) for a, b in zip(*sets, strict=False)],
+            }
         )
     )

@@ -11,6 +11,11 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import main, models, schemas
+from app.api import issues as issues_api
+from app.api import redactions as redactions_api
+from app.database import get_db
+from app.services.issues import identification
+from app.services.redaction_records import create_redaction_record
 from app.services.workflow import compute_workflow_state
 
 
@@ -54,25 +59,29 @@ def add_case(db: Session) -> models.Case:
     )
     db.add(document)
     db.flush()
-    db.add(models.RedactionRecord(
-        case_id=case.id,
-        document_id=document.id,
-        source_checksum=hashlib.sha256(case.raw_facts.encode("utf-8")).hexdigest(),
-        status="confirmed",
-        redacted_text=case.raw_facts,
-        analysis_mode="redacted",
-        source_material_version=case.material_version,
-    ))
+    db.add(
+        models.RedactionRecord(
+            case_id=case.id,
+            document_id=document.id,
+            source_checksum=hashlib.sha256(case.raw_facts.encode("utf-8")).hexdigest(),
+            status="confirmed",
+            redacted_text=case.raw_facts,
+            analysis_mode="redacted",
+            source_material_version=case.material_version,
+        )
+    )
     db.commit()
     db.refresh(case)
-    db.add(models.CaseFact(
-        case_id=case.id,
-        ai_fact="已发布事实",
-        human_fact="已发布事实",
-        status="已确认",
-        material_version=case.material_version,
-        fact_version=case.fact_version,
-    ))
+    db.add(
+        models.CaseFact(
+            case_id=case.id,
+            ai_fact="已发布事实",
+            human_fact="已发布事实",
+            status="已确认",
+            material_version=case.material_version,
+            fact_version=case.fact_version,
+        )
+    )
     db.commit()
     return case
 
@@ -89,11 +98,7 @@ def add_issue(
         title="待发布争点",
         description="争点描述",
         status=status,
-        fact_version=(
-            case.fact_version - 1
-            if fact_version is None
-            else fact_version
-        ),
+        fact_version=(case.fact_version - 1 if fact_version is None else fact_version),
         issue_version=case.issue_version,
     )
     db.add(issue)
@@ -115,11 +120,11 @@ def confirm_redacted_input(db: Session, case: models.Case) -> models.Document:
     )
     db.add(document)
     db.flush()
-    record = main.create_redaction_record(db, case, document)
+    record = create_redaction_record(db, case, document)
     for item in record.items:
         item.review_status = "已接受"
     db.commit()
-    main.confirm_redaction(record.id, schemas.RedactionConfirm(), db)
+    redactions_api.confirm_redaction(record.id, schemas.RedactionConfirm(), db)
     return document
 
 
@@ -129,7 +134,7 @@ def publish(
     *,
     operation_id: str = "publish-issues-001",
 ) -> schemas.IssuePublishOut:
-    return main.publish_issues(
+    return issues_api.publish_issues(
         case_id,
         schemas.IssuePublishRequest(
             operation_id=operation_id,
@@ -162,10 +167,14 @@ def test_issue_publish_advances_once_and_stamps_lineage(db: Session) -> None:
     assert {first.issue_version, second.issue_version} == {3}
     assert {first.fact_version, second.fact_version} == {3}
 
-    event = db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="ISSUE_VERSION_PUBLISHED",
-    ).one()
+    event = (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="ISSUE_VERSION_PUBLISHED",
+        )
+        .one()
+    )
     assert json.loads(event.payload_json) == {
         "old_version": 2,
         "new_version": 3,
@@ -184,7 +193,7 @@ def test_issue_publish_api_accepts_idempotency_key(db: Session) -> None:
     def override_db():
         yield db
 
-    main.app.dependency_overrides[main.get_db] = override_db
+    main.app.dependency_overrides[get_db] = override_db
     try:
         response = TestClient(main.app).post(
             f"/cases/{case.id}/issues/publish",
@@ -220,17 +229,22 @@ def test_issue_publish_requires_a_published_fact_version(db: Session) -> None:
     assert exc_info.value.status_code == 409
     db.refresh(case)
     assert case.issue_version == 2
-    assert db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="ISSUE_VERSION_PUBLISHED",
-    ).count() == 0
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="ISSUE_VERSION_PUBLISHED",
+        )
+        .count()
+        == 0
+    )
 
 
 def test_single_issue_update_does_not_advance_version(db: Session) -> None:
     case = add_case(db)
     issue = add_issue(db, case, fact_version=case.fact_version)
 
-    main.update_issue(
+    issues_api.update_issue(
         issue.id,
         schemas.IssueUpdate(
             title="律师修改后的争点",
@@ -248,11 +262,73 @@ def test_single_issue_update_does_not_advance_version(db: Session) -> None:
     assert issue.title == "律师修改后的争点"
 
 
+@pytest.mark.parametrize(
+    ("status", "accepted"),
+    [
+        ("AI建议", True),
+        ("待确认", True),
+        ("待人工复核", True),
+        ("人工确认", True),
+        ("分析中", True),
+        ("已完成", True),
+        ("已驳回", True),
+        ("差不多了", False),
+        ("", False),
+        (None, False),
+    ],
+)
+def test_issue_status_only_takes_the_values_in_use(
+    db: Session, status: str | None, accepted: bool
+) -> None:
+    case = add_case(db)
+    issue = add_issue(db, case, fact_version=case.fact_version)
+    main.app.dependency_overrides[get_db] = lambda: db
+    try:
+        response = TestClient(main.app).patch(
+            f"/issues/{issue.id}",
+            json={"title": "律师修改后的争点", "reason": "调整状态", "status": status},
+        )
+    finally:
+        main.app.dependency_overrides.clear()
+
+    db.refresh(issue)
+    assert response.status_code == (200 if accepted else 422)
+    assert issue.status == (status if accepted else "人工确认")
+
+
+def test_changing_the_title_keeps_what_was_not_submitted(db: Session) -> None:
+    case = add_case(db)
+    issue = add_issue(db, case, fact_version=case.fact_version)
+    issue.importance = "高"
+    issue.issue_type = "合同效力"
+    issue.analysis_hint = "先看有没有书面约定"
+    issue.elements_json = json.dumps(["意思表示真实"], ensure_ascii=False)
+    issue.related_facts = json.dumps(["双方签过补充协议"], ensure_ascii=False)
+    db.commit()
+    before = (issue.importance, issue.issue_type, issue.analysis_hint, issue.elements_json)
+
+    issues_api.update_issue(
+        issue.id,
+        schemas.IssueUpdate(title="律师修改后的争点", description="补充说明", reason="改标题"),
+        db,
+    )
+    db.refresh(issue)
+
+    assert (issue.title, issue.description) == ("律师修改后的争点", "补充说明")
+    assert (
+        issue.importance,
+        issue.issue_type,
+        issue.analysis_hint,
+        issue.elements_json,
+    ) == before
+    assert json.loads(issue.related_facts) == ["双方签过补充协议"]
+
+
 def test_single_issue_confirmation_does_not_advance_version(db: Session) -> None:
     case = add_case(db)
     issue = add_issue(db, case, status="AI建议", fact_version=case.fact_version)
 
-    main.issue_action(
+    issues_api.issue_action(
         issue.id,
         schemas.IssueAction(action="确认", reason="律师确认争点"),
         db,
@@ -270,7 +346,7 @@ def test_batch_issue_confirmation_does_not_advance_version(db: Session) -> None:
     first = add_issue(db, case, status="AI建议", fact_version=case.fact_version)
     second = add_issue(db, case, status="AI建议", fact_version=case.fact_version)
 
-    main.confirm_all_issues(
+    issues_api.confirm_all_issues(
         case.id,
         schemas.BatchReview(reason="完成争点集批量审核"),
         db,
@@ -301,20 +377,30 @@ def test_ai_issue_draft_generation_does_not_advance_version(
     db.add(unit)
     db.commit()
 
-    monkeypatch.setattr(main, "issue_identification", lambda *_args: {
-        "issues": [{
-            "title": "新增争点草稿",
-            "description": "草稿描述",
-            "related_fact_ids": [],
-        }],
-    })
-    main.run_ai_issue_identification(db, case, unit)
+    monkeypatch.setattr(
+        identification,
+        "issue_identification",
+        lambda *_args: {
+            "issues": [
+                {
+                    "title": "新增争点草稿",
+                    "description": "草稿描述",
+                    "related_fact_ids": [],
+                }
+            ],
+        },
+    )
+    identification.run_ai_issue_identification(db, case, unit)
     db.refresh(case)
 
-    draft = db.query(models.CaseIssue).filter_by(
-        case_id=case.id,
-        title="新增争点草稿",
-    ).one()
+    draft = (
+        db.query(models.CaseIssue)
+        .filter_by(
+            case_id=case.id,
+            title="新增争点草稿",
+        )
+        .one()
+    )
     assert case.issue_version == 2
     assert draft.issue_version == 2
     assert draft.fact_version == case.fact_version
@@ -340,10 +426,15 @@ def test_issue_publish_rolls_back_version_rows_and_event(
     assert stored_case is not None and stored_case.issue_version == 2
     assert stored_issue is not None and stored_issue.issue_version == 2
     assert stored_issue.fact_version == 2
-    assert db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="ISSUE_VERSION_PUBLISHED",
-    ).count() == 0
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="ISSUE_VERSION_PUBLISHED",
+        )
+        .count()
+        == 0
+    )
 
 
 def test_repeated_operation_id_replays_first_issue_publish(db: Session) -> None:
@@ -357,10 +448,15 @@ def test_repeated_operation_id_replays_first_issue_publish(db: Session) -> None:
     assert first.replayed is False
     assert repeated == first.model_copy(update={"replayed": True})
     assert case.issue_version == 3
-    assert db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="ISSUE_VERSION_PUBLISHED",
-    ).count() == 1
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="ISSUE_VERSION_PUBLISHED",
+        )
+        .count()
+        == 1
+    )
 
 
 def test_workflow_state_recovers_after_issue_publish(db: Session) -> None:

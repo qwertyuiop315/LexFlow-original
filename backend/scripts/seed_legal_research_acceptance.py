@@ -18,7 +18,6 @@ from app import models
 from app.database import SessionLocal
 from app.services.legal_research import FakeLegalResearchProvider, LegalResearchService
 
-
 ALLOWED_ENVIRONMENTS = {"development", "test", "testing"}
 REVIEWED_ISSUE_STATUSES = {"人工确认", "分析中", "已完成"}
 
@@ -63,21 +62,30 @@ def _validate_case(db: Session, case_id: int) -> tuple[models.Case, set[int]]:
     if case.fact_version <= 0 or case.issue_version <= 0:
         raise AcceptanceSeedError("案件必须先有正式事实版本和正式争点版本。")
 
-    confirmed_fact_count = db.query(models.CaseFact).filter(
-        models.CaseFact.case_id == case.id,
-        models.CaseFact.material_version == case.material_version,
-        models.CaseFact.fact_version == case.fact_version,
-        models.CaseFact.status == "已确认",
-    ).count()
+    confirmed_fact_count = (
+        db.query(models.CaseFact)
+        .filter(
+            models.CaseFact.case_id == case.id,
+            models.CaseFact.material_version == case.material_version,
+            models.CaseFact.fact_version == case.fact_version,
+            models.CaseFact.status == "已确认",
+        )
+        .count()
+    )
     if confirmed_fact_count == 0:
         raise AcceptanceSeedError("当前正式事实不属于最新材料版本，请先重跑并发布事实。")
 
-    issues = db.query(models.CaseIssue).filter(
-        models.CaseIssue.case_id == case.id,
-        models.CaseIssue.fact_version == case.fact_version,
-        models.CaseIssue.issue_version == case.issue_version,
-        models.CaseIssue.status.in_(REVIEWED_ISSUE_STATUSES),
-    ).order_by(models.CaseIssue.id).all()
+    issues = (
+        db.query(models.CaseIssue)
+        .filter(
+            models.CaseIssue.case_id == case.id,
+            models.CaseIssue.fact_version == case.fact_version,
+            models.CaseIssue.issue_version == case.issue_version,
+            models.CaseIssue.status.in_(REVIEWED_ISSUE_STATUSES),
+        )
+        .order_by(models.CaseIssue.id)
+        .all()
+    )
     if not issues:
         raise AcceptanceSeedError("当前正式争点不属于最新事实版本，请先重跑并发布争点。")
     return case, {item.id for item in issues}
@@ -104,9 +112,12 @@ def seed_legal_research_acceptance(
 
     prefix = _operation_prefix(case)
     if force_new_run:
-        generation = db.query(models.LegalResearchRun).filter(
-            models.LegalResearchRun.case_id == case.id
-        ).count() + 1
+        generation = (
+            db.query(models.LegalResearchRun)
+            .filter(models.LegalResearchRun.case_id == case.id)
+            .count()
+            + 1
+        )
         prefix = f"{prefix}:forced-{generation}"
 
     try:
@@ -117,7 +128,6 @@ def seed_legal_research_acceptance(
             operation_id=f"{prefix}:generate",
         )
         db.flush()
-        queries = service._latest_queries(run.id)
         queries_by_issue = service._latest_queries_by_issue(run.id)
         if set(queries_by_issue) != issue_ids:
             missing = sorted(issue_ids - set(queries_by_issue))
@@ -197,12 +207,14 @@ def seed_legal_research_acceptance(
                             operation_id=f"{prefix}:citation-{citation.id}:reject",
                         )
 
-                query_summary.append({
-                    "issue_id": issue_id,
-                    "query_id": query.id,
-                    "revision": query.revision,
-                    "status": query.status,
-                })
+                query_summary.append(
+                    {
+                        "issue_id": issue_id,
+                        "query_id": query.id,
+                        "revision": query.revision,
+                        "status": query.status,
+                    }
+                )
 
         published, _ = service.publish_run(
             case,

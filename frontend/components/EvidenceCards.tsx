@@ -5,14 +5,15 @@ import { ChevronDown, FileSearch } from "lucide-react";
 import styles from "./EvidenceCards.module.css";
 import { api } from "@/lib/api";
 
-export type EvidenceCard = { id: string; observation: string; support: string; limit: string };
+export type EvidenceCard = { id: string; observation: string; support: string; limit: string; details?: string[] };
 export type Explanation = { original_sha256: string[]; reading: string; sha256: string; tip: string; suggestion: string; cards: EvidenceCard[] };
 
-/** 一张证据卡：观测写在标题，能支持什么、不能说明什么分两栏。 */
-export function EvidenceCardItem({ card, open }: { card: EvidenceCard; open?: boolean }) {
+/** 一张证据卡：观测写在标题，能支持什么、不能说明什么分两栏。标题前面默认写编号，也可以写依据的种类。 */
+export function EvidenceCardItem({ card, label = card.id, open }: { card: EvidenceCard; label?: string; open?: boolean }) {
   return <details className={styles.card} open={open}>
-    <summary><b>{card.id}</b><span>{card.observation}</span><ChevronDown aria-hidden="true" /></summary>
+    <summary><b>{label}</b><span>{card.observation}</span><ChevronDown aria-hidden="true" /></summary>
     <dl><div><dt>支持的判断</dt><dd>{card.support}</dd></div><div><dt>不能据此判断</dt><dd>{card.limit}</dd></div></dl>
+    {!!card.details?.length && <ul className={styles.details} aria-label="明细">{card.details.map((line, at) => <li key={at}>{line}</li>)}</ul>}
   </details>;
 }
 

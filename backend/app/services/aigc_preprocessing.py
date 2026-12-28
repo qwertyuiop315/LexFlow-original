@@ -1,4 +1,5 @@
 """Image transforms and logit interpretation shared by serving and evaluation."""
+
 import numpy as np
 from PIL import Image
 
@@ -18,7 +19,9 @@ def prepare_pixels(image, config):
         left, top = (image.width - width) // 2, (image.height - height) // 2
         image = image.crop((left, top, left + width, top + height))
     pixels = np.asarray(image, dtype=np.float32) / 255.0
-    pixels = (pixels - np.asarray(config["image_mean"], dtype=np.float32)) / np.asarray(config["image_std"], dtype=np.float32)
+    pixels = (pixels - np.asarray(config["image_mean"], dtype=np.float32)) / np.asarray(
+        config["image_std"], dtype=np.float32
+    )
     return np.ascontiguousarray(pixels.transpose(2, 0, 1)[None])
 
 
@@ -27,7 +30,9 @@ def synthetic_score(logits, output_kind="softmax", fake_index=0):
         raise ValueError("Non-finite logits")
     if output_kind == "sigmoid" and logits.shape == (1,):
         value = float(logits[0])
-        return float(1 / (1 + np.exp(-value)) if value >= 0 else np.exp(value) / (1 + np.exp(value)))
+        return float(
+            1 / (1 + np.exp(-value)) if value >= 0 else np.exp(value) / (1 + np.exp(value))
+        )
     if output_kind == "softmax" and logits.shape == (2,):
         probability = np.exp(logits - logits.max())
         return float(probability[fake_index] / probability.sum())

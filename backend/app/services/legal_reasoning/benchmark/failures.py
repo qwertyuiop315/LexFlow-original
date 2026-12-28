@@ -11,7 +11,6 @@ from ..errors import (
 )
 from .schemas import BenchmarkScore, MeasurementStatus, ProviderFailureCategory
 
-
 INFRASTRUCTURE_FAILURE_CATEGORIES = frozenset(
     {
         "configuration",
@@ -79,13 +78,13 @@ def measurement_statuses(
     if not scores:
         return "not_measured", "not_measured", "not_measured"
     infrastructure = [
-        score
-        for score in scores
-        if score.failure_category in INFRASTRUCTURE_FAILURE_CATEGORIES
+        score for score in scores if score.failure_category in INFRASTRUCTURE_FAILURE_CATEGORIES
     ]
     if len(infrastructure) == len(scores):
         return "infrastructure_failed", "infrastructure_failed", "infrastructure_failed"
     if infrastructure:
         return "not_measured", "not_measured", "not_measured"
-    quality_status: MeasurementStatus = "measured" if any(score.valid for score in scores) else "not_measured"
+    quality_status: MeasurementStatus = (
+        "measured" if any(score.valid for score in scores) else "not_measured"
+    )
     return "measured", "measured", quality_status

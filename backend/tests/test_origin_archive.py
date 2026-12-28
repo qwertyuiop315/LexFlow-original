@@ -1,14 +1,16 @@
 import json
 from pathlib import Path
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+
 from app import models
-from app.database import get_db
 from app.api import ai_origin, counsel, evidence
+from app.database import get_db
 
 ROOT = "/v1/ai-origin"
 CASE = "?case_id=1"
@@ -47,7 +49,7 @@ def setup(monkeypatch):
 
 def store(c, r):
     path = f"{ROOT}/runs/{r['run_id']}/archive"
-    body = dict(revision=r.get("revision", 1), result_sha256=r["result_sha256"])
+    body = {"revision": r.get("revision", 1), "result_sha256": r["result_sha256"]}
     assert c.post(path, json=body).status_code == 422
     assert c.post(path + CASE, json=dict(body, report=r)).status_code == 422
     response = c.post(path + CASE, json=body)
@@ -65,32 +67,32 @@ def test_versions_and_counsel(setup):
     assert not c.get("/counsel/cases/1").json()["records"]
     detail = c.get(url + CASE).json()
     v = detail["versions"]["source"]
-    body = dict(
-        reviewer="复核人",
-        decision="confirmed",
-        note="内部备注",
-        tip="source",
-        version=v["sha256"],
-        previous=0,
-    )
+    body = {
+        "reviewer": "复核人",
+        "decision": "confirmed",
+        "note": "内部备注",
+        "tip": "source",
+        "version": v["sha256"],
+        "previous": 0,
+    }
     post = url + "/reviews" + CASE
     assert c.post(post, json=dict(body, version="0" * 64)).status_code == 409
     assert c.post(post, json=body).status_code == 200
     assert c.post(post, json=body).status_code == 409
     (row,) = c.get("/counsel/cases/1").json()["records"]
     assert row["version"] == v["sha256"]
-    brief = dict(
-        case_id=1,
-        side="claimant",
-        template="memo",
-        client="甲",
-        opponent="乙",
-        facts="取得文本。",
-        goal="复核创作过程",
-        selections=[{k: row[k] for k in ("id", "review_id", "version")}],
-    )
+    brief = {
+        "case_id": 1,
+        "side": "claimant",
+        "template": "memo",
+        "client": "甲",
+        "opponent": "乙",
+        "facts": "取得文本。",
+        "goal": "复核创作过程",
+        "selections": [{k: row[k] for k in ("id", "review_id", "version")}],
+    }
     plan = c.post("/counsel/advice", json=brief).json()
-    draft = dict(brief=brief, approved=True, version=plan["version"])
+    draft = {"brief": brief, "approved": True, "version": plan["version"]}
     text = c.post("/counsel/draft", json=draft).json()["text"]
     assert "A4" in text and v["sha256"] in text and "内部备注" not in text
     check = c.post("/counsel/review", json=dict(draft, text=text, export=True)).json()
@@ -98,25 +100,16 @@ def test_versions_and_counsel(setup):
     changed = text.replace("A4  ", "A4  改写")
     assert changed != text
     assert (
-        "docx"
-        not in c.post(
-            "/counsel/review", json=dict(draft, text=changed, export=True)
-        ).json()
+        "docx" not in c.post("/counsel/review", json=dict(draft, text=changed, export=True)).json()
     )
     for decision in ("needs_more", "rejected"):
         prev = c.get(url + CASE).json()["history"][0]["id"]
-        assert (
-            c.post(post, json=dict(body, previous=prev, decision=decision)).status_code
-            == 200
-        )
+        assert c.post(post, json=dict(body, previous=prev, decision=decision)).status_code == 200
         assert c.post("/counsel/draft", json=draft).status_code == 409
         assert not c.get("/counsel/cases/1").json()["records"]
     assert len(c.get(url + CASE).json()["history"]) == 3
     assert (
-        c.post(
-            "/evidence-artifacts/2/reviews", json={"decision": "confirmed"}
-        ).status_code
-        == 409
+        c.post("/evidence-artifacts/2/reviews", json={"decision": "confirmed"}).status_code == 409
     )
 
 

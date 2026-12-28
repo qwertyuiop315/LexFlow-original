@@ -62,7 +62,10 @@ def test_fact_can_reference_multiple_documents_and_cascades_on_delete(tmp_path) 
         stored_fact = session.get(models.CaseFact, fact.id)
         assert stored_fact is not None
         assert len(stored_fact.sources) == 2
-        assert {item.document_id for item in stored_fact.sources} == {first_document.id, second_document.id}
+        assert {item.document_id for item in stored_fact.sources} == {
+            first_document.id,
+            second_document.id,
+        }
 
         session.delete(stored_fact)
         session.commit()

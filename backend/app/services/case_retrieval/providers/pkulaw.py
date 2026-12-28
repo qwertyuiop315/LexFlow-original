@@ -3,17 +3,16 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 
-from ..client import CaseRetrievalClient
-from ..errors import CaseRetrievalError, INVALID_PROVIDER_RESULT, PROVIDER_FAILED
-from ..schemas import CaseSearchRequest, ProviderCaseRecord
 from ...legal_research.errors import LegalResearchError
 from ...legal_research.providers.mcp_transport import McpHttpTransport
+from ..client import CaseRetrievalClient
+from ..errors import PROVIDER_FAILED, CaseRetrievalError
+from ..schemas import CaseSearchRequest, ProviderCaseRecord
 from .pkulaw_schemas import (
     build_search_arguments,
     parse_search_result,
     resolve_case_search_tool,
 )
-
 
 logger = logging.getLogger(__name__)
 

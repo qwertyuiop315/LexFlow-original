@@ -1,14 +1,14 @@
-from pathlib import Path
 import tempfile
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
-from starlette.concurrency import run_in_threadpool
 from pypdf.errors import PdfReadError
+from starlette.concurrency import run_in_threadpool
 
-from .local_vision import require_local
 from ..services.document_files import prepare_upload
 from ..services.local_ocr import local_ocr
 from ..services.local_vision import VisionError
+from .local_vision import require_local
 
 router = APIRouter(prefix="/vision/ocr", tags=["local-ocr"], dependencies=[Depends(require_local)])
 

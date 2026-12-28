@@ -1,21 +1,20 @@
 """P5 orchestration. The parser subprocess never receives network credentials."""
 
-from concurrent.futures import ThreadPoolExecutor
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
-from .history import fetch
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
 from ..software_p0.ancestry import ancestry
+from .history import fetch
 
 
 def worker(rows, mode):
     env = {
-        k: os.environ[k]
-        for k in ("PATH", "SystemRoot", "WINDIR", "TEMP", "TMP")
-        if k in os.environ
+        k: os.environ[k] for k in ("PATH", "SystemRoot", "WINDIR", "TEMP", "TMP") if k in os.environ
     }
     with tempfile.TemporaryDirectory() as directory:
         files = []
@@ -45,7 +44,7 @@ def attach(report, snapshots):
     try:
         local = worker(snapshots, "snapshots")
     except (ValueError, OSError, subprocess.SubprocessError):
-        report["archaeology"] = dict(error="技术考古解析未完成，已保留其他比较结果。")
+        report["archaeology"] = {"error": "技术考古解析未完成，已保留其他比较结果。"}
         return
     origins = [p.get("github") for p in report["profiles"][:2]]
     git = report.get("advanced", {}).get("git")
@@ -53,7 +52,7 @@ def attach(report, snapshots):
         git = ancestry(origins)
     with ThreadPoolExecutor(max_workers=2) as pool:
         tasks = [
-            pool.submit(fetch, o, s["focus"]) for o, s in zip(origins, local["sides"])
+            pool.submit(fetch, o, s["focus"]) for o, s in zip(origins, local["sides"], strict=False)
         ]
         results = [task.result() for task in tasks]
     history = [trace for trace, _ in results]
@@ -63,24 +62,24 @@ def attach(report, snapshots):
             parsed = worker(
                 [(name, data, anchor) for _, name, data, anchor in versions], "versions"
             )
-            for (event, *_), record in zip(versions, parsed):
+            for (event, *_), record in zip(versions, parsed, strict=False):
                 event.update(record)
         except (ValueError, OSError, subprocess.SubprocessError):
             for trace in history:
                 if trace["events"]:
                     trace["gaps"].append("历史函数解析未完成")
-    report["archaeology"] = dict(version="p5-v1", local=local, history=history, git=git)
+    report["archaeology"] = {"version": "p5-v1", "local": local, "history": history, "git": git}
 
 
 def cards(data):
     if "error" in data:
         return [
-            dict(
-                id="S19",
-                observation=data["error"],
-                support="没有可用的考古结果。",
-                limit="无法判断来源。",
-            )
+            {
+                "id": "S19",
+                "observation": data["error"],
+                "support": "没有可用的考古结果。",
+                "limit": "无法判断来源。",
+            }
         ]
     local = data["local"]
     history = data["history"]
@@ -89,7 +88,7 @@ def cards(data):
     samples = []
     checks = []
     times = []
-    for role, side, trace in zip("AB", local["sides"], history):
+    for role, side, trace in zip("AB", local["sides"], history, strict=False):
         profiles.append(
             f"{role} 纳入 {side['files']} 个文件，索引 {side['indexed']} 个函数，测试候选文件 {side['tests']} 个。"
         )
@@ -98,9 +97,7 @@ def cards(data):
             samples.append(f"{role} {fn['path']}:{fn['line']} · {fn['name']}")
             for path, line in fn["tests"][:1]:
                 checks.append(f"{role} {path}:{line}")
-        matches = [
-            e for e in trace["events"] if e["state"] in ("head", "same", "renamed")
-        ]
+        matches = [e for e in trace["events"] if e["state"] in ("head", "same", "renamed")]
         times.append(
             f"{role} {len(trace['events'])} 个提交，样本结构可见 {len(matches)} 次。"
             if trace["events"]
@@ -116,27 +113,27 @@ def cards(data):
                 f"{role} {ref['commit'][:12]} · {'PR' if ref['kind'] == 'pull' else 'Issue'} #{ref['number']}"
             )
     return [
-        dict(
-            id="S19",
-            observation="".join(profiles),
-            support="；".join(samples) or "无可追踪函数。",
-            limit=("解析或采样不完整。" if local["partial"] else "")
+        {
+            "id": "S19",
+            "observation": "".join(profiles),
+            "support": "；".join(samples) or "无可追踪函数。",
+            "limit": ("解析或采样不完整。" if local["partial"] else "")
             + (
                 "选取共同结构样本，需排除通用实现。"
                 if local["shared"]
                 else "两侧独立选样，未建立共同函数对应。"
             ),
-        ),
-        dict(
-            id="S20",
-            observation="".join(times),
-            support=git["summary"],
-            limit="每侧最多五个首父链提交。最远可见记录不能确定首次创作、作者、接触或复制方向。",
-        ),
-        dict(
-            id="S21",
-            observation=f"核对到 {sum(len(h['refs']) for h in history)} 个公开提交引用，排除 {local['excluded']} 种上游共有结构。",
-            support="；".join(checks) or "未获得可引用的关联记录。",
-            limit="编号存在仅说明提交提及该记录。测试文件文本命中不证明执行、覆盖或设计动机。",
-        ),
+        },
+        {
+            "id": "S20",
+            "observation": "".join(times),
+            "support": git["summary"],
+            "limit": "每侧最多五个首父链提交。最远可见记录不能确定首次创作、作者、接触或复制方向。",
+        },
+        {
+            "id": "S21",
+            "observation": f"核对到 {sum(len(h['refs']) for h in history)} 个公开提交引用，排除 {local['excluded']} 种上游共有结构。",
+            "support": "；".join(checks) or "未获得可引用的关联记录。",
+            "limit": "编号存在仅说明提交提及该记录。测试文件文本命中不证明执行、覆盖或设计动机。",
+        },
     ]

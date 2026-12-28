@@ -1,40 +1,35 @@
 """Local-only adapter. Never forward browser credentials to a detector."""
 
-import os
 import hashlib
 import hmac
+import os
 from typing import Literal
 from uuid import UUID, uuid4
+
 import httpx
-from fastapi import APIRouter, HTTPException, Request, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict
+from starlette.concurrency import run_in_threadpool
 
 from ..database import get_db
 from ..models import Case
 from ..services import origin_archive as archive
 from . import origin_records, origin_report
-from fastapi.responses import Response
 from .local_vision import require_local
-from starlette.concurrency import run_in_threadpool
 
 
-def scope(
-    request: Request, case_id: int | None = Query(None, gt=0), db=Depends(get_db)
-):
+def scope(request: Request, case_id: int | None = Query(None, gt=0), db=Depends(get_db)):
     request.state.case_id = case_id
     request.state.origin_scope = "standalone"
     if case_id is not None:
-        case = (
-            db.query(Case).filter(Case.id == case_id, Case.deleted_at.is_(None)).first()
-        )
+        case = db.query(Case).filter(Case.id == case_id, Case.deleted_at.is_(None)).first()
         if not case:
             raise HTTPException(404, "案件不存在或已删除")
         request.state.origin_scope = f"case/{case.id}/{case.created_at}"
 
 
-router = APIRouter(
-    prefix="/v1/ai-origin", tags=["ai-origin"], dependencies=[Depends(scope)]
-)
+router = APIRouter(prefix="/v1/ai-origin", tags=["ai-origin"], dependencies=[Depends(scope)])
 
 
 def local_access(request):
@@ -71,9 +66,7 @@ async def bridge(request, path, **kwargs):
             proof.raise_for_status()
             if proof.json() != hmac.digest(key.encode(), nonce.bytes, "sha256").hex():
                 raise HTTPException(503, "本地服务身份校验失败")
-            response = await client.request(
-                request.method, path, headers=headers, **kwargs
-            )
+            response = await client.request(request.method, path, headers=headers, **kwargs)
             if response.status_code in (404, 409, 413, 422, 429, 503):
                 raise HTTPException(response.status_code, response.json()["detail"])
             response.raise_for_status()
@@ -89,7 +82,7 @@ async def capabilities(request: Request):
     except HTTPException as exc:
         if exc.status_code != 503:
             raise
-        return dict(available=False, reason=exc.detail)
+        return {"available": False, "reason": exc.detail}
 
 
 @router.post("/materials")
@@ -134,9 +127,7 @@ async def start(request: Request, body: Start, db=Depends(get_db)):
     if bool(body.record_id) == bool(body.material_id):
         raise HTTPException(422, "请选择一份材料或一条检测记录")
     if body.material_id:
-        return await bridge(
-            request, "/runs", json=body.model_dump(mode="json", exclude_none=True)
-        )
+        return await bridge(request, "/runs", json=body.model_dump(mode="json", exclude_none=True))
     require_local(request)
     run, path = await run_in_threadpool(
         origin_records.read_record, db, request.state.case_id, body.record_id
@@ -161,11 +152,11 @@ async def start(request: Request, body: Start, db=Depends(get_db)):
     return await bridge(
         request,
         "/runs",
-        json=dict(
-            operation_id=str(body.operation_id),
-            material_id=material["id"],
-            record=record,
-        ),
+        json={
+            "operation_id": str(body.operation_id),
+            "material_id": material["id"],
+            "record": record,
+        },
     )
 
 
@@ -176,6 +167,12 @@ def records(request: Request, db=Depends(get_db)):
 
 @router.get("/runs/{id}")
 async def status(request: Request, id: UUID):
+    return await bridge(request, f"/runs/{id}")
+
+
+@router.delete("/runs/{id}")
+async def forget(request: Request, id: UUID):
+    """Results already read: the original does not have to stay for the daily cleanup."""
     return await bridge(request, f"/runs/{id}")
 
 
@@ -324,9 +321,7 @@ async def store(
         raise HTTPException(409, "版本或报告摘要不一致")
     if link := r.get("record"):
         require_local(request)
-        run, path = await run_in_threadpool(
-            origin_records.read_record, db, case_id, link["id"]
-        )
+        run, path = await run_in_threadpool(origin_records.read_record, db, case_id, link["id"])
         if (
             run["result_sha256"] != link["result_sha256"]
             or run["source_sha256"] != r["source_sha256"]
@@ -335,7 +330,7 @@ async def store(
         ):
             raise HTTPException(409, "原检测或原件发生变化")
     try:
-        return dict(id=archive.archive(db, case_id, r))
+        return {"id": archive.archive(db, case_id, r)}
     except (ValueError, KeyError, TypeError) as exc:
         db.rollback()
         raise HTTPException(409, "报告无法通过归档校验") from exc
@@ -349,10 +344,8 @@ def file_sha(path):
 @router.get("/archives")
 def list_archives(case_id=Depends(archive_scope), db=Depends(get_db)):
     return [
-        dict(id=a.id, title=a.title, status=a.status)
-        for a in archive.query(db, case_id)
-        .order_by(archive.EvidenceArtifact.id.desc())
-        .all()
+        {"id": a.id, "title": a.title, "status": a.status}
+        for a in archive.query(db, case_id).order_by(archive.EvidenceArtifact.id.desc()).all()
         if a.status not in ("invalid", "superseded")
     ]
 

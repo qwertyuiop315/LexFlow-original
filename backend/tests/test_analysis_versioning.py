@@ -94,10 +94,14 @@ def test_publish_analysis_version_increments_and_records_event(db: Session) -> N
     assert case.analysis_version == 1
     assert {first.analysis_version, second.analysis_version} == {1}
 
-    event = db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="ANALYSIS_VERSION_PUBLISHED",
-    ).one()
+    event = (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="ANALYSIS_VERSION_PUBLISHED",
+        )
+        .one()
+    )
     assert json.loads(event.payload_json) == {
         "old_version": 0,
         "new_version": 1,
@@ -124,16 +128,18 @@ def test_analysis_digest_is_stable_and_ignores_display_title(db: Session) -> Non
     db.commit()
     assert compute_analysis_digest(db, case.id, [first.id, second.id]) == digest
 
-    db.add(models.DecisionTrace(
-        case_id=case.id,
-        ai_output_id=first.id,
-        ai_suggestion=first.content,
-        human_revision="律师修订后的有效分析",
-        revision_reason="修正结论",
-        action="修改",
-        object_type="AI输出",
-        object_id=first.id,
-    ))
+    db.add(
+        models.DecisionTrace(
+            case_id=case.id,
+            ai_output_id=first.id,
+            ai_suggestion=first.content,
+            human_revision="律师修订后的有效分析",
+            revision_reason="修正结论",
+            action="修改",
+            object_type="AI输出",
+            object_id=first.id,
+        )
+    )
     db.commit()
     assert compute_analysis_digest(db, case.id, [first.id, second.id]) != digest
 
@@ -155,10 +161,15 @@ def test_analysis_version_and_event_rollback_together(db: Session) -> None:
 
     assert case.analysis_version == 0
     assert output.analysis_version == 0
-    assert db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="ANALYSIS_VERSION_PUBLISHED",
-    ).count() == 0
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="ANALYSIS_VERSION_PUBLISHED",
+        )
+        .count()
+        == 0
+    )
 
 
 def test_analysis_operation_id_is_idempotent(db: Session) -> None:
@@ -187,10 +198,15 @@ def test_analysis_operation_id_is_idempotent(db: Session) -> None:
 
     assert repeated == first.__class__(**{**first.__dict__, "replayed": True})
     assert case.analysis_version == 1
-    assert db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="ANALYSIS_VERSION_PUBLISHED",
-    ).count() == 1
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="ANALYSIS_VERSION_PUBLISHED",
+        )
+        .count()
+        == 1
+    )
 
 
 def test_analysis_operation_id_rejects_different_analysis_set(db: Session) -> None:

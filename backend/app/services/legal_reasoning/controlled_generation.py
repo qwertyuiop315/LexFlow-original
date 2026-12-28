@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -26,16 +26,16 @@ class ControlledElementAssessmentDraft(BaseModel):
 
     fact_status: FactStatus = "unknown"
     assessment: ElementAssessment = "uncertain"
-    reasoning: Optional[str] = Field(default=None, max_length=4000)
-    evidence_need: Optional[str] = Field(default=None, max_length=2000)
-    research_question: Optional[str] = Field(default=None, max_length=2000)
+    reasoning: str | None = Field(default=None, max_length=4000)
+    evidence_need: str | None = Field(default=None, max_length=2000)
+    research_question: str | None = Field(default=None, max_length=2000)
 
 
 class ControlledClaimDraft(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     claim_type: ClaimType
-    claim_reasoning: Optional[str] = Field(default=None, max_length=2000)
+    claim_reasoning: str | None = Field(default=None, max_length=2000)
     element_assessments: tuple[ControlledElementAssessmentDraft, ...] = Field(
         min_length=1,
         max_length=24,
@@ -49,19 +49,19 @@ class ControlledFactLinkIntent(BaseModel):
     element_index: int = Field(ge=0)
     fact_id: int = Field(gt=0)
     relation_type: FactRelationType
-    confidence: Optional[float] = Field(default=None, ge=0, le=1)
-    rationale: Optional[str] = Field(default=None, max_length=2000)
+    confidence: float | None = Field(default=None, ge=0, le=1)
+    rationale: str | None = Field(default=None, max_length=2000)
 
 
 class ControlledIssueIntent(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     claim_index: int = Field(ge=0)
-    element_index: Optional[int] = Field(default=None, ge=0)
-    parent_issue_index: Optional[int] = Field(default=None, ge=0)
+    element_index: int | None = Field(default=None, ge=0)
+    parent_issue_index: int | None = Field(default=None, ge=0)
     node_type: IssueNodeType
     title: str = Field(min_length=1, max_length=255)
-    description: Optional[str] = Field(default=None, max_length=4000)
+    description: str | None = Field(default=None, max_length=4000)
     issue_type: str = Field(min_length=1, max_length=80)
     importance: Literal["高", "中", "低"] = "中"
 
@@ -126,7 +126,9 @@ class ControlledCandidateBuilder:
                     },
                 )
 
-            claim_key = f"claim-{claim_index + 1}-{claim_draft.claim_type.lower().replace('_', '-')}"
+            claim_key = (
+                f"claim-{claim_index + 1}-{claim_draft.claim_type.lower().replace('_', '-')}"
+            )
             claim_keys.append(claim_key)
             element_keys_by_claim.append(tuple(element.key for element in definition.elements))
             elements = [
@@ -146,7 +148,7 @@ class ControlledCandidateBuilder:
                     sort_order=element_index,
                 )
                 for element_index, (template, assessment) in enumerate(
-                    zip(definition.elements, claim_draft.element_assessments)
+                    zip(definition.elements, claim_draft.element_assessments, strict=False)
                 )
             ]
             claims.append(

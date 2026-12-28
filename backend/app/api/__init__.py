@@ -1,6 +1,1 @@
-from .case_comparison import router as case_comparison_router
-from .case_retrieval import router as case_retrieval_router
-from .evidence import router as evidence_router
-from .flagship import router as flagship_router
-
-__all__ = ["case_comparison_router", "case_retrieval_router", "evidence_router", "flagship_router"]
+"""HTTP 路由：每个文件对应一块业务，只处理参数、权限和响应，业务逻辑在 services 里。"""

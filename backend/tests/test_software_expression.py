@@ -1,14 +1,15 @@
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
+from test_software_comparison import URL
+from test_software_comparison import client_db as client_db
+from test_software_p2 import unpack, verify
 
 from app.api.software_tools import router
 from app.services.software_p7 import bytecode, logic
-from test_software_comparison import client_db as client_db, URL
-from test_software_p2 import unpack, verify
 
 SOURCE = b"""def calculate(price,rate):
     subtotal = price * rate + 5
@@ -35,9 +36,9 @@ def test_ranges_and_rules():
     assert upstream["filters"]["upstream"] == ranges["shared"] and not upstream["pairs"]
     repeated = logic.analyze([("all.py", SOURCE * 2), inputs[1]], True)["expression"]
     assert repeated["filters"]["repeated"] and not repeated["pairs"]
-    altered = logic.analyze(
-        [inputs[0], ("other.py", MASKED.replace(b"0xd", b"0xe"))], True
-    )["expression"]
+    altered = logic.analyze([inputs[0], ("other.py", MASKED.replace(b"0xd", b"0xe"))], True)[
+        "expression"
+    ]
     assert not altered["pairs"]
     short = logic.analyze([("a.py", b"def f(x): return x+1")] * 2, True)["expression"]
     assert short["partial"] and short["sides"][0]["short"] == 1
@@ -47,9 +48,7 @@ def test_ranges_and_rules():
 def test_expression_replay_and_archive(client_db, tmp_path):
     client, _ = client_db
     client.app.include_router(router)
-    result = client.post(
-        URL, files=FILES, data={"case_id": 1, "professional": True}
-    ).json()
+    result = client.post(URL, files=FILES, data={"case_id": 1, "professional": True}).json()
     report = result["report"]
     assert result["explanation"]["cards"][-1]["id"] == "S24"
     assert result["preview"][-1]["right"][2][0] == 3
@@ -67,7 +66,7 @@ def test_invalid_class(client_db):
     client.app.include_router(router)
     response = client.post(
         URL + "/tools/binary",
-        files={side: ("fake.class", b"invalid") for side in FILES},
+        files=dict.fromkeys(FILES, ("fake.class", b"invalid")),
     )
     assert response.status_code == 422
 
@@ -90,16 +89,12 @@ def test_class_pair(client_db, tmp_path):
         subprocess.run(["javac", "-g:none", str(unit)], check=True, timeout=20)
         files[side] = (name + ".class", unit.with_suffix(".class").read_bytes())
     response = client.post(URL + "/tools/binary", files=files).json()
-    assert (
-        response["bytecode"]["matched"] == 1
-        and response["bytecode"]["expression"]["total"] == 1
-    )
+    assert response["bytecode"]["matched"] == 1 and response["bytecode"]["expression"]["total"] == 1
     assert response["preview"][0]["left"]
 
 
 @pytest.mark.skipif(
-    sys.platform != "win32"
-    or not (bytecode.JAR.parents[1] / "software-native/angr").is_dir(),
+    sys.platform != "win32" or not (bytecode.JAR.parents[1] / "software-native/angr").is_dir(),
     reason="Windows native analysis required",
 )
 def test_native_release(client_db):
@@ -108,7 +103,7 @@ def test_native_release(client_db):
     data = Path(sys.executable).read_bytes()
     response = client.post(
         URL + "/tools/binary",
-        files={side: ("release.exe", data) for side in FILES},
+        files=dict.fromkeys(FILES, ("release.exe", data)),
         data={"decompile": True},
     )
     result = response.json()["native"]

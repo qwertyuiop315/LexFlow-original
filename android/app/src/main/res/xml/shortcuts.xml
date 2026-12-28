@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 分享面板里直接出现在办的事，点一下就把内容接到那件事上。 -->
+    <share-target android:targetClass="com.lexflow.pocket.check.CheckActivity">
+        <data android:mimeType="image/*" />
+        <data android:mimeType="video/*" />
+        <data android:mimeType="audio/*" />
+        <data android:mimeType="text/plain" />
+        <category android:name="com.lexflow.pocket.category.MATTER" />
+    </share-target>
+</shortcuts>

@@ -3,6 +3,7 @@ backend/models/**/*.onnx filter=lfs diff=lfs merge=lfs -text
 backend/models/aigc/siglip/preprocessor_config.json -text
 backend/models/aigc/community/preprocessor_config.json -text
 backend/models/**/*.safetensors filter=lfs diff=lfs merge=lfs -text
+android/platform/models/*.onnx binary
 *.pptx binary
 *.docx binary
 *.pdf binary
@@ -20,3 +21,6 @@ backend/app/data/ai-law-sources/*.html -text
 # Preserve frozen AI Origin model and policy fingerprints.
 services/ai-origin/models/*.json -text
 services/ai-origin/release_policy.json -text
+
+# 脚本要在 WSL 和 Linux 上跑，在 Windows 上取出来也不换行尾。
+*.sh text eol=lf

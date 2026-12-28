@@ -1,18 +1,16 @@
 """Opt-in P3 adapter. No parser or model imports in the API process."""
 
-from pathlib import Path
 import json
 import os
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 
 def attach(report, snapshots):
     env = {
-        k: os.environ[k]
-        for k in ("PATH", "SystemRoot", "WINDIR", "TEMP", "TMP")
-        if k in os.environ
+        k: os.environ[k] for k in ("PATH", "SystemRoot", "WINDIR", "TEMP", "TMP") if k in os.environ
     }
     try:
         with tempfile.TemporaryDirectory() as directory:
@@ -38,24 +36,24 @@ def attach(report, snapshots):
             )
             report["refactoring"] = json.loads(proc.stdout)
     except (ValueError, OSError, subprocess.SubprocessError):
-        report["refactoring"] = dict(
-            error="函数重构分析未完成，请核对解析依赖或缩小比较范围。原有检测结果仍可使用。",
-            pairs=[],
-        )
+        report["refactoring"] = {
+            "error": "函数重构分析未完成，请核对解析依赖或缩小比较范围。原有检测结果仍可使用。",
+            "pairs": [],
+        }
 
 
 def cards(data):
     if "error" in data:
         return [
-            dict(
-                id="S15",
-                observation=data["error"],
-                support="未得到重构指标。",
-                limit="无法排除相似性。",
-            )
+            {
+                "id": "S15",
+                "observation": data["error"],
+                "support": "未得到重构指标。",
+                "limit": "无法排除相似性。",
+            }
         ]
     rows = []
-    for role, s in zip("AB", data["sides"]):
+    for role, s in zip("AB", data["sides"], strict=False):
         ratio = "不可比" if s["coverage"] is None else f"{s['coverage']:.2%}"
         rows.append(
             f"{role} 命中 {s['matched']}/{s['indexed']} 个函数，区间覆盖 {ratio}，跳过 {s['skipped']} 个文件，未索引 {s['omitted']} 个函数。"
@@ -65,22 +63,22 @@ def cards(data):
         for p in data["pairs"][:3]
     ]
     return [
-        dict(
-            id="S15",
-            observation="".join(rows),
-            support="覆盖不足或候选裁剪，比例停算。"
+        {
+            "id": "S15",
+            "observation": "".join(rows),
+            "support": "覆盖不足或候选裁剪，比例停算。"
             if data["partial"]
             else (
                 "已扣除与共同上游结构一致的函数。"
                 if len(data["sides"]) == 3
                 else "未提供共同上游，尚未排除公共来源。"
             ),
-            limit=data["limit"],
-        ),
-        dict(
-            id="S16",
-            observation=f"一对一候选 {data['singles']} 对，疑似拆分 {data['splits']} 组，疑似合并 {data['merges']} 组，近分或竞争候选 {data['ambiguous']} 对。",
-            support="；".join(examples) or "未定位到符合阈值的对应关系。",
-            limit="候选按语法结构推测，需排查公共模板、共同需求和第三方实现。",
-        ),
+            "limit": data["limit"],
+        },
+        {
+            "id": "S16",
+            "observation": f"一对一候选 {data['singles']} 对，疑似拆分 {data['splits']} 组，疑似合并 {data['merges']} 组，近分或竞争候选 {data['ambiguous']} 对。",
+            "support": "；".join(examples) or "未定位到符合阈值的对应关系。",
+            "limit": "候选按语法结构推测，需排查公共模板、共同需求和第三方实现。",
+        },
     ]

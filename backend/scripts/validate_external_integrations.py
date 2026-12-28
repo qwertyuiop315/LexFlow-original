@@ -39,7 +39,6 @@ from app.services.legal_research.providers.factory import create_legal_research_
 from app.services.legal_research.schemas import LegalSearchRequest
 from app.services.llm.gateway import LLMGateway
 
-
 SYNTHETIC_FACT = (
     "虚构劳动者在收到绩效待改进通知三周后，被虚构用人单位以不能胜任工作为由解除；"
     "现有材料未显示另行培训或调岗。"
@@ -58,65 +57,71 @@ def validate() -> dict:
             code: test_integration_connection(code, db)
             for code in ("llm", "legal_research", "case_retrieval")
         }
-        content, llm_latency = _timed(lambda: LLMGateway(db=db).generate(
-            messages=[
-                {
-                    "role": "system",
-                    "content": "你是法律服务连接验收助手。输入是完全虚构的，不作正式法律意见。",
-                },
-                {
-                    "role": "user",
-                    "content": f"请对以下虚构事实给出一句风险摘要：{SYNTHETIC_FACT}",
-                },
-            ],
-            task_type="roadshow_provider_validation",
-            json_schema={
-                "type": "object",
-                "additionalProperties": False,
-                "properties": {
-                    "risk_level": {"type": "string", "enum": ["低", "中", "高"]},
-                    "summary": {"type": "string"},
-                    "missing_evidence": {
-                        "type": "array",
-                        "items": {"type": "string"},
-                        "maxItems": 3,
+        content, llm_latency = _timed(
+            lambda: LLMGateway(db=db).generate(
+                messages=[
+                    {
+                        "role": "system",
+                        "content": "你是法律服务连接验收助手。输入是完全虚构的，不作正式法律意见。",
                     },
+                    {
+                        "role": "user",
+                        "content": f"请对以下虚构事实给出一句风险摘要：{SYNTHETIC_FACT}",
+                    },
+                ],
+                task_type="roadshow_provider_validation",
+                json_schema={
+                    "type": "object",
+                    "additionalProperties": False,
+                    "properties": {
+                        "risk_level": {"type": "string", "enum": ["低", "中", "高"]},
+                        "summary": {"type": "string"},
+                        "missing_evidence": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                            "maxItems": 3,
+                        },
+                    },
+                    "required": ["risk_level", "summary", "missing_evidence"],
                 },
-                "required": ["risk_level", "summary", "missing_evidence"],
-            },
-            prompt_version="roadshow-provider-validation.v1",
-            skill_name="External Provider Validation",
-        ))
+                prompt_version="roadshow-provider-validation.v1",
+                skill_name="External Provider Validation",
+            )
+        )
         llm_text, llm_meta = content
         llm_payload = json.loads(llm_text)
 
         legal_provider = create_legal_research_provider()
-        laws, law_latency = _timed(lambda: legal_provider.search_laws(
-            LegalSearchRequest(
-                case_type="劳动争议",
-                issue_title="以不能胜任工作为由解除是否具备法定条件",
-                abstract_facts=[SYNTHETIC_FACT],
-                legal_relationships=["劳动合同关系"],
-                key_dates=["2026-04-18"],
-                confirmed_terms=["不能胜任工作", "培训或者调整工作岗位", "解除劳动合同"],
-                document_types=["LAW", "JUDICIAL_INTERPRETATION"],
-                max_results=3,
+        laws, law_latency = _timed(
+            lambda: legal_provider.search_laws(
+                LegalSearchRequest(
+                    case_type="劳动争议",
+                    issue_title="以不能胜任工作为由解除是否具备法定条件",
+                    abstract_facts=[SYNTHETIC_FACT],
+                    legal_relationships=["劳动合同关系"],
+                    key_dates=["2026-04-18"],
+                    confirmed_terms=["不能胜任工作", "培训或者调整工作岗位", "解除劳动合同"],
+                    document_types=["LAW", "JUDICIAL_INTERPRETATION"],
+                    max_results=3,
+                )
             )
-        ))
+        )
 
         case_provider = create_case_retrieval_provider()
-        cases, case_latency = _timed(lambda: case_provider.search_cases(
-            CaseSearchRequest(
-                jurisdiction="CN_MAINLAND",
-                case_type="劳动争议",
-                cause_of_action="劳动合同纠纷",
-                abstract_facts=[SYNTHETIC_FACT],
-                legal_relationships=["劳动合同关系"],
-                procedural_posture="劳动仲裁前",
-                confirmed_terms=["不能胜任工作", "培训", "调岗", "违法解除"],
-                max_results=3,
+        cases, case_latency = _timed(
+            lambda: case_provider.search_cases(
+                CaseSearchRequest(
+                    jurisdiction="CN_MAINLAND",
+                    case_type="劳动争议",
+                    cause_of_action="劳动合同纠纷",
+                    abstract_facts=[SYNTHETIC_FACT],
+                    legal_relationships=["劳动合同关系"],
+                    procedural_posture="劳动仲裁前",
+                    confirmed_terms=["不能胜任工作", "培训", "调岗", "违法解除"],
+                    max_results=3,
+                )
             )
-        ))
+        )
 
         return {
             "connections": {
@@ -182,10 +187,7 @@ def main() -> int:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered + "\n", encoding="utf-8")
     print(rendered)
-    failures = [
-        code for code, item in result["connections"].items()
-        if not item["success"]
-    ]
+    failures = [code for code, item in result["connections"].items() if not item["success"]]
     return 1 if failures else 0
 
 

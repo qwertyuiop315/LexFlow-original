@@ -3,7 +3,6 @@ from __future__ import annotations
 from .cases import CONTRACT_REASONING_BENCHMARK_CASES
 from .schemas import BenchmarkCase
 
-
 V3_FAILED_CASE_KEYS = (
     "sale-termination-restitution",
     "tech-service-unpaid-fee",

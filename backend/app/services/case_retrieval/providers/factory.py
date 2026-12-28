@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Mapping
 from urllib.parse import urlsplit
 
-from ..errors import CaseRetrievalError, PROVIDER_CONFIGURATION_ERROR
-from .fake import FakeCaseRetrievalProvider
 from ...legal_research.providers.mcp_transport import McpHttpTransport, McpTransportConfig
+from ..errors import PROVIDER_CONFIGURATION_ERROR, CaseRetrievalError
+from .fake import FakeCaseRetrievalProvider
 from .pkulaw import PkulawCaseProviderConfig, PkulawCaseRetrievalProvider
 from .pkulaw_schemas import DEFAULT_CASE_SEARCH_TOOL
 
@@ -22,13 +22,21 @@ class CaseProviderEnvironmentSettings:
     verify_tls: bool
 
     @classmethod
-    def from_environment(cls, environment: Mapping[str, str]) -> "CaseProviderEnvironmentSettings":
+    def from_environment(cls, environment: Mapping[str, str]) -> CaseProviderEnvironmentSettings:
         # Separate variables are preferred because the current PKULaw endpoint
         # may expose statute tools only.  The shared URL/token are an explicit
         # opt-in fallback for installations where case tools are on the same MCP.
-        url = (environment.get("PKULAW_CASE_MCP_URL") or environment.get("PKULAW_MCP_URL") or "").strip()
-        token = (environment.get("PKULAW_CASE_MCP_TOKEN") or environment.get("PKULAW_MCP_TOKEN") or "").strip()
-        missing = [name for name, value in (("PKULAW_CASE_MCP_URL", url), ("PKULAW_CASE_MCP_TOKEN", token)) if not value]
+        url = (
+            environment.get("PKULAW_CASE_MCP_URL") or environment.get("PKULAW_MCP_URL") or ""
+        ).strip()
+        token = (
+            environment.get("PKULAW_CASE_MCP_TOKEN") or environment.get("PKULAW_MCP_TOKEN") or ""
+        ).strip()
+        missing = [
+            name
+            for name, value in (("PKULAW_CASE_MCP_URL", url), ("PKULAW_CASE_MCP_TOKEN", token))
+            if not value
+        ]
         if missing:
             raise _config("真实类案 Provider 缺少必要配置。", {"missing_fields": missing})
         token = _normalize_token(token)
@@ -38,10 +46,26 @@ class CaseProviderEnvironmentSettings:
         return cls(
             url=url,
             token=token,
-            search_tool=(environment.get("PKULAW_CASE_MCP_SEARCH_TOOL") or DEFAULT_CASE_SEARCH_TOOL).strip(),
-            timeout_seconds=_number(environment.get("PKULAW_CASE_MCP_TIMEOUT_SECONDS"), 10.0, "PKULAW_CASE_MCP_TIMEOUT_SECONDS", 0.1, 60.0),
-            max_results=_integer(environment.get("PKULAW_CASE_MCP_MAX_RESULTS"), 20, "PKULAW_CASE_MCP_MAX_RESULTS", 1, 50),
-            verify_tls=_boolean(environment.get("PKULAW_CASE_MCP_VERIFY_TLS"), True, "PKULAW_CASE_MCP_VERIFY_TLS"),
+            search_tool=(
+                environment.get("PKULAW_CASE_MCP_SEARCH_TOOL") or DEFAULT_CASE_SEARCH_TOOL
+            ).strip(),
+            timeout_seconds=_number(
+                environment.get("PKULAW_CASE_MCP_TIMEOUT_SECONDS"),
+                10.0,
+                "PKULAW_CASE_MCP_TIMEOUT_SECONDS",
+                0.1,
+                60.0,
+            ),
+            max_results=_integer(
+                environment.get("PKULAW_CASE_MCP_MAX_RESULTS"),
+                20,
+                "PKULAW_CASE_MCP_MAX_RESULTS",
+                1,
+                50,
+            ),
+            verify_tls=_boolean(
+                environment.get("PKULAW_CASE_MCP_VERIFY_TLS"), True, "PKULAW_CASE_MCP_VERIFY_TLS"
+            ),
         )
 
 
@@ -57,8 +81,9 @@ def _normalize_token(value: str) -> str:
 def create_case_retrieval_provider(*, environment: Mapping[str, str] | None = None):
     values = environment if environment is not None else os.environ
     provider = values.get("CASE_RETRIEVAL_PROVIDER", "fake").strip().lower()
-    if provider=="verified_catalog":
+    if provider == "verified_catalog":
         from ...verified_legal_catalog import VerifiedCaseRetrievalProvider
+
         return VerifiedCaseRetrievalProvider()
     if provider == "fake":
         if not _boolean(
@@ -104,13 +129,17 @@ def create_case_retrieval_provider(*, environment: Mapping[str, str] | None = No
         )
     return PkulawCaseRetrievalProvider(
         transport,
-        PkulawCaseProviderConfig(search_tool=settings.search_tool, max_results=settings.max_results),
+        PkulawCaseProviderConfig(
+            search_tool=settings.search_tool, max_results=settings.max_results
+        ),
         fallback_transport=fallback_transport,
     )
 
 
 def _config(message: str, details: dict | None = None) -> CaseRetrievalError:
-    return CaseRetrievalError(PROVIDER_CONFIGURATION_ERROR, message, status_code=503, details=details or {})
+    return CaseRetrievalError(
+        PROVIDER_CONFIGURATION_ERROR, message, status_code=503, details=details or {}
+    )
 
 
 def _number(value: str | None, default: float, name: str, minimum: float, maximum: float) -> float:

@@ -12,9 +12,8 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTORIES = ("backend/app", "backend/alembic", "backend/models", "backend/tests",
                "frontend/app", "frontend/components", "frontend/lib", "frontend/public",
-               "frontend/scripts", "frontend/e2e", "scripts", "deploy")
-ROOT_FILES = {"README.md", "DEPLOYMENT.md", "LOCAL-WINDOWS.md", "LOCAL-ACCEPTANCE.md",
-              "RECORDING-GUIDE.md", "THIRD-PARTY-NOTICE.md", "CLOUD-DEPLOYMENT.md", "LICENSE",
+               "frontend/scripts", "frontend/e2e", "frontend/tests", "scripts", "deploy", "docs", "contracts")
+ROOT_FILES = {"README.md", "THIRD-PARTY-NOTICE.md", "LICENSE",
               "Dockerfile", ".dockerignore", "compose.yaml", "render.yaml", "vercel.json",
               "启动本地工作台.cmd", "停止本地工作台.cmd", "打包本地工作台.cmd"}
 PRIVATE_SUFFIXES = {".db", ".sqlite", ".sqlite3", ".pyc", ".log", ".pem", ".key", ".zip", ".tsbuildinfo"}
@@ -82,7 +81,7 @@ def build(version: str, destination: Path, root=ROOT):
     required_binaries = needed_model_binaries(root)
     files = [path for path in release_files(root) if not ("models" in path.parts and path.suffix in {".onnx", ".pth", ".safetensors"} and path.relative_to(root).as_posix() not in required_binaries)]
     names = {path.relative_to(root).as_posix() for path in files}
-    required = {"README.md", "LOCAL-WINDOWS.md", "backend/pyproject.toml", "backend/uv.lock",
+    required = {"README.md", "docs/local-windows.md", "backend/pyproject.toml", "backend/uv.lock",
                 "backend/alembic.ini", "frontend/package.json", "frontend/pnpm-lock.yaml", "scripts/start-local-windows.ps1"} | required_binaries
     missing = required - names
     if missing:

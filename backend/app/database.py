@@ -1,10 +1,10 @@
 import os
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
+from sqlalchemy.engine import ExceptionContext
 from sqlalchemy.orm import declarative_base, sessionmaker
-
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
@@ -39,11 +39,22 @@ def resolve_database_url(environment: Mapping[str, str] | None = None) -> str:
 
 DATABASE_URL = resolve_database_url()
 
-engine_options = {"pool_pre_ping": True}
+# 报错会连同语句一起写进日志；语句里的值可能是案情、密文或令牌指纹，不能带出去。
+engine_options = {"pool_pre_ping": True, "hide_parameters": True}
 if DATABASE_URL.startswith("sqlite"):
     engine_options["connect_args"] = {"check_same_thread": False}
 
 engine = create_engine(DATABASE_URL, **engine_options)
+
+
+@event.listens_for(engine, "handle_error")
+def drop_row_from_error(context: ExceptionContext) -> None:
+    """PostgreSQL 还会在报错的 DETAIL 里列出出错那一行的内容，也要去掉。"""
+    for error in (context.original_exception, context.sqlalchemy_exception):
+        if error and "\nDETAIL:" in str(error):
+            error.args = (str(error).split("\nDETAIL:")[0],)
+
+
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 

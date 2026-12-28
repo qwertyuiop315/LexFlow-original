@@ -274,13 +274,17 @@ async function installContentVerificationFixture(page: Page) {
     ],
   };
   let comparisonPolls = 0;
+  let finishComparison = () => {};
+  const comparisonFinished = new Promise<void>((resolve) => { finishComparison = resolve; });
   await page.route("**/vision/comparisons/runs", (route) => {
     if (route.request().method() !== "POST") return route.fulfill({ json: [] });
     uploads.push("comparison");
     return route.fulfill({ json: { ...comparisonRun, state: "running", comparisons: [], progress: { stage: "inference", label: "比对画面", completed: 1, total: 2 } } });
   });
-  await page.route("**/vision/comparisons/runs/cmp-e2e", (route) => {
+  // 等测试看过进度再给结果，不然机器快的时候进度一闪就没了。
+  await page.route("**/vision/comparisons/runs/cmp-e2e", async (route) => {
     comparisonPolls += 1;
+    await comparisonFinished;
     return route.fulfill({ json: comparisonRun });
   });
   await page.route("**/vision/comparisons/runs/cmp-e2e/download*", (route) => route.fulfill({ json: comparisonRun }));
@@ -305,7 +309,7 @@ async function installContentVerificationFixture(page: Page) {
     uploads.push(audio ? "audio" : "image");
     const base = { id, filename: file.name, created: now, state: "complete", source_sha256: createHash("sha256").update(file.buffer).digest("hex"), result_sha256: digest, processing_ms: 12, model, reviews: [] };
     runs.set(id, audio ? { ...base, kind: "audio", duration: 2,
-      summary: { title: "检出 AI 语音线索", band: "high", median: .912, high: 1, low: 1, uncertain: 0, excluded: 0, coverage: 1 },
+      summary: { title: "分数偏高，不能当作线索", band: "high", median: .912, high: 1, low: 1, uncertain: 0, excluded: 0, coverage: 1 },
       segments: [[0, 1, .912, "high"], [1, 2, .104, "low"]].map(([start, end, score, band]) => ({ start, end, score, band, speech_fraction: 1, rms_dbfs: -20, clipping_fraction: 0, excluded_reason: "", repeated_padding: false, pcm_sha256: digest })),
     } : { ...base, kind: "image", engine: "general", complete: true, duration: 0,
       sampling: { requested: 1, strategy: "single_image", preview_sha256: digest, preview_is_derived: false },
@@ -317,7 +321,7 @@ async function installContentVerificationFixture(page: Page) {
   await page.route(/\/vision\/forensics\/runs\/(audio|image)-e2e\/report/, (route) => route.fulfill({ body: "%PDF-1.4", contentType: "application/pdf" }));
   // 样本视频不随仓库分发
   await page.route(/\/aigc-[^?]*\.(mp4|webm)$/, (route) => route.fulfill({ body: "", contentType: "video/mp4" }));
-  return { uploads, comparisonPolls: () => comparisonPolls };
+  return { uploads, comparisonPolls: () => comparisonPolls, finishComparison };
 }
 
 test("matter desk loads actionable case data", async ({ page }) => {
@@ -398,6 +402,7 @@ test("AI content verification exposes video, identity and audio workbenches", as
   await expect(page.locator(".rights-pair-view video")).toHaveCount(2);
   await page.getByRole("button", { name: "开始比对" }).click();
   await expect(page.getByRole("region", { name: "检测进度" })).toBeVisible();
+  fixture.finishComparison();
 
   const verdict = page.getByRole("complementary", { name: "比对结果" });
   await expect(verdict.getByRole("status")).toHaveText("发现对应画面");
@@ -440,7 +445,7 @@ test("AI content verification exposes video, identity and audio workbenches", as
   await page.getByRole("button", { name: "开始本地检测" }).click();
   const audioReport = page.getByRole("complementary", { name: "音频检测报告" });
   await expect(audioReport).toHaveAttribute("data-result-ready", "true");
-  await expect(audioReport.getByRole("heading", { name: "检出 AI 语音线索" })).toBeVisible();
+  await expect(audioReport.getByRole("heading", { name: "分数偏高，不能当作线索" })).toBeVisible();
   await expect(audioReport.locator(".ev-score")).toContainText("0.912");
   await expect(page.getByRole("group", { name: "分段检测线索" }).getByRole("button")).toHaveCount(2);
   const audioDownload = page.waitForEvent("download");
@@ -489,6 +494,26 @@ test("legal memory includes approved AI practice patterns", async ({ page }) => 
   await expect(page.getByText("番茄式洗稿")).toBeVisible();
   await assertNoHorizontalOverflow(page);
   expect(errors).toEqual([]);
+});
+
+test("按案号搜案件只出一条，法律记忆搜不到时能清除筛选", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".desk-stats [data-stat=all] strong")).toHaveText(/^[1-9]\d*$/);
+  await assertNoHorizontalOverflow(page);
+  await page.getByRole("button", { name: "搜索功能与案件", exact: true }).click();
+  await page.getByRole("combobox", { name: "搜索操作" }).fill("京0491");
+  await expect(page.getByRole("option")).toHaveCount(1);
+  await expect(page.getByRole("option")).toContainText("李某诉刘某");
+
+  await page.goto("/cases?layout=table");
+  await page.getByLabel("搜索案件", { exact: true }).fill("京0491");
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+
+  await page.goto("/memory");
+  await page.getByLabel("检索法律记忆").fill("不存在的知识条目");
+  await expect(page.getByText("没有匹配的法律记忆。")).toBeVisible();
+  await page.getByRole("button", { name: "清除筛选", exact: true }).click();
+  await expect(page.locator(".reasoning-card")).not.toHaveCount(0);
 });
 
 test("research entry pages provide operational case directories", async ({ page }) => {

@@ -1,26 +1,23 @@
 """Static function correspondence. This file also ships in the offline kit."""
 
+import importlib
+import json
+import sys
 from bisect import bisect_left
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from hashlib import sha256
-import importlib
-import json
 from pathlib import Path
-import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE if (HERE / "software_worker.py").exists() else HERE.parent
 if not __package__:
     sys.path.insert(0, str(ROOT))
-    from software_worker import sources, walk, GRAMMARS, LANGUAGES
+    from software_worker import GRAMMARS, LANGUAGES, sources, walk
 else:
-    from ..software_worker import sources, walk, GRAMMARS, LANGUAGES
+    from ..software_worker import GRAMMARS, LANGUAGES, sources, walk
 sys.path.append(
-    str(
-        (HERE if ROOT == HERE else ROOT.parents[2] / ".local-tools")
-        / "software-parsers"
-    )
+    str((HERE if ROOT == HERE else ROOT.parents[2] / ".local-tools") / "software-parsers")
 )
 
 FUNCTIONS = {
@@ -89,9 +86,7 @@ def describe(path, fn, body, newlines):
     if not name and fn.parent and fn.parent.type == "variable_declarator":
         name = fn.parent.child_by_field_name("name")
     while name and not name.type.endswith("identifier"):
-        name = name.child_by_field_name("declarator") or name.child_by_field_name(
-            "name"
-        )
+        name = name.child_by_field_name("declarator") or name.child_by_field_name("name")
     label = name.text[:160].decode("utf8", "ignore") if name else "〈匿名〉"
     seq = list(tokens(body))
     # Deterministic selection bounds storage even on generated sources.
@@ -105,9 +100,7 @@ def describe(path, fn, body, newlines):
             "method_invocation",
             "invocation_expression",
         }:
-            target = node.child_by_field_name("function") or node.child_by_field_name(
-                "name"
-            )
+            target = node.child_by_field_name("function") or node.child_by_field_name("name")
             if target and target.end_byte - target.start_byte < 160:
                 calls.add(target.text)
         if node.type in {
@@ -149,11 +142,11 @@ def describe(path, fn, body, newlines):
 
 
 def collect(snapshot):
-    from tree_sitter import Parser, Language
+    from tree_sitter import Language, Parser
 
     items = []
     remaining = 8 * 1024 * 1024
-    info = dict(files=0, skipped=0, found=0, omitted=0, excluded=0)
+    info = {"files": 0, "skipped": 0, "found": 0, "omitted": 0, "excluded": 0}
     for path, raw in sorted(sources(*snapshot)):
         info["files"] += 1
         suffix = Path(path).suffix.lower()
@@ -167,12 +160,7 @@ def collect(snapshot):
                 if grammar == "typescript"
                 else "language"
             )
-            data = (
-                raw.decode("utf-8-sig")
-                .replace("\r\n", "\n")
-                .replace("\r", "\n")
-                .encode()
-            )
+            data = raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n").encode()
             root = Parser(Language(getattr(module, getter)())).parse(data).root_node
             if root.has_error:
                 raise ValueError("parse")
@@ -229,11 +217,7 @@ def assign(weights):
         while j:
             p[j] = p[prev[j]]
             j = prev[j]
-    return [
-        (p[j] - 1, j - 1)
-        for j in range(1, m - n + 1)
-        if p[j] and weights[p[j] - 1][j - 1] > 0
-    ]
+    return [(p[j] - 1, j - 1) for j in range(1, m - n + 1) if p[j] and weights[p[j] - 1][j - 1] > 0]
 
 
 def components(edges):
@@ -271,9 +255,7 @@ def candidates(a, b):
     edges = {}
     dropped = 0
     for i, x in enumerate(a):
-        votes = Counter(
-            j for key in x.grams | {x.key} if len(index[key]) <= 32 for j in index[key]
-        )
+        votes = Counter(j for key in x.grams | {x.key} if len(index[key]) <= 32 for j in index[key])
         if len(index[x.key]) > 32:
             dropped += 1
         ranked = sorted(votes, key=lambda j: (b[j].key != x.key, -votes[j], j))
@@ -290,10 +272,7 @@ def candidates(a, b):
             score = (
                 100
                 if exact
-                else round(
-                    90 * dice
-                    + 10 * len(x.calls & y.calls) / max(1, len(x.calls | y.calls))
-                )
+                else round(90 * dice + 10 * len(x.calls & y.calls) / max(1, len(x.calls | y.calls)))
             )
             if min(x.size, y.size) < 12:
                 score -= 25
@@ -307,7 +286,7 @@ def candidates(a, b):
 def groups(a, b, used, excluded):
     """Only unique statement subtrees can support split and merge hypotheses."""
     locations = []
-    for side, items in enumerate((a, b)):
+    for items in (a, b):
         index = defaultdict(list)
         for i, x in enumerate(items):
             for key, spans in x.blocks.items():
@@ -327,12 +306,7 @@ def groups(a, b, used, excluded):
         pairs = [(i, j, links[i, j]) for i in rows for j in cols]
         # Require substantial coverage of the original and each proposed part.
         if any(
-            union_size(
-                s[side][:3]
-                for i, j, matches in pairs
-                if (i, j)[side] == k
-                for s in matches
-            )
+            union_size(s[side][:3] for i, j, matches in pairs if (i, j)[side] == k for s in matches)
             < 0.35 * (items[k].end - items[k].start)
             for side, items, ids in ((0, a, rows), (1, b, cols))
             for k in ids
@@ -342,7 +316,7 @@ def groups(a, b, used, excluded):
 
 
 def analyze(snapshots):
-    pools, stats = zip(*(collect(s) for s in snapshots))
+    pools, stats = zip(*(collect(s) for s in snapshots), strict=False)
     base = pools[2] if len(pools) == 3 else []
     excluded = {x.key for x in base}
     blocks = {k for x in base for k in x.blocks}
@@ -361,18 +335,18 @@ def analyze(snapshots):
             spans[side].extend(s[side][:3] for s in matches)
         left, right = matches[0] if matches else (None, None)
         pairs.append(
-            dict(
-                left=[x.path, left[3] if left else x.line],
-                right=[y.path, right[3] if right else y.line],
-                names=[x.name, y.name],
-                starts=[x.start, y.start],
-                kind=kind,
-                points=score,
-                gap=gap,
-                group=group,
-                blocks=len(matches),
-                fingerprint="p3-" + str(len(pairs) + 1),
-            )
+            {
+                "left": [x.path, left[3] if left else x.line],
+                "right": [y.path, right[3] if right else y.line],
+                "names": [x.name, y.name],
+                "starts": [x.start, y.start],
+                "kind": kind,
+                "points": score,
+                "gap": gap,
+                "group": group,
+                "blocks": len(matches),
+                "fingerprint": "p3-" + str(len(pairs) + 1),
+            }
         )
 
     for rows, cols in components(edges):
@@ -402,7 +376,7 @@ def analyze(snapshots):
                 matches = [
                     pair
                     for k in sorted((x.blocks.keys() & y.blocks.keys()) - blocks)
-                    for pair in zip(x.blocks[k], y.blocks[k])
+                    for pair in zip(x.blocks[k], y.blocks[k], strict=False)
                 ]
             add(i, j, " · ".join(labels), matches, score, score - alt if alt else None)
     singles = len(pairs)
@@ -421,9 +395,7 @@ def analyze(snapshots):
             matched=len(used[side]),
             covered=covered,
             total=total,
-            coverage=round(covered / total, 6)
-            if total and a and b and not partial
-            else None,
+            coverage=round(covered / total, 6) if total and a and b and not partial else None,
         )
     pairs.sort(
         key=lambda p: (
@@ -434,27 +406,25 @@ def analyze(snapshots):
             p["right"],
         )
     )
-    return dict(
-        version="p3-v1",
-        sides=list(stats),
-        partial=partial,
-        skipped_groups=skipped_groups,
-        pruned=dropped,
-        singles=singles,
-        splits=counts["疑似拆分"],
-        merges=counts["疑似合并"],
-        ambiguous=sum(p["gap"] is not None and p["gap"] < 5 for p in pairs),
-        pairs=pairs[:32],
-        links=len(pairs),
-        limit=LIMIT,
-    )
+    return {
+        "version": "p3-v1",
+        "sides": list(stats),
+        "partial": partial,
+        "skipped_groups": skipped_groups,
+        "pruned": dropped,
+        "singles": singles,
+        "splits": counts["疑似拆分"],
+        "merges": counts["疑似合并"],
+        "ambiguous": sum(p["gap"] is not None and p["gap"] < 5 for p in pairs),
+        "pairs": pairs[:32],
+        "links": len(pairs),
+        "limit": LIMIT,
+    }
 
 
 if __name__ == "__main__":
     print(
         json.dumps(
-            analyze(
-                [(name, Path(path).read_bytes()) for name, path in json.load(sys.stdin)]
-            )
+            analyze([(name, Path(path).read_bytes()) for name, path in json.load(sys.stdin)])
         )
     )

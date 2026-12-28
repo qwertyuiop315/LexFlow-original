@@ -17,7 +17,12 @@ def _sample_opinion() -> str:
         facts=["双方于2022年3月建立劳动关系", "用人单位于2025年5月发出解除通知"],
         issues=[{"title": "解除行为是否合法", "description": "需核验解除理由及通知程序"}],
         legal_basis=["《中华人民共和国劳动合同法》第三十九条、第四十三条"],
-        analyses=[{"title": "解除行为是否合法", "analysis": "现有材料尚不足以证明解除理由成立，应结合规章制度、通知记录及工会程序审查。"}],
+        analyses=[
+            {
+                "title": "解除行为是否合法",
+                "analysis": "现有材料尚不足以证明解除理由成立，应结合规章制度、通知记录及工会程序审查。",
+            }
+        ],
         risk_summary="关键证据不完整可能影响责任认定。",
         recommendations=["补充调取解除通知和送达记录", "核验规章制度民主制定与公示证据"],
     )
@@ -43,15 +48,26 @@ def test_render_legal_opinion_docx_has_formal_structure() -> None:
 
 
 def test_render_legal_opinion_docx_uses_a4_and_chinese_body_style() -> None:
-    document = Document(BytesIO(render_legal_opinion_docx(
-        case_title="劳动合同解除争议",
-        content=_sample_opinion(),
-    )))
+    document = Document(
+        BytesIO(
+            render_legal_opinion_docx(
+                case_title="劳动合同解除争议",
+                content=_sample_opinion(),
+            )
+        )
+    )
 
     section = document.sections[0]
     assert round(section.page_width.cm, 1) == 21.0
     assert round(section.page_height.cm, 1) == 29.7
-    assert document.styles["Normal"]._element.rPr.rFonts.get("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}eastAsia") == "宋体"
-    heading = next(paragraph for paragraph in document.paragraphs if paragraph.text == "一、声明与依据")
+    assert (
+        document.styles["Normal"]._element.rPr.rFonts.get(
+            "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}eastAsia"
+        )
+        == "宋体"
+    )
+    heading = next(
+        paragraph for paragraph in document.paragraphs if paragraph.text == "一、声明与依据"
+    )
     assert heading.runs[0].bold is True
     assert heading.paragraph_format.keep_with_next is True

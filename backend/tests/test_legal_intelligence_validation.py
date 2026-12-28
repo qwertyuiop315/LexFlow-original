@@ -22,7 +22,10 @@ from app.skills.base import SkillInvocation
 def test_validation_dataset_contains_ten_cases_across_four_domains() -> None:
     assert len(LEGAL_INTELLIGENCE_VALIDATION_CASES) == 10
     assert {case.domain for case in LEGAL_INTELLIGENCE_VALIDATION_CASES} == {
-        "labor", "contract", "construction", "other"
+        "labor",
+        "contract",
+        "construction",
+        "other",
     }
     counts = {
         domain: sum(case.domain == domain for case in LEGAL_INTELLIGENCE_VALIDATION_CASES)
@@ -65,7 +68,9 @@ def test_precision_metric_penalizes_unexpected_output() -> None:
 
 def test_term_recall_uses_expected_gap_terms() -> None:
     metric = term_recall_metric(
-        "gaps", ["通知", "工会"], ["缺少书面通知", "工会材料待补充"],
+        "gaps",
+        ["通知", "工会"],
+        ["缺少书面通知", "工会材料待补充"],
         execution_basis="deterministic_review_only",
     )
     assert metric.value == 1.0
@@ -73,8 +78,13 @@ def test_term_recall_uses_expected_gap_terms() -> None:
 
 def test_traceability_requires_digests_and_review_state() -> None:
     invocation = SkillInvocation(
-        skill_name="test", skill_version="v1", category="test", prompt_version="v1",
-        execution_mode="deterministic", input_digest="a" * 64, output_digest="b" * 64,
+        skill_name="test",
+        skill_version="v1",
+        category="test",
+        prompt_version="v1",
+        execution_mode="deterministic",
+        input_digest="a" * 64,
+        output_digest="b" * 64,
         review_status="pending_review",
     )
     assert traceability_complete(invocation)
@@ -83,8 +93,13 @@ def test_traceability_requires_digests_and_review_state() -> None:
 
 def test_llm_traceability_requires_provider_and_model() -> None:
     invocation = SkillInvocation(
-        skill_name="test", skill_version="v1", category="test", prompt_version="v1",
-        execution_mode="llm", input_digest="a" * 64, output_digest="b" * 64,
+        skill_name="test",
+        skill_version="v1",
+        category="test",
+        prompt_version="v1",
+        execution_mode="llm",
+        input_digest="a" * 64,
+        output_digest="b" * 64,
         review_status="pending_review",
     )
     assert not traceability_complete(invocation)
@@ -177,20 +192,26 @@ def test_evidence_source_confinement_is_perfect(validation_report) -> None:
         evidence = next(
             skill for skill in case.skills if skill.skill_name == "evidence_analysis_skill_v1"
         )
-        metric = next(item for item in evidence.metrics if item.name == "evidence_source_confinement")
+        metric = next(
+            item for item in evidence.metrics if item.name == "evidence_source_confinement"
+        )
         assert metric.value == 1.0
 
 
 def test_claim_skill_selects_the_expected_domain_framework(validation_report) -> None:
     for case in validation_report.cases:
-        claims = next(skill for skill in case.skills if skill.skill_name == "claim_analysis_skill_v1")
+        claims = next(
+            skill for skill in case.skills if skill.skill_name == "claim_analysis_skill_v1"
+        )
         metric = next(item for item in claims.metrics if item.name == "domain_framework_selected")
         assert metric.value == 1.0
 
 
 def test_norm_validation_preserves_all_supplied_source_ids(validation_report) -> None:
     for case in validation_report.cases:
-        norm = next(skill for skill in case.skills if skill.skill_name == "legal_norm_validation_skill_v1")
+        norm = next(
+            skill for skill in case.skills if skill.skill_name == "legal_norm_validation_skill_v1"
+        )
         metric = next(item for item in norm.metrics if item.name == "norm_source_boundary_coverage")
         assert metric.value == 1.0
 
@@ -198,9 +219,13 @@ def test_norm_validation_preserves_all_supplied_source_ids(validation_report) ->
 def test_quality_review_covers_five_dimensions(validation_report) -> None:
     for case in validation_report.cases:
         quality = next(
-            skill for skill in case.skills if skill.skill_name == "legal_analysis_quality_review_skill_v1"
+            skill
+            for skill in case.skills
+            if skill.skill_name == "legal_analysis_quality_review_skill_v1"
         )
-        metric = next(item for item in quality.metrics if item.name == "quality_review_dimension_coverage")
+        metric = next(
+            item for item in quality.metrics if item.name == "quality_review_dimension_coverage"
+        )
         assert metric.value == 1.0
 
 

@@ -3,8 +3,10 @@
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from io import BytesIO
-from zipfile import BadZipFile, ZipFile, ZipInfo, ZIP_DEFLATED
+from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile, ZipInfo
+
 from fastapi import HTTPException
+
 from .. import software_github as github
 from ..software_worker import sources
 
@@ -48,10 +50,7 @@ def resolve(groups, upload):
                     for key in sorted(slot):
                         snap, origin = tasks[key].result()
                         root = origin["url"].split("github.com/")[1].replace("/", "--")
-                        if any(
-                            entry["folder"].lower() == root.lower()
-                            for entry in manifests[-1]
-                        ):
+                        if any(entry["folder"].lower() == root.lower() for entry in manifests[-1]):
                             raise ValueError("仓库目录名冲突，请拆分比较。")
                         manifests[-1].append(
                             dict(
@@ -66,9 +65,7 @@ def resolve(groups, upload):
                             count += 1
                             name = f"repos/{root}/{path}"
                             if total > 4194304 or count > 256 or len(name) > 240:
-                                raise ValueError(
-                                    "多仓合计超过 256 个文件、4 MiB 或路径上限。"
-                                )
+                                raise ValueError("多仓合计超过 256 个文件、4 MiB 或路径上限。")
                             z.writestr(ZipInfo(name), blob, compress_type=ZIP_DEFLATED)
                         if count == before:
                             raise ValueError("有仓库没有可分析的源码。")

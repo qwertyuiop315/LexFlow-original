@@ -55,13 +55,21 @@ class ContractBreachAnalysisSkillV1(BaseSkill[ContractBreachContext, ContractBre
     def run(self, context: ContractBreachContext, *, provider=None) -> ContractBreachResult:
         """Delegate to the Controlled Generation framework for the actual analysis."""
         try:
-            from ...services.legal_reasoning.frameworks.contract_breach_v1 import CONTRACT_BREACH_FRAMEWORK_V1
+            from ...services.legal_reasoning.frameworks.contract_breach_v1 import (
+                CONTRACT_BREACH_FRAMEWORK_V1,
+            )
 
             # The framework is a definition; its adapter would produce a candidate.
             # For now, return the framework metadata (the full CG pipeline stays intact).
             return ContractBreachResult(
-                framework_code=CONTRACT_BREACH_FRAMEWORK_V1.definition.code if hasattr(CONTRACT_BREACH_FRAMEWORK_V1, "definition") else "contract_breach_v1",
-                methodology_version=getattr(CONTRACT_BREACH_FRAMEWORK_V1, "definition", None).methodology_version if hasattr(CONTRACT_BREACH_FRAMEWORK_V1, "definition") else "v1",
+                framework_code=CONTRACT_BREACH_FRAMEWORK_V1.definition.code
+                if hasattr(CONTRACT_BREACH_FRAMEWORK_V1, "definition")
+                else "contract_breach_v1",
+                methodology_version=getattr(
+                    CONTRACT_BREACH_FRAMEWORK_V1, "definition", None
+                ).methodology_version
+                if hasattr(CONTRACT_BREACH_FRAMEWORK_V1, "definition")
+                else "v1",
                 candidate={"note": "由受控生成框架处理"},
             )
         except Exception:

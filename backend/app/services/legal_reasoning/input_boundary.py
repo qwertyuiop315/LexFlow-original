@@ -52,7 +52,9 @@ def assemble_reasoning_input(db: Session, case: models.Case) -> ReasoningInputCo
     if int(case.fact_version or 0) <= 0:
         raise LegalReasoningRuntimeError(INPUT_NOT_READY, "The case has no adopted fact version.")
     if not (case.case_type or "").strip():
-        raise LegalReasoningRuntimeError(INPUT_NOT_READY, "Case type is required for server-side framework routing.")
+        raise LegalReasoningRuntimeError(
+            INPUT_NOT_READY, "Case type is required for server-side framework routing."
+        )
 
     current_facts = (
         db.query(models.CaseFact)
@@ -64,7 +66,9 @@ def assemble_reasoning_input(db: Session, case: models.Case) -> ReasoningInputCo
         .all()
     )
     if not current_facts:
-        raise LegalReasoningRuntimeError(INPUT_NOT_READY, "The current adopted fact version contains no facts.")
+        raise LegalReasoningRuntimeError(
+            INPUT_NOT_READY, "The current adopted fact version contains no facts."
+        )
     unconfirmed_ids = [fact.id for fact in current_facts if fact.status != "已确认"]
     if unconfirmed_ids:
         raise LegalReasoningRuntimeError(
@@ -72,7 +76,9 @@ def assemble_reasoning_input(db: Session, case: models.Case) -> ReasoningInputCo
             "The current fact version still contains facts that have not been confirmed.",
             details={"fact_ids": unconfirmed_ids},
         )
-    stale_ids = [fact.id for fact in current_facts if fact.material_version != case.material_version]
+    stale_ids = [
+        fact.id for fact in current_facts if fact.material_version != case.material_version
+    ]
     if stale_ids:
         raise LegalReasoningRuntimeError(
             INPUT_NOT_READY,

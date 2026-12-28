@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "官方来源清单",
+  "description": "人工维护。登记每部法规的官网地址、网页快照的指纹、收录了哪几条，以及每条的大白话说明。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["checked_at", "review_after_days", "sources"],
+  "properties": {
+    "checked_at": { "$ref": "#/$defs/date", "description": "上一次逐部核对是否现行有效的日期" },
+    "review_after_days": { "type": "integer", "minimum": 1, "maximum": 180 },
+    "sources": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/source" } }
+  },
+  "$defs": {
+    "date": { "type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$" },
+    "official_url": { "type": "string", "pattern": "^https://www\\.(gov|court\\.gov)\\.cn/\\S+$" },
+    "snapshot": { "type": "string", "pattern": "^[a-z0-9-]+\\.html\\.gz$" },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "解压以后原始网页字节的指纹"
+    },
+    "label": { "type": "string", "pattern": "^第[零一二三四五六七八九十百千]+条(之[一二三四五六七八九十])?$" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "title", "issuer", "number", "kind", "effective_from", "status",
+        "url", "snapshot", "sha256", "bytes", "retrieved_at", "articles"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "title": { "type": "string", "minLength": 4, "maxLength": 80 },
+        "issuer": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "number": { "type": "string", "minLength": 4, "maxLength": 60 },
+        "kind": { "enum": ["法律", "行政法规", "司法解释", "部门规章", "规范性文件"] },
+        "effective_from": { "$ref": "#/$defs/date", "description": "现在这个版本从哪天起施行" },
+        "status": { "const": "现行有效" },
+        "url": { "$ref": "#/$defs/official_url" },
+        "snapshot": { "$ref": "#/$defs/snapshot" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "bytes": { "type": "integer", "minimum": 1 },
+        "retrieved_at": { "$ref": "#/$defs/date" },
+        "note": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 160,
+          "description": "条文取自较早的文本或者别的文件时，说明为什么仍然是现行条文"
+        },
+        "amendments": {
+          "type": "array",
+          "minItems": 1,
+          "description": "条文所在的网页之后又有修改决定的，逐份登记，脚本据此核对用到的条没有被改过",
+          "items": { "$ref": "#/$defs/amendment" }
+        },
+        "articles": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/article" } }
+      }
+    },
+    "amendment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title", "number", "effective_from", "url", "snapshot", "sha256", "bytes", "retrieved_at"
+      ],
+      "properties": {
+        "title": { "type": "string", "minLength": 4, "maxLength": 80 },
+        "number": { "type": "string", "minLength": 4, "maxLength": 60 },
+        "effective_from": { "$ref": "#/$defs/date" },
+        "url": { "$ref": "#/$defs/official_url" },
+        "snapshot": { "$ref": "#/$defs/snapshot" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "bytes": { "type": "integer", "minimum": 1 },
+        "retrieved_at": { "$ref": "#/$defs/date" }
+      }
+    },
+    "article": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "plain", "asked"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+-[1-9][0-9]*(-[1-9])?$" },
+        "label": { "$ref": "#/$defs/label" },
+        "label_in_snapshot": {
+          "type": "string",
+          "pattern": "^(第[零一二三四五六七八九十百千]+条|（[零一二三四五六七八九十百]+）|[1-9][0-9]?\\.)$",
+          "description": "网页上写的条号和现在的条号不一样时才填"
+        },
+        "plain": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 180,
+          "description": "帮助理解的说明，不是法律原文；不能漏掉原文里的限制条件"
+        },
+        "asked": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 4, "maxLength": 24 },
+          "description": "普通人碰到这件事会怎么问，只用来找条文，不给用户看"
+        }
+      }
+    }
+  }
+}

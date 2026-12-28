@@ -64,9 +64,7 @@ def cases():
             if family == "共同上游":
                 inputs += ((f"library.{ext}", source),)
             yield Case(f"{ext}-{n}", language, family, label, inputs)
-        long = snippet(
-            ext, "((x * 17 + 9) * 3 - x * 2 + (x % 13) * 41) / 7 + (x % 5) * 31"
-        )
+        long = snippet(ext, "((x * 17 + 9) * 3 - x * 2 + (x % 13) * 41) / 7 + (x % 5) * 31")
         yield Case(
             ext + "-long",
             language,

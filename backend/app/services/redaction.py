@@ -9,10 +9,9 @@ from __future__ import annotations
 
 import hashlib
 import re
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Iterable, Mapping, Sequence
-
 
 ID_WEIGHTS = (7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2)
 ID_CHECK_CODES = "10X98765432"
@@ -172,7 +171,9 @@ class RedactionService:
             datetime.strptime(value[6:14], "%Y%m%d")
         except ValueError:
             return False
-        total = sum(int(number) * weight for number, weight in zip(value[:17], ID_WEIGHTS))
+        total = sum(
+            int(number) * weight for number, weight in zip(value[:17], ID_WEIGHTS, strict=False)
+        )
         return ID_CHECK_CODES[total % 11] == value[-1].upper()
 
     @staticmethod
@@ -195,7 +196,10 @@ class RedactionService:
         value = value.upper()
         if len(value) != 18 or any(char not in USCC_CHARS for char in value):
             return False
-        total = sum(USCC_CHARS.index(char) * weight for char, weight in zip(value[:17], USCC_WEIGHTS))
+        total = sum(
+            USCC_CHARS.index(char) * weight
+            for char, weight in zip(value[:17], USCC_WEIGHTS, strict=False)
+        )
         expected = USCC_CHARS[(31 - total % 31) % 31]
         return value[-1] == expected
 
@@ -275,17 +279,41 @@ class RedactionService:
         used_aliases = set(alias_map.values())
         candidates: list[RedactionCandidate] = []
 
-        def add(value: str, start: int, end: int, entity_type: str, confidence: float, rule: str, method: str | None = None) -> None:
+        def add(
+            value: str,
+            start: int,
+            end: int,
+            entity_type: str,
+            confidence: float,
+            rule: str,
+            method: str | None = None,
+        ) -> None:
             replacement = self._replacement(entity_type, value, alias_map, used_aliases)
-            candidates.append(self._candidate(value, start, end, entity_type, replacement, entity_policy(entity_type).default_action, confidence, rule, detection_method=method))
+            candidates.append(
+                self._candidate(
+                    value,
+                    start,
+                    end,
+                    entity_type,
+                    replacement,
+                    entity_policy(entity_type).default_action,
+                    confidence,
+                    rule,
+                    detection_method=method,
+                )
+            )
 
         for match in re.finditer(r"(?<![0-9Xx])\d{17}[\dXx](?![0-9])", source_text):
             if self.validate_id_card(match.group(0)):
                 add(match.group(0), match.start(), match.end(), "身份证", 0.99, "cn_id_card")
-        for match in re.finditer(r"(?<![0-9A-Z])[0-9A-HJ-NPQRTUWXY]{18}(?![0-9A-Z])", source_text, flags=re.IGNORECASE):
+        for match in re.finditer(
+            r"(?<![0-9A-Z])[0-9A-HJ-NPQRTUWXY]{18}(?![0-9A-Z])", source_text, flags=re.IGNORECASE
+        ):
             if self.validate_uscc(match.group(0)):
                 add(match.group(0), match.start(), match.end(), "统一社会信用代码", 0.99, "cn_uscc")
-        for match in re.finditer(r"(?<![A-Z0-9])[EGDSP]\d{8}(?![A-Z0-9])", source_text, flags=re.IGNORECASE):
+        for match in re.finditer(
+            r"(?<![A-Z0-9])[EGDSP]\d{8}(?![A-Z0-9])", source_text, flags=re.IGNORECASE
+        ):
             add(match.group(0), match.start(), match.end(), "护照号码", 0.95, "passport_basic")
         for match in re.finditer(r"(?<!\d)1[3-9]\d{9}(?!\d)", source_text):
             add(match.group(0), match.start(), match.end(), "手机号", 0.98, "cn_mobile")
@@ -294,28 +322,57 @@ class RedactionService:
         for match in re.finditer(r"(?<![\dXx])(?:\d[ -]?){12,18}\d(?![\dXx])", source_text):
             if self.validate_bank_card(match.group(0)):
                 add(match.group(0), match.start(), match.end(), "银行卡", 0.98, "bank_luhn")
-        for match in re.finditer(r"(?:(?:银行)?(?:账户|账号|帐户)[：:\s]*)(\d{12,30})", source_text, flags=re.IGNORECASE):
+        for match in re.finditer(
+            r"(?:(?:银行)?(?:账户|账号|帐户)[：:\s]*)(\d{12,30})", source_text, flags=re.IGNORECASE
+        ):
             value = match.group(1)
             add(value, match.start(1), match.end(1), "银行账户", 0.92, "bank_account_context")
-        for match in re.finditer(r"(?<!\d)(?:0\d{2,3}[- ]?)?\d{7,8}(?:[-转xX]\d{1,6})?(?!\d)", source_text):
+        for match in re.finditer(
+            r"(?<!\d)(?:0\d{2,3}[- ]?)?\d{7,8}(?:[-转xX]\d{1,6})?(?!\d)", source_text
+        ):
             value = match.group(0)
             if not re.fullmatch(r"\d{11}", value):
                 add(value, match.start(), match.end(), "固定电话", 0.88, "landline")
         for match in re.finditer(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", source_text):
             if self.validate_ip(match.group(0)):
                 add(match.group(0), match.start(), match.end(), "IP地址", 0.95, "ipv4")
-        for match in re.finditer(r"(?:微信(?:号|ID)?)[：:\s]*([A-Za-z][-_A-Za-z0-9]{5,19})", source_text, flags=re.IGNORECASE):
+        for match in re.finditer(
+            r"(?:微信(?:号|ID)?)[：:\s]*([A-Za-z][-_A-Za-z0-9]{5,19})",
+            source_text,
+            flags=re.IGNORECASE,
+        ):
             value = match.group(1)
             add(value, match.start(1), match.end(1), "微信号", 0.90, "wechat_context")
-        for match in re.finditer(r"(?:（|\()\d{4}(?:）|\))[\u4e00-\u9fffA-Za-z0-9]{2,24}\d{1,8}号", source_text):
+        for match in re.finditer(
+            r"(?:（|\()\d{4}(?:）|\))[\u4e00-\u9fffA-Za-z0-9]{2,24}\d{1,8}号", source_text
+        ):
             add(match.group(0), match.start(), match.end(), "案号", 0.94, "cn_case_number")
-        for match in re.finditer(r"(?:合同(?:编号|号)?)(?:为|是)?[：:\s]*([A-Za-z0-9\u4e00-\u9fff_-]{3,50})", source_text):
+        for match in re.finditer(
+            r"(?:合同(?:编号|号)?)(?:为|是)?[：:\s]*([A-Za-z0-9\u4e00-\u9fff_-]{3,50})", source_text
+        ):
             value = match.group(1).rstrip("，。；、")
             if re.search(r"\d|[-_/]", value):
-                add(value, match.start(1), match.start(1) + len(value), "合同编号", 0.88, "contract_number_context")
-        for match in re.finditer(r"(?:项目(?:名称|名)?)(?:为|是)?[：:\s]*([A-Za-z0-9\u4e00-\u9fff_-]{2,50}(?:项目|工程)?)", source_text):
+                add(
+                    value,
+                    match.start(1),
+                    match.start(1) + len(value),
+                    "合同编号",
+                    0.88,
+                    "contract_number_context",
+                )
+        for match in re.finditer(
+            r"(?:项目(?:名称|名)?)(?:为|是)?[：:\s]*([A-Za-z0-9\u4e00-\u9fff_-]{2,50}(?:项目|工程)?)",
+            source_text,
+        ):
             value = match.group(1).rstrip("，。；、")
-            add(value, match.start(1), match.start(1) + len(value), "项目名称", 0.82, "project_name_context")
+            add(
+                value,
+                match.start(1),
+                match.start(1) + len(value),
+                "项目名称",
+                0.82,
+                "project_name_context",
+            )
         address_pattern = r"(?:[\u4e00-\u9fff]{2,12}(?:省|自治区|市))?[\u4e00-\u9fff]{2,12}(?:市|区|县)[\u4e00-\u9fff0-9一二三四五六七八九十-]{0,32}(?:路|街|道|巷|号|栋|室)"
         for match in re.finditer(address_pattern, source_text):
             add(match.group(0), match.start(), match.end(), "详细地址", 0.70, "address_pattern")
@@ -344,7 +401,7 @@ class RedactionService:
             value = match.group("value").strip()
             for label in ORGANIZATION_LEADING_LABELS:
                 if value.startswith(label) and len(value) > len(label):
-                    value = value[len(label):]
+                    value = value[len(label) :]
                     break
             contextual_entities[("企业名称", value)] = (
                 0.91,
@@ -366,13 +423,35 @@ class RedactionService:
                     confidence,
                     rule_code,
                 )
-        for name in sorted({name.strip() for name in subject_names if name and name.strip() and name.strip() not in {"待识别", "未知"}}, key=len, reverse=True):
-            entity_type = "企业名称" if re.search(r"公司|企业|集团|商行|工厂|事务所|中心|研究院|委员会", name) else "自然人姓名"
+        for name in sorted(
+            {
+                name.strip()
+                for name in subject_names
+                if name and name.strip() and name.strip() not in {"待识别", "未知"}
+            },
+            key=len,
+            reverse=True,
+        ):
+            entity_type = (
+                "企业名称"
+                if re.search(r"公司|企业|集团|商行|工厂|事务所|中心|研究院|委员会", name)
+                else "自然人姓名"
+            )
             for match in re.finditer(re.escape(name), source_text):
-                add(match.group(0), match.start(), match.end(), entity_type, 0.90, "case_subject", "USER")
+                add(
+                    match.group(0),
+                    match.start(),
+                    match.end(),
+                    entity_type,
+                    0.90,
+                    "case_subject",
+                    "USER",
+                )
         # Merge repeated detections of the same entity without guessing that
         # substring-related names belong to the same person or company.
-        candidates = self._merge_candidates_by_entity(candidates, source_text, alias_map, used_aliases)
+        candidates = self._merge_candidates_by_entity(
+            candidates, source_text, alias_map, used_aliases
+        )
         return self.resolve_overlaps(candidates)
 
     def detect_with_llm(
@@ -408,13 +487,22 @@ class RedactionService:
                     break
                 replacement = self._replacement(entity_type, value, alias_map, used_aliases)
                 policy = entity_policy(entity_type)
-                llm_candidates.append(RedactionCandidate(
-                    entity_type=entity_type, start_offset=pos, end_offset=pos + len(value),
-                    replacement=replacement, action=policy.default_action, confidence=confidence,
-                    rule_code="llm_semantic", original_fingerprint=fingerprint(value),
-                    canonical_entity_id=fingerprint(value), risk_level=policy.risk_level,
-                    detection_method="LLM", requires_confirmation=policy.requires_confirmation,
-                ))
+                llm_candidates.append(
+                    RedactionCandidate(
+                        entity_type=entity_type,
+                        start_offset=pos,
+                        end_offset=pos + len(value),
+                        replacement=replacement,
+                        action=policy.default_action,
+                        confidence=confidence,
+                        rule_code="llm_semantic",
+                        original_fingerprint=fingerprint(value),
+                        canonical_entity_id=fingerprint(value),
+                        risk_level=policy.risk_level,
+                        detection_method="LLM",
+                        requires_confirmation=policy.requires_confirmation,
+                    )
+                )
                 start = pos + 1
         return self.resolve_overlaps(list(regex_candidates) + llm_candidates)
 
@@ -443,13 +531,11 @@ class RedactionService:
                 continue
             group = [c1]
             processed.add(i)
-            text1 = source_text[c1.start_offset:c1.end_offset]
 
             for j in range(i + 1, len(candidates)):
                 if j in processed:
                     continue
                 c2 = candidates[j]
-                text2 = source_text[c2.start_offset:c2.end_offset]
 
                 if (
                     c1.entity_type == c2.entity_type
@@ -477,25 +563,29 @@ class RedactionService:
                 if c is canonical:
                     merged.append(c)
                 else:
-                    merged.append(RedactionCandidate(
-                        entity_type=c.entity_type,
-                        start_offset=c.start_offset,
-                        end_offset=c.end_offset,
-                        replacement=replacement,  # Use the same alias
-                        action=c.action,
-                        confidence=max(c.confidence, 0.85),
-                        rule_code=f"{c.rule_code}+merged",
-                        original_fingerprint=c.original_fingerprint,
-                        canonical_entity_id=canonical.canonical_entity_id or c.canonical_entity_id,
-                        risk_level=canonical.risk_level,
-                        detection_method=c.detection_method,
-                        requires_confirmation=canonical.requires_confirmation,
-                    ))
+                    merged.append(
+                        RedactionCandidate(
+                            entity_type=c.entity_type,
+                            start_offset=c.start_offset,
+                            end_offset=c.end_offset,
+                            replacement=replacement,  # Use the same alias
+                            action=c.action,
+                            confidence=max(c.confidence, 0.85),
+                            rule_code=f"{c.rule_code}+merged",
+                            original_fingerprint=c.original_fingerprint,
+                            canonical_entity_id=canonical.canonical_entity_id
+                            or c.canonical_entity_id,
+                            risk_level=canonical.risk_level,
+                            detection_method=c.detection_method,
+                            requires_confirmation=canonical.requires_confirmation,
+                        )
+                    )
 
         return sorted(merged, key=lambda c: (c.start_offset, c.end_offset))
 
-
-    def resolve_overlaps(self, candidates: Sequence[RedactionCandidate]) -> list[RedactionCandidate]:
+    def resolve_overlaps(
+        self, candidates: Sequence[RedactionCandidate]
+    ) -> list[RedactionCandidate]:
 
         selected: list[RedactionCandidate] = []
         for candidate in sorted(
@@ -510,7 +600,11 @@ class RedactionService:
         ):
             if candidate.start_offset >= candidate.end_offset:
                 continue
-            if any(candidate.start_offset < current.end_offset and candidate.end_offset > current.start_offset for current in selected):
+            if any(
+                candidate.start_offset < current.end_offset
+                and candidate.end_offset > current.start_offset
+                for current in selected
+            ):
                 continue
             selected.append(candidate)
         return sorted(selected, key=lambda item: (item.start_offset, item.end_offset))
@@ -522,14 +616,22 @@ class RedactionService:
                 raise ValueError("敏感项位置超出原文范围")
             if item.start_offset < previous_end:
                 raise ValueError("敏感项存在重叠，请先调整位置")
-            if not item.replacement or item.replacement == source_text[item.start_offset:item.end_offset]:
+            if (
+                not item.replacement
+                or item.replacement == source_text[item.start_offset : item.end_offset]
+            ):
                 raise ValueError("替换占位符不得为空或与原文相同")
             if "*" in item.replacement:
                 raise ValueError("外部模型输入不得使用星号掩码，请改用语义占位符")
             previous_end = item.end_offset
 
     def apply(self, source_text: str, candidates: Sequence[RedactionCandidate]) -> str:
-        active = [item for item in candidates if getattr(item, "action", "full_replace") != "keep" and getattr(item, "review_status", "待确认") not in {"已驳回", "已移除", "已保留"}]
+        active = [
+            item
+            for item in candidates
+            if getattr(item, "action", "full_replace") != "keep"
+            and getattr(item, "review_status", "待确认") not in {"已驳回", "已移除", "已保留"}
+        ]
         normalized = [
             RedactionCandidate(
                 entity_type=item.entity_type,
@@ -550,7 +652,7 @@ class RedactionService:
         self.validate(source_text, normalized)
         result = source_text
         for item in reversed(normalized):
-            result = f"{result[:item.start_offset]}{item.replacement}{result[item.end_offset:]}"
+            result = f"{result[: item.start_offset]}{item.replacement}{result[item.end_offset :]}"
         return result
 
     build_preview = apply
@@ -571,14 +673,26 @@ class RedactionService:
         if not 0 <= start_offset < end_offset <= len(source_text):
             raise ValueError("人工标记的位置无效")
         original = source_text[start_offset:end_offset]
-        policy = entity_policy(entity_type)
         if not replacement:
             replacement = self.create_alias(entity_type, ())
             action = "consistent_alias"
-        return self._candidate(original, start_offset, end_offset, entity_type, replacement, action, confidence, rule_code, detection_method="USER", canonical_entity_id=canonical_entity_id)
+        return self._candidate(
+            original,
+            start_offset,
+            end_offset,
+            entity_type,
+            replacement,
+            action,
+            confidence,
+            rule_code,
+            detection_method="USER",
+            canonical_entity_id=canonical_entity_id,
+        )
 
 
-def validate_llm_candidates(source_text: str, payload: object, *, max_entities: int = 100, max_text_length: int = 120) -> list[dict[str, object]]:
+def validate_llm_candidates(
+    source_text: str, payload: object, *, max_entities: int = 100, max_text_length: int = 120
+) -> list[dict[str, object]]:
     """Validate structured semantic candidates without calling an external model."""
     allowed = {"自然人姓名", "企业名称", "详细地址", "微信号", "合同编号", "项目名称", "案号"}
     if not isinstance(payload, dict) or not isinstance(payload.get("entities"), list):
@@ -593,14 +707,30 @@ def validate_llm_candidates(source_text: str, payload: object, *, max_entities: 
         value = item.get("text")
         entity_type = item.get("type")
         confidence = item.get("confidence")
-        if not isinstance(value, str) or not value or len(value) > max_text_length or value not in source_text:
+        if (
+            not isinstance(value, str)
+            or not value
+            or len(value) > max_text_length
+            or value not in source_text
+        ):
             continue
-        if entity_type not in allowed or not isinstance(confidence, (int, float)) or not 0 <= confidence <= 1:
+        if (
+            entity_type not in allowed
+            or not isinstance(confidence, (int, float))
+            or not 0 <= confidence <= 1
+        ):
             continue
         start = source_text.find(value)
         key = (entity_type, start)
         if key in seen:
             continue
         seen.add(key)
-        valid.append({"text": value, "type": entity_type, "reason": item.get("reason"), "confidence": float(confidence)})
+        valid.append(
+            {
+                "text": value,
+                "type": entity_type,
+                "reason": item.get("reason"),
+                "confidence": float(confidence),
+            }
+        )
     return valid

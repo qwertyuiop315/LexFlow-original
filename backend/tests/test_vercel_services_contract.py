@@ -10,9 +10,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 import main as vercel_entrypoint
-from app.main import app as core_app
 from app import database
-
+from app.main import app as core_app
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 

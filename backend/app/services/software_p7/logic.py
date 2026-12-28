@@ -1,17 +1,18 @@
 """Bounded intraprocedural dependency slices. No execution of input code."""
 
-from bisect import bisect_left
-from collections import Counter, defaultdict
-from hashlib import sha256
 import importlib
 import json
-from pathlib import Path, PurePosixPath
 import sys
+from bisect import bisect_left
+from collections import Counter, defaultdict
+from contextlib import suppress
+from hashlib import sha256
+from pathlib import Path, PurePosixPath
 
 HERE = Path(__file__).resolve().parent
 if __package__:
-    from ..software_p3 import correspondence as ir
     from ..software_p0 import flow
+    from ..software_p3 import correspondence as ir
     from ..software_worker import intermediate, lineage
 else:
     sys.path[:0] = [
@@ -54,9 +55,7 @@ def slice_graph(body, params, lines):
             for target in sorted(post[b] - post[a]):
                 incoming[target].append(("control", label, a))
     for origin, dest, slot in data:
-        incoming[dest].append(
-            ("use", slot, int(origin) if origin.isdigit() else origin)
-        )
+        incoming[dest].append(("use", slot, int(origin) if origin.isdigit() else origin))
     queue = [i for i, (kind, _) in enumerate(nodes) if kind == "return"]
     seen = set()
     parameters = set()
@@ -85,21 +84,17 @@ def slice_graph(body, params, lines):
         for i in seen
     }
     dag = sorted((kind, labels.get(u, u), labels[v], slot) for kind, u, v, slot in used)
-    return dict(
-        signature=key((sorted(labels.values()), dag)),
-        parameters=sorted(parameters),
-        control=controls,
-        uses=len(used) - controls,
-        lines=sorted(
-            {
-                1 + bisect_left(lines, nodes[i][1].start_byte)
-                for i in seen
-                if nodes[i][1]
-            }
+    return {
+        "signature": key((sorted(labels.values()), dag)),
+        "parameters": sorted(parameters),
+        "control": controls,
+        "uses": len(used) - controls,
+        "lines": sorted(
+            {1 + bisect_left(lines, nodes[i][1].start_byte) for i in seen if nodes[i][1]}
         )[:32],
-        edges=used[:48],
-        edge_count=len(used),
-    )
+        "edges": used[:48],
+        "edge_count": len(used),
+    }
 
 
 def index(snapshot, fragments=None):
@@ -127,12 +122,7 @@ def index(snapshot, fragments=None):
                 if grammar == "typescript"
                 else "language"
             )
-            blob = (
-                raw.decode("utf-8-sig")
-                .replace("\r\n", "\n")
-                .replace("\r", "\n")
-                .encode()
-            )
+            blob = raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n").encode()
             tree = Parser(Language(getattr(mod, get)())).parse(blob)
             if tree.root_node.has_error:
                 raise ValueError
@@ -147,14 +137,8 @@ def index(snapshot, fragments=None):
                 "method_invocation",
                 "invocation_expression",
             }:
-                target = fn.child_by_field_name("function") or fn.child_by_field_name(
-                    "name"
-                )
-                if (
-                    not target
-                    or target.type != "identifier"
-                    or fn.child_by_field_name("object")
-                ):
+                target = fn.child_by_field_name("function") or fn.child_by_field_name("name")
+                if not target or target.type != "identifier" or fn.child_by_field_name("object"):
                     imports["dynamic"] += 1
                 else:
                     refs.append((lang, target.text[:160]))
@@ -193,13 +177,9 @@ def index(snapshot, fragments=None):
             if not body:
                 continue
             info["found"] += 1
-            name = fn.child_by_field_name("name") or fn.child_by_field_name(
-                "declarator"
-            )
+            name = fn.child_by_field_name("name") or fn.child_by_field_name("declarator")
             while name and not name.type.endswith("identifier"):
-                name = name.child_by_field_name(
-                    "declarator"
-                ) or name.child_by_field_name("name")
+                name = name.child_by_field_name("declarator") or name.child_by_field_name("name")
             if name:
                 defs[lang, name.text[:160]] += 1
             size = body.end_byte - body.start_byte
@@ -222,19 +202,19 @@ def index(snapshot, fragments=None):
             if len(seq) < 5:
                 continue
             rows.append(
-                dict(
-                    path=path,
-                    line=1 + bisect_left(lines, fn.start_byte),
-                    lang=lang,
-                    name=name.text[:120].decode("utf8", "ignore") if name else "匿名",
-                    raw=key((seq, binding_order)),
-                    strict=key(strict),
-                    loose=key((loose, binding_order)),
-                    numbers=[key(n) for n in nums[:24]],
-                    count=len(nums),
-                    size=len(seq),
-                    template=template,
-                    ops=sum(
+                {
+                    "path": path,
+                    "line": 1 + bisect_left(lines, fn.start_byte),
+                    "lang": lang,
+                    "name": name.text[:120].decode("utf8", "ignore") if name else "匿名",
+                    "raw": key((seq, binding_order)),
+                    "strict": key(strict),
+                    "loose": key((loose, binding_order)),
+                    "numbers": [key(n) for n in nums[:24]],
+                    "count": len(nums),
+                    "size": len(seq),
+                    "template": template,
+                    "ops": sum(
                         v
                         in (
                             b"+",
@@ -251,24 +231,24 @@ def index(snapshot, fragments=None):
                         )
                         for v in seq
                     ),
-                    path_index=fn.start_byte,
-                )
+                    "path_index": fn.start_byte,
+                }
             )
     for ref in refs:
         count = defs[ref]
         imports["unique" if count == 1 else "ambiguous" if count else "unresolved"] += 1
-    return rows, dict(
-        found=info["found"],
-        indexed=len(rows),
-        skipped=info["skipped"],
-        omitted=info["omitted"],
-        templates=info["templates"],
-        references=dict(imports),
-    )
+    return rows, {
+        "found": info["found"],
+        "indexed": len(rows),
+        "skipped": info["skipped"],
+        "omitted": info["omitted"],
+        "templates": info["templates"],
+        "references": dict(imports),
+    }
 
 
 def enrich(snapshot, selected):
-    from tree_sitter import Parser, Language
+    from tree_sitter import Language, Parser
 
     todo = defaultdict(dict)
     for row in selected:
@@ -285,23 +265,19 @@ def enrich(snapshot, selected):
             if g == "typescript"
             else "language"
         )
-        blob = (
-            raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n").encode()
+        blob = raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n").encode()
+        tree = Parser(Language(getattr(importlib.import_module("tree_sitter_" + g), get)())).parse(
+            blob
         )
-        tree = Parser(
-            Language(getattr(importlib.import_module("tree_sitter_" + g), get)())
-        ).parse(blob)
         lines = [i for i, c in enumerate(blob) if c == 10]
         for fn in ir.walk(tree.root_node):
             if fn.type not in ir.FUNCTIONS or fn.start_byte not in todo[path]:
                 continue
             row = todo[path][fn.start_byte]
-            try:
+            with suppress(ValueError, RecursionError):
                 row["slice"] = slice_graph(
                     fn.child_by_field_name("body"), lineage.parameters(fn), lines
                 )
-            except (ValueError, RecursionError):
-                pass
 
 
 def analyze(snapshots, with_ranges=False, *, range_version="ranges-v3"):
@@ -314,15 +290,16 @@ def analyze(snapshots, with_ranges=False, *, range_version="ranges-v3"):
         pools, stats = zip(
             *(
                 index(snapshot, fragments)
-                for snapshot, fragments in zip(snapshots, indexes)
-            )
+                for snapshot, fragments in zip(snapshots, indexes, strict=False)
+            ),
+            strict=False,
         )
     else:
-        pools, stats = zip(*(index(snapshot) for snapshot in snapshots))
+        pools, stats = zip(*(index(snapshot) for snapshot in snapshots), strict=False)
     base = pools[2] if len(pools) == 3 else []
     excluded = {r["strict"] for r in base}
     groups = []
-    for pool, side in zip(pools[:2], stats):
+    for pool, side in zip(pools[:2], stats, strict=False):
         items = [r for r in pool if r["strict"] not in excluded and not r["template"]]
         side["excluded"] = sum(r["strict"] in excluded for r in pool)
         groups.append(items)
@@ -331,7 +308,7 @@ def analyze(snapshots, with_ranges=False, *, range_version="ranges-v3"):
     repeated = 0
     for field in ("raw", "strict", "loose", "signature"):
         if field == "signature":
-            for side, (pool, snap) in enumerate(zip(groups, snapshots)):
+            for side, (pool, snap) in enumerate(zip(groups, snapshots, strict=False)):
                 ranked = sorted(
                     enumerate(pool),
                     key=lambda t: (
@@ -344,7 +321,7 @@ def analyze(snapshots, with_ranges=False, *, range_version="ranges-v3"):
                 stats[side]["sliced"] = sum("slice" in r for r in pool)
                 stats[side]["slice_budget"] = len(ranked)
         maps = []
-        for side, pool in enumerate(groups):
+        for pool in groups:
             bank = defaultdict(list)
             for i, row in enumerate(pool):
                 value = (
@@ -367,7 +344,7 @@ def analyze(snapshots, with_ranges=False, *, range_version="ranges-v3"):
             if field == "loose" and (
                 x["count"] > 24
                 or x["ops"] < 2
-                or sum(a != b for a, b in zip(x["numbers"], y["numbers"])) != 1
+                or sum(a != b for a, b in zip(x["numbers"], y["numbers"], strict=False)) != 1
             ):
                 continue
             if field == "strict" and (
@@ -390,32 +367,31 @@ def analyze(snapshots, with_ranges=False, *, range_version="ranges-v3"):
         candidates, key=lambda t: (t[0] != "loose", -t[1]["size"], t[1]["path"])
     )[:32]:
         pairs.append(
-            dict(
-                left=[x["path"], x["line"]],
-                right=[y["path"], y["line"]],
-                names=[x["name"], y["name"]],
-                kind={
+            {
+                "left": [x["path"], x["line"]],
+                "right": [y["path"], y["line"]],
+                "names": [x["name"], y["name"]],
+                "kind": {
                     "raw": "归一化结构",
                     "strict": "跨语言 IR",
                     "loose": "常量差异",
                     "signature": "返回切片",
                 }[field],
-                fingerprint="p7-" + str(len(pairs) + 1),
-                slices=[x.get("slice"), y.get("slice")],
-            )
+                "fingerprint": "p7-" + str(len(pairs) + 1),
+                "slices": [x.get("slice"), y.get("slice")],
+            }
         )
-    result = dict(
-        sides=list(stats),
-        pairs=pairs,
-        matched=len(candidates),
-        changed=sum(f == "loose" for f, _, _ in candidates),
-        repeated=repeated,
-        strong=sum(
-            f == "raw" and x["size"] >= 18 and not x["template"]
-            for f, x, y in candidates
+    result = {
+        "sides": list(stats),
+        "pairs": pairs,
+        "matched": len(candidates),
+        "changed": sum(f == "loose" for f, _, _ in candidates),
+        "repeated": repeated,
+        "strong": sum(
+            f == "raw" and x["size"] >= 18 and not x["template"] for f, x, y in candidates
         ),
-        partial=any(s["skipped"] or s["omitted"] for s in stats),
-    )
+        "partial": any(s["skipped"] or s["omitted"] for s in stats),
+    }
     if with_ranges:
         result["expression"] = expression.compare(indexes, result["partial"])
     return result

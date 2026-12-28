@@ -1,10 +1,10 @@
 """Decompile single JVM classes to ephemeral review text."""
 
-from hashlib import sha256
 import os
-from pathlib import Path
 import shutil
 import subprocess
+from hashlib import sha256
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from . import attach
@@ -58,11 +58,7 @@ def decompile(data):
                 if len(output) > 524288:
                     process.kill()
                     raise ValueError("反编译输出超过 512 KiB。")
-                if (
-                    process.wait()
-                    or not output.strip()
-                    or b"Could not decompile" in output
-                ):
+                if process.wait() or not output.strip() or b"Could not decompile" in output:
                     raise ValueError("反编译失败或超时，请核对 class 格式和依赖。")
             finally:
                 timer.cancel()
@@ -72,27 +68,27 @@ def decompile(data):
 def compare(items):
     snapshots = []
     profiles = []
-    for role, (name, data) in zip(("A", "B"), items):
+    for role, (name, data) in zip(("A", "B"), items, strict=False):
         source = decompile(data)
         snapshots.append((role + ".java", source))
         profiles.append(
-            dict(
-                name=name,
-                sha256=sha256(data).hexdigest(),
-                derived=sha256(source).hexdigest(),
-            )
+            {
+                "name": name,
+                "sha256": sha256(data).hexdigest(),
+                "derived": sha256(source).hexdigest(),
+            }
         )
-    report = dict(profiles=profiles, metrics={"remaining": 0})
+    report = {"profiles": profiles, "metrics": {"remaining": 0}}
     attach(report, snapshots)
     analysis = report["professional"]
     if "error" in analysis or any(side["skipped"] for side in analysis["sides"]):
         raise ValueError("反编译结果无法完成 Java 语法解析，请核对解析器。")
-    return dict(
-        engine="CFR 0.152",
-        engine_sha256=DIGEST,
-        classes=profiles,
-        matched=analysis["matched"],
-        pairs=analysis["pairs"],
-        expression=analysis["expression"],
-        limit="位置指向反编译文本。编译器生成结构和符号缺失会影响匹配，需核验原始版本。",
-    ), snapshots
+    return {
+        "engine": "CFR 0.152",
+        "engine_sha256": DIGEST,
+        "classes": profiles,
+        "matched": analysis["matched"],
+        "pairs": analysis["pairs"],
+        "expression": analysis["expression"],
+        "limit": "位置指向反编译文本。编译器生成结构和符号缺失会影响匹配，需核验原始版本。",
+    }, snapshots

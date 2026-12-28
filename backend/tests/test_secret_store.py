@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from cryptography.fernet import Fernet
 import pytest
+from cryptography.fernet import Fernet
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
@@ -51,7 +51,11 @@ def test_provider_secret_is_encrypted_and_resolved_without_plaintext(db: Session
         api_key=raw_secret,
         environment=values,
     )
-    stored = db.query(models.SystemSetting).filter(models.SystemSetting.key == "secret.llm.deepseek").one()
+    stored = (
+        db.query(models.SystemSetting)
+        .filter(models.SystemSetting.key == "secret.llm.deepseek")
+        .one()
+    )
     resolved = resolve_provider_secret(
         db,
         provider="deepseek",

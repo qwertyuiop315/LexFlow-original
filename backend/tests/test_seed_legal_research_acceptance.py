@@ -8,7 +8,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app import main, models
+from app import models
+from app.services.analyses import generation as analysis_generation
+from app.services.legal_research import LegalResearchService
 from app.services.legal_research.service import analysis_research_is_stale
 from app.services.workflow.stale import analysis_is_stale, report_is_stale
 from scripts.seed_legal_research_acceptance import (
@@ -103,8 +105,8 @@ def test_seed_is_idempotent_covers_every_issue_and_unlocks_analysis(
 
     run = db.get(models.LegalResearchRun, result.run_id)
     assert run is not None
-    latest = main.LegalResearchService(db)._latest_queries(run.id)
-    grouped = main.LegalResearchService(db)._latest_queries_by_issue(run.id)
+    latest = LegalResearchService(db)._latest_queries(run.id)
+    grouped = LegalResearchService(db)._latest_queries_by_issue(run.id)
     assert set(grouped) == {first_issue.id, second_issue.id}
     for query in latest.values():
         adopted = [item for item in query.citations if item.selection_status == "adopted"]
@@ -130,18 +132,22 @@ def test_seed_is_idempotent_covers_every_issue_and_unlocks_analysis(
     )
     db.add(unit)
     db.commit()
-    monkeypatch.setattr(main, "legal_analysis", lambda *_args: {
-        "core_conclusion": "虚构结论",
-        "risk_level": "中",
-        "main_reasons": ["虚构理由"],
-        "legal_directions": ["模型分析方向"],
-        "counter_arguments": [],
-        "uncertainties": [],
-        "evidence_needs": [],
-        "next_actions": [],
-        "confidence": "中",
-    })
-    main.run_ai_legal_analysis(db, case, unit)
+    monkeypatch.setattr(
+        analysis_generation,
+        "legal_analysis",
+        lambda *_args: {
+            "core_conclusion": "虚构结论",
+            "risk_level": "中",
+            "main_reasons": ["虚构理由"],
+            "legal_directions": ["模型分析方向"],
+            "counter_arguments": [],
+            "uncertainties": [],
+            "evidence_needs": [],
+            "next_actions": [],
+            "confidence": "中",
+        },
+    )
+    analysis_generation.run_ai_legal_analysis(db, case, unit)
     analysis = db.get(models.AIOutput, unit.ai_output_id)
     assert analysis is not None
     assert analysis_research_is_stale(db, analysis, case) is False
@@ -161,7 +167,7 @@ def test_seed_is_idempotent_covers_every_issue_and_unlocks_analysis(
     db.flush()
 
     case.fact_version += 1
-    main.LegalResearchService(db).mark_stale(case.id, "fact_version_changed")
+    LegalResearchService(db).mark_stale(case.id, "fact_version_changed")
     db.flush()
     assert run.status == "stale"
     assert analysis_research_is_stale(db, analysis, case) is True

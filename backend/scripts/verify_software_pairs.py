@@ -1,10 +1,10 @@
 """Compare same-task repositories without executing external source."""
 
 import argparse
-from hashlib import sha256
 import json
-from pathlib import Path
 import sys
+from hashlib import sha256
+from pathlib import Path
 
 
 def main():
@@ -27,30 +27,26 @@ def main():
             if sha256(raw).hexdigest() != entry["sha256"]:
                 raise ValueError(f"SHA-256 mismatch: {path}")
             inputs.append((path.name, raw))
-        row = dict(task=task)
+        row = {"task": task}
         for version in ("ranges-v1", "ranges-v2", "ranges-v3"):
             result = logic.analyze(inputs, True, range_version=version)["expression"]
-            row[version] = dict(
-                partial=result["partial"],
-                pairs=result["pairs"],
-                filters=result["filters"],
-                indexed=[s["indexed"] for s in result["sides"]],
-            )
+            row[version] = {
+                "partial": result["partial"],
+                "pairs": result["pairs"],
+                "filters": result["filters"],
+                "indexed": [s["indexed"] for s in result["sides"]],
+            }
         rows.append(row)
     summary = {}
     for version in ("ranges-v1", "ranges-v2", "ranges-v3"):
         scored = [r[version] for r in rows if not r[version]["partial"]]
-        summary[version] = dict(
-            total=len(rows),
-            assessed=len(scored),
-            flagged=sum(bool(s["pairs"]) for s in scored),
-            unavailable=len(rows) - len(scored),
-        )
-    print(
-        json.dumps(
-            dict(sources=manifest["sources"], summary=summary, rows=rows), indent=2
-        )
-    )
+        summary[version] = {
+            "total": len(rows),
+            "assessed": len(scored),
+            "flagged": sum(bool(s["pairs"]) for s in scored),
+            "unavailable": len(rows) - len(scored),
+        }
+    print(json.dumps({"sources": manifest["sources"], "summary": summary, "rows": rows}, indent=2))
 
 
 if __name__ == "__main__":

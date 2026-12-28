@@ -1,0 +1,56 @@
+package com.lexflow.pocket.inspect
+
+import com.lexflow.pocket.model.Arrival
+import com.lexflow.pocket.model.Basis
+import com.lexflow.pocket.model.EvidenceCard
+import com.lexflow.pocket.model.Verdict
+
+/** 合起来的结论和要展示的证据卡。 */
+data class Judgement(val verdict: Verdict, val cards: List<EvidenceCard>)
+
+/**
+ * 把几种依据合成一个结论。
+ *
+ * 不把分数加权相加：写明了的盖过猜的，能核对的盖过模型估计。两边说法不一时，把冲突写成一张卡，不藏起来。
+ */
+object Judge {
+    fun decide(readings: List<Reading>, arrival: Arrival): Judgement {
+        val verdict = combine(readings.mapNotNull { it.verdict })
+        val cards = readings.flatMap { it.cards } + listOfNotNull(conflict(readings), indirect(arrival))
+        return Judgement(verdict, cards.sortedBy { it.basis })
+    }
+
+    private fun combine(verdicts: List<Verdict>): Verdict =
+        when {
+            Verdict.DECLARED in verdicts -> Verdict.DECLARED
+            Verdict.CAPTURED in verdicts -> Verdict.CAPTURED
+            Verdict.CLUES in verdicts -> Verdict.CLUES
+            Verdict.UNCLEAR in verdicts || verdicts.isEmpty() -> Verdict.UNCLEAR
+            else -> Verdict.NOTHING
+        }
+
+    /** 相机签过名，模型却说像 AI。两边都摆出来，不替用户抹平。 */
+    private fun conflict(readings: List<Reading>): EvidenceCard? {
+        val verdicts = readings.mapNotNull { it.verdict }
+        if (Verdict.CAPTURED !in verdicts || Verdict.CLUES !in verdicts) return null
+        return EvidenceCard(
+            id = "conflict",
+            basis = Basis.QUALITY,
+            observation = "拍摄凭证是有效的，别的依据却指向 AI。",
+            support = "拍摄凭证能核对，所以结论以它为准。",
+            limit = "拍摄凭证只说明这个文件是相机拍的。对着屏幕或照片翻拍，也能拍出有效的凭证，要看清画面里拍的是什么。",
+        )
+    }
+
+    /** 不是原文件时，没找到标识说明不了什么。 */
+    private fun indirect(arrival: Arrival): EvidenceCard? {
+        if (arrival.original) return null
+        return EvidenceCard(
+            id = "indirect",
+            basis = Basis.QUALITY,
+            observation = "这份内容是${arrival.label}，不是原来的文件。",
+            support = "能看画面和文字，也能保存你当时看到的样子。",
+            limit = "原文件里的标识和凭证不会跟过来，没找到不等于没有。能拿到原文件的话，把原文件分享过来再看一次。",
+        )
+    }
+}

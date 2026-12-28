@@ -1,12 +1,14 @@
 """Case-bound snapshots of verified origin measurements. No original bytes or credentials."""
 
 import os
+from typing import Literal
+
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
-from typing import Literal
-from ..models import EvidenceArtifact, EvidenceReview, Case
-from ..utils import from_json, to_json
+
 from ..clock import utc_now
+from ..models import Case, EvidenceArtifact, EvidenceReview
+from ..utils import from_json, to_json
 from .evidence_cards import digest, edition
 
 ENGINE = "lexflow-origin-v1"
@@ -45,12 +47,12 @@ def cards(r, case_id):
         raise ValueError("digest")
     c = r["card"]
     entries = [
-        dict(
-            id="A1",
-            observation=c["observation"],
-            support=c["support"],
-            limit=c["limit"] + " 技术结果不能单独确定证据效力。",
-        )
+        {
+            "id": "A1",
+            "observation": c["observation"],
+            "support": c["support"],
+            "limit": c["limit"] + " 技术结果不能单独确定证据效力。",
+        }
     ]
     doc = r.get("document")
     if doc:
@@ -58,23 +60,23 @@ def cards(r, case_id):
         hits = [u for u in units if u.get("tags")]
         loc = "、".join(f"{u['start']}–{u['end']}" for u in hits[:5])
         entries.append(
-            dict(
-                id="A2",
-                observation=f"共 {len(units)} 个单元，{len(hits)} 个含复核标记。"
+            {
+                "id": "A2",
+                "observation": f"共 {len(units)} 个单元，{len(hits)} 个含复核标记。"
                 + (f"优先核对行号 {loc}。" if hits else ""),
-                support="对照相应原文、引用上下文、修订及提交记录。",
-                limit="模板、引用及自动化工具可能影响结果。未评分单元不能按零分计算。",
-            )
+                "support": "对照相应原文、引用上下文、修订及提交记录。",
+                "limit": "模板、引用及自动化工具可能影响结果。未评分单元不能按零分计算。",
+            }
         )
     coverage = r.get("coverage") or {}
     if conflicts := coverage.get("conflicts"):
         entries.append(
-            dict(
-                id="A3",
-                observation=f"有 {len(conflicts)} 处模型分歧或时间窗重叠。",
-                support="按报告定位回放原始片段，分别核对音轨和画面。",
-                limit="分歧未解决前不能据此确认合成来源。",
-            )
+            {
+                "id": "A3",
+                "observation": f"有 {len(conflicts)} 处模型分歧或时间窗重叠。",
+                "support": "按报告定位回放原始片段，分别核对音轨和画面。",
+                "limit": "分歧未解决前不能据此确认合成来源。",
+            }
         )
     if remote := r.get("remote"):
         if (
@@ -85,24 +87,24 @@ def cards(r, case_id):
             raise ValueError("remote")
         result = remote["result"]
         entries.append(
-            dict(
-                id="A4",
-                observation=f"{remote['target']['recipient']} 对第 {remote['first']}–{remote['last']} 行返回原始分数 {result['score']}。"
+            {
+                "id": "A4",
+                "observation": f"{remote['target']['recipient']} 对第 {remote['first']}–{remote['last']} 行返回原始分数 {result['score']}。"
                 + ("服务提示低置信度。" if result["low_confidence"] else ""),
-                support="仅供复核本次授权范围内的片段。",
-                limit="不可推算全文 AI 比例。相同模型重复检测不能提供独立佐证。",
-            )
+                "support": "仅供复核本次授权范围内的片段。",
+                "limit": "不可推算全文 AI 比例。相同模型重复检测不能提供独立佐证。",
+            }
         )
-    return dict(
-        schema="lexflow.origin.cards.v1",
-        case_id=case_id,
-        run_id=r["run_id"],
-        source_sha256=r["source_sha256"],
-        result_sha256=checksum,
-        cards=entries,
-        reading=c["alternative"],
-        next=c["next"],
-    )
+    return {
+        "schema": "lexflow.origin.cards.v1",
+        "case_id": case_id,
+        "run_id": r["run_id"],
+        "source_sha256": r["source_sha256"],
+        "result_sha256": checksum,
+        "cards": entries,
+        "reading": c["alternative"],
+        "next": c["next"],
+    }
 
 
 def verify(a, p):
@@ -129,9 +131,7 @@ def verified(a):
 
 
 def query(db, case_id):
-    return db.query(EvidenceArtifact).filter_by(
-        case_id=case_id, engine=ENGINE, deleted_at=None
-    )
+    return db.query(EvidenceArtifact).filter_by(case_id=case_id, engine=ENGINE, deleted_at=None)
 
 
 def archive(db, case_id, r):
@@ -147,12 +147,12 @@ def archive(db, case_id, r):
         verified(existing)
         db.commit()
         return existing.id
-    p = dict(
-        origin_report=r,
-        evidence_cards=cards(r, case_id),
-        explanation_reviews={},
-        run_id=r["run_id"],
-    )
+    p = {
+        "origin_report": r,
+        "evidence_cards": cards(r, case_id),
+        "explanation_reviews": {},
+        "run_id": r["run_id"],
+    }
     a = EvidenceArtifact(
         case_id=case_id,
         artifact_type="detection",
@@ -178,10 +178,7 @@ def detail(a):
     history = []
     for review in sorted(a.reviews, key=lambda row: row.id, reverse=True):
         snap = p["explanation_reviews"].get(str(review.id), {})
-        if (
-            snap.get("tip") not in versions
-            or snap.get("sha256") != versions[snap["tip"]]["sha256"]
-        ):
+        if snap.get("tip") not in versions or snap.get("sha256") != versions[snap["tip"]]["sha256"]:
             raise HTTPException(409, "历史复核版本不符")
         history.append(
             dict(
@@ -193,9 +190,13 @@ def detail(a):
                 **snap,
             )
         )
-    return dict(
-        id=a.id, title=a.title, status=a.status, versions=versions, history=history
-    )
+    return {
+        "id": a.id,
+        "title": a.title,
+        "status": a.status,
+        "versions": versions,
+        "history": history,
+    }
 
 
 def review(db, a, body):
@@ -210,18 +211,16 @@ def review(db, a, body):
     )
     db.add(row)
     db.flush()
-    p["explanation_reviews"][str(row.id)] = dict(tip=body.tip, sha256=body.version)
+    p["explanation_reviews"][str(row.id)] = {"tip": body.tip, "sha256": body.version}
     changed = (
         query(db, a.case_id)
         .filter_by(id=a.id, payload=a.payload, status=a.status)
         .update(
-            dict(
-                payload=to_json(p),
-                updated_at=utc_now(),
-                status="confirmed"
-                if body.decision == "confirmed"
-                else "pending_review",
-            ),
+            {
+                "payload": to_json(p),
+                "updated_at": utc_now(),
+                "status": "confirmed" if body.decision == "confirmed" else "pending_review",
+            },
             synchronize_session=False,
         )
     )

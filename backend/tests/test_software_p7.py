@@ -1,13 +1,16 @@
 import base64
-import io
 import hashlib
+import io
 import sys
 from pathlib import Path
 from zipfile import ZipFile
-from test_software_comparison import client_db as client_db, FILES, URL, bundle, github
-from app.services.software_p7 import logic, binary
-from app.api.software_tools import router
+
+from test_software_comparison import FILES, URL, bundle, github
+from test_software_comparison import client_db as client_db
 from test_software_p2 import unpack, verify
+
+from app.api.software_tools import router
+from app.services.software_p7 import binary, logic
 
 
 def test_independent_cases():
@@ -21,12 +24,8 @@ def test_independent_cases():
     assert not match(a[1].replace(b"a*193-b", b"b*193-a"))["matched"]
     assert not logic.analyze([a, a, a])["matched"]
     assert logic.analyze([a, ("bad.py", b"def ??")])["partial"]
-    assert not logic.analyze([("g.py", b"def lookup(a):\n return get(a)\n")] * 2)[
-        "matched"
-    ]
-    cross = logic.analyze(
-        [a, ("main.c", b"int price(int x,int y){return x*193-y+87;}")]
-    )
+    assert not logic.analyze([("g.py", b"def lookup(a):\n return get(a)\n")] * 2)["matched"]
+    cross = logic.analyze([a, ("main.c", b"int price(int x,int y){return x*193-y+87;}")])
     assert cross["matched"] == 1
 
 
@@ -44,9 +43,9 @@ def test_bounded_index():
 
 
 def test_review_delivery(client_db, tmp_path):
-    import pymupdf
     import docx
     import openpyxl
+    import pypdfium2
 
     client, _ = client_db
     client.app.include_router(router)
@@ -62,14 +61,14 @@ def test_review_delivery(client_db, tmp_path):
     assert replay.returncode == 0, replay.stdout
     route = URL + "/cases/1/1/delivery"
     e = result["explanation"]
-    body = dict(explanation_sha256=e["sha256"], review_id=1)
+    body = {"explanation_sha256": e["sha256"], "review_id": 1}
     assert client.post(route, json=body).status_code == 409
-    review = dict(
-        explanation_sha256=e["sha256"],
-        explanation_tip=e["tip"],
-        decision="confirmed",
-        note="测试复核",
-    )
+    review = {
+        "explanation_sha256": e["sha256"],
+        "explanation_tip": e["tip"],
+        "decision": "confirmed",
+        "note": "测试复核",
+    }
     reviews = "/evidence-artifacts/1/reviews"
     assert client.post(reviews, json=review).is_success
     data = client.post(route, json=body).json()
@@ -80,15 +79,16 @@ def test_review_delivery(client_db, tmp_path):
             digest, name = line.split("  ")
             assert hashlib.sha256(z.read(name)).hexdigest() == digest
         assert "architecture-A.svg" in z.namelist()
-        pdf = pymupdf.open(stream=z.read("report.pdf"))
-        assert max(w[2] for page in pdf for w in page.get_text("words")) < 555
+        pages = [page.get_textpage() for page in pypdfium2.PdfDocument(z.read("report.pdf"))]
+        text = "".join(page.get_text_bounded() for page in pages)
+        assert "软件作品技术比较" in text and "测试复核" in text and r["sha256"][:40] in text
+        for page in pages:
+            boxes = [page.get_charbox(i) for i in range(page.count_chars())]
+            assert max(box[2] for box in boxes) < 555 and min(box[1] for box in boxes) > 40
         assert "测试复核" in [
             p.text for p in docx.Document(io.BytesIO(z.read("report.docx"))).paragraphs
         ]
-        assert (
-            openpyxl.load_workbook(io.BytesIO(z.read("evidence.xlsx")))["证据"].max_row
-            > 2
-        )
+        assert openpyxl.load_workbook(io.BytesIO(z.read("evidence.xlsx")))["证据"].max_row > 2
     assert client.post(reviews, json=dict(review, decision="rejected")).is_success
     assert client.post(route, json=body).status_code == 409
 
@@ -97,7 +97,7 @@ def test_multi(client_db, monkeypatch):
     def fake(key):
         return (
             ("a.zip", bundle({"code.c": FILES["left"][1]})),
-            dict(url="https://github.com/" + key[0], ref="main", commit="f" * 40),
+            {"url": "https://github.com/" + key[0], "ref": "main", "commit": "f" * 40},
         )
 
     monkeypatch.setattr(github, "fetch", fake)
@@ -116,10 +116,7 @@ def test_multi(client_db, monkeypatch):
     assert r["combined"] == send(b, a).json()["combined"]
     first = r["report"]["profiles"][0]
     assert len(first["repositories"]) == 2
-    assert (
-        first["sha256"]
-        == hashlib.sha256(base64.b64decode(r["combined"]["0"])).hexdigest()
-    )
+    assert first["sha256"] == hashlib.sha256(base64.b64decode(r["combined"]["0"])).hexdigest()
 
 
 def test_binary():

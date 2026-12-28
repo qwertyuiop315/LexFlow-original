@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Callable, Mapping, Optional, Protocol, runtime_checkable
+from typing import Protocol, runtime_checkable
 
-from .frameworks.contract_breach_v1 import ContractBreachFrameworkV1
 from .frameworks.base import LegalFrameworkDefinition
+from .frameworks.contract_breach_v1 import ContractBreachFrameworkV1
 from .providers.base import ReasoningProvider, ReasoningProviderResponse
 from .schemas import ContractReasoningCandidate, ReasoningInputContext
 
@@ -14,13 +15,12 @@ from .schemas import ContractReasoningCandidate, ReasoningInputContext
 class LegalFrameworkAdapter(Protocol):
     definition: LegalFrameworkDefinition
     provider: ReasoningProvider
-    last_response: Optional[ReasoningProviderResponse]
+    last_response: ReasoningProviderResponse | None
 
-    def analyze(self, context: ReasoningInputContext) -> ContractReasoningCandidate:
-        ...
+    def analyze(self, context: ReasoningInputContext) -> ContractReasoningCandidate: ...
 
 
-FrameworkFactory = Callable[[Optional[ReasoningProvider]], LegalFrameworkAdapter]
+FrameworkFactory = Callable[[ReasoningProvider | None], LegalFrameworkAdapter]
 
 
 @dataclass(frozen=True)
@@ -38,20 +38,28 @@ class FrameworkRegistry:
         by_classification: dict[str, FrameworkRegistration] = {}
         for registration in registrations:
             if registration.classification in by_classification:
-                raise ValueError(f"Duplicate framework classification: {registration.classification}")
+                raise ValueError(
+                    f"Duplicate framework classification: {registration.classification}"
+                )
             adapter = registration.factory(None)
             if adapter.definition.code != registration.framework_code:
-                raise ValueError("Framework registration code does not match its adapter definition")
+                raise ValueError(
+                    "Framework registration code does not match its adapter definition"
+                )
             if adapter.definition.methodology_version != registration.methodology_version:
-                raise ValueError("Framework registration methodology does not match its adapter definition")
+                raise ValueError(
+                    "Framework registration methodology does not match its adapter definition"
+                )
             by_classification[registration.classification] = registration
-        self._registrations: Mapping[str, FrameworkRegistration] = MappingProxyType(by_classification)
+        self._registrations: Mapping[str, FrameworkRegistration] = MappingProxyType(
+            by_classification
+        )
 
     def resolve(
         self,
         classification: str,
         *,
-        provider: Optional[ReasoningProvider] = None,
+        provider: ReasoningProvider | None = None,
     ) -> LegalFrameworkAdapter:
         registration = self._registrations.get(classification)
         if registration is None:
@@ -69,7 +77,7 @@ class FrameworkRegistry:
         )
 
 
-def _contract_factory(provider: Optional[ReasoningProvider]) -> ContractBreachFrameworkV1:
+def _contract_factory(provider: ReasoningProvider | None) -> ContractBreachFrameworkV1:
     return ContractBreachFrameworkV1(provider=provider)
 
 

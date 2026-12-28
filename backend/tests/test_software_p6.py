@@ -1,10 +1,13 @@
 import subprocess
+
 import pytest
+from test_software_comparison import FILES, URL
+from test_software_comparison import client_db as client_db
+from test_software_p2 import MODELS
+
 from app.api.software_tools import router
 from app.services import software_p6 as p6
 from app.services.software_p6.fixtures import cases
-from test_software_comparison import client_db as client_db, URL, FILES
-from test_software_p2 import MODELS
 
 PATH = URL + "/tools/benchmark"
 
@@ -38,14 +41,10 @@ def test_behavior_and_optional_failure(tmp_path, monkeypatch):
     b = r["behavior"]
     for row in b["runs"][:2]:
         assert row["output"] == b["expected"] and len(row["samples_ns"]) == 8
-    assert (
-        b["runs"][2]["mismatches"] == b["count"] and b["runs"][2]["median_ns"] is None
-    )
+    assert b["runs"][2]["mismatches"] == b["count"] and b["runs"][2]["median_ns"] is None
 
 
-@pytest.mark.skipif(
-    not (MODELS / "model_quantized.onnx").is_file(), reason="optional model absent"
-)
+@pytest.mark.skipif(not (MODELS / "model_quantized.onnx").is_file(), reason="optional model absent")
 def test_real_model():
     data = p6.invoke(True)
     assert data["status"] == "ok" and len(data["rows"]) == 3

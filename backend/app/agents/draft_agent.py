@@ -1,10 +1,12 @@
-from typing import Optional
-
 from .. import models
 
 
-def generate_draft(case: models.Case, analysis: Optional[str], evidences: list[models.Evidence]) -> dict:
-    evidence_list = "\n".join(f"{idx + 1}. {item.name}：{item.fact_to_prove}" for idx, item in enumerate(evidences))
+def generate_draft(
+    case: models.Case, analysis: str | None, evidences: list[models.Evidence]
+) -> dict:
+    evidence_list = "\n".join(
+        f"{idx + 1}. {item.name}：{item.fact_to_prove}" for idx, item in enumerate(evidences)
+    )
     content = f"""劳动仲裁申请书（初稿）
 
 申请人：{case.claimant}

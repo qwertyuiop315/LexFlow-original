@@ -35,7 +35,11 @@ class ClaudeReasoningProvider(ExternalReasoningProvider):
                 PROVIDER_INVALID_RESPONSE,
                 "Claude response did not contain content blocks.",
             )
-        text_blocks = [block.get("text") for block in blocks if isinstance(block, dict) and block.get("type") == "text"]
+        text_blocks = [
+            block.get("text")
+            for block in blocks
+            if isinstance(block, dict) and block.get("type") == "text"
+        ]
         text_blocks = [value for value in text_blocks if isinstance(value, str)]
         if len(text_blocks) != 1:
             raise LegalReasoningRuntimeError(

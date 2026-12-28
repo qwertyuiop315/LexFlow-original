@@ -12,13 +12,14 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
-
 SECTION_HEADING = re.compile(r"^[一二三四五六七八九十]+、")
 SIGNATURE_LINE = re.compile(r"^(承办律师|律师事务所|出具日期)：")
 FORMAL_ITEM = re.compile(r"^（[一二三四五六七八九十]+）")
 
 
-def _set_run_font(run, *, chinese: str, western: str = "Times New Roman", size: int = 12, bold: bool = False) -> None:
+def _set_run_font(
+    run, *, chinese: str, western: str = "Times New Roman", size: int = 12, bold: bool = False
+) -> None:
     run.font.name = western
     run.font.size = Pt(size)
     run.font.bold = bold

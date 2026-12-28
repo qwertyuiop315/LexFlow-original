@@ -12,11 +12,10 @@ capability module answers a given legal task.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Iterable
 
 from .base import BaseSkill
-from .runtime.policy import SkillUnavailableError
 from .registry import SkillRegistry, get_default_registry
+from .runtime.policy import SkillUnavailableError
 
 
 @dataclass
@@ -81,19 +80,22 @@ class SkillRouter:
                 if db is not None:
                     try:
                         from .. import models
+
                         skill_name, version = key.split("@", 1)
-                        db.add(models.AIExecutionLog(
-                            task_type="skill_router",
-                            provider="skill-runtime",
-                            model="skill-router",
-                            latency_ms=0,
-                            success=False,
-                            error_code="not_registered",
-                            skill_name=skill_name,
-                            skill_version=version,
-                            execution_mode="unavailable",
-                            review_status="unavailable",
-                        ))
+                        db.add(
+                            models.AIExecutionLog(
+                                task_type="skill_router",
+                                provider="skill-runtime",
+                                model="skill-router",
+                                latency_ms=0,
+                                success=False,
+                                error_code="not_registered",
+                                skill_name=skill_name,
+                                skill_version=version,
+                                execution_mode="unavailable",
+                                review_status="unavailable",
+                            )
+                        )
                         db.flush()
                     except Exception:
                         pass

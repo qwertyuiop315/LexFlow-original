@@ -2,7 +2,6 @@ from enum import Enum
 
 from ...schemas import WorkflowStepCode
 
-
 WORKFLOW_STEP_ORDER: tuple[WorkflowStepCode, ...] = (
     "case_input",
     "materials",

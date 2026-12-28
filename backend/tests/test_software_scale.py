@@ -1,5 +1,6 @@
 import io
 import zipfile
+
 import pytest
 
 pytest.importorskip("psutil")
@@ -12,10 +13,10 @@ def test_bounded_input(tmp_path):
     (tmp_path / "large.py").write_bytes(b"x" * 524289)
     for i in range(257):
         (tmp_path / f"{i}.py").write_bytes(b"x = 0")
-    inventory = dict(oversize=0, ignored=0)
+    inventory = {"oversize": 0, "ignored": 0}
     batches = list(scale.batches(tmp_path, inventory, 524288))
     assert [len(b) for b in batches] == [256, 1]
-    assert inventory == dict(oversize=1, ignored=1)
+    assert inventory == {"oversize": 1, "ignored": 1}
     assert scale.archive(batches[0]) == scale.archive(batches[0])
     assert scale.archive(batches[0]) != scale.archive(batches[0], True)
 
@@ -24,29 +25,25 @@ def test_recover_and_resume(monkeypatch):
     def send(url, files):
         with zipfile.ZipFile(io.BytesIO(files["left"][1])) as z:
             if len(z.namelist()) > 1:
-                return dict(status=504, seconds=40)
+                return {"status": 504, "seconds": 40}
             n = len(z.read(z.namelist()[0]).splitlines())
-        return dict(
-            status=200,
-            seconds=1,
-            lines=[n, n + 1],
-            files=[1, 1],
-            similarity=1,
-            skipped=[0, 0],
-            capped=[0, 0],
-        )
+        return {
+            "status": 200,
+            "seconds": 1,
+            "lines": [n, n + 1],
+            "files": [1, 1],
+            "similarity": 1,
+            "skipped": [0, 0],
+            "capped": [0, 0],
+        }
 
     monkeypatch.setattr(scale, "request", send)
     rows = []
     entries = [("a.py", b"return 1", 1), ("b.py", b"return 2", 1)]
     scale.measure("", entries, {}, rows, lambda: None)
-    report = dict(batches=rows, bursts=[[dict(status=200), dict(status=429)]])
+    report = {"batches": rows, "bursts": [[{"status": 200}, {"status": 429}]]}
     scale.summarize(report, 2)
-    assert (
-        report["passed"]
-        and report["verified_lines"] == 2
-        and report["attempted_seconds"] == 42
-    )
+    assert report["passed"] and report["verified_lines"] == 2 and report["attempted_seconds"] == 42
     previous = {tuple(row["archive_sha256"]): row for row in rows}
     resumed = []
     scale.measure("", entries, previous, resumed, lambda: None)

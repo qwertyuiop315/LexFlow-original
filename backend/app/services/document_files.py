@@ -11,7 +11,6 @@ from fastapi import HTTPException, UploadFile
 
 from .storage import safe_filename
 
-
 DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 ALLOWED_FILE_TYPES = {
     ".pdf": "application/pdf",
@@ -101,7 +100,9 @@ def prepare_upload(upload: UploadFile, size_limit: int | None = None) -> Prepare
         while chunk := upload.file.read(1024 * 1024):
             total += len(chunk)
             if total > limit:
-                raise HTTPException(status_code=413, detail=f"文件超过大小限制（最大 {limit} 字节）")
+                raise HTTPException(
+                    status_code=413, detail=f"文件超过大小限制（最大 {limit} 字节）"
+                )
             if len(header) < 4096:
                 header += chunk[: 4096 - len(header)]
             digest.update(chunk)

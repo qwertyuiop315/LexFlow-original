@@ -1,7 +1,8 @@
 """Pin, verify and export a candidate classifier. Does not activate the model."""
+
+import argparse
 import hashlib
 import json
-import argparse
 from pathlib import Path
 
 import requests
@@ -31,7 +32,9 @@ def main():
     for name in names:
         target = dest / name
         if not target.exists():
-            response = requests.get(f"https://huggingface.co/{repo}/resolve/{revision}/{name}", stream=True, timeout=120)
+            response = requests.get(
+                f"https://huggingface.co/{repo}/resolve/{revision}/{name}", stream=True, timeout=120
+            )
             response.raise_for_status()
             temporary = target.with_suffix(target.suffix + ".pending")
             with temporary.open("wb") as stream:
@@ -46,6 +49,7 @@ def main():
     import torch
     from PIL import Image
     from transformers import AutoImageProcessor, AutoModelForImageClassification
+
     from app.services.aigc_preprocessing import prepare_pixels
 
     torch.set_num_threads(2)
@@ -71,24 +75,36 @@ def main():
     exported = dest / "model.onnx"
     if not exported.exists():
         torch.onnx.export(
-            ExportModel(model).eval(), inputs, str(exported), input_names=["pixel_values"],
-            output_names=["logits"], opset_version=17, dynamo=False,
+            ExportModel(model).eval(),
+            inputs,
+            str(exported),
+            input_names=["pixel_values"],
+            output_names=["logits"],
+            opset_version=17,
+            dynamo=False,
         )
     options = ort.SessionOptions()
     options.intra_op_num_threads = 2
     options.inter_op_num_threads = 1
-    session = ort.InferenceSession(str(exported), sess_options=options, providers=["CPUExecutionProvider"])
+    session = ort.InferenceSession(
+        str(exported), sess_options=options, providers=["CPUExecutionProvider"]
+    )
     with torch.inference_mode():
         native = model(pixel_values=inputs).logits.numpy()
     converted = session.run(None, {"pixel_values": manual})[0]
     np.testing.assert_allclose(native, converted, atol=3e-4, rtol=3e-4)
     report = {
-        "source": repo, "revision": revision, "license": license_name,
-        "upstream_sha256": weight_sha, "onnx_sha256": hashlib.sha256(exported.read_bytes()).hexdigest(),
-        "onnx_bytes": exported.stat().st_size, "max_logit_error": float(np.abs(native - converted).max()),
+        "source": repo,
+        "revision": revision,
+        "license": license_name,
+        "upstream_sha256": weight_sha,
+        "onnx_sha256": hashlib.sha256(exported.read_bytes()).hexdigest(),
+        "onnx_bytes": exported.stat().st_size,
+        "max_logit_error": float(np.abs(native - converted).max()),
         "preprocessing_max_error": float(np.abs(inputs.numpy() - manual).max()),
         "export": {"torch": torch.__version__, "opset": 17, "precision": "float32"},
-        "local_post_training": False, "score_calibrated": False,
+        "local_post_training": False,
+        "score_calibrated": False,
     }
     (dest / "export.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2), flush=True)

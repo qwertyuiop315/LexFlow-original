@@ -9,7 +9,12 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app import main, models, schemas
+from app import models, schemas
+from app.api import analyses as analyses_api
+from app.api import redactions as redactions_api
+from app.services.analyses import generation as analysis_generation
+from app.services.redaction_records import create_redaction_record
+from app.services.reports.generation import generate_legal_report
 from app.services.versioning import (
     compute_report_digest,
     publish_analysis_version,
@@ -62,25 +67,29 @@ def add_case(db: Session, *, analysis_version: int = 1) -> models.Case:
     )
     db.add(document)
     db.flush()
-    db.add(models.RedactionRecord(
-        case_id=case.id,
-        document_id=document.id,
-        source_checksum=hashlib.sha256(case.raw_facts.encode("utf-8")).hexdigest(),
-        status="confirmed",
-        redacted_text=case.raw_facts,
-        analysis_mode="redacted",
-        source_material_version=case.material_version,
-    ))
+    db.add(
+        models.RedactionRecord(
+            case_id=case.id,
+            document_id=document.id,
+            source_checksum=hashlib.sha256(case.raw_facts.encode("utf-8")).hexdigest(),
+            status="confirmed",
+            redacted_text=case.raw_facts,
+            analysis_mode="redacted",
+            source_material_version=case.material_version,
+        )
+    )
     db.commit()
     db.refresh(case)
-    db.add(models.CaseFact(
-        case_id=case.id,
-        ai_fact="已发布事实",
-        human_fact="已发布事实",
-        status="已确认",
-        material_version=case.material_version,
-        fact_version=case.fact_version,
-    ))
+    db.add(
+        models.CaseFact(
+            case_id=case.id,
+            ai_fact="已发布事实",
+            human_fact="已发布事实",
+            status="已确认",
+            material_version=case.material_version,
+            fact_version=case.fact_version,
+        )
+    )
     issue = models.CaseIssue(
         case_id=case.id,
         title="已发布争点",
@@ -128,11 +137,7 @@ def add_analysis(
         material_version=case.material_version,
         fact_version=case.fact_version,
         issue_version=case.issue_version,
-        analysis_version=(
-            case.analysis_version
-            if analysis_version is None
-            else analysis_version
-        ),
+        analysis_version=(case.analysis_version if analysis_version is None else analysis_version),
     )
     db.add(output)
     db.flush()
@@ -155,16 +160,16 @@ def confirm_redacted_input(db: Session, case: models.Case) -> models.Document:
     )
     db.add(document)
     db.flush()
-    record = main.create_redaction_record(db, case, document)
+    record = create_redaction_record(db, case, document)
     for item in record.items:
         item.review_status = "已接受"
     db.commit()
-    main.confirm_redaction(record.id, schemas.RedactionConfirm(), db)
+    redactions_api.confirm_redaction(record.id, schemas.RedactionConfirm(), db)
     return document
 
 
 def generate_report(db: Session, case: models.Case) -> models.AIOutput:
-    report = main.generate_legal_report(db, case)
+    report = generate_legal_report(db, case)
     db.commit()
     db.refresh(report)
     return report
@@ -178,7 +183,7 @@ def publish_report(
     operation_id: str = "publish-report-001",
 ):
     if report.review_status not in {"已接受", "已修改"}:
-        main.review_ai_output(
+        analyses_api.review_ai_output(
             report.id,
             schemas.AIReview(action="接受", reason="律师确认正式报告"),
             db,
@@ -198,13 +203,18 @@ def test_unpublished_analysis_cannot_generate_formal_report(db: Session) -> None
     add_analysis(db, case, analysis_version=0)
 
     with pytest.raises(HTTPException) as exc_info:
-        main.generate_legal_report(db, case)
+        generate_legal_report(db, case)
 
     assert exc_info.value.status_code == 409
-    assert db.query(models.AIOutput).filter_by(
-        case_id=case.id,
-        output_type="legal_report",
-    ).count() == 0
+    assert (
+        db.query(models.AIOutput)
+        .filter_by(
+            case_id=case.id,
+            output_type="legal_report",
+        )
+        .count()
+        == 0
+    )
 
 
 def test_generated_legal_analysis_records_current_material_lineage(
@@ -239,9 +249,9 @@ def test_generated_legal_analysis_records_current_material_lineage(
             "confidence": "中",
         }
 
-    monkeypatch.setattr(main, "legal_analysis", fake_legal_analysis)
+    monkeypatch.setattr(analysis_generation, "legal_analysis", fake_legal_analysis)
 
-    main.run_ai_legal_analysis(db, case, unit)
+    analysis_generation.run_ai_legal_analysis(db, case, unit)
     output = db.get(models.AIOutput, unit.ai_output_id)
 
     assert output is not None
@@ -304,18 +314,24 @@ def test_report_digest_is_stable_and_tracks_lineage() -> None:
 
     assert first == repeated
     assert len(first) == 64
-    assert compute_report_digest(
-        "修改后的报告正文",
-        analysis_version=2,
-        analysis_digest="a" * 64,
-        analysis_ids=[1, 3],
-    ) != first
-    assert compute_report_digest(
-        "报告正文",
-        analysis_version=3,
-        analysis_digest="a" * 64,
-        analysis_ids=[1, 3],
-    ) != first
+    assert (
+        compute_report_digest(
+            "修改后的报告正文",
+            analysis_version=2,
+            analysis_digest="a" * 64,
+            analysis_ids=[1, 3],
+        )
+        != first
+    )
+    assert (
+        compute_report_digest(
+            "报告正文",
+            analysis_version=3,
+            analysis_digest="a" * 64,
+            analysis_ids=[1, 3],
+        )
+        != first
+    )
 
 
 def test_report_publish_is_idempotent_and_records_event(db: Session) -> None:
@@ -335,10 +351,14 @@ def test_report_publish_is_idempotent_and_records_event(db: Session) -> None:
     assert case.report_version == 1
     assert case.report_digest == first.report_digest
     assert report.report_version == 1
-    event = db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="REPORT_VERSION_PUBLISHED",
-    ).one()
+    event = (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="REPORT_VERSION_PUBLISHED",
+        )
+        .one()
+    )
     payload = json.loads(event.payload_json)
     assert payload["report_id"] == report.id
     assert payload["report_digest"] == first.report_digest
@@ -360,10 +380,15 @@ def test_report_publish_rolls_back_version_digest_output_and_event(db: Session) 
     assert case.report_version == 0
     assert case.report_digest is None
     assert report.report_version == 0
-    assert db.query(models.WorkflowEvent).filter_by(
-        case_id=case.id,
-        event_type="REPORT_VERSION_PUBLISHED",
-    ).count() == 0
+    assert (
+        db.query(models.WorkflowEvent)
+        .filter_by(
+            case_id=case.id,
+            event_type="REPORT_VERSION_PUBLISHED",
+        )
+        .count()
+        == 0
+    )
 
 
 def test_same_analysis_version_published_report_remains_current(db: Session) -> None:

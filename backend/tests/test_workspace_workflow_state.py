@@ -2,17 +2,23 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import inspect
 import json
 import logging
-from pathlib import Path
+import textwrap
+from collections.abc import Callable
 
 import pytest
+from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import main, models, schemas
+from app.api import cases as cases_api
+from app.api import work_units as work_units_api
+from app.database import get_db
 from app.services.versioning import compute_analysis_digest, compute_report_digest
 from app.services.workflow import (
     compare_and_log_workflow_states,
@@ -20,7 +26,6 @@ from app.services.workflow import (
     compute_workflow_state,
 )
 from tests.legal_research_helpers import add_published_research, bind_analysis_to_current_research
-
 
 LEGACY_FIELDS = {
     "facts_confirmed",
@@ -72,16 +77,18 @@ def add_case(db: Session) -> models.Case:
     )
     db.add(document)
     db.flush()
-    db.add(models.RedactionRecord(
-        case_id=case.id,
-        document_id=document.id,
-        source_checksum=hashlib.sha256(case.raw_facts.encode("utf-8")).hexdigest(),
-        version=1,
-        status="confirmed",
-        redacted_text=case.raw_facts,
-        analysis_mode="redacted",
-        source_material_version=case.material_version,
-    ))
+    db.add(
+        models.RedactionRecord(
+            case_id=case.id,
+            document_id=document.id,
+            source_checksum=hashlib.sha256(case.raw_facts.encode("utf-8")).hexdigest(),
+            version=1,
+            status="confirmed",
+            redacted_text=case.raw_facts,
+            analysis_mode="redacted",
+            source_material_version=case.material_version,
+        )
+    )
     db.commit()
     db.refresh(case)
     return case
@@ -181,11 +188,13 @@ def add_complete_workflow(
             issue_version=case.issue_version,
             analysis_version=case.analysis_version,
             report_version=1,
-            input_snapshot_json=json.dumps({
-                "analysis_ids": [analysis.id],
-                "analysis_version": case.analysis_version,
-                "analysis_digest": analysis_digest,
-            }),
+            input_snapshot_json=json.dumps(
+                {
+                    "analysis_ids": [analysis.id],
+                    "analysis_version": case.analysis_version,
+                    "analysis_digest": analysis_digest,
+                }
+            ),
         )
         db.add(report)
         case.report_version = 1
@@ -214,7 +223,7 @@ def test_workspace_returns_workflow_state(db: Session) -> None:
     def override_db():
         yield db
 
-    main.app.dependency_overrides[main.get_db] = override_db
+    main.app.dependency_overrides[get_db] = override_db
     try:
         response = TestClient(main.app).get(f"/cases/{case.id}/workspace")
     finally:
@@ -236,7 +245,11 @@ def test_workspace_returns_workflow_state(db: Session) -> None:
         "stale": 0,
     }
     schemas.WorkspaceSchema.model_validate(response.json())
-    route = next(route for route in main.app.routes if getattr(route, "path", None) == "/cases/{case_id}/workspace")
+    route = next(
+        route
+        for route in main.app.routes
+        if getattr(route, "path", None) == "/cases/{case_id}/workspace"
+    )
     assert route.response_model is schemas.WorkspaceSchema
 
 
@@ -264,7 +277,7 @@ def test_workspace_get_does_not_write_database(
     monkeypatch.setattr(db, "flush", forbidden_write)
     monkeypatch.setattr(db, "commit", forbidden_write)
 
-    response = main.get_workspace(case.id, db)
+    response = cases_api.get_workspace(case.id, db)
 
     assert response.workflow_state.report_current is True
     assert (case.status, case.stage) == original_case
@@ -278,9 +291,9 @@ def test_workspace_preserves_legacy_fields(db: Session) -> None:
     case = add_case(db)
     add_complete_workflow(db, case)
 
-    state = main.get_workspace(case.id, db).workflow_state
+    state = cases_api.get_workspace(case.id, db).workflow_state
 
-    assert LEGACY_FIELDS <= state.model_dump().keys()
+    assert state.model_dump().keys() >= LEGACY_FIELDS
     assert state.facts_confirmed is True
     assert state.issues_confirmed is True
     assert state.analysis_count == 1
@@ -318,7 +331,7 @@ def test_workspace_returns_stale_analysis_and_logs_difference(
     )
 
     with caplog.at_level(logging.WARNING, logger="app.services.workflow.legacy"):
-        state = main.get_workspace(case.id, db).workflow_state
+        state = cases_api.get_workspace(case.id, db).workflow_state
 
     stale = next(item for item in state.stale_outputs if item.entity_type == "analysis")
     assert state.current_step == "legal_analysis"
@@ -328,38 +341,57 @@ def test_workspace_returns_stale_analysis_and_logs_difference(
     assert "workflow_state_comparison_mismatch" in caplog.text
 
 
-def test_get_route_write_audit_has_no_known_write_routes() -> None:
-    tree = ast.parse(Path(main.__file__).read_text(encoding="utf-8"))
-    findings: dict[str, set[str]] = {}
-    for function in tree.body:
-        if not isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            continue
-        is_get = any(
-            isinstance(decorator, ast.Call)
-            and isinstance(decorator.func, ast.Attribute)
-            and decorator.func.attr == "get"
-            for decorator in function.decorator_list
-        )
-        if not is_get:
-            continue
-        operations: set[str] = set()
-        for node in ast.walk(function):
-            if isinstance(node, ast.Call):
-                if isinstance(node.func, ast.Name) and node.func.id in {
-                    "ensure_case_workflow",
-                    "reconcile_ai_case_workflow",
-                }:
-                    operations.add(node.func.id)
-                if isinstance(node.func, ast.Attribute) and node.func.attr in {"commit", "flush"}:
-                    operations.add(node.func.attr)
-            if isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
-                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-                for target in targets:
-                    if isinstance(target, ast.Attribute) and target.attr in {"status", "stage"}:
-                        operations.add(f"assign:{target.attr}")
-        if operations:
-            findings[function.name] = operations
+def function_tree(function: Callable) -> ast.AST:
+    return ast.parse(textwrap.dedent(inspect.getsource(function))).body[0]
 
+
+def directly_called_functions(function: Callable) -> list[Callable]:
+    """列出函数体里直接调用的本项目函数，包括写成「模块.函数」的调用。"""
+    called = []
+    for node in ast.walk(function_tree(function)):
+        if not isinstance(node, ast.Call):
+            continue
+        target = None
+        if isinstance(node.func, ast.Name):
+            target = function.__globals__.get(node.func.id)
+        elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):
+            owner = function.__globals__.get(node.func.value.id)
+            target = getattr(owner, node.func.attr, None)
+        if inspect.isfunction(target) and target.__module__.startswith("app."):
+            called.append(target)
+    return called
+
+
+def write_operations(function: Callable) -> set[str]:
+    operations: set[str] = set()
+    for node in ast.walk(function_tree(function)):
+        if isinstance(node, ast.Call):
+            # 「函数()」和「模块.函数()」两种写法都要认出来。
+            name = getattr(node.func, "id", None) or getattr(node.func, "attr", None)
+            if name in {"ensure_case_workflow", "reconcile_ai_case_workflow", "commit", "flush"}:
+                operations.add(name)
+        if isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            for target in targets:
+                if isinstance(target, ast.Attribute) and target.attr in {"status", "stage"}:
+                    operations.add(f"assign:{target.attr}")
+    return operations
+
+
+def test_get_route_write_audit_has_no_known_write_routes() -> None:
+    # 路由只做转发，读写都在服务函数里，所以连同它直接调用的函数一起检查。
+    audited: set[str] = set()
+    findings: dict[str, set[str]] = {}
+    for route in main.app.routes:
+        if not isinstance(route, APIRoute) or "GET" not in route.methods:
+            continue
+        for function in [route.endpoint, *directly_called_functions(route.endpoint)]:
+            audited.add(f"{function.__module__}.{function.__name__}")
+            operations = write_operations(function)
+            if operations:
+                findings[f"{route.name} -> {function.__name__}"] = operations
+
+    assert "app.services.cases.workspace.build_workspace" in audited
     assert findings == {}
 
 
@@ -388,7 +420,7 @@ def test_work_units_get_only_returns_existing_units(
     monkeypatch.setattr(db, "flush", forbidden_write)
     monkeypatch.setattr(db, "commit", forbidden_write)
 
-    response = main.list_work_units(case_id, db)
+    response = work_units_api.list_work_units(case_id, db)
 
     assert [item["id"] for item in response] == unit_ids
     assert [unit.status for unit in units] == original_statuses

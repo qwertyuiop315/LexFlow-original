@@ -83,9 +83,12 @@ class CaseComparisonSkillV1(BaseSkill[CaseComparisonContext, CaseComparisonResul
                 output_model=output_model,
             )
             result = self._from_llm_output(raw)
-            result.execution_metadata = (raw.get("_llm", {}) if isinstance(raw, dict) else {})
+            result.execution_metadata = raw.get("_llm", {}) if isinstance(raw, dict) else {}
             if not result.execution_metadata:
-                result.execution_metadata = {"execution_mode": "deterministic", "review_status": "pending_review"}
+                result.execution_metadata = {
+                    "execution_mode": "deterministic",
+                    "review_status": "pending_review",
+                }
             return result
         except Exception:
             result = _fallback_comparison(context)
@@ -97,15 +100,17 @@ class CaseComparisonSkillV1(BaseSkill[CaseComparisonContext, CaseComparisonResul
             return result
 
     def _build_prompt(self, context: CaseComparisonContext) -> str:
-        return "\n".join([
-            f"案件ID: {context.case_id}",
-            "本案事实:",
-            *[f"- {f}" for f in context.current_facts],
-            "本案争点:",
-            *[f"- {i}" for i in context.current_issues],
-            "候选类案:",
-            *[f"- [{idx+1}] {c}" for idx, c in enumerate(context.candidates)],
-        ])
+        return "\n".join(
+            [
+                f"案件ID: {context.case_id}",
+                "本案事实:",
+                *[f"- {f}" for f in context.current_facts],
+                "本案争点:",
+                *[f"- {i}" for i in context.current_issues],
+                "候选类案:",
+                *[f"- [{idx + 1}] {c}" for idx, c in enumerate(context.candidates)],
+            ]
+        )
 
     def validate_output(self, result: CaseComparisonResult) -> None:
         for item in result.items:
@@ -116,17 +121,23 @@ class CaseComparisonSkillV1(BaseSkill[CaseComparisonContext, CaseComparisonResul
                 pass
 
     def _from_llm_output(self, raw: Any) -> CaseComparisonResult:
-        items_data = getattr(raw, "items", None) or (raw if isinstance(raw, dict) else {}).get("items", []) or []
+        items_data = (
+            getattr(raw, "items", None)
+            or (raw if isinstance(raw, dict) else {}).get("items", [])
+            or []
+        )
         items = []
         for item in items_data or []:
-            items.append(ComparisonItem(
-                candidate_ref=item.get("candidate_ref", ""),
-                similarity_factors=item.get("similarity_factors", []) or [],
-                difference_factors=item.get("difference_factors", []) or [],
-                deciding_factors=item.get("deciding_factors", []) or [],
-                applicability=item.get("applicability", "中"),
-                risk_notes=item.get("risk_notes", ""),
-            ))
+            items.append(
+                ComparisonItem(
+                    candidate_ref=item.get("candidate_ref", ""),
+                    similarity_factors=item.get("similarity_factors", []) or [],
+                    difference_factors=item.get("difference_factors", []) or [],
+                    deciding_factors=item.get("deciding_factors", []) or [],
+                    applicability=item.get("applicability", "中"),
+                    risk_notes=item.get("risk_notes", ""),
+                )
+            )
         return CaseComparisonResult(items=items, methodology_note="类案因素对比分析")
 
 
@@ -175,14 +186,18 @@ def _comparison_schema() -> dict:
 
 def _fallback_comparison(context: CaseComparisonContext) -> CaseComparisonResult:
     items = []
-    for idx, candidate in enumerate(context.candidates):
+    for idx, _candidate in enumerate(context.candidates):
         # Risk-minimal: label as a factor comparison with low assumption.
-        items.append(ComparisonItem(
-            candidate_ref=f"候选类案 {idx+1}",
-            similarity_factors=["（待 LLM 分析）"],
-            difference_factors=["（待 LLM 分析）"],
-            deciding_factors=["（待 LLM 分析）"],
-            applicability="中",
-            risk_notes="LLM 不可用，未进行深度对比；建议在配置真实大模型后重新分析。",
-        ))
-    return CaseComparisonResult(items=items, methodology_note="本地启发式类案因素对比（LLM 不可用）")
+        items.append(
+            ComparisonItem(
+                candidate_ref=f"候选类案 {idx + 1}",
+                similarity_factors=["（待 LLM 分析）"],
+                difference_factors=["（待 LLM 分析）"],
+                deciding_factors=["（待 LLM 分析）"],
+                applicability="中",
+                risk_notes="LLM 不可用，未进行深度对比；建议在配置真实大模型后重新分析。",
+            )
+        )
+    return CaseComparisonResult(
+        items=items, methodology_note="本地启发式类案因素对比（LLM 不可用）"
+    )

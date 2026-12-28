@@ -18,7 +18,7 @@ import { GROUPED_NAV, NAVIGATION, PRIMARY_NAV, REGION_NAV, RESEARCH_ENTRIES, SET
 import { isWorkspaceHome, workspaceModeHome } from "@/lib/workspace-mode";
 
 const AREAS: [string, string][] = [
-  ["/cases", "cases"], ["/redaction", "research"], ["/content-matters", "matters"], ["/legal-docs", "documents"], ["/counsel", "documents"], ["/ai-case-map", "map"],
+  ["/cases", "cases"], ["/handoff", "cases"], ["/redaction", "research"], ["/content-matters", "matters"], ["/legal-docs", "documents"], ["/counsel", "documents"], ["/ai-case-map", "map"],
   ...GROUPED_NAV[0].items.map((item): [string, string] => [item.href, "evidence"]),
   ["/research", "research"], ["/knowledge", "research"], ["/memory", "research"], ["/benchmark", "research"],
 ];

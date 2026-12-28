@@ -1,0 +1,1551 @@
+{
+  "id": "goods",
+  "title": "名人或专家推荐，我想买或买了",
+  "subject": "名人推荐的商品",
+  "summary": "视频里有名人、医生、专家在推荐，想知道能不能信，买了以后怎么退、怎么赔",
+  "counterparty": "商家",
+  "signals": {
+    "keywords": [
+      {
+        "text": "代言",
+        "weight": 2
+      },
+      {
+        "text": "推荐",
+        "weight": 1
+      },
+      {
+        "text": "专家",
+        "weight": 2
+      },
+      {
+        "text": "医生",
+        "weight": 1
+      },
+      {
+        "text": "院士",
+        "weight": 3
+      },
+      {
+        "text": "神效",
+        "weight": 3
+      },
+      {
+        "text": "根治",
+        "weight": 3
+      },
+      {
+        "text": "祖传",
+        "weight": 2
+      },
+      {
+        "text": "保健品",
+        "weight": 3
+      },
+      {
+        "text": "降血压",
+        "weight": 3
+      },
+      {
+        "text": "降血糖",
+        "weight": 3
+      },
+      {
+        "text": "抢购",
+        "weight": 2
+      },
+      {
+        "text": "仅剩",
+        "weight": 2
+      },
+      {
+        "text": "限时",
+        "weight": 1
+      },
+      {
+        "text": "下单",
+        "weight": 2
+      },
+      {
+        "text": "直播间",
+        "weight": 2
+      },
+      {
+        "text": "老师带你",
+        "weight": 2
+      },
+      {
+        "text": "包赚",
+        "weight": 2
+      }
+    ],
+    "media": {
+      "video": 1
+    },
+    "ploys": {
+      "endorsement": 4,
+      "profit": 2,
+      "hurry": 1,
+      "lead-away": 1
+    }
+  },
+  "nature": [
+    {
+      "title": "用 AI 冒充名人卖货，可以要求加倍赔",
+      "text": "商家用 AI 假冒名人推荐，让你信了才买，构成欺诈的，除了退钱，还可以要求按付的钱加赔三倍，不足 500 元按 500 元算。前提是构成欺诈，质量一般、发货慢不算。",
+      "laws": [
+        "aiopinion-10",
+        "consumer-55",
+        "livestream-34"
+      ]
+    },
+    {
+      "title": "就算真是名人，说得不实也不行",
+      "text": "商品的功能、成分、效果和宣传不一样，又影响你要不要买的，就是虚假广告。没有得到本人书面同意就用名人形象的，也违反规定。所以别只盯着视频真假，还要看卖点真不真。",
+      "laws": [
+        "ad-28",
+        "ad-33",
+        "consumer-20"
+      ]
+    },
+    {
+      "title": "普通食品、保健品不能说治病",
+      "text": "普通商品的广告不能说能治病。保健食品不能说能防病治病，也不能请代言人推荐。听到「根治」「停药」「专家推荐」，基本可以先不买。",
+      "laws": [
+        "ad-17",
+        "ad-18"
+      ],
+      "when": {
+        "answer": {
+          "question": "kind",
+          "is": "food"
+        }
+      }
+    },
+    {
+      "title": "食品不安全，才有退一赔十",
+      "text": "买来自己吃的食品不符合食品安全标准，可以要求十倍赔偿。只是广告吹牛、没有吃出问题，不等于不符合标准。商家构成欺诈的，仍然可以要三倍。",
+      "laws": [
+        "foodpunish-1",
+        "foodpunish-9"
+      ],
+      "when": {
+        "answer": {
+          "question": "kind",
+          "is": "food"
+        }
+      }
+    },
+    {
+      "title": "直播间也可能要负责",
+      "text": "直播间没有说清自己不是卖家、真正的卖家是谁的，可以要求它按卖家来负责。知道商家在坑人还帮着推广的，要一起负责。平台拿不出商家真实信息的，也可以找平台。",
+      "laws": [
+        "online-12",
+        "online-14",
+        "online-17",
+        "consumer-44"
+      ],
+      "when": {
+        "answer": {
+          "question": "bought",
+          "is": "yes"
+        }
+      }
+    }
+  ],
+  "roles": [
+    {
+      "verdicts": [
+        "declared"
+      ],
+      "title": "写明是 AI，说明不是本人在推荐",
+      "text": "这能说明视频里的人是合成的。商家可能会说「我们标了 AI」，标了也不能编功效、冒充别人推荐。要追责，还要证明两件事：它让你误会了，商品和宣传不一样。",
+      "laws": [
+        "livestream-34",
+        "livestream-37",
+        "ad-33"
+      ]
+    },
+    {
+      "verdicts": [
+        "clues"
+      ],
+      "title": "有疑点，先去本人账号核实",
+      "text": "疑点只够让你先别买。真正有用的是去名人、专家的官方账号，看有没有推荐过，或者有没有发过声明。查到本人否认的，截下来，比鉴别结果更有力。",
+      "laws": [
+        "aiopinion-10"
+      ]
+    },
+    {
+      "verdicts": [
+        "captured"
+      ],
+      "title": "可能是真视频被剪来用",
+      "text": "带拍摄凭证的，可能是真的讲话或采访被剪过来配上商品。真人出镜，不等于本人在推荐。去找原视频，看本来在说什么，再看有没有本人的授权。",
+      "laws": [
+        "ad-33"
+      ]
+    },
+    {
+      "verdicts": [
+        "nothing"
+      ],
+      "title": "没看出痕迹，不等于能放心买",
+      "text": "平台上的视频都被压过，没看出 AI 痕迹，不等于是真的推荐。该看的是商品本身：是谁生产的，宣传的功效有没有依据，能不能退。功效说得太神的，先别付钱。",
+      "laws": [
+        "ad-28"
+      ]
+    },
+    {
+      "verdicts": [
+        "unclear"
+      ],
+      "title": "看不出来，就看商品和商家",
+      "text": "判断不了不耽误你做决定。查商家的营业执照，看商品包装上写的是食品、保健食品还是药品，再问一句能不能七天退货。这几样说不清的，就不要买。",
+      "laws": [
+        "consumer-20",
+        "consumer-25"
+      ]
+    }
+  ],
+  "cases": [
+    "celebrity-voice-ad",
+    "therapy-false-claims",
+    "livestream-promise"
+  ],
+  "facts": [
+    {
+      "id": "endorser",
+      "label": "宣传里是谁在推荐",
+      "kind": "text",
+      "holds": "person",
+      "why": "要去本人那里核实，举报时也要写"
+    },
+    {
+      "id": "claims",
+      "label": "宣传说了什么",
+      "kind": "text",
+      "why": "要拿它和实际的商品比",
+      "hint": "照原话写，比如「三天见效」「某专家研发」"
+    },
+    {
+      "id": "link",
+      "label": "宣传内容的链接",
+      "kind": "link",
+      "why": "平台和市场监管部门按链接去查"
+    },
+    {
+      "id": "shop",
+      "label": "店铺或直播间名称",
+      "kind": "text",
+      "why": "投诉要写清是哪一家",
+      "hint": "订单详情和营业执照上有",
+      "other": true
+    },
+    {
+      "id": "goods_name",
+      "label": "买了什么",
+      "kind": "text",
+      "why": "投诉和退货都要写"
+    },
+    {
+      "id": "order_no",
+      "label": "订单号",
+      "kind": "text",
+      "why": "平台和商家靠它找到这一单"
+    },
+    {
+      "id": "price",
+      "label": "付了多少钱",
+      "kind": "money",
+      "why": "退款和加倍赔偿都按它算"
+    },
+    {
+      "id": "received_on",
+      "label": "哪天收到货",
+      "kind": "date",
+      "why": "七天无理由退货，从收到货算起"
+    },
+    {
+      "id": "found_on",
+      "label": "哪天发现上当",
+      "kind": "date",
+      "why": "要求撤销买卖、要求赔偿，都从知道那天算起"
+    }
+  ],
+  "questions": [
+    {
+      "id": "bought",
+      "text": "你已经付钱了吗？",
+      "options": [
+        {
+          "id": "no",
+          "label": "还没有"
+        },
+        {
+          "id": "yes",
+          "label": "已经付了"
+        }
+      ],
+      "why": "没付钱先别付，核实完再说；付了钱，就要赶在能退的时间里办",
+      "first": true
+    },
+    {
+      "id": "kind",
+      "text": "买的是哪一类？",
+      "options": [
+        {
+          "id": "food",
+          "label": "食品或者保健食品"
+        },
+        {
+          "id": "medical",
+          "label": "药品或者医疗器械"
+        },
+        {
+          "id": "course",
+          "label": "课程、理财或者会员"
+        },
+        {
+          "id": "other",
+          "label": "其他商品"
+        }
+      ],
+      "why": "食品有单独的赔偿规定；理财类的先当成骗局来防"
+    },
+    {
+      "id": "harm",
+      "text": "用了以后身体有不舒服吗？",
+      "options": [
+        {
+          "id": "no",
+          "label": "没有"
+        },
+        {
+          "id": "yes",
+          "label": "有，不舒服"
+        }
+      ],
+      "why": "有不舒服要先停用、看医生，病历也是最重要的材料"
+    },
+    {
+      "id": "seller",
+      "text": "还联系得上商家吗？",
+      "options": [
+        {
+          "id": "yes",
+          "label": "联系得上"
+        },
+        {
+          "id": "no",
+          "label": "拉黑了、关店了"
+        }
+      ],
+      "why": "联系不上的，直接找平台和主管部门，可能还要报警"
+    }
+  ],
+  "elements": [
+    {
+      "id": "ad",
+      "title": "商家是怎么宣传的",
+      "why": "宣传内容是认定虚假宣传、欺诈的根本",
+      "weight": 3,
+      "laws": [
+        "consumer-20",
+        "ad-28"
+      ],
+      "evidence": [
+        {
+          "id": "video",
+          "title": "宣传视频或直播录屏",
+          "how": "录到店铺名、名人画面、说的话和下单按钮",
+          "strength": "strong",
+          "kinds": [
+            "video",
+            "screenshot",
+            "audio"
+          ],
+          "hints": [
+            "推荐",
+            "专家",
+            "功效",
+            "直播间"
+          ],
+          "perishable": "直播结束、视频删掉就找不到了"
+        },
+        {
+          "id": "page",
+          "title": "商品页面",
+          "how": "把标题、功效说明、价格和承诺整页截下来",
+          "strength": "strong",
+          "kinds": [
+            "screenshot"
+          ],
+          "hints": [
+            "详情",
+            "功效",
+            "假一赔",
+            "正品"
+          ],
+          "perishable": "商家可以随时改页面"
+        }
+      ]
+    },
+    {
+      "id": "untrue",
+      "title": "宣传和实际不一样",
+      "why": "只有证明不实、误导了你，才能说欺诈",
+      "weight": 3,
+      "laws": [
+        "consumer-55",
+        "ad-28"
+      ],
+      "evidence": [
+        {
+          "id": "denial",
+          "title": "本人或官方否认推荐",
+          "how": "去官方账号截声明，或者截下官方的回复",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "file",
+            "note"
+          ],
+          "hints": [
+            "声明",
+            "从未",
+            "冒用",
+            "未授权"
+          ]
+        },
+        {
+          "id": "package",
+          "title": "商品包装和说明书",
+          "how": "拍下名称、成分、生产厂家、批准文号",
+          "strength": "strong",
+          "kinds": [
+            "photo"
+          ],
+          "hints": [
+            "配料",
+            "生产",
+            "批准文号",
+            "食品"
+          ]
+        },
+        {
+          "id": "test",
+          "title": "检测报告",
+          "how": "找有资质的机构做，先问费用再决定",
+          "strength": "strong",
+          "kinds": [
+            "file",
+            "photo"
+          ],
+          "hints": [
+            "检测",
+            "检验报告",
+            "不合格"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "purchase",
+      "title": "你买了、付了多少",
+      "why": "退款和赔偿都按实际付的钱算",
+      "weight": 3,
+      "laws": [
+        "consumer-55"
+      ],
+      "evidence": [
+        {
+          "id": "order",
+          "title": "订单和付款记录",
+          "how": "订单详情和支付记录都要，看得见订单号、金额和时间",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "file"
+          ],
+          "hints": [
+            "订单",
+            "实付",
+            "交易成功",
+            "支付"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "synthetic",
+      "title": "推荐视频是合成的",
+      "why": "能说明不是本人在推荐。证明了宣传不实，没有它也能要求赔偿",
+      "weight": 1,
+      "laws": [
+        "aiopinion-10"
+      ],
+      "evidence": [
+        {
+          "id": "finding",
+          "title": "鉴别结果",
+          "how": "把宣传视频下载下来送检，录屏查不准",
+          "strength": "strong",
+          "kinds": [
+            "finding"
+          ],
+          "hints": []
+        }
+      ]
+    },
+    {
+      "id": "seller",
+      "title": "真正的卖家是谁",
+      "why": "要写清找谁赔。商家不明的，可以要求平台提供",
+      "weight": 2,
+      "laws": [
+        "consumer-44",
+        "consumerreg-14"
+      ],
+      "evidence": [
+        {
+          "id": "license",
+          "title": "店铺的营业执照",
+          "how": "在店铺主页点「资质」或者「证照信息」截图",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "photo"
+          ],
+          "hints": [
+            "营业执照",
+            "统一社会信用代码",
+            "经营者"
+          ],
+          "perishable": "关店以后就看不到了"
+        }
+      ]
+    },
+    {
+      "id": "asked",
+      "title": "你找商家或平台要求过",
+      "why": "说明你及时提出来了，投诉时也要用",
+      "weight": 2,
+      "laws": [
+        "consumer-24"
+      ],
+      "evidence": [
+        {
+          "id": "chat",
+          "title": "和客服的聊天、售后单",
+          "how": "从头截到尾，带上日期和售后单号",
+          "strength": "strong",
+          "kinds": [
+            "screenshot",
+            "file"
+          ],
+          "hints": [
+            "售后",
+            "退款",
+            "客服",
+            "申请"
+          ]
+        }
+      ]
+    }
+  ],
+  "positions": [
+    {
+      "id": "refund",
+      "title": "退货退款",
+      "requires": [
+        "purchase"
+      ],
+      "laws": [
+        "consumer-24",
+        "consumer-25",
+        "civil-148",
+        "civil-157"
+      ]
+    },
+    {
+      "id": "triple",
+      "title": "按付款金额的三倍增加赔偿，不足 500 元的按 500 元",
+      "requires": [
+        "purchase",
+        "ad",
+        "untrue"
+      ],
+      "laws": [
+        "consumer-55",
+        "aiopinion-10"
+      ],
+      "note": "要证明商家有欺诈。只有鉴别结果不够，要加上宣传内容和实际不符的材料。"
+    },
+    {
+      "id": "ten",
+      "title": "食品不符合安全标准，按付款金额的十倍赔偿",
+      "requires": [],
+      "laws": [
+        "foodpunish-1",
+        "foodpunish-9"
+      ],
+      "note": "要有检测报告这类材料，证明食品确实不符合安全标准。和三倍赔偿只能选一样来要。"
+    },
+    {
+      "id": "promise",
+      "title": "按宣传里承诺的标准赔偿",
+      "requires": [],
+      "laws": [
+        "online-10"
+      ],
+      "note": "商家说过「假一赔十」这类话，承诺比法律规定高的，可以照承诺要。要有录屏或者截图。"
+    },
+    {
+      "id": "identity",
+      "title": "提供商家或者直播间的真实名称、地址和联系方式",
+      "requires": [],
+      "laws": [
+        "consumer-44",
+        "consumerreg-14",
+        "online-14"
+      ],
+      "note": "写给平台的。商家联系不上时再加这一条。"
+    }
+  ],
+  "options": [
+    {
+      "id": "pause",
+      "title": "先别付钱，等两天",
+      "stage": 0,
+      "action": "hold",
+      "cost": "不花钱",
+      "effort": "一分钟",
+      "wait_days": 0,
+      "laws": [],
+      "steps": [
+        "先退出直播间，把商品放进收藏",
+        "不加对方的私人号码，不离开平台付款",
+        "和家里人说一声，听听别人的看法"
+      ],
+      "pros": [
+        "真的好东西，过两天也买得到"
+      ],
+      "cons": [
+        "可能错过所谓的「限时价」，那多半是催你下单的办法"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "bought",
+              "is": "no"
+            }
+          },
+          "score": 15,
+          "because": "钱还没付，先停一停不会有损失"
+        },
+        {
+          "when": {
+            "ploy": "hurry"
+          },
+          "score": 2,
+          "because": "越催你下单，越要慢一点"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "bought",
+              "is": "yes"
+            }
+          },
+          "score": -30,
+          "because": "已经付过钱了，用不上"
+        },
+        {
+          "when": {
+            "tried": "pause"
+          },
+          "score": -50,
+          "because": "已经停下来了，接着去核实"
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "去本人的官方账号核实",
+      "stage": 1,
+      "action": "hold",
+      "cost": "不花钱",
+      "effort": "十几分钟",
+      "wait_days": 0,
+      "laws": [
+        "ad-33"
+      ],
+      "steps": [
+        "在平台上搜本人名字，看认证过的账号",
+        "看有没有推荐过这个商品，有没有发过「被冒用」的声明",
+        "说是某医院、某大学专家的，去单位官网查有没有这个人",
+        "查到的结果截下来"
+      ],
+      "pros": [
+        "本人一句否认，比鉴别结果更有说服力"
+      ],
+      "cons": [
+        "查不到否认，也不代表就是真推荐"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "bought",
+              "is": "no"
+            }
+          },
+          "score": 12,
+          "because": "要不要买，先看是不是本人推荐"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "bought",
+              "is": "yes"
+            }
+          },
+          "score": 7,
+          "because": "本人否认的声明，是要求赔偿的好材料"
+        },
+        {
+          "when": {
+            "verdict_in": [
+              "clues",
+              "nothing",
+              "unclear"
+            ]
+          },
+          "score": 2,
+          "because": "鉴别没有定论，直接问本人更快"
+        },
+        {
+          "when": {
+            "tried": "verify"
+          },
+          "score": -50,
+          "because": "已经核实过了"
+        }
+      ]
+    },
+    {
+      "id": "keep",
+      "title": "录下宣传、订单和商品包装",
+      "stage": 0,
+      "action": "keep",
+      "cost": "不花钱",
+      "effort": "半小时",
+      "wait_days": 0,
+      "laws": [
+        "evidence-14",
+        "evidence-15"
+      ],
+      "steps": [
+        "回放视频或者商品页，从头录到尾，录到店铺名",
+        "订单详情、付款记录、客服聊天都截下来",
+        "商品和包装别扔，拍清成分表和厂家",
+        "拆封的东西先别再用"
+      ],
+      "pros": [
+        "商家改了页面、下了架，你还说得清"
+      ],
+      "cons": [
+        "要赶在商家改页面之前做"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "bought",
+              "is": "yes"
+            }
+          },
+          "score": 16,
+          "because": "页面和直播回放随时会消失"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "bought",
+              "is": "no"
+            }
+          },
+          "score": 6,
+          "because": "想举报的，先把宣传录下来"
+        },
+        {
+          "when": {
+            "tried": "keep"
+          },
+          "score": -50,
+          "because": "已经存好了，有新情况再补"
+        }
+      ]
+    },
+    {
+      "id": "doctor",
+      "title": "停用，去医院看，留好病历",
+      "stage": 0,
+      "action": "hold",
+      "cost": "看病的费用，票据要留着",
+      "effort": "半天",
+      "wait_days": 0,
+      "laws": [
+        "consumer-45"
+      ],
+      "steps": [
+        "马上停用，不要自己加药来「中和」",
+        "去医院时带上商品和包装",
+        "病历、检查单、收费票据都留好"
+      ],
+      "pros": [
+        "身体要紧，病历也是最有力的材料"
+      ],
+      "cons": [
+        "要花时间，但不要拖"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "harm",
+              "is": "yes"
+            }
+          },
+          "score": 20,
+          "because": "身体不舒服，先看医生"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "harm",
+              "is": "no"
+            }
+          },
+          "score": -20,
+          "because": "没有不舒服，不用去"
+        },
+        {
+          "when": {
+            "tried": "doctor"
+          },
+          "score": -50,
+          "because": "已经看过医生了"
+        }
+      ]
+    },
+    {
+      "id": "refund",
+      "title": "找商家退货退款",
+      "stage": 1,
+      "action": "message",
+      "direct": true,
+      "cost": "无理由退货的，运费一般自己出",
+      "effort": "几分钟",
+      "wait_days": 2,
+      "laws": [
+        "consumer-24",
+        "consumer-25",
+        "consumer-55"
+      ],
+      "draft": "refund-request",
+      "steps": [
+        "在平台里和商家客服说，不要转到别的软件",
+        "收到货还在七天以内的，先点「七天无理由退货」",
+        "说清楚宣传是什么、实际是什么",
+        "商家答应的，截图写清哪天退、退多少"
+      ],
+      "pros": [
+        "七天以内网购的，大多不用讲理由就能退"
+      ],
+      "cons": [
+        "定做的、鲜活易腐的、你购买时确认过不能退的，不适用七天无理由"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "bought",
+              "is": "yes"
+            }
+          },
+          "score": 13,
+          "because": "先走最省事的退货"
+        },
+        {
+          "when": {
+            "days_to_limit_lt": {
+              "limit": "return-window",
+              "days": 4
+            }
+          },
+          "score": 6,
+          "because": "七天退货的期限快到了"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "seller",
+              "is": "no"
+            }
+          },
+          "score": -20,
+          "because": "联系不上商家，直接找平台"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "bought",
+              "is": "no"
+            }
+          },
+          "score": -30,
+          "because": "没有付钱，用不上"
+        },
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": -4,
+          "because": "商家已经拒绝，找平台处理"
+        },
+        {
+          "when": {
+            "tried": "refund"
+          },
+          "score": -50,
+          "because": "已经找过商家了"
+        }
+      ]
+    },
+    {
+      "id": "platform",
+      "title": "请平台介入退款",
+      "stage": 3,
+      "action": "open",
+      "channel": "platform-report",
+      "cost": "不收费",
+      "effort": "半小时",
+      "wait_days": 5,
+      "laws": [
+        "consumer-44",
+        "consumerreg-14",
+        "online-12",
+        "online-14"
+      ],
+      "draft": "platform-claim",
+      "steps": [
+        "在订单里点「申请售后」或者「平台介入」",
+        "上传宣传录屏、包装照片和聊天记录",
+        "商家联系不上的，要求平台提供商家的真实信息",
+        "记下售后单号"
+      ],
+      "pros": [
+        "平台能看到订单和聊天，也能处理店铺",
+        "平台拿不出商家真实信息的，可以找平台赔"
+      ],
+      "cons": [
+        "平台只看材料，说不清楚的可能不支持"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "bought",
+              "is": "yes"
+            }
+          },
+          "score": 9,
+          "because": "在平台里处理，比自己追着商家快"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "seller",
+              "is": "no"
+            }
+          },
+          "score": 7,
+          "because": "商家联系不上，先找平台"
+        },
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": 5,
+          "because": "商家不肯退，请平台判断"
+        },
+        {
+          "when": {
+            "reply": "DELAY"
+          },
+          "score": 3,
+          "because": "商家在拖，请平台催"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "bought",
+              "is": "no"
+            }
+          },
+          "score": -30,
+          "because": "没有付钱，用不上"
+        },
+        {
+          "when": {
+            "tried": "platform"
+          },
+          "score": -50,
+          "because": "已经申请过平台介入"
+        }
+      ]
+    },
+    {
+      "id": "complaint",
+      "title": "向 12315 投诉",
+      "stage": 3,
+      "action": "document",
+      "channel": "12315",
+      "cost": "官方规定里没有收费项目；要做检测的，费用由双方商量谁出",
+      "effort": "一小时",
+      "wait_days": 10,
+      "laws": [
+        "complaint-10",
+        "complaint-15",
+        "complaint-16",
+        "consumer-55"
+      ],
+      "draft": "market-complaint",
+      "steps": [
+        "打开 12315 平台，选「投诉」",
+        "写清你的真实姓名、电话、地址，商家的名称和地址，你要什么、凭什么",
+        "附上宣传、订单和包装照片",
+        "七个工作日内会告诉你受不受理"
+      ],
+      "pros": [
+        "市场监管部门会出面调解",
+        "商家虚假宣传的，还可以另外举报"
+      ],
+      "cons": [
+        "调解要双方都愿意，谈不成还是要起诉"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "bought",
+              "is": "yes"
+            }
+          },
+          "score": 6,
+          "because": "退款、赔偿都可以请这里调解"
+        },
+        {
+          "when": {
+            "tried": "platform"
+          },
+          "score": 5,
+          "because": "平台没解决，找主管部门"
+        },
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": 4,
+          "because": "商家拒绝，请主管部门出面"
+        },
+        {
+          "when": {
+            "evidence_ready_gte": 0.5
+          },
+          "score": 2,
+          "because": "材料够了，投诉更容易受理"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "bought",
+              "is": "no"
+            }
+          },
+          "score": -30,
+          "because": "没有买，不能投诉，可以举报"
+        },
+        {
+          "when": {
+            "tried": "complaint"
+          },
+          "score": -50,
+          "because": "已经投诉过了，等处理结果"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "title": "举报假冒名人、虚假宣传",
+      "stage": 3,
+      "action": "open",
+      "channel": "12315",
+      "cost": "不收费",
+      "effort": "十几分钟",
+      "wait_days": 0,
+      "laws": [
+        "complaint-3",
+        "livestream-34",
+        "ad-28",
+        "ad-33"
+      ],
+      "draft": "ad-report",
+      "steps": [
+        "打开 12315 平台，选「举报」。没有买过也能举报",
+        "附上视频链接、录屏和店铺名称",
+        "在视频平台里也点一次「举报」"
+      ],
+      "pros": [
+        "能让别人少上当，尤其是老人"
+      ],
+      "cons": [
+        "举报不会替你要回钱"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "bought",
+              "is": "no"
+            }
+          },
+          "score": 7,
+          "because": "没有买也能举报"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "bought",
+              "is": "yes"
+            }
+          },
+          "score": 3,
+          "because": "自己的钱另外要，举报能拦住下一个"
+        },
+        {
+          "when": {
+            "verdict_in": [
+              "declared"
+            ]
+          },
+          "score": 2,
+          "because": "视频写明是 AI，举报更清楚"
+        },
+        {
+          "when": {
+            "tried": "report"
+          },
+          "score": -50,
+          "because": "已经举报过了"
+        }
+      ]
+    },
+    {
+      "id": "police",
+      "title": "商家跑了，去报警",
+      "stage": 3,
+      "action": "call",
+      "channel": "police",
+      "cost": "不收费",
+      "effort": "半天",
+      "wait_days": 0,
+      "laws": [
+        "criminal-266",
+        "aiopinion-20"
+      ],
+      "steps": [
+        "带上付款记录、聊天记录和宣传录屏",
+        "说清楚：付了多少、付给谁、什么时候失去联系",
+        "要一份回执，再去问银行或者支付平台能不能拦"
+      ],
+      "pros": [
+        "收了钱就消失的，可能是诈骗"
+      ],
+      "cons": [
+        "只是质量不好、不肯退的，警方一般让你走投诉和起诉"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "seller",
+              "is": "no"
+            }
+          },
+          "score": 14,
+          "because": "收了钱又联系不上，先报警"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "kind",
+              "is": "course"
+            }
+          },
+          "score": 5,
+          "because": "带你理财、包赚的，很可能是骗局"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "seller",
+              "is": "yes"
+            }
+          },
+          "score": -10,
+          "because": "商家还在，先走退货和投诉"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "bought",
+              "is": "no"
+            }
+          },
+          "score": -30,
+          "because": "没有付钱，举报就行"
+        },
+        {
+          "when": {
+            "tried": "police"
+          },
+          "score": -50,
+          "because": "已经报过警了"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "title": "交给律师工作台深度复核",
+      "stage": 2,
+      "action": "review",
+      "cost": "看你找的律师怎么收",
+      "effort": "半小时",
+      "wait_days": 0,
+      "laws": [],
+      "steps": [
+        "选好要交出去的材料，不想给的别勾",
+        "宣传视频的原文件、订单和包装照片都带上",
+        "在电脑端核对接收设备，再点确认"
+      ],
+      "pros": [
+        "能看清三倍、十倍该要哪一种，材料够不够"
+      ],
+      "cons": [
+        "要花时间；买得不贵的，可能不划算"
+      ],
+      "fit": [
+        {
+          "when": {
+            "amount_gte": 10000
+          },
+          "score": 6,
+          "because": "花的钱多，材料值得再核一遍"
+        },
+        {
+          "when": {
+            "verdict_in": [
+              "clues",
+              "unclear"
+            ]
+          },
+          "score": 2,
+          "because": "手机上看不准，换电脑再查"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "harm",
+              "is": "yes"
+            }
+          },
+          "score": 3,
+          "because": "牵涉身体损害，赔偿要算清楚"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "bought",
+              "is": "no"
+            }
+          },
+          "score": -10,
+          "because": "没有损失，不用查这么细"
+        },
+        {
+          "when": {
+            "tried": "review"
+          },
+          "score": -50,
+          "because": "已经交给电脑复核了"
+        }
+      ]
+    },
+    {
+      "id": "sue",
+      "title": "到法院起诉",
+      "stage": 5,
+      "action": "document",
+      "channel": "court-online",
+      "cost": "1 万元以内每件 50 元，用简易程序的减半",
+      "effort": "几个月",
+      "wait_days": 30,
+      "laws": [
+        "cplint-20",
+        "cplint-90",
+        "cpl-165",
+        "fees-13",
+        "fees-16",
+        "fees-29",
+        "consumer-55",
+        "aiopinion-19",
+        "netcourt-1"
+      ],
+      "draft": "complaint",
+      "steps": [
+        "网购寄到家的，可以去收货地的法院。合同另有约定的看约定",
+        "金额不大、事情清楚的，可能用小额诉讼，一次审完不能上诉",
+        "起诉状逐项核对，保留「使用了人工智能辅助起草」那句说明",
+        "交起诉状、身份证明和证据，网上就能立案"
+      ],
+      "pros": [
+        "能要求退款和加倍赔偿一起判",
+        "赢了，诉讼费由对方出"
+      ],
+      "cons": [
+        "要自己证明商家欺诈，证据不够会输"
+      ],
+      "fit": [
+        {
+          "when": {
+            "answer": {
+              "question": "bought",
+              "is": "yes"
+            }
+          },
+          "score": 1,
+          "because": "谈不拢的，最后可以让法院判断"
+        },
+        {
+          "when": {
+            "tried": "complaint"
+          },
+          "score": 5,
+          "because": "投诉调解没有谈成"
+        },
+        {
+          "when": {
+            "reply": "REFUSE"
+          },
+          "score": 3,
+          "because": "商家明确拒绝"
+        },
+        {
+          "when": {
+            "amount_gte": 1000
+          },
+          "score": 2,
+          "because": "金额值得花这个时间"
+        },
+        {
+          "when": {
+            "days_to_limit_lt": {
+              "limit": "revoke",
+              "days": 30
+            }
+          },
+          "score": 6,
+          "because": "要求撤销买卖的一年期限快到了"
+        },
+        {
+          "when": {
+            "evidence_ready_lt": 0.4
+          },
+          "score": -8,
+          "because": "材料还差得多，先补"
+        },
+        {
+          "when": {
+            "amount_lt": 200
+          },
+          "score": -5,
+          "because": "钱不多，花的时间可能不划算"
+        },
+        {
+          "when": {
+            "answer": {
+              "question": "bought",
+              "is": "no"
+            }
+          },
+          "score": -30,
+          "because": "没有付钱，用不上"
+        },
+        {
+          "when": {
+            "tried": "sue"
+          },
+          "score": -50,
+          "because": "已经起诉了，按法院通知办"
+        }
+      ]
+    }
+  ],
+  "time_limits": [
+    {
+      "id": "return-window",
+      "title": "七天无理由退货",
+      "from": "received_on",
+      "days": 7,
+      "laws": [
+        "consumer-25",
+        "consumerreg-19",
+        "civil-201"
+      ],
+      "note": "从收到货的第二天开始数。定做的、鲜活易腐的、拆封的音像软件、你购买时确认过不能退的除外。东西要完好，运费一般自己出。"
+    },
+    {
+      "id": "revoke",
+      "title": "被骗买的，一年内要求撤销",
+      "from": "found_on",
+      "years": 1,
+      "laws": [
+        "civil-148",
+        "civil-152"
+      ],
+      "note": "从知道被骗那天算起一年内，要向法院或者仲裁机构提出，光和商家说不算。这一年不会重新算。从买的那天起满五年也不行了。"
+    },
+    {
+      "id": "claim",
+      "title": "要求赔偿的三年期限",
+      "from": "found_on",
+      "years": 3,
+      "restarts_on": [
+        "demand",
+        "agree"
+      ],
+      "laws": [
+        "civil-188",
+        "civil-195",
+        "complaint-16"
+      ],
+      "note": "向 12315 投诉也要在知道权益受损的三年以内。你找商家要求过、商家答应过，打官司的三年会重新算，记录要留好。"
+    }
+  ],
+  "drafts": [
+    {
+      "id": "refund-request",
+      "title": "要求退款的消息",
+      "form": "message",
+      "tones": {
+        "gentle": "你好，我在你们店买的{{goods_name}}{{^goods_name}}商品{{/goods_name}}{{#order_no}}（订单号{{order_no}}）{{/order_no}}，宣传说的和实际不一样，我想退货退款。麻烦在{{deadline_date}}以前处理，谢谢。",
+        "firm": "我在你们店买了{{goods_name}}{{^goods_name}}商品{{/goods_name}}{{#order_no}}（订单号{{order_no}}）{{/order_no}}。宣传内容和实际不符，请提供推荐人的书面同意和功效依据，并在{{deadline_date}}以前退货退款。宣传录屏和订单我已经保存。到期没有处理，我会申请平台介入，并向市场监管部门投诉。"
+      }
+    },
+    {
+      "id": "platform-claim",
+      "title": "平台介入说明",
+      "form": "document",
+      "tones": {
+        "firm": "请平台处理的说明\n\n订单号：{{#order_no}}{{order_no}}{{/order_no}}{{^order_no}}＿＿＿＿＿＿{{/order_no}}\n商家：{{#shop}}{{shop}}{{/shop}}{{^shop}}＿＿＿＿＿＿{{/shop}}\n商品和金额：{{#goods_name}}{{goods_name}}{{/goods_name}}{{^goods_name}}＿＿＿＿＿＿{{/goods_name}}，{{#price}}{{price}}{{/price}}{{^price}}＿＿＿＿＿＿{{/price}}\n\n商家的宣传：{{#claims}}{{claims}}{{/claims}}{{^claims}}＿＿＿＿＿＿{{/claims}}，宣传里推荐的人是{{#endorser}}{{endorser}}{{/endorser}}{{^endorser}}＿＿＿＿＿＿{{/endorser}}。\n实际情况：＿＿＿＿＿＿（写商品和宣传哪里不一样，或者本人否认推荐）。\n宣传链接：{{#link}}{{link}}{{/link}}{{^link}}＿＿＿＿＿＿{{/link}}\n{{#finding}}\n宣传内容我用手机初查过，结果：{{finding}}。这只是初查，不是司法鉴定。\n{{/finding}}\n\n请你们：\n1. 支持退货退款；\n2. 核实商家的宣传，处理违规内容；\n3. 商家不处理的，告诉我它的真实名称、地址和联系方式。\n\n附：\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}\n\n日期：{{today}}"
+      }
+    },
+    {
+      "id": "market-complaint",
+      "title": "投诉书",
+      "form": "document",
+      "tones": {
+        "firm": "消费投诉\n\n投诉人：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿＿＿{{/me}}\n联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿{{/contact}}\n通讯地址：{{#my_address}}{{my_address}}{{/my_address}}{{^my_address}}＿＿＿＿＿＿{{/my_address}}\n被投诉的商家：{{#shop}}{{shop}}{{/shop}}{{^shop}}＿＿＿＿＿＿{{/shop}}，地址：＿＿＿＿＿＿（看营业执照）\n\n一、经过\n我通过{{#link}}{{link}}{{/link}}{{^link}}＿＿＿＿＿＿{{/link}}看到宣传，说{{#claims}}{{claims}}{{/claims}}{{^claims}}＿＿＿＿＿＿{{/claims}}，推荐的人是{{#endorser}}{{endorser}}{{/endorser}}{{^endorser}}＿＿＿＿＿＿{{/endorser}}。\n我花{{#price}}{{price}}{{/price}}{{^price}}＿＿＿＿＿＿{{/price}}买了{{#goods_name}}{{goods_name}}{{/goods_name}}{{^goods_name}}＿＿＿＿＿＿{{/goods_name}}，订单号{{#order_no}}{{order_no}}{{/order_no}}{{^order_no}}＿＿＿＿＿＿{{/order_no}}，{{#received_on}}{{received_on}}{{/received_on}}{{^received_on}}＿＿＿＿＿＿{{/received_on}}收到货。\n{{#found_on}}{{found_on}}{{/found_on}}{{^found_on}}＿＿＿＿＿＿{{/found_on}}我发现实际情况是：＿＿＿＿＿＿。\n{{#finding}}\n宣传内容我用手机初查过，结果：{{finding}}。这只是初查，不是司法鉴定，供你们参考。\n{{/finding}}\n\n二、我的要求\n{{positions}}{{^positions}}＿＿＿＿＿＿{{/positions}}\n\n三、依据\n{{law_list}}{{^law_list}}＿＿＿＿＿＿{{/law_list}}\n\n四、附上的材料\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}\n\n以上内容真实。我愿意接受调解。\n\n投诉人（签名）：＿＿＿＿＿＿\n日期：{{today}}"
+      }
+    },
+    {
+      "id": "ad-report",
+      "title": "虚假宣传举报",
+      "form": "document",
+      "tones": {
+        "firm": "举报虚假宣传\n\n被举报的商家或者直播间：{{#shop}}{{shop}}{{/shop}}{{^shop}}＿＿＿＿＿＿{{/shop}}\n宣传内容的链接：{{#link}}{{link}}{{/link}}{{^link}}＿＿＿＿＿＿{{/link}}\n宣传的说法：{{#claims}}{{claims}}{{/claims}}{{^claims}}＿＿＿＿＿＿{{/claims}}\n出现的名人或者专家：{{#endorser}}{{endorser}}{{/endorser}}{{^endorser}}＿＿＿＿＿＿{{/endorser}}\n\n我怀疑这条宣传冒用了别人的形象，或者说法和实际不符。\n我查到的情况：＿＿＿＿＿＿（比如本人的官方账号否认过）。\n{{#finding}}\n我用手机初查过，结果：{{finding}}。这只是初查，不是司法鉴定。\n{{/finding}}\n\n请你们查一查商家有没有取得本人书面同意，宣传的功效有没有依据。\n\n附：\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}\n\n日期：{{today}}"
+      }
+    },
+    {
+      "id": "complaint",
+      "title": "民事起诉状",
+      "form": "document",
+      "tones": {
+        "firm": "民事起诉状\n\n原告：{{#me}}{{me}}{{/me}}{{^me}}＿＿＿＿＿＿{{/me}}，联系方式：{{#contact}}{{contact}}{{/contact}}{{^contact}}＿＿＿＿＿＿{{/contact}}\n住址：{{#my_address}}{{my_address}}{{/my_address}}{{^my_address}}＿＿＿＿＿＿{{/my_address}}\n被告：{{#shop}}{{shop}}{{/shop}}{{^shop}}＿＿＿＿＿＿{{/shop}}（按营业执照写全称），地址：＿＿＿＿＿＿\n\n诉讼请求\n{{positions}}{{^positions}}＿＿＿＿＿＿{{/positions}}\n诉讼费由被告承担。\n\n事实和理由\n原告看到被告的宣传：{{#claims}}{{claims}}{{/claims}}{{^claims}}＿＿＿＿＿＿{{/claims}}，推荐的人是{{#endorser}}{{endorser}}{{/endorser}}{{^endorser}}＿＿＿＿＿＿{{/endorser}}，链接：{{#link}}{{link}}{{/link}}{{^link}}＿＿＿＿＿＿{{/link}}。\n原告因此花{{#price}}{{price}}{{/price}}{{^price}}＿＿＿＿＿＿{{/price}}购买了{{#goods_name}}{{goods_name}}{{/goods_name}}{{^goods_name}}＿＿＿＿＿＿{{/goods_name}}，订单号{{#order_no}}{{order_no}}{{/order_no}}{{^order_no}}＿＿＿＿＿＿{{/order_no}}，{{#received_on}}{{received_on}}{{/received_on}}{{^received_on}}＿＿＿＿＿＿{{/received_on}}收到货。\n{{#found_on}}{{found_on}}{{/found_on}}{{^found_on}}＿＿＿＿＿＿{{/found_on}}，原告发现实际情况是：＿＿＿＿＿＿。\n{{#findings}}\n\n手机初查看到的情况\n{{findings}}\n这只是初查，不是司法鉴定。有争议的，原告申请由法院组织鉴定。\n{{/findings}}\n\n依据\n{{law_list}}{{^law_list}}＿＿＿＿＿＿{{/law_list}}\n\n证据\n{{evidence_list}}{{^evidence_list}}＿＿＿＿＿＿{{/evidence_list}}\n\n说明：本材料使用了人工智能辅助起草，本人已经逐项核对。\n\n此致\n＿＿＿＿＿＿人民法院\n\n原告（签名）：＿＿＿＿＿＿\n日期：{{today}}"
+      }
+    }
+  ],
+  "replies": [
+    {
+      "act": "DONE",
+      "meaning": "商家说已经退款",
+      "advice": "到支付软件里看有没有到账，金额对不对。没到账以前，别点「确认完成」，也别撤销投诉。"
+    },
+    {
+      "act": "AGREE",
+      "meaning": "商家答应退",
+      "advice": "问清哪天退、退多少、运费谁出，截图保存。要你去别的软件里办退款的，不要去。"
+    },
+    {
+      "act": "PARTIAL",
+      "meaning": "商家只肯退一部分",
+      "advice": "质量或者宣传有问题的，可以坚持全退。想接受的，先看清要不要签「不再追究」。",
+      "suggest": "platform"
+    },
+    {
+      "act": "ASK_MORE",
+      "meaning": "商家要你寄回商品或者补材料",
+      "advice": "寄回以前先拍好照，留快递单号。要赔偿的，自己留一部分没拆封的或者包装。",
+      "suggest": "keep"
+    },
+    {
+      "act": "DELAY",
+      "meaning": "商家让你再等等",
+      "advice": "注意七天退货的日子。同一天就在平台里提交申请，别只在聊天里等。",
+      "suggest": "platform"
+    },
+    {
+      "act": "DENY",
+      "meaning": "商家说宣传没有问题",
+      "advice": "请商家拿出推荐人的书面同意和功效的依据。拿不出来的，把这句回复截下来，一起交给平台。",
+      "suggest": "platform"
+    },
+    {
+      "act": "REFUSE",
+      "meaning": "商家不肯退",
+      "advice": "不用再争，马上请平台介入。平台也没解决的，向 12315 投诉。",
+      "suggest": "platform"
+    },
+    {
+      "act": "INFORM",
+      "meaning": "商家说视频标了 AI、是别人发的",
+      "advice": "标了 AI 也不能编功效、冒充别人推荐。商家出钱请人推广的，自己也有责任。把发布账号和店铺的关系截下来。",
+      "suggest": "complaint"
+    }
+  ],
+  "cautions": [
+    "不要离开平台付款，也不要加「老师」「专家」的私人号码。",
+    "药品、医疗器械听医生的，不要因为一条视频停药换药。",
+    "退一赔十只适用于不符合安全标准的食品，别拿它去套所有商品。",
+    "故意找茬、造假去要赔偿，不但拿不到钱，还可能违法。"
+  ],
+  "prevention": [
+    "看到名人推荐，先去本人认证过的账号看一眼。",
+    "帮家里老人把直播间下单改成要家人确认，常聊聊新骗法。",
+    "说「只剩最后几单」「马上涨价」的，先关掉，第二天再看。"
+  ]
+}

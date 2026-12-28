@@ -2,13 +2,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Literal, Optional, Protocol, runtime_checkable
+from typing import Literal, Protocol, runtime_checkable
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ..frameworks.base import LegalFrameworkDefinition
 from ..schemas import ContractReasoningCandidate, ReasoningInputContext
-
 
 PROVIDER_INTERFACE_VERSION = "reasoning-provider.v1"
 
@@ -21,7 +20,7 @@ class ProviderElementTemplate(BaseModel):
     element_type: str
     name: str
     legal_question: str
-    burden_party: Optional[str] = None
+    burden_party: str | None = None
 
 
 class ProviderClaimTemplate(BaseModel):
@@ -37,7 +36,10 @@ class ProviderClaimTemplate(BaseModel):
 
 _CLAIM_PROVIDER_METADATA: dict[str, dict[str, tuple[str, ...]]] = {
     "PAYMENT_OBLIGATION": {
-        "applicability_signals": ("明确请求支付价款、服务费或工程款", "付款义务已届期且尚未足额履行"),
+        "applicability_signals": (
+            "明确请求支付价款、服务费或工程款",
+            "付款义务已届期且尚未足额履行",
+        ),
         "exclusion_signals": ("核心请求是非金钱履行", "付款尚未到期或履行条件未成就"),
         "compatible_reliefs": ("BREACH_DAMAGES", "LIQUIDATED_DAMAGES"),
     },
@@ -49,20 +51,35 @@ _CLAIM_PROVIDER_METADATA: dict[str, dict[str, tuple[str, ...]]] = {
     "BREACH_DAMAGES": {
         "applicability_signals": ("明确主张实际损失", "事实支持违约、损失和因果关系"),
         "exclusion_signals": ("仅存在违约但没有损失请求", "仅请求付款、继续履行、解除或违约金"),
-        "compatible_reliefs": ("PAYMENT_OBLIGATION", "SPECIFIC_PERFORMANCE", "TERMINATION_FOR_BREACH"),
+        "compatible_reliefs": (
+            "PAYMENT_OBLIGATION",
+            "SPECIFIC_PERFORMANCE",
+            "TERMINATION_FOR_BREACH",
+        ),
     },
     "LIQUIDATED_DAMAGES": {
         "applicability_signals": ("明确存在违约金条款", "请求按约定计算违约金"),
         "exclusion_signals": ("没有违约金约定事实", "仅主张一般实际损失"),
-        "compatible_reliefs": ("PAYMENT_OBLIGATION", "SPECIFIC_PERFORMANCE", "TERMINATION_FOR_BREACH"),
+        "compatible_reliefs": (
+            "PAYMENT_OBLIGATION",
+            "SPECIFIC_PERFORMANCE",
+            "TERMINATION_FOR_BREACH",
+        ),
     },
     "TERMINATION_FOR_BREACH": {
         "applicability_signals": ("明确请求或通知解除合同", "存在约定或法定解除事由"),
         "exclusion_signals": ("合同仍要求继续履行且未主张解除", "仅一般迟延、索款或索赔"),
-        "compatible_reliefs": ("RESTITUTION_AFTER_TERMINATION", "BREACH_DAMAGES", "LIQUIDATED_DAMAGES"),
+        "compatible_reliefs": (
+            "RESTITUTION_AFTER_TERMINATION",
+            "BREACH_DAMAGES",
+            "LIQUIDATED_DAMAGES",
+        ),
     },
     "RESTITUTION_AFTER_TERMINATION": {
-        "applicability_signals": ("合同已经解除或同时请求解除", "明确请求返还、退款、恢复原状或清算"),
+        "applicability_signals": (
+            "合同已经解除或同时请求解除",
+            "明确请求返还、退款、恢复原状或清算",
+        ),
         "exclusion_signals": ("合同继续履行", "没有解除基础或返还清算请求"),
         "compatible_reliefs": ("TERMINATION_FOR_BREACH", "BREACH_DAMAGES"),
     },
@@ -89,7 +106,7 @@ class ReasoningProviderResponse(BaseModel):
     interface_version: Literal["reasoning-provider.v1"] = PROVIDER_INTERFACE_VERSION
     provider_code: str = Field(min_length=1, max_length=80)
     provider_mode: Literal["FAKE", "EXTERNAL"]
-    model_name: Optional[str] = Field(default=None, max_length=120)
+    model_name: str | None = Field(default=None, max_length=120)
     prompt_version: str = Field(min_length=1, max_length=80)
     request_hash: str = Field(min_length=64, max_length=64)
     response_hash: str = Field(min_length=64, max_length=64)
@@ -108,8 +125,7 @@ class ReasoningProvider(Protocol):
     provider_code: str
     privacy_mode: Literal["LOCAL_CONFIRMED_FACTS", "REDACTED_EXTERNAL"]
 
-    def generate(self, request: ReasoningProviderRequest) -> ReasoningProviderResponse:
-        ...
+    def generate(self, request: ReasoningProviderRequest) -> ReasoningProviderResponse: ...
 
 
 def provider_payload_hash(value: object) -> str:

@@ -16,6 +16,7 @@ test("three evidence pages open from the workspace and fit the viewport", async 
   await page.goto("/");
   for (const [path, title] of pages) {
     const menu = page.getByRole("button", { name: /^(打开导航|打开菜单|导航菜单)/ });
+    await expect(page.getByRole("banner")).toBeVisible(); // 顶栏画出来以后，才看得出有没有菜单按钮
     if (path !== "/counsel") await page.locator(`main a[href="${path}"]`).first().click();
     else if (await menu.isVisible()) { await menu.click(); await page.locator(`a[href="${path}"]:visible`).first().click(); }
     else await page.locator(`header a[href="${path}"]`).first().click();
@@ -29,7 +30,7 @@ test("three evidence pages open from the workspace and fit the viewport", async 
 
 test("the top bar fits narrow desktop widths", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop-chromium", "只有桌面布局显示顶栏标签");
-  for (const width of [1081, 1100, 1170, 1171, 1300, 1301]) {
+  for (const width of [1081, 1110, 1111, 1220, 1221, 1360, 1361]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/counsel");
     await expect.poll(() => page.locator("header").first().evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);

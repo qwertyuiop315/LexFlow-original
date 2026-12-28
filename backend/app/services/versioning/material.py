@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Optional
 
 from sqlalchemy.orm import Session
 
@@ -15,25 +14,32 @@ from .common import (
     lock_case,
 )
 
-
 MATERIAL_VERSION_EVENT = "MATERIAL_VERSION_ADVANCED"
 
 
 def material_digest_payload(db: Session, case_id: int) -> list[dict[str, object]]:
-    documents = db.query(models.Document).filter(
-        models.Document.case_id == case_id
-    ).order_by(models.Document.id).all()
+    documents = (
+        db.query(models.Document)
+        .filter(models.Document.case_id == case_id)
+        .order_by(models.Document.id)
+        .all()
+    )
     document_ids = [document.id for document in documents]
     latest_redactions: dict[int, models.RedactionRecord] = {}
     if document_ids:
-        redactions = db.query(models.RedactionRecord).filter(
-            models.RedactionRecord.case_id == case_id,
-            models.RedactionRecord.document_id.in_(document_ids),
-        ).order_by(
-            models.RedactionRecord.document_id,
-            models.RedactionRecord.version.desc(),
-            models.RedactionRecord.id.desc(),
-        ).all()
+        redactions = (
+            db.query(models.RedactionRecord)
+            .filter(
+                models.RedactionRecord.case_id == case_id,
+                models.RedactionRecord.document_id.in_(document_ids),
+            )
+            .order_by(
+                models.RedactionRecord.document_id,
+                models.RedactionRecord.version.desc(),
+                models.RedactionRecord.id.desc(),
+            )
+            .all()
+        )
         for redaction in redactions:
             latest_redactions.setdefault(redaction.document_id, redaction)
 
@@ -43,11 +49,14 @@ def material_digest_payload(db: Session, case_id: int) -> list[dict[str, object]
             "checksum": document.checksum or "",
             "processing_status": document.processing_status or "",
             "redaction_version": latest_redactions[document.id].version
-            if document.id in latest_redactions else 0,
+            if document.id in latest_redactions
+            else 0,
             "analysis_mode": latest_redactions[document.id].analysis_mode
-            if document.id in latest_redactions else "",
+            if document.id in latest_redactions
+            else "",
             "redaction_status": latest_redactions[document.id].status
-            if document.id in latest_redactions else "",
+            if document.id in latest_redactions
+            else "",
         }
         for document in documents
     ]
@@ -70,15 +79,20 @@ def advance_material_version(
     *,
     reason: str,
     source: str,
-    operation_id: Optional[str] = None,
+    operation_id: str | None = None,
 ) -> VersionAdvanceResult:
     """Advance material lineage inside the caller's active transaction."""
     case = lock_case(db, case_id)
     if operation_id:
-        events = db.query(models.WorkflowEvent).filter(
-            models.WorkflowEvent.case_id == case.id,
-            models.WorkflowEvent.event_type == MATERIAL_VERSION_EVENT,
-        ).order_by(models.WorkflowEvent.id.desc()).all()
+        events = (
+            db.query(models.WorkflowEvent)
+            .filter(
+                models.WorkflowEvent.case_id == case.id,
+                models.WorkflowEvent.event_type == MATERIAL_VERSION_EVENT,
+            )
+            .order_by(models.WorkflowEvent.id.desc())
+            .all()
+        )
         for event in events:
             payload = from_json(event.payload_json, {})
             if payload.get("operation_id") == operation_id:
@@ -86,7 +100,7 @@ def advance_material_version(
                 recorded_digest = payload.get("material_digest")
                 if recorded_digest != current_digest:
                     raise ConcurrentVersionUpdateError(
-                        f"Material operation {operation_id} was reused for a different material set"
+                        "这次操作已经提交过，但案件材料后来又变过，请刷新页面后重新提交。"
                     )
                 return VersionAdvanceResult(
                     case_id=case.id,
@@ -101,13 +115,19 @@ def advance_material_version(
         "material_version",
         extra_values={"material_digest": digest},
     )
-    fact_unit = db.query(models.WorkUnit).filter(
-        models.WorkUnit.case_id == case.id,
-        models.WorkUnit.code == "fact_extraction",
-    ).first()
+    fact_unit = (
+        db.query(models.WorkUnit)
+        .filter(
+            models.WorkUnit.case_id == case.id,
+            models.WorkUnit.code == "fact_extraction",
+        )
+        .first()
+    )
     if fact_unit and fact_unit.status == "失败":
         failure = from_json(fact_unit.output_json, {})
-        failure_code = str(((failure.get("blocked") or failure.get("error") or {}).get("code")) or "")
+        failure_code = str(
+            ((failure.get("blocked") or failure.get("error") or {}).get("code")) or ""
+        )
         input_version = (failure.get("input_snapshot") or {}).get("material_version")
         if failure_code in {
             "NO_CONFIRMED_REDACTION",
@@ -118,10 +138,16 @@ def advance_material_version(
             # Preserve the failure payload for audit, but do not present a
             # previous material version's error as the current task state.
             fact_unit.status = "需重新生成"
-    for research_run in db.query(models.LegalResearchRun).filter(
-        models.LegalResearchRun.case_id == case.id,
-        models.LegalResearchRun.status.in_({"draft", "awaiting_review", "running", "completed", "published"}),
-    ).all():
+    for research_run in (
+        db.query(models.LegalResearchRun)
+        .filter(
+            models.LegalResearchRun.case_id == case.id,
+            models.LegalResearchRun.status.in_(
+                {"draft", "awaiting_review", "running", "completed", "published"}
+            ),
+        )
+        .all()
+    ):
         research_run.status = "stale"
         research_run.phase = "stale"
         research_run.stale_reason = "material_version_changed"
@@ -130,24 +156,31 @@ def advance_material_version(
                 query.status = "stale"
                 query.phase = "stale"
         if research_run.work_unit_id:
-            unit = db.query(models.WorkUnit).filter(models.WorkUnit.id == research_run.work_unit_id).first()
+            unit = (
+                db.query(models.WorkUnit)
+                .filter(models.WorkUnit.id == research_run.work_unit_id)
+                .first()
+            )
             if unit:
                 unit.status = "已失效"
     # A case material version is global, while a redaction record is scoped to
     # one document. Carry forward the latest usable review record when its
     # source text hash is unchanged; a changed or newly added document still
     # blocks independently at the redaction gateway.
-    documents = db.query(models.Document).filter(
-        models.Document.case_id == case.id
-    ).all()
+    documents = db.query(models.Document).filter(models.Document.case_id == case.id).all()
     document_by_id = {document.id: document for document in documents}
-    redactions = db.query(models.RedactionRecord).filter(
-        models.RedactionRecord.case_id == case.id,
-    ).order_by(
-        models.RedactionRecord.document_id,
-        models.RedactionRecord.version.desc(),
-        models.RedactionRecord.id.desc(),
-    ).all()
+    redactions = (
+        db.query(models.RedactionRecord)
+        .filter(
+            models.RedactionRecord.case_id == case.id,
+        )
+        .order_by(
+            models.RedactionRecord.document_id,
+            models.RedactionRecord.version.desc(),
+            models.RedactionRecord.id.desc(),
+        )
+        .all()
+    )
     latest_by_document: dict[int, models.RedactionRecord] = {}
     for redaction in redactions:
         latest_by_document.setdefault(redaction.document_id, redaction)
@@ -165,10 +198,12 @@ def advance_material_version(
         "source": source,
     }
     if operation_id:
-        payload.update({
-            "operation_id": operation_id,
-            "material_digest": digest,
-        })
+        payload.update(
+            {
+                "operation_id": operation_id,
+                "material_digest": digest,
+            }
+        )
     event = models.WorkflowEvent(
         case_id=case.id,
         event_type=MATERIAL_VERSION_EVENT,

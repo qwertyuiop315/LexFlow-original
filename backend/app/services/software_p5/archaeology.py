@@ -1,11 +1,11 @@
 """Deterministic local archaeology, also shipped in the offline verification kit."""
 
-from collections import Counter, defaultdict
-from hashlib import sha256
 import json
-from pathlib import Path, PurePosixPath
 import re
 import sys
+from collections import Counter, defaultdict
+from hashlib import sha256
+from pathlib import Path, PurePosixPath
 
 HERE = Path(__file__).resolve().parent
 if __package__:
@@ -13,11 +13,7 @@ if __package__:
 else:
     sys.path.insert(
         0,
-        str(
-            HERE
-            if (HERE / "correspondence.py").exists()
-            else HERE.parent / "software_p3"
-        ),
+        str(HERE if (HERE / "correspondence.py").exists() else HERE.parent / "software_p3"),
     )
     import correspondence as ir
 
@@ -55,7 +51,7 @@ def scan(snapshot):
         tests=len(tests),
         bytes=sum(sizes.values()),
         indexed=len(functions),
-        largest=[dict(path=p, functions=counts[p], bytes=sizes[p]) for p in ranked[:5]],
+        largest=[{"path": p, "functions": counts[p], "bytes": sizes[p]} for p in ranked[:5]],
     )
     return info, anchors, hashes
 
@@ -67,22 +63,20 @@ def focus(snapshot, fn, hashes):
         for path, raw in sorted(ir.sources(*snapshot)):
             if not test_file(path):
                 continue
-            for n, line in enumerate(
-                raw.decode("utf-8-sig", "replace").splitlines(), 1
-            ):
+            for n, line in enumerate(raw.decode("utf-8-sig", "replace").splitlines(), 1):
                 if pattern.search(line):
                     hits.append([path, n])
                     break
             if len(hits) >= 5:
                 break
-    return dict(
-        name=fn.name,
-        path=fn.path,
-        line=fn.line,
-        key=fn.key.hex(),
-        sha256=hashes[fn.path],
-        tests=hits,
-    )
+    return {
+        "name": fn.name,
+        "path": fn.path,
+        "line": fn.line,
+        "key": fn.key.hex(),
+        "sha256": hashes[fn.path],
+        "tests": hits,
+    }
 
 
 def local(snapshots):
@@ -93,34 +87,30 @@ def local(snapshots):
     candidates = [k for k in shared - excluded if len(a[k]) == len(b[k]) == 1]
     key = min(candidates, key=lambda k: (-a[k][0].size, k), default=None)
     sides = []
-    for snapshot, (info, anchors, hashes) in zip(snapshots[:2], scans):
+    for snapshot, (info, anchors, hashes) in zip(snapshots[:2], scans, strict=False):
         # In the absence of a shared anchor, track an independent example per side.
         choices = [
             k
             for k, v in anchors.items()
             if len(v) == 1 and (len(scans) < 3 or k not in scans[2][1])
         ]
-        selected = key or min(
-            choices, key=lambda k: (-anchors[k][0].size, k), default=None
-        )
-        info["focus"] = (
-            focus(snapshot, anchors[selected][0], hashes) if selected else None
-        )
+        selected = key or min(choices, key=lambda k: (-anchors[k][0].size, k), default=None)
+        info["focus"] = focus(snapshot, anchors[selected][0], hashes) if selected else None
         sides.append(info)
-    return dict(
-        sides=sides,
-        shared=len(candidates),
-        excluded=len(excluded),
-        partial=any(i["skipped"] or i["omitted"] for i, _, _ in scans),
-    )
+    return {
+        "sides": sides,
+        "shared": len(candidates),
+        "excluded": len(excluded),
+        "partial": any(i["skipped"] or i["omitted"] for i, _, _ in scans),
+    }
 
 
 def historical(path, raw, anchor):
     # Never treat a remote file as an archive or use it as a filesystem path.
     if PurePosixPath(path).suffix.lower() not in ir.LANGUAGES:
-        return dict(sha256=sha256(raw).hexdigest(), state="unknown")
+        return {"sha256": sha256(raw).hexdigest(), "state": "unknown"}
     funcs, info = ir.collect((path, raw))
-    result = dict(sha256=sha256(raw).hexdigest(), state="unknown")
+    result = {"sha256": sha256(raw).hexdigest(), "state": "unknown"}
     if info["skipped"] or info["omitted"]:
         return result
     exact = [x for x in funcs if x.key.hex() == anchor["key"]]
@@ -132,9 +122,7 @@ def historical(path, raw, anchor):
             name=fn.name,
             line=fn.line,
             key=fn.key.hex(),
-            state=("same" if fn.name == anchor["name"] else "renamed")
-            if exact
-            else "modified",
+            state=("same" if fn.name == anchor["name"] else "renamed") if exact else "modified",
         )
     else:
         result["state"] = "ambiguous" if choices else "absent"
@@ -144,9 +132,7 @@ def historical(path, raw, anchor):
 if __name__ == "__main__":
     request = json.load(sys.stdin)
     if "snapshots" in request:
-        result = local(
-            [(name, Path(file).read_bytes()) for name, file in request["snapshots"]]
-        )
+        result = local([(name, Path(file).read_bytes()) for name, file in request["snapshots"]])
     else:
         result = [
             historical(name, Path(file).read_bytes(), anchor)
@@ -156,13 +142,11 @@ if __name__ == "__main__":
 
 
 def validate(data, snapshots, profiles):
-    if (
-        data["version"] != "p5-v1"
-        or local(snapshots) != data["local"]
-        or len(data["history"]) != 2
-    ):
+    if data["version"] != "p5-v1" or local(snapshots) != data["local"] or len(data["history"]) != 2:
         raise ValueError("P5 本地画像或历史数量不一致")
-    for profile, side, trace in zip(profiles, data["local"]["sides"], data["history"]):
+    for profile, side, trace in zip(
+        profiles, data["local"]["sides"], data["history"], strict=False
+    ):
         expected = profile.get("github", {}).get("commit")
         seen = set()
         anchor = side["focus"]
@@ -183,10 +167,7 @@ def validate(data, snapshots, profiles):
             if (
                 i == 0
                 and anchor
-                and any(
-                    event[k] != anchor[k]
-                    for k in ("name", "path", "line", "key", "sha256")
-                )
+                and any(event[k] != anchor[k] for k in ("name", "path", "line", "key", "sha256"))
             ):
                 raise ValueError("快照定位不一致")
             if event["state"] in ("same", "renamed", "head") and (

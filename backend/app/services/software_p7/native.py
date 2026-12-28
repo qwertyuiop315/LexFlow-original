@@ -1,15 +1,15 @@
 """Bounded comparison of decompiler output for two local release files."""
 
-from collections import Counter
-from hashlib import sha256
-from io import BytesIO
 import json
 import logging
 import os
-from pathlib import Path
 import re
 import subprocess
 import sys
+from collections import Counter
+from hashlib import sha256
+from io import BytesIO
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 LIMIT = 12
@@ -23,9 +23,7 @@ def normalize(text):
     body = text.partition("{")[2]
     if not body or len(body) > 65536:
         return None
-    normalized = LOCALS.sub(
-        lambda match: names.setdefault(match[0], str(len(names)) + "@"), body
-    )
+    normalized = LOCALS.sub(lambda match: names.setdefault(match[0], str(len(names)) + "@"), body)
     if len(normalized.split()) < 12:
         return None
     return sha256(" ".join(normalized.split()).encode()).hexdigest()
@@ -65,26 +63,26 @@ def recover(data, angr, large=False):
     if large:
         pages = ranges_for(project)
         regions = spread(pages, 12)
-        options = dict(
-            regions=regions,
-            start_at_entry=False,
-            symbols=False,
-            function_prologues=True,
-            data_references=False,
-            eh_frame=False,
-            exceptions=False,
-        )
-        scope = dict(
-            pages=len(pages),
-            sampled=len(regions),
-            ranges=[
+        options = {
+            "regions": regions,
+            "start_at_entry": False,
+            "symbols": False,
+            "function_prologues": True,
+            "data_references": False,
+            "eh_frame": False,
+            "exceptions": False,
+        }
+        scope = {
+            "pages": len(pages),
+            "sampled": len(regions),
+            "ranges": [
                 [
                     hex(a - project.loader.main_object.mapped_base),
                     hex(b - project.loader.main_object.mapped_base),
                 ]
                 for a, b in regions
             ],
-        )
+        }
     graph = project.analyses.CFGFast(
         normalize=True,
         force_complete_scan=large,
@@ -101,8 +99,7 @@ def recover(data, angr, large=False):
             and (
                 not large
                 or any(
-                    a <= function.addr and function.addr + function.size <= b
-                    for a, b in regions
+                    a <= function.addr and function.addr + function.size <= b for a, b in regions
                 )
             )
             and 24 <= function.size <= 2048
@@ -125,23 +122,23 @@ def recover(data, angr, large=False):
                 short += 1
                 continue
             rows.append(
-                dict(
-                    rva=hex(function.addr - project.loader.main_object.mapped_base),
-                    signature=signature,
-                    sha256=sha256(text.encode()).hexdigest(),
-                    preview=text[:1200],
-                )
+                {
+                    "rva": hex(function.addr - project.loader.main_object.mapped_base),
+                    "signature": signature,
+                    "sha256": sha256(text.encode()).hexdigest(),
+                    "preview": text[:1200],
+                }
             )
         except Exception:
             failed += 1
-    return dict(
-        eligible=len(functions),
-        attempted=len(chosen),
-        scope=scope,
-        failed=failed,
-        short=short,
-        rows=rows,
-    )
+    return {
+        "eligible": len(functions),
+        "attempted": len(chosen),
+        "scope": scope,
+        "failed": failed,
+        "short": short,
+        "rows": rows,
+    }
 
 
 def compare(items):
@@ -155,7 +152,7 @@ def compare(items):
     }
     with TemporaryDirectory() as folder:
         env.update(USER="lexflow", TEMP=folder, TMP=folder, TMPDIR=folder)
-        for slot, (_, data) in zip(("left", "right"), items):
+        for slot, (_, data) in zip(("left", "right"), items, strict=False):
             (Path(folder) / slot).write_bytes(data)
         try:
             process = subprocess.run(
@@ -193,10 +190,10 @@ if __name__ == "__main__":
         sides.append(cache[digest])
     counts = [Counter(row["signature"] for row in side["rows"]) for side in sides]
     pairs = [
-        dict(left=left["rva"], right=right["rva"], signature=left["signature"])
+        {"left": left["rva"], "right": right["rva"], "signature": left["signature"]}
         for left in sides[0]["rows"]
         for right in sides[1]["rows"]
         if left["signature"] == right["signature"]
         and all(count[left["signature"]] == 1 for count in counts)
     ]
-    print(json.dumps(dict(engine="angr " + angr.__version__, sides=sides, pairs=pairs)))
+    print(json.dumps({"engine": "angr " + angr.__version__, "sides": sides, "pairs": pairs}))

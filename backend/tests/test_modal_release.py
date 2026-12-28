@@ -1,17 +1,19 @@
 """Release boundary checks; no real models, cloud services or deployment are used."""
+
 import hashlib
 import importlib.util
 import json
-from pathlib import Path
 import runpy
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
-
 REPOSITORY = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("prepare_modal_release", REPOSITORY / "scripts/prepare-modal.py")
+spec = importlib.util.spec_from_file_location(
+    "prepare_modal_release", REPOSITORY / "scripts/prepare-modal.py"
+)
 release = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(release)
 
@@ -59,13 +61,25 @@ def source(tmp_path):
 
 
 def test_release_copies_only_runtime_models_and_public_sources(source, tmp_path):
-    private_names = [".env", "backend/.env.production", "backend/lexflow.db", "backend/uploads/original.mp4",
-                     "backend/app/.env", "backend/app/key.pem", "backend/app/session.sqlite-wal",
-                     "backend/app/credentials.json", "backend/app/__pycache__/cached.pyc",
-                     "backend/app/logs/request.json", "frontend/public/.env.local",
-                     "frontend/public/uploads/private.mp4", "frontend/public/secret.db",
-                     "backend/models/aigc/old.onnx", "backend/models/aigc/siglip/model.safetensors",
-                     ".git/config", "backend/.venv/pyvenv.cfg"]
+    private_names = [
+        ".env",
+        "backend/.env.production",
+        "backend/lexflow.db",
+        "backend/uploads/original.mp4",
+        "backend/app/.env",
+        "backend/app/key.pem",
+        "backend/app/session.sqlite-wal",
+        "backend/app/credentials.json",
+        "backend/app/__pycache__/cached.pyc",
+        "backend/app/logs/request.json",
+        "frontend/public/.env.local",
+        "frontend/public/uploads/private.mp4",
+        "frontend/public/secret.db",
+        "backend/models/aigc/old.onnx",
+        "backend/models/aigc/siglip/model.safetensors",
+        ".git/config",
+        "backend/.venv/pyvenv.cfg",
+    ]
     for name in private_names:
         write(source, name, b"do not copy")
     destination = tmp_path / "release"
@@ -99,8 +113,12 @@ def test_output_must_be_new_and_outside_repository(source, tmp_path):
 def test_skill_runtime_source_is_preserved_but_runtime_history_is_excluded(source, tmp_path):
     code = "backend/app/skills/runtime/policy.py"
     write(source, code, "class SkillExecutionPolicy: pass\n")
-    private_names = ["backend/app/runtime/history.json", "frontend/public/runtime/history.json",
-                     "backend/app/skills/runtime/.env", "backend/app/skills/runtime/secret.db"]
+    private_names = [
+        "backend/app/runtime/history.json",
+        "frontend/public/runtime/history.json",
+        "backend/app/skills/runtime/.env",
+        "backend/app/skills/runtime/secret.db",
+    ]
     for name in private_names:
         write(source, name, "private")
     manifest = release.prepare(tmp_path / "release", root=source)
@@ -117,7 +135,9 @@ def test_changed_model_is_rejected_before_creating_output(source, tmp_path):
     assert not destination.exists()
 
 
-@pytest.mark.parametrize("value", ["../../outside.onnx", "/outside.onnx", "C:/outside.onnx", "dir\\file.onnx"])
+@pytest.mark.parametrize(
+    "value", ["../../outside.onnx", "/outside.onnx", "C:/outside.onnx", "dir\\file.onnx"]
+)
 def test_model_manifest_cannot_escape_model_directory(source, tmp_path, value):
     path = source / "backend/models/aigc/manifest.json"
     data = json.loads(path.read_text())
@@ -145,7 +165,9 @@ def test_junction_or_link_output_ancestor_is_rejected(source, tmp_path):
     target.mkdir()
     linked = tmp_path / "linked"
     if sys.platform == "win32":
-        result = subprocess.run(["cmd", "/c", "mklink", "/J", str(linked), str(target)], capture_output=True)
+        result = subprocess.run(
+            ["cmd", "/c", "mklink", "/J", str(linked), str(target)], capture_output=True
+        )
         if result.returncode:
             pytest.skip("Creating junctions is unavailable")
     else:
