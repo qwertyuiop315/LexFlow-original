@@ -490,7 +490,7 @@
           "id": "finding",
           "title": "鉴别结果",
           "how": "把宣传视频下载下来送检，录屏查不准",
-          "strength": "medium",
+          "strength": "strong",
           "kinds": [
             "finding"
           ],

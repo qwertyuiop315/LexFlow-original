@@ -401,7 +401,7 @@
           "id": "finding",
           "title": "鉴别结果",
           "how": "把对方发来的原文件送检，不要用翻录、录屏的",
-          "strength": "medium",
+          "strength": "strong",
           "kinds": [
             "finding"
           ],

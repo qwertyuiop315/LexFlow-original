@@ -506,7 +506,7 @@
           "id": "finding",
           "title": "鉴别结果",
           "how": "用从平台下载的原文件送检，别用截图",
-          "strength": "medium",
+          "strength": "strong",
           "kinds": [
             "finding"
           ],

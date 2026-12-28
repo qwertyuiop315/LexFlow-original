@@ -450,7 +450,7 @@
           "id": "finding",
           "title": "鉴别结果",
           "how": "用售后页面下载的原图送检，聊天里的压缩图查不准",
-          "strength": "medium",
+          "strength": "strong",
           "kinds": [
             "finding"
           ],

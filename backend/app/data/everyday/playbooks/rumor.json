@@ -312,7 +312,7 @@
           "id": "finding",
           "title": "鉴别结果",
           "how": "用从平台下载的原文件送检，群里转来的查不准",
-          "strength": "medium",
+          "strength": "strong",
           "kinds": [
             "finding"
           ],

@@ -15,10 +15,12 @@ data class SlotStatus(val slot: EvidenceSlot, val evidence: List<Evidence>, val 
 data class ElementStatus(val element: Element, val slots: List<SlotStatus>) {
     /** 几份材料互相印证时逐步接近 1，但一份弱材料顶不上一份强材料。 */
     val coverage: Double get() = 1 - slots.filter { it.filled }.fold(1.0) { left, status -> left * (1 - status.strength.share) }
-    val proven: Boolean get() = coverage >= ENOUGH
+
+    /** 只有一份力度一般的，不算够；除非这件事本来就只要这么多，没有别的可补。 */
+    val proven: Boolean get() = coverage >= ENOUGH || slots.all { it.filled && it.strength != Strength.WEAK }
 
     companion object {
-        const val ENOUGH = 0.6
+        const val ENOUGH = 0.7
     }
 }
 
