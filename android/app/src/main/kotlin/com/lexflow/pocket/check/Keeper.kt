@@ -36,6 +36,7 @@ class Keeper(private val resolver: ContentResolver, private val files: EvidenceF
             arrival = specimen.arrival,
             sha256 = examined.sha256,
             text = examined.text,
+            people = chat?.stitched?.transcript?.run { listOfNotNull(title) + messages.mapNotNull { it.name } }.orEmpty().distinct(),
             happenedAt = examined.takenAt,
             inspection = examined.inspection.copy(signs = examined.inspection.signs + heard.map { PloySign(it, HEARD) }),
         )

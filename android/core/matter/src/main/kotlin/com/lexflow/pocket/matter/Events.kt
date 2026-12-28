@@ -27,6 +27,8 @@ data class Evidence(
     /** 列表里显示的小图，也按指纹加密存放。声音和文字没有。 */
     val preview: String? = null,
     val text: String? = null,
+    /** 聊天截图里出现的称呼：聊天标题和群里的昵称。出手机前要换成代号。 */
+    val people: List<String> = emptyList(),
     val happenedAt: Moment? = null,
     val inspection: Inspection? = null,
 )
