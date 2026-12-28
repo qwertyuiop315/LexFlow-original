@@ -66,7 +66,9 @@ def check_rules(pack: Pack) -> list[str]:
                 found.append(f"{where}：没有写什么情况下合适")
             if not any(r["when"] == {"tried": option["id"]} and r["score"] == SPENT for r in rules):
                 found.append(f"{where}：没有写办过以后减 {-SPENT} 分，会反复推荐同一个办法")
-            if sum(score for score in scores if score > 0) >= -SPENT:
+            # 「没办过」才加的分，办过以后本来就没有了，不算进去。
+            left = [r["score"] for r in rules if r["when"].get("not_tried") != option["id"]]
+            if sum(score for score in left if score > 0) >= -SPENT:
                 found.append(f"{where}：加分加起来太高，办过了还会再推荐")
             conditions = [json.dumps(rule["when"], sort_keys=True) for rule in rules]
             found += duplicates(conditions, where)

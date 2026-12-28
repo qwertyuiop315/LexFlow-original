@@ -7,7 +7,7 @@ export type Arrival = "shared" | "picked" | "screenshot" | "screen" | "typed";
 export type Verdict = "declared" | "clues" | "captured" | "nothing" | "unclear";
 export type Basis = "credential" | "mark" | "trace" | "visible" | "model" | "quality";
 export type Ploy =
-  | "money" | "secret" | "hurry" | "hush" | "new-contact" | "lead-away" | "profit" | "authority" | "endorsement";
+  | "money" | "secret" | "hurry" | "hush" | "new-contact" | "lead-away" | "proxy" | "profit" | "authority" | "endorsement";
 
 /** 看到了什么、能支持什么、不能判断什么。 */
 export type Card = { id: string; basis: Basis; observation: string; support: string; limit: string; details?: string[] };
@@ -52,6 +52,7 @@ export const PLOY: Record<Ploy, string> = {
   hush: "不让你告诉别人",
   "new-contact": "换了号码或账号来找你",
   "lead-away": "引你去别的地方",
+  proxy: "说自己办不了，让你代付代买",
   profit: "许诺稳赚或返利",
   authority: "自称熟人、领导、客服或公检法",
   endorsement: "搬出名人、专家或神效",

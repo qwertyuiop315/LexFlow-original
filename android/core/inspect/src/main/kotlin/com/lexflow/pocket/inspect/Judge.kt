@@ -16,9 +16,13 @@ data class Judgement(val verdict: Verdict, val cards: List<EvidenceCard>)
 object Judge {
     fun decide(readings: List<Reading>, arrival: Arrival): Judgement {
         val verdict = combine(readings.mapNotNull { it.verdict })
-        val cards = readings.flatMap { it.cards } + listOfNotNull(conflict(readings), indirect(arrival))
-        return Judgement(verdict, cards.sortedBy { it.basis })
+        val indirect = indirect(arrival)
+        val cards = (readings.flatMap { it.cards } + listOfNotNull(conflict(readings), indirect)).sortedBy { it.basis }
+        return Judgement(verdict, if (indirect != null && askForOriginal(verdict, arrival)) listOf(indirect) + (cards - indirect) else cards)
     }
+
+    /** 截图上什么都没看出来时，最有用的不是模型分数，是「去要原来的文件」，所以放在最前面。 */
+    private fun askForOriginal(verdict: Verdict, arrival: Arrival) = arrival != Arrival.TYPED && (verdict == Verdict.NOTHING || verdict == Verdict.UNCLEAR)
 
     private fun combine(verdicts: List<Verdict>): Verdict =
         when {
@@ -29,10 +33,12 @@ object Judge {
             else -> Verdict.NOTHING
         }
 
-    /** 相机签过名，模型却说像 AI。两边都摆出来，不替用户抹平。 */
+    /** 相机签过名，画面上却写着是 AI 做的，或者模型说像 AI。两边都摆出来，不替用户抹平。 */
     private fun conflict(readings: List<Reading>): EvidenceCard? {
         val verdicts = readings.mapNotNull { it.verdict }
-        if (Verdict.CAPTURED !in verdicts || Verdict.CLUES !in verdicts) return null
+        if (Verdict.CAPTURED !in verdicts) return null
+        if (Verdict.DECLARED in verdicts) return photographed()
+        if (Verdict.CLUES !in verdicts) return null
         return EvidenceCard(
             id = "conflict",
             basis = Basis.QUALITY,
@@ -41,6 +47,16 @@ object Judge {
             limit = "拍摄凭证只说明这个文件是相机拍的。对着屏幕或照片翻拍，也能拍出有效的凭证，要看清画面里拍的是什么。",
         )
     }
+
+    /** 改过画面，相机的签名就对不上了。签名有效，说明字是拍的时候就在那里的。 */
+    private fun photographed() =
+        EvidenceCard(
+            id = "conflict",
+            basis = Basis.QUALITY,
+            observation = "文件带着有效的拍摄凭证，画面上又写着是 AI 做的。",
+            support = "多半是拿相机拍下了一份 AI 做的东西：照片是真拍的，「AI 生成」说的是被拍的内容。",
+            limit = "那行字也可能是别人写上去、贴上去的，要看清它写在哪里、说的是什么。能找到被拍的原文件，再查一次更稳妥。",
+        )
 
     /** 不是原文件时，没找到标识说明不了什么。 */
     private fun indirect(arrival: Arrival): EvidenceCard? {

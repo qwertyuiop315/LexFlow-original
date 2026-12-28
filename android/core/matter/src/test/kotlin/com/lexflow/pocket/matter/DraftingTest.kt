@@ -80,6 +80,20 @@ class DraftingTest {
     }
 
     @Test
+    fun `法条换个写法照样核对，写对的不误拦`() {
+        fun levels(text: String) = checker.check(text, faceStory().matter, START).map { it.severity }
+        listOf(
+            "根据《民法典》第1019条，请删除",
+            "根据《民法典》第一千零一十九条第一款，请删除",
+            "根据民法典第一千零一十九条、第1195条第（二）项，请删除",
+            "按平台规则第三条处理",
+            "这个办法第一条就说了",
+        ).forEach { assertEquals(it, emptyList<Severity>(), levels(it)) }
+        listOf("根据民法典第九千条", "《民法典》第一千零一十九条第一款、第九千条", "依照人工智能赔偿法第三条", "根据《民法典》第 9000 条").forEach { assertEquals(it, listOf(Severity.MUST_FIX), levels(it)) }
+        assertEquals(listOf(Severity.WARNING), levels("根据该法第三条，请删除"))
+    }
+
+    @Test
     fun `鉴别结果不能说得比实际更满`() {
         fun check(verdict: Verdict, text: String) = checker.check(text, faceStory(video(verdict)).matter, START).map { it.severity }
         assertEquals(listOf(Severity.MUST_FIX), check(Verdict.DECLARED, "经专业鉴定，该视频为 AI 合成"))

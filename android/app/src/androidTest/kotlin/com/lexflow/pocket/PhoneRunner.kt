@@ -9,7 +9,7 @@ import java.time.LocalDateTime
 class PhoneApp : PocketApp() {
     val clock = AdjustableClock(LocalDateTime.of(2026, 12, 1, 20, 15))
 
-    override val graph: Graph by lazy { Graph(this, clock) }
+    override val graph: Graph by lazy { Graph(this, clock, keys = keys) }
 }
 
 class PhoneRunner : AndroidJUnitRunner() {

@@ -151,9 +151,9 @@ fun PackingView(state: WorkbenchState.Packing, onPack: (PackingChoice) -> Unit) 
     Section("想请对方看什么？") { Choices(ASKS, ask, { it }) { ask = it } }
     Section("带上哪些内容") {
         Card {
-            Hint("一定会带上：手机初查的结果和文件指纹、事情经过、证据拼图、还没确认的问题")
+            Hint("一定会带上：手机初查的结果和文件指纹、事情经过（含对方回话的原文）、证据拼图、还没确认的问题")
             if (matter.drafts.isNotEmpty()) SwitchRow("写好的稿子", "对方可以直接在上面改", drafts) { drafts = it }
-            SwitchRow("认出的文字", "画面上的字、聊天内容，称呼和号码换成代号", texts) { texts = it }
+            SwitchRow("材料里的文字", "画面上的字、录音里的话，称呼和号码换成代号", texts) { texts = it }
         }
     }
     if (state.originals.isNotEmpty()) {

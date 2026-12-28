@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.AnnotatedString
 import com.lexflow.pocket.knowledge.EvidenceKind
@@ -57,6 +58,13 @@ class NoticeTest : ScreenTest() {
             see("先填了你说过的对方，不对就改。")
             tap("记下来")
             see("发布账号：示例鲜果旗舰店")
+            // 自己改过的稿子，换要求之前先问，不悄悄冲掉。
+            compose.onNodeWithContentDescription("稿子，可以直接改").performSemanticsAction(SemanticsActions.InsertTextAtCursor) { it(AnnotatedString("请尽快处理。")) }
+            reach("在发布内容的账号上公开道歉，消除影响")
+            tap("在发布内容的账号上公开道歉，消除影响")
+            see("你在稿子里改过的地方会丢掉。")
+            tap("留着")
+            see("请尽快处理。")
             tap("存成 PDF")
             see("把这份文件发出去？")
             shot("21-notice-confirm")

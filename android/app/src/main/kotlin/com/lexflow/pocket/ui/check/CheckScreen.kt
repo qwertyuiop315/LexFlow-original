@@ -57,10 +57,13 @@ import com.lexflow.pocket.knowledge.KnowledgePack
 import com.lexflow.pocket.knowledge.Playbook
 import com.lexflow.pocket.matter.Matter
 import com.lexflow.pocket.matter.MatterGuess
+import com.lexflow.pocket.model.Alarm
 import com.lexflow.pocket.model.Media
 import com.lexflow.pocket.model.Ploy
 import com.lexflow.pocket.model.PloySign
 import com.lexflow.pocket.model.Stance
+import com.lexflow.pocket.model.alarm
+import com.lexflow.pocket.model.claimsBadge
 import com.lexflow.pocket.model.isRisky
 import com.lexflow.pocket.platform.inspect.Examined
 import com.lexflow.pocket.platform.inspect.Specimen
@@ -83,6 +86,7 @@ import com.lexflow.pocket.ui.parts.ToggleChip
 import com.lexflow.pocket.ui.parts.VerdictPanel
 import com.lexflow.pocket.ui.parts.pictureOf
 import com.lexflow.pocket.ui.theme.Look
+import com.lexflow.pocket.ui.theme.Tone
 import com.lexflow.pocket.ui.trust.size
 
 class CheckActions(
@@ -238,7 +242,11 @@ private fun StepsDone(steps: List<Step>, millis: Long) {
 private fun Result(view: CheckView, examined: Examined, actions: CheckActions) {
     val inspection = examined.inspection
     val signs = inspection.signs + view.heard.map { PloySign(it, Keeper.HEARD) }
-    if (isRisky(signs)) StopFirst(signs, actions.hotline)
+    when (alarm(signs)) {
+        Alarm.STOP -> StopFirst(signs, actions.hotline)
+        Alarm.CHECK -> CheckFirst(signs)
+        Alarm.NONE -> Unit
+    }
     VerdictPanel(inspection.verdict)
     Section("依据") { inspection.cards.forEachIndexed { index, card -> EvidenceCardView(card, open = index == 0) } }
     if (inspection.media == Media.VIDEO || inspection.media == Media.AUDIO) Heard(examined.spoken?.text.orEmpty(), view.heard, isRisky(signs), actions)
@@ -254,13 +262,41 @@ private fun StopFirst(signs: List<PloySign>, onHotline: () -> Unit) {
             Text("先停一停，别转钱、别给验证码", Modifier.semantics { heading() }, color = tone.text, style = Look.text.titleLarge)
         }
         Text("不管是不是 AI 做的，这几处都像骗局的套路：", color = tone.text, style = Look.text.bodyMedium)
-        signs.distinctBy { it.ploy }.take(MOST_SIGNS).forEach { sign ->
-            Text(if (sign.quote == Keeper.HEARD) "· ${sign.ploy.label}" else "· ${sign.ploy.label}：「${sign.quote}」", color = tone.text, style = Look.text.bodyMedium)
-        }
-        Text("用你手机里本来就存着的号码打给本人，问一件只有你们知道的事。对方催得越急，越要先核实。", color = tone.text, style = Look.text.bodyMedium)
+        Signs(signs, tone)
+        Text(
+            if (claimsBadge(signs)) {
+                "公安、检察院、法院不会在微信、QQ 上办案，也没有「安全账户」。挂断以后，自己拨 110 核实。"
+            } else {
+                "用你手机里本来就存着的号码打给本人，问一件只有你们知道的事。对方催得越急，越要先核实。"
+            },
+            color = tone.text,
+            style = Look.text.bodyMedium,
+        )
         SecondaryButton("拨 96110 问一问", icon = R.drawable.ic_phone, onClick = onHotline)
     }
 }
+
+/** 说不准是不是骗局，但照做之前该核实一下。用黄色，不拦。 */
+@Composable
+private fun CheckFirst(signs: List<PloySign>) {
+    val tone = Look.colors.pending
+    Card(color = tone.soft, padding = 18.dp) {
+        Text("照做之前，先核实一下", Modifier.semantics { heading() }, color = tone.text, style = Look.text.titleMedium)
+        Signs(signs, tone)
+        Text(
+            if (signs.any { it.ploy == Ploy.AUTHORITY }) "别用对方给的电话和链接。自己去官网或订单里找电话，打过去问。" else "先用本来就存着的号码打个电话，确认是本人在说话。",
+            color = tone.text,
+            style = Look.text.bodyMedium,
+        )
+    }
+}
+
+/** 哪种套路，是在哪句话里看到的。 */
+@Composable
+private fun Signs(signs: List<PloySign>, tone: Tone) =
+    signs.distinctBy { it.ploy }.take(MOST_SIGNS).forEach { sign ->
+        Text(if (sign.quote == Keeper.HEARD) "· ${sign.ploy.label}" else "· ${sign.ploy.label}：「${sign.quote}」", color = tone.text, style = Look.text.bodyMedium)
+    }
 
 private const val MOST_SIGNS = 4
 
@@ -280,7 +316,7 @@ private fun Heard(words: String, heard: Set<Ploy>, risky: Boolean, actions: Chec
     }
 }
 
-private val ASKED = listOf(Ploy.MONEY, Ploy.SECRET, Ploy.HURRY, Ploy.HUSH, Ploy.NEW_CONTACT, Ploy.PROFIT, Ploy.ENDORSEMENT)
+private val ASKED = listOf(Ploy.MONEY, Ploy.SECRET, Ploy.HURRY, Ploy.HUSH, Ploy.NEW_CONTACT, Ploy.PROXY, Ploy.PROFIT, Ploy.ENDORSEMENT)
 
 /** 同一份鉴别结果，放在不同的事里，分析和办法都不一样，所以先问清楚。 */
 @Composable

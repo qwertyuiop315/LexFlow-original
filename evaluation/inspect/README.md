@@ -115,7 +115,7 @@ AUC 是随便拿一段合成的和一段真人的，合成那段分数更高的�
 都在仓库根目录下执行，要先装 ffmpeg 和 [uv](https://docs.astral.sh/uv/)，测评工具的编译见 [android/README.md](../../android/README.md)。
 
 ```bash
-uv run --no-project --python 3.12 --with onnxruntime==1.23.2 --with "numpy<2" --with pillow==11.3.0 --with opencv-python-headless==4.11.0.86 python evaluation/inspect/prepare.py 作品材料/frontend/public 公开语料目录 /tmp/inspect backend/models/aigc/community/model.onnx
+uv run --no-project --python 3.12 --with onnxruntime==1.23.2 --with "numpy<2" --with pillow==11.3.0 --with opencv-python-headless==4.11.0.86 python evaluation/inspect/prepare.py frontend/public 公开语料目录 /tmp/inspect backend/models/aigc/community/model.onnx
 ```
 
 ```bash
@@ -131,7 +131,7 @@ android/tools/evaluate/build/install/evaluate/bin/evaluate speech /tmp/speech/sp
 ```
 
 ```bash
-uv run --no-project --python 3.12 --with onnxruntime==1.23.2 --with "numpy<2" python evaluation/inspect/voice.py 作品材料/frontend/public 公开语料目录 声音权重目录 evaluation/inspect/voice.json
+uv run --no-project --python 3.12 --with onnxruntime==1.23.2 --with "numpy<2" python evaluation/inspect/voice.py frontend/public 公开语料目录 声音权重目录 evaluation/inspect/voice.json
 ```
 
 公开语料目录下按 `nlpcc`、`ming024_FastSpeech2`、`PlayVoice_vits_chinese` 放三个仓库。`reference.py` 重新算出单元测试里的期望值。

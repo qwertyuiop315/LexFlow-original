@@ -652,6 +652,42 @@
         },
         {
           "when": {
+            "not_tried": "keep",
+            "element_missing": "post",
+            "reply": "DONE"
+          },
+          "score": 20,
+          "because": "说删了也先去看，别处转的马上截下来"
+        },
+        {
+          "when": {
+            "not_tried": "keep",
+            "element_missing": "post",
+            "reply": "AGREE"
+          },
+          "score": 20,
+          "because": "对方一删就没了，趁还在先截下来"
+        },
+        {
+          "when": {
+            "not_tried": "keep",
+            "element_missing": "post",
+            "reply": "PARTIAL"
+          },
+          "score": 20,
+          "because": "还没删的随时会没，先截下来"
+        },
+        {
+          "when": {
+            "not_tried": "keep",
+            "element_missing": "post",
+            "reply": "DELAY"
+          },
+          "score": 20,
+          "because": "对方随时会删，先截下来"
+        },
+        {
+          "when": {
             "tried": "keep"
           },
           "score": -50,

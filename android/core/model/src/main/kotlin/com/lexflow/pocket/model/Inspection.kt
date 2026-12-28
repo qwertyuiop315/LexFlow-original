@@ -102,6 +102,8 @@ enum class Ploy(val label: String) {
 
     @SerialName("lead-away") LEAD_AWAY("引你去别的地方"),
 
+    @SerialName("proxy") PROXY("说自己办不了，让你代付代买"),
+
     @SerialName("profit") PROFIT("许诺稳赚或返利"),
 
     @SerialName("authority") AUTHORITY("自称熟人、领导、客服或公检法"),
@@ -113,11 +115,40 @@ enum class Ploy(val label: String) {
 @Serializable
 data class PloySign(val ploy: Ploy, val quote: String)
 
-/** 要钱或要密码，再加上别的套路，就该先停手。 */
-fun isRisky(signs: Collection<PloySign>): Boolean {
+/** 提醒到哪一步：不提醒，先核实，先停手。 */
+enum class Alarm { NONE, CHECK, STOP }
+
+/** 张口就要验证码、支付密码，或者让人把钱转到「安全账户」。光这一句就该停手，不用等别的套路。 */
+private val PLAIN_THEFT =
+    "(?:验证码|校验码|动态码|支付密码|取款密码|银行卡密码)".let { code ->
+        Regex("""$code[^，。,]{0,8}(?:告诉|发给|发我|发过来|给我|念给|报给|报一下)|(?:(?:告诉|发给|念给|报给)(?:我|他|她|客服)|提供|报出|念出)[^，。,]{0,6}$code|安全账户""")
+    }
+
+private val BADGE = Regex("公安|警|检察|法院|派出所|刑侦|经侦|反诈|通缉|传票")
+
+/** 亲友之间也常这样说，凑在一起只提醒核实，不拦。 */
+private val EVERYDAY = setOf(Ploy.MONEY, Ploy.HURRY, Ploy.PROXY)
+
+/** 有这几样才值得提醒。「赶快点链接」这类推销话，光催人、引流，不打扰用户。 */
+private val WEIGHTY = setOf(Ploy.MONEY, Ploy.SECRET, Ploy.AUTHORITY, Ploy.PROXY)
+
+/** 自称公安、检察院、法院。真的公检法不会在微信、QQ 上办案，也不会叫人别挂电话、去没人的地方。 */
+fun claimsBadge(signs: Collection<PloySign>): Boolean = signs.any { it.ploy == Ploy.AUTHORITY && BADGE.containsMatchIn(it.quote) }
+
+/** 单独一种套路大多是平常话，两种以上凑在一起才提醒。涉及钱和密码，或者冒充公检法引人私下联系，就要停手。 */
+fun alarm(signs: Collection<PloySign>): Alarm {
     val ploys = signs.map { it.ploy }.toSet()
-    return ploys.size >= 2 && (Ploy.MONEY in ploys || Ploy.SECRET in ploys)
+    return when {
+        signs.any { PLAIN_THEFT.containsMatchIn(it.quote) } -> Alarm.STOP
+        ploys.size < 2 -> Alarm.NONE
+        Ploy.SECRET in ploys || (Ploy.MONEY in ploys && !EVERYDAY.containsAll(ploys)) -> Alarm.STOP
+        claimsBadge(signs) && (Ploy.LEAD_AWAY in ploys || Ploy.HUSH in ploys) -> Alarm.STOP
+        ploys.any { it in WEIGHTY } -> Alarm.CHECK
+        else -> Alarm.NONE
+    }
 }
+
+fun isRisky(signs: Collection<PloySign>): Boolean = alarm(signs) == Alarm.STOP
 
 /** 一次鉴别的完整结果。 */
 @Serializable

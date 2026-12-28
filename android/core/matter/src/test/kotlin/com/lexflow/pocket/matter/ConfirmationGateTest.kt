@@ -6,6 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -16,17 +17,20 @@ class ConfirmationGateTest {
 
     @Test
     fun `凭证限时，而且只能用一次`() {
-        val approval = gate.approve(gate.preview(message), shown = message.content)!!
+        val approval = gate.approve(gate.preview(message))!!
         assertEquals(message, gate.redeem(approval))
         assertNull("同一次确认不能发两回", gate.redeem(approval))
-        val stale = gate.approve(gate.preview(message), shown = message.content)!!
+        val stale = gate.approve(gate.preview(message))!!
         now = now.plusSeconds(600)
         assertNull("过了 5 分钟要重新确认", gate.redeem(stale))
     }
 
     @Test
-    fun `屏幕上显示的和要发的不一样，就不放行`() {
-        assertNull(gate.approve(gate.preview(message), shown = "别的内容"))
+    fun `放行的就是预览过的那一份`() {
+        val preview = gate.preview(message)
+        val approval = gate.approve(preview)!!
+        assertSame(preview.action, approval.action)
+        assertEquals(preview.digest, approval.digest)
     }
 
     @Test
@@ -34,7 +38,7 @@ class ConfirmationGateTest {
         val issue = Issue(TextSpan(0, 2), Severity.MUST_FIX, "法规库里查不到")
         val preview = gate.preview(message, listOf(issue))
         assertEquals(listOf("法规库里查不到"), preview.blockers)
-        assertNull(gate.approve(preview, message.content))
+        assertNull(gate.approve(preview))
     }
 
     @Test
@@ -50,6 +54,6 @@ class ConfirmationGateTest {
         assertTrue(gate.preview(ExternalAction.HandOff(text, text, "电脑")).blockers.isNotEmpty())
         val own = gate.preview(ExternalAction.SendText(text, "微信"))
         assertTrue(own.blockers.isEmpty() && own.warnings.isNotEmpty())
-        assertNotNull(gate.approve(own, text))
+        assertNotNull(gate.approve(own))
     }
 }

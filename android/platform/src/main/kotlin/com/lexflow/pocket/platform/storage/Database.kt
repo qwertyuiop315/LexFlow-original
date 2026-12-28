@@ -113,7 +113,12 @@ abstract class PocketDatabase : RoomDatabase() {
     abstract fun notes(): NoteDao
 
     companion object {
-        fun open(context: Context): PocketDatabase = Room.databaseBuilder(context, PocketDatabase::class.java, "lexflow.db").build()
+        private const val NAME = "lexflow.db"
+
+        fun open(context: Context): PocketDatabase = Room.databaseBuilder(context, PocketDatabase::class.java, NAME).build()
+
+        /** 连文件一起删。只在钥匙丢了、里面的内容再也解不开时用。 */
+        fun destroy(context: Context) = context.deleteDatabase(NAME)
 
         /** 只放在内存里，测试用。 */
         fun inMemory(context: Context): PocketDatabase = Room.inMemoryDatabaseBuilder(context, PocketDatabase::class.java).allowMainThreadQueries().build()

@@ -4,6 +4,7 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import java.io.File
+import java.security.GeneralSecurityException
 import java.security.KeyStore
 import java.security.SecureRandom
 import javax.crypto.Cipher
@@ -40,6 +41,9 @@ class SecretBox(@Volatile private var key: SecretKey) {
     }
 }
 
+/** 钥匙文件坏了，或者系统密钥库里的主钥匙没了。以前存的内容谁也解不开。 */
+class KeyLostException(cause: Throwable) : IllegalStateException("数据钥匙打不开", cause)
+
 /** 数据钥匙从哪里来。测试时换成写死的。 */
 interface KeySource {
     fun load(): SecretKey
@@ -59,10 +63,29 @@ class DeviceKey(context: Context) : KeySource {
 
     override fun load(): SecretKey {
         val master = SecretBox(master())
-        if (file.exists()) return SecretKeySpec(master.open(file.readBytes(), PURPOSE), "AES")
+        if (file.exists()) return SecretKeySpec(unlock(master), "AES")
         val fresh = ByteArray(KEY_BYTES).also(SecureRandom()::nextBytes)
-        file.writeBytes(master.seal(fresh, PURPOSE))
+        store(master.seal(fresh, PURPOSE))
         return SecretKeySpec(fresh, "AES")
+    }
+
+    private fun unlock(master: SecretBox): ByteArray =
+        try {
+            master.open(file.readBytes(), PURPOSE)
+        } catch (broken: GeneralSecurityException) {
+            throw KeyLostException(broken)
+        } catch (broken: IllegalArgumentException) {
+            throw KeyLostException(broken)
+        }
+
+    /** 先写到旁边，落了盘再换过来。写到一半断电，不会留下半把钥匙。 */
+    private fun store(sealed: ByteArray) {
+        val fresh = file.resolveSibling("${file.name}.new")
+        fresh.outputStream().use {
+            it.write(sealed)
+            it.fd.sync()
+        }
+        check(fresh.renameTo(file)) { "钥匙没有存好" }
     }
 
     /** 主钥匙也一起换掉。闪存里删过的旧文件就算被恢复出来，也再没有钥匙能打开。 */

@@ -262,7 +262,7 @@ class WorkbenchTest : ScreenTest() {
             val gate = app.graph.gate
             val action = ExternalAction.HandOff("一件事的材料", "{}", "工作台")
             val aliases = AliasBook().apply { mask("示例鲜果旗舰店", listOf("示例鲜果旗舰店")) }
-            app.graph.handoff.matched(checkNotNull(app.graph.handoff.deliver(checkNotNull(gate.approve(gate.preview(action), action.content)), pairing, id, aliases)))
+            app.graph.handoff.matched(checkNotNull(app.graph.handoff.deliver(checkNotNull(gate.approve(gate.preview(action))), pairing, id, aliases)))
         }
 
     private fun openWorkbench(id: String): ActivityScenario<MainActivity> =

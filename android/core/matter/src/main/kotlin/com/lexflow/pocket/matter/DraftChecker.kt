@@ -1,13 +1,16 @@
 package com.lexflow.pocket.matter
 
 import com.lexflow.pocket.knowledge.KnowledgePack
+import com.lexflow.pocket.knowledge.Law
 import com.lexflow.pocket.language.AmountParser
+import com.lexflow.pocket.language.ChineseNumber
 import com.lexflow.pocket.language.DueDateParser
 import com.lexflow.pocket.model.Certainty
 import com.lexflow.pocket.model.Day
 import com.lexflow.pocket.model.Money
 import com.lexflow.pocket.model.TextSpan
 import com.lexflow.pocket.model.Verdict
+import java.math.BigDecimal
 
 enum class Severity { MUST_FIX, WARNING }
 
@@ -55,18 +58,39 @@ class DraftChecker(private val pack: KnowledgePack) {
             .map { Issue(it.span, Severity.WARNING, "记录里没有出现过「${it.phrase}」这个日期，请核对") }
     }
 
-    private fun laws(text: String): List<Issue> =
+    private fun laws(text: String): List<Issue> = quoted(text) + unquoted(text)
+
+    /** 写了书名号的：整部查不到不行，条号查不到也不行。 */
+    private fun quoted(text: String): List<Issue> =
         CITATION.findAll(text).mapNotNull { match ->
             val title = match.groupValues[1]
-            val law = pack.lawList.find { it.title == title || it.title.removePrefix(FULL_NAME) == title.removePrefix(FULL_NAME) }
-            val labels = ARTICLE.findAll(match.groupValues[2]).map { it.value }.toList()
-            val missing = labels.filter { label -> law == null || pack.articlesOf(law).none { it.label == label } }
+            val law = pack.lawList.find { it.title.removePrefix(FULL_NAME) == title.removePrefix(FULL_NAME) }
+            if (law == null && LAW_TITLE.containsMatchIn(title)) unknown(match, "《$title》") else law?.let { missing(match, it, match.groupValues[2]) }
+        }.toList()
+
+    /** 没写书名号、但点了条号的：「民法典第一千零一十九条」照样要查。说「该法第几条」的，看不出是哪一部，提醒核对。 */
+    private fun unquoted(text: String): List<Issue> =
+        BARE.findAll(CITATION.replace(text) { "　".repeat(it.value.length) }).mapNotNull { match ->
+            val name = match.groupValues[1]
+            val law = pack.lawList.filter { name.endsWith(it.title.removePrefix(FULL_NAME)) }.maxByOrNull { it.title.length }
             when {
-                law == null && LAW_TITLE.containsMatchIn(title) -> Issue(match.span(), Severity.MUST_FIX, "法规库里查不到《$title》，不能引用")
-                law != null && missing.isNotEmpty() -> Issue(match.span(), Severity.MUST_FIX, "法规库里没有《$title》${missing.first()}，请核对条号")
+                law != null -> missing(match, law, match.groupValues[2])
+                POINTER.containsMatchIn(name) -> Issue(match.span(), Severity.WARNING, "没写清是哪部法律的第几条，核对不了")
+                STATUTE.containsMatchIn(name) -> unknown(match, "这部法律")
                 else -> null
             }
         }.toList()
+
+    private fun unknown(match: MatchResult, name: String) = Issue(match.span(), Severity.MUST_FIX, "法规库里查不到$name，不能引用")
+
+    /** 条号写成中文数字还是阿拉伯数字都一样；第几款、第几项不查，库里只到条。 */
+    private fun missing(match: MatchResult, law: Law, cited: String): Issue? {
+        val known = pack.articlesOf(law).map { number(it.label) }
+        val label = ARTICLE.findAll(cited).map { it.value }.firstOrNull { number(it) !in known } ?: return null
+        return Issue(match.span(), Severity.MUST_FIX, "法规库里没有《${law.title.removePrefix(FULL_NAME)}》${label.filterNot(Char::isWhitespace)}，请核对条号")
+    }
+
+    private fun number(label: String): Pair<BigDecimal?, String> = checkNotNull(ARTICLE.find(label)).let { ChineseNumber.parseAny(it.groupValues[1]) to it.groupValues[2] }
 
     private fun risks(text: String): List<Issue> =
         RISKS.flatMap { (pattern, message) -> pattern.findAll(text).map { Issue(it.span(), Severity.MUST_FIX, message) } }
@@ -89,8 +113,13 @@ class DraftChecker(private val pack: KnowledgePack) {
     private companion object {
         const val FULL_NAME = "中华人民共和国"
         val BLANK = Regex("""[＿_]{2,}(?:[ 　]*[年月][ 　]*[＿_]{2,})*""")
-        val CITATION = Regex("""《([^《》]{2,60})》((?:\s*(?:第[零一二三四五六七八九十百千0-9]+条(?:之[一二三四五])?)[、和及]?)*)""")
-        val ARTICLE = Regex("""第[零一二三四五六七八九十百千0-9]+条(?:之[一二三四五])?""")
+        const val NUMBER = "[零〇一二两三四五六七八九十百千0-9]+"
+        const val ARTICLES = """((?:\s*第\s*$NUMBER\s*条(?:之[一二三四五])?(?:第${NUMBER}款)?(?:第[（(]?${NUMBER}[）)]?项)?[、和及，]?)%s)"""
+        val CITATION = Regex("《([^《》]{2,60})》" + ARTICLES.format("*"))
+        val BARE = Regex("([\\u4e00-\\u9fa5（）]{1,40}(?:法典|法|条例|办法|规定|解释|规则|意见))的?" + ARTICLES.format("+"))
+        val ARTICLE = Regex("""第\s*($NUMBER)\s*条(之[一二三四五])?""")
+        val POINTER = Regex("""(?:该|本|同|此|上述|前述|这部|有关|相关)(?:法典|法|条例|办法|规定|解释)$""")
+        val STATUTE = Regex("""(?<![方办说做看想手书])(?:法典|法|条例)$""")
         val LAW_TITLE = Regex("""(?:法|法典|条例|办法|规定|解释|规则)(?:（.*）)?$""")
         val CALENDAR_DATE = Regex("""月.*[日号]|[./-]""")
         val FORENSIC = Regex("""经(?:过)?(?:专业|权威|司法)?鉴定|鉴定(?:结论|意见|报告)|百分之?百(?:是|确定)|铁证""")

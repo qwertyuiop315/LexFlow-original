@@ -74,7 +74,7 @@ class HandoffDesk(
             val channel = SealedChannel.onPhone(pairing.session, keys, pairing.desktopKey)
             val phoneKey = SealedChannel.encode(keys.public)
             val delivery = Delivery(phoneKey, channel.seal(Direction.TO_DESKTOP, payload.toByteArray()))
-            val receipt = http.put(pairing.server, "/pocket/handoffs/${pairing.session}/case", PURPOSE, Delivery.serializer() to delivery, Receipt.serializer())
+            val receipt = deliver(pairing, delivery)
             val ticket =
                 HandoffTicket(
                     matter = matter,
@@ -92,6 +92,20 @@ class HandoffDesk(
             writing.withLock { save(ticket) }
             ticket
         }
+
+    /**
+     * 服务器收下了、应答却丢在路上时，手机没有凭证，就删不掉那份密文。所以断网时把同一份原样再交一次，
+     * 服务器认得是同一份，会重新给凭证。
+     */
+    private suspend fun deliver(pairing: Pairing, delivery: Delivery): Receipt {
+        suspend fun send() = http.put(pairing.server, "/pocket/handoffs/${pairing.session}/case", PURPOSE, Delivery.serializer() to delivery, Receipt.serializer())
+        return try {
+            send()
+        } catch (lost: ServerException) {
+            if (lost.status != null) throw lost
+            send()
+        }
+    }
 
     /**
      * 逐个传还没传到的原文件，[original] 按材料编号取出原件。传到一份记一份，断了可以接着传。

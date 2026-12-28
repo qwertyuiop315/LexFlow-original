@@ -53,6 +53,7 @@
             "hush": { "$ref": "#/$defs/hint_weight" },
             "new-contact": { "$ref": "#/$defs/hint_weight" },
             "lead-away": { "$ref": "#/$defs/hint_weight" },
+            "proxy": { "$ref": "#/$defs/hint_weight" },
             "profit": { "$ref": "#/$defs/hint_weight" },
             "authority": { "$ref": "#/$defs/hint_weight" },
             "endorsement": { "$ref": "#/$defs/hint_weight" }
@@ -313,8 +314,8 @@
     "media": { "enum": ["image", "video", "audio", "text"] },
     "ploy": {
       "enum": [
-        "money", "secret", "hurry", "hush", "new-contact", "lead-away", "profit", "authority",
-        "endorsement"
+        "money", "secret", "hurry", "hush", "new-contact", "lead-away", "proxy", "profit",
+        "authority", "endorsement"
       ]
     },
     "stance": {
