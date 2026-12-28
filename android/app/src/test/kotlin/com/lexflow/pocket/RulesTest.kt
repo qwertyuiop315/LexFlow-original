@@ -21,7 +21,8 @@ class RulesTest {
     @Test
     fun `对外动作只能由动作执行器发起，联网只有一个出口`() {
         assertTrue("没有读到源码", sources.size > 60)
-        assertEquals(setOf("ActionRunner.kt"), filesWith("""ACTION_DIAL|ACTION_INSERT|createChooser|FileProvider"""))
+        assertEquals(setOf("ActionRunner.kt"), filesWith("""ACTION_DIAL|ACTION_INSERT|createChooser|FileProvider|Intent\(Intent\.ACTION_SEND|ShareCompat"""))
+        assertEquals("别处提到分享的，只有接收别的应用送来的内容那一处", setOf("ActionRunner.kt", "Incoming.kt"), filesWith("""ACTION_SEND"""))
         assertEquals(setOf("MeteredHttp.kt"), filesWith("""OkHttpClient|HttpURLConnection|java\.net\.Socket"""))
     }
 

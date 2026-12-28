@@ -88,7 +88,9 @@ class WorkbenchTest : ScreenTest() {
         val poster = app.graph.files.save(File("src/test/resources/journey/poster.jpg").readBytes())
         val seen = Evidence("e1", "手机里的图片", EvidenceKind.PHOTO, "从别的应用分享来的", sha256 = poster, file = poster, inspection = MARKED)
         val draft = Draft("d1", "contact", "要求删除的消息", Tone.GENTLE, "示例鲜果旗舰店你好，请删掉这条内容。")
-        val id = start(*LIKENESS, MatterEvent.EvidenceAdded(seen), MatterEvent.DraftSaved(draft))
+        val told = "小林：刚刷到一张卖苹果的海报，上面的人就是你吧？\n我：不是我，我没给谁拍过广告\n小林：真的一模一样，我还以为你接代言了"
+        val chat = Evidence("e2", "和小林的聊天（12月1日）", EvidenceKind.SCREENSHOT, "从别的应用分享来的", text = told, people = listOf("小林"))
+        val id = start(*LIKENESS, MatterEvent.EvidenceAdded(seen), MatterEvent.EvidenceAdded(chat), MatterEvent.EvidencePlaced("e2", "recognizable", "comments"), MatterEvent.DraftSaved(draft))
         desktop.advice = REVIEWED.replace("DIGEST", poster)
         val address = checkNotNull(ServerAddress.parse("http://127.0.0.1:${server.port}"))
         val code = Pairing(address, SESSION, SealedChannel.encode(desktop.keys.public), app.clock.instant().plusSeconds(300)).encode()
@@ -127,7 +129,7 @@ class WorkbenchTest : ScreenTest() {
             tap("不用再看了，删掉中转的内容")
             waitFor("服务器上的密文删掉") { desktop.deleted }
         }
-        assertFalse("真名不能离开手机", "鲜果" in desktop.received)
+        assertFalse("真名不能离开手机", "鲜果" in desktop.received || "小林" in desktop.received)
         assertTrue("工作台靠完整的类型才知道怎么打开", "\"image/jpeg\"" in desktop.received)
         val sealed = checkNotNull(desktop.files["e1"])
         assertArrayEquals("原文件加密后才传", desktop.channel.sealFile("e1", app.graph.files.read(poster), sealed.copyOf(12)), sealed)
@@ -284,7 +286,7 @@ class WorkbenchTest : ScreenTest() {
             )
         val CLUES = Inspection(Media.IMAGE, Arrival.SHARED, Verdict.CLUES, listOf(EvidenceCard("picture", Basis.MODEL, "画面里有些像 AI 做的痕迹。", "可以当线索。", "模型会看错。")), engine = listOf("community-forensics-int8"), at = Instant.EPOCH, millis = 900)
         const val ADVICE =
-            """{"comment":"先通知平台下架，再和【自然人_001】谈赔偿。","laws":["civil-1019"],"evidence_requests":["自己的原照片"],
+            """{"comment":"先通知平台下架，再和【自然人_001】谈赔偿。","laws":["civil-1019"],"evidence_requests":["你本人的照片、视频或录音"],
             "draft_edits":[{"id":"d1","text":"【自然人_001】你好，请在 12 月 4 日以前删掉这条内容。","reason":"写明日期，到期才好走下一步"}]}"""
 
         /** 复核过原文件的意见，DIGEST 换成那份文件的指纹。 */

@@ -46,13 +46,14 @@ class JourneyTest : ScreenTest() {
             shot("03-attached")
         }
         assertEquals(2, matter().evidence.size)
+        assertEquals("朋友的称呼记下来，交给别人看之前换成代号", listOf("小林"), matter().evidence.last().people)
         assertTrue("写明按哪一版规则查的", matter().evidence.first().inspection!!.engine.any { "GB 45438" in it })
 
         openMatter(id).use {
             see("你的脸或声音被拿去做什么了？")
             shot("04-first-question")
             tap("拿去卖东西、打广告")
-            see("这个结果在这件事里管什么用")
+            see("先录屏，把证据固定下来")
             shot("05-analysis")
             tap("办法")
             see("现在推荐")

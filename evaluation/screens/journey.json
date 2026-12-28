@@ -8,7 +8,7 @@
       "battery": 76,
       "items": [
         { "type": "time", "kind": "today", "text": "20:08" },
-        { "type": "message", "speaker": "other", "text": "刚刷到一个卖苹果的视频，里面的人和声音就是你吧？" },
+        { "type": "message", "speaker": "other", "text": "刚刷到一张卖苹果的海报，上面的人就是你吧？" },
         { "type": "message", "speaker": "me", "text": "不是我，我没给谁拍过广告" },
         { "type": "message", "speaker": "other", "text": "真的一模一样，我还以为你接代言了" },
         { "type": "message", "speaker": "other", "text": "你自己看 https://video.example.com/v/10086" }
@@ -22,9 +22,9 @@
       "battery": 63,
       "items": [
         { "type": "time", "kind": "yesterday", "text": "昨天 21:06" },
-        { "type": "message", "speaker": "me", "text": "你们发的内容用了我的脸和声音，我没有同意过，请全部删掉" },
+        { "type": "message", "speaker": "me", "text": "你好，你发的一条内容用了我的脸或声音，我没有同意过。麻烦你在12月8日以前删掉，转发和别的平台上的也一起删。删好告诉我一声，谢谢。" },
         { "type": "time", "kind": "today", "text": "10:27" },
-        { "type": "message", "speaker": "other", "text": "您好，直播间那条先帮您下架，别的过几天再说，赔偿我们不考虑" }
+        { "type": "message", "speaker": "other", "text": "您好，这张海报先帮您下架，别的过几天再说，赔偿我们不考虑" }
       ]
     },
     {
