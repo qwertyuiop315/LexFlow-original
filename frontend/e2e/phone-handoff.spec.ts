@@ -26,7 +26,8 @@ test("手机上的一件事连同原文件交过来，复核完送回去，两�
   let said = "";
   const phone = spawn("adb", ["shell", `am instrument -w -e class ${APP}.HandoffOnPhoneTest -e pairing '${pairing}' -e additionalTestOutputDir ${REPORTS} ${APP}.test/${APP}.PhoneRunner`]);
   phone.stdout.on("data", (text) => { said += text; });
-  const finished = new Promise<void>((resolve) => { phone.on("close", () => resolve()); });
+  // 手机那边没走通时，把它说的话打印出来，不然只看得到这边在干等。
+  const finished = new Promise<string>((resolve) => { phone.on("close", () => { if (!said.includes("OK (1 test)")) console.log(said); resolve(said); }); });
 
   // 两边屏幕上的四位数要一样。
   await expect(page.getByRole("button", { name: "一样，打开材料" })).toBeVisible({ timeout: 8 * 60_000 });
@@ -42,6 +43,7 @@ test("手机上的一件事连同原文件交过来，复核完送回去，两�
   await desk.getByRole("button", { name: "用工作台复核" }).click({ timeout: 120_000 });
   await page.getByRole("alertdialog").getByRole("button", { name: "存进来，开始复核" }).click();
   await expect(desk.getByLabel("复核结论")).toHaveValue("declared", { timeout: 180_000 });
+  await desk.getByRole("checkbox", { name: /写进意见：文件里写明是 AI 生成/ }).check(); // 一张都不勾，复核结论就不送
   await page.screenshot({ path: info.outputPath("desk-2-reviewed.png"), fullPage: true });
 
   await page.getByLabel("想说的话").fill("文件里写明了是 AI 生成。先把发布页面录屏存好，再给平台发通知。");
@@ -49,9 +51,8 @@ test("手机上的一件事连同原文件交过来，复核完送回去，两�
   await expect(page.getByRole("status").filter({ hasText: "发回 1 次了" })).toBeVisible();
 
   // 手机收到意见以后点结束，这边跟着清掉，服务器上什么都不剩。
-  await expect(page.getByRole("heading", { name: "这次移交已经结束" })).toBeVisible({ timeout: 5 * 60_000 });
-  await finished;
-  expect(said).toContain("OK (1 test)");
+  expect(await finished).toContain("OK (1 test)");
+  await expect(page.getByRole("heading", { name: "这次移交已经结束" })).toBeVisible({ timeout: 60_000 });
   const session = /[?&]i=([^&]+)/.exec(pairing)![1];
   expect((await request.get(`${server!.replace("10.0.2.2", "127.0.0.1")}/pocket/handoffs/${session}`)).status()).toBe(404);
 });

@@ -155,9 +155,8 @@ jobs:
           ram-size: 4096M
           disk-size: 8G
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          # 换成中文要重启系统框架。启动参数 -change-locale 会和开机后的设置撞在一起，所以等开机完成再换。
           script: |
-            adb root && adb wait-for-device && adb shell 'setprop persist.sys.locale zh-CN; setprop ctl.restart zygote; sleep 5'
+            bash android/scripts/emulator_zh.sh
             bash android/scripts/phone_check.sh build/phone
       - name: 用时写进摘要
         if: ${{ !cancelled() }}
@@ -221,7 +220,7 @@ jobs:
           disk-size: 8G
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
-            adb root && adb wait-for-device && adb shell 'setprop persist.sys.locale zh-CN; setprop ctl.restart zygote; sleep 5'
+            bash android/scripts/emulator_zh.sh
             bash android/scripts/desk_check.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
