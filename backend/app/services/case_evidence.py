@@ -7,7 +7,10 @@ from sqlalchemy.orm import Session
 from .. import models, schemas
 from ..agents.evidence_agent import generate_evidences_with_llm
 from ..utils import from_json, log_event
+from .counsel_facts import history_scope
+from .evidence_cards import digest, edition
 from .material_scope import source_documents
+from .repository_index import matches
 
 
 def list_evidences(db: Session, case_id: int) -> list[models.Evidence]:
@@ -24,13 +27,31 @@ def _edited_by_lawyer(db: Session, case_id: int) -> list[models.Evidence]:
         )
         .order_by(models.WorkflowEvent.id)
     )
-    edited_at = {
-        from_json(event.payload_json, {}).get("evidence_id"): event.created_at for event in edits
+    edited_at = {}
+    for event in edits:
+        payload = from_json(event.payload_json, {})
+        edited_at[payload.get("evidence_id")] = (
+            event.created_at,
+            payload.get("evidence_created_at"),
+        )
+
+    def changed(evidence):
+        if evidence.id not in edited_at:
+            return False
+        when, created = edited_at[evidence.id]
+        # On Windows two inserts can share a clock tick. Legacy events
+        # cannot establish that a same-tick reused identifier is the same row.
+        if created is None:
+            return when > evidence.created_at
+        return created == evidence.created_at.isoformat()
+
+    linked = {
+        x.evidence_id for x in db.query(models.IssueEvidencePosition).filter_by(case_id=case_id)
     }
     return [
         evidence
         for evidence in list_evidences(db, case_id)
-        if evidence.id in edited_at and edited_at[evidence.id] >= evidence.created_at
+        if evidence.id in linked or changed(evidence)
     ]
 
 
@@ -68,7 +89,11 @@ def update_evidence(
     for key, val in payload.model_dump(exclude_unset=True).items():
         setattr(evidence, key, val)
     log_event(
-        db, evidence.case_id, "evidence_updated", "律师更新证据信息", {"evidence_id": evidence.id}
+        db,
+        evidence.case_id,
+        "evidence_updated",
+        "律师更新证据信息",
+        {"evidence_id": evidence.id, "evidence_created_at": evidence.created_at.isoformat()},
     )
     db.commit()
     db.refresh(evidence)
@@ -155,61 +180,193 @@ def build_proof_chain(db: Session, case_id: int) -> list[dict]:
     return chain
 
 
-def find_evidence_gaps(db: Session, case_id: int) -> list[dict]:
-    """按已确认争点的用词推断该有哪些证据，列出缺少或偏弱的部分。"""
-    issues = (
-        db.query(models.CaseIssue)
-        .filter(models.CaseIssue.case_id == case_id, models.CaseIssue.status == "人工确认")
-        .all()
+def relation_basis(issue, e):
+    return digest(
+        [
+            matches.issue_key(issue),
+            e.id,
+            e.name,
+            e.category,
+            e.strength,
+            e.fact_to_prove,
+            e.source_document,
+            e.notes,
+            str(e.created_at),
+        ]
     )
+
+
+def relate(db, case_id, issue_id, evidence_id, body):
+    from fastapi import HTTPException
+
+    issue = (
+        db.query(models.CaseIssue)
+        .filter_by(id=issue_id, case_id=case_id, status="人工确认")
+        .first()
+    )
+    ev = db.query(models.Evidence).filter_by(id=evidence_id, case_id=case_id).first()
+    if not issue or not ev:
+        raise HTTPException(404, "未找到本案已确认争点或证据")
+    basis = relation_basis(issue, ev)
+    if basis != body.basis:
+        raise HTTPException(409, "材料或争点已更新，请刷新后复核")
+    link = db.get(models.IssueEvidencePosition, (issue.id, ev.id))
+    if link and link.case_id != case_id:
+        db.delete(link)
+        db.flush()
+        link = None
+    if body.direction == "none":
+        if link:
+            db.delete(link)
+    else:
+        if not link:
+            link = models.IssueEvidencePosition(
+                case_id=case_id, issue_id=issue.id, evidence_id=ev.id
+            )
+            db.add(link)
+        link.basis = basis
+        link.direction = body.direction
+        link.note = body.note
+    log_event(
+        db,
+        case_id,
+        "evidence_position",
+        "复核争点与材料关联",
+        {
+            "issue_id": issue_id,
+            "evidence_id": evidence_id,
+            "direction": body.direction,
+            "basis": basis,
+            "note": body.note,
+        },
+    )
+    db.commit()
+    return {"saved": True}
+
+
+def _reviewed_matches(db, case_id):
+    # Only the latest review can support a current issue. A withdrawal or
+    # replaced index invalidates the association without rewriting history.
+    from .repository_index import history_evidence
+
+    mapped = {}
+    for source in (matches, history_evidence):
+        for item in source.rows_for(db, case_id).filter_by(status="confirmed"):
+            _append_reviewed(source, item, mapped, source is history_evidence)
+    return mapped
+
+
+def _append_reviewed(source, item, mapped, history):
+    rev = max(item.reviews, key=lambda r: r.id, default=None)
+    if not rev or rev.decision != "confirmed":
+        return
+    try:
+        payload = from_json(item.payload, {})
+        selection = payload["explanation_reviews"][str(rev.id)]
+        issue = selection.get("issue")
+        if not issue:
+            return
+        card = edition(source.verify(item, payload))
+        if (card["sha256"], card["tip"]) != (selection["sha256"], selection["tip"]) or issue[
+            "direction"
+        ] not in {"supports", "refutes", "pending"}:
+            return
+        extra = {}
+        if history:
+            extra = {"card_id": "S28", "scope": history_scope(payload, selection)["scope"]}
+        mapped.setdefault(issue["key"], []).append(
+            {
+                "artifact_id": item.id,
+                "review_id": rev.id,
+                "version": card["sha256"],
+                "name": item.title,
+                "direction": issue["direction"],
+                "note": rev.note,
+                **extra,
+            }
+        )
+    except (OSError, KeyError, AttributeError, ValueError, TypeError, IndexError):
+        # A damaged or stale archive does not count as a supporting material.
+        return
+
+
+def find_evidence_gaps(db: Session, case_id: int, *, reviewed_issues=None) -> list[dict]:
+    issues = reviewed_issues
+    if issues is None:
+        issues = db.query(models.CaseIssue).filter_by(case_id=case_id, status="人工确认").all()
+    if not issues:
+        return []
     evidences = list_evidences(db, case_id)
+    by_pair = {
+        (p.issue_id, p.evidence_id): p
+        for p in db.query(models.IssueEvidencePosition).filter_by(case_id=case_id)
+    }
+    code = _reviewed_matches(db, case_id)
     gaps = []
     for issue in issues:
         issue_text = f"{issue.title} {issue.description or ''} {issue.analysis_hint or ''}"
-        relevant = [
-            e
-            for e in evidences
-            if any(kw in e.name + e.fact_to_prove for kw in issue.title.split("对")[-1].split())
-        ]
-        if not relevant:
-            relevant = evidences
-        strong = sum(1 for e in relevant if e.strength == "high")
-        medium = sum(1 for e in relevant if e.strength == "medium")
-        weak = [e.name for e in relevant if e.strength in ("weak", "low")]
+        links = []
+        relevant = []
+        for e in evidences:
+            basis = relation_basis(issue, e)
+            position = by_pair.get((issue.id, e.id))
+            stale = bool(position and position.basis != basis)
+            direction = "pending" if stale else position.direction if position else "none"
+            links.append(
+                {
+                    "evidence_id": e.id,
+                    "basis": basis,
+                    "direction": direction,
+                    "stale": stale,
+                    "note": position.note if position and not stale else "",
+                }
+            )
+            if direction == "supports":
+                relevant.append(e)
+        matches_for_issue = code.get(matches.issue_key(issue), [])
+        all_rows = links + matches_for_issue
+        supported = sum(e["direction"] == "supports" for e in all_rows)
+        refuted = sum(e["direction"] == "refutes" for e in all_rows)
+        pending = sum(e["direction"] == "pending" for e in all_rows)
         missing = []
-        if "合同" in issue_text and not any("合同" in e.name for e in evidences):
-            missing.append("书面合同原件")
-        if ("解除" in issue_text or "通知" in issue_text) and not any(
-            "解除" in e.name or "通知" in e.name for e in evidences
-        ):
-            missing.append("解除通知或沟通记录")
-        if "工资" in issue_text and not any(
-            "工资" in e.name or "流水" in e.name for e in evidences
-        ):
-            missing.append("工资发放记录")
-        if ("赔偿" in issue_text or "损失" in issue_text) and not any(
-            "损失" in e.name or "金额" in e.name for e in evidences
-        ):
-            missing.append("损失计算依据")
-        suggestion = ""
-        if missing:
-            suggestion = f"建议补充：{'、'.join(missing[:3])}"
-        elif weak:
-            suggestion = f"当前证据较弱：{'、'.join(weak[:2])}，建议补强"
-        elif strong >= 2:
-            suggestion = "当前证据链基本完整"
+        if not supported:
+            missing.append("尚无人工关联的支持材料")
+        for terms, title in [
+            (("合同",), "书面合同原件"),
+            (("解除", "通知"), "解除通知或沟通记录"),
+            (("工资", "流水"), "工资发放记录"),
+            (("损失", "金额", "赔偿"), "损失计算依据"),
+        ]:
+            if any(t in issue_text for t in terms) and not any(
+                t in e.name + e.fact_to_prove for t in terms for e in relevant
+            ):
+                missing.append(title)
+        weak = [e.name for e in relevant if e.strength in ("weak", "low")]
+        if refuted:
+            tip = "存在反向材料，请逐项回应其证明范围。"
+        elif pending:
+            tip = "材料关联尚待复核，请确认支持方向与出处。"
+        elif not supported:
+            tip = "未关联支持材料。请先核对材料与本争点的关系。"
+        elif missing or weak:
+            tip = "已有支持材料，请核对缺项或补强薄弱环节。"
         else:
-            suggestion = "建议继续收集相关证据材料"
+            tip = "已有人工关联的支持材料。请逐项确认是否覆盖待证事实。"
         gaps.append(
             {
                 "issue_id": issue.id,
                 "issue_title": issue.title,
-                "relevant_evidence_count": len(relevant),
-                "strong_count": strong,
-                "medium_count": medium,
-                "weak_evidence": weak[:3],
-                "missing_evidence": missing[:3],
-                "suggestion": suggestion,
+                "relevant_evidence_count": supported + refuted,
+                "strong_count": sum(e.strength == "high" for e in relevant),
+                "medium_count": sum(e.strength == "medium" for e in relevant),
+                "weak_evidence": weak,
+                "missing_evidence": missing,
+                "suggestion": tip,
+                "supports": supported,
+                "refutes": refuted,
+                "pending": pending,
+                "positions": links,
+                "matches": matches_for_issue,
             }
         )
     return gaps

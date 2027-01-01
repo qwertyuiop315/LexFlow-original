@@ -1,7 +1,28 @@
 from pathlib import Path
 
 from docx import Document as DocxDocument
+from docx.table import Table
 from pypdf import PdfReader
+
+
+def _word_lines(container):
+    """Keep each table with its surrounding clauses, including tables inside cells."""
+    for block in container.iter_inner_content():
+        if not isinstance(block, Table):
+            yield block.text
+            continue
+        # python-docx exposes each merged cell at every covered grid position.
+        # Empty continuations keep column alignment without duplicating amounts.
+        seen = set()
+        for row in block.rows:
+            values = []
+            for cell in row.cells:
+                if cell._tc in seen:
+                    values.append("")
+                else:
+                    seen.add(cell._tc)
+                    values.append("\n".join(_word_lines(cell)))
+            yield "\t".join(values)
 
 
 def parse_document(path: Path) -> dict:
@@ -26,14 +47,7 @@ def parse_document(path: Path) -> dict:
         raw_text = "\n\n".join(page["text"] for page in pages)
     elif suffix == ".docx":
         doc = DocxDocument(str(path))
-        raw_text = "\n".join(
-            [paragraph.text for paragraph in doc.paragraphs]
-            + [
-                "\t".join(cell.text for cell in row.cells)
-                for table in doc.tables
-                for row in table.rows
-            ]
-        )
+        raw_text = "\n".join(_word_lines(doc))
     elif suffix in {".jpg", ".jpeg", ".png", ".webp"}:
         from ..services.local_ocr import local_ocr
 

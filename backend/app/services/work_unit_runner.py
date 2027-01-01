@@ -99,6 +99,10 @@ def run_work_unit(db: Session, case_id: int, work_unit_id: int) -> models.WorkUn
                 "work_unit": unit.title,
             },
         )
+    if unit.code == "fact_extraction":
+        from .facts.reading import guard_direct
+
+        guard_direct(db, case, unit)
     previous_status = unit.status
     unit.status = "运行中"
     db.commit()

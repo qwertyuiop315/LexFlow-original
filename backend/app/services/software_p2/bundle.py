@@ -41,10 +41,17 @@ def package(report):
             HERE / "README.txt",
             HERE.parent / "software_worker.py",
             HERE.parent / "software_lineage.py",
+            HERE.parent / "software_compat.py",
+            HERE.parent / "software_dialects.py",
             HERE.parents[2] / "requirements-software.txt",
             HERE / "requirements-semantic.txt",
         ):
             bundle.write(file, file.name)
+        if "attribution" in report:
+            for name in ("__init__.py", "regions.py", "notices.py", "dependencies.py"):
+                bundle.write(
+                    HERE.parent / "software_attribution" / name, "software_attribution/" + name
+                )
         if "architecture" in report:
             bundle.write(HERE.parent / "software_p4" / "topology.py", "topology.py")
         if "archaeology" in report:
@@ -52,6 +59,8 @@ def package(report):
         if "professional" in report:
             if "expression" in report["professional"]:
                 bundle.write(HERE.parent / "software_p7" / "expression.py", "expression.py")
+                if report["professional"]["expression"].get("version") == "ranges-v4":
+                    bundle.write(HERE.parent / "software_p7" / "alignment.py", "alignment.py")
             for src in ("software_p7/logic.py", "software_p7/rules.py", "software_p0/flow.py"):
                 bundle.write(HERE.parent / src, Path(src).name)
         if (

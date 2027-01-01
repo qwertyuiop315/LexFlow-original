@@ -242,3 +242,39 @@ def test_substring_related_people_are_not_merged() -> None:
         if item.entity_type == "自然人姓名"
     }
     assert people["张三"] != people["张三丰"]
+
+
+@pytest.mark.parametrize(
+    "clause",
+    [
+        "合同约定违约金为30万元。",
+        "合同金额人民币1,200,000.50元整，",
+        "合同约定的总价款为2.5亿元；",
+        "合同保证金5000元",
+    ],
+)
+def test_contract_money_clause_preserves_amount_only(clause):
+    service = RedactionService()
+    source = "合同编号HT-001。" + clause + "\n合同号：沪字2026第18号。"
+    assert service.build_preview(source, service.detect(source)) == (
+        "合同编号【合同编号_001】。" + clause + "\n合同号：【合同编号_002】。"
+    )
+
+
+@pytest.mark.parametrize(
+    ("label", "identifier"),
+    [
+        ("合同编号", "约定违约金为30万元"),
+        ("合同号是", "金额300元"),
+        ("合同", "HT-2027_01"),
+        ("合同：", "123456"),
+        ("合同", "京字2025第008号"),
+        ("合同", "金额30万元-A1"),
+        ("合同", "约定违约金为30万元第8号"),
+        ("合同", "金额300"),
+    ],
+)
+def test_contract_codes_remain_redacted(label, identifier):
+    service = RedactionService()
+    source = label + identifier + "。"
+    assert service.build_preview(source, service.detect(source)) == label + "【合同编号_001】。"

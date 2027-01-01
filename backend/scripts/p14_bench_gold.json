@@ -1,0 +1,1041 @@
+{
+  "sources": [
+    {
+      "doc": "217",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/421132.html",
+      "docket": "（2020）最高法知民终993号",
+      "length": 4760,
+      "sha256": "1a33cd30028fd1a39b2af6eaed98ab30d876e2d186aecc55c0a6840b780f3646"
+    },
+    {
+      "doc": "218",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/421142.html",
+      "docket": "（2019）最高法知民终490号",
+      "length": 3116,
+      "sha256": "e2f5c2607aa1ebde76c8953ba24e1c081cd9765c611daf37549e1e0c7874600c"
+    },
+    {
+      "doc": "219",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/421152.html",
+      "docket": "（2019）最高法知民终562号",
+      "length": 4453,
+      "sha256": "f02971c6a9b751b31f18c94d934e970992d42af414c00b73937cc7b478b69917"
+    },
+    {
+      "doc": "220",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/421162.html",
+      "docket": "（2020）最高法知民终1667号",
+      "length": 5461,
+      "sha256": "92da2c6ce18e2cb094e02e150e4b2aa813efbf8044144ce371447ce06d7a3246"
+    },
+    {
+      "doc": "221",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/421172.html",
+      "docket": "指导性案例221号",
+      "length": 2891,
+      "sha256": "1b0336bd9fc7ac78cfa7b990dbc9f9c075e3ec097250ffbc4d2886dc081e7de1"
+    },
+    {
+      "doc": "222",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/421182.html",
+      "docket": "（2019）最高法知民终424号",
+      "length": 2475,
+      "sha256": "d1acc713aee405ccd4bf0c02f466cd596ec1a6c6fce5b882efb8c0c90d8d075e"
+    },
+    {
+      "doc": "223",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/421192.html",
+      "docket": "指导性案例223号",
+      "length": 1559,
+      "sha256": "c1854fdd50c5bf8f2011ec6945eb8ea0a9917fcdcf18a922c079a6a08f20d3cb"
+    },
+    {
+      "doc": "224",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/421202.html",
+      "docket": "指导性案例224号",
+      "length": 1516,
+      "sha256": "3d7af3f58be467da635cdcdaf94684a2a5b783884440c9c007ccf329d40097fe"
+    },
+    {
+      "doc": "230",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/448601.html",
+      "docket": "指导性案例230号",
+      "length": 2205,
+      "sha256": "4107b5015a751bbfb274cb29f584ea65683172b280c4b47d9793b0cf72cca1ae"
+    },
+    {
+      "doc": "231",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/448611.html",
+      "docket": "指导性案例231号",
+      "length": 2123,
+      "sha256": "a5c712ee12a05c4698bbd5cbc48ad5a39669655091333a40a34328d7329167cd"
+    },
+    {
+      "doc": "232",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/448621.html",
+      "docket": "指导性案例232号",
+      "length": 3256,
+      "sha256": "e09184df71786d0561882e97943d138d9ee85fffde3e1112ced09991429f9784"
+    },
+    {
+      "doc": "233",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/448631.html",
+      "docket": "指导性案例233号",
+      "length": 3227,
+      "sha256": "f839e6dde90479ae0d903930bcfe87758149504fb6ca0f6f869f88a158f42f41"
+    },
+    {
+      "doc": "234",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/448641.html",
+      "docket": "指导性案例234号",
+      "length": 2273,
+      "sha256": "1283a77090212d9504bdbc17f63ef4ad4cb6e77931ff13c7bfddb8d67416dc15"
+    },
+    {
+      "doc": "235",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/448651.html",
+      "docket": "指导性案例235号",
+      "length": 2204,
+      "sha256": "c2cf61f1292d7fe48f3dae9930fbd0dd93f01374c111a0be8af60f87c5b74f4c"
+    },
+    {
+      "doc": "236",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/448661.html",
+      "docket": "指导性案例236号",
+      "length": 1499,
+      "sha256": "02b7266b311b9fffc653008442563ab9fde5f48563162cddac926e82b80b5efa"
+    },
+    {
+      "doc": "237",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/450721.html",
+      "docket": "指导性案例237号",
+      "length": 2417,
+      "sha256": "fae8e3f522b25ab3f020cf3221a583f83baa6babbbe4bd29728904797ddb3674"
+    },
+    {
+      "doc": "238",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/450731.html",
+      "docket": "指导性案例238号",
+      "length": 2594,
+      "sha256": "bc583db2ee29d0b225ce2ca9ee144b2c106be94a7639f1251faecc761eb5fb8f"
+    },
+    {
+      "doc": "239",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/450741.html",
+      "docket": "指导性案例239号",
+      "length": 1838,
+      "sha256": "57d3b4c5b9eb0e07d16016d24b1d70dd7536b21513d7e52134d1e1d197f607fe"
+    },
+    {
+      "doc": "240",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/450751.html",
+      "docket": "指导性案例240号",
+      "length": 2166,
+      "sha256": "f2d4c41622786d406b5f4039a04fd00b70596f50bee0232bac477475d569fea0"
+    },
+    {
+      "doc": "249",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/459211.html",
+      "docket": "指导性案例249号",
+      "length": 2487,
+      "sha256": "ebe318f7f414c62837fa4b5cdbe3b5a1308aaa96c8d35b81160a7a8c924f298b"
+    },
+    {
+      "doc": "250",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/459221.html",
+      "docket": "指导性案例250号",
+      "length": 2836,
+      "sha256": "72db43693b3c7086b9591d642b374e1fa957c1350c6ab63ae07ff43d24dcdd0b"
+    },
+    {
+      "doc": "252",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/461401.html",
+      "docket": "（2024）浙0114破申2号",
+      "length": 2029,
+      "sha256": "fdf43749f3632cc6ce2dcc60d42360da9a085e96a74aaa95602de26f4b660905"
+    },
+    {
+      "doc": "253",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/461411.html",
+      "docket": "指导性案例253号",
+      "length": 2047,
+      "sha256": "469c2162e483fd9859d704de817fd795a26746882ccf918d97e889d4361c73c6"
+    },
+    {
+      "doc": "254",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/461421.html",
+      "docket": "指导性案例254号",
+      "length": 1760,
+      "sha256": "c44ef7b9543a0b33a7a82b91283f999d1b2e27fde016adc80ce0f99ed6b3cdfb"
+    },
+    {
+      "doc": "255",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/461431.html",
+      "docket": "（2021）甘0503执732号",
+      "length": 1610,
+      "sha256": "c9e32e189cb73983ea8f6beea21fd9348b3d0f6775bd6681e2ddd127e6a2bef3"
+    },
+    {
+      "doc": "256",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/461441.html",
+      "docket": "指导性案例256号",
+      "length": 1834,
+      "sha256": "1261b9bc9a78c2dea50fcaba44e970e7325f8a5fdee1dd261011010413f6ab74"
+    },
+    {
+      "doc": "257",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/466261.html",
+      "docket": "指导性案例257号",
+      "length": 3392,
+      "sha256": "2f12b7f9a4ef43f9d8c0db63eaa3755b5ca162f9fb100be7d87a6e076f7b51a2"
+    },
+    {
+      "doc": "258",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/466271.html",
+      "docket": "指导性案例258号",
+      "length": 3063,
+      "sha256": "00517a262e48fdbec112dc080fc6c1b659005d19de4df9d19e0b74a5faa458f2"
+    },
+    {
+      "doc": "259",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/466281.html",
+      "docket": "指导性案例259号",
+      "length": 2775,
+      "sha256": "4a9ca2e6b5c173884f2496e66e98e08ceb9060c2fa6dec6b803f9d470d006fd8"
+    },
+    {
+      "doc": "260",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/466291.html",
+      "docket": "（2016）晋09民初35号",
+      "length": 3406,
+      "sha256": "57435468f883b0231dc4c8d14961aa04ffae2445926887814c0037e24d08f3ba"
+    },
+    {
+      "doc": "261",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/466301.html",
+      "docket": "（2022）苏0981刑初46号",
+      "length": 2471,
+      "sha256": "a889e043f6420bf445f2cd3173aee38af991eff8280efd8371b4f71c5e0caad8"
+    },
+    {
+      "doc": "322",
+      "source": "https://www.csrc.gov.cn/csrc/c101928/c490192772b7748f58f089887c76bb662/content.shtml",
+      "docket": "〔2021〕16号",
+      "length": 27262,
+      "sha256": "ef5544d7986f628ef7358863bd4575dd82905d2df43a36cbecace299f1ccef47"
+    },
+    {
+      "doc": "323",
+      "source": "https://www.csrc.gov.cn/csrc/c101928/c1416714/content.shtml",
+      "docket": "〔2021〕2号",
+      "length": 11217,
+      "sha256": "b24eeec0f7366bb2c15a93f8f70972db46637752aafbb60522396c36b6bef4fe"
+    },
+    {
+      "doc": "326",
+      "source": "https://www.csrc.gov.cn/csrc/c101928/c1042673/content.shtml",
+      "docket": "〔2017〕73号",
+      "length": 10206,
+      "sha256": "b7ba653917e55b5995f3883e7065a0c1f6ee7e88e88508c7ecbdd0ac39c305e4"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "B09bcd6fefd",
+      "doc": "323",
+      "domain": "信息披露",
+      "origin": "single_decision",
+      "question": "宁波东力拟购买年富供应链全部股权的交易价格是多少万元？",
+      "aliases": [
+        "216000万元"
+      ],
+      "spans": [
+        [
+          1379,
+          1408
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B0d11c7cdc1",
+      "doc": "255",
+      "domain": "执行重整",
+      "origin": "multi_source",
+      "question": "明某的天然气安装费实际折抵了多少元房屋占用费？",
+      "aliases": [],
+      "spans": [],
+      "kind": "unanswerable"
+    },
+    {
+      "id": "B1125f9e160",
+      "doc": "219",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "广州天某公司卡波姆技术第一份授权书何日出具？",
+      "aliases": [
+        "2008年9月30日"
+      ],
+      "spans": [
+        [
+          488,
+          507
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B13e465979e",
+      "doc": "220",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "宁波市环境保护局批准王某科技公司香兰素年产量为多少吨？",
+      "aliases": [
+        "5000吨"
+      ],
+      "spans": [
+        [
+          1702,
+          1716
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B1d1fe8206c",
+      "doc": "326",
+      "domain": "信息披露",
+      "origin": "single_decision",
+      "question": "博元投资通过循环转账虚构收到的股改业绩承诺补偿款比其向其他公司的原借款多多少元？",
+      "aliases": [
+        "284528450元"
+      ],
+      "spans": [
+        [
+          1663,
+          1686
+        ],
+        [
+          1708,
+          1735
+        ]
+      ],
+      "kind": "reasoning"
+    },
+    {
+      "id": "B1d6b7f1296",
+      "doc": "219",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "广州天某公司的两份卡波姆产品技术授权书连续授权合计多少年？",
+      "aliases": [
+        "20年",
+        "二十年"
+      ],
+      "spans": [
+        [
+          559,
+          582
+        ],
+        [
+          761,
+          787
+        ]
+      ],
+      "kind": "reasoning"
+    },
+    {
+      "id": "B2895a56fbf",
+      "doc": "218",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "被诉侵权行为发生时户某欢持有裕某公司多少股权？",
+      "aliases": [
+        "51%",
+        "51%的股权"
+      ],
+      "spans": [
+        [
+          609,
+          621
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B2af0758582",
+      "doc": "222",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "德某公司所请求的经济损失与维权开支总额比广州知识产权法院一审判赔的总额多多少万元？",
+      "aliases": [
+        "100万元"
+      ],
+      "spans": [
+        [
+          649,
+          669
+        ],
+        [
+          746,
+          768
+        ]
+      ],
+      "kind": "reasoning"
+    },
+    {
+      "id": "B323ec15a00",
+      "doc": "220",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "王某科技公司投产首月香兰素实际产量是多少吨？",
+      "aliases": [],
+      "spans": [],
+      "kind": "unanswerable"
+    },
+    {
+      "id": "B3d17290816",
+      "doc": "217",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "最高人民法院裁定恢复链接同时冻结联某公司名下支付宝账户余额多少万元？",
+      "aliases": [
+        "632万元"
+      ],
+      "spans": [
+        [
+          1449,
+          1470
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B45ebc80096",
+      "doc": "322",
+      "domain": "信息披露",
+      "origin": "single_decision",
+      "question": "乐视网实际缴清本案全部罚款的日期是哪天？",
+      "aliases": [],
+      "spans": [],
+      "kind": "unanswerable"
+    },
+    {
+      "id": "B489e00475c",
+      "doc": "260",
+      "domain": "环境公益",
+      "origin": "multi_source",
+      "question": "山西某铝业公司赤泥库封场后太阳能项目的年发电量是多少千瓦时？",
+      "aliases": [],
+      "spans": [],
+      "kind": "unanswerable"
+    },
+    {
+      "id": "B4df12580ef",
+      "doc": "326",
+      "domain": "信息披露",
+      "origin": "single_decision",
+      "question": "博元投资为履行股改业绩承诺向其他公司借款多少元？",
+      "aliases": [
+        "100000000元",
+        "1亿元"
+      ],
+      "spans": [
+        [
+          1663,
+          1686
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B50074530c9",
+      "doc": "255",
+      "domain": "执行重整",
+      "origin": "multi_source",
+      "question": "天水某物业管理有限公司申请强制执行到麦积区法院向明某发出执行通知书相差几天？",
+      "aliases": [
+        "7天",
+        "7日",
+        "七天",
+        "七日"
+      ],
+      "spans": [
+        [
+          413,
+          437
+        ],
+        [
+          452,
+          472
+        ]
+      ],
+      "kind": "reasoning"
+    },
+    {
+      "id": "B5700c49ece",
+      "doc": "220",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "王某集团公司等连带赔偿嘉兴中某化工公司和上海欣某公司的二审合理维权费用是多少元？",
+      "aliases": [
+        "3492216元"
+      ],
+      "spans": [
+        [
+          2461,
+          2475
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B5d7ce07a2a",
+      "doc": "217",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "联某公司向最高人民法院提出反向行为保全申请是哪一天？",
+      "aliases": [
+        "2020年11月5日"
+      ],
+      "spans": [
+        [
+          1143,
+          1175
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B5e96ccc966",
+      "doc": "322",
+      "domain": "信息披露",
+      "origin": "single_decision",
+      "question": "乐视网合计罚款扣除非公开发行欺诈发行行为的罚款后还剩多少元？",
+      "aliases": [
+        "600000元",
+        "60万元"
+      ],
+      "spans": [
+        [
+          26854,
+          26874
+        ],
+        [
+          26703,
+          26725
+        ]
+      ],
+      "kind": "reasoning"
+    },
+    {
+      "id": "B66a667d392",
+      "doc": "326",
+      "domain": "信息披露",
+      "origin": "single_decision",
+      "question": "博元投资2011年年度报告虚增其他流动负债多少元？",
+      "aliases": [
+        "12238424.68元"
+      ],
+      "spans": [
+        [
+          2365,
+          2387
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B684ac6770a",
+      "doc": "260",
+      "domain": "环境公益",
+      "origin": "multi_source",
+      "question": "山西某铝业公司自行筹集的赤泥库封场项目预计工程费用是多少亿元？",
+      "aliases": [
+        "1.5亿元"
+      ],
+      "spans": [
+        [
+          1615,
+          1627
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B69c9b14e6c",
+      "doc": "218",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "裕某公司实际向赛某公司赔偿经济损失是哪一天？",
+      "aliases": [],
+      "spans": [],
+      "kind": "unanswerable"
+    },
+    {
+      "id": "B6dc4914a9e",
+      "doc": "323",
+      "domain": "信息披露",
+      "origin": "single_decision",
+      "question": "宁波东力实际缴清重组完成后信息披露违法行为罚款的日期是哪天？",
+      "aliases": [],
+      "spans": [],
+      "kind": "unanswerable"
+    },
+    {
+      "id": "B6e51ed1050",
+      "doc": "220",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "嘉兴中某化工公司与上海欣某公司获判的经济损失二审比一审多多少元，不计合理维权费用？",
+      "aliases": [
+        "152829455.20元",
+        "152829455.2元"
+      ],
+      "spans": [
+        [
+          2067,
+          2087
+        ],
+        [
+          2443,
+          2460
+        ]
+      ],
+      "kind": "reasoning"
+    },
+    {
+      "id": "B6eb74191dd",
+      "doc": "322",
+      "domain": "信息披露",
+      "origin": "single_decision",
+      "question": "2007年乐视网通过北京亿融通虚构业务和资金循环相应虚增利润多少万元？",
+      "aliases": [
+        "263.80万元",
+        "263.8万元"
+      ],
+      "spans": [
+        [
+          1591,
+          1620
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B70c2c907e8",
+      "doc": "323",
+      "domain": "信息披露",
+      "origin": "single_decision",
+      "question": "重大资产重组阶段年富供应链和重组完成后宁波东力两家公司受到的罚款合计多少万元？",
+      "aliases": [
+        "90万元"
+      ],
+      "spans": [
+        [
+          10655,
+          10682
+        ],
+        [
+          10844,
+          10869
+        ]
+      ],
+      "kind": "reasoning"
+    },
+    {
+      "id": "B7123020fbc",
+      "doc": "261",
+      "domain": "环境公益",
+      "origin": "multi_source",
+      "question": "长江采砂案中鱼类资源损害与底栖生物损害两项合计多少元？",
+      "aliases": [
+        "111030.64元"
+      ],
+      "spans": [
+        [
+          558,
+          573
+        ],
+        [
+          574,
+          589
+        ]
+      ],
+      "kind": "reasoning"
+    },
+    {
+      "id": "B72d9d0c350",
+      "doc": "252",
+      "domain": "执行重整",
+      "origin": "multi_source",
+      "question": "钱塘区人民法院批准浙江某新材料公司等六家关联企业重整计划是哪天？",
+      "aliases": [
+        "2024年6月18日"
+      ],
+      "spans": [
+        [
+          1143,
+          1163
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B786077f07f",
+      "doc": "218",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "赛某公司的锂电池保护芯片布图设计何日公告？",
+      "aliases": [
+        "2012年6月8日"
+      ],
+      "spans": [
+        [
+          462,
+          475
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B79649ea145",
+      "doc": "261",
+      "domain": "环境公益",
+      "origin": "multi_source",
+      "question": "长江非法采砂案中底栖生物损害评估数额是多少元？",
+      "aliases": [
+        "14884.62元"
+      ],
+      "spans": [
+        [
+          574,
+          589
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B7e9871cb7f",
+      "doc": "322",
+      "domain": "信息披露",
+      "origin": "single_decision",
+      "question": "中国证监会对乐视网合计罚款多少元？",
+      "aliases": [
+        "240600000元"
+      ],
+      "spans": [
+        [
+          26854,
+          26874
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B8248c5ee9d",
+      "doc": "252",
+      "domain": "执行重整",
+      "origin": "multi_source",
+      "question": "浙江某新材料公司重整计划中普通债权的确切清偿率是多少？",
+      "aliases": [],
+      "spans": [],
+      "kind": "unanswerable"
+    },
+    {
+      "id": "B82d0be2c01",
+      "doc": "219",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "广州天某公司卡波技术第二份授权书的授权截止日期是哪天？",
+      "aliases": [
+        "2028年9月30日"
+      ],
+      "spans": [
+        [
+          761,
+          787
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B8925640c1e",
+      "doc": "217",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "从联某公司提出反向行为保全申请到最高人民法院裁定恢复销售链接相差几天？",
+      "aliases": [
+        "1天",
+        "1日",
+        "一天",
+        "一日"
+      ],
+      "spans": [
+        [
+          1143,
+          1175
+        ],
+        [
+          1377,
+          1409
+        ]
+      ],
+      "kind": "reasoning"
+    },
+    {
+      "id": "B8f94005038",
+      "doc": "260",
+      "domain": "环境公益",
+      "origin": "multi_source",
+      "question": "山西某铝业公司赤泥库封场项目何年何月通过安全验收？",
+      "aliases": [
+        "2023年12月"
+      ],
+      "spans": [
+        [
+          3156,
+          3178
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B9353531304",
+      "doc": "261",
+      "domain": "环境公益",
+      "origin": "multi_source",
+      "question": "张某山等人非法采砂造成长江鱼类资源损害评估为多少元？",
+      "aliases": [
+        "96146.02元"
+      ],
+      "spans": [
+        [
+          558,
+          573
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B945fca2bfd",
+      "doc": "252",
+      "domain": "执行重整",
+      "origin": "multi_source",
+      "question": "钱塘区人民法院受理浙江某新材料公司破产重整申请的日期是哪天？",
+      "aliases": [
+        "2024年1月22日"
+      ],
+      "spans": [
+        [
+          1020,
+          1040
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B961f643f5f",
+      "doc": "219",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "九江天某公司第三份卡波姆技术授权书何日出具？",
+      "aliases": [],
+      "spans": [],
+      "kind": "unanswerable"
+    },
+    {
+      "id": "B998d57e5dd",
+      "doc": "252",
+      "domain": "执行重整",
+      "origin": "multi_source",
+      "question": "钱塘区法院受理浙江某新材料公司的破产重整申请与批准重整计划的月份相差几个月，按自然月序号相减？",
+      "aliases": [
+        "5个月",
+        "五个月"
+      ],
+      "spans": [
+        [
+          1020,
+          1040
+        ],
+        [
+          1143,
+          1163
+        ]
+      ],
+      "kind": "reasoning"
+    },
+    {
+      "id": "B9a2af61102",
+      "doc": "323",
+      "domain": "信息披露",
+      "origin": "single_decision",
+      "question": "宁波东力何年何月将年富供应链纳入合并财务报表？",
+      "aliases": [
+        "2017年8月"
+      ],
+      "spans": [
+        [
+          1672,
+          1698
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B9d2c33266e",
+      "doc": "255",
+      "domain": "执行重整",
+      "origin": "multi_source",
+      "question": "明某投入的哪项费用折抵了部分房屋占用费？",
+      "aliases": [
+        "天然气安装费"
+      ],
+      "spans": [
+        [
+          762,
+          783
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "B9d9b75ac7a",
+      "doc": "261",
+      "domain": "环境公益",
+      "origin": "multi_source",
+      "question": "张某山等非法采砂案中实际支付的后续监测费用分几笔转账？",
+      "aliases": [],
+      "spans": [],
+      "kind": "unanswerable"
+    },
+    {
+      "id": "Ba25a008485",
+      "doc": "218",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "赛某公司芯片布图设计一审经济损失判赔额与二审维持的数额相差多少万元？",
+      "aliases": [
+        "0万元",
+        "零万元",
+        "0元",
+        "没有差额"
+      ],
+      "spans": [
+        [
+          850,
+          864
+        ],
+        [
+          959,
+          989
+        ]
+      ],
+      "kind": "reasoning"
+    },
+    {
+      "id": "Bb39624b9cb",
+      "doc": "260",
+      "domain": "环境公益",
+      "origin": "multi_source",
+      "question": "赤泥库封场项目通过环境保护验收与通过安全验收的月份相差几个月？",
+      "aliases": [
+        "1个月",
+        "一个月"
+      ],
+      "spans": [
+        [
+          3132,
+          3155
+        ],
+        [
+          3156,
+          3178
+        ]
+      ],
+      "kind": "reasoning"
+    },
+    {
+      "id": "Bb9a6b77d32",
+      "doc": "217",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "恢复销售链接后联某公司首日销量是多少件？",
+      "aliases": [],
+      "spans": [],
+      "kind": "unanswerable"
+    },
+    {
+      "id": "Bcbc8c8b2c2",
+      "doc": "255",
+      "domain": "执行重整",
+      "origin": "multi_source",
+      "question": "天水某物业管理有限公司向麦积区人民法院申请强制执行是哪一天？",
+      "aliases": [
+        "2021年5月20日"
+      ],
+      "spans": [
+        [
+          401,
+          437
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "Be11ea0adb7",
+      "doc": "222",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "德某公司请求赔偿经济损失及维权合理开支共计多少万元？",
+      "aliases": [
+        "150万元"
+      ],
+      "spans": [
+        [
+          649,
+          669
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "Beee95785bc",
+      "doc": "222",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "多功能循环水处理设备专利因未及时缴费于何日终止？",
+      "aliases": [
+        "2012年9月28日"
+      ],
+      "spans": [
+        [
+          356,
+          385
+        ]
+      ],
+      "kind": "fact"
+    },
+    {
+      "id": "Bf98ebaee76",
+      "doc": "326",
+      "domain": "信息披露",
+      "origin": "single_decision",
+      "question": "博元投资实际缴清证监会本次罚款的日期是哪天？",
+      "aliases": [],
+      "spans": [],
+      "kind": "unanswerable"
+    },
+    {
+      "id": "Bfa2e542e84",
+      "doc": "222",
+      "domain": "知识产权",
+      "origin": "multi_source",
+      "question": "宇某公司实际补缴多功能循环水处理设备专利年费是多少元？",
+      "aliases": [],
+      "spans": [],
+      "kind": "unanswerable"
+    }
+  ]
+}

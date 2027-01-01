@@ -9,6 +9,8 @@ import { EntityCode } from "@/components/ui/ReasoningUI";
 import { Seg } from "@/components/ui/Slide";
 import { nextPending, recordTone, StatusBadge } from "./shared";
 import { Cells, Facts, StageFoot, StageHead, StepActions, StepBoard } from "./StepBoard";
+import ImprovementPanel from "./ImprovementPanel";
+import LongReadPanel, { type ReadMode } from "./LongReadPanel";
 
 type Request = (path: string, method?: string, body?: unknown) => Promise<boolean>;
 
@@ -39,6 +41,34 @@ function factUnitFailure(unit?: WorkUnit) {
   };
 }
 
+type ReadingAnchor = {
+  document_id: number; version: number; quote: string;
+  start: number | null; end: number | null; range: [number, number];
+};
+
+function ReadingQuotes({ fact, outputs }: { fact: CaseFact; outputs: AIOutput[] }) {
+  for (const output of outputs) {
+    if (output.material_version !== fact.material_version || !output.input_snapshot_json?.reading) continue;
+    const meta = output.meta_json as { structured?: { key_facts?: {
+      fact_id: number; content: string; source: string; anchors?: ReadingAnchor[];
+    }[] } } | undefined;
+    const record = meta?.structured?.key_facts?.find(item =>
+      item.fact_id === fact.id && item.content === fact.ai_fact && item.source === fact.source_document);
+    if (!record?.anchors?.length) continue;
+    return <details className="fold" key={output.id}>
+      <summary>查看提取时的脱敏引文（{record.anchors.length} 处）</summary>
+      <p>以下为整理时的副本，请对照当前材料核验。位置按字符计。</p>
+      {record.anchors.map((a, index) => <div key={index}>
+        <small>材料 #{a.document_id} · 脱敏 V{a.version} · {a.start == null
+          ? `片段 ${a.range[0] + 1}–${a.range[1]} 内多处匹配`
+          : `字符 ${a.start + 1}–${a.end}`}</small>
+        <p className="quote">{a.quote}</p>
+      </div>)}
+    </details>;
+  }
+  return null;
+}
+
 /** 每次整理都留底，可以翻回去看当时的草稿。 */
 function FactExtractionHistory({ outputs }: { outputs: AIOutput[] }) {
   const [activeVersion, setActiveVersion] = useState<string | null>(null);
@@ -54,7 +84,10 @@ function FactExtractionHistory({ outputs }: { outputs: AIOutput[] }) {
   </details>;
 }
 
-export function FactReviewPanel({ caseId, workspace, busy, request, onAdvance }: { caseId: number; workspace: CaseWorkspace; busy: string; request: Request; onAdvance: () => void }) {
+export function FactReviewPanel({ caseId, workspace, busy, request, onAdvance, onReload }: {
+  caseId: number; workspace: CaseWorkspace; busy: string; request: Request; onAdvance: () => void;
+  onReload: (options?: { silent?: boolean }) => Promise<boolean>;
+}) {
   const [activeId, setActiveId] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [revision, setRevision] = useState("");
@@ -67,23 +100,27 @@ export function FactReviewPanel({ caseId, workspace, busy, request, onAdvance }:
   const confirmed = workspace.facts.filter((fact) => fact.status === "已确认");
   const rejected = workspace.facts.filter((fact) => fact.status === "已驳回");
   const redactionReady = !workspace.workflow_state?.blockers.some((blocker) => blocker.code === "REDACTION_REQUIRED");
+  const [readMode, setReadMode] = useState<ReadMode>("checking");
+  const canPlan = Boolean(factUnit) && workspace.case.workflow_mode === "ai_case" && redactionReady;
+  const direct = !canPlan || readMode === "short";
+  const locked = Boolean(busy) || (canPlan && readMode === "active");
   const recoverablePrerequisite = redactionReady && isRedactionPrerequisiteWorkUnit(factUnit);
   const failure = factUnit && !recoverablePrerequisite && isWorkUnitCurrentForMaterial(factUnit, workspace.case.material_version)
     ? factUnitFailure(factUnit)
     : null;
 
-  // Once every current material has a confirmed redaction, form the first fact
-  // draft automatically. A parsed document alone is not safe model input.
+  // Only short, confirmed copies can use the automatic single-call path.
+  // The backend measures the actual redacted input before this choice.
   const needsRun = !workspace.facts.length && Boolean(factUnit) && (
     recoverablePrerequisite || !["运行中", "待人工复核", "失败"].includes(factUnit?.status || "")
   );
   const autoRanRef = useRef(false);
   useEffect(() => {
     if (!needsRun || autoRanRef.current || !factUnit) return;
-    if (!redactionReady) return;
+    if (!redactionReady || !direct) return;
     autoRanRef.current = true;
     void request(`/cases/${caseId}/work-units/${factUnit.id}/run`).catch(() => undefined);
-  }, [caseId, factUnit?.id, factUnit?.status, needsRun, redactionReady]);
+  }, [caseId, factUnit?.id, factUnit?.status, needsRun, redactionReady, direct]);
 
   const orderedFacts = [...pending, ...confirmed, ...rejected];
   const fact = orderedFacts.find((item) => item.id === activeId) || orderedFacts[0];
@@ -109,7 +146,7 @@ export function FactReviewPanel({ caseId, workspace, busy, request, onAdvance }:
     if (ok) onAdvance();
   }
 
-  const run = factUnit ? () => { void request(`/cases/${caseId}/work-units/${factUnit.id}/run`); } : undefined;
+  const run = factUnit && direct && redactionReady ? () => { void request(`/cases/${caseId}/work-units/${factUnit.id}/run`); } : undefined;
   const tone = failure ? "miss" : workspace.facts_adopted ? "ok" : orderedFacts.length ? "near" : "none";
 
   return (
@@ -123,7 +160,7 @@ export function FactReviewPanel({ caseId, workspace, busy, request, onAdvance }:
       onSelect={(key) => show(Number(key))}
       top={orderedFacts.length ? <Cells label="已确认事实" done={confirmed.length} total={confirmed.length + pending.length} /> : undefined}
       foot={<StepActions
-        busy={Boolean(busy)}
+        busy={locked}
         runLabel={isRunning ? "正在整理事实" : workspace.facts_adopted ? "重新形成新草稿" : (factUnit?.status === "失败" || workspace.facts.length ? "重新整理事实" : "开始事实整理")}
         runDisabled={!factUnit || isRunning || Boolean(failure && !failure.retryable)}
         onRun={run}
@@ -134,6 +171,10 @@ export function FactReviewPanel({ caseId, workspace, busy, request, onAdvance }:
         onConfirm={() => { void adoptAndAdvance(); }}
       />}
     >
+      {canPlan && factUnit && <LongReadPanel
+        key={caseId + ":" + workspace.case.material_version + ":" + factUnit.id} caseId={caseId} unitId={factUnit.id} disabled={Boolean(busy) || editing}
+        onMode={setReadMode} onReload={onReload}
+      />}
       {failure && <div role="alert" className="ban bad"><CircleAlert /><span className="flex-1">{failure.message}</span>
         {failure.retryable && run && <button className="btn sm" type="button" disabled={Boolean(busy)} onClick={run}>重试</button>}
       </div>}
@@ -146,6 +187,7 @@ export function FactReviewPanel({ caseId, workspace, busy, request, onAdvance }:
             <label className="field"><span>修改原因</span><input value={reason} onChange={(event) => setReason(event.target.value)} /></label>
           </div> : <div className="stage-sec">
             <p className="stage-lead">{fact.human_fact || fact.ai_fact}</p>
+            <ReadingQuotes fact={fact} outputs={factOutputs} />
             {fact.human_fact && fact.human_fact !== fact.ai_fact && <details className="fold"><summary>查看系统原表述</summary><p className="quote">{fact.ai_fact}</p></details>}
           </div>}
           <aside className="note"><Facts items={[["来源", fact.source_document || "案件输入"], ["置信度", fact.confidence || "未标注"], ["事实版本", fact.fact_version > 0 ? `V${fact.fact_version}` : "未发布"], ["输入材料", workspace.case.material_version > 0 ? `V${workspace.case.material_version}` : "未发布"]]} /></aside>
@@ -155,13 +197,14 @@ export function FactReviewPanel({ caseId, workspace, busy, request, onAdvance }:
             <button className="button-primary" type="button" disabled={Boolean(busy) || !revision.trim()} onClick={() => void review(fact, "修改", revision, reason)}><Save />保存人工版本</button>
             <button className="btn quiet" type="button" onClick={() => setEditingId(null)}>取消</button>
           </> : fact.status === "待确认" && <>
-            <button className="button-primary" type="button" disabled={Boolean(busy)} onClick={() => void review(fact, "接受", fact.ai_fact, "人工核验材料后确认该项事实。")}><Check />确认</button>
-            <button className="btn" type="button" disabled={Boolean(busy)} onClick={() => openEdit(fact)}><Pencil />修改</button>
-            <button className="btn quiet" type="button" disabled={Boolean(busy)} onClick={() => void review(fact, "驳回", "", "现有材料不足以支持该事实。")}><X />驳回</button>
+            <button className="button-primary" type="button" disabled={locked} onClick={() => void review(fact, "接受", fact.ai_fact, "人工核验材料后确认该项事实。")}><Check />确认</button>
+            <button className="btn" type="button" disabled={locked} onClick={() => openEdit(fact)}><Pencil />修改</button>
+            <button className="btn quiet" type="button" disabled={locked} onClick={() => void review(fact, "驳回", "", "现有材料不足以支持该事实。")}><X />驳回</button>
           </>}
         </StageFoot>
       </div>}
       {latestOutput && <FactExtractionHistory outputs={factOutputs} />}
+      {workspace.case.workflow_mode === "ai_case" && <ImprovementPanel caseId={workspace.case.id} fact={fact} />}
     </StepBoard>
   );
 }

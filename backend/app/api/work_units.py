@@ -59,7 +59,7 @@ def run_work_unit(case_id: int, work_unit_id: int, db: Session = Depends(get_db)
 def run_standard_workflow(case_id: int, db: Session = Depends(get_db)):
     units = legacy_labor_templates.run_standard_workflow(db, require_case(db, case_id))
     return {
-        "message": "P0 标准工作流已生成，等待人工复核",
+        "message": "标准工作流已生成，等待人工复核",
         "work_units": [serialize_work_unit(item) for item in units],
     }
 

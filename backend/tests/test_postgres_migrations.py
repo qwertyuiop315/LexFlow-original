@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import os
-import shutil
 import subprocess
 import sys
 import uuid
@@ -16,7 +15,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
-HEAD_REVISION = "0019_pocket_files"
+HEAD_REVISION = "0030_case_ids"
 REASONING_TABLES = {
     "legal_reasoning_snapshots",
     "reasoning_claims",
@@ -52,26 +51,17 @@ DOCUMENT_COLUMNS = {
 }
 
 
-def alembic_executable() -> str:
-    virtualenv_command = Path(sys.executable).with_name("alembic")
-    if virtualenv_command.exists():
-        return str(virtualenv_command)
-    command = shutil.which("alembic")
-    if command:
-        return command
-    raise RuntimeError("Alembic CLI is not installed in the active test environment")
-
-
 def run_alembic(database_url: str, *arguments: str) -> subprocess.CompletedProcess[str]:
     env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "utf-8"
     env["DATABASE_URL"] = database_url
     return subprocess.run(
-        [alembic_executable(), "-c", str(BACKEND_DIR / "alembic.ini"), *arguments],
+        [sys.executable, "-m", "alembic", "-c", str(BACKEND_DIR / "alembic.ini"), *arguments],
         cwd=BACKEND_DIR,
         env=env,
         check=True,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
     )
 
 
@@ -172,6 +162,42 @@ def assert_postgres_head_structure(database_url: str) -> None:
         inspector = inspect(engine)
         tables = set(inspector.get_table_names())
         assert tables >= MVP1_TABLES
+        assert {"case_dossiers", "counsel_issue_sets"} <= tables
+        assert inspector.get_pk_constraint("case_dossiers")["constrained_columns"] == ["case_id"]
+        assert ["case_id", "issue_id", "previous"] in [
+            c["column_names"] for c in inspector.get_unique_constraints("counsel_issue_sets")
+        ]
+        for table in ("case_dossiers", "counsel_issue_sets"):
+            (fk,) = inspector.get_foreign_keys(table)
+            assert fk["referred_table"] == "cases" and fk["options"]["ondelete"] == "CASCADE"
+        assert {
+            "repository_history_sources",
+            "repository_match_sources",
+            "research_decisions",
+            "counsel_holds",
+            "counsel_releases",
+            "counsel_release_events",
+        } <= tables
+        for name in ("counsel_holds", "counsel_releases", "counsel_release_events"):
+            assert f"ix_{name}_case_id" in {item["name"] for item in inspector.get_indexes(name)}
+            assert all(
+                fk["options"]["ondelete"] == "CASCADE" for fk in inspector.get_foreign_keys(name)
+            )
+        assert ["release_id", "previous_id"] in [
+            item["column_names"]
+            for item in inspector.get_unique_constraints("counsel_release_events")
+        ]
+        assert "ix_counsel_releases_docx_sha256" in {
+            item["name"] for item in inspector.get_indexes("counsel_releases")
+        }
+        assert inspector.get_pk_constraint("repository_history_sources")["constrained_columns"] == [
+            "artifact_id",
+            "digest",
+        ]
+        assert (
+            inspector.get_foreign_keys("repository_history_sources")[0]["referred_table"]
+            == "evidence_artifacts"
+        )
         assert {"fact_sources", "redaction_records", "redaction_items", "alembic_version"} <= tables
         assert {item["name"] for item in inspector.get_columns("documents")} >= DOCUMENT_COLUMNS
         assert "analysis_version" in {item["name"] for item in inspector.get_columns("cases")}
@@ -443,6 +469,7 @@ def test_existing_postgres_upgrade_regression_and_downgrade(
         downgraded_engine = create_engine(database_url)
         try:
             inspector = inspect(downgraded_engine)
+            assert {"case_dossiers", "counsel_issue_sets"}.isdisjoint(inspector.get_table_names())
             assert "fact_sources" not in inspector.get_table_names()
             assert "redaction_records" not in inspector.get_table_names()
             assert "redaction_items" not in inspector.get_table_names()
@@ -478,7 +505,16 @@ def test_existing_postgres_upgrade_regression_and_downgrade(
                     connection.execute(text("SELECT title FROM cases WHERE id = 1")).scalar_one()
                     == "旧案件"
                 )
-                assert connection.execute(text("SELECT count(*) FROM documents")).scalar_one() == 3
+                # All three original documents plus the newly materialized case facts.
+                assert connection.execute(
+                    text("SELECT id FROM documents WHERE case_id = 1 ORDER BY id")
+                ).scalars().all() == [1, 2, 3]
+                assert (
+                    connection.execute(
+                        text("SELECT count(*) FROM documents WHERE case_id <> 1")
+                    ).scalar_one()
+                    == 1
+                )
                 assert connection.execute(text("SELECT count(*) FROM case_facts")).scalar_one() >= 1
                 assert (
                     connection.execute(text("SELECT count(*) FROM case_issues")).scalar_one() >= 1
@@ -501,11 +537,14 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
     from app.api import analyses as analyses_api
     from app.api import facts as facts_api
     from app.api import issues as issues_api
+    from app.api.dossier import LearningConsent, LearningLabel
+    from app.services import document_intake, dossier, redaction_review
     from app.services.analyses.generation import run_ai_legal_analysis
     from app.services.current_versions import current_facts, current_issues
     from app.services.facts.extraction import run_ai_fact_extraction
     from app.services.issues.identification import run_ai_issue_identification
     from app.services.reports.generation import generate_legal_report
+    from tests.legal_research_helpers import publish_research
 
     session = sessionmaker(bind=engine)()
     try:
@@ -531,6 +570,39 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
         )
         session.add(fact_unit)
         session.flush()
+
+        # A legacy hand-entered case must pass redaction review before extraction.
+        run_ai_fact_extraction(session, case, fact_unit)
+        session.commit()
+        assert fact_unit.status == "待处理"
+        assert "NO_CONFIRMED_REDACTION" in fact_unit.output_json
+        assert not session.query(models.AIOutput).filter_by(case_id=case.id).count()
+        document = document_intake.materialize_case_facts(session, case)
+        redaction = session.query(models.RedactionRecord).filter_by(document_id=document.id).one()
+        redaction_review.quick_apply_redaction(session, redaction)
+        memory = dossier.build(session, case.id, "empty")
+        asked = dossier.ask(session, case.id, memory["revision"], "解除劳动合同")
+        assert asked["turns"][-1]["hits"][0]["document_id"] == document.id
+        assert dossier.state(session, case.id) == asked
+        reviewed = dossier.collaborate(session, case.id, asked["revision"], "解除劳动合同", "local")
+        report = reviewed["agent_reports"][-1]
+        assert report["findings"][0]["refs"][0]["document_id"] == document.id
+        assert dossier.state(session, case.id) == reviewed
+        enabled = dossier.learn(
+            session,
+            case.id,
+            "consent",
+            LearningConsent(revision=reviewed["revision"], enabled=True, confirmed=True),
+        )
+        labeled = dossier.learn(
+            session,
+            case.id,
+            "label",
+            LearningLabel(
+                revision=enabled["revision"], report_index=0, finding_index=0, label="accept"
+            ),
+        )
+        assert labeled["learning"]["positive"] == 1 and dossier.state(session, case.id) == labeled
 
         run_ai_fact_extraction(session, case, fact_unit)
         session.commit()
@@ -558,6 +630,16 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
         )
         session.refresh(case)
         assert case.fact_version == draft_fact_version + 1
+        stale = dossier.state(session, case.id)
+        assert stale["status"] == "stale" and not stale["agent_reports"]
+        assert stale["learning"]["enabled"] and not stale["learning"]["positive"]
+        cleared = dossier.learn(
+            session,
+            case.id,
+            "consent",
+            LearningConsent(revision=stale["revision"], enabled=False, confirmed=True),
+        )
+        assert not cleared["learning"]["enabled"]
         assert all(item.status in {"已确认", "已驳回"} for item in current_facts(session, case))
 
         issue_unit = (
@@ -585,6 +667,8 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
         assert case.issue_version == draft_issue_version + 1
         assert all(item.status == "人工确认" for item in current_issues(session, case))
 
+        # The current analysis workflow requires reviewed, published sources.
+        publish_research(session, case, operation_prefix="pg-migration")
         analysis_units = (
             session.query(models.WorkUnit)
             .filter(
@@ -659,7 +743,8 @@ def run_mvp1_regression(engine, monkeypatch: pytest.MonkeyPatch) -> None:
         assert report.analysis_version == case.analysis_version
         assert report.report_version == case.report_version
         assert case.report_digest
-        assert "法律分析报告" in report.content
+        assert report.title == "法律分析报告"
+        assert "法律意见书" in report.content
         assert (
             session.query(models.DecisionTrace)
             .filter(models.DecisionTrace.case_id == case.id)

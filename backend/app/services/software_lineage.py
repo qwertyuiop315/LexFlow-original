@@ -8,11 +8,22 @@ def signature(tokens):
     return sha256("\0".join(tokens).encode()).hexdigest()
 
 
+def declarator_child(node):
+    # C++ reference_declarator contains an unlabelled name or function declarator.
+    child = node.child_by_field_name("declarator") or node.child_by_field_name("name")
+    if not child and node.type in ("reference_declarator", "parenthesized_declarator"):
+        child = next(
+            (c for c in node.named_children if c.type not in ("comment", "type_qualifier")), None
+        )
+    return child
+
+
 def parameters(function):
     params = function.child_by_field_name("parameters") or function.child_by_field_name("parameter")
     declarator = function.child_by_field_name("declarator")
-    if not params and declarator:
+    while not params and declarator:
         params = declarator.child_by_field_name("parameters")
+        declarator = declarator_child(declarator)
     if not params:
         return {}
     result = {}

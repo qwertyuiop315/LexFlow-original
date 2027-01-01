@@ -5,12 +5,14 @@ import hashlib
 import os
 import subprocess
 import threading
+from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from .. import models
+from ..clock import utc_now
 from ..database import get_db
 from ..services import software_comparison as service
 from ..services.evidence_cards import adopted_lines, edition
@@ -129,6 +131,8 @@ def create_comparison(
     semantic: bool = Form(False),
     refactoring: bool = Form(False),
     professional: bool = Form(False),
+    alignment: bool = Form(False),
+    attribution: bool = Form(False),
     left_more: list[str] | None = Form(None),
     right_more: list[str] | None = Form(None),
     architecture: bool = Form(False),
@@ -159,14 +163,21 @@ def create_comparison(
                     (baseline, baseline_url, []),
                 ],
                 snapshot,
+                attribution=attribution,
             )
         else:
             materials = resolve(
                 [(left, left_url), (right, right_url), (baseline, baseline_url)], snapshot
             )
         snapshots = [item for item, _ in materials]
+        previews = {}
         try:
-            report = service.compare(snapshots, [origin for _, origin in materials])
+            report = service.compare(
+                snapshots,
+                [origin for _, origin in materials],
+                attribution=attribution,
+                previews=previews,
+            )
         except subprocess.TimeoutExpired as error:
             raise HTTPException(504, "分析超过 40 秒，请按模块缩小比较范围。") from error
         except ValueError as error:
@@ -201,11 +212,11 @@ def create_comparison(
         for profile, entries in zip(report["profiles"], manifests, strict=False):
             if entries:
                 profile["repositories"] = entries
-        if professional:
+        if professional or alignment:
             from ..services.software_p7 import attach as professional_analysis
 
-            professional_analysis(report, snapshots)
-        if professional or manifests:
+            professional_analysis(report, snapshots, alignment=alignment)
+        if professional or alignment or manifests:
             report["sha256"] = service.report_digest(report)
         artifact_id = None
         if case_id is not None:
@@ -249,6 +260,8 @@ def create_comparison(
                 "explanation": edition(service.evidence_base(report)),
             }
         )
+        if previews:
+            result["attribution_preview"] = previews
         if any(manifests):
             result["combined"] = {
                 str(i): base64.b64encode(snapshots[i][1]).decode()
@@ -258,27 +271,28 @@ def create_comparison(
         positions = report["pairs"] + report["ir_pairs"] + report["lineage"]["pairs"]
         for section in ("professional", "architecture", "refactoring", "semantic"):
             positions.extend(report.get(section, {}).get("pairs", []))
-        positions.extend(report.get("professional", {}).get("expression", {}).get("pairs", []))
+        expression = report.get("professional", {}).get("expression", {})
+        positions.extend(expression.get("pairs", []))
+        positions.extend(expression.get("alignment", {}).get("pairs", []))
         return {**result, "preview": service.preview(snapshots, positions)}
     finally:
         _slot.release()
 
 
 @router.get("/cases/{case_id}", dependencies=[Depends(require_local)])
-def list_reports(case_id: int, db: Session = Depends(get_db)):
+def list_reports(case_id: int, db: Session = Depends(get_db), artifact_id: int | None = None):
     check_case(db, case_id)
-    rows = (
-        db.query(models.EvidenceArtifact)
-        .filter_by(
-            case_id=case_id,
-            deleted_at=None,
-            engine="os-compare-v1",
-            artifact_type="comparison",
-            created_by="software-comparison",
-        )
-        .order_by(models.EvidenceArtifact.id.desc())
-        .limit(30)
+    rows = db.query(models.EvidenceArtifact).filter_by(
+        case_id=case_id,
+        deleted_at=None,
+        engine="os-compare-v1",
+        artifact_type="comparison",
+        created_by="software-comparison",
     )
+    # A citation can outlive the thirty most recent reports. Keep the case filters.
+    if artifact_id is not None:
+        rows = rows.filter_by(id=artifact_id)
+    rows = rows.order_by(models.EvidenceArtifact.id.desc()).limit(30)
     results = []
     for artifact in rows:
         payload = from_json(artifact.payload, {})
@@ -320,6 +334,79 @@ def archived(db, artifact):
         "note": review.note if review else "",
         "decision": review.decision if review else None,
     }
+
+
+class AttributionEdit(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    expected_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    region: str = Field(pattern=r"^[a-f0-9]{64}$")
+    action: Literal["retain", "restore"]
+    reviewer: str = Field(min_length=1, max_length=100)
+    reason: str = Field(min_length=1, max_length=500)
+
+
+@router.post("/cases/{case_id}/{artifact_id}/attribution", dependencies=[Depends(require_local)])
+def adjust_attribution(
+    case_id: int, artifact_id: int, body: AttributionEdit, db: Session = Depends(get_db)
+):
+    """Only change the line-based attribution. A previous approval never follows an edit."""
+    from ..services.software_attribution import adjust
+
+    check_case(db, case_id)
+    query = db.query(models.EvidenceArtifact).filter_by(
+        id=artifact_id,
+        case_id=case_id,
+        deleted_at=None,
+        engine="os-compare-v1",
+        artifact_type="comparison",
+        created_by="software-comparison",
+    )
+    artifact = query.with_for_update().first()
+    if not artifact:
+        raise HTTPException(404, "本案无此软件报告")
+    current = archived(db, artifact)
+    if current["report"]["sha256"] != body.expected_sha256:
+        raise HTTPException(409, "报告已变化，请重新打开归档。")
+    payload = from_json(artifact.payload, {})
+    report = payload["software_report"]
+    if "attribution" not in report:
+        raise HTTPException(422, "此报告未启用组件归因。")
+    now = utc_now()
+    event = {
+        **body.model_dump(exclude={"expected_sha256"}),
+        "at": now.isoformat() + "Z",
+        "parent": body.expected_sha256,
+    }
+    try:
+        adjust(report["attribution"], event)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    report["sha256"] = service.report_digest(report)
+    changed = query.filter_by(
+        derived_sha256=body.expected_sha256, payload=artifact.payload, status=artifact.status
+    ).update(
+        {
+            "payload": to_json(payload),
+            "derived_sha256": report["sha256"],
+            "status": "pending_review",
+            "updated_at": now,
+        },
+        synchronize_session=False,
+    )
+    if changed != 1:
+        db.rollback()
+        raise HTTPException(409, "报告或采纳状态已变化，请刷新后重试。")
+    db.add(
+        models.EvidenceReview(
+            artifact_id=artifact_id,
+            reviewer=body.reviewer,
+            decision="needs_more",
+            note=f"上游区间 {body.region[:12]} 已调整，请重新复核。{body.reason}",
+        )
+    )
+    db.commit()
+    db.refresh(artifact)
+    return archived(db, artifact)
 
 
 class Attachment(BaseModel):

@@ -1,0 +1,30 @@
+.panel, .freeze, .positions, .log { min-width: 0; overflow-wrap: anywhere; }
+.panel { scroll-margin-top: calc(var(--top) + .8rem); }
+.panel :is(p, pre) { margin: 0; }
+.panel :is(small, code, textarea), .freeze :is(small, code) { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.panel textarea { max-width: 100%; white-space: pre-wrap; }
+.panel button[aria-expanded=true] > svg { transform: rotate(180deg); }
+.panel [role="status"].badge { padding: .25rem .7rem; background: var(--sunk); border-radius: .65rem; font-weight: 650; }
+.badge[data-active="true"] { color: var(--ok); background: var(--ok1) !important; }
+.freeze, .positions { background: var(--sunk); }
+.check { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: start; gap: .6rem; cursor: pointer; font-weight: 600; }
+.check input { margin: .25em 0 0; accent-color: var(--ok); }
+.panel small.warn, .panel p.warn { color: var(--miss); }
+.panel .check, .panel .warn, .panel button + small, .panel .more > small, .panel .log p { margin-top: .5rem; }
+.version { padding: .65rem 0; border-bottom: 1px solid var(--line); }
+.more summary { cursor: pointer; font-weight: 600; padding-block: .3rem; }
+.more > button { margin-top: .65rem; }
+.positions, .log { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+.panel .positions { margin: 0; padding: 1rem; border-radius: .85rem; }
+.picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,17rem),1fr)); max-height: 21rem; overflow: auto; gap: .5rem; }
+.picks button { min-width: 0; display: grid; align-content: start; gap: .2rem; color: var(--ink); text-align: left; padding: .8rem; background: var(--card); border-radius: .7rem; border: 1px solid var(--line); }
+.picks button:focus-visible { outline-offset: -3px; }
+.picks button[aria-pressed=true], .positions button[aria-pressed=true] { background: var(--ok1); border-color: var(--ok); }
+.windows pre { position: relative; max-height: 24rem; background: var(--card); }
+.windows pre i { width: 4.3rem; }
+@media(max-width: 760px) {
+  .panel .positions { padding: .7rem; }
+  .windows pre { max-height: 15rem; }
+  .panel .windows { grid-template-columns: minmax(0,1fr); }
+  .panel :is(a,button), .freeze button { max-width: 100%; white-space: normal; }
+}

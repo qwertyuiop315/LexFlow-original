@@ -19,7 +19,7 @@ def engine_src():
     return Path(os.getenv("LEXFLOW_OS_ROOT") or sibling).resolve() / "src"
 
 
-def analyze(snapshot):
+def analyze(snapshot, allow_inventory=False):
     name, data = snapshot
     worker = Path(__file__).with_name("software_worker.py").resolve()
     environment = {
@@ -30,6 +30,8 @@ def analyze(snapshot):
     with tempfile.TemporaryDirectory() as directory:
         deadline = time.monotonic() + 40
         for flags in ([], ["--without-trees"]):
+            if allow_inventory:
+                flags.append("--inventory")
             process = subprocess.run(
                 [sys.executable, "-I", "-B", str(worker), str(engine_src()), name, *flags],
                 cwd=directory,
@@ -165,6 +167,10 @@ def evidence_base(report):
         from .software_p7 import cards as professional_cards
 
         cards.extend(professional_cards(report["professional"]))
+    if "attribution" in report:
+        from .software_attribution import card as origin_card
+
+        cards.append(origin_card(report["attribution"]))
     return {
         "schema": "lexflow.software.cards.v1",
         "run_id": "software-" + report["sha256"],
@@ -250,9 +256,13 @@ def preview(snapshots, pairs):
     return windows
 
 
-def compare(snapshots, origins=None):
+def compare(snapshots, origins=None, *, attribution=False, previews=None):
     with ThreadPoolExecutor(max_workers=3) as pool:
-        facts = list(pool.map(analyze, snapshots))
+        facts = (
+            list(pool.map(analyze, snapshots, [True] * len(snapshots)))
+            if attribution
+            else list(pool.map(analyze, snapshots))
+        )
     left, right = facts[:2]
     baseline = set(facts[2]["fingerprints"]) if len(facts) == 3 else set()
     first, second = set(left["fingerprints"]), set(right["fingerprints"])
@@ -319,6 +329,8 @@ def compare(snapshots, origins=None):
     )
     for profile, item in zip(profiles, facts, strict=False):
         profile["skipped"] = item.get("skipped", [])
+        if "compatibility" in item:
+            profile["compatibility"] = item["compatibility"]
         profile.update(
             languages=item.get("languages", {}),
             notices=item.get("notices", []),
@@ -336,6 +348,11 @@ def compare(snapshots, origins=None):
             advice = "词元窗口未定位到剩余对应，请对照 IR 标注的函数原文，核查运算、参数和返回值。"
     if not first or not second:
         advice += " 一侧未提取到足够词元，词元比例不适用。"
+    diagnostics = [row for p in profiles for row in p.get("compatibility", {}).get("files", [])]
+    if any(row.get("adaptations") for row in diagnostics):
+        limits += " 个别结构使用等长兼容适配，词元及定位来自原文。请回查标记行并核实编译环境。"
+    if any(row.get("version_note") for row in diagnostics):
+        advice += " 检出待核的版本差异，请核对项目目标、运行环境及逐文件语法线索。"
     if any(profile["skipped"] for profile in profiles):
         advice += " 有文件未完成语法解析，请检查语言、语法和解析器依赖。"
     elif structure[0]["similarity"] is not None and metrics["similarity"] is not None:
@@ -369,5 +386,37 @@ def compare(snapshots, origins=None):
         "advice": advice,
         "limits": limits,
     }
+    if attribution:
+        component_pass = attribute(snapshots)
+        report["attribution"] = component_pass["report"]
+        if previews is not None:
+            previews.update(component_pass["previews"])
     report["sha256"] = report_digest(report)
     return report
+
+
+def attribute(snapshots):
+    worker = Path(__file__).with_name("software_attribution") / "worker.py"
+    header = json.dumps([(name, len(data)) for name, data in snapshots]).encode()
+    environment = {
+        k: os.environ[k] for k in ("PATH", "SystemRoot", "WINDIR", "TEMP", "TMP") if k in os.environ
+    }
+    with tempfile.TemporaryDirectory() as directory:
+        try:
+            proc = subprocess.run(
+                [sys.executable, "-I", "-B", str(worker)],
+                cwd=directory,
+                env=environment,
+                capture_output=True,
+                timeout=25,
+                input=header + b"\n" + b"".join(data for _, data in snapshots),
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise ValueError("组件归因超过 25 秒，请按模块缩小材料。") from exc
+    if proc.returncode:
+        raise ValueError("未能完成组件归因，请检查材料和本机 PyYAML 依赖。")
+    result = json.loads(proc.stdout)
+    if "error" in result:
+        raise ValueError(result["error"])
+    return result

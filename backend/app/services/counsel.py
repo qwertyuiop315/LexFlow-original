@@ -5,6 +5,7 @@ import re
 import unicodedata
 from io import BytesIO
 
+from . import counsel_facts, counsel_research
 from .evidence_cards import digest
 
 SOURCES = {
@@ -50,7 +51,7 @@ TOPICS = {
 }
 
 
-def strategy(request, records):
+def strategy(request, records, research=None):
     defending = request.side == "respondent"
     gaps = []
 
@@ -76,6 +77,16 @@ def strategy(request, records):
         else "按作品和版本列出权利取得、转让及授权时间线。",
     )
     for record in records:
+        if context := record.get("history_evidence"):
+            add(
+                "P0",
+                "核对选定版本的片段与取材方向",
+                "选定原件、对应区间、前序记录及共同上游材料",
+                context["scope"],
+                "回查各版行号与原件摘要，分别核实历史缺口、独立实现及共同来源。",
+                f"证据 #{record['id']} · S28",
+            )
+            continue
         issue, material, action = TOPICS[record["kind"]]
         add(
             "P0",
@@ -118,6 +129,16 @@ def strategy(request, records):
                         f"证据 #{record['id']} · S21",
                     )
         for flag in record["flags"]:
+            if flag == "仅限已复核的选定函数区间":
+                add(
+                    "P0",
+                    flag,
+                    "两侧源码、固定版本、入选函数与对应区间",
+                    "局部对应不能推及整个仓库或用来判断复制方向。",
+                    "回查双方文件和行号，注明选取范围，另行核实公共来源。",
+                    f"证据 #{record['id']} · S27",
+                )
+                continue
             if flag == "相似结构存在参数或常量差异":
                 add(
                     "P0",
@@ -136,7 +157,8 @@ def strategy(request, records):
                 "先补齐材料并复测，再决定是否引用。",
                 f"证据 #{record['id']}",
             )
-    if not records:
+    blocks = counsel_research.blocks(research or [], request.template)
+    if not records and not blocks:
         add(
             "P0",
             "技术依据",
@@ -175,13 +197,24 @@ def strategy(request, records):
             "检测比例无法推导赔偿金额。",
             "分别核对计算期间、口径、原始凭证与重复计算项。",
         )
-    add(
-        "P2",
-        "法律依据核验",
-        "有效文本、适用时间及可核对的出处",
-        "本轮未联网检索法规和类案。",
-        "在定稿前由律师核实适用依据并记录出处。",
-    )
+    if blocks:
+        for item in blocks:
+            add(
+                "P0" if item["blocked"] else "P1",
+                item["title"],
+                "已采纳的法条、案例、相反意见与适用时间",
+                " ".join(item["warnings"]) or "采纳仅表示选入本次研究，不能代替适用性判断。",
+                "对照出处和原文，另行核实案情差异与适用版本。",
+                f"争点 #{item['issue_id']}",
+            )
+    else:
+        add(
+            "P2",
+            "法律依据核验",
+            "有效文本、适用时间及可核对的出处",
+            "本轮未联网检索法规和类案。",
+            "在定稿前由律师核实适用依据并记录出处。",
+        )
     gaps.sort(key=lambda row: row["priority"])
     title, stages = FORMATS[request.template]
     result = {
@@ -196,6 +229,9 @@ def strategy(request, records):
             else "先固定原始材料，再将每项主张对应到具体行为和证据。对存在其他解释的部分保留核验空间。"
         ),
     }
+    result["facts"] = counsel_facts.catalogue(records, request.case_id)
+    if blocks:
+        result["research_blocks"] = blocks
     result["version"] = digest([request.model_dump(), result])
     return result
 
@@ -220,14 +256,30 @@ def compose(request, plan):
     client, other = request.client, request.opponent
     facts, goal = request.facts, request.goal
     evidence = "、".join(f"证据 #{row['id']}" for row in plan["records"]) or "本轮未引用技术报告"
+    research = "\n\n".join(block["text"] for block in plan.get("research_blocks", []))
+    if research and not plan["records"]:
+        evidence = "本节所涉事实以双方提交的证明材料为准"
     concerns = "\n".join(
         f"{index}. {row['issue']}。{row['action']}" for index, row in enumerate(plan["gaps"], 1)
     )
+    trace = (
+        request.trace_software if request.trace_software is not None else request.template == "memo"
+    )
+    observations = [
+        fact
+        for fact in plan.get("facts", [])
+        if trace and fact["card_id"] in {"S1", "S6", "S11", "S25", "S26", "S27", "S28"}
+    ]
+    note = ""
+    if observations:
+        note = "\n以下技术观测仅供核对，不据此判断复制方向或侵权。\n" + "\n".join(
+            counsel_facts.quote(fact) for fact in observations
+        )
     if request.template == "letter":
         sections = [
             f"致  {other}",
             f"就{client}委托说明的相关事项，现致函与贵方核实。",
-            f"一、需要核对的情况\n据委托人提供的材料，{facts}",
+            f"一、需要核对的情况\n据委托人提供的材料，{facts}{note}",
             f"二、沟通事项\n{goal}\n请就上述事项及有关材料来源、使用依据作出书面说明。如有不同意见，请一并提供核对材料。",
             "三、联系与回复\n回复方式及期限【待确认】",
             "【待确认】律师事务所\n承办律师及日期【待确认】",
@@ -237,7 +289,7 @@ def compose(request, plan):
             f"原告  {client}\n被告  {other}\n主体信息及送达地址【待确认】",
             f"一、诉讼请求\n{goal}",
             f"二、事实与理由\n原告陈述如下。\n{facts}\n请求基础与适用依据【待核验】",
-            f"三、证据和证明目的\n{evidence}。各项证据的来源、证明目的及提交目录【待确认】。",
+            f"三、证据和证明目的\n{evidence}。各项证据的来源、证明目的及提交目录【待确认】。{note}",
             "此致\n【待确认】人民法院\n具状人及日期【待确认】",
         ]
     elif request.template == "defense":
@@ -245,13 +297,26 @@ def compose(request, plan):
             f"答辩人  {client}\n被答辩人  {other}\n案号及送达信息【待确认】",
             f"一、答辩请求\n{goal}",
             f"二、事实与理由\n据答辩人陈述，{facts}\n对各项诉请及程序事项的具体回应【待核验】",
-            f"三、证据意见\n{evidence}。请区分技术观测与各方主张，逐项核实来源、完整性和关联性。",
+            f"三、证据意见\n{evidence}。具体质证意见及依据【待确认】。{note}",
             "此致\n【待确认】人民法院\n答辩人及日期【待确认】",
         ]
     else:
         findings = []
         for record in plan["records"]:
-            findings.extend(finding_lines(record))
+            if record["kind"] == "software" and not trace:
+                findings.append(f"证据 #{record['id']} 已选作复核材料，正文暂未引用技术观测。")
+                continue
+            linked = [fact for fact in observations if fact["evidence_id"] == record["id"]]
+            if linked:
+                for fact in linked:
+                    if fact["card_id"] == "S28":
+                        findings.append(counsel_facts.quote(fact))
+                        continue
+                    findings.append(
+                        f"{counsel_facts.quote(fact)}\n支持范围  {fact['support']}\n判断边界  {fact['limit']}"
+                    )
+            else:
+                findings.extend(finding_lines(record))
             if record["kind"] == "software":
                 for extra in record["cards"]:
                     if extra["id"] in ("S20", "S21"):
@@ -268,6 +333,19 @@ def compose(request, plan):
             f"五、核验与补强顺序\n{concerns}",
             "六、适用依据\n本轮未检索法规或类案，适用依据与出处【待核验】。",
         ]
+    if research:
+        if request.template == "memo":
+            if not plan["records"]:
+                sections[2] = (
+                    "三、技术证据摘要与证明范围\n未引用技术报告，法条与案例不能替代案件事实证明。"
+                )
+            sections[3:] = [
+                "四、初步研判\n针对已引依据的适用意见【待核验】",
+                "五、核验与补强顺序\n补充材料及取证顺序【待确认】",
+                "六、适用依据\n" + research,
+            ]
+        else:
+            sections[2] += "\n\n" + research
     return "\n\n".join(sections)
 
 
@@ -286,9 +364,41 @@ HEADINGS = {
 }
 
 
-def inspect(text, template, records):
+def inspect(text, template, records, research_blocks=()):
+    legal, masked = counsel_research.verify(text, research_blocks)
+    check = _inspect_structure(masked, template, records, has_research=bool(research_blocks))
+    findings = counsel_facts.verify_lines(
+        masked,
+        counsel_facts.catalogue(records),
+        history=any(block.get("history_refs") for block in research_blocks),
+    )
+    check["findings"] = findings
+    check["checks"] = {
+        "structure": "revise" if check["status"] == "NEEDS_BUSINESS_REVISION" else "pass",
+        "evidence": "current" if records else "none" if research_blocks else "missing",
+        "technical": "exact" if findings else "none",
+        "placeholders": text.count("【待"),
+    }
+    if any(item["state"] == "conflict" for item in findings):
+        check["checks"]["technical"] = "conflict"
+        if check["status"] != "NEEDS_BUSINESS_REVISION":
+            check.update(status="NEEDS_BUSINESS_REVISION", owner="起草人", actions=[])
+        check["actions"].append("正文与技术证据不符，请按下方行号核对并修改后再导出。")
+    elif any(item["state"] == "verify" for item in findings):
+        check["checks"]["technical"] = "verify"
+        if check["status"] == "PASS":
+            check.update(status="NEEDS_USER_CONFIRMATION", actions=[])
+        check["actions"].append("有改写或缺少出处的技术陈述，请律师逐项复核。")
+    counsel_research.apply(check, legal)
+    return check
+
+
+def _inspect_structure(text, template, records, *, public=False, has_research=False):
     required = HEADINGS[template]
     lines = [line.strip() for line in text.splitlines()]
+    if template == "memo":
+        # A final memo can drop the draft-only reminder in this heading.
+        lines = [required[1] if line == "二、委托方陈述" else line for line in lines]
     positions = [i for i, line in enumerate(lines) if line in required]
     changes = []
     missing = [heading for heading in required if heading not in lines]
@@ -320,7 +430,7 @@ def inspect(text, template, records):
         if card and card not in cards[ref]:
             changes.append(f"证据 #{ref} 中没有证据卡 {card}。")
             break
-    if template == "memo":
+    if template == "memo" and not public:
         for record in records:
             if record.get("kind") == "origin" and "\n".join(
                 finding_lines(record)
@@ -360,7 +470,7 @@ def inspect(text, template, records):
                 break
     if changes:
         return {"status": "NEEDS_BUSINESS_REVISION", "owner": "起草人", "actions": changes}
-    if not records:
+    if not records and not has_research:
         return {
             "status": "NEEDS_MATERIAL",
             "owner": "承办律师",
@@ -379,7 +489,7 @@ def inspect(text, template, records):
     }
 
 
-def word(plan, text, check):
+def _document():
     from docx import Document
     from docx.oxml.ns import qn
     from docx.shared import Mm, Pt, RGBColor
@@ -399,12 +509,12 @@ def word(plan, text, check):
         style.element.rPr.rFonts.set(qn("w:eastAsia"), face)
         style.font.color.rgb = RGBColor.from_string("172E29")
     doc.styles["Normal"].paragraph_format.line_spacing = 1.55
-    section.footer.paragraphs[
-        0
-    ].text = f"LexFlow    /    分析版本  {plan['version'][:12]}    ·    未签发"
-    doc.sections[0].header.paragraphs[0].text = "LexFlow  /  律师审阅初稿  ·  内部使用，未经签发"
-    doc.add_heading(plan["title"] + "（初稿）", 0)
-    for block in text.split("\n\n"):
+    return doc
+
+
+def _body(doc, title, text):
+    doc.add_heading(title, 0)
+    for block in text.replace("\r\n", "\n").split("\n\n"):
         heading, _, body = block.partition("\n")
         if re.match(r"^[一二三四五六]、", heading):
             doc.add_heading(heading, 2)
@@ -412,15 +522,52 @@ def word(plan, text, check):
                 doc.add_paragraph(body)
         else:
             doc.add_paragraph(block)
+
+
+def _encoded(doc):
+    data = BytesIO()
+    doc.save(data)
+    return base64.b64encode(data.getvalue()).decode("ascii")
+
+
+def external_word(title, preview):
+    """Build a fresh package from the reviewed public text only."""
+    doc = _document()
+    _body(doc, title, preview)
+    return _encoded(doc)
+
+
+def word(plan, text, check):
+    doc = _document()
+    if any(row.get("history_evidence") for row in plan["records"]):
+        from docx.shared import Pt
+
+        normal = doc.styles["Normal"].paragraph_format
+        normal.line_spacing = 1.35
+        normal.space_after = Pt(6)
+    section = doc.sections[0]
+    section.footer.paragraphs[
+        0
+    ].text = f"LexFlow    /    分析版本  {plan['version'][:12]}    ·    未签发"
+    section.header.paragraphs[0].text = "LexFlow  /  律师审阅初稿  ·  内部使用，未经签发"
+    _body(doc, plan["title"] + "（初稿）", text)
     doc.add_page_break()
     doc.add_heading("内部核验附页 · 对外使用前请移除", 1)
-    doc.add_paragraph("未联网检索法规或案例。" + " ".join(check["actions"]))
+    scope = (
+        "仅引用本案已采纳的争点研究。" if plan.get("research_blocks") else "未联网检索法规或案例。"
+    )
+    doc.add_paragraph(scope + " ".join(check["actions"]))
+    counsel_facts.append_index(doc, plan, check)
+    counsel_research.append_index(doc, plan, check)
     for gap in plan["gaps"]:
         doc.add_heading(f"{gap['priority']}  {gap['issue']}  /  {gap['source']}", 2)
         doc.add_paragraph(
             f"核验原因  {gap['risk']}\n所需材料  {gap['material']}\n建议行动  {gap['action']}"
         )
     for row in plan["records"]:
+        if row.get("history_evidence"):
+            # Already indexed with the exact issue, side, batch and both ranges.
+            continue
         doc.add_heading(f"证据 #{row['id']} · {row['title']}", 2)
         doc.add_paragraph(
             f"复核 #{row['review_id']}\n解释 SHA-256  {row['version']}\n结果 SHA-256  {row['result_hash']}"
@@ -429,6 +576,4 @@ def word(plan, text, check):
             doc.add_paragraph(
                 f"{card['id']}  {card['observation']}\n{card['support']}\n判断边界  {card['limit']}"
             )
-    data = BytesIO()
-    doc.save(data)
-    return base64.b64encode(data.getvalue()).decode("ascii")
+    return _encoded(doc)

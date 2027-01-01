@@ -1,0 +1,77 @@
+{
+  "bakery": {
+    "pairs": 40,
+    "sha256": "3219579089a9229f82bf60710e7ee51a2bbb2b81742aba401e3aa1daa0c31e77",
+    "split": "dev"
+  },
+  "board": {
+    "pairs": 40,
+    "sha256": "5a0b724df4f5595616d3a3b554660df2cf9253fd2e931501c5b9944c4f20bfae",
+    "split": "dev"
+  },
+  "lantern": {
+    "pairs": 40,
+    "sha256": "e57a7049b8feeb66cc028cafabd25f3789fc0e2a0776cf606a8367991e6856cc",
+    "split": "dev"
+  },
+  "ledger": {
+    "pairs": 40,
+    "sha256": "7df3ceccb4a5fff7e0b166135a701f6c3328519d996f0dd53ba60bf09b048e4e",
+    "split": "holdout"
+  },
+  "meter": {
+    "pairs": 40,
+    "sha256": "39c247c28b2819f748eef46778b94b687fb0f35f0ac287048491a4ba3112fdf9",
+    "split": "holdout"
+  },
+  "mint": {
+    "pairs": 40,
+    "sha256": "8abd996b2db8046e4f5ac010defeaa01f63e09bc0f968bd4eb95547d54d3d916",
+    "split": "holdout"
+  },
+  "mosaic": {
+    "pairs": 40,
+    "sha256": "13d18a16b9309220867dad4c93ca31c76021af9927f2a92ef186ae303196c165",
+    "split": "holdout"
+  },
+  "orchard": {
+    "pairs": 40,
+    "sha256": "2d6d5d06422a212ac6bd052bb8e3d6c356541e2bf02d3fae29f20df01e926c4e",
+    "split": "holdout"
+  },
+  "parcel": {
+    "pairs": 40,
+    "sha256": "f8bc3f9e2909f1085767cbdf7f968fcb3c1b7e6d2865bae894054a8f12310874",
+    "split": "holdout"
+  },
+  "quilt": {
+    "pairs": 40,
+    "sha256": "7b5e52b839014e424f247bc8bfe2dfb50198779a1590b801b9c13dd6315ddd59",
+    "split": "holdout"
+  },
+  "rail": {
+    "pairs": 40,
+    "sha256": "577ca33475f668902af365be0da4d15aa3aa4f75e9c5f54a37868a34d12919d7",
+    "split": "dev"
+  },
+  "raster": {
+    "pairs": 40,
+    "sha256": "12e77baf0cb7ef18d4af34abc561c4967b089ea0d34e30f07402fc2ec2c56e35",
+    "split": "dev"
+  },
+  "signal": {
+    "pairs": 40,
+    "sha256": "4d3bf1357bbc211e2ffeb35a2602b904d1f560a700f81b7ec72b361f4f02880f",
+    "split": "holdout"
+  },
+  "switches": {
+    "pairs": 40,
+    "sha256": "54e431f05aa1b18bd7299f741996bbab920e397331891422c2e1ce08cd60c6ab",
+    "split": "holdout"
+  },
+  "tide": {
+    "pairs": 40,
+    "sha256": "67e1d85586b6890156d8744fc05723b9c414452f4a2457c79150486cf7fb954c",
+    "split": "holdout"
+  }
+}

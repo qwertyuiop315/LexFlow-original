@@ -18,10 +18,7 @@ P1_INITIAL_WORKFLOW = [
 
 
 def fact_extraction(case: models.Case, material_text: str) -> dict[str, Any]:
-    context = (
-        f"案件类型：{case.case_type}\n案件标识：已脱敏案件\n"
-        f"已确认脱敏材料：\n{material_text[:14000]}"
-    )
+    context = f"案件类型：{case.case_type}\n案件标识：已脱敏案件\n已确认脱敏材料：\n{material_text}"
     result = generate_structured(
         task="fact_extraction",
         instructions=(

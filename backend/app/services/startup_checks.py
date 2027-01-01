@@ -10,7 +10,7 @@ from sqlalchemy import inspect, text
 from ..database import engine
 from .secret_store import SecretStoreError, validate_encryption_secret
 
-EXPECTED_ALEMBIC_REVISION = "0019_pocket_files"
+EXPECTED_ALEMBIC_REVISION = "0030_case_ids"
 
 
 def verify_runtime_configuration(environment: dict[str, str] | None = None) -> None:
@@ -80,9 +80,19 @@ def verify_database_revision(bind=engine) -> None:
     if "alembic_version" not in inspector.get_table_names():
         raise RuntimeError("数据库尚未纳入 Alembic 管理，请先执行经审计的数据迁移方案")
     with bind.connect() as connection:
-        revision = connection.execute(text("SELECT version_num FROM alembic_version")).scalar()
-    if revision != EXPECTED_ALEMBIC_REVISION:
-        actual = revision or "<empty>"
+        revisions = (
+            connection.execute(text("SELECT version_num FROM alembic_version")).scalars().all()
+        )
+    if revisions != [EXPECTED_ALEMBIC_REVISION]:
+        actual = ", ".join(revisions) or "<empty>"
         raise RuntimeError(
             f"数据库 Alembic revision 为 {actual}，应用要求 {EXPECTED_ALEMBIC_REVISION}；请先完成正式迁移"
         )
+
+    if inspector.has_table("firm_members"):
+        from sqlalchemy.orm import Session
+
+        from ..api.firm import verify_configuration
+
+        with Session(bind) as db:
+            verify_configuration(db)

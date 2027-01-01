@@ -1,6 +1,5 @@
 """Static dependency graph. Run in the isolated worker or from the offline kit."""
 
-import importlib
 import json
 import posixpath
 import sys
@@ -25,20 +24,11 @@ MAX_SITES = 16384
 
 
 def parse(path, raw):
-    from tree_sitter import Language, Parser
 
     suffix = PurePosixPath(path).suffix.lower()
     grammar = ir.GRAMMARS[ir.LANGUAGES[suffix]]
-    mod = importlib.import_module("tree_sitter_" + grammar)
-    getter = (
-        "language_tsx"
-        if suffix == ".tsx"
-        else "language_typescript"
-        if grammar == "typescript"
-        else "language"
-    )
     data = raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n").encode()
-    tree = Parser(Language(getattr(mod, getter)())).parse(data)
+    tree = ir.parse_source(path, data)
     if tree.root_node.has_error:
         raise ValueError("syntax")
     lines = [i for i, c in enumerate(data) if c == 10]
@@ -423,6 +413,8 @@ def worker(payload):
         + Path(__file__).read_bytes()
         + Path(ir.__file__).read_bytes()
         + (ir.ROOT / "software_worker.py").read_bytes()
+        + (ir.ROOT / "software_dialects.py").read_bytes()
+        + (ir.ROOT / "software_lineage.py").read_bytes()
     ).hexdigest()
     cached = payload.get("cache", {})
     prior = {}

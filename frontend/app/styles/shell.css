@@ -124,6 +124,8 @@ button.svc:not(:disabled) { background: var(--miss1); color: var(--miss2); }
 .confirmation-layer { align-items: center; }
 .confirmation-backdrop { position: absolute; inset: 0; width: 100%; border: 0; background: none; cursor: default; }
 .confirmation-dialog { position: relative; width: min(34rem, 100%); padding: 2.1rem 2.3rem 2rem; border-radius: var(--r-lg); background: var(--card); box-shadow: 0 3rem 6rem -2rem rgba(20, 22, 28, .45); animation: dlg .5s var(--out); }
+/* Keep the target stationary during the fade, even on a short viewport. */
+.confirmation-layer .confirmation-dialog { animation: none; max-height: calc(100dvh - 2rem); overflow-y: auto; }
 .confirmation-dialog > .x { position: absolute; right: 1rem; top: 1rem; }
 .confirmation-copy h2 { display: flex; align-items: center; gap: .8rem; padding-right: 2rem; font-size: max(1.7rem, 21px); }
 .confirmation-copy .pip { width: 1.3rem; height: 1.3rem; } .confirmation-copy .pip::before { width: 1.2rem; height: 1.2rem; }

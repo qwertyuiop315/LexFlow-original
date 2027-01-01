@@ -18,12 +18,78 @@ import { RefactoringPanel, type Refactoring } from "./RefactoringPanel";
 import { SemanticPanel, VerificationKit, type Semantic } from "./SemanticPanel";
 import { BenchmarkPanel } from "./BenchmarkPanel";
 import { SoftwareTools } from "./SoftwareTools";
+import { RepositoryIndex } from "./RepositoryIndex";
 import { AdvancedPanel, type Advanced } from "./AdvancedPanel";
 import { ExpressionReview, Logic, type Expression, type Professional } from "./Logic";
+import { AttributionCounts, AttributionPanel, type Attribution, type Adjustment, type SourcePreviews } from "./Attribution";
+import { AlignmentReview } from "./AlignmentReview";
 import styles from "./desk.module.css";
 import sheet from "./report.module.css";
 
-type Profile = { repositories?:{url:string;commit:string;sha256:string}[]; name: string; sha256: string; files: number; lines: number; functions: number; fingerprints: number; capped: number; skipped?: string[];
+type Adaptation = {kind: "if_consteval" | "explicit_object" | "type_default"; line: number};
+type Compatibility = {
+  engine?: string;
+  counts: Record<"full" | "partial" | "tokens" | "none", number>;
+  token_files: number;
+  files: {
+    path: string; language: string; parser: string | null;
+    mode: "full" | "partial" | "tokens" | "none";
+    reason: "syntax" | "disabled" | "unavailable" | null;
+    features: string[]; declaration: {path: string; language: string; version: string} | null;
+    adaptations?: Adaptation[]; version_note?: string | null;
+    error_lines: number[]; functions: number; fingerprints: number;
+  }[];
+};
+
+function compatibilityLines(role: string, data: Compatibility) {
+  const { counts, files, token_files } = data;
+  const adapted = files.filter(f => f.adaptations?.length).length;
+  const warnings = files.filter(f => f.version_note).length;
+  const kinds = {if_consteval: "C++23 常量求值分支", explicit_object: "C++23 显式对象参数", type_default: "Python 3.13 泛型默认值"};
+  const modes = {full: "完整解析", partial: "部分函数可用", tokens: "仅词元", none: "无可用指纹"};
+  const reasons = {syntax: "语法未识别", disabled: "隔离进程已降级", unavailable: "解析器不可用"};
+  return [
+    `${role} · 完整解析 ${counts.full}/${files.length} 个文件，部分解析 ${counts.partial}，仅词元 ${counts.tokens}，无可用指纹 ${counts.none}。提取到词元指纹 ${token_files}/${files.length} 个文件。` +
+      (data.engine ? `兼容适配 ${adapted} 个文件，版本待核 ${warnings} 个文件。` : ""),
+    ...files.map(file => {
+      const config = file.declaration;
+      const steps = file.adaptations ?? [];
+      const changes = steps.slice(0, 8).map(a => `第 ${a.line} 行 ${kinds[a.kind]}`).join("、");
+      return [file.path, file.language, modes[file.mode], file.parser && `解析器 ${file.parser}`,
+        `${file.functions} 个已解析函数，${file.fingerprints} 个词元指纹`,
+        changes && `兼容适配 ${changes}${steps.length > 8 ? `等 ${steps.length} 处` : ""}`,
+        file.reason && reasons[file.reason],
+        file.error_lines.length > 0 && `异常行 ${file.error_lines.join("、")}（最多列 8 行）`,
+        config && `项目声明 ${config.language} ${config.version}（${config.path}）`,
+        file.features.length > 0 && `语法线索 ${file.features.join("、")}`,
+        file.version_note && `版本待核 · ${file.version_note}`,
+      ].filter(Boolean).join(" ｜ ");
+    }),
+  ];
+}
+
+const compatibilityNote = "语法线索和项目声明仅供核对，完整解析不保证能编译运行。兼容适配在等长副本上核对语法结构，请回查标注行。部分解析只采用无异常的函数，词元仍按原始源码提取。";
+
+function CompatibilityFiles({role, data}: {role:string; data:Compatibility}) {
+  const [onlyReview, setOnlyReview] = useState(false);
+  const [filter, setFilter] = useState("");
+  const [summary, ...lines] = compatibilityLines(role, data);
+  const filtered = lines.filter((line, index) => {
+    const row = data.files[index];
+    return (!onlyReview || row.reason || row.version_note || row.adaptations?.length) &&
+      line.toLowerCase().includes(filter.trim().toLowerCase());
+  });
+  return <details className="ev-more"><summary>{summary}</summary>
+    <div className="row">
+      <input type="search" aria-label={`${role} 筛选源文件`} placeholder="文件名、语言或版本" value={filter} onChange={e=>setFilter(e.target.value)} />
+      <label><input type="checkbox" checked={onlyReview} onChange={e=>setOnlyReview(e.target.checked)} /> 只看兼容适配、异常和版本待核项</label>
+      <small>{filtered.length} / {data.files.length} 个文件</small>
+    </div>
+    {filtered.map((line,i)=><p key={i} style={{overflowWrap:"anywhere"}}>{line}</p>)}
+  </details>;
+}
+
+type Profile = { compatibility?: Compatibility; repositories?:{url:string;commit:string;sha256:string}[]; name: string; sha256: string; files: number; lines: number; functions: number; fingerprints: number; capped: number; skipped?: string[];
   github?: {url:string;ref:string;commit:string}; languages?: Record<string,number>; notices?: [string,number,string][];
   inventory?: {packages:string[];licenses:string[];unread:string[];omitted:number;truncated:boolean;resources?:Record<string,string>;skipped_resources?:number} };
 type EdgeGroup = {group:string;count:number;edges:[string,string][]};
@@ -35,6 +101,7 @@ type Search = {scanned:number;invalid:number;matches:{name:string;artifact_id:nu
 type Dimension = { label: string; similarity: number | null; remaining: number; excluded: number; left: number; right: number; samples: string[] };
 const percent = (value: number | null) => value === null ? "不适用" : `${(value * 100).toFixed(2)}%`;
 type Report = {
+  attribution?: Attribution;
   professional?: Professional & {expression?: Expression};
   advanced?: Advanced;
   semantic?: Semantic;
@@ -51,10 +118,12 @@ type Report = {
   left_only: string[]; right_only: string[];
   reading: string; advice: string; limits: string; sha256: string;
 };
-type Result = { combined?:Record<string,string>; report: Report; artifact_id: number | null; explanation: Explanation; status?: string; note?: string; decision?: string; review_id?: number; preview?: Partial<Record<"left"|"right", [number,string][]>>[] };
+type Result = { showAttribution?: boolean; attribution_preview?: SourcePreviews; combined?:Record<string,string>; report: Report; artifact_id: number | null; explanation: Explanation; status?: string; note?: string; decision?: string; review_id?: number; preview?: Partial<Record<"left"|"right", [number,string][]>>[] };
 const OPTIONS = [
   { key: "advanced", title: "增强分析", brief: "控制流与数据流、开源基线、Git 谱系", note: "会多花一些本地计算时间。两侧都来自 GitHub 时，每侧最多再读取 100 条公开提交记录。" },
   { key: "professional", title: "逻辑依赖分析", brief: "常量差异、返回值切片与复核优先级", note: "同时启用思想与表达筛查、标识符归一化和双侧行范围定位。每份最多索引 20,000 个函数，分析 384 个依赖切片和 60,000 个表达窗口。" },
+  { key: "alignment", title: "改写定位（试用）", brief: "C / Python · 查找被增删语句打断的片段", note: "自动包含逻辑依赖分析。仅在对应语句中计算保留词元，插入、改动和未覆盖部分另列。每侧最多 60,000 个词元，最多展示 32 对。" },
+  { key: "attribution", title: "组件与上游归因", brief: "依赖版本、许可声明与三方源码定位", note: "识别 package-lock.json、pnpm-lock.yaml 和随包文件。提交上游可逐行核对，缺少上游时只列线索。归档保存组件、声明摘录和摘要。" },
   { key: "refactoring", title: "函数重构分析", brief: "改名、跨文件迁移与拆分合并", note: "本地静态分析，按双方分别计算函数体覆盖。每份最多索引 2,048 个函数，无需模型。" },
   { key: "architecture", title: "组件架构分析", brief: "组件对应、依赖变化与循环检测", note: "建议使用多文件 ZIP 或 GitHub 仓库。多仓项目可在每份 ZIP 中按 repos/仓库名/ 放置源码。仅分析已提交的文件。" },
   { key: "archaeology", title: "软件考古与演进", brief: "单侧画像、函数时间线与来源核查", note: "本地材料只分析快照。GitHub 来源每侧最多回看五个首父链版本和三个公开引用，双仓另核对各 100 条以内的提交谱系。" },
@@ -115,10 +184,11 @@ function Review({ result, caseId, refresh, tab }: { tab: number; result: Result;
   const [fragmentIndex,setFragmentIndex]=useState(0);
   const [basis,setBasis]=useState('功能目标或算法思想');
   const [reason,setReason]=useState('');
-  const fragments=result.report.professional?.expression?.pairs??[];
+  const expression = result.report.professional?.expression;
+  const fragments = [...(expression?.pairs ?? []), ...(expression?.alignment?.pairs ?? [])];
   const fragment=fragments[fragmentIndex];
   function appendFinding(){
-    const location=`${fragment.left.join(':')}–${fragment.ends[0]} ↔ ${fragment.right.join(':')}–${fragment.ends[1]}`;
+    const location=`${'edits' in fragment ? '近似对应 ' : ''}${fragment.left.join(':')}–${fragment.ends[0]} ↔ ${fragment.right.join(':')}–${fragment.ends[1]}`;
     const next=[note,`[${basis}] ${location} · ${reason.trim()}`].filter(Boolean).join('\n');
     if(next.length>4000){setMessage('复核意见超过 4000 字，请精简后添加。');return;}
     setNote(next);
@@ -161,7 +231,7 @@ function Review({ result, caseId, refresh, tab }: { tab: number; result: Result;
   return <div className={styles.stack}>
     {tab === 4 && <section className={styles.note}>
       <h3>案件交付包</h3>
-      <p>包含 Word、PDF、Excel、技术数据、复核记录、离线复验包与摘要清单。已分析架构时附依赖图。</p>
+      <p>包含 Word、PDF、Excel、技术数据、复核记录、离线复验包与摘要清单。已分析架构时附依赖图。{result.report.attribution && "含组件清单、引用索引与上游调整记录。"}</p>
       <button type="button" className="button-primary" disabled={!confirmed || busy} onClick={() => void act("delivery")}><FileDown />下载案件交付包</button>
       {!confirmed && <small>需要先关联案件，并在「证据复核」里采纳当前解释。</small>}
     </section>}
@@ -173,7 +243,7 @@ function Review({ result, caseId, refresh, tab }: { tab: number; result: Result;
         {fragment && <details className="ev-more"><summary>按片段记录思想与表达</summary>
           <fieldset className={styles.stack} disabled={busy}>
             <label className="field"><span>对应片段</span><select value={fragmentIndex} onChange={event => setFragmentIndex(Number(event.target.value))}>
-              {fragments.map((entry, index) => <option key={index} value={index}>{entry.left.join(":")}–{entry.ends[0]} ↔ {entry.right.join(":")}–{entry.ends[1]}</option>)}
+              {fragments.map((entry, index) => <option key={index} value={index}>{"edits" in entry ? "近似对应 " : ""}{entry.left.join(":")}–{entry.ends[0]} ↔ {entry.right.join(":")}–{entry.ends[1]}</option>)}
             </select></label>
             <label className="field"><span>判断依据</span><select value={basis} onChange={event => setBasis(event.target.value)}>
               {["功能目标或算法思想", "接口或标准约束", "共同来源或通用写法", "存在可替代的具体表达", "材料不足，待补证"].map(value => <option key={value}>{value}</option>)}
@@ -202,12 +272,23 @@ function saveZip(value:string,name:string){
 
 const CHAPTERS = ["综合结论", "代码与逻辑", "架构与来源", "证据复核", "报告交付"];
 
-function Findings({ result, caseId, refresh }: { result: Result; caseId: string; refresh: () => void }) {
+function Findings({ result, caseId, refresh, replace }: { result: Result; caseId: string; refresh: () => void; replace: (result: Result) => void }) {
   const { report, artifact_id } = result;
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState(result.showAttribution ? 2 : 0);
+  async function adjust(edit: Adjustment) {
+    try {
+      const current = await api<Result>(endpoint + "/cases/" + caseId + "/" + artifact_id + "/attribution", {
+        method:"POST",body:JSON.stringify({...edit,expected_sha256:report.sha256})
+      });
+      replace({...current, showAttribution:true, preview:result.preview, combined:result.combined, attribution_preview:result.attribution_preview});
+      refresh();
+    } catch (reason) { throw new Error(apiErrorMessage(reason, "调整失败，请重新打开归档。")); }
+  }
   const [active, setActive] = useState(0);
   const stage = useRef<HTMLElement>(null);
   const logic = report.professional;
+  const alignment = logic?.expression?.alignment;
+  const matched = !!alignment?.pairs.length;
   const { profiles, metrics } = report;
   function open(index: number) {
     setTab(index);
@@ -238,8 +319,9 @@ function Findings({ result, caseId, refresh }: { result: Result; caseId: string;
     ...profiles.flatMap(item=>item.github ? [`${item.name} · ${item.github.url}/commit/${item.github.commit} · ${item.github.ref}`] : []),
     "对应位置", ...pairs.map(pair => `${pair.kind || '词元'} · ${pair.left.join(":")} ↔ ${pair.right.join(":")}  ${pair.fingerprint}`),
     ...(logic?.expression?.pairs??[]).map(pair=>`表达复核 ${pair.left.join(':')}–${pair.ends[0]} ↔ ${pair.right.join(':')}–${pair.ends[1]}`),
+    ...(alignment?.pairs ?? []).map(pair => `近似对应 ${pair.left.join(':')}–${pair.ends[0]} ↔ ${pair.right.join(':')}–${pair.ends[1]} · 保留 ${pair.tokens} 词元 · ${pair.fingerprint}`),
     ...(report.lineage ? [report.lineage.conclusion,...report.lineage.rows.map(row=>`${row.label} ${percent(row.similarity)} · 剩余 ${row.remaining} · 上游扣除 ${row.excluded}`),report.lineage.limit] : []),
-    ...result.explanation.cards.filter(c=>/^S(?:1[4-9]|2[0-4])$/.test(c.id)).map(c=>`${c.observation} ${c.support} ${c.limit}`),
+    ...result.explanation.cards.filter(c=>/^S(?:1[4-9]|2[0-6])$/.test(c.id)).map(c=>`${c.observation} ${c.support} ${c.limit}`),
     ...(report.advanced ? ["增强分析",...result.explanation.cards.filter(c=>/^S1[0-3]$/.test(c.id)).map(c=>`${c.observation} ${c.support} ${c.limit}`)] : []),
     ...differences, ...profiles.flatMap(inventoryLines), ...(report.insights ? [
       `A / B 指纹覆盖率 ${report.insights.coverage.map(percent).join(" / ")}`,
@@ -248,15 +330,18 @@ function Findings({ result, caseId, refresh }: { result: Result; caseId: string;
       ...report.insights.files.map(row=>`${row.left} ${percent(row.coverage_a)} ↔ ${row.right} ${percent(row.coverage_b)} · ${row.shared} 个指纹`),
       ...[report.insights.calls,report.insights.modules].flatMap((groups,index)=>groups.map(group=>`${index ? "模块" : "调用"} ${group.group} ${group.count} 项 · ${group.edges.map(edge=>edge.join(" → ")).join("、")}`))] : []),
     ...(report.structure || []).flatMap(row=>[`${row.label} ${percent(row.similarity)} · A ${row.left} · B ${row.right} · 上游扣除 ${row.excluded} · 剩余 ${row.remaining}`, ...row.samples]),
+    ...(profiles.some(p => p.compatibility) ? [compatibilityNote] : []),
+    ...profiles.flatMap((profile, index) => profile.compatibility ? compatibilityLines(roles[index], profile.compatibility) : []),
     ...profiles.flatMap((profile,index)=>(profile.skipped || []).map(path=>`${roles[index]} 未完成语法解析 ${path}`)),
     "", report.limits, ...profiles.map((item, index) => `${roles[index]} SHA-256  ${item.sha256}`), `报告 SHA-256  ${report.sha256}`];
   const findings = logic && !('error' in logic) ? logic : undefined;
   const confirmed = result.status === "confirmed";
   // 比例高低不直接对应结论：有剩余对应就是待复核，人工采纳后才变成已确认
-  const tone: Tone = confirmed ? "ok" : metrics.remaining > 0 ? "near" : "none";
+  const pendingLines = report.attribution?.summary.remaining || 0;
+  const tone: Tone = confirmed ? "ok" : metrics.remaining > 0 || pendingLines > 0 || matched ? "near" : "none";
   return <div className={sheet.report}>
     <aside className="ev-side" data-tone={tone} aria-label="比较结论">
-      <h2>{metrics.remaining > 0 ? "有共同结构要复核" : "没有剩余对应"}</h2>
+      <h2>{matched ? "发现近似对应" : pendingLines ? "有共同源码待核" : metrics.remaining > 0 ? "有共同结构要复核" : report.attribution?.partial ? "组件归因覆盖不完整" : alignment?.partial ? "改写定位覆盖不完整" : "没有剩余对应"}</h2>
       <p className="ev-score"><b>{metrics.similarity === null ? "—" : (metrics.similarity * 100).toFixed(1)}{metrics.similarity !== null && <small>%</small>}</b><span>词元相似度，{profiles.length === 3 ? "已扣除上游" : "未提供上游"}</span></p>
       <dl className="ev-facts">{[["剩余指纹", metrics.remaining], ["相同文件", metrics.identical_files], ["同名函数", metrics.shared_functions], ["逻辑候选", findings?.matched ?? (logic ? "未完成" : "未启用")]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{typeof value === "number" ? value : <small>{value}</small>}</dd></div>)}</dl>
       <ul className={sheet.sources}>{profiles.map((profile, index) => <li key={index}><b>{["A", "B", "上游"][index]}</b><span>{profile.name}<small>{profile.files} 个文件，{profile.lines} 行</small></span></li>)}</ul>
@@ -274,6 +359,12 @@ function Findings({ result, caseId, refresh }: { result: Result; caseId: string;
           {logic && "error" in logic && <p>{logic.error}</p>}
           <button type="button" className="btn sm" onClick={() => open(1)}>查看代码对应<ArrowRight /></button>
         </article>
+        {report.attribution && <article className={sheet.lead}>
+          <h3>组件与共同上游</h3>
+          <AttributionCounts data={report.attribution}/>
+          <p>{report.attribution.summary.unknown ? "未提供可核查的上游源码，来源待查。" : "仅扣除满足三方定位条件的连续源码行。"}行数与基础指纹分别统计。</p>
+          <button type="button" className="btn sm" onClick={() => open(2)}>核对组件与来源<ArrowRight /></button>
+        </article>}
         <article className={sheet.lead}>
           <h3>复核建议{findings && <span className="chip near">{findings.level}</span>}</h3><p>{report.advice}</p>
           {findings && <ul>{findings.cautions.map(note => <li key={note}>{note}</li>)}</ul>}
@@ -284,6 +375,7 @@ function Findings({ result, caseId, refresh }: { result: Result; caseId: string;
       </div>}
 
       {tab === 1 && <div className={styles.stack}>
+        {alignment && <AlignmentReview data={alignment} previews={result.preview?.slice(pairs.length)} />}
         {pairs.length > 0 && <section className={styles.stack} id="software-locations" aria-label="对应位置">
           <div className={styles.row}><h3>对应位置</h3><small>{pairs.length} 处，词元、函数结构及来源复核样本</small></div>
           {result.preview?.[active] && <div className={styles.windows}>{(["left", "right"] as const).map((side, index) => <div key={side}>
@@ -315,6 +407,14 @@ function Findings({ result, caseId, refresh }: { result: Result; caseId: string;
           {row.samples.length > 0 && <details className="ev-more"><summary>对应样本</summary>{row.samples.map((sample, index) => <p key={index}>{sample}</p>)}</details>}
         </div>)}</div></section>}
         {report.insights && <section className={styles.stack} aria-label="覆盖与依赖"><h3>覆盖与依赖</h3><Details data={report.insights} profiles={profiles} /></section>}
+        {profiles.some(p => p.compatibility) && <section className={styles.stack} aria-label="语法兼容与解析覆盖">
+          <h3>语法兼容与解析覆盖</h3>
+          <small>{compatibilityNote}</small>
+          {profiles.map((profile, index) => {
+            if (!profile.compatibility) return null;
+            return <CompatibilityFiles key={index} role={roles[index]} data={profile.compatibility} />;
+          })}
+        </section>}
         <section className={styles.stack} aria-label="材料与差异"><h3>材料与差异</h3>
           {sources.map((source, index) => { const github = profiles[index].github; return <p key={index}>{source}{github && <><br /><a className="lk" href={`${github.url}/commit/${github.commit}`} target="_blank" rel="noopener noreferrer">{github.url} · {github.ref} · {github.commit}</a></>}</p>; })}
           {differences.map(line => <p key={line}>{line}</p>)}
@@ -328,7 +428,8 @@ function Findings({ result, caseId, refresh }: { result: Result; caseId: string;
         <div className={styles.dimensions}>{profiles.map((profile, index) => <div key={index}><h4>{roles[index]}</h4><b>{profile.name}</b><p>{profile.files} 个文件，{profile.lines} 行</p>
           {(profile.repositories || (profile.github ? [profile.github] : [])).map(repo => <p key={repo.url}>{repo.url}<br /><code>{repo.commit}</code></p>)}
           {profile.repositories && (result.combined?.[index] ? <button type="button" className="btn sm" onClick={() => saveZip(result.combined![index], `repositories-${index}.zip`)}><Download />保存合并快照</button> : <small>请使用比较时另存的合并快照复验。</small>)}</div>)}</div>
-        {!report.architecture && !report.archaeology && <p className={styles.note}>比较时勾选「组件架构分析」或「软件考古与演进」，这里会显示依赖和演进记录。</p>}
+        {report.attribution && <AttributionPanel data={report.attribution} preview={result.attribution_preview} reportHash={report.sha256} adjust={artifact_id && caseId ? adjust : undefined}/>}
+        {!report.attribution && !report.architecture && !report.archaeology && <p className={styles.note}>比较时勾选「组件与上游归因」「组件架构分析」或「软件考古与演进」，这里会显示依赖和演进记录。</p>}
         {report.architecture && <ArchitecturePanel data={report.architecture} preview={from(architectureAt)} />}
         {report.archaeology && <ArchaeologyPanel data={report.archaeology} profiles={profiles} />}
       </div>}
@@ -386,7 +487,7 @@ function SourceSlot({ index, file, url, extra, busy, onFile, onUrl, onExtra, onE
 export default function SoftwareComparisonPage() {
   const [files, setFiles] = useState<(File | null)[]>([null, null, null]);
   const [extra,setExtra]=useState(['','']);
-  const [professional,setProfessional]=useState(false);
+  const linked = useRef<{caseId: string; evidence: string} | null>(null);
   const [urls,setUrls] = useState<(string|null)[]>([null,null,null]);
   const ready = (index:number)=>!!(files[index] || urls[index]?.trim());
   function changeUrl(index:number,value:string|null) {
@@ -414,7 +515,24 @@ export default function SoftwareComparisonPage() {
   useEffect(() => { if (comparing || shownId) output.current?.scrollIntoView({ block: "start", behavior: "smooth" }); }, [comparing, shownId]);
   useEffect(() => {
     const controller = new AbortController();
-    loadCaseOverviews(controller.signal).then(setCases).catch(() => {
+    loadCaseOverviews(controller.signal).then(rows => {
+      if (controller.signal.aborted) return;
+      setCases(rows);
+      const params = new URLSearchParams(window.location.search);
+      const target = params.get("case"), evidence = params.get("evidence");
+      if (target && (params.has("match") || params.has("history"))) {
+        if (rows.some(row=>String(row.case.id)===target)) setCaseId(target);
+        else setArchiveError("找不到所引案件，无法打开复核记录。");
+        return;
+      }
+      if (!target || !evidence || !/^[1-9]\d*$/.test(evidence)) return;
+      if (!rows.some(row => String(row.case.id) === target)) {
+        setArchiveError("找不到所引案件，无法打开归档。");
+        return;
+      }
+      linked.current = {caseId: target, evidence};
+      setCaseId(target);
+    }).catch(() => {
       if (!controller.signal.aborted) setArchiveError("案件列表暂不可用，仍可直接比较。");
     });
     return () => controller.abort();
@@ -425,7 +543,21 @@ export default function SoftwareComparisonPage() {
     if (!caseId) return;
     const controller = new AbortController();
     api<Result[]>(`${endpoint}/cases/${caseId}`, {signal:controller.signal}).then(rows => {
-      if (!controller.signal.aborted) setHistory(rows);
+      if (controller.signal.aborted) return;
+      setHistory(rows);
+      const target = linked.current;
+      if (target?.caseId !== caseId) return;
+      const item = rows.find(row => String(row.artifact_id) === target.evidence);
+      const show = (entry?: Result) => {
+        if (controller.signal.aborted || target !== linked.current) return;
+        linked.current = null;
+        if (entry) setResult(entry);
+        else setArchiveError("没有找到所引报告，或归档校验失败。");
+      };
+      if (item) show(item);
+      else void api<Result[]>(`${endpoint}/cases/${caseId}?artifact_id=${target.evidence}`, {signal: controller.signal})
+        .then(found => show(found.find(row => String(row.artifact_id) === target.evidence)))
+        .catch(() => show());
     }).catch(() => { if (!controller.signal.aborted) setArchiveError("未能读取归档记录。"); });
     return () => controller.abort();
   }, [caseId, saved, revision]);
@@ -435,6 +567,7 @@ export default function SoftwareComparisonPage() {
     setSearch(undefined);
     setResult(null);
     setError("");
+    linked.current = null;
     setFiles(current => current.map((item, position) => position === index ? file : item));
   }
   async function lookup() {
@@ -468,13 +601,13 @@ export default function SoftwareComparisonPage() {
 
     <section className={`ev-stage ${styles.setup}`} aria-label="分析设置">
       <div className={styles.options}>{OPTIONS.map(option => <div key={option.key}>
-        <label><input type="checkbox" className="sw" checked={Boolean(options[option.key])} disabled={busy} onChange={event => { setOptions({ ...options, [option.key]: event.target.checked }); setResult(null); }} />
+        <label><input type="checkbox" className="sw" checked={Boolean(options[option.key] || (option.key === "professional" && options.alignment))} disabled={busy || (option.key === "professional" && options.alignment)} onChange={event => { setOptions({ ...options, [option.key]: event.target.checked }); setResult(null); }} />
           <span><strong>{option.title}</strong><small>{option.brief}</small></span></label>
         <details className="ev-more"><summary>范围</summary><p>{option.note}</p></details>
       </div>)}</div>
       <div className={styles.go}>
         <label className="field"><span>关联案件</span><select disabled={busy} value={caseId} onChange={event => {
-          setCaseId(event.target.value); setHistory([]); setSearch(undefined); setResult(null); setError(""); setArchiveError("");
+          linked.current = null; setCaseId(event.target.value); setHistory([]); setSearch(undefined); setResult(null); setError(""); setArchiveError("");
         }}><option value="">仅本次比较，不归档</option>{cases.map(row => <option key={row.case.id} value={row.case.id}>#{row.case.id} · {row.case.title}</option>)}</select></label>
         <div>
           {caseId && <button type="button" className="button-secondary" disabled={busy || !ready(0) || !!(urls[0] && extra[0].trim())} onClick={() => void lookup()}><Search />用 A 检索本案</button>}
@@ -491,14 +624,15 @@ export default function SoftwareComparisonPage() {
 
     <div ref={output} className={styles.output} aria-live="polite">
       {comparing && <ProcessingStatus active kind="ocr" label="正在比较两份源码" />}
-      {result && <Findings key={`${result.report.sha256}-${result.review_id}-${!!result.preview}`} result={result} caseId={caseId} refresh={() => setRevision(value => value + 1)} />}
+      {result && <Findings replace={next => setResult(current => current?.report.sha256 === result.report.sha256 && current?.artifact_id === next.artifact_id ? next : current)} key={`${result.report.sha256}-${result.review_id}-${!!result.preview}`} result={result} caseId={caseId} refresh={() => setRevision(value => value + 1)} />}
     </div>
 
     {history.length > 0 && <section className="ev-records" aria-label="案件归档"><header><h2>案件归档<small>{history.length}</small></h2></header>
-      <div className="ev-record-list">{history.map(item => <button type="button" key={item.artifact_id} className="ev-record" disabled={busy} aria-pressed={result?.artifact_id === item.artifact_id} onClick={() => { setResult(item); setError(""); }}>
+      <div className="ev-record-list">{history.map(item => <button type="button" key={item.artifact_id} className="ev-record" disabled={busy} aria-pressed={result?.artifact_id === item.artifact_id} onClick={() => { linked.current = null; setResult(item); setError(""); }}>
         <Pip tone={item.status === "confirmed" ? "ok" : item.decision === "rejected" ? "none" : "near"} /><strong>{item.report.profiles.slice(0, 2).map(profile => profile.name).join(" / ")}</strong>
         <em>{item.status === "confirmed" ? "已采纳" : item.decision === "rejected" ? "已驳回" : "待复核"}，词元相似度 {percent(item.report.metrics.similarity)}</em><small>证据 #{item.artifact_id}</small>
       </button>)}</div></section>}
+    <RepositoryIndex caseId={caseId} key={caseId} />
     <SoftwareTools cases={cases} />
     <details className={`ev-stage ev-more ${styles.bench}`}><summary>检测引擎评测</summary><BenchmarkPanel /></details>
   </div>;

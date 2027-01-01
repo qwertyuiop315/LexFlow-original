@@ -2,7 +2,7 @@
 """画流程测试和演示用的「假代言」海报，并按国家标准写进 AI 生成标识。
 
 画面取自 GenBuster-Bench 里一段 AI 生成的视频（gb-cogvideox-01.mp4，数据卡写明 MIT 许可），画中人不是真人；
-店名和文案是编的。这份数据没有随仓库发布，取法见 docs/history/AIGC-WORKSPACE-UPDATE.md。
+店名和文案是编的。这份数据没有随仓库发布，请根据 frontend/lib/aigc-frontier.json 中的来源自行取得并核对使用许可。
 用法：python3 evaluation/screens/poster.py 视频 思源黑体.otf 输出.jpg [截图.jpg]    依赖：pillow、ffmpeg
 给了第四个参数，就再画一张「在手机上打开海报以后截的图」：像素还在，标识没有了。
 """

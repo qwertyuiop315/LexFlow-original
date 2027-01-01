@@ -11,17 +11,22 @@ function generateChecklist(workspace: CaseWorkspace): ChecklistItem[] {
   const items: ChecklistItem[] = [
     { id: "facts", category: "事实确认", label: "核心事实已确认", done: workspace.facts_adopted, detail: workspace.facts_adopted ? `${workspace.facts.filter((f) => f.status === "已确认").length} 条已确认` : "需审核事实草稿" },
     { id: "issues", category: "争点确认", label: "争议焦点已明确", done: workspace.issues_adopted, detail: workspace.issues_adopted ? `${workspace.issues.filter((i) => isReviewedIssueStatus(i.status)).length} 个争点已确认` : "需审核争点草稿" },
-    { id: "redaction", category: "材料脱敏", label: "材料脱敏已完成", done: workspace.documents.length > 0, detail: workspace.documents.length > 0 ? `${workspace.documents.length} 份材料已处理` : "需检测并确认脱敏" },
+    { id: "redaction", category: "材料脱敏", label: "材料已登记", done: workspace.documents.length > 0, detail: workspace.documents.length > 0 ? `${workspace.documents.length} 份材料，请逐项确认脱敏状态` : "需检测并确认脱敏" },
     { id: "legal_basis", category: "法律依据", label: "核心法律依据已收集", done: workspace.legal_research?.current_published_run?.status === "published", detail: workspace.legal_research?.current_published_run ? "法律研究版本已发布" : "需检索并采用法律来源" },
     { id: "analysis", category: "分析意见", label: "逐争点分析已完成", done: workspace.case.analysis_version > 0, detail: workspace.case.analysis_version > 0 ? `分析 V${workspace.case.analysis_version} 已发布` : "需形成并复核分析意见" },
     { id: "report", category: "法律意见", label: "法律意见书已形成", done: workspace.case.report_version > 0, detail: workspace.case.report_version > 0 ? `意见书 V${workspace.case.report_version} 已发布` : "需形成并发布法律意见书" },
   ];
 
+  function checkNames(id:string,category:string,terms:string[]) {
+    const missing=terms.filter(term=>!workspace.evidences?.some(e=>e.name.includes(term)));
+    items.push({id,category,label:"清单中有相关名称的材料",done:!missing.length,
+      detail:missing.length?"未在名称中找到 "+missing.join("、"):"仅按名称提示，请复核原件及其证明范围"});
+  }
   if (workspace.case.case_type?.includes("劳动")) {
-    items.push({ id: "labor_evidence", category: "劳动争议", label: "工资流水/考勤/解除通知已收集", done: workspace.evidences?.length >= 3, detail: workspace.evidences?.length >= 3 ? "基本证据已收集" : "建议补充：工资流水、考勤记录、解除通知" });
+    checkNames("labor_evidence","劳动争议",["工资","考勤","解除"]);
   }
   if (workspace.case.case_type?.includes("合同")) {
-    items.push({ id: "contract_evidence", category: "合同纠纷", label: "合同原件/履约记录/变更记录已收集", done: workspace.evidences?.length >= 3, detail: workspace.evidences?.length >= 3 ? "基本证据已收集" : "建议补充：合同原件、付款凭证、履约沟通记录" });
+    checkNames("contract_evidence","合同纠纷",["合同","履约","变更"]);
   }
 
   items.push(

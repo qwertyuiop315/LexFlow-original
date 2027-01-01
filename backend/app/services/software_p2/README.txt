@@ -10,10 +10,16 @@ python -I -B verify.py report.json A.zip B.zip --expected 由独立渠道取得�
 
 3. 语义复算可选。在受信任的隔离环境预装 requirements-software.txt 和 requirements-semantic.txt 中的依赖。将 jinaai/jina-embeddings-v2-base-code 的提交 516f4baf13dec4ddddda8631e019b5737c8bc250 中 onnx/model_quantized.onnx 与 tokenizer.json 放入同一文件夹，在命令末尾加 --models 模型文件夹。程序在加载前校验两个文件的 SHA-256。候选位置需一致，余弦分数绝对差不超过 0.0001。不同 CPU、运行库可能造成数值变化。
 
-4. 含已完成 P3 的报告会自动复算函数对应与区间覆盖，请预装 requirements-software.txt 中的解析器。refactoring 字段记录结果。
+4. 已完成函数分析的报告会自动复算函数对应与区间覆盖，请预装 requirements-software.txt 中的解析器。refactoring 字段记录结果。
 
-5. 含 P4 的报告会在已安装同版本解析器时复算组件、依赖、循环与对应关系。architecture 字段记录结果。
+5. 含架构分析的报告会在已安装同版本解析器时复算组件、依赖、循环与对应关系。architecture 字段记录结果。
 
 6. 基础 AST、谱系、旧版图关系、人工复核决定及法律意见不在复算范围内。摘要匹配无法确认签发人或证明内容真实。
 
-7. 含 P5 的报告需要 requirements-software.txt 中的解析器。离线复算原件画像和追踪样本，检查已保存的首父链和引用归属。远程提交、历史文件及 PR / Issue 内容需要另行在线核对。
+7. 含历史追踪的报告需要 requirements-software.txt 中的解析器。离线复算原件画像和追踪样本，检查已保存的首父链和引用归属。远程提交、历史文件及 PR / Issue 内容需要另行在线核对。
+
+8. 逻辑依赖分析需要相同版本的解析器。professional 字段记录复算结果。ranges-v4 另附 alignment.py，按原始文件字节复算变更区间。行号从 1 开始、含尾行，字节从 0 开始、不含末字节。近似和连续区间可能重叠，不应相加。报告中的覆盖缺口和预算限制同样适用于复算。
+
+启用组件归因时，请安装 requirements-software.txt 中的 PyYAML。离线工具按 A、B、上游的顺序核对原件，重建组件清单、许可提示及源码对应，再逐条重放人工保留与恢复。校验不认定人员身份、调整理由、版权或授权。
+
+语法版本诊断复验可选。在独立环境安装随包 requirements-software.txt 所列解析器后，命令末尾加 --syntax。程序逐文件复算语法线索、项目声明、适配记录、异常位置和解析计数。只有包含 dialects-v1 诊断的新报告支持此项，默认基础模式保持可用。此项不核验编译结果、全部 AST 相似度或程序行为。

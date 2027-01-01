@@ -1,0 +1,52 @@
+{
+  "chimney": {
+    "pairs": 40,
+    "sha256": "b841a772e204f6c981ebd385c321e90596388312bfac3363a16d750cd09fdc67",
+    "split": "confirmation"
+  },
+  "compass": {
+    "pairs": 40,
+    "sha256": "1bec1a6ad34e432f40c4dfe295737a961d80efd5f3b0cecafca8e16fda4865b9",
+    "split": "confirmation"
+  },
+  "copper": {
+    "pairs": 40,
+    "sha256": "1faa5c1419c3cc421f486c51111191e210630d3ed1184f17fe330c698cf98104",
+    "split": "confirmation"
+  },
+  "harbor": {
+    "pairs": 40,
+    "sha256": "663fbd8e1e97a2b6b53beece45f7b86e04607d4e9d7d98ab1f4edf7382beadb1",
+    "split": "confirmation"
+  },
+  "hiking": {
+    "pairs": 40,
+    "sha256": "8b8c41edb028786b2f8470d230b53ada7fee4d1cd2142d4cfe7492189975e0ab",
+    "split": "confirmation"
+  },
+  "kettle": {
+    "pairs": 40,
+    "sha256": "cb5d1042688cab1bb4fa71372e3e388e167443307ce96b3859a8e6364e98c913",
+    "split": "confirmation"
+  },
+  "lighthouse": {
+    "pairs": 40,
+    "sha256": "9e57cbaf34c71c1a61945381aced2dbc08a5bd74e68240ad98ef9f97658cc08e",
+    "split": "confirmation"
+  },
+  "printer": {
+    "pairs": 40,
+    "sha256": "55754e0ab211c9aa45387ede918d48efd801d7721ca21eff4d9a444a04060ed5",
+    "split": "confirmation"
+  },
+  "stadium": {
+    "pairs": 40,
+    "sha256": "8290bd6cbdcae3e65135429451a5672b13ef15ea5d89be8cf82dbdaca3772767",
+    "split": "confirmation"
+  },
+  "ticketing": {
+    "pairs": 40,
+    "sha256": "ea463200058e765d08b0cc92af6b874f89e1f2a48e50f085b643c5ce084da899",
+    "split": "confirmation"
+  }
+}

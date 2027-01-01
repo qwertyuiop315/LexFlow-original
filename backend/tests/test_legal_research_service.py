@@ -388,3 +388,37 @@ def test_material_fact_or_issue_version_change_stales_published_run(db: Session)
     run, _, _ = publish_research(db, case, operation_prefix="lineage")
     case.fact_version += 1
     assert LegalResearchService(db).run_stale_reason(case, run) == "fact_version_changed"
+
+
+def test_adopted_excerpt_changes_stale_the_published_run(db: Session) -> None:
+    case, _ = add_research_case(db)
+    run, _, citation = publish_research(db, case, operation_prefix="p0-excerpt")
+    service = LegalResearchService(db)
+    article = citation.source.article_text
+    assert len(article) > 4
+
+    def adopt(excerpt, operation):
+        service.select_citation(
+            case,
+            citation.id,
+            selection_status="adopted",
+            reason="重选摘录",
+            selected_excerpt=excerpt,
+            acknowledge_warning=False,
+            operation_id=operation,
+        )
+
+    adopt(None, "p0-unchanged")
+    assert run.status == "published"
+    assert service.run_stale_reason(case, run) is None
+    adopt(article[:3], "p0-changed")
+    assert run.status == "stale" and run.stale_reason == "citation_excerpt_changed"
+
+
+def test_research_digest_binds_the_selected_excerpt(db: Session) -> None:
+    case, _ = add_research_case(db)
+    run, _, citation = publish_research(db, case, operation_prefix="p0-digest")
+    service = LegalResearchService(db)
+    assert not citation.selected_excerpt and service.run_stale_reason(case, run) is None
+    citation.selected_excerpt = citation.source.article_text[:3]
+    assert service.run_stale_reason(case, run) == "research_digest_changed"

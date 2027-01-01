@@ -15,9 +15,13 @@ from pathlib import Path, PurePosixPath
 from types import SimpleNamespace
 
 if __package__:
+    from . import software_compat as compat
+    from . import software_dialects as dialects
     from . import software_lineage as lineage
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import software_compat as compat
+    import software_dialects as dialects
     import software_lineage as lineage
 
 LANGUAGES = {
@@ -97,7 +101,7 @@ def archive_path(entry, name):
     return path
 
 
-def sources(name, blob):
+def sources(name, blob, hints=None):
     if not name.lower().endswith(".zip"):
         if PurePosixPath(name).suffix.lower() not in LANGUAGES:
             raise ValueError("请选择支持的源文件或 ZIP。")
@@ -108,6 +112,7 @@ def sources(name, blob):
     with zipfile.ZipFile(io.BytesIO(blob)) as archive:
         if len(archive.infolist()) > 1024:
             raise ValueError("压缩包条目超过 1024 个。")
+        manifests = []
         seen = set()
         total = 0
         for entry in archive.infolist():
@@ -122,11 +127,11 @@ def sources(name, blob):
                 or any(not char.isprintable() for char in entry.orig_filename)
             ):
                 raise ValueError("压缩包包含无效路径、链接或加密文件。")
-            if (
-                entry.is_dir()
-                or path.suffix.lower() not in LANGUAGES
-                or EXCLUDED.intersection(part.lower() for part in path.parts)
-            ):
+            if entry.is_dir() or EXCLUDED.intersection(part.lower() for part in path.parts):
+                continue
+            if path.suffix.lower() not in LANGUAGES:
+                if hints is not None:
+                    manifests.append((path, entry))
                 continue
             if str(path) in seen:
                 raise ValueError("压缩包中有重复源码路径。")
@@ -137,6 +142,8 @@ def sources(name, blob):
             if entry.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
                 raise ValueError("请使用标准 ZIP 存储或 Deflate 压缩。")
             yield str(path), archive.read(entry)
+        if hints is not None:
+            hints.update(compat.declarations(archive, manifests))
 
 
 def lexical_tokens(text, python):
@@ -295,6 +302,9 @@ def intermediate(body, bindings=None):
         if closing:
             yield ")"
             continue
+        if node.type == "condition_clause" and node.text.endswith(b"consteval"):
+            yield "!consteval" if node.text.startswith(b"!") else "consteval"
+            continue
         tag = IR_NODES.get(node.type)
         if node.type in {"comment", "line_comment", "block_comment", "type_annotation"}:
             continue
@@ -343,25 +353,54 @@ def intermediate(body, bindings=None):
         stack.extend((child, False) for child in reversed(node.children))
 
 
-def syntax(path, text, trace):
+def parse_source(path, encoded, detail=None):
+    """Select a grammar from the fixed allowlist. Share adapters with all comparison passes."""
     from tree_sitter import Language, Parser
 
     suffix = PurePosixPath(path).suffix.lower()
     grammar = GRAMMARS[LANGUAGES[suffix]]
-    module = importlib.import_module("tree_sitter_" + grammar)
-    language = (
-        module.language_tsx()
-        if suffix == ".tsx"
-        else module.language_typescript()
-        if grammar == "typescript"
-        else module.language()
-    )
-    parser = Parser(Language(language))
+    try:
+        module = importlib.import_module("tree_sitter_" + grammar)
+    except ImportError:
+        if suffix != ".h":
+            raise
+        grammar = "c"
+        module = importlib.import_module("tree_sitter_c")
+    key = "tsx" if suffix == ".tsx" else grammar
+    method = "language_" + key if grammar == "typescript" else "language"
+    parser = Parser(Language(getattr(module, method)()))
+    tree = dialects.parse(parser, grammar, encoded, detail)
+    if tree.root_node.has_error and suffix == ".h" and grammar != "c":
+        try:
+            alternative = Parser(
+                Language(importlib.import_module("tree_sitter_c").language())
+            ).parse(encoded)
+            if not alternative.root_node.has_error:
+                tree = alternative
+                key = "c"
+        except (ImportError, AttributeError, TypeError, ValueError, OSError):
+            pass
+    if detail is not None:
+        detail["parser"] = key
+        if grammar == "cpp":
+            masked = detail.pop("_masked", "")
+            detail["features"] = compat.cpp_features(masked) if key == "cpp" else []
+    return tree
+
+
+def syntax(path, text, trace, detail):
     encoded = text.encode()
     newlines = [match.start() for match in re.finditer(b"\n", encoded)]
-    root = parser.parse(encoded).root_node
+    root = parse_source(path, encoded, detail).root_node
+    detail["reason"] = "syntax" if root.has_error else None
     if root.has_error:
-        return None
+        for node in walk(root):
+            if node.is_error or node.is_missing:
+                line = node.start_point.row + 1
+                if line not in detail["error_lines"]:
+                    detail["error_lines"].append(line)
+                    if len(detail["error_lines"]) == 8:
+                        break
     shapes, definitions, graph = {}, [], defaultdict(set)
     for function in walk(root):
         if function.type not in {
@@ -375,6 +414,14 @@ def syntax(path, text, trace):
             "function_expression",
         }:
             continue
+        if function.has_error:
+            continue
+        if root.has_error:
+            parent = function.parent
+            while parent and not parent.is_error:
+                parent = parent.parent
+            if parent:
+                continue
         body = function.child_by_field_name("body")
         name = function.child_by_field_name("name") or function.child_by_field_name("declarator")
         if not name and function.parent and function.parent.type == "variable_declarator":
@@ -385,7 +432,7 @@ def syntax(path, text, trace):
             "property_identifier",
             "type_identifier",
         }:
-            name = name.child_by_field_name("declarator") or name.child_by_field_name("name")
+            name = lineage.declarator_child(name)
         if not name or not body or name.end_byte - name.start_byte > 160:
             continue
         caller = name.text.decode()
@@ -440,7 +487,7 @@ def syntax(path, text, trace):
     return shapes, definitions, calls
 
 
-def analyze(engine, name, blob, parse_tree=True):
+def analyze(engine, name, blob, parse_tree=True, allow_inventory=False):
     fingerprints, functions, files = {}, set(), {}
     shapes, definitions, calls, skipped = {}, {}, set(), []
     trace = lineage.features()
@@ -451,7 +498,8 @@ def analyze(engine, name, blob, parse_tree=True):
         else SimpleNamespace(fingerprint_window=9, max_file_fingerprints=400)
     )
     languages, by_file, notices = Counter(), {}, []
-    for path, content in sources(name, blob):
+    rows, hints = [], {}
+    for path, content in sources(name, blob, hints):
         if b"\0" in content:
             raise ValueError("源码中包含二进制内容，请提供 UTF-8 文本。")
         text = content.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
@@ -472,25 +520,46 @@ def analyze(engine, name, blob, parse_tree=True):
             match = re.search(r"SPDX-License-Identifier:\s*([A-Za-z0-9.()+ -]{1,100})", line)
             if match and len(notices) < 40:
                 notices.append([path, number, match[1].strip()])
+        detail = compat.describe(path, language, text)
+        detail["reason"] = "disabled"
         try:
-            parsed = syntax(path, text, trace) if parse_tree else None
-        except (ImportError, AttributeError, TypeError, ValueError, OSError):
+            parsed = syntax(path, text, trace, detail) if parse_tree else None
+        except (
+            ImportError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OSError,
+            RuntimeError,
+            OverflowError,
+        ):
+            detail.pop("_masked", None)
+            detail["reason"] = "unavailable"
             parsed = None
-        if parsed is None:
+        if detail["reason"]:
             skipped.append(path)
-        else:
+        if parsed is not None:
             trees, names, edges = parsed
+            detail["functions"] = len(names)
             shapes.update(trees)
             functions.update(names)
             calls.update(edges)
             for symbol in names:
                 definitions[symbol] = None if symbol in definitions else path
         locations = file_fingerprints(engine, text, config, language)
+        if not detail["reason"]:
+            detail["mode"] = "full"
+        elif detail["functions"]:
+            detail["mode"] = "partial"
+        else:
+            detail["mode"] = "tokens" if locations else "none"
+        detail["fingerprints"] = len(locations)
+        rows.append(detail)
         by_file[path] = list(locations)
         capped += int(len(locations) >= config.max_file_fingerprints)
         for key, line in locations.items():
             fingerprints.setdefault(key, [path, line])
-    if not files or not (fingerprints or shapes):
+    if not allow_inventory and (not files or not (fingerprints or shapes)):
         raise ValueError("未提取到有效指纹，请检查源码格式、内容长度或排除目录。")
     modules = set()
     for caller, target in calls:
@@ -499,6 +568,7 @@ def analyze(engine, name, blob, parse_tree=True):
             modules.add((first, second))
     return {
         "trace": trace,
+        "compatibility": compat.summarize(rows, hints),
         "name": name,
         "sha256": hashlib.sha256(blob).hexdigest(),
         "files": files,
@@ -648,7 +718,13 @@ if __name__ == "__main__":
         except ImportError:
             analyzer = None
     try:
-        result = analyze(analyzer, sys.argv[2], sys.stdin.buffer.read(), len(sys.argv) == 3)
+        result = analyze(
+            analyzer,
+            sys.argv[2],
+            sys.stdin.buffer.read(),
+            "--without-trees" not in sys.argv[3:],
+            "--inventory" in sys.argv[3:],
+        )
     except UnicodeError:
         result = {"error": "源码解码失败，请使用 UTF-8 编码。"}
     except (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError):

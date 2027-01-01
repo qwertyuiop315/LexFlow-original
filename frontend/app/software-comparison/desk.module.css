@@ -88,3 +88,12 @@ button.pair:focus-visible { outline-offset: -2px; }
   .go > *, .go > div > * { flex: 1 1 100%; }
   .pair { grid-template-columns: minmax(0, 1fr) auto; } .pair > :nth-child(2) { grid-row: 2; } .pair > :last-child { min-width: 0; }
 }
+
+.windows pre span[data-edit] b { display: inline-block; width: 4.2em; color: var(--ink2); font: 500 .88em var(--sans); }
+.windows pre span[data-edit="match"] { background: var(--ok1); box-shadow: inset .2rem 0 var(--ok); }
+.windows pre span:is([data-edit="change"],[data-edit="move"]) { background: var(--near1); box-shadow: inset .2rem 0 var(--near); }
+.windows pre span[data-edit="insert"] { background: color-mix(in srgb, #4886d4 16%, transparent); box-shadow: inset .2rem 0 #4886d4; }
+.windows pre span[data-edit="delete"] { background: var(--miss1); box-shadow: inset .2rem 0 var(--miss); }
+.windows pre span[data-edit="uncovered"] { color: var(--ink3); }
+.edits { width: 100%; text-align: left; font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+.edits :is(th, td) { padding: .45rem .3rem; border-bottom: 1px solid var(--line); }

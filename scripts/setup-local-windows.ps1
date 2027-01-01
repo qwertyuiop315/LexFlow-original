@@ -22,7 +22,9 @@ try {
     if (-not $managedPython) { throw 'Managed Python 3.12 installation was not found.' }
     & $uvExe venv --python (Join-Path $managedPython.FullName 'python.exe') --allow-existing backend/.venv
     if ($LASTEXITCODE -ne 0) { throw 'Could not create Python 3.12 environment.' }
-    & $uvExe pip install --python backend/.venv/Scripts/python.exe -r backend/requirements-cloud.txt
+    # Repository search uses tree-sitter. Keep the workbench's ONNX and
+    # NumPy pins, adding just the tokenizer used by optional local reranking.
+    & $uvExe pip install --python backend/.venv/Scripts/python.exe -r backend/requirements-cloud.txt -r backend/requirements-software.txt 'tokenizers==0.20.3'
     if ($LASTEXITCODE -ne 0) { throw 'Backend installation failed.' }
     & backend/.venv/Scripts/python.exe (Join-Path $PSScriptRoot 'verify-local-models.py')
     if ($LASTEXITCODE -ne 0) {

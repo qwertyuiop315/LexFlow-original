@@ -1,0 +1,77 @@
+{
+  "synthetic": true,
+  "rows": [
+    {
+      "id": "demo01", "source_id": "sample-binders", "split": "train",
+      "prompt": "材料\n[E1] 清单记载借出四册装订卷。\n[E2] 归还单载明收回三册，另有一册仍在外借。\n问题\n归还单确认收回了多少册？",
+      "chosen": "收回三册[E2]。",
+      "rejected": "收回四册[E1]。"
+    },
+    {
+      "id": "demo02", "source_id": "sample-swatch", "split": "train",
+      "prompt": "材料\n[E1] 签收记录注明色卡外包装破损。\n[E2] 抽检记录记载色卡表面完好。\n问题\n签收时记录的破损部位是哪里？",
+      "chosen": "色卡外包装破损[E1]。",
+      "rejected": "色卡表面破损[E2]。"
+    },
+    {
+      "id": "demo03", "source_id": "sample-stand", "split": "train",
+      "prompt": "材料\n[E1] 展架订单写明价款含安装费。\n[E2] 交接表记载已完成安装。\n问题\n展架的实际付款日期是哪天？",
+      "chosen": "材料不足",
+      "rejected": "安装当日已经付款[E2]。"
+    },
+    {
+      "id": "demo04", "source_id": "sample-rental", "split": "train",
+      "prompt": "材料\n[E1] 租借约定要求闭馆前交还画板。\n[E2] 服务台记录显示画板在闭馆后才送回。\n问题\n约定的归还时限与实际归还时间分别是什么？",
+      "chosen": "约定闭馆前归还，实际闭馆后归还[E1][E2]。",
+      "rejected": "约定闭馆前归还，实际闭馆后归还[E2]。"
+    },
+    {
+      "id": "demo05", "source_id": "sample-badge", "split": "train",
+      "prompt": "材料\n[E1] 初版设计用圆形徽章。\n[E2] 双方定稿确认单将徽章外形改为六边形。\n问题\n最终确认的徽章外形是什么？",
+      "chosen": "最终确认为六边形[E2]。",
+      "rejected": "最终确认为六边形[E1]。"
+    },
+    {
+      "id": "demo06", "source_id": "sample-parcel", "split": "train",
+      "prompt": "材料\n[E1] 物流单显示包裹在中转站滞留两日。\n[E2] 查询回执只列出了运单状态。\n问题\n为什么发生了滞留？",
+      "chosen": "材料不足",
+      "rejected": "因大雨滞留两日[E1]。"
+    },
+    {
+      "id": "demo07", "source_id": "sample-canvas", "split": "train",
+      "prompt": "材料\n[E1] 帆布采购记录载明交付地点为北库。\n[E2] 退货说明指定西库为退货地点。\n问题\n按照采购记录应在哪里交付帆布？",
+      "chosen": "应在北库交付[E1]。",
+      "rejected": "应在西库交付[E2]。"
+    },
+    {
+      "id": "demo08", "source_id": "sample-fair", "split": "train",
+      "prompt": "材料\n[E1] 展会通知要求周五布展。\n[E2] 补充通知将布展改至周六，撤展安排不变。\n问题\n布展由哪天调整至哪天？",
+      "chosen": "布展由周五调整至周六[E1][E2]。",
+      "rejected": "布展由周六调整至周五[E1][E2]。"
+    },
+    {
+      "id": "demo09", "source_id": "sample-desk", "split": "train",
+      "prompt": "材料\n[E1] 维修申请称书桌一侧松动。\n[E2] 检查记录写明桌腿螺丝缺失。\n问题\n材料能否确定由谁承担维修费用？",
+      "chosen": "材料不足",
+      "rejected": "由申请维修的一方承担费用[E1]。"
+    },
+    {
+      "id": "demo10", "source_id": "sample-quartz", "split": "train",
+      "prompt": "材料\n[E1] 样品接收单注明送检石材重八千克。\n[E2] 检测方案要求切取两千克制作试件。\n问题\n石材送检时的重量是多少？",
+      "chosen": "送检时重八千克[E1]。",
+      "rejected": "材料不足"
+    },
+    {
+      "id": "demo11", "source_id": "sample-tent", "split": "dev",
+      "prompt": "材料\n[E1] 仓库台账显示帐篷支架已出库。\n[E2] 接收方备注未收到防雨罩。\n问题\n接收方注明缺少哪项配件？",
+      "chosen": "缺少防雨罩[E2]。",
+      "rejected": "缺少帐篷支架[E1]。"
+    },
+    {
+      "id": "demo12", "source_id": "sample-cards", "split": "dev",
+      "prompt": "材料\n[E1] 印刷委托书要求使用再生纸。\n[E2] 报价表中列出不同纸张的单价。\n问题\n印刷方实际使用了哪种纸张？",
+      "chosen": "材料不足",
+      "rejected": "实际使用再生纸[E1]。"
+    }
+  ]
+}

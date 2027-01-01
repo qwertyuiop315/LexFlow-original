@@ -62,7 +62,7 @@ def constant(node, language, depth=0):
     return None
 
 
-def tokens(body, params, language, counts, lines, version):
+def tokens(body, params, language, counts, lines, version, positions=None):
     names = dict(params)
     types = {}
     stack = [body]
@@ -71,7 +71,7 @@ def tokens(body, params, language, counts, lines, version):
         if "comment" in node.type:
             continue
         folded = None
-        if version == "ranges-v3":
+        if version in ("ranges-v3", "ranges-v4"):
             if (
                 node.type in ("while_statement", "for_statement", "do_statement")
                 and node.end_byte - node.start_byte <= 16384
@@ -104,7 +104,9 @@ def tokens(body, params, language, counts, lines, version):
             value = b"string:" + sha256(node.text).digest()
         elif version != "ranges-v1" and language == "Java" and node.type == "type_identifier":
             value = b"type:" + types.setdefault(node.text, str(len(types))).encode()
-        elif node.type.endswith("identifier"):
+        elif node.type.endswith("identifier") or (
+            language == "PHP" and node.type == "variable_name"
+        ):
             if DISGUISED.fullmatch(node.text):
                 counts["masked"] += 1
             value = b"id:" + names.setdefault(node.text, f"v{len(names)}").encode()
@@ -121,6 +123,8 @@ def tokens(body, params, language, counts, lines, version):
             }:
                 value = str(int(value, 16)).encode()
                 counts["hex"] += 1
+        if positions is not None:
+            positions.append((node.start_byte, node.end_byte))
         yield (
             value,
             bisect_left(lines, node.start_byte) + 1,
@@ -157,21 +161,48 @@ def array_swap(stream):
 
 class Fragments:
     def __init__(self, version="ranges-v3"):
-        if version not in ("ranges-v1", "ranges-v2", "ranges-v3"):
+        if version not in ("ranges-v1", "ranges-v2", "ranges-v3", "ranges-v4"):
             raise ValueError("不支持的表达片段版本")
         self.version = version
         self.bank = defaultdict(list)
         self.counts = Counter(masked=0, hex=0, short=0, indexed=0, omitted=0)
-        if version == "ranges-v3":
+        if version in ("ranges-v3", "ranges-v4"):
             self.counts.update(strings=0, arithmetic=0, dispatch=0)
+        self.alignment = None
+        if version == "ranges-v4":
+            # Older offline replay kits contain only the exact matcher.
+            if __package__:
+                from . import alignment
+            else:
+                import alignment
+            self.alignment = alignment.Index()
         self.streams = []
+        self.offsets = []
+        self.boundaries = []
         self.swaps = set()
 
     def add(self, path, body, params, language, lines):
-        if self.counts["indexed"] >= INDEX_LIMIT:
+        full = self.counts["indexed"] >= INDEX_LIMIT
+        if full and self.alignment is None:
             self.counts["omitted"] += 1
             return
-        stream = list(tokens(body, params, language, self.counts, lines, self.version))
+        positions = [] if self.alignment is not None else None
+        stream = list(
+            tokens(
+                body,
+                params,
+                language,
+                Counter() if full else self.counts,
+                lines,
+                self.version,
+                positions,
+            )
+        )
+        if self.alignment is not None:
+            boundaries = self.alignment.add(path, body, language, stream, positions)
+        if full:
+            self.counts["omitted"] += 1
+            return
         if len(stream) < WINDOW:
             self.counts["short"] += 1
             return
@@ -180,6 +211,9 @@ class Fragments:
         if self.version != "ranges-v1" and language == "Java" and array_swap(stream):
             self.swaps.add(index)
         self.streams.append((path, stream, encoded))
+        if positions is not None:
+            self.offsets.append(positions)
+            self.boundaries.append(boundaries)
         for start in range(len(stream) - WINDOW + 1):
             if self.counts["indexed"] >= INDEX_LIMIT:
                 self.counts["omitted"] += 1
@@ -190,8 +224,57 @@ class Fragments:
             self.counts["indexed"] += 1
 
 
+def _blocked(pairs, side):
+    """All non-matching edits are disjoint half-open intervals per source file."""
+    blocked = defaultdict(list)
+    for pair in pairs:
+        for edit in pair["edits"]:
+            if edit["kind"] != "match" and edit[side] is not None:
+                blocked[pair[side][0]].append(tuple(edit[side]["bytes"]))
+    return {path: sorted(spans) for path, spans in blocked.items()}
+
+
+def _overlaps(index, stream, start, blocked):
+    spans = blocked.get(index.streams[stream][0])
+    if not spans:
+        return False
+    offsets = index.offsets[stream]
+    lo, hi = offsets[start][0], offsets[start + WINDOW - 1][1]
+    k = bisect_left(spans, (hi,))
+    return k > 0 and spans[k - 1][1] > lo
+
+
+def _whole_statements(runs, left, right, counts):
+    """An equal edge token may be an unrelated identifier in a new statement.
+    Trim both sides to shared syntactic boundaries even when there is no
+    accepted approximate pair. Keep the ordinary exact layer for other languages.
+    """
+    for group, start, end in runs:
+        i, j, delta = group
+        a, b = left.boundaries[i], right.boundaries[j]
+        if not a or not b:
+            yield group, start, end
+            continue
+        original = end - start - WINDOW + 1
+        while end - start >= WINDOW and (start not in a or start + delta not in b):
+            start += 1
+        while end - start >= WINDOW and (end not in a or end + delta not in b):
+            end -= 1
+        dropped = original - max(0, end - start - WINDOW + 1)
+        if dropped:
+            counts["alignment"] += dropped
+            counts["retained"] -= dropped
+        if end - start >= WINDOW:
+            yield group, start, end
+
+
 def compare(indexes, partial):
     left, right = indexes[:2]
+    alignment = None
+    if left.alignment is not None:
+        alignment = left.alignment.compare([item.alignment for item in indexes], partial)
+        blocked_a = _blocked(alignment["pairs"], "left")
+        blocked_b = _blocked(alignment["pairs"], "right")
     upstream = indexes[2].bank if len(indexes) == 3 else {}
     shared = left.bank.keys() & right.bank.keys()
     counts = Counter(upstream=0, repeated=0, simple=0, retained=0)
@@ -212,6 +295,15 @@ def compare(indexes, partial):
             if len(set(left.streams[first][2][offset : offset + WINDOW])) < 10:
                 counts["simple"] += 1
                 continue
+            # v4 only: a matching delimiter may belong to an inserted line.
+            # Drop overlapping windows *before* joining, so a trimmed or split
+            # run must independently satisfy the full 24-token threshold.
+            if alignment is not None and (
+                _overlaps(left, first, offset, blocked_a)
+                or _overlaps(right, second, other, blocked_b)
+            ):
+                counts["alignment"] += 1
+                continue
             counts["retained"] += 1
             positions.append((first, second, other - offset, offset))
     runs = []
@@ -221,6 +313,8 @@ def compare(indexes, partial):
             runs[-1][2] += 1
         else:
             runs.append([group, start, start + WINDOW])
+    if alignment is not None:
+        runs = list(_whole_statements(runs, left, right, counts))
     pairs = []
     for (first, second, delta), start, end in sorted(runs, key=lambda run: run[1] - run[2])[
         :PREVIEW_LIMIT
@@ -240,7 +334,7 @@ def compare(indexes, partial):
     incomplete = partial or any(
         item.counts["omitted"] or not item.counts["indexed"] for item in indexes
     )
-    return {
+    result = {
         "version": left.version,
         "window": WINDOW,
         "shared": len(shared),
@@ -251,3 +345,7 @@ def compare(indexes, partial):
         "total": len(runs),
         "pairs": pairs,
     }
+    if alignment is not None:
+        alignment["excluded_windows"] = counts["alignment"]
+        result["alignment"] = alignment
+    return result

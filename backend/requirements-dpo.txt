@@ -1,0 +1,5 @@
+# Install in a separate offline training environment. Choose an appropriate CPU or GPU torch wheel.
+torch==2.11.0
+transformers==4.46.0
+tokenizers==0.20.3
+safetensors==0.7.0

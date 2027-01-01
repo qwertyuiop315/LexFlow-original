@@ -29,6 +29,12 @@ def assess(report, data):
         for k in ("architecture", "semantic", "archaeology", "refactoring", "advanced")
     ):
         cautions.append("部分增强分析未完成")
+    alignment = data.get("expression", {}).get("alignment")
+    near = len(alignment["pairs"]) if alignment else 0
+    if alignment and alignment["partial"]:
+        cautions.append("改写定位存在未覆盖区域，不能据此排除其他对应")
+    if near:
+        reasons.append(f"发现 {near} 段近似对应，需核对插入、移动及改写内容")
     if data["matched"]:
         reasons.append(f"结构与逻辑合并计为一组，定位 {data['matched']} 对候选")
     preserved = arch.get("common", 0) if not arch.get("uncertain") else 0
@@ -42,6 +48,7 @@ def assess(report, data):
         level = "重点复核"
     elif (
         data["strong"]
+        or near
         or data["changed"]
         or report.get("refactoring", {}).get("splits")
         or report.get("refactoring", {}).get("merges")

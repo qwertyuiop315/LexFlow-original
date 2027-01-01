@@ -161,6 +161,14 @@ def create_evidence_artifact(
             or (isinstance(engine_payload, dict) and "origin_report" in engine_payload)
         ):
             raise _EvidenceError(422, "来源报告由服务端归档", "请使用来源分析页面")
+        if body.engine == "repository-history-v1" or (
+            isinstance(engine_payload, dict) and "repository_history" in engine_payload
+        ):
+            raise _EvidenceError(422, "演变记录须从已保存的追踪复算", "请从版本演变加入复核")
+        if body.engine == "repository-match-v1" or (
+            isinstance(engine_payload, dict) and "repository_match" in engine_payload
+        ):
+            raise _EvidenceError(422, "全仓区间须由检索服务核验", "请从全仓检索加入复核")
         if body.engine == "os-compare-v1" or (
             isinstance(engine_payload, dict) and "software_report" in engine_payload
         ):
@@ -253,6 +261,10 @@ def get_evidence_artifact(artifact_id: int, db: Session = Depends(get_db)):
 
 
 def _verified_cards(artifact, payload):
+    if artifact.engine == "repository-history-v1":
+        raise _EvidenceError(409, "版本演变须核对选定位置及原件", "请使用演变复核入口")
+    if artifact.engine == "repository-match-v1":
+        raise _EvidenceError(409, "请在全仓检索中确认版本及复核理由", "打开本案区间复核")
     if artifact.engine == "lexflow-origin-v1":
         raise _EvidenceError(409, "请在来源分析页面核对当前版本", "选择案件并打开归档复核")
     if artifact.engine == "os-compare-v1":
@@ -304,7 +316,26 @@ def create_evidence_review(
                 "tip": snapshot["tip"],
                 "sha256": snapshot["sha256"],
             }
-            artifact.payload = to_json(payload)
+            if artifact.engine == "os-compare-v1" and "attribution" in payload.get(
+                "software_report", {}
+            ):
+                # An adjustment and an approval can arrive in either order. Never
+                # let a stale review restore its old payload over a newer report.
+                changed = (
+                    db.query(models.EvidenceArtifact)
+                    .filter_by(
+                        id=artifact.id,
+                        deleted_at=None,
+                        derived_sha256=artifact.derived_sha256,
+                        payload=artifact.payload,
+                    )
+                    .update({"payload": to_json(payload)}, synchronize_session=False)
+                )
+                if changed != 1:
+                    raise _EvidenceError(409, "归档复核版本已更新", "请重新打开当前报告")
+                db.expire(artifact, ["payload"])
+            else:
+                artifact.payload = to_json(payload)
         if base and body.decision != "confirmed":
             artifact.status = "pending_review"
             artifact.updated_at = utc_now()
@@ -327,6 +358,10 @@ def create_evidence_link(
 ):
     try:
         artifact = _require_artifact(db, artifact_id)
+        if artifact.engine == "repository-history-v1":
+            raise _EvidenceError(
+                409, "版本演变证据须在专用复核中关联本案争点", "请使用演变复核入口"
+            )
         if body.target_type in _CONFIRMATION_REQUIRED_TARGETS and artifact.status != "confirmed":
             raise _EvidenceError(
                 409,
@@ -396,6 +431,10 @@ def delete_evidence_artifact(artifact_id: int, db: Session = Depends(get_db)):
     try:
         artifact = _require_artifact(db, artifact_id)
         now = utc_now()
+        if artifact.engine == "repository-history-v1":
+            db.query(models.RepositoryHistorySource).filter_by(artifact_id=artifact.id).delete()
+        if artifact.engine == "repository-match-v1":
+            db.query(models.RepositoryMatchSource).filter_by(artifact_id=artifact.id).delete()
         # Soft-delete only: the row is retained for audit; it is marked invalid.
         artifact.deleted_at = now
         artifact.status = "invalid"

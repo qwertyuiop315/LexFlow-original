@@ -10,7 +10,7 @@ import pytest
 from sqlalchemy import create_engine
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
-HEAD_REVISION = "0019_pocket_files"
+HEAD_REVISION = "0030_case_ids"
 
 
 def test_head_revision_fits_widened_alembic_version_column() -> None:
@@ -36,6 +36,7 @@ def alembic_executable() -> list[str]:
 
 def run_alembic(database_path: Path, *arguments: str) -> None:
     env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "utf-8"
     env["DATABASE_URL"] = f"sqlite:///{database_path}"
     subprocess.run(
         [*alembic_executable(), "-c", str(BACKEND_DIR / "alembic.ini"), *arguments],
@@ -43,7 +44,7 @@ def run_alembic(database_path: Path, *arguments: str) -> None:
         env=env,
         check=True,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
     )
 
 
@@ -77,6 +78,11 @@ def test_fresh_sqlite_upgrade_head(tmp_path: Path) -> None:
             "pocket_handoffs",
             "pocket_advice",
             "pocket_files",
+            "research_decisions",
+            "repository_history_sources",
+            "counsel_holds",
+            "counsel_releases",
+            "counsel_release_events",
         } <= tables
         assert (
             connection.execute("SELECT version_num FROM alembic_version").fetchone()[0]
@@ -258,6 +264,124 @@ def test_fresh_sqlite_upgrade_head(tmp_path: Path) -> None:
             "ix_reasoning_issue_nodes_claim_sort",
             "ix_reasoning_issue_nodes_projected_issue",
         } <= indexes(connection, "reasoning_issue_nodes")
+
+
+def test_upgrade_0021_and_rollback_preserve_previous_data(tmp_path: Path) -> None:
+    from contextlib import closing
+
+    path = tmp_path / "p4.db"
+    prior = "0021_issue_research"
+    run_alembic(path, "upgrade", prior)
+    with closing(sqlite3.connect(path)) as db, db:
+        assert not columns(db, "repository_history_sources")
+        db.execute("INSERT INTO cases (id, title, claimant, employer) VALUES (7, 'P4', '甲', '乙')")
+        db.execute(
+            """INSERT INTO research_decisions
+            (id,case_id,issue_id,source_id,previous,created_at,snapshot,sha256)
+            VALUES (1,7,8,'sw-9',0,CURRENT_TIMESTAMP,'{}',?)""",
+            ("d" * 64,),
+        )
+    for action, version in (("upgrade", "head"), ("downgrade", prior), ("upgrade", "head")):
+        run_alembic(path, action, version)
+        with closing(sqlite3.connect(path)) as db:
+            assert db.execute("SELECT title FROM cases WHERE id=7").fetchone() == ("P4",)
+            assert db.execute("SELECT source_id FROM research_decisions").fetchone() == ("sw-9",)
+            assert db.execute("SELECT version_num FROM alembic_version").fetchone() == (
+                HEAD_REVISION if action == "upgrade" else prior,
+            )
+            if action == "upgrade":
+                table = db.execute("PRAGMA table_info(repository_history_sources)").fetchall()
+                assert [(row[1], row[5]) for row in table] == [
+                    ("artifact_id", 1),
+                    ("digest", 2),
+                    ("data", 0),
+                ]
+                fk = db.execute("PRAGMA foreign_key_list(repository_history_sources)").fetchone()
+                assert fk[2:5] == ("evidence_artifacts", "artifact_id", "id") and fk[6] == "CASCADE"
+            else:
+                assert not columns(db, "repository_history_sources")
+
+
+def test_counsel_records_migrate_and_rollback_preserving_p5(tmp_path: Path) -> None:
+    from contextlib import closing
+    from hashlib import sha256
+
+    from sqlalchemy.orm import Session
+
+    from app import models
+    from app.services.startup_checks import verify_database_revision
+
+    path = tmp_path / "p5.db"
+    prior = "0022_history_sources"
+    tables = ("counsel_holds", "counsel_releases", "counsel_release_events")
+    run_alembic(path, "upgrade", prior)
+    raw = b"retained P5"
+    checksum = sha256(raw).hexdigest()
+    engine = create_engine(f"sqlite:///{path}")
+    try:
+        with pytest.raises(RuntimeError, match=prior):
+            verify_database_revision(engine)
+        with Session(engine) as db:
+            db.add(models.Case(id=7, title="P5", claimant="甲", employer="乙"))
+            db.flush()
+            db.add(models.CounselDraft(case_id=7, title="旧稿", snapshot="{}", sha256="d" * 64))
+            db.add(
+                models.EvidenceArtifact(
+                    id=2,
+                    case_id=7,
+                    engine="repository-history-v1",
+                    source_type="case_material",
+                    artifact_type="comparison",
+                    storage_policy="local_case_store",
+                    source_sha256=checksum,
+                    derived_sha256="c" * 64,
+                )
+            )
+            db.flush()
+            db.add(models.RepositoryHistorySource(artifact_id=2, digest=checksum, data=raw))
+            db.commit()
+    finally:
+        engine.dispose()
+
+    for action, version in (("upgrade", "head"), ("downgrade", prior), ("upgrade", "head")):
+        run_alembic(path, action, version)
+        with closing(sqlite3.connect(path)) as db:
+            assert db.execute("SELECT version_num FROM alembic_version").fetchone() == (
+                HEAD_REVISION if action == "upgrade" else prior,
+            )
+            assert db.execute("SELECT id,title FROM cases").fetchall() == [(7, "P5")]
+            assert db.execute("SELECT case_id,title FROM counsel_drafts").fetchall() == [
+                (7, "旧稿")
+            ]
+            assert db.execute("SELECT * FROM repository_history_sources").fetchall() == [
+                (2, checksum, raw)
+            ]
+            assert not db.execute("PRAGMA foreign_key_check").fetchall()
+            if action == "downgrade":
+                assert all(not columns(db, name) for name in tables)
+                continue
+            for name in tables:
+                info = list(db.execute(f"PRAGMA table_info({name})"))
+                assert all(row[3] for row in info)
+                assert {"id", "case_id", "snapshot", "sha256", "created_at"} <= columns(db, name)
+                assert f"ix_{name}_case_id" in indexes(db, name)
+                refs = {
+                    row[3]: (row[2], row[6])
+                    for row in db.execute(f"PRAGMA foreign_key_list({name})")
+                }
+                assert refs["case_id"] == ("cases", "CASCADE")
+                if name == "counsel_release_events":
+                    assert refs["release_id"] == ("counsel_releases", "CASCADE")
+                    assert "previous_id" in columns(db, name)
+                    assert f"ix_{name}_release_id" in indexes(db, name)
+                    assert ["release_id", "previous_id"] in [
+                        [x[2] for x in db.execute(f"PRAGMA index_info({index})")]
+                        for _, index, unique, *_ in db.execute(f"PRAGMA index_list({name})")
+                        if unique
+                    ]
+                else:
+                    assert "title" in columns(db, name)
+            assert "ix_counsel_releases_docx_sha256" in indexes(db, "counsel_releases")
 
 
 def test_sqlite_0008_upgrade_and_0009_downgrade(tmp_path: Path) -> None:
@@ -746,5 +870,124 @@ def test_startup_revision_guard_rejects_empty_revision_and_accepts_runtime_revis
     head_engine = create_engine(f"sqlite:///{head_path}")
     try:
         verify_database_revision(head_engine)
+        with head_engine.begin() as connection:
+            connection.exec_driver_sql("INSERT INTO alembic_version VALUES ('unexpected_head')")
+        with pytest.raises(RuntimeError, match="unexpected_head"):
+            verify_database_revision(head_engine)
     finally:
         head_engine.dispose()
+
+
+def test_p7_up_down_preserves_p6(tmp_path):
+    from contextlib import closing
+
+    path = tmp_path / "p6-upgrade.db"
+    tables = {"reading_runs", "reading_parts", "improvement_consents", "fact_feedback"}
+    run_alembic(path, "upgrade", "0023_counsel_records")
+    with closing(sqlite3.connect(path)) as db:
+        db.execute("INSERT INTO cases(id,title,claimant,employer) VALUES(1,'P6','A','B')")
+        db.execute(
+            "INSERT INTO counsel_holds(case_id,title,created_at,snapshot,sha256) VALUES(1,'hold',CURRENT_TIMESTAMP,'saved',?)",
+            ("a" * 64,),
+        )
+        db.commit()
+    for action, target in [
+        ("upgrade", "head"),
+        ("downgrade", "0023_counsel_records"),
+        ("upgrade", "head"),
+    ]:
+        run_alembic(path, action, target)
+        with closing(sqlite3.connect(path)) as db:
+            present = {
+                r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")
+            }
+            assert tables & present == (tables if target == "head" else set())
+            assert db.execute("SELECT snapshot FROM counsel_holds").fetchall() == [("saved",)]
+            assert not db.execute("PRAGMA foreign_key_check").fetchall()
+
+
+def test_p8_upgrade_rollback_preserves_reading_and_consent(tmp_path):
+    from contextlib import closing
+
+    path = tmp_path / "p7-preserved.db"
+    tables = {"case_dossiers", "counsel_issue_sets"}
+    run_alembic(path, "upgrade", "0025_improvement")
+    with closing(sqlite3.connect(path)) as db:
+        db.execute("INSERT INTO cases(id,title,claimant,employer) VALUES(1,'P7','A','B')")
+        db.execute("INSERT INTO improvement_consents VALUES(1,1,?,CURRENT_TIMESTAMP)", ("b" * 32,))
+        db.execute(
+            """INSERT INTO reading_runs(id,case_id,unit_id,active_unit,snapshot,status,message,plan_json,
+            revision,done,covered,calls,tokens,max_calls,max_tokens,fallback,facts)
+            VALUES(1,1,1,1,?,'paused','','{}',1,3,2000,3,300,8,800,0,5)""",
+            ("a" * 64,),
+        )
+        db.commit()
+    for action, target in [
+        ("upgrade", "head"),
+        ("downgrade", "0025_improvement"),
+        ("upgrade", "head"),
+    ]:
+        run_alembic(path, action, target)
+        with closing(sqlite3.connect(path)) as db:
+            present = {
+                r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")
+            }
+            assert tables & present == (tables if target == "head" else set())
+            assert db.execute("SELECT status,done FROM reading_runs").fetchall() == [("paused", 3)]
+            assert db.execute("SELECT enabled,revision FROM improvement_consents").fetchall() == [
+                (1, "b" * 32)
+            ]
+            assert not db.execute("PRAGMA foreign_key_check").fetchall()
+
+
+def test_sqlite_case_numbers_do_not_rebind_workspaces(tmp_path: Path) -> None:
+    path = tmp_path / "reserve.db"
+    run_alembic(path, "upgrade", "0029_firm")
+    insert = "INSERT INTO cases(title,claimant,employer) VALUES ('case','a','b')"
+    with sqlite3.connect(path) as db:
+        db.execute(insert)
+        db.execute("INSERT INTO firm_rooms(id,label,case_id) VALUES ('room','shared',6)")
+        db.execute(
+            "INSERT INTO studio_vaults VALUES ('old',1,?)", ('{"spaces":{"a":{"case_id":8}}}',)
+        )
+    run_alembic(path, "upgrade", "head")
+    with sqlite3.connect(path) as db:
+        assert db.execute("SELECT title FROM cases WHERE id=1").fetchone() == ("case",)
+        assert db.execute(insert).lastrowid == 9
+        db.execute("DELETE FROM cases WHERE id=9")
+        assert db.execute(insert).lastrowid == 10
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        assert "ix_cases_deleted_at" in indexes(db, "cases")
+    run_alembic(path, "downgrade", "0029_firm")
+    with sqlite3.connect(path) as db:
+        assert db.execute("SELECT id FROM cases ORDER BY id").fetchall() == [(1,), (10,)]
+
+
+def test_encrypted_admin_case_number_survives_upgrade(tmp_path, monkeypatch):
+    import hashlib
+
+    from cryptography.fernet import Fernet
+
+    path = tmp_path / "admin.db"
+    run_alembic(path, "upgrade", "0029_firm")
+    key = Fernet.generate_key()
+    admin = hashlib.sha256(b"member:admin").hexdigest()
+    encrypted = (
+        Fernet(key).encrypt((admin + ':5\n{"spaces":{"a":{"case_id":42}}}').encode()).decode()
+    )
+    with sqlite3.connect(path) as db:
+        db.execute("INSERT INTO studio_vaults VALUES (?,5,?)", (admin, encrypted))
+    monkeypatch.delenv("LEXFLOW_FIRM_KEY", raising=False)
+    with pytest.raises(subprocess.CalledProcessError) as error:
+        run_alembic(path, "upgrade", "head")
+    assert "LEXFLOW_FIRM_KEY" in error.value.stderr
+    monkeypatch.setenv("LEXFLOW_FIRM_KEY", key.decode())
+    run_alembic(path, "upgrade", "head")
+    with sqlite3.connect(path) as db:
+        assert db.execute("SELECT payload FROM studio_vaults").fetchone() == (encrypted,)
+        assert (
+            db.execute(
+                "INSERT INTO cases(title,claimant,employer) VALUES ('new','a','b')"
+            ).lastrowid
+            == 43
+        )

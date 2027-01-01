@@ -1,0 +1,58 @@
+.panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.panel fieldset {
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 10px;
+  margin: 0;
+}
+.panel summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding-block: 6px;
+}
+.panel pre {
+  white-space: pre-wrap;
+  padding: 12px;
+  background: var(--sunk);
+  border-radius: 8px;
+  font: inherit;
+  max-height: 320px;
+  overflow: auto;
+}
+.panel small {
+  color: var(--ink3);
+  line-height: 1.65;
+}
+.panel label,
+.panel input,
+.panel select,
+.panel textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+.layoutInfo {
+  display: grid;
+  gap: 4px;
+  border: 1px solid var(--line);
+  background: var(--sunk);
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.layoutInfo ol {
+  padding-left: 20px;
+  list-style: decimal;
+  max-height: 12rem;
+  overflow-y: auto;
+}

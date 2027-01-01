@@ -6,7 +6,7 @@ import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -24,11 +24,15 @@ from .api import (
     cases,
     content_matters,
     counsel,
+    counsel_collections,
     decision_traces,
     documents,
+    dossier,
     evidence,
     facts,
+    firm,
     flagship,
+    improvement,
     issues,
     legacy_labor_templates,
     legal_research,
@@ -38,10 +42,16 @@ from .api import (
     memory_candidates,
     memory_library,
     pocket,
+    reading,
     reasoning,
     redactions,
+    repository_histories,
+    repository_index,
+    repository_matches,
     software_comparison,
+    software_research,
     software_tools,
+    studio,
     system,
     video_comparison,
     work_units,
@@ -66,6 +76,7 @@ PHONE_PATHS = ("/pocket/handoffs/", "/pocket/knowledge", "/pocket/assist/")
 ROUTE_MODULES = (
     case_retrieval,
     case_comparison,
+    firm,
     flagship,
     local_vision,
     local_ocr,
@@ -73,15 +84,22 @@ ROUTE_MODULES = (
     ai_origin,
     ai_legal_workbench,
     video_comparison,
+    repository_index,
+    repository_histories,
+    repository_matches,
     software_comparison,
     software_tools,
+    software_research,
     counsel,
+    counsel_collections,
     evidence,
     content_matters,
     admin,
     reasoning,
     system,
     cases,
+    improvement,
+    reading,
     work_units,
     facts,
     issues,
@@ -89,6 +107,8 @@ ROUTE_MODULES = (
     memory_candidates,
     case_management,
     documents,
+    dossier,
+    studio,
     redactions,
     case_evidence,
     case_stage,
@@ -117,7 +137,8 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="LexFlow API", version="0.1.0", lifespan=lifespan)
 for module in ROUTE_MODULES:
-    app.include_router(module.router)
+    guards = [] if module in (studio, firm) else [Depends(firm.legacy_guard)]
+    app.include_router(module.router, dependencies=guards)
 
 
 def opens_without_token(request: Request) -> bool:

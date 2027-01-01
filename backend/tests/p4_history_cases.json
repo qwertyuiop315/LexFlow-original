@@ -1,0 +1,1874 @@
+{
+  "schema": "p4-history-cases-v1",
+  "scope": "selected-python-files",
+  "threshold": 0.5,
+  "goals": {
+    "interval_recall": 0.8,
+    "hard_negative_fpr": 0.1
+  },
+  "snapshots": {
+    "R0": {
+      "repo": "psf/requests",
+      "commit": "e9fa2e2da3076e4f55f18b3f4a169c7b3916b272",
+      "parents": [
+        "678fca84238e311ffba758d90879d4b870030498"
+      ],
+      "subject": "Add 3.12 classifier and tox configuration (#6503)",
+      "date": "2023-08-13T19:56:18Z",
+      "files": {
+        "requests/utils.py": {
+          "sha256": "018180f28f9a5269531d8b4ba978ddd4988bf74b587f0651e0a6830215164d4b",
+          "bytes": 33419,
+          "lines": 1091
+        },
+        "requests/models.py": {
+          "sha256": "fb48e1850db5b3a26fd4144b99f5dac91148d46b4f307a067ee6688cb5ab9a25",
+          "bytes": 35217,
+          "lines": 1032
+        },
+        "requests/sessions.py": {
+          "sha256": "ca44c8f145864a5b4e7c7d3b1caa25947ee44c11b0e168620556901a67244f0e",
+          "bytes": 30495,
+          "lines": 831
+        }
+      }
+    },
+    "R1": {
+      "repo": "psf/requests",
+      "commit": "d63e94f552ebf77ccf45d97e5863ac46500fa2c7",
+      "parents": [
+        "e9fa2e2da3076e4f55f18b3f4a169c7b3916b272"
+      ],
+      "subject": "Move to src directory (#6506)",
+      "date": "2023-08-13T21:46:13Z",
+      "files": {
+        "src/requests/utils.py": {
+          "sha256": "018180f28f9a5269531d8b4ba978ddd4988bf74b587f0651e0a6830215164d4b",
+          "bytes": 33419,
+          "lines": 1091
+        },
+        "src/requests/models.py": {
+          "sha256": "fb48e1850db5b3a26fd4144b99f5dac91148d46b4f307a067ee6688cb5ab9a25",
+          "bytes": 35217,
+          "lines": 1032
+        },
+        "src/requests/sessions.py": {
+          "sha256": "ca44c8f145864a5b4e7c7d3b1caa25947ee44c11b0e168620556901a67244f0e",
+          "bytes": 30495,
+          "lines": 831
+        }
+      }
+    },
+    "F0": {
+      "repo": "pallets/flask",
+      "commit": "0e0e8ddcdc2bd572cdecd371bc0f309ac62ee9c4",
+      "parents": [
+        "6a12b191f7058a179237b4b3dfc146e559777d9b",
+        "04994df59f2f642e52ba46ca656088bcdb931262"
+      ],
+      "subject": "remove deprecated code (#5223)",
+      "date": "2023-08-16T22:08:52Z",
+      "files": {
+        "src/flask/app.py": {
+          "sha256": "2b00877ef971dba23034b86a153561fecd1b0f3c06b438f7fa7274d1edaa101d",
+          "bytes": 87104,
+          "lines": 2194
+        },
+        "src/flask/blueprints.py": {
+          "sha256": "66956bc1af1463e627543b17ff52b5d174230f0094a7b427da198a967e627044",
+          "bytes": 24332,
+          "lines": 626
+        }
+      }
+    },
+    "F1": {
+      "repo": "pallets/flask",
+      "commit": "a64588f87a2bd7ba557814ec039e3b2af2ce842d",
+      "parents": [
+        "0e0e8ddcdc2bd572cdecd371bc0f309ac62ee9c4"
+      ],
+      "subject": "Move file to sansio",
+      "date": "2023-08-19T17:35:00Z",
+      "files": {
+        "src/flask/sansio/app.py": {
+          "sha256": "2b00877ef971dba23034b86a153561fecd1b0f3c06b438f7fa7274d1edaa101d",
+          "bytes": 87104,
+          "lines": 2194
+        },
+        "src/flask/sansio/blueprints.py": {
+          "sha256": "66956bc1af1463e627543b17ff52b5d174230f0094a7b427da198a967e627044",
+          "bytes": 24332,
+          "lines": 626
+        }
+      }
+    },
+    "F2": {
+      "repo": "pallets/flask",
+      "commit": "0ec7f713d679ceed2c605e62ac5d38d579f29fa0",
+      "parents": [
+        "a64588f87a2bd7ba557814ec039e3b2af2ce842d"
+      ],
+      "subject": "Split the App and Blueprint into Sansio and IO parts",
+      "date": "2023-08-19T17:35:14Z",
+      "files": {
+        "src/flask/sansio/app.py": {
+          "sha256": "9d958214c396f2a2bde4293d52f0f3c6fb3042bf9ca0b26120569afce5686c27",
+          "bytes": 37977,
+          "lines": 964
+        },
+        "src/flask/app.py": {
+          "sha256": "84b7d752dc6dc50a8c430b73974b6854b053778f313d4dd82b35d3f78fa6e5cf",
+          "bytes": 59229,
+          "lines": 1478
+        },
+        "src/flask/blueprints.py": {
+          "sha256": "ccef1b2cef57cb56950fdd9b0e6ce286eb635445dff317436957e2cbb73ef829",
+          "bytes": 3129,
+          "lines": 91
+        }
+      }
+    },
+    "FB": {
+      "repo": "pallets/flask",
+      "commit": "bc5dd3894b4b19e07abfe6a23d87d66c02e4061f",
+      "parents": [
+        "318592511c9c7156599fd02e3edf625097ecb434"
+      ],
+      "subject": "Add a changelog for the sans-io changes",
+      "date": "2023-08-19T18:25:36Z",
+      "files": {
+        "src/flask/sansio/app.py": {
+          "sha256": "9d958214c396f2a2bde4293d52f0f3c6fb3042bf9ca0b26120569afce5686c27",
+          "bytes": 37977,
+          "lines": 964
+        },
+        "src/flask/app.py": {
+          "sha256": "91c2a7516631bc939c1d12726fbb95d74c251381d4f8240659a572dd064e5701",
+          "bytes": 59247,
+          "lines": 1478
+        },
+        "src/flask/blueprints.py": {
+          "sha256": "ccef1b2cef57cb56950fdd9b0e6ce286eb635445dff317436957e2cbb73ef829",
+          "bytes": 3129,
+          "lines": 91
+        }
+      }
+    },
+    "FM": {
+      "repo": "pallets/flask",
+      "commit": "1d8b53f782570b56296d7682cbbf104b6737e805",
+      "parents": [
+        "0e0e8ddcdc2bd572cdecd371bc0f309ac62ee9c4",
+        "bc5dd3894b4b19e07abfe6a23d87d66c02e4061f"
+      ],
+      "subject": "Split the App and Blueprint into Sansio and IO parts (#5127)",
+      "date": "2023-08-20T16:32:09Z",
+      "files": {
+        "src/flask/sansio/app.py": {
+          "sha256": "9d958214c396f2a2bde4293d52f0f3c6fb3042bf9ca0b26120569afce5686c27",
+          "bytes": 37977,
+          "lines": 964
+        },
+        "src/flask/app.py": {
+          "sha256": "91c2a7516631bc939c1d12726fbb95d74c251381d4f8240659a572dd064e5701",
+          "bytes": 59247,
+          "lines": 1478
+        },
+        "src/flask/blueprints.py": {
+          "sha256": "ccef1b2cef57cb56950fdd9b0e6ce286eb635445dff317436957e2cbb73ef829",
+          "bytes": 3129,
+          "lines": 91
+        }
+      }
+    },
+    "H0": {
+      "repo": "encode/httpx",
+      "commit": "2072aa2361a15b69414b917992366421097d7e98",
+      "parents": [
+        "4c307488cd1e1d934aedd60bfcace18a18baeaab"
+      ],
+      "subject": "Docs tweaks (#2075)",
+      "date": "2022-02-09T16:05:20Z",
+      "files": {
+        "httpx/_models.py": {
+          "sha256": "e4d93273c6ffc0d19b85b4b6e0f8d6f1e4afabea78a29d5b76295027953d1eeb",
+          "bytes": 68948,
+          "lines": 1947
+        },
+        "httpx/_utils.py": {
+          "sha256": "70e7ac0b3871693414958db19762fb36e83ce1523988dfe907d8c01c3035e1ce",
+          "bytes": 16867,
+          "lines": 522
+        }
+      }
+    },
+    "H1": {
+      "repo": "encode/httpx",
+      "commit": "d07c4b4407b4f7ee1fef29b9e3f6fd57de407b51",
+      "parents": [
+        "2072aa2361a15b69414b917992366421097d7e98"
+      ],
+      "subject": "Move URL and QueryParams to new '_urls.py' module (#2084)",
+      "date": "2022-02-16T21:02:13Z",
+      "files": {
+        "httpx/_urls.py": {
+          "sha256": "57fe77ec00e23ba614db3251bbc84edb48fe65de8e767c0445646e872a0735ab",
+          "bytes": 27651,
+          "lines": 773
+        },
+        "httpx/_models.py": {
+          "sha256": "c3500f8bba3d7ea8fa152b502b107c5d822fc883d2654978c6a5c07b8c1e1c36",
+          "bytes": 41407,
+          "lines": 1177
+        },
+        "httpx/_utils.py": {
+          "sha256": "70e7ac0b3871693414958db19762fb36e83ce1523988dfe907d8c01c3035e1ce",
+          "bytes": 16867,
+          "lines": 522
+        }
+      }
+    },
+    "HP": {
+      "repo": "encode/httpx",
+      "commit": "b07fe7b0745e62be5ef9bce1bee9e7d7a8878552",
+      "parents": [
+        "3af5146788f2945c806d4225cd588a2aa8073b90"
+      ],
+      "subject": "Bump uvicorn from 0.14.0 to 0.17.6 (#2163)",
+      "date": "2022-04-18T08:07:17Z",
+      "files": {
+        "httpx/_urls.py": {
+          "sha256": "57fe77ec00e23ba614db3251bbc84edb48fe65de8e767c0445646e872a0735ab",
+          "bytes": 27651,
+          "lines": 773
+        },
+        "httpx/_models.py": {
+          "sha256": "c3500f8bba3d7ea8fa152b502b107c5d822fc883d2654978c6a5c07b8c1e1c36",
+          "bytes": 41407,
+          "lines": 1177
+        },
+        "httpx/_utils.py": {
+          "sha256": "70e7ac0b3871693414958db19762fb36e83ce1523988dfe907d8c01c3035e1ce",
+          "bytes": 16867,
+          "lines": 522
+        }
+      }
+    },
+    "H2": {
+      "repo": "encode/httpx",
+      "commit": "e9b0c85dd4f4e4469c57c4b38e5101fd12081b5c",
+      "parents": [
+        "b07fe7b0745e62be5ef9bce1bee9e7d7a8878552"
+      ],
+      "subject": "Patch `copy_with` (#2185)",
+      "date": "2022-05-03T10:33:13Z",
+      "files": {
+        "httpx/_urls.py": {
+          "sha256": "36c2e0e69d6868ed3500960f22f38362695815db7edd4f9c9e1f434c279b0fe0",
+          "bytes": 27818,
+          "lines": 777
+        },
+        "httpx/_models.py": {
+          "sha256": "c3500f8bba3d7ea8fa152b502b107c5d822fc883d2654978c6a5c07b8c1e1c36",
+          "bytes": 41407,
+          "lines": 1177
+        },
+        "httpx/_utils.py": {
+          "sha256": "70e7ac0b3871693414958db19762fb36e83ce1523988dfe907d8c01c3035e1ce",
+          "bytes": 16867,
+          "lines": 522
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "T01",
+      "category": "rename",
+      "annotation": "目录迁到 src，原样保留 URI 解码的分支。",
+      "source": "R0",
+      "anchor": {
+        "path": "requests/utils.py",
+        "name": "unquote_unreserved",
+        "function": [
+          631,
+          652
+        ],
+        "lines": [
+          637,
+          652
+        ],
+        "sha256": "439ab709c04ef048c3da3d5cc58aa2f35bc56b32a0f0f579e4dc39a5f8f8414d"
+      },
+      "targets": [
+        {
+          "version": "R1",
+          "expected": [
+            {
+              "path": "src/requests/utils.py",
+              "name": "unquote_unreserved",
+              "function": [
+                631,
+                652
+              ],
+              "lines": [
+                637,
+                652
+              ],
+              "sha256": "439ab709c04ef048c3da3d5cc58aa2f35bc56b32a0f0f579e4dc39a5f8f8414d"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "category": "rename",
+      "annotation": "链接头解析，原样迁移。",
+      "source": "R0",
+      "anchor": {
+        "path": "requests/utils.py",
+        "name": "parse_header_links",
+        "function": [
+          909,
+          943
+        ],
+        "lines": [
+          917,
+          943
+        ],
+        "sha256": "5131413f41334aace0382683923db6c50ae1cf75d9a020a08733f990335da8c7"
+      },
+      "targets": [
+        {
+          "version": "R1",
+          "expected": [
+            {
+              "path": "src/requests/utils.py",
+              "name": "parse_header_links",
+              "function": [
+                909,
+                943
+              ],
+              "lines": [
+                917,
+                943
+              ],
+              "sha256": "5131413f41334aace0382683923db6c50ae1cf75d9a020a08733f990335da8c7"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T03",
+      "category": "rename",
+      "annotation": "状态错误处理，整段原样迁移。",
+      "source": "R0",
+      "anchor": {
+        "path": "requests/models.py",
+        "name": "raise_for_status",
+        "function": [
+          992,
+          1019
+        ],
+        "lines": [
+          995,
+          1019
+        ],
+        "sha256": "367bdb41068310be3ac7251e638207d1549262029749ea669c142742d52e3d10"
+      },
+      "targets": [
+        {
+          "version": "R1",
+          "expected": [
+            {
+              "path": "src/requests/models.py",
+              "name": "raise_for_status",
+              "function": [
+                992,
+                1019
+              ],
+              "lines": [
+                995,
+                1019
+              ],
+              "sha256": "367bdb41068310be3ac7251e638207d1549262029749ea669c142742d52e3d10"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T04",
+      "category": "rename",
+      "annotation": "代理重建，路径移动。",
+      "source": "R0",
+      "anchor": {
+        "path": "requests/sessions.py",
+        "name": "rebuild_proxies",
+        "function": [
+          302,
+          331
+        ],
+        "lines": [
+          314,
+          331
+        ],
+        "sha256": "f89326c837c72248aa47079446ef6933787490a5ebf91eb4c2de7f714d3e6169"
+      },
+      "targets": [
+        {
+          "version": "R1",
+          "expected": [
+            {
+              "path": "src/requests/sessions.py",
+              "name": "rebuild_proxies",
+              "function": [
+                302,
+                331
+              ],
+              "lines": [
+                314,
+                331
+              ],
+              "sha256": "f89326c837c72248aa47079446ef6933787490a5ebf91eb4c2de7f714d3e6169"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T05",
+      "category": "rename",
+      "annotation": "准备 URL 的函数内局部，不能用其余函数体代替命中。",
+      "source": "R0",
+      "anchor": {
+        "path": "requests/models.py",
+        "name": "prepare_url",
+        "function": [
+          409,
+          481
+        ],
+        "lines": [
+          427,
+          444
+        ],
+        "sha256": "8ef744f63c5faf94a479498729df0831f125b9d58e16831521965b982c77af00"
+      },
+      "targets": [
+        {
+          "version": "R1",
+          "expected": [
+            {
+              "path": "src/requests/models.py",
+              "name": "prepare_url",
+              "function": [
+                409,
+                481
+              ],
+              "lines": [
+                427,
+                444
+              ],
+              "sha256": "8ef744f63c5faf94a479498729df0831f125b9d58e16831521965b982c77af00"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T06",
+      "category": "move",
+      "annotation": "QueryParams 初始化从模型文件提取，后续上方方法增加四行。",
+      "source": "H0",
+      "anchor": {
+        "path": "httpx/_models.py",
+        "name": "__init__",
+        "function": [
+          606,
+          643
+        ],
+        "lines": [
+          607,
+          643
+        ],
+        "sha256": "4885a970a391a14d70a173c05b069ba354b225c9b77fed3e2afcf9dabca17fa3"
+      },
+      "targets": [
+        {
+          "version": "H1",
+          "expected": [
+            {
+              "path": "httpx/_urls.py",
+              "name": "__init__",
+              "function": [
+                556,
+                593
+              ],
+              "lines": [
+                557,
+                593
+              ],
+              "sha256": "4885a970a391a14d70a173c05b069ba354b225c9b77fed3e2afcf9dabca17fa3"
+            }
+          ],
+          "controls": []
+        },
+        {
+          "version": "HP",
+          "expected": [
+            {
+              "path": "httpx/_urls.py",
+              "name": "__init__",
+              "function": [
+                556,
+                593
+              ],
+              "lines": [
+                557,
+                593
+              ],
+              "sha256": "4885a970a391a14d70a173c05b069ba354b225c9b77fed3e2afcf9dabca17fa3"
+            }
+          ],
+          "controls": []
+        },
+        {
+          "version": "H2",
+          "expected": [
+            {
+              "path": "httpx/_urls.py",
+              "name": "__init__",
+              "function": [
+                560,
+                597
+              ],
+              "lines": [
+                561,
+                597
+              ],
+              "sha256": "4885a970a391a14d70a173c05b069ba354b225c9b77fed3e2afcf9dabca17fa3"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T07",
+      "category": "move",
+      "annotation": "URL 合并方法被拆到新模块，行号随上游变化。",
+      "source": "H0",
+      "anchor": {
+        "path": "httpx/_models.py",
+        "name": "join",
+        "function": [
+          551,
+          575
+        ],
+        "lines": [
+          561,
+          575
+        ],
+        "sha256": "d53e6c1621bd9eda019f78644a346ea410b534346c28e3106be46ad9a14c03fa"
+      },
+      "targets": [
+        {
+          "version": "H1",
+          "expected": [
+            {
+              "path": "httpx/_urls.py",
+              "name": "join",
+              "function": [
+                501,
+                525
+              ],
+              "lines": [
+                511,
+                525
+              ],
+              "sha256": "d53e6c1621bd9eda019f78644a346ea410b534346c28e3106be46ad9a14c03fa"
+            }
+          ],
+          "controls": []
+        },
+        {
+          "version": "H2",
+          "expected": [
+            {
+              "path": "httpx/_urls.py",
+              "name": "join",
+              "function": [
+                505,
+                529
+              ],
+              "lines": [
+                515,
+                529
+              ],
+              "sha256": "d53e6c1621bd9eda019f78644a346ea410b534346c28e3106be46ad9a14c03fa"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T08",
+      "category": "move",
+      "annotation": "URL 组件拷贝的局部，原路径文件仍存在但已无该实现。",
+      "source": "H0",
+      "anchor": {
+        "path": "httpx/_models.py",
+        "name": "copy_with",
+        "function": [
+          410,
+          537
+        ],
+        "lines": [
+          455,
+          475
+        ],
+        "sha256": "aa58747a6a0e602bfd6237057a9272edec9cfcaa812a3cf553264c537dfd0b53"
+      },
+      "targets": [
+        {
+          "version": "H1",
+          "expected": [
+            {
+              "path": "httpx/_urls.py",
+              "name": "copy_with",
+              "function": [
+                360,
+                487
+              ],
+              "lines": [
+                405,
+                425
+              ],
+              "sha256": "aa58747a6a0e602bfd6237057a9272edec9cfcaa812a3cf553264c537dfd0b53"
+            }
+          ],
+          "controls": []
+        },
+        {
+          "version": "H2",
+          "expected": [
+            {
+              "path": "httpx/_urls.py",
+              "name": "copy_with",
+              "function": [
+                360,
+                491
+              ],
+              "lines": [
+                405,
+                425
+              ],
+              "sha256": "aa58747a6a0e602bfd6237057a9272edec9cfcaa812a3cf553264c537dfd0b53"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T09",
+      "category": "edit",
+      "annotation": "copy_with 末行被新的返回流程替换，预期只计未变逻辑。",
+      "source": "HP",
+      "anchor": {
+        "path": "httpx/_urls.py",
+        "name": "copy_with",
+        "function": [
+          360,
+          487
+        ],
+        "lines": [
+          441,
+          487
+        ],
+        "sha256": "dfde33843988540668dfc0bf109acb407139a1955248ec80374d5adc29a26087"
+      },
+      "targets": [
+        {
+          "version": "H2",
+          "expected": [
+            {
+              "path": "httpx/_urls.py",
+              "name": "copy_with",
+              "function": [
+                360,
+                491
+              ],
+              "lines": [
+                441,
+                473
+              ],
+              "sha256": "79bb5ae63b1b37d4e64e1cf4159d658868a1027be4aa0bee84d92f4e74212160"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "category": "edit",
+      "annotation": "从新版本逆向查找，新建与规范化 URL 的语句不可算作旧实现。",
+      "source": "H2",
+      "anchor": {
+        "path": "httpx/_urls.py",
+        "name": "copy_with",
+        "function": [
+          360,
+          491
+        ],
+        "lines": [
+          441,
+          491
+        ],
+        "sha256": "b78f8940ab401359fb966a34196fba9ce89ea674ccb6ac534351b0af206717b6"
+      },
+      "targets": [
+        {
+          "version": "HP",
+          "expected": [
+            {
+              "path": "httpx/_urls.py",
+              "name": "copy_with",
+              "function": [
+                360,
+                487
+              ],
+              "lines": [
+                441,
+                473
+              ],
+              "sha256": "79bb5ae63b1b37d4e64e1cf4159d658868a1027be4aa0bee84d92f4e74212160"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "category": "move",
+      "annotation": "Flask 路由注册迁移至 sansio.App。",
+      "source": "F0",
+      "anchor": {
+        "path": "src/flask/app.py",
+        "name": "add_url_rule",
+        "function": [
+          988,
+          1044
+        ],
+        "lines": [
+          1018,
+          1044
+        ],
+        "sha256": "411ccebc6a85c6eb16884171aed5c023467805cbbad35c11085a552383611387"
+      },
+      "targets": [
+        {
+          "version": "F1",
+          "expected": [
+            {
+              "path": "src/flask/sansio/app.py",
+              "name": "add_url_rule",
+              "function": [
+                988,
+                1044
+              ],
+              "lines": [
+                1018,
+                1044
+              ],
+              "sha256": "411ccebc6a85c6eb16884171aed5c023467805cbbad35c11085a552383611387"
+            }
+          ],
+          "controls": []
+        },
+        {
+          "version": "F2",
+          "expected": [
+            {
+              "path": "src/flask/sansio/app.py",
+              "name": "add_url_rule",
+              "function": [
+                607,
+                663
+              ],
+              "lines": [
+                637,
+                663
+              ],
+              "sha256": "411ccebc6a85c6eb16884171aed5c023467805cbbad35c11085a552383611387"
+            }
+          ],
+          "controls": []
+        },
+        {
+          "version": "FM",
+          "expected": [
+            {
+              "path": "src/flask/sansio/app.py",
+              "name": "add_url_rule",
+              "function": [
+                607,
+                663
+              ],
+              "lines": [
+                637,
+                663
+              ],
+              "sha256": "411ccebc6a85c6eb16884171aed5c023467805cbbad35c11085a552383611387"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "category": "move",
+      "annotation": "分发请求先移到 sansio 再返回原路径，不能忽视中间快照。",
+      "source": "F0",
+      "anchor": {
+        "path": "src/flask/app.py",
+        "name": "dispatch_request",
+        "function": [
+          1427,
+          1450
+        ],
+        "lines": [
+          1437,
+          1450
+        ],
+        "sha256": "b75d4f6c0e0e43e66528c3e3afb9e2c67d80271a0f0e3a4e5106ec14c68ec99a"
+      },
+      "targets": [
+        {
+          "version": "F1",
+          "expected": [
+            {
+              "path": "src/flask/sansio/app.py",
+              "name": "dispatch_request",
+              "function": [
+                1427,
+                1450
+              ],
+              "lines": [
+                1437,
+                1450
+              ],
+              "sha256": "b75d4f6c0e0e43e66528c3e3afb9e2c67d80271a0f0e3a4e5106ec14c68ec99a"
+            }
+          ],
+          "controls": []
+        },
+        {
+          "version": "F2",
+          "expected": [
+            {
+              "path": "src/flask/app.py",
+              "name": "dispatch_request",
+              "function": [
+                830,
+                853
+              ],
+              "lines": [
+                840,
+                853
+              ],
+              "sha256": "b75d4f6c0e0e43e66528c3e3afb9e2c67d80271a0f0e3a4e5106ec14c68ec99a"
+            }
+          ],
+          "controls": []
+        },
+        {
+          "version": "FM",
+          "expected": [
+            {
+              "path": "src/flask/app.py",
+              "name": "dispatch_request",
+              "function": [
+                830,
+                853
+              ],
+              "lines": [
+                840,
+                853
+              ],
+              "sha256": "b75d4f6c0e0e43e66528c3e3afb9e2c67d80271a0f0e3a4e5106ec14c68ec99a"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "category": "move",
+      "annotation": "响应处理链在拆分中保持逻辑。",
+      "source": "F0",
+      "anchor": {
+        "path": "src/flask/app.py",
+        "name": "process_response",
+        "function": [
+          1962,
+          1988
+        ],
+        "lines": [
+          1975,
+          1988
+        ],
+        "sha256": "d9ce4022a5bbea98f34b5b10c6b091ea0ac93bbc05fab226f39431944f7fbdfc"
+      },
+      "targets": [
+        {
+          "version": "F1",
+          "expected": [
+            {
+              "path": "src/flask/sansio/app.py",
+              "name": "process_response",
+              "function": [
+                1962,
+                1988
+              ],
+              "lines": [
+                1975,
+                1988
+              ],
+              "sha256": "d9ce4022a5bbea98f34b5b10c6b091ea0ac93bbc05fab226f39431944f7fbdfc"
+            }
+          ],
+          "controls": []
+        },
+        {
+          "version": "F2",
+          "expected": [
+            {
+              "path": "src/flask/app.py",
+              "name": "process_response",
+              "function": [
+                1246,
+                1272
+              ],
+              "lines": [
+                1259,
+                1272
+              ],
+              "sha256": "d9ce4022a5bbea98f34b5b10c6b091ea0ac93bbc05fab226f39431944f7fbdfc"
+            }
+          ],
+          "controls": []
+        },
+        {
+          "version": "FM",
+          "expected": [
+            {
+              "path": "src/flask/app.py",
+              "name": "process_response",
+              "function": [
+                1246,
+                1272
+              ],
+              "lines": [
+                1259,
+                1272
+              ],
+              "sha256": "d9ce4022a5bbea98f34b5b10c6b091ea0ac93bbc05fab226f39431944f7fbdfc"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "category": "edit",
+      "annotation": "蓝图列表由请求对象属性改为显式参数，内部查找循环未变。",
+      "source": "F0",
+      "anchor": {
+        "path": "src/flask/app.py",
+        "name": "_find_error_handler",
+        "function": [
+          1206,
+          1227
+        ],
+        "lines": [
+          1212,
+          1227
+        ],
+        "sha256": "4c81ef13a1d2626865624479991c875b4b5f9f31c957a93f4f5777fb7e3b2c93"
+      },
+      "targets": [
+        {
+          "version": "F2",
+          "expected": [
+            {
+              "path": "src/flask/sansio/app.py",
+              "name": "_find_error_handler",
+              "function": [
+                825,
+                848
+              ],
+              "lines": [
+                836,
+                848
+              ],
+              "sha256": "ecf572ca977d8cfffe04bb0d9f0bf91530794350e59204999c4352b048b1024d"
+            }
+          ],
+          "controls": []
+        },
+        {
+          "version": "FM",
+          "expected": [
+            {
+              "path": "src/flask/sansio/app.py",
+              "name": "_find_error_handler",
+              "function": [
+                825,
+                848
+              ],
+              "lines": [
+                836,
+                848
+              ],
+              "sha256": "ecf572ca977d8cfffe04bb0d9f0bf91530794350e59204999c4352b048b1024d"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "category": "split",
+      "annotation": "构造器拆为 App 配置与 Flask 静态路由注册两段，按独立区间计数。",
+      "source": "F1",
+      "anchor": {
+        "path": "src/flask/sansio/app.py",
+        "name": "__init__",
+        "function": [
+          354,
+          507
+        ],
+        "lines": [
+          375,
+          503
+        ],
+        "sha256": "6e3f887f376e1a421226a5a7b1a8502142078cabef1262a66f1bbc1f9e435a5d"
+      },
+      "targets": [
+        {
+          "version": "F2",
+          "expected": [
+            {
+              "path": "src/flask/sansio/app.py",
+              "name": "__init__",
+              "function": [
+                280,
+                413
+              ],
+              "lines": [
+                301,
+                386
+              ],
+              "sha256": "549b9c3b078b6d9bc0855019f1a8d5b0274e108f19ac4377b41114ea58d8bd57"
+            },
+            {
+              "path": "src/flask/app.py",
+              "name": "__init__",
+              "function": [
+                215,
+                258
+              ],
+              "lines": [
+                246,
+                258
+              ],
+              "sha256": "8446f900e6c37bd4e1658de9547adf8b05a4ec6b1978f46fffe82c5abf878292"
+            }
+          ],
+          "controls": []
+        },
+        {
+          "version": "FM",
+          "expected": [
+            {
+              "path": "src/flask/sansio/app.py",
+              "name": "__init__",
+              "function": [
+                280,
+                413
+              ],
+              "lines": [
+                301,
+                386
+              ],
+              "sha256": "549b9c3b078b6d9bc0855019f1a8d5b0274e108f19ac4377b41114ea58d8bd57"
+            },
+            {
+              "path": "src/flask/app.py",
+              "name": "__init__",
+              "function": [
+                215,
+                258
+              ],
+              "lines": [
+                246,
+                258
+              ],
+              "sha256": "8446f900e6c37bd4e1658de9547adf8b05a4ec6b1978f46fffe82c5abf878292"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T16",
+      "category": "back-merge",
+      "annotation": "由拆分后的配置构造器逆查旧的单一构造器。",
+      "source": "F2",
+      "anchor": {
+        "path": "src/flask/sansio/app.py",
+        "name": "__init__",
+        "function": [
+          280,
+          413
+        ],
+        "lines": [
+          301,
+          386
+        ],
+        "sha256": "549b9c3b078b6d9bc0855019f1a8d5b0274e108f19ac4377b41114ea58d8bd57"
+      },
+      "targets": [
+        {
+          "version": "F1",
+          "expected": [
+            {
+              "path": "src/flask/sansio/app.py",
+              "name": "__init__",
+              "function": [
+                354,
+                507
+              ],
+              "lines": [
+                375,
+                460
+              ],
+              "sha256": "549b9c3b078b6d9bc0855019f1a8d5b0274e108f19ac4377b41114ea58d8bd57"
+            }
+          ],
+          "controls": []
+        },
+        {
+          "version": "F0",
+          "expected": [
+            {
+              "path": "src/flask/app.py",
+              "name": "__init__",
+              "function": [
+                354,
+                507
+              ],
+              "lines": [
+                375,
+                460
+              ],
+              "sha256": "549b9c3b078b6d9bc0855019f1a8d5b0274e108f19ac4377b41114ea58d8bd57"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T17",
+      "category": "back-merge",
+      "annotation": "由拆分后的路由注册逆查同一个旧构造器。",
+      "source": "F2",
+      "anchor": {
+        "path": "src/flask/app.py",
+        "name": "__init__",
+        "function": [
+          215,
+          258
+        ],
+        "lines": [
+          246,
+          258
+        ],
+        "sha256": "8446f900e6c37bd4e1658de9547adf8b05a4ec6b1978f46fffe82c5abf878292"
+      },
+      "targets": [
+        {
+          "version": "F1",
+          "expected": [
+            {
+              "path": "src/flask/sansio/app.py",
+              "name": "__init__",
+              "function": [
+                354,
+                507
+              ],
+              "lines": [
+                491,
+                503
+              ],
+              "sha256": "8446f900e6c37bd4e1658de9547adf8b05a4ec6b1978f46fffe82c5abf878292"
+            }
+          ],
+          "controls": []
+        },
+        {
+          "version": "F0",
+          "expected": [
+            {
+              "path": "src/flask/app.py",
+              "name": "__init__",
+              "function": [
+                354,
+                507
+              ],
+              "lines": [
+                491,
+                503
+              ],
+              "sha256": "8446f900e6c37bd4e1658de9547adf8b05a4ec6b1978f46fffe82c5abf878292"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T18",
+      "category": "parents",
+      "annotation": "真实合并的首父与第二父分别核查。第一父在原路径，第二父才有该 sansio 路径。",
+      "source": "FM",
+      "anchor": {
+        "path": "src/flask/sansio/app.py",
+        "name": "add_url_rule",
+        "function": [
+          607,
+          663
+        ],
+        "lines": [
+          637,
+          663
+        ],
+        "sha256": "411ccebc6a85c6eb16884171aed5c023467805cbbad35c11085a552383611387"
+      },
+      "targets": [
+        {
+          "version": "F0",
+          "expected": [
+            {
+              "path": "src/flask/app.py",
+              "name": "add_url_rule",
+              "function": [
+                988,
+                1044
+              ],
+              "lines": [
+                1018,
+                1044
+              ],
+              "sha256": "411ccebc6a85c6eb16884171aed5c023467805cbbad35c11085a552383611387"
+            }
+          ],
+          "controls": []
+        },
+        {
+          "version": "FB",
+          "expected": [
+            {
+              "path": "src/flask/sansio/app.py",
+              "name": "add_url_rule",
+              "function": [
+                607,
+                663
+              ],
+              "lines": [
+                637,
+                663
+              ],
+              "sha256": "411ccebc6a85c6eb16884171aed5c023467805cbbad35c11085a552383611387"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T19",
+      "category": "parents",
+      "annotation": "两父均有查找循环，定义位置不同，不能推断由唯一分支引入。",
+      "source": "FM",
+      "anchor": {
+        "path": "src/flask/sansio/app.py",
+        "name": "_find_error_handler",
+        "function": [
+          825,
+          848
+        ],
+        "lines": [
+          833,
+          848
+        ],
+        "sha256": "f5692254f28f0124a97cccff2b86178788d71bff92769dc48d9cf36356685c58"
+      },
+      "targets": [
+        {
+          "version": "F0",
+          "expected": [
+            {
+              "path": "src/flask/app.py",
+              "name": "_find_error_handler",
+              "function": [
+                1206,
+                1227
+              ],
+              "lines": [
+                1215,
+                1227
+              ],
+              "sha256": "ecf572ca977d8cfffe04bb0d9f0bf91530794350e59204999c4352b048b1024d"
+            }
+          ],
+          "controls": []
+        },
+        {
+          "version": "FB",
+          "expected": [
+            {
+              "path": "src/flask/sansio/app.py",
+              "name": "_find_error_handler",
+              "function": [
+                825,
+                848
+              ],
+              "lines": [
+                833,
+                848
+              ],
+              "sha256": "f5692254f28f0124a97cccff2b86178788d71bff92769dc48d9cf36356685c58"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T20",
+      "category": "parents",
+      "annotation": "静态路由注册在两父的不同构造器。",
+      "source": "FM",
+      "anchor": {
+        "path": "src/flask/app.py",
+        "name": "__init__",
+        "function": [
+          215,
+          258
+        ],
+        "lines": [
+          246,
+          258
+        ],
+        "sha256": "8446f900e6c37bd4e1658de9547adf8b05a4ec6b1978f46fffe82c5abf878292"
+      },
+      "targets": [
+        {
+          "version": "F0",
+          "expected": [
+            {
+              "path": "src/flask/app.py",
+              "name": "__init__",
+              "function": [
+                354,
+                507
+              ],
+              "lines": [
+                491,
+                503
+              ],
+              "sha256": "8446f900e6c37bd4e1658de9547adf8b05a4ec6b1978f46fffe82c5abf878292"
+            }
+          ],
+          "controls": []
+        },
+        {
+          "version": "FB",
+          "expected": [
+            {
+              "path": "src/flask/app.py",
+              "name": "__init__",
+              "function": [
+                215,
+                258
+              ],
+              "lines": [
+                246,
+                258
+              ],
+              "sha256": "8446f900e6c37bd4e1658de9547adf8b05a4ec6b1978f46fffe82c5abf878292"
+            }
+          ],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T21",
+      "category": "scaffold",
+      "annotation": "set 与 add/remove 同为复制字典后返回，关键写入表达式不同，只有 set 延续。",
+      "source": "H1",
+      "anchor": {
+        "path": "httpx/_urls.py",
+        "name": "set",
+        "function": [
+          669,
+          682
+        ],
+        "lines": [
+          679,
+          682
+        ],
+        "sha256": "c301998d9e89f1f07acabaecedc2f4f17516b3dcd635870e965b9b582534fa81"
+      },
+      "targets": [
+        {
+          "version": "H2",
+          "expected": [
+            {
+              "path": "httpx/_urls.py",
+              "name": "set",
+              "function": [
+                673,
+                686
+              ],
+              "lines": [
+                683,
+                686
+              ],
+              "sha256": "c301998d9e89f1f07acabaecedc2f4f17516b3dcd635870e965b9b582534fa81"
+            }
+          ],
+          "controls": [
+            {
+              "path": "httpx/_urls.py",
+              "name": "add",
+              "function": [
+                688,
+                701
+              ],
+              "lines": [
+                698,
+                701
+              ],
+              "sha256": "b760fe1b6de98c2d73019df3f7b7767d70df24191b63b51be69e26ac4dd4dcac"
+            },
+            {
+              "path": "httpx/_urls.py",
+              "name": "remove",
+              "function": [
+                703,
+                716
+              ],
+              "lines": [
+                713,
+                716
+              ],
+              "sha256": "41ceb89b2ec29d15c1b409c81881a5dcce0983baab8873a302aa27f4fabe606e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T22",
+      "category": "scaffold",
+      "annotation": "add 追加列表，set 重新赋值，remove 删除。相同容器复制不计方法迁移。",
+      "source": "H1",
+      "anchor": {
+        "path": "httpx/_urls.py",
+        "name": "add",
+        "function": [
+          684,
+          697
+        ],
+        "lines": [
+          694,
+          697
+        ],
+        "sha256": "b760fe1b6de98c2d73019df3f7b7767d70df24191b63b51be69e26ac4dd4dcac"
+      },
+      "targets": [
+        {
+          "version": "H2",
+          "expected": [
+            {
+              "path": "httpx/_urls.py",
+              "name": "add",
+              "function": [
+                688,
+                701
+              ],
+              "lines": [
+                698,
+                701
+              ],
+              "sha256": "b760fe1b6de98c2d73019df3f7b7767d70df24191b63b51be69e26ac4dd4dcac"
+            }
+          ],
+          "controls": [
+            {
+              "path": "httpx/_urls.py",
+              "name": "set",
+              "function": [
+                673,
+                686
+              ],
+              "lines": [
+                683,
+                686
+              ],
+              "sha256": "c301998d9e89f1f07acabaecedc2f4f17516b3dcd635870e965b9b582534fa81"
+            },
+            {
+              "path": "httpx/_urls.py",
+              "name": "remove",
+              "function": [
+                703,
+                716
+              ],
+              "lines": [
+                713,
+                716
+              ],
+              "sha256": "41ceb89b2ec29d15c1b409c81881a5dcce0983baab8873a302aa27f4fabe606e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T23",
+      "category": "scaffold",
+      "annotation": "remove 删除键，对照 set/add 的脚手架。",
+      "source": "H1",
+      "anchor": {
+        "path": "httpx/_urls.py",
+        "name": "remove",
+        "function": [
+          699,
+          712
+        ],
+        "lines": [
+          709,
+          712
+        ],
+        "sha256": "41ceb89b2ec29d15c1b409c81881a5dcce0983baab8873a302aa27f4fabe606e"
+      },
+      "targets": [
+        {
+          "version": "H2",
+          "expected": [
+            {
+              "path": "httpx/_urls.py",
+              "name": "remove",
+              "function": [
+                703,
+                716
+              ],
+              "lines": [
+                713,
+                716
+              ],
+              "sha256": "41ceb89b2ec29d15c1b409c81881a5dcce0983baab8873a302aa27f4fabe606e"
+            }
+          ],
+          "controls": [
+            {
+              "path": "httpx/_urls.py",
+              "name": "set",
+              "function": [
+                673,
+                686
+              ],
+              "lines": [
+                683,
+                686
+              ],
+              "sha256": "c301998d9e89f1f07acabaecedc2f4f17516b3dcd635870e965b9b582534fa81"
+            },
+            {
+              "path": "httpx/_urls.py",
+              "name": "add",
+              "function": [
+                688,
+                701
+              ],
+              "lines": [
+                698,
+                701
+              ],
+              "sha256": "b760fe1b6de98c2d73019df3f7b7767d70df24191b63b51be69e26ac4dd4dcac"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T24",
+      "category": "same-task",
+      "annotation": "不同项目处理 HTTP 失败状态。Requests 解析 reason，HTTPX 按状态类别构造提示。",
+      "source": "R0",
+      "anchor": {
+        "path": "requests/models.py",
+        "name": "raise_for_status",
+        "function": [
+          992,
+          1019
+        ],
+        "lines": [
+          995,
+          1019
+        ],
+        "sha256": "367bdb41068310be3ac7251e638207d1549262029749ea669c142742d52e3d10"
+      },
+      "targets": [
+        {
+          "version": "H0",
+          "expected": [],
+          "controls": [
+            {
+              "path": "httpx/_models.py",
+              "name": "raise_for_status",
+              "function": [
+                1475,
+                1510
+              ],
+              "lines": [
+                1479,
+                1510
+              ],
+              "sha256": "a68e2380967aa3cf54351fc9628cbc74defeb0c5bbbd73b86b4c149751648d1f"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T25",
+      "category": "same-task",
+      "annotation": "反向检查 HTTP 状态异常，名称相同不等于目标实现延续。",
+      "source": "H0",
+      "anchor": {
+        "path": "httpx/_models.py",
+        "name": "raise_for_status",
+        "function": [
+          1475,
+          1510
+        ],
+        "lines": [
+          1479,
+          1510
+        ],
+        "sha256": "a68e2380967aa3cf54351fc9628cbc74defeb0c5bbbd73b86b4c149751648d1f"
+      },
+      "targets": [
+        {
+          "version": "R0",
+          "expected": [],
+          "controls": [
+            {
+              "path": "requests/models.py",
+              "name": "raise_for_status",
+              "function": [
+                992,
+                1019
+              ],
+              "lines": [
+                995,
+                1019
+              ],
+              "sha256": "367bdb41068310be3ac7251e638207d1549262029749ea669c142742d52e3d10"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T26",
+      "category": "same-task",
+      "annotation": "按行迭代响应。Requests 处理 pending 片段，HTTPX 委托专门的行解码器。",
+      "source": "R0",
+      "anchor": {
+        "path": "requests/models.py",
+        "name": "iter_lines",
+        "function": [
+          852,
+          883
+        ],
+        "lines": [
+          862,
+          883
+        ],
+        "sha256": "5ad615583f1680c92f8a7de4fb7e0dfc7ca193f1a4e6d0f63b1e4f5824b26622"
+      },
+      "targets": [
+        {
+          "version": "H0",
+          "expected": [],
+          "controls": [
+            {
+              "path": "httpx/_models.py",
+              "name": "iter_lines",
+              "function": [
+                1611,
+                1618
+              ],
+              "lines": [
+                1612,
+                1618
+              ],
+              "sha256": "533adb30829744cd17d35e73ee8d31c7244c150d669b9682ebad46cfcbde5fae"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T27",
+      "category": "same-task",
+      "annotation": "反向核验按行迭代。",
+      "source": "H0",
+      "anchor": {
+        "path": "httpx/_models.py",
+        "name": "iter_lines",
+        "function": [
+          1611,
+          1618
+        ],
+        "lines": [
+          1612,
+          1618
+        ],
+        "sha256": "533adb30829744cd17d35e73ee8d31c7244c150d669b9682ebad46cfcbde5fae"
+      },
+      "targets": [
+        {
+          "version": "R0",
+          "expected": [],
+          "controls": [
+            {
+              "path": "requests/models.py",
+              "name": "iter_lines",
+              "function": [
+                852,
+                883
+              ],
+              "lines": [
+                862,
+                883
+              ],
+              "sha256": "5ad615583f1680c92f8a7de4fb7e0dfc7ca193f1a4e6d0f63b1e4f5824b26622"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T28",
+      "category": "unrelated",
+      "annotation": "HTTP 头解析与 Web 应用构造无演进关系。",
+      "source": "R0",
+      "anchor": {
+        "path": "requests/utils.py",
+        "name": "parse_header_links",
+        "function": [
+          909,
+          943
+        ],
+        "lines": [
+          917,
+          943
+        ],
+        "sha256": "5131413f41334aace0382683923db6c50ae1cf75d9a020a08733f990335da8c7"
+      },
+      "targets": [
+        {
+          "version": "FM",
+          "expected": [],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T29",
+      "category": "unrelated",
+      "annotation": "路由注册与客户端 URL 处理无对应目标。",
+      "source": "FM",
+      "anchor": {
+        "path": "src/flask/sansio/app.py",
+        "name": "add_url_rule",
+        "function": [
+          607,
+          663
+        ],
+        "lines": [
+          637,
+          663
+        ],
+        "sha256": "411ccebc6a85c6eb16884171aed5c023467805cbbad35c11085a552383611387"
+      },
+      "targets": [
+        {
+          "version": "H2",
+          "expected": [],
+          "controls": []
+        }
+      ]
+    },
+    {
+      "id": "T30",
+      "category": "unrelated",
+      "annotation": "请求分发与客户端请求发送实现不同。",
+      "source": "F0",
+      "anchor": {
+        "path": "src/flask/app.py",
+        "name": "dispatch_request",
+        "function": [
+          1427,
+          1450
+        ],
+        "lines": [
+          1437,
+          1450
+        ],
+        "sha256": "b75d4f6c0e0e43e66528c3e3afb9e2c67d80271a0f0e3a4e5106ec14c68ec99a"
+      },
+      "targets": [
+        {
+          "version": "R0",
+          "expected": [],
+          "controls": []
+        }
+      ]
+    }
+  ]
+}

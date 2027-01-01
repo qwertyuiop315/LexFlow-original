@@ -23,6 +23,7 @@ from .database import Base
 
 class Case(Base):
     __tablename__ = "cases"
+    __table_args__ = {"sqlite_autoincrement": True}
 
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String(255), nullable=False)
@@ -57,6 +58,11 @@ class Case(Base):
     documents = relationship("Document", back_populates="case", cascade="all, delete-orphan")
     evidences = relationship("Evidence", back_populates="case", cascade="all, delete-orphan")
     outputs = relationship("AIOutput", back_populates="case", cascade="all, delete-orphan")
+    research_decisions = relationship("ResearchDecision", cascade="all, delete-orphan")
+    counsel_drafts = relationship("CounselDraft", cascade="all, delete-orphan")
+    counsel_holds = relationship("CounselHold", cascade="all, delete-orphan")
+    counsel_releases = relationship("CounselRelease", cascade="all, delete-orphan")
+    counsel_release_events = relationship("CounselReleaseEvent", cascade="all, delete-orphan")
     traces = relationship("DecisionTrace", back_populates="case", cascade="all, delete-orphan")
     events = relationship("WorkflowEvent", back_populates="case", cascade="all, delete-orphan")
     work_records = relationship(
@@ -64,6 +70,7 @@ class Case(Base):
     )
     todos = relationship("CaseTodo", back_populates="case", cascade="all, delete-orphan")
     follow_ups = relationship("CaseFollowUp", back_populates="case", cascade="all, delete-orphan")
+    reading_runs = relationship("ReadingRun", cascade="all, delete-orphan")
     work_units = relationship("WorkUnit", back_populates="case", cascade="all, delete-orphan")
     facts = relationship("CaseFact", back_populates="case", cascade="all, delete-orphan")
     issues = relationship("CaseIssue", back_populates="case", cascade="all, delete-orphan")
@@ -1721,3 +1728,230 @@ class PocketFile(Base):
     )
     material = Column(String(64), nullable=False)
     content = Column(LargeBinary, nullable=False)
+
+
+class ResearchDecision(Base):
+    """Append-only review of one official passage in the context of a specific issue."""
+
+    __tablename__ = "research_decisions"
+    __table_args__ = (
+        UniqueConstraint(
+            "case_id", "issue_id", "source_id", "previous", name="uq_research_previous"
+        ),
+    )
+    id = Column(Integer, primary_key=True)
+    case_id = Column(
+        Integer, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    # Issue rows can be regenerated. Retain the reviewed context in the snapshot.
+    issue_id = Column(Integer, nullable=False)
+    source_id = Column(String(160), nullable=False)
+    previous = Column(Integer, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=utc_now)
+    snapshot = Column(Text, nullable=False)
+    sha256 = Column(String(64), nullable=False)
+
+
+class CounselDraft(Base):
+    """Explicit case-local snapshots, kept separate from generic outputs and exports."""
+
+    __tablename__ = "counsel_drafts"
+
+    id = Column(Integer, primary_key=True)
+    case_id = Column(
+        Integer, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    source_id = Column(Integer, nullable=True)
+    title = Column(String(80), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=utc_now)
+    snapshot = Column(Text, nullable=False)
+    sha256 = Column(String(64), nullable=False)
+
+
+class CounselHold(Base):
+    """A case-local working copy awaiting renewed review."""
+
+    __tablename__ = "counsel_holds"
+
+    id = Column(Integer, primary_key=True)
+    case_id = Column(
+        Integer, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    title = Column(String(80), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=utc_now)
+    snapshot = Column(Text, nullable=False)
+    sha256 = Column(String(64), nullable=False)
+
+
+class CounselRelease(Base):
+    """A record of a generated document, keyed for lookup by the actual DOCX digest."""
+
+    __tablename__ = "counsel_releases"
+
+    id = Column(Integer, primary_key=True)
+    case_id = Column(
+        Integer, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    title = Column(String(80), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=utc_now)
+    snapshot = Column(Text, nullable=False)
+    sha256 = Column(String(64), nullable=False)
+    docx_sha256 = Column(String(64), nullable=False, index=True)
+    events = relationship("CounselReleaseEvent", cascade="all, delete-orphan")
+
+
+class CounselReleaseEvent(Base):
+    """Manual register. Each entry can have at most one successor in the same release."""
+
+    __tablename__ = "counsel_release_events"
+    __table_args__ = (
+        UniqueConstraint("release_id", "previous_id", name="uq_counsel_event_predecessor"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    case_id = Column(
+        Integer, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    release_id = Column(
+        Integer, ForeignKey("counsel_releases.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    previous_id = Column(Integer, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=utc_now)
+    snapshot = Column(Text, nullable=False)
+    sha256 = Column(String(64), nullable=False)
+
+
+class RepositoryMatchSource(Base):
+    """Opt-in file bytes. Never embedded in a generic artifact payload."""
+
+    __tablename__ = "repository_match_sources"
+    artifact_id = Column(
+        Integer, ForeignKey("evidence_artifacts.id", ondelete="CASCADE"), primary_key=True
+    )
+    side = Column(String(1), primary_key=True)
+    digest = Column(String(64), nullable=False)
+    data = Column(LargeBinary, nullable=False)
+
+
+class RepositoryHistorySource(Base):
+    """Optional immutable source bytes, shared only within one history artifact."""
+
+    __tablename__ = "repository_history_sources"
+    artifact_id = Column(
+        Integer, ForeignKey("evidence_artifacts.id", ondelete="CASCADE"), primary_key=True
+    )
+    digest = Column(String(64), primary_key=True)
+    data = Column(LargeBinary, nullable=False)
+
+
+class IssueEvidencePosition(Base):
+    """A reviewer's explicit position. A change to either input invalidates it."""
+
+    __tablename__ = "issue_evidence_positions"
+    issue_id = Column(Integer, ForeignKey("case_issues.id", ondelete="CASCADE"), primary_key=True)
+    evidence_id = Column(Integer, ForeignKey("evidences.id", ondelete="CASCADE"), primary_key=True)
+    case_id = Column(
+        Integer, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    basis = Column(String(64), nullable=False)
+    direction = Column(String(16), nullable=False)
+    note = Column(Text, nullable=False)
+
+
+class ReadingRun(Base):
+    __tablename__ = "reading_runs"
+
+    id = Column(Integer, primary_key=True)
+    case_id = Column(
+        Integer, ForeignKey("cases.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    unit_id = Column(Integer, nullable=False, index=True)
+    active_unit = Column(Integer, unique=True)
+    snapshot = Column(String(64), nullable=False)
+    status = Column(String(24), nullable=False)
+    message = Column(Text, nullable=False, default="")
+    plan_json = Column(Text, nullable=False)
+    lease_until = Column(DateTime)
+    revision = Column(Integer, nullable=False, default=0)
+    done = Column(Integer, nullable=False, default=0)
+    covered = Column(Integer, nullable=False, default=0)
+    calls = Column(Integer, nullable=False, default=0)
+    tokens = Column(Integer, nullable=False, default=0)
+    max_calls = Column(Integer, nullable=False)
+    max_tokens = Column(Integer, nullable=False)
+    fallback = Column(Integer, nullable=False, default=0)
+    facts = Column(Integer, nullable=False, default=0)
+    parts = relationship("ReadingPart", cascade="all, delete-orphan")
+
+
+class ReadingPart(Base):
+    __tablename__ = "reading_parts"
+    __table_args__ = (
+        UniqueConstraint("run_id", "ordinal", "begin_at", name="uq_reading_interval"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    run_id = Column(
+        Integer, ForeignKey("reading_runs.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    ordinal = Column(Integer, nullable=False)
+    begin_at = Column(Integer, nullable=False)
+    end_at = Column(Integer, nullable=False)
+    result = Column(Text)
+
+
+from . import collection_models as collection_models  # noqa: E402
+from . import dossier_models as dossier_models  # noqa: E402
+from . import improvement_models as improvement_models  # noqa: E402
+
+
+class StudioVault(Base):
+    __tablename__ = "studio_vaults"
+
+    id = Column(String(64), primary_key=True)
+    revision = Column(Integer, nullable=False)
+    payload = Column(Text, nullable=False)
+
+
+class FirmMember(Base):
+    __tablename__ = "firm_members"
+    name = Column(String(48), primary_key=True)
+    admin = Column(Boolean, nullable=False, default=False)
+    active = Column(Boolean, nullable=False, default=True)
+    password = Column(Text, nullable=False, default="")
+    invite = Column(String(64), nullable=False, default="")
+    expires = Column(DateTime)
+    failures = Column(Integer, nullable=False, default=0)
+    blocked = Column(DateTime)
+    generation = Column(Integer, nullable=False, default=1)
+
+
+class FirmSession(Base):
+    __tablename__ = "firm_sessions"
+    id = Column(String(64), primary_key=True)
+    member = Column(String(48), ForeignKey("firm_members.name"), nullable=False)
+    generation = Column(Integer, nullable=False)
+    expires = Column(DateTime, nullable=False)
+
+
+class FirmRoom(Base):
+    __tablename__ = "firm_rooms"
+    id = Column(String(32), primary_key=True)
+    label = Column(String(80), nullable=False)
+    case_id = Column(Integer)
+
+
+class FirmGrant(Base):
+    __tablename__ = "firm_grants"
+    room = Column(String(32), ForeignKey("firm_rooms.id"), primary_key=True)
+    member = Column(String(48), ForeignKey("firm_members.name"), primary_key=True)
+    role = Column(String(12), nullable=False)
+
+
+class FirmAudit(Base):
+    __tablename__ = "firm_audit"
+    id = Column(Integer, primary_key=True)
+    at = Column(DateTime, nullable=False, default=utc_now)
+    actor = Column(String(48), nullable=False)
+    action = Column(String(40), nullable=False)
+    target = Column(String(96), nullable=False)

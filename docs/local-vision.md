@@ -36,7 +36,7 @@ NEXT_PUBLIC_API_BASE=/api LEXFLOW_BACKEND_PROXY=http://127.0.0.1:8785 pnpm build
 | OpenCV | 4.11.0 | 解码、NMS、YuNet 推理 | Apache-2.0 |
 | Norfair | 2.3.0 | IoU + Kalman 多目标追踪 | BSD-3-Clause |
 
-权重来源、SHA-256、输入规格与许可证副本位于 `backend/models/vision/`。本次使用官方预训练权重，没有进行本地微调或后训练，也未声称训练了自有人脸模型。YOLOX 通用模型不直接提供人脸类别，所以人脸由独立 YuNet 模型检测。
+权重来源、SHA-256、输入规格与许可证副本位于 `backend/models/vision/`。使用官方预训练权重。YOLOX 通用模型不直接提供人脸类别，所以人脸由独立 YuNet 模型检测。
 
 源项目：
 
@@ -46,7 +46,7 @@ NEXT_PUBLIC_API_BASE=/api LEXFLOW_BACKEND_PROXY=http://127.0.0.1:8785 pnpm build
 
 推理输出不能证明人物身份、视频真实性、深伪成分或侵权成立；追踪 ID 是短期空间关联编号。遮挡、镜头切换、转身、极小人脸均可能造成漏检、误检或 ID 改变，预测框用虚线区分。
 
-## 性能验收口径
+## 性能指标与测量方法
 
 200ms 是热身后的逐采样帧目标，不是首次模型加载时间。界面 P95 包含 Canvas 抽帧、JPEG 编码、本机 HTTP、模型推理、跟踪与响应，不含源视频解码等待及屏幕刷新；播放与推理解耦，视频按原始帧率播放。
 
@@ -79,4 +79,4 @@ pnpm exec playwright test --config playwright.vision.config.ts
 
 这条命令跑三个文件：`AI内容检测.spec.ts`、`视频定位.spec.ts`、`内置样例播放.spec.ts`。要先装好 `backend/models/` 里的模型权重和 `frontend/public/` 里的内置视频、录音。命令自己起后端时会打开引擎；用已经在跑的后端，那边要设 `LEXFLOW_LOCAL_VISION=true`，格式转换还要设 `LEXFLOW_FFMPEG`。缺哪样，用到它的测试就跳过，并写明缺什么。
 
-测试涵盖 Chromium、Firefox、WebKit 与手机 Chromium。摄像头自动化使用 Chromium 虚拟设备，并单独验证拒绝授权；没有替用户开启物理摄像头，真实设备仍需现场检查。「速度」那条要求页面刷新间隔 P95 不到 80 毫秒、单帧耗时 P95 不到 200 毫秒，要在空闲的机器上跑。
+测试涵盖 Chromium、Firefox、WebKit 与手机 Chromium。摄像头自动化使用 Chromium 虚拟设备，并单独验证拒绝授权；真实设备需现场检查。「速度」那条要求页面刷新间隔 P95 不到 80 毫秒、单帧耗时 P95 不到 200 毫秒，要在空闲的机器上跑。

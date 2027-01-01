@@ -1,0 +1,143 @@
+.root {
+  max-width: 1200px;
+  margin: auto;
+  padding: clamp(12px, 3vw, 36px);
+  color: #263e3a;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.root h1 {
+  font:
+    600 clamp(24px, 3vw, 34px) "Noto Serif SC",
+    serif;
+  margin: 14px 0 4px;
+}
+.root h2 {
+  font-size: 19px;
+  font-weight: 650;
+  margin: 0 0 12px;
+}
+.root h3 {
+  font-weight: 600;
+  margin: 14px 0 6px;
+}
+.root p,
+.root small {
+  color: #576c68;
+  font-size: 14px;
+  margin: 6px 0 12px;
+}
+.root fieldset,
+.root section,
+.grid > * {
+  min-width: 0;
+}
+.root section {
+  border: 1px solid #d9e2de;
+  border-radius: 14px;
+  padding: clamp(12px, 2vw, 24px);
+  background: #fff;
+}
+.bar,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.row {
+  border-top: 1px solid #e3ebe8;
+  padding-top: 10px;
+  justify-content: space-between;
+}
+.row label {
+  flex: 1;
+  min-width: 120px;
+}
+.row small {
+  display: block;
+  margin: 0 0 0 21px;
+}
+.root label {
+  display: block;
+  margin: 9px 0;
+}
+.root button,
+.root select,
+.root input:not([type="checkbox"]),
+.root textarea {
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #cddbd7;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+}
+.root input[type="checkbox"] {
+  accent-color: #11685b;
+}
+.root textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  margin: 10px 0;
+}
+.root button,
+.root summary {
+  cursor: pointer;
+}
+.root button:hover,
+.root button[aria-pressed="true"],
+.root button.primary {
+  background: #175f53;
+  color: white;
+  border-color: #175f53;
+}
+.root button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.root button.primary {
+  margin-top: 16px;
+}
+.root pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 420px;
+  overflow: auto;
+  background: #f3f7f5;
+  font: 14px/1.8 inherit;
+  padding: 14px;
+  margin: 10px 0;
+  border-radius: 8px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.alert {
+  position: sticky;
+  top: 8px;
+  z-index: 4;
+  padding: 12px;
+  background: #fff0eb;
+  color: #973e29;
+}
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .root fieldset {
+    padding: 0;
+    margin: 0;
+  }
+  .root nav button {
+    flex: 1 1 40%;
+  }
+}

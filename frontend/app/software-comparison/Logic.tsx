@@ -6,6 +6,7 @@ type RangePair = {
   tokens:number; fingerprint:string; kind:string;
 };
 export type Expression = {
+  alignment?: import("./AlignmentReview").Alignment;
   pairs:RangePair[]; total:number; partial:boolean; baseline:boolean; window:number; shared:number;
   filters:{upstream:number; repeated:number; simple:number; retained:number; idiom?:number};
   sides:{masked:number; hex:number; short:number; indexed:number; omitted:number; strings?:number; arithmetic?:number; dispatch?:number}[];

@@ -39,8 +39,11 @@ def repository(tmp_path):
         )
 
     git("init")
+    # Keep the fixture independent of Windows checkout settings and NTFS mode bits.
+    git("config", "core.autocrlf", "input")
     git("remote", "add", "origin", "https://github.com/some-account/app.git")
     git("add", ".")
+    git("update-index", "--chmod=+x", "run.sh")
     git("commit", "-m", "第一次提交")
     (root / "notes.txt").write_text("张三没有提交的草稿\n", encoding="utf-8")
     return root, git

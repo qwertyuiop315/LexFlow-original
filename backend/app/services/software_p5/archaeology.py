@@ -143,7 +143,7 @@ if __name__ == "__main__":
 
 def validate(data, snapshots, profiles):
     if data["version"] != "p5-v1" or local(snapshots) != data["local"] or len(data["history"]) != 2:
-        raise ValueError("P5 本地画像或历史数量不一致")
+        raise ValueError("本地画像或历史数量不一致")
     for profile, side, trace in zip(
         profiles, data["local"]["sides"], data["history"], strict=False
     ):

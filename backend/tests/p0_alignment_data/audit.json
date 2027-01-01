@@ -1,0 +1,62 @@
+{
+  "fountain": {
+    "pairs": 24,
+    "sha256": "89d70813e0ed76b42abf5c2e1b3e7aa54df20e5eac2e7dc5f455383975231b9c",
+    "split": "audit"
+  },
+  "glaze": {
+    "pairs": 24,
+    "sha256": "8fdd00565401c53f5f2b569011b794a5436a47d07bab5daada3430ac27daa26d",
+    "split": "audit"
+  },
+  "hangar": {
+    "pairs": 24,
+    "sha256": "a3dccfeb4db36ff9efc0c2852a080b2aa44dd70336143268c5207884066640f7",
+    "split": "audit"
+  },
+  "quarry": {
+    "pairs": 24,
+    "sha256": "73c3b52e60c378c02739e7a7ad79ff4f713c291366e9dc5d0d8b070d27a0ca65",
+    "split": "audit"
+  },
+  "ribbon": {
+    "pairs": 24,
+    "sha256": "ff3b13e072a6f60e859d8ae3fec987d7272c6e7714fb006810839e3a510cc460",
+    "split": "audit"
+  },
+  "torchlight": {
+    "pairs": 24,
+    "sha256": "d2fc14e19475c7c797bc2c4ffb5a741412996cda6950271f7a82b085ed67b80e",
+    "split": "audit"
+  },
+  "tramline": {
+    "pairs": 24,
+    "sha256": "ea5429e30c492a50bb2dfca0b0b84c4ce1bb749bfad694cf82f79a592c017eb2",
+    "split": "audit"
+  },
+  "trolley": {
+    "pairs": 24,
+    "sha256": "ab4b56352c516fc5daacafd35b1aae937b56d8ed9f11aca5657d7a9300f2f771",
+    "split": "audit"
+  },
+  "tuning": {
+    "pairs": 24,
+    "sha256": "49e3ec05e1e433f0e504ad6b8113ba71249bb7a87c9924dec0d10fe3ad5f6e5a",
+    "split": "audit"
+  },
+  "turnstile": {
+    "pairs": 24,
+    "sha256": "ab483d52a082720eafb768a3b2409f7c55066c14e89809a5186ea80be0ffbe18",
+    "split": "audit"
+  },
+  "vineyard": {
+    "pairs": 24,
+    "sha256": "3cf28086bd6cc58ffffc62a6160120b8cdeff067d9e96d1274e005768c2e12c8",
+    "split": "audit"
+  },
+  "webbing": {
+    "pairs": 24,
+    "sha256": "ebcfd6a542670d5eb21c239315de167da75fdce126aeba6441c4b9d0fe290a68",
+    "split": "audit"
+  }
+}

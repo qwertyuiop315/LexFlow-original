@@ -1,6 +1,5 @@
 """Bounded intraprocedural dependency slices. No execution of input code."""
 
-import importlib
 import json
 import sys
 from bisect import bisect_left
@@ -98,7 +97,6 @@ def slice_graph(body, params, lines):
 
 
 def index(snapshot, fragments=None):
-    from tree_sitter import Language, Parser
 
     rows = []
     info = Counter()
@@ -114,22 +112,16 @@ def index(snapshot, fragments=None):
         lang = ir.LANGUAGES[ext]
         grammar = ir.GRAMMARS[lang]
         try:
-            mod = importlib.import_module("tree_sitter_" + grammar)
-            get = (
-                "language_tsx"
-                if ext == ".tsx"
-                else "language_typescript"
-                if grammar == "typescript"
-                else "language"
-            )
             blob = raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n").encode()
-            tree = Parser(Language(getattr(mod, get)())).parse(blob)
+            tree = ir.parse_source(path, blob)
             if tree.root_node.has_error:
                 raise ValueError
         except (ImportError, TypeError, AttributeError, ValueError):
             info["skipped"] += 1
             continue
         lines = [i for i, c in enumerate(blob) if c == 10]
+        if fragments is not None and fragments.alignment is not None:
+            fragments.alignment.file(path, raw, lang)
         for fn in ir.walk(tree.root_node):
             if fn.type in {
                 "call",
@@ -179,7 +171,7 @@ def index(snapshot, fragments=None):
             info["found"] += 1
             name = fn.child_by_field_name("name") or fn.child_by_field_name("declarator")
             while name and not name.type.endswith("identifier"):
-                name = name.child_by_field_name("declarator") or name.child_by_field_name("name")
+                name = lineage.declarator_child(name)
             if name:
                 defs[lang, name.text[:160]] += 1
             size = body.end_byte - body.start_byte
@@ -248,7 +240,6 @@ def index(snapshot, fragments=None):
 
 
 def enrich(snapshot, selected):
-    from tree_sitter import Language, Parser
 
     todo = defaultdict(dict)
     for row in selected:
@@ -256,19 +247,8 @@ def enrich(snapshot, selected):
     for path, raw in ir.sources(*snapshot):
         if path not in todo:
             continue
-        ext = PurePosixPath(path).suffix.lower()
-        g = ir.GRAMMARS[ir.LANGUAGES[ext]]
-        get = (
-            "language_tsx"
-            if ext == ".tsx"
-            else "language_typescript"
-            if g == "typescript"
-            else "language"
-        )
         blob = raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n").encode()
-        tree = Parser(Language(getattr(importlib.import_module("tree_sitter_" + g), get)())).parse(
-            blob
-        )
+        tree = ir.parse_source(path, blob)
         lines = [i for i, c in enumerate(blob) if c == 10]
         for fn in ir.walk(tree.root_node):
             if fn.type not in ir.FUNCTIONS or fn.start_byte not in todo[path]:
@@ -403,6 +383,7 @@ if __name__ == "__main__":
             analyze(
                 [(n, Path(p).read_bytes()) for n, p in json.load(sys.stdin)],
                 with_ranges=True,
+                range_version="ranges-v4" if "--ranges-v4" in sys.argv else "ranges-v3",
             )
         )
     )

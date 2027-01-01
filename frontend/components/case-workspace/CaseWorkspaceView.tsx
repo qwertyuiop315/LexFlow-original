@@ -11,6 +11,7 @@ import { Pip } from "@/components/ui/Display";
 import { Rail } from "@/components/shell/Rail";
 import { CaseStatusBar, useStageInfo } from "./CaseStatusBar";
 import { WorkspaceAssistant } from "./WorkspaceAssistant";
+import DossierPanel from "./DossierPanel";
 import { CaseHeader } from "./CaseHeader";
 import { CaseOverviewPanel } from "./CaseOverviewPanel";
 import { MaterialsPanel } from "./MaterialsPanel";
@@ -244,11 +245,12 @@ export function CaseWorkspaceView({ caseId, workspace, activeStep, supplementalL
         {detailOpen && <CaseStatusBar workspace={workspace} stage={stage} activeStep={activeStep} onStepChange={(step) => goToStep(step)} />}
         <WorkspaceFeedback loading={Boolean(busy) && busy !== "reload"} error={error} notice={notice} onRetry={() => void reloadWorkspace()} />
 
+        <DossierPanel key={caseId} caseId={caseId} refreshKey={`${historyRefreshKey}:${workspace.facts.map(f => f.updated_at).join(",")}:${workspace.documents.map(d => d.updated_at).join(",")}`} />
         <div className="case-room-body">
           <div className="case-room-step" key={activeStep}>
             {activeStep === "case_input" && <CaseOverviewPanel workspace={workspace} onNext={(step) => goToStep(step)} />}
             {activeStep === "materials" && <MaterialsPanel caseId={caseId} rawFacts={workspace.case.raw_facts} documents={workspace.documents} facts={workspace.facts} busy={busy} onUpload={upload} onDownload={(item) => void download(item)} onDelete={(item) => void remove(item)} onWorkspaceReload={onReload} onContinue={() => window.setTimeout(() => goToStep("fact_review"))} />}
-            {activeStep === "fact_review" && <FactReviewPanel caseId={caseId} workspace={workspace} busy={busy} request={request} onAdvance={() => goToStep(nextStep || "issue_review", false)} />}
+            {activeStep === "fact_review" && <FactReviewPanel key={`${caseId}:${workspace.case.material_version}`} caseId={caseId} workspace={workspace} busy={busy} request={request} onReload={onReload} onAdvance={() => goToStep(nextStep || "issue_review", false)} />}
             {activeStep === "issue_review" && <IssueReviewPanel caseId={caseId} workspace={workspace} busy={busy} request={request} onAdvance={() => goToStep(nextStep || "legal_research", false)} />}
             {activeStep === "legal_research" && workspace.case.workflow_mode === "ai_case" && <LegalResearchReviewPanel caseId={caseId} workspace={workspace} onWorkspaceReload={onReload} onReturnToIssues={() => goToStep("issue_review", false)} onAdvance={() => goToStep(nextStep || "case_retrieval", false)} />}
             {activeStep === "case_retrieval" && workspace.case.workflow_mode === "ai_case" && <CaseRetrievalReviewPanel caseId={caseId} workspace={workspace} autoPrepareAllowed={supplementalLoaded} onWorkspaceReload={onReload} onAdvance={() => goToStep(nextStep || "legal_analysis", false)} />}

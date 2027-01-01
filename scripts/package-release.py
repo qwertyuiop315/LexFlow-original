@@ -15,7 +15,7 @@ DIRECTORIES = ("backend/app", "backend/alembic", "backend/models", "backend/test
                "frontend/scripts", "frontend/e2e", "frontend/tests", "scripts", "deploy", "docs", "contracts")
 ROOT_FILES = {"README.md", "THIRD-PARTY-NOTICE.md", "LICENSE",
               "Dockerfile", ".dockerignore", "compose.yaml", "render.yaml", "vercel.json",
-              "启动本地工作台.cmd", "停止本地工作台.cmd", "打包本地工作台.cmd"}
+              "启动本地工作台.cmd", "停止本地工作台.cmd", "打包本地工作台.cmd", "备份与恢复本机工作台.cmd"}
 PRIVATE_SUFFIXES = {".db", ".sqlite", ".sqlite3", ".pyc", ".log", ".pem", ".key", ".zip", ".tsbuildinfo"}
 PRIVATE_PARTS = {"__pycache__", ".venv", "node_modules", ".next", ".pytest_cache", ".local-vision", ".local-tools", ".external", "uploads", "test-results"}
 

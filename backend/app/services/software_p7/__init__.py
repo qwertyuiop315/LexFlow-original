@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 
-def attach(report, snapshots):
+def attach(report, snapshots, *, alignment=False):
     env = {
         k: os.environ[k] for k in ("PATH", "SystemRoot", "WINDIR", "TEMP", "TMP") if k in os.environ
     }
@@ -25,6 +25,7 @@ def attach(report, snapshots):
                     "-I",
                     "-B",
                     str(Path(__file__).with_name("logic.py")),
+                    *(["--ranges-v4"] if alignment else []),
                 ],
                 input=json.dumps(files).encode(),
                 capture_output=True,
@@ -86,4 +87,22 @@ def cards(d):
                 + "功能目标、算法思想、接口约束和通用写法需单独辨析。候选仅供人工审查。",
             }
         )
+        if aligned := ranges.get("alignment"):
+            if excluded := aligned.get("excluded_windows"):
+                result[-1]["support"] += (
+                    f"另排除与改动重合或跨越不完整语句的连续窗口 {excluded} 个。"
+                )
+            pairs = aligned["pairs"]
+            a, b = aligned["matched_tokens"]
+            gap = "近似定位覆盖不完整。" if aligned["partial"] else ""
+            result.append(
+                {
+                    "id": "S25",
+                    "observation": f"近似对应 {len(pairs)} 段，保留词元 A 侧 {a} 个、B 侧 {b} 个。",
+                    "support": "可按双侧行号检查改写位置。只统计保留区间，不能与连续窗口相加。",
+                    "limit": gap
+                    + baseline
+                    + "仅检查 C 和 Python。对应关系不能确定复制方向、权属或侵权。",
+                }
+            )
     return result

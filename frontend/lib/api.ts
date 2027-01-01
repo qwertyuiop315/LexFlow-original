@@ -946,7 +946,11 @@ export function headerToken(token: string) {
 export function apiAccessHeaders(): Record<string, string> {
   if (typeof window === "undefined") return {};
   const token = window.sessionStorage.getItem(ACCESS_TOKEN_KEY)?.trim();
-  return token ? { "X-LexFlow-Access": headerToken(token) } : {};
+  const headers:Record<string,string> = {};
+  if (token) headers["X-LexFlow-Access"] = headerToken(token);
+  const session = window.sessionStorage.getItem("lexflow.firm.session");
+  if (session) headers["X-Firm-Session"] = session;
+  return headers;
 }
 
 export function setApiAccessToken(token: string) {
@@ -1016,7 +1020,7 @@ export async function api<T>(path: string, options?: RequestInit): Promise<T> {
       });
       if (!response.ok) {
         const responseText = await response.text();
-        if (response.status === 401 && typeof window !== "undefined") {
+        if (response.status === 401 && typeof window !== "undefined" && responseText.includes("WORKSPACE_ACCESS_REQUIRED")) {
           setApiAccessToken("");
           window.dispatchEvent(new CustomEvent("lexflow:access-denied"));
         }

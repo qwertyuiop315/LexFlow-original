@@ -19,6 +19,16 @@ USCC_CHARS = "0123456789ABCDEFGHJKLMNPQRTUWXY"
 USCC_WEIGHTS = (1, 3, 9, 27, 19, 26, 16, 17, 20, 29, 25, 13, 8, 24, 10, 30, 28)
 
 
+# Only exempt an entire monetary clause. Explicit number labels, bare codes,
+# mixed identifiers and ambiguous suffixes still use the original detector.
+_CONTRACT_MONEY_CLAUSE = re.compile(
+    r"合同[ \t]*(?:约定的?)?(?:违约金|金额|总金额|价款|总价款?|价金|定金|保证金|赔偿金)"
+    r"(?:为|是|共计|合计)?[：: \t]*(?:人民币)?[ \t]*"
+    r"(?:[0-9]{1,12}|[0-9]{1,3}(?:,[0-9]{3}){1,3})(?:\.[0-9]{1,6})?[ \t]*[万亿]?元整?"
+    r"(?=[ \t]*(?:[，,。；;！？!?\r\n]|$))"
+)
+
+
 @dataclass(frozen=True)
 class EntityPolicy:
     risk_level: str
@@ -350,6 +360,8 @@ class RedactionService:
         for match in re.finditer(
             r"(?:合同(?:编号|号)?)(?:为|是)?[：:\s]*([A-Za-z0-9\u4e00-\u9fff_-]{3,50})", source_text
         ):
+            if _CONTRACT_MONEY_CLAUSE.match(source_text, match.start()):
+                continue
             value = match.group(1).rstrip("，。；、")
             if re.search(r"\d|[-_/]", value):
                 add(

@@ -1,7 +1,6 @@
 """Isolated optional pass. Input is always parsed as data, never imported."""
 
 import hashlib
-import importlib
 import json
 import re
 import sys
@@ -14,23 +13,12 @@ sys.path.append(str(HERE.parents[3] / ".local-tools" / "software-parsers"))
 from software_lineage import parameters
 from software_p0.flow import record
 from software_p0.library import INDEX, fragments
-from software_worker import GRAMMARS, LANGUAGES, sources, walk
+from software_worker import parse_source, sources, walk
 
 
 def parse(path, content, result):
-    from tree_sitter import Language, Parser
 
-    suffix = Path(path).suffix.lower()
-    grammar = GRAMMARS[LANGUAGES[suffix]]
-    module = importlib.import_module("tree_sitter_" + grammar)
-    get_language = (
-        "language_tsx"
-        if suffix == ".tsx"
-        else "language_typescript"
-        if grammar == "typescript"
-        else "language"
-    )
-    root = Parser(Language(getattr(module, get_language)())).parse(content).root_node
+    root = parse_source(path, content).root_node
     if root.has_error:
         raise ValueError
     lines = [m.start() for m in re.finditer(b"\n", content)]

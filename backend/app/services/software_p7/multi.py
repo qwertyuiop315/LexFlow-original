@@ -11,7 +11,7 @@ from .. import software_github as github
 from ..software_worker import sources
 
 
-def resolve(groups, upload):
+def resolve(groups, upload, *, attribution=False):
     requests = []
     slots = []
     for i, (file, url, more) in enumerate(groups):
@@ -60,7 +60,16 @@ def resolve(groups, upload):
                             )
                         )
                         before = count
-                        for path, blob in sorted(sources(*snap)):
+                        if attribution:
+                            from ..software_attribution import read_snapshot
+
+                            files, skipped = read_snapshot(*snap)
+                            if skipped:
+                                raise ValueError("多仓归因材料读取不完整，请逐仓比较。")
+                            selected = sorted(files.items())
+                        else:
+                            selected = sorted(sources(*snap))
+                        for path, blob in selected:
                             total += len(blob)
                             count += 1
                             name = f"repos/{root}/{path}"

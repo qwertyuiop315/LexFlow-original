@@ -30,6 +30,7 @@ class RedactionInputRequiredError(RuntimeError):
 class RedactedMaterialInput:
     text: str
     references: list[dict[str, object]]
+    documents: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -100,6 +101,7 @@ def confirmed_redacted_material(db: Session, case: models.Case) -> RedactedMater
             )
         raise RedactionInputRequiredError("案件尚无可供外部模型使用的已确认脱敏文本。")
 
+    documents_text: list[str] = []
     parts: list[str] = []
     references: list[dict[str, object]] = []
     blocked: list[str] = []
@@ -152,7 +154,8 @@ def confirmed_redacted_material(db: Session, case: models.Case) -> RedactedMater
                 f"{name}：脱敏副本为空，不能将其视为无敏感信息",
                 code="REDACTION_INPUT_INVALID",
             )
-        parts.append(f"[{name}]\n{record.redacted_text}")
+        documents_text.append(record.redacted_text)
+        parts.append(f"[D{len(documents_text):03d}]\n{record.redacted_text}")
         references.append(
             {
                 "case_id": case.id,
@@ -167,7 +170,9 @@ def confirmed_redacted_material(db: Session, case: models.Case) -> RedactedMater
 
     if blocked:
         raise RedactionInputRequiredError("外部模型调用已阻止：" + "；".join(blocked))
-    return RedactedMaterialInput(text="\n\n".join(parts), references=references)
+    return RedactedMaterialInput(
+        text="\n\n".join(parts), references=references, documents=tuple(documents_text)
+    )
 
 
 def _confirmed_replacements(

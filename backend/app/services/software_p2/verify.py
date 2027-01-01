@@ -136,7 +136,31 @@ def measure(item, data):
     return hashes, fingerprints
 
 
-def verify(report, paths, expected, models):
+def replay_syntax(item, blob):
+    from software_worker import analyze, dialects
+
+    recorded = item.get("compatibility", {})
+    require(recorded.get("engine") == dialects.VERSION, "该报告没有可复算的版本诊断")
+    opts = item["sketch"]
+    config = SimpleNamespace(fingerprint_window=opts["window"], max_file_fingerprints=opts["limit"])
+    engine = (
+        SimpleNamespace(
+            FUNCTION_PATTERNS={},
+            get_analyzer_config=lambda: config,
+            _normalised_token_positions=OS._normalised_token_positions,
+        )
+        if opts["tokenizer"] == "os"
+        else None
+    )
+    enabled = any(f["reason"] != "disabled" for f in recorded["files"])
+    actual = analyze(engine, item["name"], blob, parse_tree=enabled, allow_inventory=True)
+    require(
+        actual["compatibility"] == recorded,
+        "语法版本、解析覆盖或兼容适配记录不一致，请核对解析器版本",
+    )
+
+
+def verify(report, paths, expected, models, syntax=False):
     require(digest(report) == report["sha256"] == expected.lower(), "报告摘要不一致")
     require(len(paths) == len(report["profiles"]) in (2, 3), "请按 A、B、共同上游顺序提供全部原件")
     snapshots = []
@@ -145,6 +169,8 @@ def verify(report, paths, expected, models):
         require(path.stat().st_size <= 8 * 1024 * 1024, "原件过大")
         blob = path.read_bytes()
         facts.append(measure(item, blob))
+        if syntax:
+            replay_syntax(item, blob)
         snapshots.append((item["name"], blob))
     a, b = facts[0][1], facts[1][1]
     base = facts[2][1] if len(facts) == 3 else set()
@@ -164,13 +190,13 @@ def verify(report, paths, expected, models):
     if "version" in report.get("refactoring", {}):
         from correspondence import analyze
 
-        require(analyze(snapshots) == report["refactoring"], "P3 函数对应或覆盖范围不一致")
+        require(analyze(snapshots) == report["refactoring"], "函数对应或覆盖范围不一致")
         refactoring = "通过"
     architecture = "未启用或分析失败"
     if "version" in report.get("architecture", {}):
         from topology import analyze as analyze_graph
 
-        require(analyze_graph(snapshots) == report["architecture"], "P4 组件、依赖或覆盖范围不一致")
+        require(analyze_graph(snapshots) == report["architecture"], "组件、依赖或覆盖范围不一致")
         architecture = "通过"
     archaeology = "未启用或分析失败"
     if "version" in report.get("archaeology", {}):
@@ -192,6 +218,12 @@ def verify(report, paths, expected, models):
             assess(report, analysis) == report["professional"], "逻辑、表达片段或复核规则不一致"
         )
         professional = "通过"
+    attribution = "未启用"
+    if "attribution" in report:
+        from software_attribution import replay
+
+        replay(report, snapshots, digest)
+        attribution = "组件、声明与区间复算通过，已按记录重放调整，未认定调整理由"
     semantic = "未复算"
     original = report.get("semantic", {})
     if models and "version" in original:
@@ -214,7 +246,9 @@ def verify(report, paths, expected, models):
         "report_sha256": expected,
         "originals": len(paths),
         "metrics": metrics,
+        "syntax": "版本诊断及覆盖通过" if syntax else "未复算",
         "semantic": semantic,
+        "attribution": attribution,
         "refactoring": refactoring,
         "architecture": architecture,
         "archaeology": archaeology,
@@ -224,11 +258,13 @@ def verify(report, paths, expected, models):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser()
     parser.add_argument("report", type=Path)
     parser.add_argument("originals", type=Path, nargs="+")
     parser.add_argument("--expected", required=True)
     parser.add_argument("--models", type=Path)
+    parser.add_argument("--syntax", action="store_true")
     args = parser.parse_args()
     try:
         require(args.report.stat().st_size <= 16 * 1024 * 1024, "报告过大")
@@ -237,6 +273,7 @@ if __name__ == "__main__":
             args.originals,
             args.expected,
             args.models,
+            args.syntax,
         )
     except Exception as exc:
         print(json.dumps({"status": "FAIL", "error": str(exc)}, ensure_ascii=False))

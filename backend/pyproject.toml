@@ -37,6 +37,7 @@ dev = [
 # 软件作品比较用的语法解析库。不装时比较功能照样能用，结构比例显示「不适用」。
 # 版本和 requirements-software.txt 一致。
 software = [
+    "pyyaml==6.0.3",
     "tree-sitter==0.26.0",
     "tree-sitter-c==0.24.2",
     "tree-sitter-cpp==0.23.4",
@@ -47,6 +48,9 @@ software = [
     "tree-sitter-typescript==0.23.2",
     "tree-sitter-go==0.25.0",
     "tree-sitter-c-sharp==0.24.0",
+    "tree-sitter-php==0.26.0",
+    "tree-sitter-ruby==0.23.1",
+    "tree-sitter-kotlin==1.2.0",
     "openpyxl==3.1.5",
     "pefile==2024.8.26",
     "pyelftools==0.33",

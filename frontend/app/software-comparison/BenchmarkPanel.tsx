@@ -16,7 +16,7 @@ const pct=(v:number|null)=>v===null?'—':`${(v*100).toFixed(2)}%`;
 const ms=(n:number)=>`${(n/1e6).toFixed(2)} ms`;
 function save(r:Report,csv=false){
   const body=csv?['编号,语言,场景,结果,候选数,耗时纳秒',...r.rows.map(x=>[x.id,x.language,x.family,names[x.outcome],x.hits,x.elapsed_ns].join(','))].join('\n'):JSON.stringify(r,null,2);
-  downloadBlob(new Blob([csv?'\uFEFF':'',body],{type:csv?'text/csv':'application/json'}),`LexFlow-P6-${r.time.slice(0,19).replaceAll(':','-')}.${csv?'csv':'json'}`);
+  downloadBlob(new Blob([csv?'\uFEFF':'',body],{type:csv?'text/csv':'application/json'}),`LexFlow-benchmark-${r.time.slice(0,19).replaceAll(':','-')}.${csv?'csv':'json'}`);
 }
 function compare(old:Report,current:Report){
   if(!Array.isArray(old.rows)||old.schema!==current.schema||old.suite!==current.suite||old.rows.length!==current.rows.length)throw Error();

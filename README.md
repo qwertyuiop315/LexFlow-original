@@ -1,83 +1,57 @@
 # LexFlow
 
-看到可疑的图片、视频、语音或文字，先看清是不是 AI 做的，再弄明白它在你这件事里有什么用，然后一步步办下去。
+LexFlow 把手机端的材料初筛与电脑端的案件复核连在一起。用户可以在 Android 上检查可疑内容，确认后将材料交给工作台。律师可以核对原件、比较软件作品、检索法源，再根据已确认的证据起草文书。
 
-![从收到一张海报，到店家回话的完整经过](docs/images/journey.png)
+![从收到可疑海报到与商家沟通的示例流程](docs/images/journey.png)
 
-（界面由真实代码渲染，人物、店铺和聊天都是虚构的。）
+图中人物、店铺和聊天内容均为虚构。
 
-LexFlow 由一款安卓应用和一个网页工作台组成。普通人在手机上看清楚、弄明白、办下去；复杂的事交给电脑上的工作台做深度复核，由律师写出意见，再回到手机上。
+## 从哪里开始
 
-- **依据分级，不给一个孤零零的百分比。**文件里的国家标准标识、内容凭证的签名、画面上写明的字能当场核对；模型估计只当线索。每张证据卡写三句话：看到了什么，能支持什么，不能判断什么。结论里没有「这是真的」。
-- **鉴别之后接着办。**选一下这件事和你有什么关系，同一个结果在不同处境里意思不同：法律上要说明哪几件事，它填上了哪一块，还缺什么，现在先做哪一步。
-- **先做不会错的事。**像骗局的话，不管是不是 AI，先提醒停手；模型给的分只当线索，单凭它，最多劝人再去核实。
-- **全程在手机上。**鉴别、查法条、写文书都在本机完成，断网能用，不用注册。
-- **没确认，发不出去。**发消息、打电话、共享文件、交给工作台都要凭证，凭证只在用户确认后产生。更新法规库只下载，不带走任何内容。
-- **法条只引官网原文。**29 部法规、138 条，每条带施行日期、抓取日期和网页指纹；库里查不到的条文，不让发出去。
-
-## 仓库里有什么
-
-| 目录 | 内容 |
+| 需要做的事 | 入口与说明 |
 | --- | --- |
-| [`android/`](android/README.md) | 手机端：八个不依赖安卓的核心模块、平台层、界面、测评工具 |
-| `frontend/` | 网页工作台：深度鉴别、证据卡采纳、案件工作区；`/handoff` 接收手机交来的事 |
-| `backend/` | 服务端：工作台的后端、重模型鉴别、移交中转（只存密文）、知识包下发 |
-| `backend/app/data/everyday/` | 知识包：法规、案例、办理渠道和八份剧本，手机端打包时直接取用 |
-| `services/ai-origin/` | 文字和代码来源分析服务；手机端用的中文写作风格权重也在这里 |
-| `contracts/` | 手机和网页共用的对照数据：移交加解密、脱敏 |
-| `evaluation/` | 测评：鉴别、标识与凭证、骗局话术、文字识别、法条检索 |
-| `docs/` | 工作台说明、部署 |
+| 在手机上初筛图片、视频、语音和文字，查看风险提示并移交材料 | [Android 应用](android/README.md) · [手机与工作台交接](docs/workbench.md#接手一件事) |
+| 识别扫描件、复核媒体检测依据，保留原件和证据卡 | [本地模型](docs/local-vision.md) · [证据与复核](docs/evidence-and-software.md) · [内容来源分析](services/ai-origin/README.md) |
+| 比较 GitHub 快照、压缩包和源码，追踪片段在不同版本的变化 | [软件分析与复验](docs/software-analysis.md) |
+| 管理私人资料和团队权限，勾选历史材料，检索长卷，使用提示词与 Word 模板出稿 | [律师工作空间](docs/lawyer-guide.md) · [案件流程](docs/workbench.md) |
+| 管理跨案件授权、数据脱敏和撤回，运行独立评测或离线偏好训练 | [学习与法律任务评测](docs/learning-evaluation.md) |
 
-[网页工作台](docs/workbench.md)是团队原有的；手机端、知识包、跨设备移交和测评工具是这次新写的。
+## 启动工作台
 
-## 跑起来
+**已有数据的用户**请先停机并[备份数据库和附件](docs/workspace-backup.md)，保留原密钥，在副本上按[升级说明](docs/deployment.md#数据库升级和回滚)验证迁移后再切换。当前数据库版本为 `0030_case_ids`。
 
-**手机端。**需要 JDK 21 和 Android SDK 36，步骤见 [android/README.md](android/README.md)。支持安卓 8.0 及以上，不需要服务器。
+**Windows 本机使用**请按 [Windows 安装说明](docs/local-windows.md) 准备环境和模型资源，再双击根目录的 `启动本地工作台.cmd`。退出时使用 `停止本地工作台.cmd`。源码包不含完整的模型权重和演示媒体。
 
-**服务端。**工作台、移交、更新知识包和云端润色才用得到：
+**开发环境**需要 Python 3.12、uv、Node.js 和 pnpm。新建本地开发库时，在仓库根目录打开两个终端，分别启动后端和前端。请先确认 `DATABASE_URL` 没有指向正式数据库。
 
-```bash
+```sh
 cd backend
-uv sync --frozen --python 3.12
-uv run alembic -c alembic.ini upgrade head
-uv run uvicorn app.main:app --port 8000
+uv sync --frozen --python 3.12 --group software
+uv run --frozen --group software alembic upgrade head
+uv run --frozen --group software uvicorn app.main:app --port 8000
 ```
 
-**网页。**另开一个终端，然后打开 <http://localhost:3000>：
-
-```bash
+```sh
 cd frontend
-corepack enable
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-模型密钥、存储、数据库升级等配置见[工作台说明](docs/workbench.md)。
+访问 [工作台](http://localhost:3000) 或 [后端接口文档](http://localhost:8000/docs)。律师工作空间在 `/counsel/studio`。模型服务、示例数据和外部检索见[工作台配置](docs/workbench.md#配置)。部署到服务器前请阅读[部署与访问控制](docs/deployment.md)。
 
-## 检查和测试
+## 开发与验证
 
-每次推送后自动跑一遍，见 [.github/workflows/ci.yml](.github/workflows/ci.yml)。在自己电脑上跑：
+| 目录 | 验证命令 |
+| --- | --- |
+| `backend/` | `uv run --frozen --group software pytest -q -n auto` |
+| `frontend/` | `pnpm lint && pnpm test && pnpm build` |
+| `android/` | `./gradlew :app:lintRelease test -x testReleaseUnitTest` |
 
-| 查什么 | 在哪个目录 | 命令 |
-| --- | --- | --- |
-| 后端 | `backend/` | `uv run ruff check . && uv run pytest -q -n auto` |
-| 法规库和剧本 | `backend/` | `uv run python scripts/everyday/validate.py` |
-| 网页 | `frontend/` | `pnpm lint && pnpm test && pnpm build` |
-| 手机端 | `android/` | `./gradlew :app:lintRelease test -x testReleaseUnitTest` |
-| 手机或模拟器上走完整流程 | `android/` | `bash scripts/phone_check.sh build/phone` |
-| 手机和工作台对着走一遍 | `android/` | `bash scripts/desk_check.sh` |
+[持续集成](.github/workflows/ci.yml) · [媒体初筛评测](evaluation/inspect/README.md) · [风险提示评测](evaluation/ploys/README.md) · [截图与隐私评测](evaluation/screens/README.md) · [法规资料验证](evaluation/laws/README.md)
 
-要交匿名评审的源代码，用下面这条打包。它只装已经提交的文件，去掉提交历史和指向仓库账号的链接；包里还能认出作者就停下：
+## 数据与使用边界
 
-```bash
-python scripts/pack-anonymous-source.py LexFlow-源代码.zip --forbid 队员姓名 --forbid 学校名
-```
-
-## 现状和边界
-
-- 鉴别结论是线索和依据，**不是司法鉴定**。对新的生成工具，模型会漏；没看出痕迹不等于是真的。测过什么、效果怎样，见 [`evaluation/inspect`](evaluation/inspect)。
-- 剧本和文书**还没有请法律专业人士审定**。应用给的是办事参考，不是法律意见；事情复杂或金额大，请打 12348 或找律师。
-- 看画面的模型用的是开源权重，没有训练或微调；中文写作风格模型是团队用公开数据训练的逻辑回归。
-- 服务端没有用户账号，靠一个部署级口令保护，适合自己或小范围使用。
-
-第三方模型、字体、程序库和素材的来源与许可见 [THIRD-PARTY-NOTICE.md](THIRD-PARTY-NOTICE.md)。
+- 检测分数和代码匹配只提供复核线索。请回到原件核对上下文、共同来源和授权范围。法律分析与文书需由专业人员复核。
+- 勾选工作空间材料仅决定本次取材范围。跨案复用和离线训练分别需要授权与审核。启用外部模型前，请确认允许发送的内容与服务范围。
+- 请将案件库、附件、备份、密钥、训练批次和评测输出保存在版本控制之外。仓库保留运行所需的资料、测试输入、来源清单和许可说明。
+- 第三方模型、字体、程序库和素材各有使用条件，详见[第三方声明](THIRD-PARTY-NOTICE.md)。

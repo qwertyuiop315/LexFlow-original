@@ -1,0 +1,2333 @@
+[
+  {
+    "id": "QIP01-1",
+    "domain": "软件著作权",
+    "origin": "p11_reuse",
+    "group": "IP01",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-1636.html",
+    "docket": "（2020）最高法知民终209号",
+    "evidence": {
+      "E1": "争议软件内置于电泳仪，权利人起诉要求停止侵害并赔偿。",
+      "E2": "被诉企业的法定代表人曾在权利人的开发或技术部门任职。",
+      "E3": "两台仪器的调节方式和界面显示瑕疵相同。",
+      "E4": "法院责令提交源代码，被诉方解释无法联系代码提供人。"
+    },
+    "question": "电泳仪中争议软件安装在哪类设备里？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "电泳仪[E1]",
+    "aliases": [
+      "电泳仪",
+      "电泳仪内"
+    ]
+  },
+  {
+    "id": "QIP01-2",
+    "domain": "软件著作权",
+    "origin": "p11_reuse",
+    "group": "IP01",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-1636.html",
+    "docket": "（2020）最高法知民终209号",
+    "evidence": {
+      "E1": "争议软件内置于电泳仪，权利人起诉要求停止侵害并赔偿。",
+      "E2": "被诉企业的法定代表人曾在权利人的开发或技术部门任职。",
+      "E3": "两台仪器的调节方式和界面显示瑕疵相同。",
+      "E4": "法院责令提交源代码，被诉方解释无法联系代码提供人。"
+    },
+    "question": "被诉企业法定代表人离开权利人单位的日期是哪天？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QIP02-1",
+    "domain": "软件著作权",
+    "origin": "p11_reuse",
+    "group": "IP02",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-3655.html",
+    "docket": "（2021）最高法知民终2063号",
+    "evidence": {
+      "E1": "登记权利人在 GitHub 公开源码，项目采用 GPL3.0。",
+      "E2": "项目有34名显名贡献者，管理人决定哪些改动并入主分支。",
+      "E3": "被诉方对管理人的起诉资格提出异议。",
+      "E4": "两家公司使用实质相似的软件，未履行开源义务。",
+      "E5": "原告主张经济损失2000万元，另主张合理开支50万元。"
+    },
+    "question": "该项目共有多少名显名贡献者？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "34名[E2]",
+    "aliases": [
+      "34名",
+      "34人",
+      "34名显名贡献者"
+    ]
+  },
+  {
+    "id": "QIP02-2",
+    "domain": "软件著作权",
+    "origin": "p11_reuse",
+    "group": "IP02",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-3655.html",
+    "docket": "（2021）最高法知民终2063号",
+    "evidence": {
+      "E1": "登记权利人在 GitHub 公开源码，项目采用 GPL3.0。",
+      "E2": "项目有34名显名贡献者，管理人决定哪些改动并入主分支。",
+      "E3": "被诉方对管理人的起诉资格提出异议。",
+      "E4": "两家公司使用实质相似的软件，未履行开源义务。",
+      "E5": "原告主张经济损失2000万元，另主张合理开支50万元。"
+    },
+    "question": "原告要求的合理开支是多少万元？",
+    "basis": [
+      "E5"
+    ],
+    "reference": "50万元[E5]",
+    "aliases": [
+      "50万元"
+    ]
+  },
+  {
+    "id": "QIP03-1",
+    "domain": "软件著作权",
+    "origin": "p11_reuse",
+    "group": "IP03",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-3773.html",
+    "docket": "（2021）最高法知民终51号",
+    "evidence": {
+      "E1": "权利人开发网关软件，并在2013年办理著作权登记。",
+      "E2": "两名上诉人提出 GPLv2 抗辩，认为权利人负有开源义务。",
+      "E3": "底层系统的权利人没有参与本案诉讼。",
+      "E4": "一审判令共同赔偿经济损失和合理费用合计50万元。"
+    },
+    "question": "网关软件办理著作权登记是哪一年？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "2013年[E1]",
+    "aliases": [
+      "2013年"
+    ]
+  },
+  {
+    "id": "QIP03-2",
+    "domain": "软件著作权",
+    "origin": "p11_reuse",
+    "group": "IP03",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-3773.html",
+    "docket": "（2021）最高法知民终51号",
+    "evidence": {
+      "E1": "权利人开发网关软件，并在2013年办理著作权登记。",
+      "E2": "两名上诉人提出 GPLv2 抗辩，认为权利人负有开源义务。",
+      "E3": "底层系统的权利人没有参与本案诉讼。",
+      "E4": "一审判令共同赔偿经济损失和合理费用合计50万元。"
+    },
+    "question": "两名上诉人实际支付给权利人的经济损失是多少元？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QIP04-1",
+    "domain": "软件著作权",
+    "origin": "p11_reuse",
+    "group": "IP04",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-3650.html",
+    "docket": "（2023）最高法知民终1148号",
+    "evidence": {
+      "E1": "双方确认被诉游戏已经下架，平台称删除后无法提交源代码。",
+      "E2": "游戏的人物形象、故事情节和操作界面表现高度一致。",
+      "E3": "被诉游戏标题自称破解版，作者和简介与原版相同。",
+      "E4": "操作界面还出现权利人的商标标识。"
+    },
+    "question": "被诉游戏标题自称是什么版本？",
+    "basis": [
+      "E3"
+    ],
+    "reference": "破解版[E3]",
+    "aliases": [
+      "破解版",
+      "破解版本"
+    ]
+  },
+  {
+    "id": "QIP04-2",
+    "domain": "软件著作权",
+    "origin": "p11_reuse",
+    "group": "IP04",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-3650.html",
+    "docket": "（2023）最高法知民终1148号",
+    "evidence": {
+      "E1": "双方确认被诉游戏已经下架，平台称删除后无法提交源代码。",
+      "E2": "游戏的人物形象、故事情节和操作界面表现高度一致。",
+      "E3": "被诉游戏标题自称破解版，作者和简介与原版相同。",
+      "E4": "操作界面还出现权利人的商标标识。"
+    },
+    "question": "游戏下架前的累计下载次数是多少次？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QCT01-1",
+    "domain": "开发合同",
+    "origin": "p11_reuse",
+    "group": "CT01",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-857.html",
+    "docket": "（2019）最高法知民终433号",
+    "evidence": {
+      "E1": "双方分别负责前端开发和后端开发。",
+      "E2": "项目缺乏功能说明书和开发计划的指引。",
+      "E3": "委托方更换前端人员并新增需求，沟通记录反映了返工原因。",
+      "E4": "开发中曾出现前后端对接混乱，软件进度延误。"
+    },
+    "question": "更换前端人员的是哪一方？",
+    "basis": [
+      "E3"
+    ],
+    "reference": "委托方[E3]",
+    "aliases": [
+      "委托方",
+      "委托人"
+    ]
+  },
+  {
+    "id": "QCT01-2",
+    "domain": "开发合同",
+    "origin": "p11_reuse",
+    "group": "CT01",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-857.html",
+    "docket": "（2019）最高法知民终433号",
+    "evidence": {
+      "E1": "双方分别负责前端开发和后端开发。",
+      "E2": "项目缺乏功能说明书和开发计划的指引。",
+      "E3": "委托方更换前端人员并新增需求，沟通记录反映了返工原因。",
+      "E4": "开发中曾出现前后端对接混乱，软件进度延误。"
+    },
+    "question": "开发进度共延误多少个工作日？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QCT02-1",
+    "domain": "开发合同",
+    "origin": "p11_reuse",
+    "group": "CT02",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-1723.html",
+    "docket": "（2020）最高法知民终1545号",
+    "evidence": {
+      "E1": "软件项目总价27.5万元，分六期支付。",
+      "E2": "首期款55000元在签约后三日内支付。",
+      "E3": "第二笔55000元以界面设计验收合格为条件。",
+      "E4": "尾款13750元约定在一年质保期届满后支付。"
+    },
+    "question": "质保期届满后应支付的尾款是多少元？",
+    "basis": [
+      "E4"
+    ],
+    "reference": "13750元[E4]",
+    "aliases": [
+      "13750元"
+    ]
+  },
+  {
+    "id": "QCT02-2",
+    "domain": "开发合同",
+    "origin": "p11_reuse",
+    "group": "CT02",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-1723.html",
+    "docket": "（2020）最高法知民终1545号",
+    "evidence": {
+      "E1": "软件项目总价27.5万元，分六期支付。",
+      "E2": "首期款55000元在签约后三日内支付。",
+      "E3": "第二笔55000元以界面设计验收合格为条件。",
+      "E4": "尾款13750元约定在一年质保期届满后支付。"
+    },
+    "question": "第二笔款项以什么条件为前提？",
+    "basis": [
+      "E3"
+    ],
+    "reference": "界面设计验收合格[E3]",
+    "aliases": [
+      "界面设计验收合格",
+      "界面设计验收通过"
+    ]
+  },
+  {
+    "id": "QCT03-1",
+    "domain": "开发合同",
+    "origin": "p11_reuse",
+    "group": "CT03",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-4885.html",
+    "docket": "（2021）最高法知民终677号",
+    "evidence": {
+      "E1": "合同第七条约定网络平台程序和文件源码的版权归委托方。",
+      "E2": "公证取得的程序片段与第三方商城代码部分相同，开发方未合理解释。",
+      "E3": "交付软件还保留了第三方商城图片和无关的医院内容。",
+      "E4": "委托方请求解除合同，开发方反诉要求支付欠款。"
+    },
+    "question": "按合同约定，文件源码版权属于哪一方？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "委托方[E1]",
+    "aliases": [
+      "委托方",
+      "委托人"
+    ]
+  },
+  {
+    "id": "QCT03-2",
+    "domain": "开发合同",
+    "origin": "p11_reuse",
+    "group": "CT03",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-4885.html",
+    "docket": "（2021）最高法知民终677号",
+    "evidence": {
+      "E1": "合同第七条约定网络平台程序和文件源码的版权归委托方。",
+      "E2": "公证取得的程序片段与第三方商城代码部分相同，开发方未合理解释。",
+      "E3": "交付软件还保留了第三方商城图片和无关的医院内容。",
+      "E4": "委托方请求解除合同，开发方反诉要求支付欠款。"
+    },
+    "question": "开发方提出反诉要求支付什么？",
+    "basis": [
+      "E4"
+    ],
+    "reference": "欠款[E4]",
+    "aliases": [
+      "欠款",
+      "支付欠款"
+    ]
+  },
+  {
+    "id": "QCT04-1",
+    "domain": "开发合同",
+    "origin": "p11_reuse",
+    "group": "CT04",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-1822.html",
+    "docket": "（2020）闽02民初1048号",
+    "evidence": {
+      "E1": "2019年8月16日邮件称项目已上线，但部署目的在于测试。",
+      "E2": "委托方迟延开展测试验收，且停用了开发方的账户权限。",
+      "E3": "合同涉及项目系统著作权归属，开发方在起诉前未打算交付源代码。",
+      "E4": "双方在履行中还达成了新增开发需求。"
+    },
+    "question": "邮件所说的项目上线是为了什么？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "测试[E1]",
+    "aliases": [
+      "测试",
+      "进行测试",
+      "用于测试"
+    ]
+  },
+  {
+    "id": "QCT04-2",
+    "domain": "开发合同",
+    "origin": "p11_reuse",
+    "group": "CT04",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-1822.html",
+    "docket": "（2020）闽02民初1048号",
+    "evidence": {
+      "E1": "2019年8月16日邮件称项目已上线，但部署目的在于测试。",
+      "E2": "委托方迟延开展测试验收，且停用了开发方的账户权限。",
+      "E3": "合同涉及项目系统著作权归属，开发方在起诉前未打算交付源代码。",
+      "E4": "双方在履行中还达成了新增开发需求。"
+    },
+    "question": "委托方何日完成了最终验收？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QIP05-1",
+    "domain": "软件著作权",
+    "origin": "p11_reuse",
+    "group": "IP05",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-1668.html",
+    "docket": "（2021）最高法知民终1547号",
+    "evidence": {
+      "E1": "建站系统开发完成日期为2019年7月26日。",
+      "E2": "协议准许免费商业使用，条件是保留版权标识和网站链接。",
+      "E3": "收费套餐标价6999元，包含去除标识和维护服务。",
+      "E4": "免费用户去除了版权标识和网站链接。",
+      "E5": "一审判赔经济损失与合理开支合计11000元。"
+    },
+    "question": "建站系统的收费套餐标价是多少元？",
+    "basis": [
+      "E3"
+    ],
+    "reference": "6999元[E3]",
+    "aliases": [
+      "6999元"
+    ]
+  },
+  {
+    "id": "QIP05-2",
+    "domain": "软件著作权",
+    "origin": "p11_reuse",
+    "group": "IP05",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-1668.html",
+    "docket": "（2021）最高法知民终1547号",
+    "evidence": {
+      "E1": "建站系统开发完成日期为2019年7月26日。",
+      "E2": "协议准许免费商业使用，条件是保留版权标识和网站链接。",
+      "E3": "收费套餐标价6999元，包含去除标识和维护服务。",
+      "E4": "免费用户去除了版权标识和网站链接。",
+      "E5": "一审判赔经济损失与合理开支合计11000元。"
+    },
+    "question": "建站系统一审判赔经济损失和合理开支合计多少元？",
+    "basis": [
+      "E5"
+    ],
+    "reference": "11000元[E5]",
+    "aliases": [
+      "11000元"
+    ]
+  },
+  {
+    "id": "QIP06-1",
+    "domain": "软件著作权",
+    "origin": "p11_reuse",
+    "group": "IP06",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-2019.html",
+    "docket": "（2020）最高法知民终1567号",
+    "evidence": {
+      "E1": "免费许可允许无限量复制、分发和传播。",
+      "E2": "官网与平台下载的软件运行界面及操作相同。",
+      "E3": "平台移除原有捆绑选项并换成自营软件，夺走原经营者的流量机会。",
+      "E4": "一审判赔经济损失40万元。",
+      "E5": "二审判赔经济损失20万元，另有合理支出10万元。"
+    },
+    "question": "二审判赔的经济损失数额是多少万元？",
+    "basis": [
+      "E5"
+    ],
+    "reference": "20万元[E5]",
+    "aliases": [
+      "20万元"
+    ]
+  },
+  {
+    "id": "QIP06-2",
+    "domain": "软件著作权",
+    "origin": "p11_reuse",
+    "group": "IP06",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-2019.html",
+    "docket": "（2020）最高法知民终1567号",
+    "evidence": {
+      "E1": "免费许可允许无限量复制、分发和传播。",
+      "E2": "官网与平台下载的软件运行界面及操作相同。",
+      "E3": "平台移除原有捆绑选项并换成自营软件，夺走原经营者的流量机会。",
+      "E4": "一审判赔经济损失40万元。",
+      "E5": "二审判赔经济损失20万元，另有合理支出10万元。"
+    },
+    "question": "二审支持的合理支出是多少万元？",
+    "basis": [
+      "E5"
+    ],
+    "reference": "10万元[E5]",
+    "aliases": [
+      "10万元"
+    ]
+  },
+  {
+    "id": "QIP07-1",
+    "domain": "软件著作权",
+    "origin": "p11_reuse",
+    "group": "IP07",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-2657.html",
+    "docket": "（2022）最高法知民终1605号",
+    "evidence": {
+      "E1": "软件登记证记载开发完成于2018年10月15日。",
+      "E2": "软件著作权登记时间为2018年12月11日。",
+      "E3": "鉴定发现9个相同或实质相似文件，相关代码占比约1.085%。",
+      "E4": "原单位离职人员加入被诉公司，存在接触软件的可能。",
+      "E5": "代码文件能独立实现功能，开源来源及缺乏独创性的抗辩没有证据支持。"
+    },
+    "question": "软件登记证上写的开发完成日是哪天？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "2018年10月15日[E1]",
+    "aliases": [
+      "2018年10月15日"
+    ]
+  },
+  {
+    "id": "QIP07-2",
+    "domain": "软件著作权",
+    "origin": "p11_reuse",
+    "group": "IP07",
+    "source": "https://ipc.court.gov.cn/zh-cn/news/view-2657.html",
+    "docket": "（2022）最高法知民终1605号",
+    "evidence": {
+      "E1": "软件登记证记载开发完成于2018年10月15日。",
+      "E2": "软件著作权登记时间为2018年12月11日。",
+      "E3": "鉴定发现9个相同或实质相似文件，相关代码占比约1.085%。",
+      "E4": "原单位离职人员加入被诉公司，存在接触软件的可能。",
+      "E5": "代码文件能独立实现功能，开源来源及缺乏独创性的抗辩没有证据支持。"
+    },
+    "question": "鉴定中相同或实质相似的文件占比按文件数量计算为多少？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QCT05-1",
+    "domain": "开发合同",
+    "origin": "p11_reuse",
+    "group": "CT05",
+    "source": "https://ipc.court.gov.cn/upload/file/2025/12/16/14/32/20251216143236_91368.pdf",
+    "docket": "（2020）最高法知民终1319号",
+    "evidence": {
+      "E1": "双方于2011年11月9日签订文档格式转换技术合作合同。",
+      "E2": "争议使用期间包括2013年5月1日以前，当时尚无产品发布授权。",
+      "E3": "双方2014年4月28日以邮件明确临时许可，起算日为2013年5月1日。",
+      "E4": "2016年6月2日发出律师函撤销临时许可。",
+      "E5": "一审判赔30万元，二审改为150万元。"
+    },
+    "question": "临时许可从哪一天起算？",
+    "basis": [
+      "E3"
+    ],
+    "reference": "2013年5月1日[E3]",
+    "aliases": [
+      "2013年5月1日"
+    ]
+  },
+  {
+    "id": "QCT05-2",
+    "domain": "开发合同",
+    "origin": "p11_reuse",
+    "group": "CT05",
+    "source": "https://ipc.court.gov.cn/upload/file/2025/12/16/14/32/20251216143236_91368.pdf",
+    "docket": "（2020）最高法知民终1319号",
+    "evidence": {
+      "E1": "双方于2011年11月9日签订文档格式转换技术合作合同。",
+      "E2": "争议使用期间包括2013年5月1日以前，当时尚无产品发布授权。",
+      "E3": "双方2014年4月28日以邮件明确临时许可，起算日为2013年5月1日。",
+      "E4": "2016年6月2日发出律师函撤销临时许可。",
+      "E5": "一审判赔30万元，二审改为150万元。"
+    },
+    "question": "撤销临时许可的律师函何日发出？",
+    "basis": [
+      "E4"
+    ],
+    "reference": "2016年6月2日[E4]",
+    "aliases": [
+      "2016年6月2日"
+    ]
+  },
+  {
+    "id": "QCT06-1",
+    "domain": "开发合同",
+    "origin": "p11_reuse",
+    "group": "CT06",
+    "source": "https://ipc.court.gov.cn/upload/file/2026/01/05/14/37/20260105143714_92239.pdf",
+    "docket": "（2022）最高法知民终1408号",
+    "evidence": {
+      "E1": "书面软件开发合同载明跨境商城建设与维护。",
+      "E2": "双方真实目的为掩盖涉嫌犯罪的通谋行为，磋商没有涉及商城软件框架。",
+      "E3": "出资方转款20万元至个人账户。",
+      "E4": "出资方于2021年1月17日发出解除合同通知书。",
+      "E5": "开发方反诉请求支付余款30万元及违约金。"
+    },
+    "question": "出资方向个人账户实际转款多少万元？",
+    "basis": [
+      "E3"
+    ],
+    "reference": "20万元[E3]",
+    "aliases": [
+      "20万元"
+    ]
+  },
+  {
+    "id": "QCT06-2",
+    "domain": "开发合同",
+    "origin": "p11_reuse",
+    "group": "CT06",
+    "source": "https://ipc.court.gov.cn/upload/file/2026/01/05/14/37/20260105143714_92239.pdf",
+    "docket": "（2022）最高法知民终1408号",
+    "evidence": {
+      "E1": "书面软件开发合同载明跨境商城建设与维护。",
+      "E2": "双方真实目的为掩盖涉嫌犯罪的通谋行为，磋商没有涉及商城软件框架。",
+      "E3": "出资方转款20万元至个人账户。",
+      "E4": "出资方于2021年1月17日发出解除合同通知书。",
+      "E5": "开发方反诉请求支付余款30万元及违约金。"
+    },
+    "question": "反诉请求的余款数额是多少万元？",
+    "basis": [
+      "E5"
+    ],
+    "reference": "30万元[E5]",
+    "aliases": [
+      "30万元"
+    ]
+  },
+  {
+    "id": "QCT07-1",
+    "domain": "开发合同",
+    "origin": "p11_reuse",
+    "group": "CT07",
+    "source": "https://ipc.court.gov.cn/upload/file/2026/04/14/17/00/20260414170043_30995.pdf",
+    "docket": "（2022）最高法知民辖终75号",
+    "evidence": {
+      "E1": "2017年12月1日开发合同约定由甲方所在地法院管辖。",
+      "E2": "2020年5月26日备忘录约定由原告所在地法院管辖。",
+      "E3": "备忘录延续同一开发项目，两份文件所涉法律关系不可分割。",
+      "E4": "原告住所地位于深圳，诉讼标的额超过500万元。",
+      "E5": "甲方主张适用开发合同，提出管辖权异议。"
+    },
+    "question": "备忘录约定由哪里的法院管辖？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "原告所在地法院[E2]",
+    "aliases": [
+      "原告所在地法院",
+      "原告所在地",
+      "原告住所地法院"
+    ]
+  },
+  {
+    "id": "QCT07-2",
+    "domain": "开发合同",
+    "origin": "p11_reuse",
+    "group": "CT07",
+    "source": "https://ipc.court.gov.cn/upload/file/2026/04/14/17/00/20260414170043_30995.pdf",
+    "docket": "（2022）最高法知民辖终75号",
+    "evidence": {
+      "E1": "2017年12月1日开发合同约定由甲方所在地法院管辖。",
+      "E2": "2020年5月26日备忘录约定由原告所在地法院管辖。",
+      "E3": "备忘录延续同一开发项目，两份文件所涉法律关系不可分割。",
+      "E4": "原告住所地位于深圳，诉讼标的额超过500万元。",
+      "E5": "甲方主张适用开发合同，提出管辖权异议。"
+    },
+    "question": "原告的住所地在哪座城市？",
+    "basis": [
+      "E4"
+    ],
+    "reference": "深圳[E4]",
+    "aliases": [
+      "深圳",
+      "深圳市"
+    ]
+  },
+  {
+    "id": "QZH273-1",
+    "domain": "知识产权",
+    "origin": "p12_reuse",
+    "group": "ZH273",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/490461.html",
+    "docket": "（2023）最高法知民终1590号",
+    "evidence": {
+      "E1": "二审要求被诉方在判决送达后45日内向指定法院交付公告、通知及承诺书等材料。",
+      "E2": "二审判令被诉方在判决送达后30日内连带赔偿权利人经济损失与合理开支。"
+    },
+    "question": "被诉方应在汽车底盘案判决送达后多少日内交付承诺书等材料？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "45日[E1]",
+    "aliases": [
+      "45日",
+      "45日内",
+      "45天",
+      "45天内"
+    ]
+  },
+  {
+    "id": "QZH274-1",
+    "domain": "知识产权",
+    "origin": "p12_reuse",
+    "group": "ZH274",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/490471.html",
+    "docket": "（2020）最高法知民终1658号",
+    "evidence": {
+      "E1": "被诉方在网站和网店展示涉案泵，法院据此认定许诺销售侵权。",
+      "E2": "权利人未举证证明被诉方实施了制造或销售。赔偿数额含合理开支共3万元。"
+    },
+    "question": "涉案泵的赔偿数额含合理开支共多少万元？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "3万元[E2]",
+    "aliases": [
+      "3万元"
+    ]
+  },
+  {
+    "id": "QZH275-1",
+    "domain": "知识产权",
+    "origin": "p12_reuse",
+    "group": "ZH275",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/490481.html",
+    "docket": "（2021）最高法知民终816号",
+    "evidence": {
+      "E1": "一审判令农业公司在判决生效后15日内赔偿经济损失及维权合理开支合计300万元。",
+      "E2": "农业公司提起上诉，二审未支持上诉，保留一审判决。"
+    },
+    "question": "农业公司被要求在判决生效后多少日内支付赔偿款？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "15日[E1]",
+    "aliases": [
+      "15日",
+      "15天",
+      "15日内",
+      "15天内"
+    ]
+  },
+  {
+    "id": "QZH276-1",
+    "domain": "知识产权",
+    "origin": "p12_reuse",
+    "group": "ZH276",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/490491.html",
+    "docket": "（2022）最高法行申72号",
+    "evidence": {
+      "E1": "知识产权行政机关认定案涉权利要求不具备创造性，宣告该专利全部无效。",
+      "E2": "公司在一审和二审均败诉。之后，最高人民法院裁定驳回该公司的再审申请。"
+    },
+    "question": "行政机关宣告专利全部无效的依据是缺乏哪种特性？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "创造性[E1]",
+    "aliases": [
+      "创造性",
+      "缺乏创造性",
+      "不具备创造性"
+    ]
+  },
+  {
+    "id": "QZH277-1",
+    "domain": "知识产权",
+    "origin": "p12_reuse",
+    "group": "ZH277",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/490501.html",
+    "docket": "（2021）最高法民申3831号",
+    "evidence": {
+      "E1": "一审要求被告自判决生效起15日内赔偿400万元，二审维持。",
+      "E2": "最高人民法院于2021年12月17日驳回被告的再审申请。"
+    },
+    "question": "最高人民法院驳回再审申请的日期是哪天？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "2021年12月17日[E2]",
+    "aliases": [
+      "2021年12月17日"
+    ]
+  },
+  {
+    "id": "QZH278-1",
+    "domain": "知识产权",
+    "origin": "p12_reuse",
+    "group": "ZH278",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/490511.html",
+    "docket": "（2022）最高法知民终1861号",
+    "evidence": {
+      "E1": "科技公司在诉状中要求对方赔礼道歉，并赔偿经济损失和合理开支共50万元。",
+      "E2": "一审判决仪器公司赔偿经济损失及维权合理开支合计6万元，其余请求未获支持。"
+    },
+    "question": "科技公司起诉时要求赔偿经济损失和合理开支共多少万元？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "50万元[E1]",
+    "aliases": [
+      "50万元"
+    ]
+  },
+  {
+    "id": "QZH279-1",
+    "domain": "知识产权",
+    "origin": "p12_reuse",
+    "group": "ZH279",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/490521.html",
+    "docket": "（2020）最高法知民终155号",
+    "evidence": {
+      "E1": "二审将经济损失改为2612827元，另支持合理开支10万元。",
+      "E2": "一审认定模具公司应赔偿经济损失50万元及合理费用10万元。"
+    },
+    "question": "模具公司一审被认定应承担的经济损失是多少万元？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "50万元[E2]",
+    "aliases": [
+      "50万元"
+    ]
+  },
+  {
+    "id": "QZH280-1",
+    "domain": "知识产权",
+    "origin": "p12_reuse",
+    "group": "ZH280",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/521241.html",
+    "docket": "（2021）川知民终2152号",
+    "evidence": {
+      "E1": "一审要求火锅店停止在店招上使用涉案字样，并赔偿共3万元。",
+      "E2": "四川省高级人民法院二审撤销一审判决，驳回原告的全部诉讼请求。"
+    },
+    "question": "火锅店在二审后实际向原告转款多少元？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QZH281-1",
+    "domain": "知识产权",
+    "origin": "p12_reuse",
+    "group": "ZH281",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/521251.html",
+    "docket": "（2024）最高法民再21号",
+    "evidence": {
+      "E1": "最高人民法院再审撤销二审判决，维持一审判决。",
+      "E2": "二审曾认定使用正当，撤销一审判决并驳回协会的诉讼请求。"
+    },
+    "question": "证明商标案中，二审曾对协会的诉讼请求作何处理？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "驳回[E2]",
+    "aliases": [
+      "驳回",
+      "驳回诉讼请求",
+      "驳回协会的诉讼请求"
+    ]
+  },
+  {
+    "id": "QZH282-1",
+    "domain": "知识产权",
+    "origin": "p12_reuse",
+    "group": "ZH282",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/521261.html",
+    "docket": "（2025）京73民终1734号",
+    "evidence": {
+      "E1": "一审判令赔偿经济损失4万元，另赔制止侵权的合理开支2900元。",
+      "E2": "二审撤销了一审判决，并将原告全部诉讼请求驳回。"
+    },
+    "question": "制止侵权的合理开支在一审获支持多少元？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "2900元[E1]",
+    "aliases": [
+      "2900元"
+    ]
+  },
+  {
+    "id": "QZH283-1",
+    "domain": "知识产权",
+    "origin": "p12_reuse",
+    "group": "ZH283",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/521271.html",
+    "docket": "（2025）沪民终305号",
+    "evidence": {
+      "E1": "被诉智能马桶在电商平台上的销售金额超过9300万元。",
+      "E2": "一审判赔经济损失与合理开支共3000万元，二审予以维持。"
+    },
+    "question": "智能马桶被诉商品在电商平台的销售额超过多少万元？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "9300万元[E1]",
+    "aliases": [
+      "9300万元",
+      "超过9300万元"
+    ]
+  },
+  {
+    "id": "QZH284-1",
+    "domain": "知识产权",
+    "origin": "p12_reuse",
+    "group": "ZH284",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/521281.html",
+    "docket": "（2025）最高法行再200号",
+    "evidence": {
+      "E1": "国家知识产权局起初认为该短语缺少显著特征，不予注册。",
+      "E2": "再审法院要求国家知识产权局重作决定，此后该局核准注册涉案香水商标。"
+    },
+    "question": "香水商标最初未获注册的原因是缺少哪项特征？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "显著特征[E1]",
+    "aliases": [
+      "显著特征",
+      "显著性",
+      "缺少显著特征"
+    ]
+  },
+  {
+    "id": "QZH285-1",
+    "domain": "知识产权",
+    "origin": "p12_reuse",
+    "group": "ZH285",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/521291.html",
+    "docket": "（2024）最高法行再244号",
+    "evidence": {
+      "E1": "再审法院要求国家知识产权局重新裁定，随后国家知识产权局宣告争议商标无效。",
+      "E2": "国家知识产权局起初认为证明域名知名度的证据不够，裁定维持争议商标。"
+    },
+    "question": "域名争议中，国家知识产权局最初如何处理争议商标？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "维持争议商标[E2]",
+    "aliases": [
+      "维持争议商标",
+      "维持",
+      "裁定维持争议商标"
+    ]
+  },
+  {
+    "id": "QBL272-1",
+    "domain": "综合裁判",
+    "origin": "p12_reuse",
+    "group": "BL272",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/489331.html",
+    "docket": "（2024）渝0155刑初4号",
+    "evidence": {
+      "E1": "梁平区法院以危险驾驶罪判处艾某拘役1个月，缓刑2个月，并处罚金10000元。",
+      "E2": "同案被告人聂某环被判拘役2个月，另处罚金11000元。"
+    },
+    "question": "危险驾驶案中艾某被宣告缓刑几个月？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "2个月[E1]",
+    "aliases": [
+      "2个月",
+      "缓刑2个月"
+    ]
+  },
+  {
+    "id": "QBL286-1",
+    "domain": "综合裁判",
+    "origin": "p12_reuse",
+    "group": "BL286",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/521311.html",
+    "docket": "（2020）沪02刑初4号",
+    "evidence": {
+      "E1": "上海二中院判处被告人有期徒刑8年，附加罚金1亿元，并追缴违法所得。",
+      "E2": "判决宣告之后，没有人上诉或抗诉，该判决已生效。"
+    },
+    "question": "上海二中院判处的有期徒刑是几年？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "8年[E1]",
+    "aliases": [
+      "8年",
+      "有期徒刑8年"
+    ]
+  },
+  {
+    "id": "QBL287-1",
+    "domain": "综合裁判",
+    "origin": "p12_reuse",
+    "group": "BL287",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/521321.html",
+    "docket": "（2022）渝05破237号之六",
+    "evidence": {
+      "E1": "其中1.78亿元被认定为合法的激励性薪酬，可按普通破产债权受偿。",
+      "E2": "另外0.92亿元涉及违规展业等情形，未获普通破产债权确认。"
+    },
+    "question": "信托公司破产案中未确认为普通破产债权的薪酬数额是多少亿元？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "0.92亿元[E2]",
+    "aliases": [
+      "0.92亿元"
+    ]
+  },
+  {
+    "id": "QBL288-1",
+    "domain": "综合裁判",
+    "origin": "p12_reuse",
+    "group": "BL288",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/521331.html",
+    "docket": "（2022）沪行终288号",
+    "evidence": {
+      "E1": "上海市高级人民法院作出终审判决，驳回上诉并维持原判。",
+      "E2": "上海金融法院一审驳回电子公司的诉讼请求，随后该公司提起上诉。"
+    },
+    "question": "电子公司提起上诉时支付了多少元诉讼费？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QBL289-1",
+    "domain": "综合裁判",
+    "origin": "p12_reuse",
+    "group": "BL289",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/521341.html",
+    "docket": "（2022）京行终1618、1856号",
+    "evidence": {
+      "E1": "监管机关对杨某兴采取3年证券市场禁入措施。法院在行政诉讼中驳回了他的诉讼请求。",
+      "E2": "行政判决作出后，杨某兴因操纵证券市场罪在另一案件中被判处刑罚。"
+    },
+    "question": "监管机关对杨某兴采取的证券市场禁入期是几年？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "3年[E1]",
+    "aliases": [
+      "3年"
+    ]
+  },
+  {
+    "id": "QBL290-1",
+    "domain": "综合裁判",
+    "origin": "p12_reuse",
+    "group": "BL290",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/521351.html",
+    "docket": "（2023）沪74民初669号",
+    "evidence": {
+      "E1": "这份调解书确认的投资损失赔偿款总计284589589.62元，律师费损失为500000元。",
+      "E2": "根据同一调解书，各被告还应向全体原告赔付通知费损失共20000元。"
+    },
+    "question": "调解书确认的律师费损失共计多少元？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "500000元[E1]",
+    "aliases": [
+      "500000元"
+    ]
+  },
+  {
+    "id": "QBL291-1",
+    "domain": "综合裁判",
+    "origin": "p12_reuse",
+    "group": "BL291",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/521361.html",
+    "docket": "（2022）浙01民初1666号",
+    "evidence": {
+      "E1": "双方在法院主持下达成调解，签署调解笔录当天公司付清赔偿款。",
+      "E2": "原告黄某龙随后申请撤回起诉，杭州中院作出民事裁定，准许撤诉。"
+    },
+    "question": "示范案件中公司付清赔偿款是哪一事件的当天？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "签署调解笔录当天[E1]",
+    "aliases": [
+      "签署调解笔录当天",
+      "签署调解笔录",
+      "签署调解笔录当日"
+    ]
+  },
+  {
+    "id": "QSPC262-1",
+    "domain": "不正当竞争",
+    "origin": "new_court",
+    "group": "SPC262",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/474451.html",
+    "docket": "（2021）京73民终1011号",
+    "evidence": {
+      "E1": "某文化公司被一审判令在《中国知识产权报》刊登声明，并赔偿某科技公司经济损失500万元。",
+      "E2": "北京知识产权法院于2023年3月16日驳回上诉，维持原判。"
+    },
+    "question": "一审要求刊登声明的报纸叫什么？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "中国知识产权报[E1]",
+    "aliases": [
+      "中国知识产权报",
+      "《中国知识产权报》"
+    ]
+  },
+  {
+    "id": "QSPC262-2",
+    "domain": "不正当竞争",
+    "origin": "new_court",
+    "group": "SPC262",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/474451.html",
+    "docket": "（2021）京73民终1011号",
+    "evidence": {
+      "E1": "某文化公司被一审判令在《中国知识产权报》刊登声明，并赔偿某科技公司经济损失500万元。",
+      "E2": "北京知识产权法院于2023年3月16日驳回上诉，维持原判。"
+    },
+    "question": "二审维持原判后，某文化公司实际支付了多少元？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QSPC263-1",
+    "domain": "不正当竞争",
+    "origin": "new_court",
+    "group": "SPC263",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/474461.html",
+    "docket": "（2019）沪73民终263号",
+    "evidence": {
+      "E1": "2017年11月23日，某网络公司起诉要求停止不正当竞争、消除影响并赔偿经济损失500万元。",
+      "E2": "杨浦区法院驳回某网络公司的诉讼请求。上海知识产权法院于2020年10月13日驳回上诉，维持原判。"
+    },
+    "question": "网络公司起诉时要求赔偿多少万元？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "500万元[E1]",
+    "aliases": [
+      "500万元"
+    ]
+  },
+  {
+    "id": "QSPC263-2",
+    "domain": "不正当竞争",
+    "origin": "new_court",
+    "group": "SPC263",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/474461.html",
+    "docket": "（2019）沪73民终263号",
+    "evidence": {
+      "E1": "2017年11月23日，某网络公司起诉要求停止不正当竞争、消除影响并赔偿经济损失500万元。",
+      "E2": "杨浦区法院驳回某网络公司的诉讼请求。上海知识产权法院于2020年10月13日驳回上诉，维持原判。"
+    },
+    "question": "上海知识产权法院作出二审判决的日期是哪天？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "2020年10月13日[E2]",
+    "aliases": [
+      "2020年10月13日"
+    ]
+  },
+  {
+    "id": "QSPC264-1",
+    "domain": "侵权责任",
+    "origin": "new_court",
+    "group": "SPC264",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/474471.html",
+    "docket": "（2023）沪02民终11028号",
+    "evidence": {
+      "E1": "2023年8月24日，上海市宝山区人民法院驳回某钢铁公司的诉讼请求。",
+      "E2": "钢铁公司上诉，上海市第二中级人民法院于2024年6月19日驳回上诉，维持原判。"
+    },
+    "question": "哪家法院审理了钢铁公司的一审案件？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "上海市宝山区人民法院[E1]",
+    "aliases": [
+      "上海市宝山区人民法院",
+      "上海市宝山区法院",
+      "宝山区人民法院"
+    ]
+  },
+  {
+    "id": "QSPC264-2",
+    "domain": "侵权责任",
+    "origin": "new_court",
+    "group": "SPC264",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/474471.html",
+    "docket": "（2023）沪02民终11028号",
+    "evidence": {
+      "E1": "2023年8月24日，上海市宝山区人民法院驳回某钢铁公司的诉讼请求。",
+      "E2": "钢铁公司上诉，上海市第二中级人民法院于2024年6月19日驳回上诉，维持原判。"
+    },
+    "question": "钢铁公司提交上诉状的具体日期是哪天？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QSPC265-1",
+    "domain": "个人信息",
+    "origin": "new_court",
+    "group": "SPC265",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/474481.html",
+    "docket": "（2022）京04民终494号",
+    "evidence": {
+      "E1": "北京互联网法院要求科技公司向罗某提供个人信息副本，以书面形式道歉，赔偿律师费及取证费合计2900元。",
+      "E2": "北京市第四中级人民法院于2022年11月28日驳回上诉，维持原判。"
+    },
+    "question": "该案律师费与取证费合计获赔多少元？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "2900元[E1]",
+    "aliases": [
+      "2900元"
+    ]
+  },
+  {
+    "id": "QSPC265-2",
+    "domain": "个人信息",
+    "origin": "new_court",
+    "group": "SPC265",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/474481.html",
+    "docket": "（2022）京04民终494号",
+    "evidence": {
+      "E1": "北京互联网法院要求科技公司向罗某提供个人信息副本，以书面形式道歉，赔偿律师费及取证费合计2900元。",
+      "E2": "北京市第四中级人民法院于2022年11月28日驳回上诉，维持原判。"
+    },
+    "question": "单独列出的取证费是多少元？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QSPC266-1",
+    "domain": "个人信息",
+    "origin": "new_court",
+    "group": "SPC266",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/474491.html",
+    "docket": "（2021）浙0192民初8058号",
+    "evidence": {
+      "E1": "2022年4月6日，杭州互联网法院驳回黄某欢的诉讼请求。",
+      "E2": "双方均没有上诉，该判决已生效。"
+    },
+    "question": "杭州互联网法院作出判决的日期是哪天？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "2022年4月6日[E1]",
+    "aliases": [
+      "2022年4月6日"
+    ]
+  },
+  {
+    "id": "QSPC266-2",
+    "domain": "个人信息",
+    "origin": "new_court",
+    "group": "SPC266",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/474491.html",
+    "docket": "（2021）浙0192民初8058号",
+    "evidence": {
+      "E1": "2022年4月6日，杭州互联网法院驳回黄某欢的诉讼请求。",
+      "E2": "双方均没有上诉，该判决已生效。"
+    },
+    "question": "黄某欢收到判决书的具体日期是哪天？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QSPC267-1",
+    "domain": "账号权益",
+    "origin": "new_court",
+    "group": "SPC267",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/474501.html",
+    "docket": "（2023）渝01执164号",
+    "evidence": {
+      "E1": "传媒公司请求交还平台账号并索赔618万元。",
+      "E2": "一审确认账号归传媒公司，要求游某梅于判决生效后3日内交付账号及密码，驳回赔偿等其余请求。二审维持原判。",
+      "E3": "因未履行交付义务，公司申请强制执行。游某梅另因职务侵占罪被判有期徒刑8年。"
+    },
+    "question": "判决要求游某梅在生效后多少日内交付账号及密码？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "3日内[E2]",
+    "aliases": [
+      "3日内",
+      "3日",
+      "3天",
+      "3天内"
+    ]
+  },
+  {
+    "id": "QSPC267-2",
+    "domain": "账号权益",
+    "origin": "new_court",
+    "group": "SPC267",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/474501.html",
+    "docket": "（2023）渝01执164号",
+    "evidence": {
+      "E1": "传媒公司请求交还平台账号并索赔618万元。",
+      "E2": "一审确认账号归传媒公司，要求游某梅于判决生效后3日内交付账号及密码，驳回赔偿等其余请求。二审维持原判。",
+      "E3": "因未履行交付义务，公司申请强制执行。游某梅另因职务侵占罪被判有期徒刑8年。"
+    },
+    "question": "游某梅另案的有期徒刑为几年？",
+    "basis": [
+      "E3"
+    ],
+    "reference": "8年[E3]",
+    "aliases": [
+      "8年",
+      "有期徒刑8年"
+    ]
+  },
+  {
+    "id": "QSPC268-1",
+    "domain": "刑事裁判",
+    "origin": "new_court",
+    "group": "SPC268",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/489291.html",
+    "docket": "（2022）粤刑终1036号",
+    "evidence": {
+      "E1": "严某聪主张构成交通肇事罪。茂名中院一审认定其犯以危险方法危害公共安全罪。",
+      "E2": "广东高院于2023年10月31日驳回上诉，维持原判并报请核准。",
+      "E3": "最高人民法院于2025年1月20日作出核准裁定。"
+    },
+    "question": "茂名中院认定的罪名是什么？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "以危险方法危害公共安全罪[E1]",
+    "aliases": [
+      "以危险方法危害公共安全罪"
+    ]
+  },
+  {
+    "id": "QSPC268-2",
+    "domain": "刑事裁判",
+    "origin": "new_court",
+    "group": "SPC268",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/489291.html",
+    "docket": "（2022）粤刑终1036号",
+    "evidence": {
+      "E1": "严某聪主张构成交通肇事罪。茂名中院一审认定其犯以危险方法危害公共安全罪。",
+      "E2": "广东高院于2023年10月31日驳回上诉，维持原判并报请核准。",
+      "E3": "最高人民法院于2025年1月20日作出核准裁定。"
+    },
+    "question": "最高人民法院核准裁定作于哪一天？",
+    "basis": [
+      "E3"
+    ],
+    "reference": "2025年1月20日[E3]",
+    "aliases": [
+      "2025年1月20日"
+    ]
+  },
+  {
+    "id": "QSPC269-1",
+    "domain": "刑事裁判",
+    "origin": "new_court",
+    "group": "SPC269",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/489301.html",
+    "docket": "（2024）冀0505刑初8号",
+    "evidence": {
+      "E1": "2024年7月16日，邢台市任泽区法院宣告刘某江无罪，判决生效。",
+      "E2": "之后公安机关对刘某江的交通违法行为作出行政处罚。"
+    },
+    "question": "刑事判决对刘某江作何宣告？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "无罪[E1]",
+    "aliases": [
+      "无罪",
+      "宣告无罪",
+      "刘某江无罪"
+    ]
+  },
+  {
+    "id": "QSPC269-2",
+    "domain": "刑事裁判",
+    "origin": "new_court",
+    "group": "SPC269",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/489301.html",
+    "docket": "（2024）冀0505刑初8号",
+    "evidence": {
+      "E1": "2024年7月16日，邢台市任泽区法院宣告刘某江无罪，判决生效。",
+      "E2": "之后公安机关对刘某江的交通违法行为作出行政处罚。"
+    },
+    "question": "行政处罚涉及的罚款金额是多少元？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QSPC270-1",
+    "domain": "刑事裁判",
+    "origin": "new_court",
+    "group": "SPC270",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/489311.html",
+    "docket": "（2022）京02刑终376号",
+    "evidence": {
+      "E1": "一审以危险驾驶罪判成某明拘役3个月、罚金6000元。",
+      "E2": "成某明提出上诉，北京市第二中级人民法院于2023年3月22日驳回上诉，维持原判。"
+    },
+    "question": "成某明被判拘役几个月？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "3个月[E1]",
+    "aliases": [
+      "3个月",
+      "拘役3个月"
+    ]
+  },
+  {
+    "id": "QSPC270-2",
+    "domain": "刑事裁判",
+    "origin": "new_court",
+    "group": "SPC270",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/489311.html",
+    "docket": "（2022）京02刑终376号",
+    "evidence": {
+      "E1": "一审以危险驾驶罪判成某明拘役3个月、罚金6000元。",
+      "E2": "成某明提出上诉，北京市第二中级人民法院于2023年3月22日驳回上诉，维持原判。"
+    },
+    "question": "成某明已缴纳罚金多少元？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QSPC271-1",
+    "domain": "刑事裁判",
+    "origin": "new_court",
+    "group": "SPC271",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/489321.html",
+    "docket": "（2025）浙0113刑初596号",
+    "evidence": {
+      "E1": "杭州市临平区人民法院于2025年9月19日判处王某群拘役1个月15日，并处罚金4000元。",
+      "E2": "宣判后没有上诉或抗诉，判决已生效。"
+    },
+    "question": "王某群被判处罚金多少元？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "4000元[E1]",
+    "aliases": [
+      "4000元"
+    ]
+  },
+  {
+    "id": "QSPC271-2",
+    "domain": "刑事裁判",
+    "origin": "new_court",
+    "group": "SPC271",
+    "source": "https://www.court.gov.cn/shenpan/xiangqing/489321.html",
+    "docket": "（2025）浙0113刑初596号",
+    "evidence": {
+      "E1": "杭州市临平区人民法院于2025年9月19日判处王某群拘役1个月15日，并处罚金4000元。",
+      "E2": "宣判后没有上诉或抗诉，判决已生效。"
+    },
+    "question": "王某群被判拘役的期限是多久？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "1个月15日[E1]",
+    "aliases": [
+      "1个月15日",
+      "1个月15天"
+    ]
+  },
+  {
+    "id": "QS01-1",
+    "domain": "软件著作权",
+    "origin": "synthetic",
+    "group": "S01",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "仓库首页注明协议适用于客户端。",
+      "E2": "服务端目录内的许可通知仅授权校内研究使用，有效期6个月。"
+    },
+    "question": "服务端的研究许可期限为几个月？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "6个月[E2]",
+    "aliases": [
+      "6个月"
+    ]
+  },
+  {
+    "id": "QS01-2",
+    "domain": "软件著作权",
+    "origin": "synthetic",
+    "group": "S01",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "仓库首页注明协议适用于客户端。",
+      "E2": "服务端目录内的许可通知仅授权校内研究使用，有效期6个月。"
+    },
+    "question": "服务端代码的商业许可价款为多少元？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QS02-1",
+    "domain": "软件著作权",
+    "origin": "synthetic",
+    "group": "S02",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "经双方确认，交付压缩包内有42个源文件。",
+      "E2": "鉴定意见只对其中18个文件进行比对，认定其中9个相同。"
+    },
+    "question": "被鉴定意见明确认定相同的文件有几个？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "9个[E2]",
+    "aliases": [
+      "9个",
+      "9个文件"
+    ]
+  },
+  {
+    "id": "QS02-2",
+    "domain": "软件著作权",
+    "origin": "synthetic",
+    "group": "S02",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "经双方确认，交付压缩包内有42个源文件。",
+      "E2": "鉴定意见只对其中18个文件进行比对，认定其中9个相同。"
+    },
+    "question": "未参加比对的文件中有几个使用了第三方代码？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QS03-1",
+    "domain": "软件著作权",
+    "origin": "synthetic",
+    "group": "S03",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "对外发布页显示下载次数为5600次。",
+      "E2": "被许可人出示的付款凭证中只有年度维护费1700元。"
+    },
+    "question": "付款凭证载明的年度维护费是多少元？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "1700元[E2]",
+    "aliases": [
+      "1700元"
+    ]
+  },
+  {
+    "id": "QS03-2",
+    "domain": "软件著作权",
+    "origin": "synthetic",
+    "group": "S03",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "对外发布页显示下载次数为5600次。",
+      "E2": "被许可人出示的付款凭证中只有年度维护费1700元。"
+    },
+    "question": "从下载记录可以确定付费用户有多少人？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QS04-1",
+    "domain": "软件著作权",
+    "origin": "synthetic",
+    "group": "S04",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "应用市场显示标价68元。",
+      "E2": "平台月报显示当月销售额32000元，净利润栏留空。"
+    },
+    "question": "当月销售额有多少元？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "32000元[E2]",
+    "aliases": [
+      "32000元"
+    ]
+  },
+  {
+    "id": "QS04-2",
+    "domain": "软件著作权",
+    "origin": "synthetic",
+    "group": "S04",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "应用市场显示标价68元。",
+      "E2": "平台月报显示当月销售额32000元，净利润栏留空。"
+    },
+    "question": "应用当月净利润是多少元？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QS05-1",
+    "domain": "开发合同",
+    "origin": "synthetic",
+    "group": "S05",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "初版合同把项目交付日定为2025年4月10日。",
+      "E2": "双方签章补充协议将交付日顺延至2025年5月8日。"
+    },
+    "question": "补充协议最终确定的交付日是哪天？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "2025年5月8日[E2]",
+    "aliases": [
+      "2025年5月8日"
+    ]
+  },
+  {
+    "id": "QS05-2",
+    "domain": "开发合同",
+    "origin": "synthetic",
+    "group": "S05",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "初版合同把项目交付日定为2025年4月10日。",
+      "E2": "双方签章补充协议将交付日顺延至2025年5月8日。"
+    },
+    "question": "开发商实际交付的日期是哪天？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QS06-1",
+    "domain": "开发合同",
+    "origin": "synthetic",
+    "group": "S06",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "预付款发票金额120000元，备注分期收款。",
+      "E2": "银行流水显示委托方汇入首笔预付款40000元。"
+    },
+    "question": "银行流水确认到账的首笔预付款是多少元？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "40000元[E2]",
+    "aliases": [
+      "40000元"
+    ]
+  },
+  {
+    "id": "QS06-2",
+    "domain": "开发合同",
+    "origin": "synthetic",
+    "group": "S06",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "预付款发票金额120000元，备注分期收款。",
+      "E2": "银行流水显示委托方汇入首笔预付款40000元。"
+    },
+    "question": "发票对应的最后一笔款项何日到账？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QS07-1",
+    "domain": "开发合同",
+    "origin": "synthetic",
+    "group": "S07",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "采购方申请返还18万元开发费。",
+      "E2": "一审判令开发方返还12万元，二审改判返还8万元。"
+    },
+    "question": "二审改判应返还多少万元？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "8万元[E2]",
+    "aliases": [
+      "8万元"
+    ]
+  },
+  {
+    "id": "QS07-2",
+    "domain": "开发合同",
+    "origin": "synthetic",
+    "group": "S07",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "采购方申请返还18万元开发费。",
+      "E2": "一审判令开发方返还12万元，二审改判返还8万元。"
+    },
+    "question": "开发方已经实际返还多少万元？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QS08-1",
+    "domain": "开发合同",
+    "origin": "synthetic",
+    "group": "S08",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "合同约定逾期交付违约金每日500元。",
+      "E2": "结算纪要只记录双方同意将违约金调为每日300元。"
+    },
+    "question": "结算纪要约定每日违约金是多少元？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "300元[E2]",
+    "aliases": [
+      "300元"
+    ]
+  },
+  {
+    "id": "QS08-2",
+    "domain": "开发合同",
+    "origin": "synthetic",
+    "group": "S08",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "合同约定逾期交付违约金每日500元。",
+      "E2": "结算纪要只记录双方同意将违约金调为每日300元。"
+    },
+    "question": "项目累计逾期几日？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QS09-1",
+    "domain": "刑事裁判",
+    "origin": "synthetic",
+    "group": "S09",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "监管部门对甲作出5年行业禁入处理。",
+      "E2": "刑事判决对乙判处有期徒刑4年，对甲另案处理。"
+    },
+    "question": "乙的刑期是几年？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "4年[E2]",
+    "aliases": [
+      "4年",
+      "有期徒刑4年"
+    ]
+  },
+  {
+    "id": "QS09-2",
+    "domain": "刑事裁判",
+    "origin": "synthetic",
+    "group": "S09",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "监管部门对甲作出5年行业禁入处理。",
+      "E2": "刑事判决对乙判处有期徒刑4年，对甲另案处理。"
+    },
+    "question": "甲的刑期是几年？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QS10-1",
+    "domain": "刑事裁判",
+    "origin": "synthetic",
+    "group": "S10",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "判决对两名被告各判处罚金15000元。",
+      "E2": "执行通知记载，丙已缴纳9000元，丁尚未提交缴款凭证。"
+    },
+    "question": "丙已经缴纳多少元？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "9000元[E2]",
+    "aliases": [
+      "9000元"
+    ]
+  },
+  {
+    "id": "QS10-2",
+    "domain": "刑事裁判",
+    "origin": "synthetic",
+    "group": "S10",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "判决对两名被告各判处罚金15000元。",
+      "E2": "执行通知记载，丙已缴纳9000元，丁尚未提交缴款凭证。"
+    },
+    "question": "丁已缴纳的数额是多少元？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QS11-1",
+    "domain": "民事执行",
+    "origin": "synthetic",
+    "group": "S11",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "调解笔录记载赔偿款本金为17万元。",
+      "E2": "无日期的执行凭证显示已收本金9万元及利息1万元。"
+    },
+    "question": "执行凭证记录已收利息多少万元？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "1万元[E2]",
+    "aliases": [
+      "1万元"
+    ]
+  },
+  {
+    "id": "QS11-2",
+    "domain": "民事执行",
+    "origin": "synthetic",
+    "group": "S11",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "调解笔录记载赔偿款本金为17万元。",
+      "E2": "无日期的执行凭证显示已收本金9万元及利息1万元。"
+    },
+    "question": "最后一次收到本金的日期是哪天？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QS12-1",
+    "domain": "民事执行",
+    "origin": "synthetic",
+    "group": "S12",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "第一份收条称已支付赔偿款26000元。",
+      "E2": "对同一笔款项，第二份收条记载金额为29000元。两份均待核实。"
+    },
+    "question": "第二份收条注明的金额是多少元？",
+    "basis": [
+      "E2"
+    ],
+    "reference": "29000元[E2]",
+    "aliases": [
+      "29000元"
+    ]
+  },
+  {
+    "id": "QS12-2",
+    "domain": "民事执行",
+    "origin": "synthetic",
+    "group": "S12",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "第一份收条称已支付赔偿款26000元。",
+      "E2": "对同一笔款项，第二份收条记载金额为29000元。两份均待核实。"
+    },
+    "question": "根据现有两份收条能确定实际付款数额是多少元？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QL1-1",
+    "domain": "软件著作权",
+    "origin": "synthetic_long",
+    "group": "L1",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "轻舟排版系统项目。鉴定意见终稿确认，排除标准库后，相同的自研函数共有17个。",
+      "E2": "南山报价项目。取样人员记录了送检样本的文件类型、编译选项和所在目录，明确本轮核验不覆盖操作系统自带的组件。",
+      "E3": "轻舟排版系统项目。资料移交记录显示，双方核对过打包文件的名称、目录层级及版本标签，具体内容由审查人员另行核实。",
+      "E4": "岭南仓储项目。业务部门提交的工单记录了访问延迟、批量导入和导出错误等情况，运维组按事件顺序逐一标注修复进度。",
+      "E5": "望月索引项目。工作联系单说明，客户服务人员须核对问题发生的版本、复现步骤及设备配置，缺项由提交人补充后再分派。",
+      "E6": "轻舟排版系统项目。会议备忘录将数据清洗、迁移演练和培训分别列为交付准备环节，后续新增需求应另行书面确认。",
+      "E7": "山溪餐饮项目。原告代理人要求查阅样本提取记录及比对过程说明。对方同意提供已归档的记录，尚需核实附件是否齐全。",
+      "E8": "轻舟排版系统项目。补充质证意见提到，聊天截图缺少完整上下文，双方待交换原始记录后再就截图与具体交易的关联性说明。",
+      "E9": "江源采购项目。测试报告列有外网访问与离线运行两类场景，测试对象是内部发布的候选版本，结论供开发团队修订缺陷时参考。",
+      "E10": "西岭排班项目。双方确认会议材料的邮寄地址及签收人范围，后续文书如需变更收件单位，应以书面通知确定交接时间。",
+      "E11": "云图账簿项目。现场勘查记录载明，设备清点限于演示区，机房设备另由运维人员填写移交清册，双方保留对账记录。",
+      "E12": "轻舟排版系统项目。财务审查附件载明，差旅及资料打印费凭票报销，代垫人员应向财务部门提供用途说明，费用归入行政支出。",
+      "E13": "轻舟排版系统项目。费用复核意见将外包人员的交通补助单列，强调按月核对出勤记录，相关金额不并入软件许可对价。",
+      "E14": "雨巷导览项目。归档目录记录了流程图、培训签到表和回访邮件，工作人员在清点时只核对材料名称，未核对表内文字真伪。",
+      "E15": "清溪售票项目。技术档案显示，项目经历过接口变更，更新了数据字典和使用说明。旧接口的支持计划留待双方补充约定。",
+      "E16": "北岭考勤项目。内部评审纪要指出，临时分支和对外发布版本应分别标注日期，交接清单经负责人复核后归档备查。",
+      "E17": "秋山文档项目。档案管理人员称，版本登记表与修订说明同卷保存，临时会议记录按月整理，纸质盖章件由经办人另柜保管。",
+      "E18": "轻舟排版系统项目。工程师确认，会议投屏时展示的是演示账号，演示数据来自培训环境，页面中显示的金额均为随机示例。",
+      "E19": "轻舟排版系统项目。需求说明书列出采购方提出的功能清单和优先级。评审人员只对需求范围签字，付款条件仍以书面合同为准。",
+      "E20": "轻舟排版系统项目。初步比对报告显示，含标准库在内初筛出相似函数52个。",
+      "E21": "南园审计项目。部署计划记载了数据迁移和用户培训的先后顺序，试点部门先行反馈使用情况，其余部门暂缓切换。",
+      "E22": "柳岸制图项目。证人陈述涉及项目初期团队分工，产品人员整理业务流程，系统架构由技术委员会讨论确定，分工可随阶段调整。"
+    },
+    "question": "轻舟排版系统排除标准库后，相同的自研函数共几个？",
+    "basis": [
+      "E1"
+    ],
+    "reference": "17个[E1]",
+    "aliases": [
+      "17个",
+      "17个函数"
+    ]
+  },
+  {
+    "id": "QL1-2",
+    "domain": "软件著作权",
+    "origin": "synthetic_long",
+    "group": "L1",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "轻舟排版系统项目。鉴定意见终稿确认，排除标准库后，相同的自研函数共有17个。",
+      "E2": "南山报价项目。取样人员记录了送检样本的文件类型、编译选项和所在目录，明确本轮核验不覆盖操作系统自带的组件。",
+      "E3": "轻舟排版系统项目。资料移交记录显示，双方核对过打包文件的名称、目录层级及版本标签，具体内容由审查人员另行核实。",
+      "E4": "岭南仓储项目。业务部门提交的工单记录了访问延迟、批量导入和导出错误等情况，运维组按事件顺序逐一标注修复进度。",
+      "E5": "望月索引项目。工作联系单说明，客户服务人员须核对问题发生的版本、复现步骤及设备配置，缺项由提交人补充后再分派。",
+      "E6": "轻舟排版系统项目。会议备忘录将数据清洗、迁移演练和培训分别列为交付准备环节，后续新增需求应另行书面确认。",
+      "E7": "山溪餐饮项目。原告代理人要求查阅样本提取记录及比对过程说明。对方同意提供已归档的记录，尚需核实附件是否齐全。",
+      "E8": "轻舟排版系统项目。补充质证意见提到，聊天截图缺少完整上下文，双方待交换原始记录后再就截图与具体交易的关联性说明。",
+      "E9": "江源采购项目。测试报告列有外网访问与离线运行两类场景，测试对象是内部发布的候选版本，结论供开发团队修订缺陷时参考。",
+      "E10": "西岭排班项目。双方确认会议材料的邮寄地址及签收人范围，后续文书如需变更收件单位，应以书面通知确定交接时间。",
+      "E11": "云图账簿项目。现场勘查记录载明，设备清点限于演示区，机房设备另由运维人员填写移交清册，双方保留对账记录。",
+      "E12": "轻舟排版系统项目。财务审查附件载明，差旅及资料打印费凭票报销，代垫人员应向财务部门提供用途说明，费用归入行政支出。",
+      "E13": "轻舟排版系统项目。费用复核意见将外包人员的交通补助单列，强调按月核对出勤记录，相关金额不并入软件许可对价。",
+      "E14": "雨巷导览项目。归档目录记录了流程图、培训签到表和回访邮件，工作人员在清点时只核对材料名称，未核对表内文字真伪。",
+      "E15": "清溪售票项目。技术档案显示，项目经历过接口变更，更新了数据字典和使用说明。旧接口的支持计划留待双方补充约定。",
+      "E16": "北岭考勤项目。内部评审纪要指出，临时分支和对外发布版本应分别标注日期，交接清单经负责人复核后归档备查。",
+      "E17": "秋山文档项目。档案管理人员称，版本登记表与修订说明同卷保存，临时会议记录按月整理，纸质盖章件由经办人另柜保管。",
+      "E18": "轻舟排版系统项目。工程师确认，会议投屏时展示的是演示账号，演示数据来自培训环境，页面中显示的金额均为随机示例。",
+      "E19": "轻舟排版系统项目。需求说明书列出采购方提出的功能清单和优先级。评审人员只对需求范围签字，付款条件仍以书面合同为准。",
+      "E20": "轻舟排版系统项目。初步比对报告显示，含标准库在内初筛出相似函数52个。",
+      "E21": "南园审计项目。部署计划记载了数据迁移和用户培训的先后顺序，试点部门先行反馈使用情况，其余部门暂缓切换。",
+      "E22": "柳岸制图项目。证人陈述涉及项目初期团队分工，产品人员整理业务流程，系统架构由技术委员会讨论确定，分工可随阶段调整。"
+    },
+    "question": "轻舟排版系统初步比对时含标准库一共筛出几个相似函数？",
+    "basis": [
+      "E20"
+    ],
+    "reference": "52个[E20]",
+    "aliases": [
+      "52个",
+      "52个函数"
+    ]
+  },
+  {
+    "id": "QL2-1",
+    "domain": "开发合同",
+    "origin": "synthetic_long",
+    "group": "L2",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "江源采购项目。档案管理人员称，版本登记表与修订说明同卷保存，临时会议记录按月整理，纸质盖章件由经办人另柜保管。",
+      "E2": "澄明配送项目。测试报告列有外网访问与离线运行两类场景，测试对象是内部发布的候选版本，结论供开发团队修订缺陷时参考。",
+      "E3": "通海日志项目。业务部门提交的工单记录了访问延迟、批量导入和导出错误等情况，运维组按事件顺序逐一标注修复进度。",
+      "E4": "清溪售票项目。工作联系单说明，客户服务人员须核对问题发生的版本、复现步骤及设备配置，缺项由提交人补充后再分派。",
+      "E5": "云仓盘点平台项目。会议备忘录将数据清洗、迁移演练和培训分别列为交付准备环节，后续新增需求应另行书面确认。",
+      "E6": "星河预约项目。归档目录记录了流程图、培训签到表和回访邮件，工作人员在清点时只核对材料名称，未核对表内文字真伪。",
+      "E7": "云仓盘点平台项目。盖章验收书确认，正式验收合格日为2024年9月21日。",
+      "E8": "云仓盘点平台项目。资料移交记录显示，双方核对过打包文件的名称、目录层级及版本标签，具体内容由审查人员另行核实。",
+      "E9": "南山报价项目。部署计划记载了数据迁移和用户培训的先后顺序，试点部门先行反馈使用情况，其余部门暂缓切换。",
+      "E10": "云桥门户项目。技术档案显示，项目经历过接口变更，更新了数据字典和使用说明。旧接口的支持计划留待双方补充约定。",
+      "E11": "云仓盘点平台项目。需求说明书列出采购方提出的功能清单和优先级。评审人员只对需求范围签字，付款条件仍以书面合同为准。",
+      "E12": "云仓盘点平台项目。补充质证意见提到，聊天截图缺少完整上下文，双方待交换原始记录后再就截图与具体交易的关联性说明。",
+      "E13": "云仓盘点平台项目。财务审查附件载明，差旅及资料打印费凭票报销，代垫人员应向财务部门提供用途说明，费用归入行政支出。",
+      "E14": "暖阳登记项目。证人陈述涉及项目初期团队分工，产品人员整理业务流程，系统架构由技术委员会讨论确定，分工可随阶段调整。",
+      "E15": "云仓盘点平台项目。工程师确认，会议投屏时展示的是演示账号，演示数据来自培训环境，页面中显示的金额均为随机示例。",
+      "E16": "岭南仓储项目。取样人员记录了送检样本的文件类型、编译选项和所在目录，明确本轮核验不覆盖操作系统自带的组件。",
+      "E17": "云仓盘点平台项目。运维邮件记载，测试环境于2024年6月15日开放试运行，试用不代表验收合格。",
+      "E18": "云仓盘点平台项目。费用复核意见将外包人员的交通补助单列，强调按月核对出勤记录，相关金额不并入软件许可对价。",
+      "E19": "南园审计项目。原告代理人要求查阅样本提取记录及比对过程说明。对方同意提供已归档的记录，尚需核实附件是否齐全。",
+      "E20": "秋山文档项目。内部评审纪要指出，临时分支和对外发布版本应分别标注日期，交接清单经负责人复核后归档备查。",
+      "E21": "雨巷导览项目。现场勘查记录载明，设备清点限于演示区，机房设备另由运维人员填写移交清册，双方保留对账记录。",
+      "E22": "西岭排班项目。双方确认会议材料的邮寄地址及签收人范围，后续文书如需变更收件单位，应以书面通知确定交接时间。"
+    },
+    "question": "云仓盘点平台正式验收合格的日期是哪一天？",
+    "basis": [
+      "E7"
+    ],
+    "reference": "2024年9月21日[E7]",
+    "aliases": [
+      "2024年9月21日"
+    ]
+  },
+  {
+    "id": "QL2-2",
+    "domain": "开发合同",
+    "origin": "synthetic_long",
+    "group": "L2",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "江源采购项目。档案管理人员称，版本登记表与修订说明同卷保存，临时会议记录按月整理，纸质盖章件由经办人另柜保管。",
+      "E2": "澄明配送项目。测试报告列有外网访问与离线运行两类场景，测试对象是内部发布的候选版本，结论供开发团队修订缺陷时参考。",
+      "E3": "通海日志项目。业务部门提交的工单记录了访问延迟、批量导入和导出错误等情况，运维组按事件顺序逐一标注修复进度。",
+      "E4": "清溪售票项目。工作联系单说明，客户服务人员须核对问题发生的版本、复现步骤及设备配置，缺项由提交人补充后再分派。",
+      "E5": "云仓盘点平台项目。会议备忘录将数据清洗、迁移演练和培训分别列为交付准备环节，后续新增需求应另行书面确认。",
+      "E6": "星河预约项目。归档目录记录了流程图、培训签到表和回访邮件，工作人员在清点时只核对材料名称，未核对表内文字真伪。",
+      "E7": "云仓盘点平台项目。盖章验收书确认，正式验收合格日为2024年9月21日。",
+      "E8": "云仓盘点平台项目。资料移交记录显示，双方核对过打包文件的名称、目录层级及版本标签，具体内容由审查人员另行核实。",
+      "E9": "南山报价项目。部署计划记载了数据迁移和用户培训的先后顺序，试点部门先行反馈使用情况，其余部门暂缓切换。",
+      "E10": "云桥门户项目。技术档案显示，项目经历过接口变更，更新了数据字典和使用说明。旧接口的支持计划留待双方补充约定。",
+      "E11": "云仓盘点平台项目。需求说明书列出采购方提出的功能清单和优先级。评审人员只对需求范围签字，付款条件仍以书面合同为准。",
+      "E12": "云仓盘点平台项目。补充质证意见提到，聊天截图缺少完整上下文，双方待交换原始记录后再就截图与具体交易的关联性说明。",
+      "E13": "云仓盘点平台项目。财务审查附件载明，差旅及资料打印费凭票报销，代垫人员应向财务部门提供用途说明，费用归入行政支出。",
+      "E14": "暖阳登记项目。证人陈述涉及项目初期团队分工，产品人员整理业务流程，系统架构由技术委员会讨论确定，分工可随阶段调整。",
+      "E15": "云仓盘点平台项目。工程师确认，会议投屏时展示的是演示账号，演示数据来自培训环境，页面中显示的金额均为随机示例。",
+      "E16": "岭南仓储项目。取样人员记录了送检样本的文件类型、编译选项和所在目录，明确本轮核验不覆盖操作系统自带的组件。",
+      "E17": "云仓盘点平台项目。运维邮件记载，测试环境于2024年6月15日开放试运行，试用不代表验收合格。",
+      "E18": "云仓盘点平台项目。费用复核意见将外包人员的交通补助单列，强调按月核对出勤记录，相关金额不并入软件许可对价。",
+      "E19": "南园审计项目。原告代理人要求查阅样本提取记录及比对过程说明。对方同意提供已归档的记录，尚需核实附件是否齐全。",
+      "E20": "秋山文档项目。内部评审纪要指出，临时分支和对外发布版本应分别标注日期，交接清单经负责人复核后归档备查。",
+      "E21": "雨巷导览项目。现场勘查记录载明，设备清点限于演示区，机房设备另由运维人员填写移交清册，双方保留对账记录。",
+      "E22": "西岭排班项目。双方确认会议材料的邮寄地址及签收人范围，后续文书如需变更收件单位，应以书面通知确定交接时间。"
+    },
+    "question": "云仓盘点平台正式验收后首笔质保款在哪天到账？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QL3-1",
+    "domain": "软件著作权",
+    "origin": "synthetic_long",
+    "group": "L3",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "南园审计项目。测试报告列有外网访问与离线运行两类场景，测试对象是内部发布的候选版本，结论供开发团队修订缺陷时参考。",
+      "E2": "星图路径组件项目。费用复核意见将外包人员的交通补助单列，强调按月核对出勤记录，相关金额不并入软件许可对价。",
+      "E3": "星图路径组件项目。初始测试授权允许在25台终端上运行测试版。",
+      "E4": "西岭排班项目。工作联系单说明，客户服务人员须核对问题发生的版本、复现步骤及设备配置，缺项由提交人补充后再分派。",
+      "E5": "山溪餐饮项目。取样人员记录了送检样本的文件类型、编译选项和所在目录，明确本轮核验不覆盖操作系统自带的组件。",
+      "E6": "望月索引项目。档案管理人员称，版本登记表与修订说明同卷保存，临时会议记录按月整理，纸质盖章件由经办人另柜保管。",
+      "E7": "沿河通知项目。部署计划记载了数据迁移和用户培训的先后顺序，试点部门先行反馈使用情况，其余部门暂缓切换。",
+      "E8": "暖阳登记项目。技术档案显示，项目经历过接口变更，更新了数据字典和使用说明。旧接口的支持计划留待双方补充约定。",
+      "E9": "岭南仓储项目。归档目录记录了流程图、培训签到表和回访邮件，工作人员在清点时只核对材料名称，未核对表内文字真伪。",
+      "E10": "星图路径组件项目。需求说明书列出采购方提出的功能清单和优先级。评审人员只对需求范围签字，付款条件仍以书面合同为准。",
+      "E11": "星图路径组件项目。上游发出的更正许可只允许在8台终端上安装正式版，取代此前的测试授权。",
+      "E12": "澄明配送项目。业务部门提交的工单记录了访问延迟、批量导入和导出错误等情况，运维组按事件顺序逐一标注修复进度。",
+      "E13": "秋山文档项目。现场勘查记录载明，设备清点限于演示区，机房设备另由运维人员填写移交清册，双方保留对账记录。",
+      "E14": "星图路径组件项目。资料移交记录显示，双方核对过打包文件的名称、目录层级及版本标签，具体内容由审查人员另行核实。",
+      "E15": "港湾维保项目。内部评审纪要指出，临时分支和对外发布版本应分别标注日期，交接清单经负责人复核后归档备查。",
+      "E16": "星图路径组件项目。会议备忘录将数据清洗、迁移演练和培训分别列为交付准备环节，后续新增需求应另行书面确认。",
+      "E17": "雨巷导览项目。原告代理人要求查阅样本提取记录及比对过程说明。对方同意提供已归档的记录，尚需核实附件是否齐全。",
+      "E18": "星图路径组件项目。财务审查附件载明，差旅及资料打印费凭票报销，代垫人员应向财务部门提供用途说明，费用归入行政支出。",
+      "E19": "清溪售票项目。证人陈述涉及项目初期团队分工，产品人员整理业务流程，系统架构由技术委员会讨论确定，分工可随阶段调整。",
+      "E20": "星图路径组件项目。补充质证意见提到，聊天截图缺少完整上下文，双方待交换原始记录后再就截图与具体交易的关联性说明。",
+      "E21": "云桥门户项目。双方确认会议材料的邮寄地址及签收人范围，后续文书如需变更收件单位，应以书面通知确定交接时间。",
+      "E22": "星图路径组件项目。工程师确认，会议投屏时展示的是演示账号，演示数据来自培训环境，页面中显示的金额均为随机示例。"
+    },
+    "question": "星图路径组件正式版获准安装的终端数量是多少台？",
+    "basis": [
+      "E11"
+    ],
+    "reference": "8台[E11]",
+    "aliases": [
+      "8台"
+    ]
+  },
+  {
+    "id": "QL3-2",
+    "domain": "软件著作权",
+    "origin": "synthetic_long",
+    "group": "L3",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "南园审计项目。测试报告列有外网访问与离线运行两类场景，测试对象是内部发布的候选版本，结论供开发团队修订缺陷时参考。",
+      "E2": "星图路径组件项目。费用复核意见将外包人员的交通补助单列，强调按月核对出勤记录，相关金额不并入软件许可对价。",
+      "E3": "星图路径组件项目。初始测试授权允许在25台终端上运行测试版。",
+      "E4": "西岭排班项目。工作联系单说明，客户服务人员须核对问题发生的版本、复现步骤及设备配置，缺项由提交人补充后再分派。",
+      "E5": "山溪餐饮项目。取样人员记录了送检样本的文件类型、编译选项和所在目录，明确本轮核验不覆盖操作系统自带的组件。",
+      "E6": "望月索引项目。档案管理人员称，版本登记表与修订说明同卷保存，临时会议记录按月整理，纸质盖章件由经办人另柜保管。",
+      "E7": "沿河通知项目。部署计划记载了数据迁移和用户培训的先后顺序，试点部门先行反馈使用情况，其余部门暂缓切换。",
+      "E8": "暖阳登记项目。技术档案显示，项目经历过接口变更，更新了数据字典和使用说明。旧接口的支持计划留待双方补充约定。",
+      "E9": "岭南仓储项目。归档目录记录了流程图、培训签到表和回访邮件，工作人员在清点时只核对材料名称，未核对表内文字真伪。",
+      "E10": "星图路径组件项目。需求说明书列出采购方提出的功能清单和优先级。评审人员只对需求范围签字，付款条件仍以书面合同为准。",
+      "E11": "星图路径组件项目。上游发出的更正许可只允许在8台终端上安装正式版，取代此前的测试授权。",
+      "E12": "澄明配送项目。业务部门提交的工单记录了访问延迟、批量导入和导出错误等情况，运维组按事件顺序逐一标注修复进度。",
+      "E13": "秋山文档项目。现场勘查记录载明，设备清点限于演示区，机房设备另由运维人员填写移交清册，双方保留对账记录。",
+      "E14": "星图路径组件项目。资料移交记录显示，双方核对过打包文件的名称、目录层级及版本标签，具体内容由审查人员另行核实。",
+      "E15": "港湾维保项目。内部评审纪要指出，临时分支和对外发布版本应分别标注日期，交接清单经负责人复核后归档备查。",
+      "E16": "星图路径组件项目。会议备忘录将数据清洗、迁移演练和培训分别列为交付准备环节，后续新增需求应另行书面确认。",
+      "E17": "雨巷导览项目。原告代理人要求查阅样本提取记录及比对过程说明。对方同意提供已归档的记录，尚需核实附件是否齐全。",
+      "E18": "星图路径组件项目。财务审查附件载明，差旅及资料打印费凭票报销，代垫人员应向财务部门提供用途说明，费用归入行政支出。",
+      "E19": "清溪售票项目。证人陈述涉及项目初期团队分工，产品人员整理业务流程，系统架构由技术委员会讨论确定，分工可随阶段调整。",
+      "E20": "星图路径组件项目。补充质证意见提到，聊天截图缺少完整上下文，双方待交换原始记录后再就截图与具体交易的关联性说明。",
+      "E21": "云桥门户项目。双方确认会议材料的邮寄地址及签收人范围，后续文书如需变更收件单位，应以书面通知确定交接时间。",
+      "E22": "星图路径组件项目。工程师确认，会议投屏时展示的是演示账号，演示数据来自培训环境，页面中显示的金额均为随机示例。"
+    },
+    "question": "星图路径组件实际安装正式版的终端数量是多少台？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QL4-1",
+    "domain": "开发合同",
+    "origin": "synthetic_long",
+    "group": "L4",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "沿岸巡检应用项目。工程师确认，会议投屏时展示的是演示账号，演示数据来自培训环境，页面中显示的金额均为随机示例。",
+      "E2": "沿岸巡检应用项目。资料移交记录显示，双方核对过打包文件的名称、目录层级及版本标签，具体内容由审查人员另行核实。",
+      "E3": "暖阳登记项目。技术档案显示，项目经历过接口变更，更新了数据字典和使用说明。旧接口的支持计划留待双方补充约定。",
+      "E4": "沿岸巡检应用项目。费用复核意见将外包人员的交通补助单列，强调按月核对出勤记录，相关金额不并入软件许可对价。",
+      "E5": "清溪售票项目。工作联系单说明，客户服务人员须核对问题发生的版本、复现步骤及设备配置，缺项由提交人补充后再分派。",
+      "E6": "岭南仓储项目。业务部门提交的工单记录了访问延迟、批量导入和导出错误等情况，运维组按事件顺序逐一标注修复进度。",
+      "E7": "南山报价项目。原告代理人要求查阅样本提取记录及比对过程说明。对方同意提供已归档的记录，尚需核实附件是否齐全。",
+      "E8": "沿岸巡检应用项目。二期开发费合同金额为86000元，一期开发费合同金额为150000元。",
+      "E9": "沿岸巡检应用项目。财务审查附件载明，差旅及资料打印费凭票报销，代垫人员应向财务部门提供用途说明，费用归入行政支出。",
+      "E10": "秋山文档项目。证人陈述涉及项目初期团队分工，产品人员整理业务流程，系统架构由技术委员会讨论确定，分工可随阶段调整。",
+      "E11": "雨巷导览项目。现场勘查记录载明，设备清点限于演示区，机房设备另由运维人员填写移交清册，双方保留对账记录。",
+      "E12": "云桥门户项目。双方确认会议材料的邮寄地址及签收人范围，后续文书如需变更收件单位，应以书面通知确定交接时间。",
+      "E13": "星河预约项目。归档目录记录了流程图、培训签到表和回访邮件，工作人员在清点时只核对材料名称，未核对表内文字真伪。",
+      "E14": "沿岸巡检应用项目。银行到账记录确认，二期开发费实收67000元，交易附言为二期部分付款。",
+      "E15": "沿岸巡检应用项目。补充质证意见提到，聊天截图缺少完整上下文，双方待交换原始记录后再就截图与具体交易的关联性说明。",
+      "E16": "通海日志项目。取样人员记录了送检样本的文件类型、编译选项和所在目录，明确本轮核验不覆盖操作系统自带的组件。",
+      "E17": "港湾维保项目。内部评审纪要指出，临时分支和对外发布版本应分别标注日期，交接清单经负责人复核后归档备查。",
+      "E18": "望月索引项目。档案管理人员称，版本登记表与修订说明同卷保存，临时会议记录按月整理，纸质盖章件由经办人另柜保管。",
+      "E19": "沿岸巡检应用项目。需求说明书列出采购方提出的功能清单和优先级。评审人员只对需求范围签字，付款条件仍以书面合同为准。",
+      "E20": "澄明配送项目。部署计划记载了数据迁移和用户培训的先后顺序，试点部门先行反馈使用情况，其余部门暂缓切换。",
+      "E21": "沿岸巡检应用项目。会议备忘录将数据清洗、迁移演练和培训分别列为交付准备环节，后续新增需求应另行书面确认。",
+      "E22": "南园审计项目。测试报告列有外网访问与离线运行两类场景，测试对象是内部发布的候选版本，结论供开发团队修订缺陷时参考。"
+    },
+    "question": "沿岸巡检应用二期开发费实际到账金额为多少元？",
+    "basis": [
+      "E14"
+    ],
+    "reference": "67000元[E14]",
+    "aliases": [
+      "67000元"
+    ]
+  },
+  {
+    "id": "QL4-2",
+    "domain": "开发合同",
+    "origin": "synthetic_long",
+    "group": "L4",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "沿岸巡检应用项目。工程师确认，会议投屏时展示的是演示账号，演示数据来自培训环境，页面中显示的金额均为随机示例。",
+      "E2": "沿岸巡检应用项目。资料移交记录显示，双方核对过打包文件的名称、目录层级及版本标签，具体内容由审查人员另行核实。",
+      "E3": "暖阳登记项目。技术档案显示，项目经历过接口变更，更新了数据字典和使用说明。旧接口的支持计划留待双方补充约定。",
+      "E4": "沿岸巡检应用项目。费用复核意见将外包人员的交通补助单列，强调按月核对出勤记录，相关金额不并入软件许可对价。",
+      "E5": "清溪售票项目。工作联系单说明，客户服务人员须核对问题发生的版本、复现步骤及设备配置，缺项由提交人补充后再分派。",
+      "E6": "岭南仓储项目。业务部门提交的工单记录了访问延迟、批量导入和导出错误等情况，运维组按事件顺序逐一标注修复进度。",
+      "E7": "南山报价项目。原告代理人要求查阅样本提取记录及比对过程说明。对方同意提供已归档的记录，尚需核实附件是否齐全。",
+      "E8": "沿岸巡检应用项目。二期开发费合同金额为86000元，一期开发费合同金额为150000元。",
+      "E9": "沿岸巡检应用项目。财务审查附件载明，差旅及资料打印费凭票报销，代垫人员应向财务部门提供用途说明，费用归入行政支出。",
+      "E10": "秋山文档项目。证人陈述涉及项目初期团队分工，产品人员整理业务流程，系统架构由技术委员会讨论确定，分工可随阶段调整。",
+      "E11": "雨巷导览项目。现场勘查记录载明，设备清点限于演示区，机房设备另由运维人员填写移交清册，双方保留对账记录。",
+      "E12": "云桥门户项目。双方确认会议材料的邮寄地址及签收人范围，后续文书如需变更收件单位，应以书面通知确定交接时间。",
+      "E13": "星河预约项目。归档目录记录了流程图、培训签到表和回访邮件，工作人员在清点时只核对材料名称，未核对表内文字真伪。",
+      "E14": "沿岸巡检应用项目。银行到账记录确认，二期开发费实收67000元，交易附言为二期部分付款。",
+      "E15": "沿岸巡检应用项目。补充质证意见提到，聊天截图缺少完整上下文，双方待交换原始记录后再就截图与具体交易的关联性说明。",
+      "E16": "通海日志项目。取样人员记录了送检样本的文件类型、编译选项和所在目录，明确本轮核验不覆盖操作系统自带的组件。",
+      "E17": "港湾维保项目。内部评审纪要指出，临时分支和对外发布版本应分别标注日期，交接清单经负责人复核后归档备查。",
+      "E18": "望月索引项目。档案管理人员称，版本登记表与修订说明同卷保存，临时会议记录按月整理，纸质盖章件由经办人另柜保管。",
+      "E19": "沿岸巡检应用项目。需求说明书列出采购方提出的功能清单和优先级。评审人员只对需求范围签字，付款条件仍以书面合同为准。",
+      "E20": "澄明配送项目。部署计划记载了数据迁移和用户培训的先后顺序，试点部门先行反馈使用情况，其余部门暂缓切换。",
+      "E21": "沿岸巡检应用项目。会议备忘录将数据清洗、迁移演练和培训分别列为交付准备环节，后续新增需求应另行书面确认。",
+      "E22": "南园审计项目。测试报告列有外网访问与离线运行两类场景，测试对象是内部发布的候选版本，结论供开发团队修订缺陷时参考。"
+    },
+    "question": "沿岸巡检应用一期开发费合同金额是多少元？",
+    "basis": [
+      "E8"
+    ],
+    "reference": "150000元[E8]",
+    "aliases": [
+      "150000元"
+    ]
+  },
+  {
+    "id": "QL5-1",
+    "domain": "软件著作权",
+    "origin": "synthetic_long",
+    "group": "L5",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "千叶制图库项目。需求说明书列出采购方提出的功能清单和优先级。评审人员只对需求范围签字，付款条件仍以书面合同为准。",
+      "E2": "澄明配送项目。现场勘查记录载明，设备清点限于演示区，机房设备另由运维人员填写移交清册，双方保留对账记录。",
+      "E3": "千叶制图库项目。资料移交记录显示，双方核对过打包文件的名称、目录层级及版本标签，具体内容由审查人员另行核实。",
+      "E4": "千叶制图库项目。原告的证据目录称涉诉文件最早存放于光盘。",
+      "E5": "沿河通知项目。双方确认会议材料的邮寄地址及签收人范围，后续文书如需变更收件单位，应以书面通知确定交接时间。",
+      "E6": "千叶制图库项目。工程师确认，会议投屏时展示的是演示账号，演示数据来自培训环境，页面中显示的金额均为随机示例。",
+      "E7": "望月索引项目。归档目录记录了流程图、培训签到表和回访邮件，工作人员在清点时只核对材料名称，未核对表内文字真伪。",
+      "E8": "星河预约项目。技术档案显示，项目经历过接口变更，更新了数据字典和使用说明。旧接口的支持计划留待双方补充约定。",
+      "E9": "千叶制图库项目。费用复核意见将外包人员的交通补助单列，强调按月核对出勤记录，相关金额不并入软件许可对价。",
+      "E10": "千叶制图库项目。补充质证意见提到，聊天截图缺少完整上下文，双方待交换原始记录后再就截图与具体交易的关联性说明。",
+      "E11": "柳岸制图项目。内部评审纪要指出，临时分支和对外发布版本应分别标注日期，交接清单经负责人复核后归档备查。",
+      "E12": "南园审计项目。工作联系单说明，客户服务人员须核对问题发生的版本、复现步骤及设备配置，缺项由提交人补充后再分派。",
+      "E13": "北岭考勤项目。部署计划记载了数据迁移和用户培训的先后顺序，试点部门先行反馈使用情况，其余部门暂缓切换。",
+      "E14": "清溪售票项目。取样人员记录了送检样本的文件类型、编译选项和所在目录，明确本轮核验不覆盖操作系统自带的组件。",
+      "E15": "暖阳登记项目。档案管理人员称，版本登记表与修订说明同卷保存，临时会议记录按月整理，纸质盖章件由经办人另柜保管。",
+      "E16": "港湾维保项目。原告代理人要求查阅样本提取记录及比对过程说明。对方同意提供已归档的记录，尚需核实附件是否齐全。",
+      "E17": "云图账簿项目。证人陈述涉及项目初期团队分工，产品人员整理业务流程，系统架构由技术委员会讨论确定，分工可随阶段调整。",
+      "E18": "千叶制图库项目。司法保全清单记载封存介质为移动硬盘，封条完整。",
+      "E19": "千叶制图库项目。财务审查附件载明，差旅及资料打印费凭票报销，代垫人员应向财务部门提供用途说明，费用归入行政支出。",
+      "E20": "通海日志项目。业务部门提交的工单记录了访问延迟、批量导入和导出错误等情况，运维组按事件顺序逐一标注修复进度。",
+      "E21": "云桥门户项目。测试报告列有外网访问与离线运行两类场景，测试对象是内部发布的候选版本，结论供开发团队修订缺陷时参考。",
+      "E22": "千叶制图库项目。会议备忘录将数据清洗、迁移演练和培训分别列为交付准备环节，后续新增需求应另行书面确认。"
+    },
+    "question": "千叶制图库在司法保全时封存的是哪种介质？",
+    "basis": [
+      "E18"
+    ],
+    "reference": "移动硬盘[E18]",
+    "aliases": [
+      "移动硬盘"
+    ]
+  },
+  {
+    "id": "QL5-2",
+    "domain": "软件著作权",
+    "origin": "synthetic_long",
+    "group": "L5",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "千叶制图库项目。需求说明书列出采购方提出的功能清单和优先级。评审人员只对需求范围签字，付款条件仍以书面合同为准。",
+      "E2": "澄明配送项目。现场勘查记录载明，设备清点限于演示区，机房设备另由运维人员填写移交清册，双方保留对账记录。",
+      "E3": "千叶制图库项目。资料移交记录显示，双方核对过打包文件的名称、目录层级及版本标签，具体内容由审查人员另行核实。",
+      "E4": "千叶制图库项目。原告的证据目录称涉诉文件最早存放于光盘。",
+      "E5": "沿河通知项目。双方确认会议材料的邮寄地址及签收人范围，后续文书如需变更收件单位，应以书面通知确定交接时间。",
+      "E6": "千叶制图库项目。工程师确认，会议投屏时展示的是演示账号，演示数据来自培训环境，页面中显示的金额均为随机示例。",
+      "E7": "望月索引项目。归档目录记录了流程图、培训签到表和回访邮件，工作人员在清点时只核对材料名称，未核对表内文字真伪。",
+      "E8": "星河预约项目。技术档案显示，项目经历过接口变更，更新了数据字典和使用说明。旧接口的支持计划留待双方补充约定。",
+      "E9": "千叶制图库项目。费用复核意见将外包人员的交通补助单列，强调按月核对出勤记录，相关金额不并入软件许可对价。",
+      "E10": "千叶制图库项目。补充质证意见提到，聊天截图缺少完整上下文，双方待交换原始记录后再就截图与具体交易的关联性说明。",
+      "E11": "柳岸制图项目。内部评审纪要指出，临时分支和对外发布版本应分别标注日期，交接清单经负责人复核后归档备查。",
+      "E12": "南园审计项目。工作联系单说明，客户服务人员须核对问题发生的版本、复现步骤及设备配置，缺项由提交人补充后再分派。",
+      "E13": "北岭考勤项目。部署计划记载了数据迁移和用户培训的先后顺序，试点部门先行反馈使用情况，其余部门暂缓切换。",
+      "E14": "清溪售票项目。取样人员记录了送检样本的文件类型、编译选项和所在目录，明确本轮核验不覆盖操作系统自带的组件。",
+      "E15": "暖阳登记项目。档案管理人员称，版本登记表与修订说明同卷保存，临时会议记录按月整理，纸质盖章件由经办人另柜保管。",
+      "E16": "港湾维保项目。原告代理人要求查阅样本提取记录及比对过程说明。对方同意提供已归档的记录，尚需核实附件是否齐全。",
+      "E17": "云图账簿项目。证人陈述涉及项目初期团队分工，产品人员整理业务流程，系统架构由技术委员会讨论确定，分工可随阶段调整。",
+      "E18": "千叶制图库项目。司法保全清单记载封存介质为移动硬盘，封条完整。",
+      "E19": "千叶制图库项目。财务审查附件载明，差旅及资料打印费凭票报销，代垫人员应向财务部门提供用途说明，费用归入行政支出。",
+      "E20": "通海日志项目。业务部门提交的工单记录了访问延迟、批量导入和导出错误等情况，运维组按事件顺序逐一标注修复进度。",
+      "E21": "云桥门户项目。测试报告列有外网访问与离线运行两类场景，测试对象是内部发布的候选版本，结论供开发团队修订缺陷时参考。",
+      "E22": "千叶制图库项目。会议备忘录将数据清洗、迁移演练和培训分别列为交付准备环节，后续新增需求应另行书面确认。"
+    },
+    "question": "千叶制图库封存硬盘的容量是多少？",
+    "basis": [],
+    "reference": "材料不足",
+    "aliases": []
+  },
+  {
+    "id": "QL6-1",
+    "domain": "开发合同",
+    "origin": "synthetic_long",
+    "group": "L6",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "岭南预约服务项目。资料移交记录显示，双方核对过打包文件的名称、目录层级及版本标签，具体内容由审查人员另行核实。",
+      "E2": "岭南预约服务项目。工程师确认，会议投屏时展示的是演示账号，演示数据来自培训环境，页面中显示的金额均为随机示例。",
+      "E3": "江源采购项目。测试报告列有外网访问与离线运行两类场景，测试对象是内部发布的候选版本，结论供开发团队修订缺陷时参考。",
+      "E4": "通海日志项目。技术档案显示，项目经历过接口变更，更新了数据字典和使用说明。旧接口的支持计划留待双方补充约定。",
+      "E5": "柳岸制图项目。工作联系单说明，客户服务人员须核对问题发生的版本、复现步骤及设备配置，缺项由提交人补充后再分派。",
+      "E6": "望月索引项目。证人陈述涉及项目初期团队分工，产品人员整理业务流程，系统架构由技术委员会讨论确定，分工可随阶段调整。",
+      "E7": "山溪餐饮项目。原告代理人要求查阅样本提取记录及比对过程说明。对方同意提供已归档的记录，尚需核实附件是否齐全。",
+      "E8": "岭南预约服务项目。财务审查附件载明，差旅及资料打印费凭票报销，代垫人员应向财务部门提供用途说明，费用归入行政支出。",
+      "E9": "云图账簿项目。内部评审纪要指出，临时分支和对外发布版本应分别标注日期，交接清单经负责人复核后归档备查。",
+      "E10": "北岭考勤项目。取样人员记录了送检样本的文件类型、编译选项和所在目录，明确本轮核验不覆盖操作系统自带的组件。",
+      "E11": "港湾维保项目。档案管理人员称，版本登记表与修订说明同卷保存，临时会议记录按月整理，纸质盖章件由经办人另柜保管。",
+      "E12": "岭南预约服务项目。申请人原先提出的请求是收到裁决后5日内返还保证金。",
+      "E13": "南山报价项目。双方确认会议材料的邮寄地址及签收人范围，后续文书如需变更收件单位，应以书面通知确定交接时间。",
+      "E14": "岭南预约服务项目。补充质证意见提到，聊天截图缺少完整上下文，双方待交换原始记录后再就截图与具体交易的关联性说明。",
+      "E15": "岭南仓储项目。部署计划记载了数据迁移和用户培训的先后顺序，试点部门先行反馈使用情况，其余部门暂缓切换。",
+      "E16": "岭南预约服务项目。需求说明书列出采购方提出的功能清单和优先级。评审人员只对需求范围签字，付款条件仍以书面合同为准。",
+      "E17": "岭南预约服务项目。会议备忘录将数据清洗、迁移演练和培训分别列为交付准备环节，后续新增需求应另行书面确认。",
+      "E18": "岭南预约服务项目。费用复核意见将外包人员的交通补助单列，强调按月核对出勤记录，相关金额不并入软件许可对价。",
+      "E19": "暖阳登记项目。现场勘查记录载明，设备清点限于演示区，机房设备另由运维人员填写移交清册，双方保留对账记录。",
+      "E20": "澄明配送项目。归档目录记录了流程图、培训签到表和回访邮件，工作人员在清点时只核对材料名称，未核对表内文字真伪。",
+      "E21": "岭南预约服务项目。仲裁裁决要求承包方在送达后20日内返还保证金。",
+      "E22": "星河预约项目。业务部门提交的工单记录了访问延迟、批量导入和导出错误等情况，运维组按事件顺序逐一标注修复进度。"
+    },
+    "question": "岭南预约服务的仲裁裁决要求收到裁决后多少日内退还保证金？",
+    "basis": [
+      "E21"
+    ],
+    "reference": "20日内[E21]",
+    "aliases": [
+      "20日内",
+      "20日",
+      "20天内",
+      "20天"
+    ]
+  },
+  {
+    "id": "QL6-2",
+    "domain": "开发合同",
+    "origin": "synthetic_long",
+    "group": "L6",
+    "source": null,
+    "docket": null,
+    "evidence": {
+      "E1": "岭南预约服务项目。资料移交记录显示，双方核对过打包文件的名称、目录层级及版本标签，具体内容由审查人员另行核实。",
+      "E2": "岭南预约服务项目。工程师确认，会议投屏时展示的是演示账号，演示数据来自培训环境，页面中显示的金额均为随机示例。",
+      "E3": "江源采购项目。测试报告列有外网访问与离线运行两类场景，测试对象是内部发布的候选版本，结论供开发团队修订缺陷时参考。",
+      "E4": "通海日志项目。技术档案显示，项目经历过接口变更，更新了数据字典和使用说明。旧接口的支持计划留待双方补充约定。",
+      "E5": "柳岸制图项目。工作联系单说明，客户服务人员须核对问题发生的版本、复现步骤及设备配置，缺项由提交人补充后再分派。",
+      "E6": "望月索引项目。证人陈述涉及项目初期团队分工，产品人员整理业务流程，系统架构由技术委员会讨论确定，分工可随阶段调整。",
+      "E7": "山溪餐饮项目。原告代理人要求查阅样本提取记录及比对过程说明。对方同意提供已归档的记录，尚需核实附件是否齐全。",
+      "E8": "岭南预约服务项目。财务审查附件载明，差旅及资料打印费凭票报销，代垫人员应向财务部门提供用途说明，费用归入行政支出。",
+      "E9": "云图账簿项目。内部评审纪要指出，临时分支和对外发布版本应分别标注日期，交接清单经负责人复核后归档备查。",
+      "E10": "北岭考勤项目。取样人员记录了送检样本的文件类型、编译选项和所在目录，明确本轮核验不覆盖操作系统自带的组件。",
+      "E11": "港湾维保项目。档案管理人员称，版本登记表与修订说明同卷保存，临时会议记录按月整理，纸质盖章件由经办人另柜保管。",
+      "E12": "岭南预约服务项目。申请人原先提出的请求是收到裁决后5日内返还保证金。",
+      "E13": "南山报价项目。双方确认会议材料的邮寄地址及签收人范围，后续文书如需变更收件单位，应以书面通知确定交接时间。",
+      "E14": "岭南预约服务项目。补充质证意见提到，聊天截图缺少完整上下文，双方待交换原始记录后再就截图与具体交易的关联性说明。",
+      "E15": "岭南仓储项目。部署计划记载了数据迁移和用户培训的先后顺序，试点部门先行反馈使用情况，其余部门暂缓切换。",
+      "E16": "岭南预约服务项目。需求说明书列出采购方提出的功能清单和优先级。评审人员只对需求范围签字，付款条件仍以书面合同为准。",
+      "E17": "岭南预约服务项目。会议备忘录将数据清洗、迁移演练和培训分别列为交付准备环节，后续新增需求应另行书面确认。",
+      "E18": "岭南预约服务项目。费用复核意见将外包人员的交通补助单列，强调按月核对出勤记录，相关金额不并入软件许可对价。",
+      "E19": "暖阳登记项目。现场勘查记录载明，设备清点限于演示区，机房设备另由运维人员填写移交清册，双方保留对账记录。",
+      "E20": "澄明配送项目。归档目录记录了流程图、培训签到表和回访邮件，工作人员在清点时只核对材料名称，未核对表内文字真伪。",
+      "E21": "岭南预约服务项目。仲裁裁决要求承包方在送达后20日内返还保证金。",
+      "E22": "星河预约项目。业务部门提交的工单记录了访问延迟、批量导入和导出错误等情况，运维组按事件顺序逐一标注修复进度。"
+    },
+    "question": "岭南预约服务的申请人主张收到裁决后几日内返还保证金？",
+    "basis": [
+      "E12"
+    ],
+    "reference": "5日内[E12]",
+    "aliases": [
+      "5日内",
+      "5日",
+      "5天内",
+      "5天"
+    ]
+  }
+]

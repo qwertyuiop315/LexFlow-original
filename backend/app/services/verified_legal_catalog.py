@@ -1,4 +1,4 @@
-"""Keyword retrieval over retained official sources, never fabricated records."""
+"""Issue retrieval over retained official sources, never fabricated records."""
 
 import re
 from functools import lru_cache
@@ -106,6 +106,52 @@ GROUPS = {
 }
 
 
+_SOFTWARE = re.compile(r"软件|计算机程序|源程序|源代码|源码|目标程序|软著|代码仓库|程序著作权")
+_KINDS = {
+    "法律": "LAW",
+    "行政法规": "ADMINISTRATIVE_REGULATION",
+    "司法解释": "JUDICIAL_INTERPRETATION",
+}
+_PREFIX = "software-catalog:"
+
+
+def _software_entries(kind):
+    from .software_research.corpus import passages
+
+    try:
+        return [r for r in passages() if r["kind"] == kind]
+    except (ValueError, OSError, TypeError, KeyError) as exc:
+        message = "本机软件研究语料未通过校验，请核对版本。"
+        if kind == "law":
+            from .legal_research.errors import SOURCE_VALIDATION_FAILED, LegalResearchError
+
+            raise LegalResearchError(SOURCE_VALIDATION_FAILED, message, status_code=503) from exc
+        from .case_retrieval.errors import INVALID_PROVIDER_RESULT, CaseRetrievalError
+
+        raise CaseRetrievalError(INVALID_PROVIDER_RESULT, message, status_code=503) from exc
+
+
+def _software_law(provider, row):
+    from .legal_research.schemas import ProviderSource
+
+    return ProviderSource(
+        provider=provider,
+        provider_record_id=_PREFIX + row["id"],
+        title=row["title"],
+        document_type=_KINDS[row["document_type"]],
+        issuing_authority=row["authority"],
+        jurisdiction="CN_MAINLAND",
+        article_number=row["article"],
+        article_text=row["text"],
+        effective_date=row["date"],
+        status="effective" if row["status"] == "现行有效" else "unknown",
+        version_label=row["version"],
+        source_url=row["url"],
+        raw_response_reference="sha256:" + row["sha256"],
+        content_kind="ARTICLE_TEXT",
+    )
+
+
 class VerifiedLegalResearchProvider:
     provider_name = "VERIFIED_CATALOG"
     tool_names = {
@@ -164,6 +210,19 @@ class VerifiedLegalResearchProvider:
                 *payload.get("confirmed_terms", []),
             ]
         )
+        if _SOFTWARE.search(payload["case_type"] + " " + payload["issue_title"]):
+            from .software_research.ranking import rank
+
+            allowed = [
+                r
+                for r in _software_entries("law")
+                if _KINDS[r["document_type"]] in request.document_types
+                and (not request.effective_at or r["date"] <= request.effective_at.isoformat())
+            ]
+            # Do not let identical background facts drown out this issue, or
+            # silently fall back to an unrelated article on a weak match.
+            matches = rank(payload["issue_title"], allowed, limit=request.max_results)
+            return [_software_law(self.provider_name, row) for row in matches]
         general = any(term in text for term in ["人工智能", "AI", "深伪", "合成"])
         ranked = []
         for _group, terms, record in self._records():
@@ -174,6 +233,10 @@ class VerifiedLegalResearchProvider:
         return [record for _, record in ranked[: request.max_results]]
 
     def get_law_article(self, provider_record_id, **kwargs):
+        if provider_record_id.startswith(_PREFIX):
+            for row in _software_entries("law"):
+                if _PREFIX + row["id"] == provider_record_id:
+                    return _software_law(self.provider_name, row)
         for _, _, record in self._records():
             if record.provider_record_id == provider_record_id:
                 return record
@@ -206,6 +269,31 @@ class VerifiedCaseRetrievalProvider:
                 *payload.get("base_terms", []),
             ]
         )
+        if _SOFTWARE.search(" ".join([request.case_type or "", request.cause_of_action or ""])):
+            from .software_research.ranking import rank
+
+            # Publication dates and publishers do not establish judgment dates,
+            # court levels or the contents of a complete judgment.
+            if request.date_range or request.court_levels:
+                return []
+            query = " ".join(
+                [request.cause_of_action or "", *(request.confirmed_terms or request.base_terms)]
+            ).strip()
+            records = _software_entries("case")
+            return [
+                ProviderCaseRecord(
+                    provider=self.provider_name,
+                    provider_record_id=_PREFIX + row["id"],
+                    case_name=row["title"],
+                    case_number=row["article"] or None,
+                    court_name=row.get("court"),
+                    jurisdiction="CN_MAINLAND",
+                    document_type=row["document_type"],
+                    facts_summary=row["excerpt"] + "\n原文片段所在上下文 SHA-256：" + row["sha256"],
+                    source_url=row["url"],
+                )
+                for row in rank(query or text, records, limit=request.max_results)
+            ]
         terms = [
             "著作权",
             "版权",

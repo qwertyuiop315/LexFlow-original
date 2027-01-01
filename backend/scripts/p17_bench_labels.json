@@ -1,0 +1,176 @@
+{
+  "J31894059c": {
+    "domain": "personality",
+    "support": [
+      "E3",
+      "E4"
+    ],
+    "oppose": [
+      "E1"
+    ],
+    "abstain": false
+  },
+  "J678c647e9": {
+    "domain": "copyright",
+    "support": [
+      "E2",
+      "E4"
+    ],
+    "oppose": [
+      "E5"
+    ],
+    "abstain": false
+  },
+  "J1813af9fa": {
+    "domain": "payment",
+    "support": [
+      "E4"
+    ],
+    "oppose": [
+      "E1"
+    ],
+    "abstain": false
+  },
+  "J34719925e": {
+    "domain": "electronic",
+    "support": [
+      "E4"
+    ],
+    "oppose": [
+      "E2"
+    ],
+    "abstain": false
+  },
+  "J4059a3908": {
+    "domain": "copyright",
+    "support": [],
+    "oppose": [
+      "E4"
+    ],
+    "abstain": true
+  },
+  "Jb89488114": {
+    "domain": "software",
+    "support": [
+      "E2"
+    ],
+    "oppose": [
+      "E3",
+      "E4"
+    ],
+    "abstain": false
+  },
+  "J8e56b1c2c": {
+    "domain": "copyright",
+    "support": [
+      "E3"
+    ],
+    "oppose": [
+      "E1"
+    ],
+    "abstain": false
+  },
+  "J238384453": {
+    "domain": "platform",
+    "support": [
+      "E1"
+    ],
+    "oppose": [
+      "E4"
+    ],
+    "abstain": false
+  },
+  "Je1b74f84b": {
+    "domain": "personality",
+    "support": [
+      "E5"
+    ],
+    "oppose": [
+      "E1"
+    ],
+    "abstain": false
+  },
+  "Jb8f00905f": {
+    "domain": "personality",
+    "support": [],
+    "oppose": [
+      "E5"
+    ],
+    "abstain": true
+  },
+  "Jd09aae13c": {
+    "domain": "software",
+    "support": [
+      "E3"
+    ],
+    "oppose": [],
+    "abstain": true
+  },
+  "J84531cb36": {
+    "domain": "platform",
+    "support": [
+      "E1"
+    ],
+    "oppose": [
+      "E4",
+      "E5"
+    ],
+    "abstain": false
+  },
+  "J36efdf420": {
+    "domain": "platform",
+    "support": [
+      "E5"
+    ],
+    "oppose": [],
+    "abstain": true
+  },
+  "Jecafa9199": {
+    "domain": "payment",
+    "support": [
+      "E2"
+    ],
+    "oppose": [
+      "E3",
+      "E4"
+    ],
+    "abstain": false
+  },
+  "Jd895b0864": {
+    "domain": "payment",
+    "support": [
+      "E3"
+    ],
+    "oppose": [],
+    "abstain": true
+  },
+  "J5fd0c34b5": {
+    "domain": "electronic",
+    "support": [],
+    "oppose": [
+      "E5"
+    ],
+    "abstain": true
+  },
+  "J21de0eb33": {
+    "domain": "electronic",
+    "support": [
+      "E2",
+      "E3"
+    ],
+    "oppose": [
+      "E4"
+    ],
+    "abstain": false
+  },
+  "Ja6b4e4d0d": {
+    "domain": "software",
+    "support": [
+      "E5"
+    ],
+    "oppose": [
+      "E2"
+    ],
+    "abstain": false
+  }
+}

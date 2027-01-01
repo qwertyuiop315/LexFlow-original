@@ -188,6 +188,8 @@ def run(professional=False):
     files = [
         Path(engine.__file__),
         ROOT / "software_worker.py",
+        ROOT / "software_dialects.py",
+        ROOT / "software_lineage.py",
         ROOT / "software_p2" / "semantic.py",
         ROOT / "software_p1" / "calibration.py",
         Path(__file__),

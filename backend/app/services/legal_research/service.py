@@ -1096,6 +1096,7 @@ class LegalResearchService:
                 SOURCE_VALIDATION_FAILED, "选取片段必须完整包含在法条正文中。", status_code=422
             )
         before = citation.selection_status
+        excerpt_changed = (citation.selected_excerpt or "") != (selected_excerpt or "")
         citation.selection_status = selection_status
         citation.decision_reason = reason
         citation.selected_excerpt = selected_excerpt
@@ -1106,6 +1107,8 @@ class LegalResearchService:
         run = citation.query.run
         if run.status == "published" and before != selection_status:
             self._stale_run(run, "citation_selection_changed")
+        elif run.status == "published" and selection_status == "adopted" and excerpt_changed:
+            self._stale_run(run, "citation_excerpt_changed")
         self._trace(
             case.id,
             run.work_unit_id,
@@ -2433,6 +2436,8 @@ def research_digest(
                 "id": item.id,
                 "source_id": item.source_record_id,
                 "content_hash": item.source.content_hash,
+                # Leave the historical digest unchanged when the entire article is cited.
+                **({"selected_excerpt": item.selected_excerpt} if item.selected_excerpt else {}),
                 "validation_status": item.source.validation_status,
                 "warning_acknowledged": bool(item.warning_acknowledged_at),
             }

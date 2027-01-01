@@ -1,6 +1,5 @@
 """Static function correspondence. This file also ships in the offline kit."""
 
-import importlib
 import json
 import sys
 from bisect import bisect_left
@@ -13,9 +12,13 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE if (HERE / "software_worker.py").exists() else HERE.parent
 if not __package__:
     sys.path.insert(0, str(ROOT))
-    from software_worker import GRAMMARS, LANGUAGES, sources, walk
+    from software_worker import GRAMMARS as GRAMMARS
+    from software_worker import LANGUAGES as LANGUAGES
+    from software_worker import lineage, parse_source, sources, walk
 else:
-    from ..software_worker import GRAMMARS, LANGUAGES, sources, walk
+    from ..software_worker import GRAMMARS as GRAMMARS
+    from ..software_worker import LANGUAGES as LANGUAGES
+    from ..software_worker import lineage, parse_source, sources, walk
 sys.path.append(
     str((HERE if ROOT == HERE else ROOT.parents[2] / ".local-tools") / "software-parsers")
 )
@@ -86,7 +89,7 @@ def describe(path, fn, body, newlines):
     if not name and fn.parent and fn.parent.type == "variable_declarator":
         name = fn.parent.child_by_field_name("name")
     while name and not name.type.endswith("identifier"):
-        name = name.child_by_field_name("declarator") or name.child_by_field_name("name")
+        name = lineage.declarator_child(name)
     label = name.text[:160].decode("utf8", "ignore") if name else "〈匿名〉"
     seq = list(tokens(body))
     # Deterministic selection bounds storage even on generated sources.
@@ -142,26 +145,15 @@ def describe(path, fn, body, newlines):
 
 
 def collect(snapshot):
-    from tree_sitter import Language, Parser
 
     items = []
     remaining = 8 * 1024 * 1024
     info = {"files": 0, "skipped": 0, "found": 0, "omitted": 0, "excluded": 0}
     for path, raw in sorted(sources(*snapshot)):
         info["files"] += 1
-        suffix = Path(path).suffix.lower()
-        grammar = GRAMMARS[LANGUAGES[suffix]]
         try:
-            module = importlib.import_module("tree_sitter_" + grammar)
-            getter = (
-                "language_tsx"
-                if suffix == ".tsx"
-                else "language_typescript"
-                if grammar == "typescript"
-                else "language"
-            )
             data = raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n").encode()
-            root = Parser(Language(getattr(module, getter)())).parse(data).root_node
+            root = parse_source(path, data).root_node
             if root.has_error:
                 raise ValueError("parse")
         except (ImportError, AttributeError, ValueError, TypeError):

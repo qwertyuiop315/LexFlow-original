@@ -1,0 +1,9006 @@
+{
+  "sources": [
+    {
+      "doc": "209",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/386201.html",
+      "length": 1643,
+      "sha256": "5af1c6a15e73f198be5c1d41c72a7b3a2a9975768f5e64ddccb3ffa351fce30f",
+      "identifier": "指导性案例209号",
+      "docket": "（2020）浙11民初35号"
+    },
+    {
+      "doc": "210",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/386211.html",
+      "length": 3051,
+      "sha256": "8fbf99c80cbf046a5c00dbccb58bef7e9c3025fd7a9ff77a2d26c6b31d066575",
+      "identifier": "指导性案例210号",
+      "docket": "（2019）赣04民初201号"
+    },
+    {
+      "doc": "211",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/386221.html",
+      "length": 3132,
+      "sha256": "a2b5a89d6ea078a9ff0860feb250cf0686194f9cf532ad070e1ce8dc2328e96e",
+      "identifier": "指导性案例211号",
+      "docket": "（2017）黔0321行初97号"
+    },
+    {
+      "doc": "212",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/418222.html",
+      "length": 2520,
+      "sha256": "e35e454ffbe61e8ba1835306292aedf00d8443e003a3e322d464cdb858c82779",
+      "identifier": "指导性案例212号",
+      "docket": "（2022）赣0481刑初304号"
+    },
+    {
+      "doc": "213",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/418242.html",
+      "length": 3204,
+      "sha256": "20cadd382fae6bc1baf8a1e35c4c40add2c2cb7fe26f9a8fb4dd4e791d9adcae",
+      "identifier": "指导性案例213号",
+      "docket": "（2021）湘0621刑初244号"
+    },
+    {
+      "doc": "214",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/418252.html",
+      "length": 3142,
+      "sha256": "ce2534e1dc74f0a0e4305df6d832254dd8f31801a5d9a41f6dcbe8211cbfb12d",
+      "identifier": "指导性案例214号",
+      "docket": "（2019）沪03破320号"
+    },
+    {
+      "doc": "215",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/418262.html",
+      "length": 2176,
+      "sha256": "e9db021913c58604ce894035a3de8cf821f8fc5f53f892eb6ffe64f00acfe15d",
+      "identifier": "指导性案例215号",
+      "docket": "（2021）云0112刑初752号"
+    },
+    {
+      "doc": "216",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/418272.html",
+      "length": 2356,
+      "sha256": "08dc903e702ee15550756fbdb310ff32c65ecba6bfa8a7e88c5244557dbaee5f",
+      "identifier": "指导性案例216号",
+      "docket": "（2019）苏8601行初1207号"
+    },
+    {
+      "doc": "227",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/433801.html",
+      "length": 2560,
+      "sha256": "71fc1736b86b0e2fd2ba6a2168bd43115959d9c80115812631a11a5cf5f74157",
+      "identifier": "指导性案例227号",
+      "docket": "指导性案例227号"
+    },
+    {
+      "doc": "241",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/450931.html",
+      "length": 1872,
+      "sha256": "853621dda9fd39d757c33297a83a5fd3cca1d75757b524b1111ca6cde580438d",
+      "identifier": "指导性案例241号",
+      "docket": "（2018）桂10委赔5号"
+    },
+    {
+      "doc": "242",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/450941.html",
+      "length": 1630,
+      "sha256": "cf11ab4e0cb0fa871cf4b66185ce93eb1e6984f0969f6091dbba503f8c6809df",
+      "identifier": "指导性案例242号",
+      "docket": "（2018）渝05委赔12号"
+    },
+    {
+      "doc": "244",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/450961.html",
+      "length": 2467,
+      "sha256": "32263af885c24008a5eb47a60ad756ff60a156cc51656fb8dae63ea76ef40c68",
+      "identifier": "指导性案例244号",
+      "docket": "（2019）闽03法赔1号"
+    },
+    {
+      "doc": "203",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/386141.html",
+      "length": 4124,
+      "sha256": "8eae5a2c6e91a6cb391303e6e738bbaf15959c28205c30b85208f6d9dd16cd11",
+      "identifier": "指导性案例203号",
+      "docket": "（2019）苏0830刑初534号"
+    },
+    {
+      "doc": "206",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/386171.html",
+      "length": 2952,
+      "sha256": "8251ddf05be37e63288caa5525eefbf4ff07035eeacd0499c4153b469daeb98f",
+      "identifier": "指导性案例206号",
+      "docket": "（2020）京04民初277号"
+    },
+    {
+      "doc": "207",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/386181.html",
+      "length": 3250,
+      "sha256": "bdc7102e76d4ff80adf5f7eda1750e53f39fe1d1ad2cac79a8da43234f392e73",
+      "identifier": "指导性案例207号",
+      "docket": "（2020）苏01民初798号"
+    },
+    {
+      "doc": "201",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/384791.html",
+      "length": 3032,
+      "sha256": "1e22a4eaebfcbd45d57a0a970242c22045df166f81a45001cd684007b661f423",
+      "identifier": "指导性案例201号",
+      "docket": "（2020）沪0104民初1814号"
+    },
+    {
+      "doc": "198",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/384761.html",
+      "length": 1731,
+      "sha256": "c33f4d06148db62d4e8a8380c38a478c3d05ee4cb4a4d9f77e5e54b76ae7cd5c",
+      "identifier": "指导性案例198号",
+      "docket": "（2018）湘06民特1号"
+    },
+    {
+      "doc": "199",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/384771.html",
+      "length": 1328,
+      "sha256": "1be2e201ea3c06d487bdfd1aba7989bf3edd883a18c01cee9948e12f04637396",
+      "identifier": "指导性案例199号",
+      "docket": "（2018）粤03民特719号"
+    },
+    {
+      "doc": "183",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/364671.html",
+      "length": 1696,
+      "sha256": "b4677888c2fee6ab22659ff90ab8f94fc5e7335d75b8f4fd5f0fee84102ba65e",
+      "identifier": "指导案例183号",
+      "docket": "(2018)沪0101民初10726号"
+    },
+    {
+      "doc": "182",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/364661.html",
+      "length": 2320,
+      "sha256": "620cab64603e1da76d882f2502e4e2d572b247fc072d48740726ad97905a21b2",
+      "identifier": "指导案例182号",
+      "docket": "(2018)苏0104民初6032号"
+    },
+    {
+      "doc": "248",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/459201.html",
+      "length": 2486,
+      "sha256": "13603d7bcdf9d80847a6006b5100e24f7d955761c143a1e8ad6cc6470842e202",
+      "identifier": "指导性案例248号",
+      "docket": "（2019）苏1302刑初895号"
+    },
+    {
+      "doc": "247",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/450991.html",
+      "length": 1601,
+      "sha256": "5f352cf779b1241845f886a8448b512e762cba34f81c3ffbd8737b41a71cb2c8",
+      "identifier": "指导性案例247号",
+      "docket": "（2014）鄂高法委赔字第4号"
+    },
+    {
+      "doc": "246",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/450981.html",
+      "length": 1767,
+      "sha256": "e50d1cc2a54b516771c9be6ca0256a15f00c24af19badad3d77c53958e4f5643",
+      "identifier": "指导性案例246号",
+      "docket": "（2017）黑委赔12号"
+    },
+    {
+      "doc": "245",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/450971.html",
+      "length": 1686,
+      "sha256": "f79036daa9ee2cf82232da62d231532864307de6e1a0d7b3f019da32dcea76a5",
+      "identifier": "指导性案例245号",
+      "docket": "（2017）苏委赔10号"
+    },
+    {
+      "doc": "208",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/386191.html",
+      "length": 3736,
+      "sha256": "929e8f59c3386edcf15a60239b5f1062d50c71ec810c80b8a2e7f4b163578e7c",
+      "identifier": "指导性案例208号",
+      "docket": "（2018）赣11民初303号"
+    },
+    {
+      "doc": "205",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/386161.html",
+      "length": 1876,
+      "sha256": "6acd83132cc3b18d9aa30b076431170f21f8439b2fda45a0066d86fe2681c80a",
+      "identifier": "指导性案例205号",
+      "docket": "（2019）沪03民初11号"
+    },
+    {
+      "doc": "204",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/386151.html",
+      "length": 3119,
+      "sha256": "8fa8acb6fb91c91bf8f80405c410a864bb8aa2b8ee81d2f477e83be76f494fad",
+      "identifier": "指导性案例204号",
+      "docket": "（2019）渝05民初256号"
+    },
+    {
+      "doc": "202",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/386131.html",
+      "length": 2430,
+      "sha256": "2c8cbca8ac6b2f71b75a79b5db092f971772cc5758eb2fd1c94eb223bf5d3033",
+      "identifier": "指导性案例202号",
+      "docket": "（2020）苏0102刑初24号"
+    },
+    {
+      "doc": "197",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/384751.html",
+      "length": 1539,
+      "sha256": "e20cf951262f28e358de17dc88d8512d96a9bf96ab26ef0aabee26e8c19154f2",
+      "identifier": "指导性案例197号",
+      "docket": "（2020）粤03民特249号"
+    },
+    {
+      "doc": "193",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/384421.html",
+      "length": 2379,
+      "sha256": "ff263f9f85d8768ed970b827f5f8611b6bac31f2d162c7f10388b34f0e785949",
+      "identifier": "指导性案例193号",
+      "docket": "（2020）沪0109刑初957号"
+    },
+    {
+      "doc": "191",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/382501.html",
+      "length": 3073,
+      "sha256": "b96ed6d087956c06547b6bf000faa22452b466ac76f017b336245010181cf139",
+      "identifier": "指导案例191号",
+      "docket": "（2018）粤18行初42号"
+    },
+    {
+      "doc": "190",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/382491.html",
+      "length": 3615,
+      "sha256": "c46f02280b831dbaba06f1fc2d4c785fd3c0c9f1747811528e1ccdb25a12ffa9",
+      "identifier": "指导案例190号",
+      "docket": "（2021）沪0115民初35993号"
+    },
+    {
+      "doc": "189",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/382481.html",
+      "length": 2418,
+      "sha256": "b821231f00f19e2f139acbfef502467b71cb9db7872d651103d6916fd842eea2",
+      "identifier": "指导案例189号",
+      "docket": "（2018）沪0106民初31513号"
+    },
+    {
+      "doc": "188",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/382231.html",
+      "length": 1221,
+      "sha256": "1da5fe71add25d5603c531a0a505053413fc6e877085e13e56a3e9771f3f70f1",
+      "identifier": "指导案例188号",
+      "docket": "（2018）豫0821刑初331号"
+    },
+    {
+      "doc": "186",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/382211.html",
+      "length": 4811,
+      "sha256": "6f687d8468a1ad5cc98bba757c840aeb4961de7ab07ea37fbc83e319910880fd",
+      "identifier": "指导案例186号",
+      "docket": "（2018）苏0581刑初1121号"
+    },
+    {
+      "doc": "185",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/364691.html",
+      "length": 2102,
+      "sha256": "61b28560389b8eb9fc5bc23c03ab13f72b25266a45d12bd551ec1e62dd8d77c3",
+      "identifier": "指导案例185号",
+      "docket": "（2019）浙0192民初6405号"
+    },
+    {
+      "doc": "184",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/364681.html",
+      "length": 2492,
+      "sha256": "6712ccd2f33d60ae4df53bdc4814d53e8a5429763708fc728fae323a62730797",
+      "identifier": "指导案例184号",
+      "docket": "（2017）京0108民初45728号"
+    },
+    {
+      "doc": "181",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/364651.html",
+      "length": 2915,
+      "sha256": "0fd9e8bdc29ae30506ac1f0cb083355201b8b88e9c7e09b1b1789ed3c0ad3410",
+      "identifier": "指导案例181号",
+      "docket": "（2020）沪0115民初10454号"
+    },
+    {
+      "doc": "180",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/364641.html",
+      "length": 2664,
+      "sha256": "d9eb7025a624273e813985d720fb71f686011948d209c0b749fbdf0e675f3ca1",
+      "identifier": "指导案例180号",
+      "docket": "（2018）苏0724民初2732号"
+    },
+    {
+      "doc": "179",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/364631.html",
+      "length": 2210,
+      "sha256": "57b9e97fc89ad2dca45653d1a8d6c02dde531dedeafa9d6373d062ddf8e0d15a",
+      "identifier": "指导案例179号",
+      "docket": "（2017）京0108民初45496号"
+    },
+    {
+      "doc": "176",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/334721.html",
+      "length": 2193,
+      "sha256": "c4bd2f4628077a3e44bd433cc8423ddcf8dd15beec2f4a787767ff89172831af",
+      "identifier": "指导案例176号",
+      "docket": "（2019）湘09民初94号"
+    },
+    {
+      "doc": "175",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/334711.html",
+      "length": 2714,
+      "sha256": "0b917db50743746601116dd8d56f02d03283670a7b678a2aa8afcc616969773a",
+      "identifier": "指导案例175号",
+      "docket": "（2019）苏01民初2005号"
+    },
+    {
+      "doc": "173",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/334691.html",
+      "length": 3278,
+      "sha256": "266107333eae64e9e8770dd7681caa3cab01af35c0aca632f4a13c8fd7c1075c",
+      "identifier": "指导案例173号",
+      "docket": "（2017）云01民初2299号"
+    },
+    {
+      "doc": "171",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/331221.html",
+      "length": 2428,
+      "sha256": "af46bfee73279738c495b4a688ff1979c16f5b6e7485fa5407f50935aad16dc3",
+      "identifier": "指导案例171号",
+      "docket": "（2018）豫民初3号"
+    },
+    {
+      "doc": "170",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/331211.html",
+      "length": 3904,
+      "sha256": "cb47724d0473ffc4e7f542ab04b25a6f231d10ba9aa9999d123ce7b4b79d7f54",
+      "identifier": "指导案例170号",
+      "docket": "（2013）洪民一初字第2号"
+    },
+    {
+      "doc": "168",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/331191.html",
+      "length": 5116,
+      "sha256": "ab1fe185de324735b5983ea45a4625416454e7db3f9f12c92331edd72a2f7ab9",
+      "identifier": "指导案例168号",
+      "docket": "（2015）东中法民四初字第15号"
+    },
+    {
+      "doc": "167",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/331181.html",
+      "length": 2519,
+      "sha256": "87d53a139c17e74e9460355df68c7d66a9a22a9efc7065763f80e379e9c5cff8",
+      "identifier": "指导案例167号",
+      "docket": "（2018）鲁民初10号"
+    },
+    {
+      "doc": "166",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/331171.html",
+      "length": 1924,
+      "sha256": "7c0f2877d777d1b451690cccb4fb0272420c4d3ea0c33633566e814808d07417",
+      "identifier": "指导案例166号",
+      "docket": "（2017）京0106民初15563号"
+    },
+    {
+      "doc": "161",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/316251.html",
+      "length": 5162,
+      "sha256": "509a916def342825590fa0a12e04c584e844dd19f8996af26db346c1ae195f8c",
+      "identifier": "指导案例161号",
+      "docket": "（2013）渝五中法民初字第00345号"
+    },
+    {
+      "doc": "160",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/316241.html",
+      "length": 2643,
+      "sha256": "176b8765e4e48b22133dc0b426f9930cca220eb41a3af18955f7b32b40667b40",
+      "identifier": "指导案例160号",
+      "docket": "（2018）粤73民初732号"
+    },
+    {
+      "doc": "159",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/316231.html",
+      "length": 4021,
+      "sha256": "495814981848f45183eb9b1bc8fb68a33fbd140303173a064cabb8c39c160dd2",
+      "identifier": "指导案例159号",
+      "docket": "（2018）鲁01民初1481号"
+    },
+    {
+      "doc": "158",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/316221.html",
+      "length": 4864,
+      "sha256": "eb41a85cad55fb501beed5c50e8e1485cb241adcb2ae9da63ae4e31007adcb72",
+      "identifier": "指导案例158号",
+      "docket": "（2016）粤03民初2829号"
+    },
+    {
+      "doc": "157",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/316211.html",
+      "length": 3357,
+      "sha256": "82a356a37a2079e984df1ea7ef88d91eb2e2e6e75f6b8d3daca09b457b549a73",
+      "identifier": "指导案例157号",
+      "docket": "（2014）宁知民初字第126号"
+    },
+    {
+      "doc": "156",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/288671.html",
+      "length": 1677,
+      "sha256": "578d20147ee941c146d12bbca580f81be36803e36695b860a3ec9e23433a55c9",
+      "identifier": "指导案例156号",
+      "docket": "（2015）二中民初字第00461号"
+    },
+    {
+      "doc": "155",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/288661.html",
+      "length": 2016,
+      "sha256": "4cfcc3fc08d07b6f016af4bc8d6a6968eff2e9581751496ccaadad4af554174a",
+      "identifier": "指导案例155号",
+      "docket": "（2018）湘民初10号"
+    },
+    {
+      "doc": "154",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/288651.html",
+      "length": 2677,
+      "sha256": "223310408963fd7735b12b566a42b984573ba25d4039f1a83f72272468b75c4e",
+      "identifier": "指导案例154号",
+      "docket": "（2018）吉06民初12号"
+    },
+    {
+      "doc": "153",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/288641.html",
+      "length": 2095,
+      "sha256": "566e47252911748d19f106da43ec14af4c4aa24c29c5c20c9109f4302e194bb0",
+      "identifier": "指导案例153号",
+      "docket": "（2016）闽民撤6号"
+    },
+    {
+      "doc": "152",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/288631.html",
+      "length": 2588,
+      "sha256": "299d55b49ecd757398aa2db50afa68e6532c4d3bc120d9cabd1d6bdfe2d68596",
+      "identifier": "指导案例152号",
+      "docket": "（2016）辽民撤8号"
+    },
+    {
+      "doc": "150",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/288611.html",
+      "length": 1900,
+      "sha256": "5162c1065307d5cc96a78ef50c4c4b2a5e0f9f26dfc4d35286726babcf486a46",
+      "identifier": "指导案例150号",
+      "docket": "（2017）浙1125民撤1号"
+    },
+    {
+      "doc": "146",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/283901.html",
+      "length": 2398,
+      "sha256": "3345f16e4998c04bf5020818fb4b6aff47818ea5b51dca5ceae11448e7feaa7b",
+      "identifier": "指导案例146号",
+      "docket": "（2018）赣08刑初21号"
+    },
+    {
+      "doc": "145",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/283891.html",
+      "length": 1724,
+      "sha256": "94c0d6aeb7235589c1395e0416676fabfabce10e36a94bab14740b8cbd3c5c7c",
+      "identifier": "指导案例145号",
+      "docket": "（2018）苏0106刑初487号"
+    },
+    {
+      "doc": "144",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/283881.html",
+      "length": 1932,
+      "sha256": "a4cce9cbeeba6374f3a58eab93818b09025640ada6ea671540ec3d95529b6626",
+      "identifier": "指导案例144号",
+      "docket": "（2016）津0111刑初576号"
+    },
+    {
+      "doc": "141",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/263581.html",
+      "length": 2184,
+      "sha256": "9679d30104ec3714cf5e8cde7d1c4a96821172cd3a4e10305a6a19c7da9cea41",
+      "identifier": "指导案例141号",
+      "docket": "（2018）京0106民初2975号"
+    },
+    {
+      "doc": "140",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/263571.html",
+      "length": 2033,
+      "sha256": "d4c26d91f6e5ac9a4bfd2392fcd81b13be5a0190810d36f9f8b2516fd29c5c47",
+      "identifier": "指导案例140号",
+      "docket": "（2017）粤0114民初6921号"
+    },
+    {
+      "doc": "134",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/216961.html",
+      "length": 4051,
+      "sha256": "24daf33d1be35ffbeafe72e4cad1da31eee4968129c4e9f30e992f910f509aa4",
+      "identifier": "指导案例134号",
+      "docket": "（2014）万法环公初字第00001号"
+    },
+    {
+      "doc": "132",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/216941.html",
+      "length": 2758,
+      "sha256": "f43e217fdca47e44eec17ba4c6a75d958c40522a1425915468ba5a22528618f8",
+      "identifier": "指导案例132号",
+      "docket": "（2016）冀03民初40号"
+    },
+    {
+      "doc": "129",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/216911.html",
+      "length": 2008,
+      "sha256": "b52c9c6b5870788b099fc8e025c9e2dce838c018ee14a2ad63403396de3b74b5",
+      "identifier": "指导案例129号",
+      "docket": "（2017）苏12民初51号"
+    },
+    {
+      "doc": "126",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/216881.html",
+      "length": 3755,
+      "sha256": "cd98d8c5a7d655b75bf7afc099bcd268709598c345871740b78871b83ca3808d",
+      "identifier": "指导案例126号",
+      "docket": "（2016）苏02执异26号"
+    },
+    {
+      "doc": "125",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/216871.html",
+      "length": 1911,
+      "sha256": "97b0c069936cae67959e28239a96ae57533fb9005d9b77705d2ae6c9e2e6c0e8",
+      "identifier": "指导案例125号",
+      "docket": "（2016）粤05执异38号"
+    },
+    {
+      "doc": "123",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/216851.html",
+      "length": 3217,
+      "sha256": "d7ecb39b3463a01c95c300ea48ac40c0b291024e47ae2d56fa679b0a7bf712cf",
+      "identifier": "指导案例123号",
+      "docket": "（2014）锡中法执字第11号"
+    },
+    {
+      "doc": "121",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/216831.html",
+      "length": 1913,
+      "sha256": "fc4667d8a2871b0312c190042f794760160c7ad9e425d6519e54de84580fd943",
+      "identifier": "指导案例121号",
+      "docket": "（2016）湘执异15号"
+    },
+    {
+      "doc": "120",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/216821.html",
+      "length": 1726,
+      "sha256": "f10ee808b62b9b867a5ad3fdb2628dc521753499fe0583794dfceea4986c76c7",
+      "identifier": "指导案例120号",
+      "docket": "（2017）青执异12号"
+    },
+    {
+      "doc": "119",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/216811.html",
+      "length": 2692,
+      "sha256": "1ec1cae696681bfb844c5c92a32019f4eb5660995e26710766aa7ed8568da9cc",
+      "identifier": "指导案例119号",
+      "docket": "（2017）青执异18号"
+    },
+    {
+      "doc": "117",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/216791.html",
+      "length": 2121,
+      "sha256": "935ad13ac05fe38f19b990032e88f0d0113f17acd8d9d4f9cd207ac6701d5e95",
+      "identifier": "指导案例117号",
+      "docket": "（2017）皖执异1号"
+    },
+    {
+      "doc": "116",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/216781.html",
+      "length": 3379,
+      "sha256": "eae21c42fb65ad03b3699d9cd9d2678e7def3fefb7ba1070bc02edf2ff45ead8",
+      "identifier": "指导案例116号",
+      "docket": "（2015）辽法委赔字第29号"
+    },
+    {
+      "doc": "114",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/216761.html",
+      "length": 2694,
+      "sha256": "7d4650b78bcd51b643d203d5f8bc00319d3b5617710aba11e4570e2dfb9a1d9f",
+      "identifier": "指导案例114号",
+      "docket": "（2016）京73行初3047号"
+    },
+    {
+      "doc": "112",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/143422.html",
+      "length": 2336,
+      "sha256": "1de97b321ea9f896df1995883abccc32f41a7a4cd42331605da3dead5c3b9079",
+      "identifier": "指导案例112号",
+      "docket": "（2014）津海法限字第1号"
+    },
+    {
+      "doc": "111",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/143412.html",
+      "length": 1941,
+      "sha256": "3b0c0b5f230e6fbc9ac63441a6087d07ab7bd16f3a1220d6195c62dcb2c49fb0",
+      "identifier": "指导案例111号",
+      "docket": "（2013）穗中法金民初字第158号"
+    },
+    {
+      "doc": "110",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/143402.html",
+      "length": 3074,
+      "sha256": "b9af8924b80ebd51d675c328f13c6f4e0af7f3e671e4036370bb3985119ff956",
+      "identifier": "指导案例110号",
+      "docket": "(2012)广海法初字第898号"
+    },
+    {
+      "doc": "109",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/143392.html",
+      "length": 6282,
+      "sha256": "0d3aab1b99e71599e823a05210fd480df3f0817d795fbc7e86f2a5588627be9d",
+      "identifier": "指导案例109号",
+      "docket": "（2012）合民四初字第00005号"
+    },
+    {
+      "doc": "108",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/143382.html",
+      "length": 2708,
+      "sha256": "be5674b7008bd35835e91e916400aac8e493219ae5838ff1df3a6f237ba696c4",
+      "identifier": "指导案例108号",
+      "docket": "(2015)甬海法商初字第534号"
+    },
+    {
+      "doc": "107",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/143372.html",
+      "length": 2881,
+      "sha256": "427b262ef4a8192ed5ece7db8bbb4d8dbdec286afa459d11da9146692f075832",
+      "identifier": "指导案例107号",
+      "docket": "（2009）苏民三初字第0004号"
+    },
+    {
+      "doc": "106",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/137111.html",
+      "length": 1388,
+      "sha256": "eedfcc6049837b73e18dc2e5fed9b18da811e9cdab5aaef04dbb01c11f77be35",
+      "identifier": "指导案例106号",
+      "docket": "（2016）浙0109刑初1736号"
+    },
+    {
+      "doc": "103",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/137081.html",
+      "length": 2273,
+      "sha256": "c50f157a3cc43cfdd724ed5220b012b745ba3ca8dcdf0271ba6ecf5a4553d648",
+      "identifier": "指导案例103号",
+      "docket": "（2015）岳刑初字第652号"
+    },
+    {
+      "doc": "100",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/136391.html",
+      "length": 3170,
+      "sha256": "66239768315a24798d40da2cbfcdd483b1d0f77d159edb659160ad5b68f64b5e",
+      "identifier": "指导案例100号",
+      "docket": "（2014）西中民四初字第132号"
+    },
+    {
+      "doc": "98",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/136371.html",
+      "length": 2619,
+      "sha256": "00c94eb810682587b914a12f2c05ceb7f689dec0af2e46a16723220a31559ef9",
+      "identifier": "指导案例98号",
+      "docket": "（2017）冀0224民初3480号"
+    },
+    {
+      "doc": "97",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/136361.html",
+      "length": 1711,
+      "sha256": "059e85c0be7ad4eb3af3b65716a2803969eb05953bc24b2950d6c9166d7185e1",
+      "identifier": "指导案例97号",
+      "docket": "（2016）内0802刑初54号"
+    },
+    {
+      "doc": "96",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/104292.html",
+      "length": 2507,
+      "sha256": "a8cd6ec836e22e10f4d033701ef9fb73ac8f3f0e2fe7d5a95a5ad6040ce0fe37",
+      "identifier": "指导案例96号",
+      "docket": "（2014）碑民初字第01339号"
+    },
+    {
+      "doc": "90",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/74122.html",
+      "length": 1889,
+      "sha256": "761cbaf8bc081aa8fd4523d26827c6f465fc39044b075f4d8e96e32b54e9bebd",
+      "identifier": "指导案例90号",
+      "docket": "（2015）嘉海行初字第6号"
+    },
+    {
+      "doc": "86",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/37692.html",
+      "length": 3631,
+      "sha256": "84a9a8bfcd771e1274cf889a56797c189204495607a79e62e755354d425b295c",
+      "identifier": "指导案例86号",
+      "docket": "（2009）宁民三初字第63号"
+    },
+    {
+      "doc": "85",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/37682.html",
+      "length": 6208,
+      "sha256": "2119bf9b1934fdd8b9f54bd545ca6952dcdf7b03bcbdbe6d6ace55ac237ca631",
+      "identifier": "指导案例85号",
+      "docket": "（2012）浙台知民初字第573号"
+    },
+    {
+      "doc": "83",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/37662.html",
+      "length": 4720,
+      "sha256": "2a7164f96b66ad8d04256f4114af42b0c8080c96946a1c6add027180e46fe1cb",
+      "identifier": "指导案例83号",
+      "docket": "（2015）浙金知民初字第148号"
+    },
+    {
+      "doc": "82",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/37652.html",
+      "length": 2645,
+      "sha256": "a5f7e93dfc958076eeea895f20adbc7e064229b6a24f5c72d379ef2067ff6af3",
+      "identifier": "指导案例82号",
+      "docket": "（2012）浙杭知初字第362号"
+    },
+    {
+      "doc": "81",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/37642.html",
+      "length": 4259,
+      "sha256": "5d19b0f3c9ec2aa44cc3078251349536acb59387371f184c8e2f6557b839ac16",
+      "identifier": "指导案例81号",
+      "docket": "（2010）济民三初字第84号"
+    },
+    {
+      "doc": "79",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/37622.html",
+      "length": 4849,
+      "sha256": "d51f4e4b99da5c1f255461cbbf5ba5ff53333167431c6fe1caec37b48104529e",
+      "identifier": "指导案例79号",
+      "docket": "（2012）西民四初字第438号"
+    },
+    {
+      "doc": "78",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/37612.html",
+      "length": 6588,
+      "sha256": "abbb6e7fb18c6c93f48d897c3fe888ba74751702faa4fc6e48d736bece2d2714",
+      "identifier": "指导案例78号",
+      "docket": "（2011）粤高法民三初字第2号"
+    },
+    {
+      "doc": "75",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/34322.html",
+      "length": 3602,
+      "sha256": "e8ecc02b6f045e7a3afad55ce3dea07660f1919ca9f30e913804c8a8329fe8cd",
+      "identifier": "指导案例75号",
+      "docket": "（2015）卫民公立字第6号"
+    },
+    {
+      "doc": "74",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/34312.html",
+      "length": 4535,
+      "sha256": "8bb3ef604ebe9a70c58ad71ed82f17b479cd7e8a6d37d8b653679fc42c6b7eb1",
+      "identifier": "指导案例74号",
+      "docket": "（2010）京商初字第1822号"
+    },
+    {
+      "doc": "73",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/34302.html",
+      "length": 1694,
+      "sha256": "5f1f9329dffd7cc8bc6105f44fcbf27e9ae9c70238e726c90a79e0150c863b14",
+      "identifier": "指导案例73号",
+      "docket": "（2013）滁民一初字第00122号"
+    },
+    {
+      "doc": "72",
+      "source": "https://www.court.gov.cn/shenpan/xiangqing/34292.html",
+      "length": 2466,
+      "sha256": "89a36be036b8dd3cabf00310913d18e65a88b80dc5a5135a5259bcab2d5d0f41",
+      "identifier": "指导案例72号",
+      "docket": "（2015）新民一初字第2号"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "P008553e660138",
+      "doc": "144",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2018）津01刑终326号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2018年12月14日"
+      ],
+      "spans": [
+        [
+          1240,
+          1251
+        ]
+      ]
+    },
+    {
+      "id": "P00954b95ba5c7",
+      "doc": "188",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2018）豫0821刑初331号裁判的机构全称是什么？",
+      "aliases": [
+        "河南省修武县人民法院"
+      ],
+      "spans": [
+        [
+          651,
+          661
+        ]
+      ]
+    },
+    {
+      "id": "P015e248e561a6",
+      "doc": "119",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2018）最高法执复88号的裁判文书正文总页数是多少页？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P017239944e50b",
+      "doc": "97",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2016）最高法刑监6号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2016年12月16日"
+      ],
+      "spans": [
+        [
+          1257,
+          1268
+        ]
+      ]
+    },
+    {
+      "id": "P019b297450c97",
+      "doc": "103",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2015）岳刑初字第652号裁判的作出日期是哪天？",
+      "aliases": [
+        "2015年12月17日"
+      ],
+      "spans": [
+        [
+          1441,
+          1452
+        ]
+      ]
+    },
+    {
+      "id": "P0266ef7ed4297",
+      "doc": "160",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2019）最高法知民终14号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2019年12月10日"
+      ],
+      "spans": [
+        [
+          1263,
+          1274
+        ]
+      ]
+    },
+    {
+      "id": "P044e9d95c40bf",
+      "doc": "167",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2019）最高法民终6号的裁判文书正文总页数是多少页？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P06a3a68dc2251",
+      "doc": "210",
+      "origin": "substantive",
+      "domain": "生态公益",
+      "kind": "unanswerable",
+      "question": "连新公司缴纳生态修复金的银行流水号是什么？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P06eac21a38b2d",
+      "doc": "184",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2018）京01民终5826号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2018年8月22日"
+      ],
+      "spans": [
+        [
+          1098,
+          1108
+        ]
+      ]
+    },
+    {
+      "id": "P0751a71bc2670",
+      "doc": "198",
+      "origin": "substantive",
+      "domain": "仲裁程序",
+      "kind": "fact",
+      "question": "刘友良哪天申请仲裁？",
+      "aliases": [
+        "2017年7月4日"
+      ],
+      "spans": [
+        [
+          619,
+          628
+        ]
+      ]
+    },
+    {
+      "id": "P076e69f62aa7f",
+      "doc": "132",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2018）冀民终758号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2018年11月5日"
+      ],
+      "spans": [
+        [
+          1840,
+          1850
+        ]
+      ]
+    },
+    {
+      "id": "P079067c23f39e",
+      "doc": "213",
+      "origin": "substantive",
+      "domain": "渔业保护",
+      "kind": "unanswerable",
+      "question": "增殖放流满一年的存活鱼苗有多少尾？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P07d0b44ad9339",
+      "doc": "85",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2013）浙知终字第255号的裁判文书纸质正本的印刷成本为多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P0824b88b67bf3",
+      "doc": "185",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2019）浙0192民初6405号裁判的作出日期是哪天？",
+      "aliases": [
+        "2019年11月26日"
+      ],
+      "spans": [
+        [
+          673,
+          684
+        ]
+      ]
+    },
+    {
+      "id": "P08833f0d3285d",
+      "doc": "190",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2021）沪0115民初35993号裁判的作出日期是哪天？",
+      "aliases": [
+        "2021年6月29日"
+      ],
+      "spans": [
+        [
+          1338,
+          1348
+        ]
+      ]
+    },
+    {
+      "id": "P091b528a54230",
+      "doc": "248",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2019）苏1302刑初895号裁判的机构全称是什么？",
+      "aliases": [
+        "江苏省宿迁市宿城区人民法院"
+      ],
+      "spans": [
+        [
+          716,
+          729
+        ]
+      ]
+    },
+    {
+      "id": "P09c28c58cff89",
+      "doc": "107",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2013）民四终字第35号的合议庭开始评议的具体时刻是几点几分？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P0a70bad32bfbd",
+      "doc": "117",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2017）皖执异1号裁判的机构全称是什么？",
+      "aliases": [
+        "安徽省高级人民法院"
+      ],
+      "spans": [
+        [
+          888,
+          897
+        ]
+      ]
+    },
+    {
+      "id": "P0c072c3b950ed",
+      "doc": "116",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2017）最高法委赔监236号的卷宗在哪天归档？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P0c93a1a22dacd",
+      "doc": "206",
+      "origin": "substantive",
+      "domain": "生态修复",
+      "kind": "fact",
+      "question": "评估的修复工程费用为多少元？",
+      "aliases": [
+        "2254578.58元"
+      ],
+      "spans": [
+        [
+          623,
+          634
+        ]
+      ]
+    },
+    {
+      "id": "P0e670f17c180c",
+      "doc": "129",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2017）苏12民初51号和（2018）苏民终1316号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "110天"
+      ],
+      "spans": [
+        [
+          853,
+          863
+        ],
+        [
+          1016,
+          1026
+        ]
+      ]
+    },
+    {
+      "id": "P0e6870138a287",
+      "doc": "193",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2021）沪02刑终1055号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2021年11月11日"
+      ],
+      "spans": [
+        [
+          1481,
+          1492
+        ]
+      ]
+    },
+    {
+      "id": "P1015ffc72fe44",
+      "doc": "111",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2014）粤高法民二终字第45号的裁判文书正文总页数是多少页？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P10473a51b824c",
+      "doc": "214",
+      "origin": "substantive",
+      "domain": "破产清算",
+      "kind": "unanswerable",
+      "question": "第三方收到全部垫付款返还的具体日期是哪天？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P1051b9e6f925e",
+      "doc": "79",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2013）陕民三终字第38号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2013年9月12日"
+      ],
+      "spans": [
+        [
+          2091,
+          2101
+        ]
+      ]
+    },
+    {
+      "id": "P108ca473ca7e7",
+      "doc": "182",
+      "origin": "substantive",
+      "domain": "劳动争议",
+      "kind": "unanswerable",
+      "question": "奖励实际到账的日期是哪天？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P10972c5795105",
+      "doc": "210",
+      "origin": "substantive",
+      "domain": "生态公益",
+      "kind": "fact",
+      "question": "舒正峰自愿缴纳的生态修复金为多少万元？",
+      "aliases": [
+        "10万元"
+      ],
+      "spans": [
+        [
+          1284,
+          1288
+        ]
+      ]
+    },
+    {
+      "id": "P117282c4760ad",
+      "doc": "140",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2017）粤0114民初6921号裁判的机构全称是什么？",
+      "aliases": [
+        "广东省广州市花都区人民法院"
+      ],
+      "spans": [
+        [
+          748,
+          761
+        ]
+      ]
+    },
+    {
+      "id": "P1225162afd498",
+      "doc": "168",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2015）东中法民四初字第15号裁判的作出日期是哪天？",
+      "aliases": [
+        "2015年11月19日"
+      ],
+      "spans": [
+        [
+          2152,
+          2163
+        ]
+      ]
+    },
+    {
+      "id": "P1228d1081193a",
+      "doc": "241",
+      "origin": "substantive",
+      "domain": "国家赔偿",
+      "kind": "fact",
+      "question": "1998年决定的医药费住院费误工费合计多少元？",
+      "aliases": [
+        "98230.63元"
+      ],
+      "spans": [
+        [
+          384,
+          393
+        ]
+      ]
+    },
+    {
+      "id": "P127581aa8a905",
+      "doc": "181",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2020）沪0115民初10454号和（2021）沪01民终2032号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "143天"
+      ],
+      "spans": [
+        [
+          1454,
+          1465
+        ],
+        [
+          1527,
+          1537
+        ]
+      ]
+    },
+    {
+      "id": "P127f30ed851f5",
+      "doc": "72",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2015）新民一初字第2号裁判的机构全称是什么？",
+      "aliases": [
+        "新疆维吾尔自治区高级人民法院"
+      ],
+      "spans": [
+        [
+          1159,
+          1173
+        ]
+      ]
+    },
+    {
+      "id": "P12df55243615c",
+      "doc": "78",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2011）粤高法民三初字第2号裁判的作出日期是哪天？",
+      "aliases": [
+        "2013年3月20日"
+      ],
+      "spans": [
+        [
+          1293,
+          1303
+        ]
+      ]
+    },
+    {
+      "id": "P136f8987a1c3f",
+      "doc": "176",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2019）湘09民初94号和（2020）湘民终1862号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "204天"
+      ],
+      "spans": [
+        [
+          704,
+          713
+        ],
+        [
+          957,
+          968
+        ]
+      ]
+    },
+    {
+      "id": "P136f8d4f57628",
+      "doc": "180",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2019）苏07民终658号的卷宗在哪天归档？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P13eedb9369f46",
+      "doc": "73",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2014）皖民一终字第00054号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2014年7月14日"
+      ],
+      "spans": [
+        [
+          1019,
+          1029
+        ]
+      ]
+    },
+    {
+      "id": "P143afe708ea14",
+      "doc": "209",
+      "origin": "substantive",
+      "domain": "生态公益",
+      "kind": "fact",
+      "question": "检察院在哪一天变更诉讼请求？",
+      "aliases": [
+        "2020年4月2日"
+      ],
+      "spans": [
+        [
+          729,
+          738
+        ]
+      ]
+    },
+    {
+      "id": "P145016db39419",
+      "doc": "159",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2019）最高法知民终147号的裁判文书正文总页数是多少页？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P14798679cf9e9",
+      "doc": "125",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2016）粤执复字243号的裁判文书纸质正本的印刷成本为多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P156451415e2bc",
+      "doc": "183",
+      "origin": "substantive",
+      "domain": "劳动争议",
+      "kind": "reasoning",
+      "question": "仅作数值计算，一审双倍工资差额与二审税前年度奖金合计多少元？",
+      "aliases": [
+        "331100元"
+      ],
+      "spans": [
+        [
+          829,
+          836
+        ],
+        [
+          1040,
+          1047
+        ]
+      ]
+    },
+    {
+      "id": "P162bb66781765",
+      "doc": "125",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2016）粤执复字243号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2016年12月12日"
+      ],
+      "spans": [
+        [
+          559,
+          570
+        ]
+      ]
+    },
+    {
+      "id": "P16dcbfbcbf082",
+      "doc": "98",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2017）冀0224民初3480号裁判的机构全称是什么？",
+      "aliases": [
+        "河北省滦南县人民法院"
+      ],
+      "spans": [
+        [
+          1694,
+          1704
+        ]
+      ]
+    },
+    {
+      "id": "P173ca02a3556e",
+      "doc": "150",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2018）浙民申3524号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2018年12月14日"
+      ],
+      "spans": [
+        [
+          1216,
+          1227
+        ]
+      ]
+    },
+    {
+      "id": "P17e2b15dd88d7",
+      "doc": "181",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2021）沪01民终2032号的裁判文书纸质正本的印刷成本为多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P184b433a549e3",
+      "doc": "112",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2014）津海法限字第1号裁判的机构全称是什么？",
+      "aliases": [
+        "天津海事法院"
+      ],
+      "spans": [
+        [
+          728,
+          734
+        ]
+      ]
+    },
+    {
+      "id": "P1858807ea9e2a",
+      "doc": "188",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2018）豫0821刑初331号和（2019）豫08刑终68号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "112天"
+      ],
+      "spans": [
+        [
+          662,
+          673
+        ],
+        [
+          891,
+          901
+        ]
+      ]
+    },
+    {
+      "id": "P18a3485b2aef2",
+      "doc": "188",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2019）豫08刑终68号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2019年4月19日"
+      ],
+      "spans": [
+        [
+          891,
+          901
+        ]
+      ]
+    },
+    {
+      "id": "P18e78aaa731fb",
+      "doc": "197",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2020）粤民终2212号的裁判文书纸质正本的印刷成本为多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P18efdb77095ed",
+      "doc": "198",
+      "origin": "substantive",
+      "domain": "仲裁程序",
+      "kind": "fact",
+      "question": "工行岳阳分行提出管辖异议的日期是哪天？",
+      "aliases": [
+        "2017年8月7日"
+      ],
+      "spans": [
+        [
+          657,
+          666
+        ]
+      ]
+    },
+    {
+      "id": "P1902173d10bd3",
+      "doc": "204",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2020）渝民终387号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2020年12月25日"
+      ],
+      "spans": [
+        [
+          1261,
+          1272
+        ]
+      ]
+    },
+    {
+      "id": "P1965351fb0c81",
+      "doc": "211",
+      "origin": "substantive",
+      "domain": "林地保护",
+      "kind": "fact",
+      "question": "毁坏林地中重点公益林有多少亩？",
+      "aliases": [
+        "49.38亩"
+      ],
+      "spans": [
+        [
+          759,
+          765
+        ]
+      ]
+    },
+    {
+      "id": "P196c82ab420b4",
+      "doc": "173",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2020）云民终824号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2020年12月22日"
+      ],
+      "spans": [
+        [
+          2056,
+          2067
+        ]
+      ]
+    },
+    {
+      "id": "P19b9af9aa94aa",
+      "doc": "242",
+      "origin": "substantive",
+      "domain": "国家赔偿",
+      "kind": "fact",
+      "question": "扣押物品及车辆从哪天起转移到车位内？",
+      "aliases": [
+        "2013年5月22日"
+      ],
+      "spans": [
+        [
+          517,
+          527
+        ]
+      ]
+    },
+    {
+      "id": "P1b4d3d007f114",
+      "doc": "114",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2016）京73行初3047号裁判的机构全称是什么？",
+      "aliases": [
+        "北京知识产权法院"
+      ],
+      "spans": [
+        [
+          1024,
+          1032
+        ]
+      ]
+    },
+    {
+      "id": "P1b5433e1b0200",
+      "doc": "248",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2021）苏13刑终140号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2021年5月8日"
+      ],
+      "spans": [
+        [
+          961,
+          970
+        ]
+      ]
+    },
+    {
+      "id": "P1b756cbb4c373",
+      "doc": "96",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2014）碑民初字第01339号裁判的作出日期是哪天？",
+      "aliases": [
+        "2014年6月10日"
+      ],
+      "spans": [
+        [
+          850,
+          860
+        ]
+      ]
+    },
+    {
+      "id": "P1b90b57da3a66",
+      "doc": "191",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2019）粤行终390号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2019年9月29日"
+      ],
+      "spans": [
+        [
+          959,
+          969
+        ]
+      ]
+    },
+    {
+      "id": "P1bd28b4c61c2f",
+      "doc": "109",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2012）合民四初字第00005号裁判的作出日期是哪天？",
+      "aliases": [
+        "2014年4月9日"
+      ],
+      "spans": [
+        [
+          2060,
+          2069
+        ]
+      ]
+    },
+    {
+      "id": "P1c780c00ecf5f",
+      "doc": "214",
+      "origin": "substantive",
+      "domain": "破产清算",
+      "kind": "reasoning",
+      "question": "上海某港公司设立与破产清算申请受理的年月相差多少个月？",
+      "aliases": [
+        "314个月"
+      ],
+      "spans": [
+        [
+          300,
+          307
+        ],
+        [
+          362,
+          370
+        ]
+      ]
+    },
+    {
+      "id": "P1d86a477a3d99",
+      "doc": "85",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2013）浙知终字第255号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2013年9月27日"
+      ],
+      "spans": [
+        [
+          1345,
+          1355
+        ]
+      ]
+    },
+    {
+      "id": "P1d8f135514fb9",
+      "doc": "193",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2020）沪0109刑初957号裁判的作出日期是哪天？",
+      "aliases": [
+        "2021年8月30日"
+      ],
+      "spans": [
+        [
+          1287,
+          1297
+        ]
+      ]
+    },
+    {
+      "id": "P1dafee97817a0",
+      "doc": "216",
+      "origin": "substantive",
+      "domain": "行政公益",
+      "kind": "fact",
+      "question": "环保局回复检察建议的日期是哪天？",
+      "aliases": [
+        "2019年7月2日"
+      ],
+      "spans": [
+        [
+          594,
+          603
+        ]
+      ]
+    },
+    {
+      "id": "P1ddd5f5bb8133",
+      "doc": "155",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2018）湘民初10号和（2019）最高法民终603号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "378天"
+      ],
+      "spans": [
+        [
+          965,
+          975
+        ],
+        [
+          1060,
+          1070
+        ]
+      ]
+    },
+    {
+      "id": "P1e368bc3afe91",
+      "doc": "210",
+      "origin": "substantive",
+      "domain": "生态公益",
+      "kind": "reasoning",
+      "question": "连新公司与舒正峰自愿缴纳的生态修复金合计多少万元？",
+      "aliases": [
+        "110万元"
+      ],
+      "spans": [
+        [
+          1284,
+          1288
+        ],
+        [
+          1447,
+          1452
+        ]
+      ]
+    },
+    {
+      "id": "P1f26f870e9877",
+      "doc": "83",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2015）浙金知民初字第148号裁判的机构全称是什么？",
+      "aliases": [
+        "浙江省金华市中级人民法院"
+      ],
+      "spans": [
+        [
+          1968,
+          1980
+        ]
+      ]
+    },
+    {
+      "id": "P1f4f95cdbf98a",
+      "doc": "110",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2014）粤高法民四终字第117号裁判的机构全称是什么？",
+      "aliases": [
+        "广东省高级人民法院"
+      ],
+      "spans": [
+        [
+          1748,
+          1757
+        ]
+      ]
+    },
+    {
+      "id": "P1fea957aff00c",
+      "doc": "159",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2019）最高法知民终147号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2019年12月6日"
+      ],
+      "spans": [
+        [
+          2224,
+          2234
+        ]
+      ]
+    },
+    {
+      "id": "P205d498816f4c",
+      "doc": "96",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2014）陕民二申字第00215号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2015年3月25日"
+      ],
+      "spans": [
+        [
+          1037,
+          1047
+        ]
+      ]
+    },
+    {
+      "id": "P205d4c6a34c33",
+      "doc": "182",
+      "origin": "substantive",
+      "domain": "劳动争议",
+      "kind": "fact",
+      "question": "二审判决作于哪天？",
+      "aliases": [
+        "2020年1月3日"
+      ],
+      "spans": [
+        [
+          1035,
+          1044
+        ]
+      ]
+    },
+    {
+      "id": "P2112c9d12f5ab",
+      "doc": "161",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2013）渝五中法民初字第00345号和（2014）渝高法民终字第00318号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "537天"
+      ],
+      "spans": [
+        [
+          2199,
+          2209
+        ],
+        [
+          2514,
+          2525
+        ]
+      ]
+    },
+    {
+      "id": "P21673c0068e07",
+      "doc": "103",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2016）湘01刑终58号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2016年8月9日"
+      ],
+      "spans": [
+        [
+          1559,
+          1568
+        ]
+      ]
+    },
+    {
+      "id": "P21b00181d6c40",
+      "doc": "175",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2019）苏民终1734号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2019年12月31日"
+      ],
+      "spans": [
+        [
+          1037,
+          1048
+        ]
+      ]
+    },
+    {
+      "id": "P21dde6df9e4ba",
+      "doc": "81",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2011）鲁民三终字第194号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2012年6月14日"
+      ],
+      "spans": [
+        [
+          2207,
+          2217
+        ]
+      ]
+    },
+    {
+      "id": "P2204bd9a53e71",
+      "doc": "73",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2013）滁民一初字第00122号和（2014）皖民一终字第00054号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "136天"
+      ],
+      "spans": [
+        [
+          899,
+          909
+        ],
+        [
+          1019,
+          1029
+        ]
+      ]
+    },
+    {
+      "id": "P22245a0ccecc4",
+      "doc": "244",
+      "origin": "substantive",
+      "domain": "国家赔偿",
+      "kind": "fact",
+      "question": "福建高院赔偿委员会确定的精神损害抚慰金是多少元？",
+      "aliases": [
+        "50000元"
+      ],
+      "spans": [
+        [
+          1396,
+          1402
+        ]
+      ]
+    },
+    {
+      "id": "P226afd5f17d90",
+      "doc": "205",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2019）沪03民初11号和（2019）沪民终450号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "477天"
+      ],
+      "spans": [
+        [
+          1032,
+          1041
+        ],
+        [
+          1175,
+          1186
+        ]
+      ]
+    },
+    {
+      "id": "P229caf5a2c4e0",
+      "doc": "129",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2018）苏民终1316号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2018年12月4日"
+      ],
+      "spans": [
+        [
+          1016,
+          1026
+        ]
+      ]
+    },
+    {
+      "id": "P230ccc4296704",
+      "doc": "247",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2018）最高法委赔监43号的裁判文书正文总页数是多少页？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P23f27fa75d17d",
+      "doc": "247",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2014）鄂高法委赔字第4号和（2018）最高法委赔监43号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "1405天"
+      ],
+      "spans": [
+        [
+          861,
+          871
+        ],
+        [
+          963,
+          973
+        ]
+      ]
+    },
+    {
+      "id": "P251462a0bd45a",
+      "doc": "100",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2014）西中民四初字第132号裁判的机构全称是什么？",
+      "aliases": [
+        "陕西省西安市中级人民法院"
+      ],
+      "spans": [
+        [
+          1656,
+          1668
+        ]
+      ]
+    },
+    {
+      "id": "P262c3570b8d8c",
+      "doc": "86",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2009）宁民三初字第63号和（2010）宁知民初字第069号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "8天"
+      ],
+      "spans": [
+        [
+          1758,
+          1768
+        ],
+        [
+          1951,
+          1960
+        ]
+      ]
+    },
+    {
+      "id": "P26b1c9011fb9e",
+      "doc": "204",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2019）渝05民初256号裁判的作出日期是哪天？",
+      "aliases": [
+        "2019年11月29日"
+      ],
+      "spans": [
+        [
+          970,
+          981
+        ]
+      ]
+    },
+    {
+      "id": "P278c2513a12cb",
+      "doc": "96",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2014）碑民初字第01339号和（2014）陕民二申字第00215号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "288天"
+      ],
+      "spans": [
+        [
+          850,
+          860
+        ],
+        [
+          1037,
+          1047
+        ]
+      ]
+    },
+    {
+      "id": "P278df88431d71",
+      "doc": "78",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2013）民三终字第4号的案卷装订完成的日期是哪天？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P2833db36fca88",
+      "doc": "204",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2020）渝民终387号的卷宗在哪天归档？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P285f52edcd845",
+      "doc": "155",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2019）最高法民终603号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2019年9月23日"
+      ],
+      "spans": [
+        [
+          1060,
+          1070
+        ]
+      ]
+    },
+    {
+      "id": "P28adf89766af7",
+      "doc": "208",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2020）赣民终317号的裁判文书寄送邮费是多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P28b22c4856441",
+      "doc": "203",
+      "origin": "substantive",
+      "domain": "环境污染",
+      "kind": "reasoning",
+      "question": "应急处置费用的起诉金额与盱眙县法院判决金额相差多少元？",
+      "aliases": [
+        "1275299元"
+      ],
+      "spans": [
+        [
+          1646,
+          1654
+        ],
+        [
+          1913,
+          1920
+        ]
+      ]
+    },
+    {
+      "id": "P28e2998b8e3b0",
+      "doc": "197",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2020）粤03民特249号裁判的机构全称是什么？",
+      "aliases": [
+        "广东省深圳市中级人民法院"
+      ],
+      "spans": [
+        [
+          965,
+          977
+        ]
+      ]
+    },
+    {
+      "id": "P28ff16f1415ce",
+      "doc": "215",
+      "origin": "substantive",
+      "domain": "环境污染",
+      "kind": "fact",
+      "question": "黄某海被判罚金多少元？",
+      "aliases": [
+        "500000元"
+      ],
+      "spans": [
+        [
+          1039,
+          1046
+        ]
+      ]
+    },
+    {
+      "id": "P29101a3bd58cd",
+      "doc": "179",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2017）京0108民初45496号和（2018）京01民终5911号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "162天"
+      ],
+      "spans": [
+        [
+          932,
+          942
+        ],
+        [
+          1220,
+          1230
+        ]
+      ]
+    },
+    {
+      "id": "P294b216a4b162",
+      "doc": "246",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2017）黑委赔12号和（2020）最高法委赔监145号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "1155天"
+      ],
+      "spans": [
+        [
+          825,
+          835
+        ],
+        [
+          1117,
+          1127
+        ]
+      ]
+    },
+    {
+      "id": "P297a4fe59d4b7",
+      "doc": "119",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2017）青执异18号和（2018）最高法执复88号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "287天"
+      ],
+      "spans": [
+        [
+          1636,
+          1646
+        ],
+        [
+          1724,
+          1733
+        ]
+      ]
+    },
+    {
+      "id": "P2a49fefc7c245",
+      "doc": "216",
+      "origin": "substantive",
+      "domain": "行政公益",
+      "kind": "unanswerable",
+      "question": "涉案油泥实际处置费的发票号码是什么？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P2ad2eebbe7095",
+      "doc": "103",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2015）岳刑初字第652号和（2016）湘01刑终58号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "236天"
+      ],
+      "spans": [
+        [
+          1441,
+          1452
+        ],
+        [
+          1559,
+          1568
+        ]
+      ]
+    },
+    {
+      "id": "P2b7c1ffa39931",
+      "doc": "248",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2021）苏13刑终140号的裁判文书寄送邮费是多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P2c12dbdd77754",
+      "doc": "211",
+      "origin": "substantive",
+      "domain": "林地保护",
+      "kind": "fact",
+      "question": "毁坏林地中一般公益林有多少亩？",
+      "aliases": [
+        "72.91亩"
+      ],
+      "spans": [
+        [
+          771,
+          777
+        ]
+      ]
+    },
+    {
+      "id": "P2c9aeb9d7e4f2",
+      "doc": "216",
+      "origin": "substantive",
+      "domain": "行政公益",
+      "kind": "reasoning",
+      "question": "从发出检察建议到提起行政公益诉讼相隔多少天？",
+      "aliases": [
+        "53天"
+      ],
+      "spans": [
+        [
+          509,
+          519
+        ],
+        [
+          674,
+          684
+        ]
+      ]
+    },
+    {
+      "id": "P2e2f2cf3e6d86",
+      "doc": "203",
+      "origin": "substantive",
+      "domain": "环境污染",
+      "kind": "unanswerable",
+      "question": "应急监测收费的发票号码是什么？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P2efd1986f1d96",
+      "doc": "246",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2020）最高法委赔监145号的案卷装订完成的日期是哪天？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P3143d4df2b57e",
+      "doc": "100",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2015）陕民三终字第1号的卷宗在哪天归档？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P31b4d1ccfc40e",
+      "doc": "116",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2015）辽法委赔字第29号裁判的作出日期是哪天？",
+      "aliases": [
+        "2016年4月27日"
+      ],
+      "spans": [
+        [
+          1231,
+          1241
+        ]
+      ]
+    },
+    {
+      "id": "P31e26244b46f7",
+      "doc": "107",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2009）苏民三初字第0004号裁判的机构全称是什么？",
+      "aliases": [
+        "江苏省高级人民法院"
+      ],
+      "spans": [
+        [
+          716,
+          725
+        ]
+      ]
+    },
+    {
+      "id": "P32284363534fa",
+      "doc": "206",
+      "origin": "substantive",
+      "domain": "生态修复",
+      "kind": "reasoning",
+      "question": "修复工程开始与完成日期相隔多少天？",
+      "aliases": [
+        "112天"
+      ],
+      "spans": [
+        [
+          767,
+          777
+        ],
+        [
+          781,
+          792
+        ]
+      ]
+    },
+    {
+      "id": "P32d1db6247242",
+      "doc": "155",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2018）湘民初10号裁判的作出日期是哪天？",
+      "aliases": [
+        "2018年9月10日"
+      ],
+      "spans": [
+        [
+          965,
+          975
+        ]
+      ]
+    },
+    {
+      "id": "P33920976369e9",
+      "doc": "154",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2018）吉民终420号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2018年9月4日"
+      ],
+      "spans": [
+        [
+          1659,
+          1668
+        ]
+      ]
+    },
+    {
+      "id": "P33b42fb4a12fa",
+      "doc": "193",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2020）沪0109刑初957号裁判的机构全称是什么？",
+      "aliases": [
+        "上海市虹口区人民法院"
+      ],
+      "spans": [
+        [
+          1276,
+          1286
+        ]
+      ]
+    },
+    {
+      "id": "P33db4bd11af43",
+      "doc": "110",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2014）粤高法民四终字第117号和（2016）最高法民再61号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "387天"
+      ],
+      "spans": [
+        [
+          1758,
+          1768
+        ],
+        [
+          1898,
+          1907
+        ]
+      ]
+    },
+    {
+      "id": "P347f37195144b",
+      "doc": "197",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2020）粤03民特249号和（2020）粤民终2212号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "107天"
+      ],
+      "spans": [
+        [
+          978,
+          987
+        ],
+        [
+          1058,
+          1068
+        ]
+      ]
+    },
+    {
+      "id": "P3491ddb769164",
+      "doc": "227",
+      "origin": "substantive",
+      "domain": "生命权",
+      "kind": "fact",
+      "question": "一审判德某餐厅赔偿多少元？",
+      "aliases": [
+        "21183.36元"
+      ],
+      "spans": [
+        [
+          825,
+          834
+        ]
+      ]
+    },
+    {
+      "id": "P349f9c067c14a",
+      "doc": "215",
+      "origin": "substantive",
+      "domain": "环境污染",
+      "kind": "fact",
+      "question": "闽某纸业公司被判罚金多少元？",
+      "aliases": [
+        "2000000元"
+      ],
+      "spans": [
+        [
+          998,
+          1006
+        ]
+      ]
+    },
+    {
+      "id": "P357703f057b43",
+      "doc": "106",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2016）浙0109刑初1736号和（2016）浙01刑终1143号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "50天"
+      ],
+      "spans": [
+        [
+          381,
+          391
+        ],
+        [
+          681,
+          692
+        ]
+      ]
+    },
+    {
+      "id": "P3776c18dc42af",
+      "doc": "121",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2017）最高法执复2号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2017年9月2日"
+      ],
+      "spans": [
+        [
+          1112,
+          1121
+        ]
+      ]
+    },
+    {
+      "id": "P380bc9937e8ee",
+      "doc": "213",
+      "origin": "substantive",
+      "domain": "渔业保护",
+      "kind": "fact",
+      "question": "增殖放流活动在哪一天进行？",
+      "aliases": [
+        "2021年12月21日"
+      ],
+      "spans": [
+        [
+          1876,
+          1887
+        ]
+      ]
+    },
+    {
+      "id": "P380c5a965a5d5",
+      "doc": "213",
+      "origin": "substantive",
+      "domain": "渔业保护",
+      "kind": "reasoning",
+      "question": "鱼类资源损失价值与生态评估费用合计多少元？",
+      "aliases": [
+        "214000元"
+      ],
+      "spans": [
+        [
+          833,
+          840
+        ],
+        [
+          1267,
+          1272
+        ]
+      ]
+    },
+    {
+      "id": "P3858d2c139a29",
+      "doc": "119",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2018）最高法执复88号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2019年3月7日"
+      ],
+      "spans": [
+        [
+          1724,
+          1733
+        ]
+      ]
+    },
+    {
+      "id": "P3874130fa437e",
+      "doc": "112",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2015）津高民四终字第10号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2015年1月19日"
+      ],
+      "spans": [
+        [
+          1019,
+          1029
+        ]
+      ]
+    },
+    {
+      "id": "P389478a40d40b",
+      "doc": "74",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2010）京商初字第1822号裁判的作出日期是哪天？",
+      "aliases": [
+        "2011年2月16日"
+      ],
+      "spans": [
+        [
+          2060,
+          2070
+        ]
+      ]
+    },
+    {
+      "id": "P39abfd8d3e762",
+      "doc": "211",
+      "origin": "substantive",
+      "domain": "林地保护",
+      "kind": "reasoning",
+      "question": "毁坏的重点公益林与一般公益林共多少亩？",
+      "aliases": [
+        "122.29亩"
+      ],
+      "spans": [
+        [
+          759,
+          765
+        ],
+        [
+          771,
+          777
+        ]
+      ]
+    },
+    {
+      "id": "P39c735c9ff007",
+      "doc": "206",
+      "origin": "substantive",
+      "domain": "生态修复",
+      "kind": "fact",
+      "question": "修复工程开始日期是哪天？",
+      "aliases": [
+        "2020年6月25日"
+      ],
+      "spans": [
+        [
+          767,
+          777
+        ]
+      ]
+    },
+    {
+      "id": "P3af791afa5f95",
+      "doc": "179",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2017）京0108民初45496号裁判的作出日期是哪天？",
+      "aliases": [
+        "2018年4月17日"
+      ],
+      "spans": [
+        [
+          932,
+          942
+        ]
+      ]
+    },
+    {
+      "id": "P3b0b2d69b68f8",
+      "doc": "185",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2019）浙0192民初6405号裁判的机构全称是什么？",
+      "aliases": [
+        "杭州互联网法院"
+      ],
+      "spans": [
+        [
+          665,
+          672
+        ]
+      ]
+    },
+    {
+      "id": "P3b8226117a9f6",
+      "doc": "189",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2018）沪0106民初31513号裁判的机构全称是什么？",
+      "aliases": [
+        "上海市静安区人民法院"
+      ],
+      "spans": [
+        [
+          1304,
+          1314
+        ]
+      ]
+    },
+    {
+      "id": "P3b9ab04493bbf",
+      "doc": "202",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2020）苏0102刑初24号裁判的作出日期是哪天？",
+      "aliases": [
+        "2020年7月16日"
+      ],
+      "spans": [
+        [
+          1307,
+          1317
+        ]
+      ]
+    },
+    {
+      "id": "P3c1b59c011e61",
+      "doc": "117",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2017）最高法执复68号的裁判文书纸质正本的印刷成本为多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P3cf5419efea49",
+      "doc": "170",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2013）洪民一初字第2号裁判的机构全称是什么？",
+      "aliases": [
+        "江西省南昌市中级人民法院"
+      ],
+      "spans": [
+        [
+          1810,
+          1822
+        ]
+      ]
+    },
+    {
+      "id": "P3dd2c6b720c98",
+      "doc": "158",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2018）粤民终2262号的案卷装订完成的日期是哪天？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P3ded43f05e680",
+      "doc": "134",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2016）渝02民终77号的案卷装订完成的日期是哪天？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P3dff694b3e6a5",
+      "doc": "153",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2017）最高法民终885号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2018年9月21日"
+      ],
+      "spans": [
+        [
+          1297,
+          1307
+        ]
+      ]
+    },
+    {
+      "id": "P3e8eaa00eeafa",
+      "doc": "168",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2015）东中法民四初字第15号裁判的机构全称是什么？",
+      "aliases": [
+        "广东省东莞市中级人民法院"
+      ],
+      "spans": [
+        [
+          2139,
+          2151
+        ]
+      ]
+    },
+    {
+      "id": "P400631cc91d40",
+      "doc": "120",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2017）最高法执复38号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2017年12月21日"
+      ],
+      "spans": [
+        [
+          992,
+          1003
+        ]
+      ]
+    },
+    {
+      "id": "P403bf6cfc8f6a",
+      "doc": "145",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2019）苏01刑终768号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2019年9月16日"
+      ],
+      "spans": [
+        [
+          1119,
+          1129
+        ]
+      ]
+    },
+    {
+      "id": "P405203b3305d6",
+      "doc": "244",
+      "origin": "substantive",
+      "domain": "国家赔偿",
+      "kind": "unanswerable",
+      "question": "人身自由赔偿金实际到账日期是哪天？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P40870eadbd410",
+      "doc": "227",
+      "origin": "substantive",
+      "domain": "生命权",
+      "kind": "unanswerable",
+      "question": "德某餐厅赔偿款实际入账日期是哪天？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P41960ad4252e8",
+      "doc": "168",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2016）粤民终1107号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2017年11月14日"
+      ],
+      "spans": [
+        [
+          2745,
+          2756
+        ]
+      ]
+    },
+    {
+      "id": "P41afc6b16edb6",
+      "doc": "212",
+      "origin": "substantive",
+      "domain": "渔业保护",
+      "kind": "fact",
+      "question": "刘某桂哪天被抓获归案？",
+      "aliases": [
+        "2022年6月8日"
+      ],
+      "spans": [
+        [
+          1162,
+          1171
+        ]
+      ]
+    },
+    {
+      "id": "P41cebf95f5e80",
+      "doc": "78",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2013）民三终字第4号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2014年10月8日"
+      ],
+      "spans": [
+        [
+          1369,
+          1379
+        ]
+      ]
+    },
+    {
+      "id": "P4325224396e28",
+      "doc": "152",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2016）辽民撤8号裁判的作出日期是哪天？",
+      "aliases": [
+        "2017年5月23日"
+      ],
+      "spans": [
+        [
+          1320,
+          1330
+        ]
+      ]
+    },
+    {
+      "id": "P43a5cd1032e8d",
+      "doc": "184",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2017）京0108民初45728号裁判的作出日期是哪天？",
+      "aliases": [
+        "2018年3月15日"
+      ],
+      "spans": [
+        [
+          947,
+          957
+        ]
+      ]
+    },
+    {
+      "id": "P445342ae80d4f",
+      "doc": "190",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2021）沪01民终12282号的案卷装订完成的日期是哪天？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P445f2b7bb5ade",
+      "doc": "85",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2012）浙台知民初字第573号裁判的作出日期是哪天？",
+      "aliases": [
+        "2013年3月5日"
+      ],
+      "spans": [
+        [
+          1279,
+          1288
+        ]
+      ]
+    },
+    {
+      "id": "P448cb05dbf99e",
+      "doc": "246",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2017）黑委赔12号裁判的机构全称是什么？",
+      "aliases": [
+        "黑龙江省高级人民法院赔偿委员会"
+      ],
+      "spans": [
+        [
+          809,
+          824
+        ]
+      ]
+    },
+    {
+      "id": "P45525d4255a66",
+      "doc": "146",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2018）赣08刑初21号和（2019）赣刑终93号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "188天"
+      ],
+      "spans": [
+        [
+          1052,
+          1062
+        ],
+        [
+          1236,
+          1246
+        ]
+      ]
+    },
+    {
+      "id": "P45f21507463b1",
+      "doc": "82",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2012）浙杭知初字第362号裁判的机构全称是什么？",
+      "aliases": [
+        "杭州市中级人民法院"
+      ],
+      "spans": [
+        [
+          957,
+          966
+        ]
+      ]
+    },
+    {
+      "id": "P46595d6e50796",
+      "doc": "98",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2017）冀0224民初3480号裁判的作出日期是哪天？",
+      "aliases": [
+        "2018年2月12日"
+      ],
+      "spans": [
+        [
+          1705,
+          1715
+        ]
+      ]
+    },
+    {
+      "id": "P4683cfeb49d66",
+      "doc": "201",
+      "origin": "substantive",
+      "domain": "体育仲裁",
+      "kind": "fact",
+      "question": "职业教练工作合同哪天签订？",
+      "aliases": [
+        "2017年1月23日"
+      ],
+      "spans": [
+        [
+          371,
+          381
+        ]
+      ]
+    },
+    {
+      "id": "P468fa60a6e299",
+      "doc": "171",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2019）最高法民终255号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2019年6月21日"
+      ],
+      "spans": [
+        [
+          1575,
+          1585
+        ]
+      ]
+    },
+    {
+      "id": "P46a3050ca4a7f",
+      "doc": "116",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2017）最高法委赔监236号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2018年3月22日"
+      ],
+      "spans": [
+        [
+          1323,
+          1333
+        ]
+      ]
+    },
+    {
+      "id": "P47a66475da76d",
+      "doc": "247",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2014）鄂高法委赔字第4号裁判的作出日期是哪天？",
+      "aliases": [
+        "2014年5月21日"
+      ],
+      "spans": [
+        [
+          861,
+          871
+        ]
+      ]
+    },
+    {
+      "id": "P47c8987587dd5",
+      "doc": "160",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2018）粤73民初732号裁判的作出日期是哪天？",
+      "aliases": [
+        "2019年1月3日"
+      ],
+      "spans": [
+        [
+          1193,
+          1202
+        ]
+      ]
+    },
+    {
+      "id": "P482d04f6d9cbf",
+      "doc": "183",
+      "origin": "substantive",
+      "domain": "劳动争议",
+      "kind": "unanswerable",
+      "question": "年度奖金扣税后实际到账多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P48697fe7a9f2f",
+      "doc": "134",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2014）万法环公初字第00001号和（2016）渝02民终77号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "243天"
+      ],
+      "spans": [
+        [
+          2217,
+          2227
+        ],
+        [
+          2636,
+          2646
+        ]
+      ]
+    },
+    {
+      "id": "P48e0c979b0a50",
+      "doc": "167",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2018）鲁民初10号和（2019）最高法民终6号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "311天"
+      ],
+      "spans": [
+        [
+          996,
+          1006
+        ],
+        [
+          1221,
+          1231
+        ]
+      ]
+    },
+    {
+      "id": "P48e72e6be84ae",
+      "doc": "120",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2017）最高法执复38号的裁判文书寄送邮费是多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P494c33270b9eb",
+      "doc": "117",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2017）皖执异1号和（2017）最高法执复68号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "107天"
+      ],
+      "spans": [
+        [
+          898,
+          908
+        ],
+        [
+          1077,
+          1088
+        ]
+      ]
+    },
+    {
+      "id": "P49552124ee802",
+      "doc": "111",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2014）粤高法民二终字第45号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2014年9月19日"
+      ],
+      "spans": [
+        [
+          1229,
+          1239
+        ]
+      ]
+    },
+    {
+      "id": "P497cefdbf3e0a",
+      "doc": "146",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2018）赣08刑初21号裁判的作出日期是哪天？",
+      "aliases": [
+        "2019年3月22日"
+      ],
+      "spans": [
+        [
+          1052,
+          1062
+        ]
+      ]
+    },
+    {
+      "id": "P4992473418002",
+      "doc": "125",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2016）粤05执异38号裁判的作出日期是哪天？",
+      "aliases": [
+        "2016年9月18日"
+      ],
+      "spans": [
+        [
+          488,
+          498
+        ]
+      ]
+    },
+    {
+      "id": "P49f385b120bd2",
+      "doc": "153",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2016）闽民撤6号裁判的作出日期是哪天？",
+      "aliases": [
+        "2017年7月31日"
+      ],
+      "spans": [
+        [
+          1208,
+          1218
+        ]
+      ]
+    },
+    {
+      "id": "P4a163d6719307",
+      "doc": "152",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2017）最高法民终626号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2018年5月30日"
+      ],
+      "spans": [
+        [
+          1558,
+          1568
+        ]
+      ]
+    },
+    {
+      "id": "P4b337d39416e6",
+      "doc": "109",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2012）合民四初字第00005号裁判的机构全称是什么？",
+      "aliases": [
+        "安徽省合肥市中级人民法院"
+      ],
+      "spans": [
+        [
+          2047,
+          2059
+        ]
+      ]
+    },
+    {
+      "id": "P4b44d35032af7",
+      "doc": "158",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2016）粤03民初2829号和（2018）粤民终2262号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "234天"
+      ],
+      "spans": [
+        [
+          1263,
+          1272
+        ],
+        [
+          1383,
+          1393
+        ]
+      ]
+    },
+    {
+      "id": "P4baa0d562197f",
+      "doc": "183",
+      "origin": "substantive",
+      "domain": "劳动争议",
+      "kind": "fact",
+      "question": "二审判年度奖金税前多少元？",
+      "aliases": [
+        "138600元"
+      ],
+      "spans": [
+        [
+          1040,
+          1047
+        ]
+      ]
+    },
+    {
+      "id": "P4e2dd758cc2c4",
+      "doc": "106",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2016）浙0109刑初1736号裁判的机构全称是什么？",
+      "aliases": [
+        "浙江省杭州市萧山区人民法院"
+      ],
+      "spans": [
+        [
+          367,
+          380
+        ]
+      ]
+    },
+    {
+      "id": "P4e5463b7376cd",
+      "doc": "121",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2016）湘执异15号裁判的作出日期是哪天？",
+      "aliases": [
+        "2016年11月23日"
+      ],
+      "spans": [
+        [
+          1030,
+          1041
+        ]
+      ]
+    },
+    {
+      "id": "P4e86432f3f0e2",
+      "doc": "166",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2017）京02民终8676号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2017年10月31日"
+      ],
+      "spans": [
+        [
+          1343,
+          1354
+        ]
+      ]
+    },
+    {
+      "id": "P4fbb05966e93b",
+      "doc": "82",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2012）浙杭知初字第362号裁判的作出日期是哪天？",
+      "aliases": [
+        "2013年2月1日"
+      ],
+      "spans": [
+        [
+          967,
+          976
+        ]
+      ]
+    },
+    {
+      "id": "P50850207d1253",
+      "doc": "126",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2016）苏执复160号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2017年9月4日"
+      ],
+      "spans": [
+        [
+          2166,
+          2175
+        ]
+      ]
+    },
+    {
+      "id": "P50e88ff9cff42",
+      "doc": "158",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2016）粤03民初2829号裁判的机构全称是什么？",
+      "aliases": [
+        "广东省深圳市中级人民法院"
+      ],
+      "spans": [
+        [
+          1250,
+          1262
+        ]
+      ]
+    },
+    {
+      "id": "P5114fadba51f9",
+      "doc": "210",
+      "origin": "substantive",
+      "domain": "生态公益",
+      "kind": "fact",
+      "question": "连新公司自愿缴纳的生态修复金为多少万元？",
+      "aliases": [
+        "100万元"
+      ],
+      "spans": [
+        [
+          1447,
+          1452
+        ]
+      ]
+    },
+    {
+      "id": "P51b2a36a64ba2",
+      "doc": "180",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2018）苏0724民初2732号和（2019）苏07民终658号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "158天"
+      ],
+      "spans": [
+        [
+          1350,
+          1361
+        ],
+        [
+          1475,
+          1485
+        ]
+      ]
+    },
+    {
+      "id": "P51be2368961a9",
+      "doc": "170",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2013）洪民一初字第2号和（2018）赣民终173号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "235天"
+      ],
+      "spans": [
+        [
+          1823,
+          1832
+        ],
+        [
+          2051,
+          2061
+        ]
+      ]
+    },
+    {
+      "id": "P522c3daffdaa0",
+      "doc": "208",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2018）赣11民初303号裁判的机构全称是什么？",
+      "aliases": [
+        "江西省上饶市中级人民法院"
+      ],
+      "spans": [
+        [
+          1576,
+          1588
+        ]
+      ]
+    },
+    {
+      "id": "P526cbf8f00c57",
+      "doc": "199",
+      "origin": "substantive",
+      "domain": "股权转让",
+      "kind": "fact",
+      "question": "极驱公司5%股权转让价为多少万元？",
+      "aliases": [
+        "55万元"
+      ],
+      "spans": [
+        [
+          318,
+          322
+        ]
+      ]
+    },
+    {
+      "id": "P526f0b5aec7af",
+      "doc": "197",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2020）粤民终2212号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2020年9月18日"
+      ],
+      "spans": [
+        [
+          1058,
+          1068
+        ]
+      ]
+    },
+    {
+      "id": "P52f33eab01875",
+      "doc": "209",
+      "origin": "substantive",
+      "domain": "生态公益",
+      "kind": "fact",
+      "question": "叶继成完成补植的日期是哪天？",
+      "aliases": [
+        "2020年4月7日"
+      ],
+      "spans": [
+        [
+          880,
+          889
+        ]
+      ]
+    },
+    {
+      "id": "P53de63781b6f6",
+      "doc": "183",
+      "origin": "substantive",
+      "domain": "劳动争议",
+      "kind": "fact",
+      "question": "一审判未签劳动合同的双倍工资差额为多少元？",
+      "aliases": [
+        "192500元"
+      ],
+      "spans": [
+        [
+          829,
+          836
+        ]
+      ]
+    },
+    {
+      "id": "P54069f2d609f2",
+      "doc": "248",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2019）苏1302刑初895号裁判的作出日期是哪天？",
+      "aliases": [
+        "2020年12月31日"
+      ],
+      "spans": [
+        [
+          730,
+          741
+        ]
+      ]
+    },
+    {
+      "id": "P5494253d9fd6d",
+      "doc": "205",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2019）沪03民初11号裁判的机构全称是什么？",
+      "aliases": [
+        "上海市第三中级人民法院"
+      ],
+      "spans": [
+        [
+          1020,
+          1031
+        ]
+      ]
+    },
+    {
+      "id": "P54a0bfa8d4d29",
+      "doc": "191",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2018）粤18行初42号裁判的机构全称是什么？",
+      "aliases": [
+        "广东省清远市中级人民法院"
+      ],
+      "spans": [
+        [
+          879,
+          891
+        ]
+      ]
+    },
+    {
+      "id": "P54c1231145828",
+      "doc": "184",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2018）京01民终5826号的裁判文书寄送邮费是多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P5538768577197",
+      "doc": "72",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2015）民一终字第180号的裁判文书寄送邮费是多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P5546ca1efa418",
+      "doc": "212",
+      "origin": "substantive",
+      "domain": "渔业保护",
+      "kind": "fact",
+      "question": "鉴定认定长江生态服务功能损失为多少元？",
+      "aliases": [
+        "35823.41元"
+      ],
+      "spans": [
+        [
+          1070,
+          1079
+        ]
+      ]
+    },
+    {
+      "id": "P567595c86f743",
+      "doc": "207",
+      "origin": "substantive",
+      "domain": "生态修复",
+      "kind": "fact",
+      "question": "判决认定生态资源损失为多少元？",
+      "aliases": [
+        "1893112元"
+      ],
+      "spans": [
+        [
+          1056,
+          1064
+        ]
+      ]
+    },
+    {
+      "id": "P57c3772d697f4",
+      "doc": "213",
+      "origin": "substantive",
+      "domain": "渔业保护",
+      "kind": "fact",
+      "question": "鱼类资源损失价值为多少元？",
+      "aliases": [
+        "211000元"
+      ],
+      "spans": [
+        [
+          833,
+          840
+        ]
+      ]
+    },
+    {
+      "id": "P57e8391ef6405",
+      "doc": "79",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2012）西民四初字第438号和（2013）陕民三终字第38号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "250天"
+      ],
+      "spans": [
+        [
+          1930,
+          1939
+        ],
+        [
+          2091,
+          2101
+        ]
+      ]
+    },
+    {
+      "id": "P583d56f348c56",
+      "doc": "100",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2014）西中民四初字第132号裁判的作出日期是哪天？",
+      "aliases": [
+        "2014年9月29日"
+      ],
+      "spans": [
+        [
+          1669,
+          1679
+        ]
+      ]
+    },
+    {
+      "id": "P587e3e04f5feb",
+      "doc": "112",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2014）津海法限字第1号和（2015）津高民四终字第10号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "70天"
+      ],
+      "spans": [
+        [
+          735,
+          746
+        ],
+        [
+          1019,
+          1029
+        ]
+      ]
+    },
+    {
+      "id": "P58e70b6285554",
+      "doc": "241",
+      "origin": "substantive",
+      "domain": "国家赔偿",
+      "kind": "reasoning",
+      "question": "1998年决定中的残疾赔偿金与医药费住院费误工费两部分合计多少元？",
+      "aliases": [
+        "299953.03元"
+      ],
+      "spans": [
+        [
+          384,
+          393
+        ],
+        [
+          405,
+          414
+        ]
+      ]
+    },
+    {
+      "id": "P59dc672f581e5",
+      "doc": "242",
+      "origin": "substantive",
+      "domain": "国家赔偿",
+      "kind": "fact",
+      "question": "九龙坡区分局哪天决定立案侦查？",
+      "aliases": [
+        "2012年5月15日"
+      ],
+      "spans": [
+        [
+          448,
+          458
+        ]
+      ]
+    },
+    {
+      "id": "P5a55e48e2bb96",
+      "doc": "112",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2014）津海法限字第1号裁判的作出日期是哪天？",
+      "aliases": [
+        "2014年11月10日"
+      ],
+      "spans": [
+        [
+          735,
+          746
+        ]
+      ]
+    },
+    {
+      "id": "P5ae88f65675ce",
+      "doc": "176",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2019）湘09民初94号裁判的作出日期是哪天？",
+      "aliases": [
+        "2020年6月8日"
+      ],
+      "spans": [
+        [
+          704,
+          713
+        ]
+      ]
+    },
+    {
+      "id": "P5b505516482fe",
+      "doc": "159",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2018）鲁01民初1481号和（2019）最高法知民终147号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "214天"
+      ],
+      "spans": [
+        [
+          2030,
+          2039
+        ],
+        [
+          2224,
+          2234
+        ]
+      ]
+    },
+    {
+      "id": "P5b75a46def129",
+      "doc": "141",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2019）京02民终4755号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2019年4月23日"
+      ],
+      "spans": [
+        [
+          836,
+          846
+        ]
+      ]
+    },
+    {
+      "id": "P5c0f6eaf36438",
+      "doc": "171",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2018）豫民初3号裁判的机构全称是什么？",
+      "aliases": [
+        "河南省高级人民法院"
+      ],
+      "spans": [
+        [
+          1241,
+          1250
+        ]
+      ]
+    },
+    {
+      "id": "P5ca3e24130981",
+      "doc": "201",
+      "origin": "substantive",
+      "domain": "体育仲裁",
+      "kind": "reasoning",
+      "question": "签订职业教练工作合同与签订解除合同协议相隔多少天？",
+      "aliases": [
+        "159天"
+      ],
+      "spans": [
+        [
+          371,
+          381
+        ],
+        [
+          502,
+          511
+        ]
+      ]
+    },
+    {
+      "id": "P5d960d2ee998a",
+      "doc": "209",
+      "origin": "substantive",
+      "domain": "生态公益",
+      "kind": "reasoning",
+      "question": "从变更诉讼请求到完成补植相隔多少天？",
+      "aliases": [
+        "5天"
+      ],
+      "spans": [
+        [
+          729,
+          738
+        ],
+        [
+          880,
+          889
+        ]
+      ]
+    },
+    {
+      "id": "P5de19c388a0cb",
+      "doc": "106",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2016）浙01刑终1143号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2016年12月29日"
+      ],
+      "spans": [
+        [
+          681,
+          692
+        ]
+      ]
+    },
+    {
+      "id": "P5e30b73effc7b",
+      "doc": "208",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2018）赣11民初303号裁判的作出日期是哪天？",
+      "aliases": [
+        "2019年12月27日"
+      ],
+      "spans": [
+        [
+          1589,
+          1600
+        ]
+      ]
+    },
+    {
+      "id": "P5e8a670212a65",
+      "doc": "167",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2019）最高法民终6号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2019年6月20日"
+      ],
+      "spans": [
+        [
+          1221,
+          1231
+        ]
+      ]
+    },
+    {
+      "id": "P5f2525d1dc13d",
+      "doc": "141",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2018）京0106民初2975号和（2019）京02民终4755号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "85天"
+      ],
+      "spans": [
+        [
+          758,
+          768
+        ],
+        [
+          836,
+          846
+        ]
+      ]
+    },
+    {
+      "id": "P5f491a5285016",
+      "doc": "73",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2013）滁民一初字第00122号裁判的作出日期是哪天？",
+      "aliases": [
+        "2014年2月28日"
+      ],
+      "spans": [
+        [
+          899,
+          909
+        ]
+      ]
+    },
+    {
+      "id": "P5f72490c1a729",
+      "doc": "79",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2012）西民四初字第438号裁判的作出日期是哪天？",
+      "aliases": [
+        "2013年1月5日"
+      ],
+      "spans": [
+        [
+          1930,
+          1939
+        ]
+      ]
+    },
+    {
+      "id": "P5fabd19a7bfcb",
+      "doc": "74",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2010）京商初字第1822号和（2011）镇商终字第0133号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "55天"
+      ],
+      "spans": [
+        [
+          2060,
+          2070
+        ],
+        [
+          2241,
+          2251
+        ]
+      ]
+    },
+    {
+      "id": "P5fb343840b87e",
+      "doc": "206",
+      "origin": "substantive",
+      "domain": "生态修复",
+      "kind": "fact",
+      "question": "修复工程完成日期是哪天？",
+      "aliases": [
+        "2020年10月15日"
+      ],
+      "spans": [
+        [
+          781,
+          792
+        ]
+      ]
+    },
+    {
+      "id": "P606cdeb7d3403",
+      "doc": "188",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2018）豫0821刑初331号裁判的作出日期是哪天？",
+      "aliases": [
+        "2018年12月28日"
+      ],
+      "spans": [
+        [
+          662,
+          673
+        ]
+      ]
+    },
+    {
+      "id": "P60c7a57c02394",
+      "doc": "191",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2018）粤18行初42号和（2019）粤行终390号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "429天"
+      ],
+      "spans": [
+        [
+          892,
+          902
+        ],
+        [
+          959,
+          969
+        ]
+      ]
+    },
+    {
+      "id": "P60f3938378f42",
+      "doc": "156",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2015）高民终字第3762号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2015年12月30日"
+      ],
+      "spans": [
+        [
+          892,
+          903
+        ]
+      ]
+    },
+    {
+      "id": "P616ccfa774075",
+      "doc": "156",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2015）二中民初字第00461号裁判的机构全称是什么？",
+      "aliases": [
+        "北京市第二中级人民法院"
+      ],
+      "spans": [
+        [
+          786,
+          797
+        ]
+      ]
+    },
+    {
+      "id": "P617593c320108",
+      "doc": "114",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2017）京行终744号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2017年5月23日"
+      ],
+      "spans": [
+        [
+          1123,
+          1133
+        ]
+      ]
+    },
+    {
+      "id": "P61a791b3015b2",
+      "doc": "145",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2018）苏0106刑初487号裁判的机构全称是什么？",
+      "aliases": [
+        "江苏省南京市鼓楼区人民法院"
+      ],
+      "spans": [
+        [
+          846,
+          859
+        ]
+      ]
+    },
+    {
+      "id": "P61c07c648bca1",
+      "doc": "198",
+      "origin": "substantive",
+      "domain": "仲裁程序",
+      "kind": "reasoning",
+      "question": "从刘友良申请仲裁到管辖异议被驳回相隔多少天？",
+      "aliases": [
+        "35天"
+      ],
+      "spans": [
+        [
+          619,
+          628
+        ],
+        [
+          697,
+          706
+        ]
+      ]
+    },
+    {
+      "id": "P61d9abd66c745",
+      "doc": "182",
+      "origin": "substantive",
+      "domain": "劳动争议",
+      "kind": "fact",
+      "question": "二审判决支付的奖励为多少元？",
+      "aliases": [
+        "1259564.4元"
+      ],
+      "spans": [
+        [
+          1131,
+          1141
+        ]
+      ]
+    },
+    {
+      "id": "P620683c999c99",
+      "doc": "144",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2018）津01刑终326号的裁判文书寄送邮费是多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P629434a34f7e1",
+      "doc": "209",
+      "origin": "substantive",
+      "domain": "生态公益",
+      "kind": "fact",
+      "question": "检察院哪天提起环境民事公益诉讼？",
+      "aliases": [
+        "2020年3月27日"
+      ],
+      "spans": [
+        [
+          550,
+          560
+        ]
+      ]
+    },
+    {
+      "id": "P64a3956c2bb52",
+      "doc": "191",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2018）粤18行初42号裁判的作出日期是哪天？",
+      "aliases": [
+        "2018年7月27日"
+      ],
+      "spans": [
+        [
+          892,
+          902
+        ]
+      ]
+    },
+    {
+      "id": "P67031d67e07e3",
+      "doc": "82",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2013）浙知终字第222号的书记员的姓名是什么？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P674fd9e90929a",
+      "doc": "123",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2014）锡中法执字第11号和（2017）内执复4号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "91天"
+      ],
+      "spans": [
+        [
+          1865,
+          1876
+        ],
+        [
+          1970,
+          1980
+        ]
+      ]
+    },
+    {
+      "id": "P67af7dd6a3d12",
+      "doc": "246",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2017）黑委赔12号裁判的作出日期是哪天？",
+      "aliases": [
+        "2017年7月24日"
+      ],
+      "spans": [
+        [
+          825,
+          835
+        ]
+      ]
+    },
+    {
+      "id": "P67c482d3c4610",
+      "doc": "216",
+      "origin": "substantive",
+      "domain": "行政公益",
+      "kind": "fact",
+      "question": "检察院在哪天提起行政公益诉讼？",
+      "aliases": [
+        "2019年7月19日"
+      ],
+      "spans": [
+        [
+          674,
+          684
+        ]
+      ]
+    },
+    {
+      "id": "P67ffa3413313e",
+      "doc": "214",
+      "origin": "substantive",
+      "domain": "破产清算",
+      "kind": "fact",
+      "question": "破产清算申请于哪年哪月获受理？",
+      "aliases": [
+        "2019年11月"
+      ],
+      "spans": [
+        [
+          362,
+          370
+        ]
+      ]
+    },
+    {
+      "id": "P68a4edd8f2309",
+      "doc": "175",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2019）苏01民初2005号和（2019）苏民终1734号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "68天"
+      ],
+      "spans": [
+        [
+          876,
+          887
+        ],
+        [
+          1037,
+          1048
+        ]
+      ]
+    },
+    {
+      "id": "P68c02675e0af3",
+      "doc": "112",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2015）津高民四终字第10号的裁判文书寄送邮费是多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P69939abccceab",
+      "doc": "202",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2020）苏0102刑初24号和（2020）苏01刑终575号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "160天"
+      ],
+      "spans": [
+        [
+          1307,
+          1317
+        ],
+        [
+          1523,
+          1534
+        ]
+      ]
+    },
+    {
+      "id": "P6afbc9d382780",
+      "doc": "132",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2016）冀03民初40号裁判的机构全称是什么？",
+      "aliases": [
+        "河北省秦皇岛市中级人民法院"
+      ],
+      "spans": [
+        [
+          1346,
+          1359
+        ]
+      ]
+    },
+    {
+      "id": "P6b654063be14e",
+      "doc": "190",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2021）沪0115民初35993号裁判的机构全称是什么？",
+      "aliases": [
+        "上海市浦东新区人民法院"
+      ],
+      "spans": [
+        [
+          1326,
+          1337
+        ]
+      ]
+    },
+    {
+      "id": "P6bbd9c58ff6d7",
+      "doc": "152",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2016）辽民撤8号裁判的机构全称是什么？",
+      "aliases": [
+        "辽宁省高级人民法院"
+      ],
+      "spans": [
+        [
+          1310,
+          1319
+        ]
+      ]
+    },
+    {
+      "id": "P6ccce6d081868",
+      "doc": "150",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2017）浙1125民撤1号裁判的机构全称是什么？",
+      "aliases": [
+        "浙江省云和县人民法院"
+      ],
+      "spans": [
+        [
+          967,
+          977
+        ]
+      ]
+    },
+    {
+      "id": "P6ccda093e9a5c",
+      "doc": "132",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2016）冀03民初40号和（2018）冀民终758号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "209天"
+      ],
+      "spans": [
+        [
+          1360,
+          1370
+        ],
+        [
+          1840,
+          1850
+        ]
+      ]
+    },
+    {
+      "id": "P6cd3ed7fc8183",
+      "doc": "111",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2013）穗中法金民初字第158号裁判的机构全称是什么？",
+      "aliases": [
+        "广东省广州市中级人民法院"
+      ],
+      "spans": [
+        [
+          1059,
+          1071
+        ]
+      ]
+    },
+    {
+      "id": "P6d58414806990",
+      "doc": "75",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2015）民申字第3377号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2016年1月22日"
+      ],
+      "spans": [
+        [
+          1264,
+          1274
+        ]
+      ]
+    },
+    {
+      "id": "P6d9a1dd81cbbd",
+      "doc": "207",
+      "origin": "substantive",
+      "domain": "生态修复",
+      "kind": "reasoning",
+      "question": "鸟类生态价值损失与哺乳动物栖息地服务价值损失合计多少元？",
+      "aliases": [
+        "261866元"
+      ],
+      "spans": [
+        [
+          906,
+          913
+        ],
+        [
+          927,
+          933
+        ]
+      ]
+    },
+    {
+      "id": "P6e882d696b3aa",
+      "doc": "189",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2020）沪02民终562号的裁判文书纸质正本的印刷成本为多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P6ec87a958af26",
+      "doc": "202",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2020）苏01刑终575号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2020年12月23日"
+      ],
+      "spans": [
+        [
+          1523,
+          1534
+        ]
+      ]
+    },
+    {
+      "id": "P6f5fbb0a39e8c",
+      "doc": "129",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2017）苏12民初51号裁判的作出日期是哪天？",
+      "aliases": [
+        "2018年8月16日"
+      ],
+      "spans": [
+        [
+          853,
+          863
+        ]
+      ]
+    },
+    {
+      "id": "P6fe29dc3525c8",
+      "doc": "159",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2018）鲁01民初1481号裁判的机构全称是什么？",
+      "aliases": [
+        "山东省济南市中级人民法院"
+      ],
+      "spans": [
+        [
+          2017,
+          2029
+        ]
+      ]
+    },
+    {
+      "id": "P700f8aaa1df3d",
+      "doc": "111",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2013）穗中法金民初字第158号和（2014）粤高法民二终字第45号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "151天"
+      ],
+      "spans": [
+        [
+          1072,
+          1082
+        ],
+        [
+          1229,
+          1239
+        ]
+      ]
+    },
+    {
+      "id": "P703150f1a0ace",
+      "doc": "126",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2016）苏02执异26号裁判的机构全称是什么？",
+      "aliases": [
+        "江苏省无锡市中级人民法院"
+      ],
+      "spans": [
+        [
+          2056,
+          2068
+        ]
+      ]
+    },
+    {
+      "id": "P7056ebdc43df0",
+      "doc": "245",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2017）苏委赔10号和（2019）最高法委赔监95号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "683天"
+      ],
+      "spans": [
+        [
+          524,
+          535
+        ],
+        [
+          618,
+          628
+        ]
+      ]
+    },
+    {
+      "id": "P70c337e1a231d",
+      "doc": "109",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2014）皖民二终字第00389号的裁判文书纸质正本的印刷成本为多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P71fa04529b213",
+      "doc": "245",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2019）最高法委赔监95号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2019年9月29日"
+      ],
+      "spans": [
+        [
+          618,
+          628
+        ]
+      ]
+    },
+    {
+      "id": "P72d2ded9900d0",
+      "doc": "103",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2016）湘01刑终58号的裁判文书正文总页数是多少页？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P72fabb5a665fb",
+      "doc": "166",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2017）京0106民初15563号裁判的作出日期是哪天？",
+      "aliases": [
+        "2017年6月30日"
+      ],
+      "spans": [
+        [
+          1230,
+          1240
+        ]
+      ]
+    },
+    {
+      "id": "P72ff775dd74cd",
+      "doc": "175",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2019）苏01民初2005号裁判的作出日期是哪天？",
+      "aliases": [
+        "2019年10月24日"
+      ],
+      "spans": [
+        [
+          876,
+          887
+        ]
+      ]
+    },
+    {
+      "id": "P738c43865f7f5",
+      "doc": "173",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2020）云民终824号的裁判文书纸质正本的印刷成本为多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P73ada9a94ada5",
+      "doc": "247",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2014）鄂高法委赔字第4号裁判的机构全称是什么？",
+      "aliases": [
+        "湖北省高级人民法院赔偿委员会"
+      ],
+      "spans": [
+        [
+          846,
+          860
+        ]
+      ]
+    },
+    {
+      "id": "P73add82ac0dec",
+      "doc": "201",
+      "origin": "substantive",
+      "domain": "体育仲裁",
+      "kind": "fact",
+      "question": "解除合同协议的签订日期是哪天？",
+      "aliases": [
+        "2017年7月1日"
+      ],
+      "spans": [
+        [
+          502,
+          511
+        ]
+      ]
+    },
+    {
+      "id": "P7609381255640",
+      "doc": "160",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2019）最高法知民终14号的裁判文书寄送邮费是多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P762f04cf3282e",
+      "doc": "166",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2017）京02民终8676号的案卷装订完成的日期是哪天？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P763987fa3a752",
+      "doc": "208",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2020）赣民终317号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2020年5月18日"
+      ],
+      "spans": [
+        [
+          1831,
+          1841
+        ]
+      ]
+    },
+    {
+      "id": "P768aed406ea86",
+      "doc": "155",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2018）湘民初10号裁判的机构全称是什么？",
+      "aliases": [
+        "湖南省高级人民法院"
+      ],
+      "spans": [
+        [
+          955,
+          964
+        ]
+      ]
+    },
+    {
+      "id": "P77f0bf1929caa",
+      "doc": "161",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2013）渝五中法民初字第00345号裁判的作出日期是哪天？",
+      "aliases": [
+        "2014年6月26日"
+      ],
+      "spans": [
+        [
+          2199,
+          2209
+        ]
+      ]
+    },
+    {
+      "id": "P782adf4a6ebed",
+      "doc": "168",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2016）粤民终1107号的裁判文书寄送邮费是多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P7a5a39659d6b5",
+      "doc": "202",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2020）苏01刑终575号的书记员的姓名是什么？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P7a6f0c6d7b866",
+      "doc": "98",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2017）冀0224民初3480号和（2018）冀02民终2730号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "16天"
+      ],
+      "spans": [
+        [
+          1705,
+          1715
+        ],
+        [
+          1814,
+          1824
+        ]
+      ]
+    },
+    {
+      "id": "P7be9f8587e78d",
+      "doc": "216",
+      "origin": "substantive",
+      "domain": "行政公益",
+      "kind": "fact",
+      "question": "睢宁县检察院何日发出检察建议？",
+      "aliases": [
+        "2019年5月27日"
+      ],
+      "spans": [
+        [
+          509,
+          519
+        ]
+      ]
+    },
+    {
+      "id": "P7c32e7841fcae",
+      "doc": "141",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2019）京02民终4755号的裁判文书纸质正本的印刷成本为多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P7ce1dc6b36219",
+      "doc": "125",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2016）粤05执异38号和（2016）粤执复字243号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "85天"
+      ],
+      "spans": [
+        [
+          488,
+          498
+        ],
+        [
+          559,
+          570
+        ]
+      ]
+    },
+    {
+      "id": "P7d3a79fb27110",
+      "doc": "119",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2017）青执异18号裁判的机构全称是什么？",
+      "aliases": [
+        "青海省高级人民法院"
+      ],
+      "spans": [
+        [
+          1626,
+          1635
+        ]
+      ]
+    },
+    {
+      "id": "P7d46b0b12c61c",
+      "doc": "90",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2015）嘉海行初字第6号和（2015）浙嘉行终字第52号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "91天"
+      ],
+      "spans": [
+        [
+          981,
+          991
+        ],
+        [
+          1051,
+          1061
+        ]
+      ]
+    },
+    {
+      "id": "P7e027f15a6122",
+      "doc": "117",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2017）最高法执复68号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2017年12月28日"
+      ],
+      "spans": [
+        [
+          1077,
+          1088
+        ]
+      ]
+    },
+    {
+      "id": "P7e706d799fc46",
+      "doc": "199",
+      "origin": "substantive",
+      "domain": "股权转让",
+      "kind": "reasoning",
+      "question": "股权转让价扣除李斌同意代付的部分还剩多少万元？",
+      "aliases": [
+        "25万元"
+      ],
+      "spans": [
+        [
+          318,
+          322
+        ],
+        [
+          346,
+          350
+        ]
+      ]
+    },
+    {
+      "id": "P7e9c40faf1ab7",
+      "doc": "74",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2010）京商初字第1822号裁判的机构全称是什么？",
+      "aliases": [
+        "江苏省镇江市京口区人民法院"
+      ],
+      "spans": [
+        [
+          2046,
+          2059
+        ]
+      ]
+    },
+    {
+      "id": "P7f9c820b01de5",
+      "doc": "75",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2015）民申字第3377号的合议庭开始评议的具体时刻是几点几分？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P8044a0db45325",
+      "doc": "109",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2012）合民四初字第00005号和（2014）皖民二终字第00389号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "344天"
+      ],
+      "spans": [
+        [
+          2060,
+          2069
+        ],
+        [
+          2230,
+          2240
+        ]
+      ]
+    },
+    {
+      "id": "P807c34971ab5c",
+      "doc": "126",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2016）苏02执异26号和（2016）苏执复160号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "404天"
+      ],
+      "spans": [
+        [
+          2069,
+          2079
+        ],
+        [
+          2166,
+          2175
+        ]
+      ]
+    },
+    {
+      "id": "P8087f5a5fc3ac",
+      "doc": "75",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2015）卫民公立字第6号裁判的作出日期是哪天？",
+      "aliases": [
+        "2015年8月19日"
+      ],
+      "spans": [
+        [
+          1059,
+          1069
+        ]
+      ]
+    },
+    {
+      "id": "P809bf1ec67ec4",
+      "doc": "90",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2015）浙嘉行终字第52号的书记员的姓名是什么？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P80fbeb8e9cabd",
+      "doc": "182",
+      "origin": "substantive",
+      "domain": "劳动争议",
+      "kind": "fact",
+      "question": "彭宇翔诉请奖励多少元？",
+      "aliases": [
+        "1689083元"
+      ],
+      "spans": [
+        [
+          669,
+          677
+        ]
+      ]
+    },
+    {
+      "id": "P813f672569b10",
+      "doc": "83",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2015）浙知终字第186号的合议庭开始评议的具体时刻是几点几分？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P81f9ae95327c4",
+      "doc": "82",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2012）浙杭知初字第362号和（2013）浙知终字第222号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "126天"
+      ],
+      "spans": [
+        [
+          967,
+          976
+        ],
+        [
+          1114,
+          1123
+        ]
+      ]
+    },
+    {
+      "id": "P8294303776bd6",
+      "doc": "214",
+      "origin": "substantive",
+      "domain": "破产清算",
+      "kind": "fact",
+      "question": "上海某港公司设立于哪年哪月？",
+      "aliases": [
+        "1993年9月"
+      ],
+      "spans": [
+        [
+          300,
+          307
+        ]
+      ]
+    },
+    {
+      "id": "P82cef530760f0",
+      "doc": "72",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2015）新民一初字第2号和（2015）民一终字第180号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "164天"
+      ],
+      "spans": [
+        [
+          1174,
+          1184
+        ],
+        [
+          1389,
+          1399
+        ]
+      ]
+    },
+    {
+      "id": "P82e0f833710e6",
+      "doc": "150",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2017）浙1125民撤1号裁判的作出日期是哪天？",
+      "aliases": [
+        "2017年12月25日"
+      ],
+      "spans": [
+        [
+          978,
+          989
+        ]
+      ]
+    },
+    {
+      "id": "P831f4d33dc779",
+      "doc": "205",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2019）沪民终450号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2020年12月25日"
+      ],
+      "spans": [
+        [
+          1175,
+          1186
+        ]
+      ]
+    },
+    {
+      "id": "P8389522e3387c",
+      "doc": "145",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2018）苏0106刑初487号和（2019）苏01刑终768号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "49天"
+      ],
+      "spans": [
+        [
+          860,
+          870
+        ],
+        [
+          1119,
+          1129
+        ]
+      ]
+    },
+    {
+      "id": "P84207d1b98435",
+      "doc": "176",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2019）湘09民初94号裁判的机构全称是什么？",
+      "aliases": [
+        "湖南省益阳市中级人民法院"
+      ],
+      "spans": [
+        [
+          691,
+          703
+        ]
+      ]
+    },
+    {
+      "id": "P84d7457b07dcb",
+      "doc": "193",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2021）沪02刑终1055号的首次开庭有多少人旁听？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P852d81eadcd78",
+      "doc": "141",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2018）京0106民初2975号裁判的作出日期是哪天？",
+      "aliases": [
+        "2019年1月28日"
+      ],
+      "spans": [
+        [
+          758,
+          768
+        ]
+      ]
+    },
+    {
+      "id": "P860819a055f5f",
+      "doc": "106",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2016）浙0109刑初1736号裁判的作出日期是哪天？",
+      "aliases": [
+        "2016年11月9日"
+      ],
+      "spans": [
+        [
+          381,
+          391
+        ]
+      ]
+    },
+    {
+      "id": "P863a77c3e5413",
+      "doc": "191",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2019）粤行终390号的裁判文书正文总页数是多少页？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P883aa1ef82625",
+      "doc": "212",
+      "origin": "substantive",
+      "domain": "渔业保护",
+      "kind": "unanswerable",
+      "question": "抓获刘某桂的具体时刻是几点几分？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P883e334b0387e",
+      "doc": "204",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2019）渝05民初256号裁判的机构全称是什么？",
+      "aliases": [
+        "重庆市第五中级人民法院"
+      ],
+      "spans": [
+        [
+          958,
+          969
+        ]
+      ]
+    },
+    {
+      "id": "P886bfe5fa5204",
+      "doc": "211",
+      "origin": "substantive",
+      "domain": "林地保护",
+      "kind": "unanswerable",
+      "question": "被毁林地恢复施工时雇用多少名工人？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P88fc6cff2c4af",
+      "doc": "185",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2020）浙01民终736号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2020年5月15日"
+      ],
+      "spans": [
+        [
+          911,
+          921
+        ]
+      ]
+    },
+    {
+      "id": "P890d02566ef4c",
+      "doc": "198",
+      "origin": "substantive",
+      "domain": "仲裁程序",
+      "kind": "unanswerable",
+      "question": "岳阳仲裁委寄送决定书的邮费为多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P892478bf3292a",
+      "doc": "154",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2018）吉06民初12号和（2018）吉民终420号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "139天"
+      ],
+      "spans": [
+        [
+          1535,
+          1545
+        ],
+        [
+          1659,
+          1668
+        ]
+      ]
+    },
+    {
+      "id": "P899a1587863fa",
+      "doc": "161",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2014）渝高法民终字第00318号的首次开庭有多少人旁听？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P89d144dfc06e9",
+      "doc": "203",
+      "origin": "substantive",
+      "domain": "环境污染",
+      "kind": "fact",
+      "question": "检察机关起诉主张应急处置费用多少元？",
+      "aliases": [
+        "1431788元"
+      ],
+      "spans": [
+        [
+          1646,
+          1654
+        ]
+      ]
+    },
+    {
+      "id": "P8a1c716c81b03",
+      "doc": "86",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2010）宁知民初字第069号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2011年9月8日"
+      ],
+      "spans": [
+        [
+          1951,
+          1960
+        ]
+      ]
+    },
+    {
+      "id": "P8a72e1afee485",
+      "doc": "78",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2011）粤高法民三初字第2号裁判的机构全称是什么？",
+      "aliases": [
+        "广东省高级人民法院"
+      ],
+      "spans": [
+        [
+          1283,
+          1292
+        ]
+      ]
+    },
+    {
+      "id": "P8adfb3815362d",
+      "doc": "166",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2017）京0106民初15563号和（2017）京02民终8676号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "123天"
+      ],
+      "spans": [
+        [
+          1230,
+          1240
+        ],
+        [
+          1343,
+          1354
+        ]
+      ]
+    },
+    {
+      "id": "P8c78e3857f107",
+      "doc": "103",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2015）岳刑初字第652号裁判的机构全称是什么？",
+      "aliases": [
+        "湖南省长沙市岳麓区人民法院"
+      ],
+      "spans": [
+        [
+          1427,
+          1440
+        ]
+      ]
+    },
+    {
+      "id": "P8ca46767c52a8",
+      "doc": "167",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2018）鲁民初10号裁判的机构全称是什么？",
+      "aliases": [
+        "山东省高级人民法院"
+      ],
+      "spans": [
+        [
+          986,
+          995
+        ]
+      ]
+    },
+    {
+      "id": "P8cece8d4e81c1",
+      "doc": "110",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2014）粤高法民四终字第117号裁判的作出日期是哪天？",
+      "aliases": [
+        "2015年6月16日"
+      ],
+      "spans": [
+        [
+          1758,
+          1768
+        ]
+      ]
+    },
+    {
+      "id": "P8dcf81dfbf17b",
+      "doc": "158",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2018）粤民终2262号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2019年1月28日"
+      ],
+      "spans": [
+        [
+          1383,
+          1393
+        ]
+      ]
+    },
+    {
+      "id": "P8e09b78927207",
+      "doc": "246",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2020）最高法委赔监145号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2020年9月21日"
+      ],
+      "spans": [
+        [
+          1117,
+          1127
+        ]
+      ]
+    },
+    {
+      "id": "P8e67b461e677e",
+      "doc": "166",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2017）京0106民初15563号裁判的机构全称是什么？",
+      "aliases": [
+        "北京市丰台区人民法院"
+      ],
+      "spans": [
+        [
+          1219,
+          1229
+        ]
+      ]
+    },
+    {
+      "id": "P8e69dbe7dd2e8",
+      "doc": "123",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2017）内执复4号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2017年3月15日"
+      ],
+      "spans": [
+        [
+          1970,
+          1980
+        ]
+      ]
+    },
+    {
+      "id": "P90284e5df3ad9",
+      "doc": "213",
+      "origin": "substantive",
+      "domain": "渔业保护",
+      "kind": "fact",
+      "question": "生态评估费用为多少元？",
+      "aliases": [
+        "3000元"
+      ],
+      "spans": [
+        [
+          1267,
+          1272
+        ]
+      ]
+    },
+    {
+      "id": "P907b447743190",
+      "doc": "208",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2018）赣11民初303号和（2020）赣民终317号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "143天"
+      ],
+      "spans": [
+        [
+          1589,
+          1600
+        ],
+        [
+          1831,
+          1841
+        ]
+      ]
+    },
+    {
+      "id": "P90c0e7c30febb",
+      "doc": "154",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2018）吉06民初12号裁判的作出日期是哪天？",
+      "aliases": [
+        "2018年4月18日"
+      ],
+      "spans": [
+        [
+          1535,
+          1545
+        ]
+      ]
+    },
+    {
+      "id": "P91c67ddf063c8",
+      "doc": "154",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2018）吉民终420号的书记员的姓名是什么？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P9223cc3ba8922",
+      "doc": "214",
+      "origin": "substantive",
+      "domain": "破产清算",
+      "kind": "fact",
+      "question": "第三方垫付了多少元？",
+      "aliases": [
+        "587068元"
+      ],
+      "spans": [
+        [
+          843,
+          850
+        ]
+      ]
+    },
+    {
+      "id": "P92f008e88400b",
+      "doc": "86",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2009）宁民三初字第63号裁判的机构全称是什么？",
+      "aliases": [
+        "江苏省南京市中级人民法院"
+      ],
+      "spans": [
+        [
+          1745,
+          1757
+        ]
+      ]
+    },
+    {
+      "id": "P93fa26aca06b2",
+      "doc": "203",
+      "origin": "substantive",
+      "domain": "环境污染",
+      "kind": "fact",
+      "question": "盱眙县法院判决承担的应急处置费用是多少元？",
+      "aliases": [
+        "156489元"
+      ],
+      "spans": [
+        [
+          1913,
+          1920
+        ]
+      ]
+    },
+    {
+      "id": "P9441b46eb3782",
+      "doc": "111",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2013）穗中法金民初字第158号裁判的作出日期是哪天？",
+      "aliases": [
+        "2014年4月21日"
+      ],
+      "spans": [
+        [
+          1072,
+          1082
+        ]
+      ]
+    },
+    {
+      "id": "P944248825ab2f",
+      "doc": "212",
+      "origin": "substantive",
+      "domain": "渔业保护",
+      "kind": "fact",
+      "question": "长江生态损害修复费用为多少元？",
+      "aliases": [
+        "26767.48元"
+      ],
+      "spans": [
+        [
+          1094,
+          1103
+        ]
+      ]
+    },
+    {
+      "id": "P94841050fa827",
+      "doc": "100",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2014）西中民四初字第132号和（2015）陕民三终字第1号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "172天"
+      ],
+      "spans": [
+        [
+          1669,
+          1679
+        ],
+        [
+          1737,
+          1747
+        ]
+      ]
+    },
+    {
+      "id": "P94a21bf129935",
+      "doc": "244",
+      "origin": "substantive",
+      "domain": "国家赔偿",
+      "kind": "fact",
+      "question": "福建高院赔偿委员会改定的人身自由赔偿金是多少元？",
+      "aliases": [
+        "700435元"
+      ],
+      "spans": [
+        [
+          1381,
+          1388
+        ]
+      ]
+    },
+    {
+      "id": "P94df9b1cf285e",
+      "doc": "120",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2017）青执异12号裁判的机构全称是什么？",
+      "aliases": [
+        "青海省高级人民法院"
+      ],
+      "spans": [
+        [
+          899,
+          908
+        ]
+      ]
+    },
+    {
+      "id": "P955fec156ead5",
+      "doc": "90",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2015）嘉海行初字第6号裁判的机构全称是什么？",
+      "aliases": [
+        "浙江省海宁市人民法院"
+      ],
+      "spans": [
+        [
+          970,
+          980
+        ]
+      ]
+    },
+    {
+      "id": "P95b1f6095501a",
+      "doc": "123",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2014）锡中法执字第11号裁判的机构全称是什么？",
+      "aliases": [
+        "内蒙古自治区锡林郭勒盟中级人民法院"
+      ],
+      "spans": [
+        [
+          1847,
+          1864
+        ]
+      ]
+    },
+    {
+      "id": "P9616d4baaf0de",
+      "doc": "244",
+      "origin": "substantive",
+      "domain": "国家赔偿",
+      "kind": "reasoning",
+      "question": "福建高院改定的人身自由赔偿金比莆田中院原决定增加多少元？",
+      "aliases": [
+        "206304.84元"
+      ],
+      "spans": [
+        [
+          1064,
+          1074
+        ],
+        [
+          1381,
+          1388
+        ]
+      ]
+    },
+    {
+      "id": "P96d233e2497bd",
+      "doc": "134",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2014）万法环公初字第00001号裁判的机构全称是什么？",
+      "aliases": [
+        "重庆市万州区人民法院"
+      ],
+      "spans": [
+        [
+          2206,
+          2216
+        ]
+      ]
+    },
+    {
+      "id": "P97b1f554da617",
+      "doc": "209",
+      "origin": "substantive",
+      "domain": "生态公益",
+      "kind": "unanswerable",
+      "question": "补植一年后树苗实测成活率为多少？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P97c5c921dd45a",
+      "doc": "203",
+      "origin": "substantive",
+      "domain": "环境污染",
+      "kind": "fact",
+      "question": "应急监测实际收取多少元？",
+      "aliases": [
+        "7200元"
+      ],
+      "spans": [
+        [
+          1119,
+          1124
+        ]
+      ]
+    },
+    {
+      "id": "P982485bbb1b2b",
+      "doc": "180",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2018）苏0724民初2732号裁判的机构全称是什么？",
+      "aliases": [
+        "江苏省灌南县人民法院"
+      ],
+      "spans": [
+        [
+          1339,
+          1349
+        ]
+      ]
+    },
+    {
+      "id": "P9921b26f640d6",
+      "doc": "183",
+      "origin": "substantive",
+      "domain": "劳动争议",
+      "kind": "fact",
+      "question": "二审判决作于哪天？",
+      "aliases": [
+        "2019年3月4日"
+      ],
+      "spans": [
+        [
+          886,
+          895
+        ]
+      ]
+    },
+    {
+      "id": "P999f5471ce0a3",
+      "doc": "167",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2018）鲁民初10号裁判的作出日期是哪天？",
+      "aliases": [
+        "2018年8月13日"
+      ],
+      "spans": [
+        [
+          996,
+          1006
+        ]
+      ]
+    },
+    {
+      "id": "P99b6930dc26c6",
+      "doc": "145",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2018）苏0106刑初487号裁判的作出日期是哪天？",
+      "aliases": [
+        "2019年7月29日"
+      ],
+      "spans": [
+        [
+          860,
+          870
+        ]
+      ]
+    },
+    {
+      "id": "P9b1a9dc7092df",
+      "doc": "227",
+      "origin": "substantive",
+      "domain": "生命权",
+      "kind": "fact",
+      "question": "一审判陈某的监护人赔偿多少元？",
+      "aliases": [
+        "2824.45元"
+      ],
+      "spans": [
+        [
+          881,
+          889
+        ]
+      ]
+    },
+    {
+      "id": "P9cbc1800c29ac",
+      "doc": "146",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2019）赣刑终93号的书记员的姓名是什么？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "P9d00944e4c7f6",
+      "doc": "120",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2017）青执异12号和（2017）最高法执复38号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "224天"
+      ],
+      "spans": [
+        [
+          909,
+          919
+        ],
+        [
+          992,
+          1003
+        ]
+      ]
+    },
+    {
+      "id": "P9ec9b043564b7",
+      "doc": "81",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2010）济民三初字第84号裁判的作出日期是哪天？",
+      "aliases": [
+        "2011年7月13日"
+      ],
+      "spans": [
+        [
+          2141,
+          2151
+        ]
+      ]
+    },
+    {
+      "id": "P9f4d4e972f293",
+      "doc": "181",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2020）沪0115民初10454号裁判的机构全称是什么？",
+      "aliases": [
+        "上海市浦东新区人民法院"
+      ],
+      "spans": [
+        [
+          1442,
+          1453
+        ]
+      ]
+    },
+    {
+      "id": "Pa17748fa0d4a2",
+      "doc": "153",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2016）闽民撤6号裁判的机构全称是什么？",
+      "aliases": [
+        "福建省高级人民法院"
+      ],
+      "spans": [
+        [
+          1198,
+          1207
+        ]
+      ]
+    },
+    {
+      "id": "Pa17a85273fe54",
+      "doc": "170",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2018）赣民终173号的书记员的姓名是什么？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pa2a85edf1922b",
+      "doc": "108",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2017）最高法民再412号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2017年12月29日"
+      ],
+      "spans": [
+        [
+          1296,
+          1307
+        ]
+      ]
+    },
+    {
+      "id": "Pa3bd17e522455",
+      "doc": "73",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2013）滁民一初字第00122号裁判的机构全称是什么？",
+      "aliases": [
+        "安徽省滁州市中级人民法院"
+      ],
+      "spans": [
+        [
+          886,
+          898
+        ]
+      ]
+    },
+    {
+      "id": "Pa46dc6765f699",
+      "doc": "215",
+      "origin": "substantive",
+      "domain": "环境污染",
+      "kind": "fact",
+      "question": "判决闽某纸业公司支付的鉴定检测费用是多少元？",
+      "aliases": [
+        "129500元"
+      ],
+      "spans": [
+        [
+          1218,
+          1225
+        ]
+      ]
+    },
+    {
+      "id": "Pa4f37d4ac3a06",
+      "doc": "119",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2017）青执异18号裁判的作出日期是哪天？",
+      "aliases": [
+        "2018年5月24日"
+      ],
+      "spans": [
+        [
+          1636,
+          1646
+        ]
+      ]
+    },
+    {
+      "id": "Pa50ddd9a794d2",
+      "doc": "140",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2017）粤0114民初6921号和（2018）粤01民终4942号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "115天"
+      ],
+      "spans": [
+        [
+          762,
+          773
+        ],
+        [
+          954,
+          964
+        ]
+      ]
+    },
+    {
+      "id": "Pa5c87985f2797",
+      "doc": "98",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2018）冀02民终2730号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2018年2月28日"
+      ],
+      "spans": [
+        [
+          1814,
+          1824
+        ]
+      ]
+    },
+    {
+      "id": "Pa6e48e18f4fa7",
+      "doc": "244",
+      "origin": "substantive",
+      "domain": "国家赔偿",
+      "kind": "fact",
+      "question": "莆田中院原决定的人身自由赔偿金是多少元？",
+      "aliases": [
+        "494130.16元"
+      ],
+      "spans": [
+        [
+          1064,
+          1074
+        ]
+      ]
+    },
+    {
+      "id": "Pa730509a05a99",
+      "doc": "160",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2018）粤73民初732号裁判的机构全称是什么？",
+      "aliases": [
+        "广州知识产权法院"
+      ],
+      "spans": [
+        [
+          1184,
+          1192
+        ]
+      ]
+    },
+    {
+      "id": "Pa74e5ef22ef13",
+      "doc": "123",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2017）内执复4号的合议庭开始评议的具体时刻是几点几分？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pa7e2116e03b3d",
+      "doc": "189",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2018）沪0106民初31513号和（2020）沪02民终562号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "423天"
+      ],
+      "spans": [
+        [
+          1315,
+          1325
+        ],
+        [
+          1509,
+          1520
+        ]
+      ]
+    },
+    {
+      "id": "Pa8550668a0617",
+      "doc": "79",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2012）西民四初字第438号裁判的机构全称是什么？",
+      "aliases": [
+        "陕西省西安市中级人民法院"
+      ],
+      "spans": [
+        [
+          1917,
+          1929
+        ]
+      ]
+    },
+    {
+      "id": "Pa875b2729a4e8",
+      "doc": "197",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2020）粤03民特249号裁判的作出日期是哪天？",
+      "aliases": [
+        "2020年6月3日"
+      ],
+      "spans": [
+        [
+          978,
+          987
+        ]
+      ]
+    },
+    {
+      "id": "Pa983cefacc9e9",
+      "doc": "185",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2020）浙01民终736号的首次开庭有多少人旁听？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pa9dd758600971",
+      "doc": "199",
+      "origin": "substantive",
+      "domain": "股权转让",
+      "kind": "unanswerable",
+      "question": "高哲宇转账的银行流水号是什么？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Paa32c4a25abd0",
+      "doc": "96",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2014）碑民初字第01339号裁判的机构全称是什么？",
+      "aliases": [
+        "西安市碑林区人民法院"
+      ],
+      "spans": [
+        [
+          839,
+          849
+        ]
+      ]
+    },
+    {
+      "id": "Paa76bb7b794c0",
+      "doc": "186",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2018）苏0581刑初1121号裁判的作出日期是哪天？",
+      "aliases": [
+        "2018年10月19日"
+      ],
+      "spans": [
+        [
+          1974,
+          1985
+        ]
+      ]
+    },
+    {
+      "id": "Paab6c2145d4d0",
+      "doc": "180",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2018）苏0724民初2732号裁判的作出日期是哪天？",
+      "aliases": [
+        "2018年11月15日"
+      ],
+      "spans": [
+        [
+          1350,
+          1361
+        ]
+      ]
+    },
+    {
+      "id": "Paae78e00e2a06",
+      "doc": "86",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2009）宁民三初字第63号裁判的作出日期是哪天？",
+      "aliases": [
+        "2011年8月31日"
+      ],
+      "spans": [
+        [
+          1758,
+          1768
+        ]
+      ]
+    },
+    {
+      "id": "Pab48bd200dec5",
+      "doc": "116",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2015）辽法委赔字第29号裁判的机构全称是什么？",
+      "aliases": [
+        "辽宁省高级人民法院赔偿委员会"
+      ],
+      "spans": [
+        [
+          1216,
+          1230
+        ]
+      ]
+    },
+    {
+      "id": "Pab95db7efa6c0",
+      "doc": "107",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2013）民四终字第35号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2014年6月30日"
+      ],
+      "spans": [
+        [
+          1063,
+          1073
+        ]
+      ]
+    },
+    {
+      "id": "Pae031a32a4130",
+      "doc": "199",
+      "origin": "substantive",
+      "domain": "股权转让",
+      "kind": "fact",
+      "question": "约定高哲宇直接支付多少万元？",
+      "aliases": [
+        "25万元"
+      ],
+      "spans": [
+        [
+          369,
+          373
+        ]
+      ]
+    },
+    {
+      "id": "Paea6bab9fa5e9",
+      "doc": "181",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2021）沪01民终2032号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2021年4月22日"
+      ],
+      "spans": [
+        [
+          1527,
+          1537
+        ]
+      ]
+    },
+    {
+      "id": "Paf513815ae845",
+      "doc": "186",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2018）苏0581刑初1121号和（2018）苏05刑终1055号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "80天"
+      ],
+      "spans": [
+        [
+          1974,
+          1985
+        ],
+        [
+          2248,
+          2257
+        ]
+      ]
+    },
+    {
+      "id": "Pb01d4683c979f",
+      "doc": "108",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2017）最高法民再412号的卷宗在哪天归档？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pb0a1d8e6399b8",
+      "doc": "201",
+      "origin": "substantive",
+      "domain": "体育仲裁",
+      "kind": "unanswerable",
+      "question": "职业教练工作合同的签约仪式有多少人参加？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pb0c3c97fc6530",
+      "doc": "83",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2015）浙金知民初字第148号和（2015）浙知终字第186号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "97天"
+      ],
+      "spans": [
+        [
+          1981,
+          1991
+        ],
+        [
+          2204,
+          2215
+        ]
+      ]
+    },
+    {
+      "id": "Pb0e14fce53314",
+      "doc": "175",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2019）苏01民初2005号裁判的机构全称是什么？",
+      "aliases": [
+        "江苏省南京市中级人民法院"
+      ],
+      "spans": [
+        [
+          863,
+          875
+        ]
+      ]
+    },
+    {
+      "id": "Pb17723bb28ee0",
+      "doc": "97",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2016）内0802刑初54号裁判的机构全称是什么？",
+      "aliases": [
+        "内蒙古自治区巴彦淖尔市临河区人民法院"
+      ],
+      "spans": [
+        [
+          1127,
+          1145
+        ]
+      ]
+    },
+    {
+      "id": "Pb1db1ba3bff75",
+      "doc": "157",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2014）宁知民初字第126号裁判的机构全称是什么？",
+      "aliases": [
+        "江苏省南京市中级人民法院"
+      ],
+      "spans": [
+        [
+          875,
+          887
+        ]
+      ]
+    },
+    {
+      "id": "Pb1e67bd08f681",
+      "doc": "176",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2020）湘民终1862号的裁判文书寄送邮费是多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pb1fd023b8f29a",
+      "doc": "154",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2018）吉06民初12号裁判的机构全称是什么？",
+      "aliases": [
+        "吉林省白山市中级人民法院"
+      ],
+      "spans": [
+        [
+          1522,
+          1534
+        ]
+      ]
+    },
+    {
+      "id": "Pb30113dab80f7",
+      "doc": "173",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2017）云01民初2299号裁判的作出日期是哪天？",
+      "aliases": [
+        "2020年3月16日"
+      ],
+      "spans": [
+        [
+          1741,
+          1751
+        ]
+      ]
+    },
+    {
+      "id": "Pb379af35209da",
+      "doc": "123",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2014）锡中法执字第11号裁判的作出日期是哪天？",
+      "aliases": [
+        "2016年12月14日"
+      ],
+      "spans": [
+        [
+          1865,
+          1876
+        ]
+      ]
+    },
+    {
+      "id": "Pb3f6d2f73f703",
+      "doc": "74",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2011）镇商终字第0133号的书记员的姓名是什么？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pb4b8f94a44dca",
+      "doc": "179",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2018）京01民终5911号的合议庭开始评议的具体时刻是几点几分？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pb5a11f986c42b",
+      "doc": "79",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2013）陕民三终字第38号的裁判文书正文总页数是多少页？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pb5c6db6ff69f5",
+      "doc": "150",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2018）浙民申3524号的案卷装订完成的日期是哪天？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pb6c5a200eeff6",
+      "doc": "141",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2018）京0106民初2975号裁判的机构全称是什么？",
+      "aliases": [
+        "北京市丰台区人民法院"
+      ],
+      "spans": [
+        [
+          747,
+          757
+        ]
+      ]
+    },
+    {
+      "id": "Pb6fe51d0bec59",
+      "doc": "227",
+      "origin": "substantive",
+      "domain": "生命权",
+      "kind": "fact",
+      "question": "一审判蒋某某的监护人赔偿多少元？",
+      "aliases": [
+        "3530.56元"
+      ],
+      "spans": [
+        [
+          854,
+          862
+        ]
+      ]
+    },
+    {
+      "id": "Pb877ae7700624",
+      "doc": "242",
+      "origin": "substantive",
+      "domain": "国家赔偿",
+      "kind": "unanswerable",
+      "question": "转移扣押物品时雇用的搬运工有多少人？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pb8a03522a5dd0",
+      "doc": "100",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2015）陕民三终字第1号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2015年3月20日"
+      ],
+      "spans": [
+        [
+          1737,
+          1747
+        ]
+      ]
+    },
+    {
+      "id": "Pb9b067e3eaa2d",
+      "doc": "241",
+      "origin": "substantive",
+      "domain": "国家赔偿",
+      "kind": "fact",
+      "question": "1998年决定的残疾赔偿金为多少元？",
+      "aliases": [
+        "201722.4元"
+      ],
+      "spans": [
+        [
+          405,
+          414
+        ]
+      ]
+    },
+    {
+      "id": "Pbacd697ebe1b3",
+      "doc": "181",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2020）沪0115民初10454号裁判的作出日期是哪天？",
+      "aliases": [
+        "2020年11月30日"
+      ],
+      "spans": [
+        [
+          1454,
+          1465
+        ]
+      ]
+    },
+    {
+      "id": "Pbaeb230c812db",
+      "doc": "201",
+      "origin": "substantive",
+      "domain": "体育仲裁",
+      "kind": "fact",
+      "question": "球员身份委员会的单一法官裁决作于哪天？",
+      "aliases": [
+        "2018年6月5日"
+      ],
+      "spans": [
+        [
+          831,
+          840
+        ]
+      ]
+    },
+    {
+      "id": "Pbb5db181b6c2e",
+      "doc": "161",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2013）渝五中法民初字第00345号裁判的机构全称是什么？",
+      "aliases": [
+        "重庆市第五中级人民法院"
+      ],
+      "spans": [
+        [
+          2187,
+          2198
+        ]
+      ]
+    },
+    {
+      "id": "Pbcba9729098fb",
+      "doc": "157",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2015）苏知民终字第00085号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2016年8月30日"
+      ],
+      "spans": [
+        [
+          964,
+          974
+        ]
+      ]
+    },
+    {
+      "id": "Pbcda14e8f9aee",
+      "doc": "171",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2018）豫民初3号和（2019）最高法民终255号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "234天"
+      ],
+      "spans": [
+        [
+          1251,
+          1262
+        ],
+        [
+          1575,
+          1585
+        ]
+      ]
+    },
+    {
+      "id": "Pbd4433796c4bd",
+      "doc": "140",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2018）粤01民终4942号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2018年4月16日"
+      ],
+      "spans": [
+        [
+          954,
+          964
+        ]
+      ]
+    },
+    {
+      "id": "Pbead05f9ad88e",
+      "doc": "140",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2018）粤01民终4942号的卷宗在哪天归档？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pbeec0aed11c9c",
+      "doc": "146",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2019）赣刑终93号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2019年9月26日"
+      ],
+      "spans": [
+        [
+          1236,
+          1246
+        ]
+      ]
+    },
+    {
+      "id": "Pbf9db45b01d16",
+      "doc": "227",
+      "origin": "substantive",
+      "domain": "生命权",
+      "kind": "reasoning",
+      "question": "一审判蒋某某和陈某的监护人合计赔偿多少元？",
+      "aliases": [
+        "6355.01元"
+      ],
+      "spans": [
+        [
+          854,
+          862
+        ],
+        [
+          881,
+          889
+        ]
+      ]
+    },
+    {
+      "id": "Pc05fc7815acaa",
+      "doc": "175",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2019）苏民终1734号的裁判文书正文总页数是多少页？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pc1143a3ffaa20",
+      "doc": "176",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2020）湘民终1862号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2020年12月29日"
+      ],
+      "spans": [
+        [
+          957,
+          968
+        ]
+      ]
+    },
+    {
+      "id": "Pc2facfdcf3eb1",
+      "doc": "86",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2010）宁知民初字第069号的案卷装订完成的日期是哪天？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pc313e7cf0a8e9",
+      "doc": "210",
+      "origin": "substantive",
+      "domain": "生态公益",
+      "kind": "fact",
+      "question": "塘栖公司赔偿协议所涉金额为多少元？",
+      "aliases": [
+        "4872387元"
+      ],
+      "spans": [
+        [
+          860,
+          868
+        ]
+      ]
+    },
+    {
+      "id": "Pc390b903f492c",
+      "doc": "90",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2015）浙嘉行终字第52号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2015年9月10日"
+      ],
+      "spans": [
+        [
+          1051,
+          1061
+        ]
+      ]
+    },
+    {
+      "id": "Pc4a6b52213ffd",
+      "doc": "161",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2014）渝高法民终字第00318号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2015年12月15日"
+      ],
+      "spans": [
+        [
+          2514,
+          2525
+        ]
+      ]
+    },
+    {
+      "id": "Pc4bdb1c7e844b",
+      "doc": "85",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2012）浙台知民初字第573号和（2013）浙知终字第255号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "206天"
+      ],
+      "spans": [
+        [
+          1279,
+          1288
+        ],
+        [
+          1345,
+          1355
+        ]
+      ]
+    },
+    {
+      "id": "Pc5672176347fe",
+      "doc": "170",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2013）洪民一初字第2号裁判的作出日期是哪天？",
+      "aliases": [
+        "2017年9月1日"
+      ],
+      "spans": [
+        [
+          1823,
+          1832
+        ]
+      ]
+    },
+    {
+      "id": "Pc5dbec9ed92d1",
+      "doc": "145",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2019）苏01刑终768号的首次开庭有多少人旁听？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pc66f5ece279aa",
+      "doc": "184",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2017）京0108民初45728号和（2018）京01民终5826号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "160天"
+      ],
+      "spans": [
+        [
+          947,
+          957
+        ],
+        [
+          1098,
+          1108
+        ]
+      ]
+    },
+    {
+      "id": "Pc801732c3b781",
+      "doc": "212",
+      "origin": "substantive",
+      "domain": "渔业保护",
+      "kind": "reasoning",
+      "question": "长江生态服务功能损失与生态损害修复费用合计多少元？",
+      "aliases": [
+        "62590.89元"
+      ],
+      "spans": [
+        [
+          1070,
+          1079
+        ],
+        [
+          1094,
+          1103
+        ]
+      ]
+    },
+    {
+      "id": "Pc8ba97b9058dc",
+      "doc": "171",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2019）最高法民终255号的合议庭开始评议的具体时刻是几点几分？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pc90898fbd10ca",
+      "doc": "109",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2014）皖民二终字第00389号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2015年3月19日"
+      ],
+      "spans": [
+        [
+          2230,
+          2240
+        ]
+      ]
+    },
+    {
+      "id": "Pc9241bf0c4cc0",
+      "doc": "215",
+      "origin": "substantive",
+      "domain": "环境污染",
+      "kind": "unanswerable",
+      "question": "黄某海缴清罚金的银行凭证号是什么？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pc92a27492b88a",
+      "doc": "207",
+      "origin": "substantive",
+      "domain": "生态修复",
+      "kind": "fact",
+      "question": "哺乳动物栖息地服务价值损失为多少元？",
+      "aliases": [
+        "18744元"
+      ],
+      "spans": [
+        [
+          927,
+          933
+        ]
+      ]
+    },
+    {
+      "id": "Pc9387c7819649",
+      "doc": "152",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2017）最高法民终626号的裁判文书寄送邮费是多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pc98bc3b46efab",
+      "doc": "199",
+      "origin": "substantive",
+      "domain": "股权转让",
+      "kind": "fact",
+      "question": "李斌同意代付多少万元？",
+      "aliases": [
+        "30万元"
+      ],
+      "spans": [
+        [
+          346,
+          350
+        ]
+      ]
+    },
+    {
+      "id": "Pca16ef979042c",
+      "doc": "116",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2015）辽法委赔字第29号和（2017）最高法委赔监236号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "694天"
+      ],
+      "spans": [
+        [
+          1231,
+          1241
+        ],
+        [
+          1323,
+          1333
+        ]
+      ]
+    },
+    {
+      "id": "Pca7aaf0b98dbd",
+      "doc": "157",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2015）苏知民终字第00085号的裁判文书纸质正本的印刷成本为多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pcaed513ca2b6e",
+      "doc": "97",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2016）最高法刑监6号的首次开庭有多少人旁听？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pcb4721ff39286",
+      "doc": "153",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2017）最高法民终885号的首次开庭有多少人旁听？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pcb9de40c735ee",
+      "doc": "205",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2019）沪03民初11号裁判的作出日期是哪天？",
+      "aliases": [
+        "2019年9月5日"
+      ],
+      "spans": [
+        [
+          1032,
+          1041
+        ]
+      ]
+    },
+    {
+      "id": "Pcc3dd1ab8d6d9",
+      "doc": "157",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2014）宁知民初字第126号裁判的作出日期是哪天？",
+      "aliases": [
+        "2014年12月16日"
+      ],
+      "spans": [
+        [
+          888,
+          899
+        ]
+      ]
+    },
+    {
+      "id": "Pcd0edf308b9ce",
+      "doc": "242",
+      "origin": "substantive",
+      "domain": "国家赔偿",
+      "kind": "fact",
+      "question": "扣押物品及车辆放在车位内直至哪天？",
+      "aliases": [
+        "2017年9月30日"
+      ],
+      "spans": [
+        [
+          577,
+          587
+        ]
+      ]
+    },
+    {
+      "id": "Pcd24e3feaa74d",
+      "doc": "156",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2015）二中民初字第00461号和（2015）高民终字第3762号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "194天"
+      ],
+      "spans": [
+        [
+          798,
+          808
+        ],
+        [
+          892,
+          903
+        ]
+      ]
+    },
+    {
+      "id": "Pcd5b01f5b3648",
+      "doc": "241",
+      "origin": "substantive",
+      "domain": "国家赔偿",
+      "kind": "fact",
+      "question": "2018年决定继续支付的赔偿金额为多少元？",
+      "aliases": [
+        "497277元"
+      ],
+      "spans": [
+        [
+          888,
+          895
+        ]
+      ]
+    },
+    {
+      "id": "Pcdbfcad963996",
+      "doc": "207",
+      "origin": "substantive",
+      "domain": "生态修复",
+      "kind": "fact",
+      "question": "鸟类生态价值损失为多少元？",
+      "aliases": [
+        "243122元"
+      ],
+      "spans": [
+        [
+          906,
+          913
+        ]
+      ]
+    },
+    {
+      "id": "Pcdf7b9ebda49d",
+      "doc": "179",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2018）京01民终5911号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2018年9月26日"
+      ],
+      "spans": [
+        [
+          1220,
+          1230
+        ]
+      ]
+    },
+    {
+      "id": "Pce3a678b60a41",
+      "doc": "173",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2017）云01民初2299号和（2020）云民终824号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "281天"
+      ],
+      "spans": [
+        [
+          1741,
+          1751
+        ],
+        [
+          2056,
+          2067
+        ]
+      ]
+    },
+    {
+      "id": "Pce3b38a5c0b7f",
+      "doc": "97",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2016）内0802刑初54号裁判的作出日期是哪天？",
+      "aliases": [
+        "2016年4月15日"
+      ],
+      "spans": [
+        [
+          1146,
+          1156
+        ]
+      ]
+    },
+    {
+      "id": "Pcf1a918eafc4b",
+      "doc": "188",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2019）豫08刑终68号的卷宗在哪天归档？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pcf1ffaa43f9a1",
+      "doc": "189",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2020）沪02民终562号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2020年11月12日"
+      ],
+      "spans": [
+        [
+          1509,
+          1520
+        ]
+      ]
+    },
+    {
+      "id": "Pcf6d02014beab",
+      "doc": "81",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2010）济民三初字第84号裁判的机构全称是什么？",
+      "aliases": [
+        "山东省济南市中级人民法院"
+      ],
+      "spans": [
+        [
+          2128,
+          2140
+        ]
+      ]
+    },
+    {
+      "id": "Pcf9a112d6d269",
+      "doc": "159",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2018）鲁01民初1481号裁判的作出日期是哪天？",
+      "aliases": [
+        "2019年5月6日"
+      ],
+      "spans": [
+        [
+          2030,
+          2039
+        ]
+      ]
+    },
+    {
+      "id": "Pcf9b32ba285a4",
+      "doc": "72",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2015）民一终字第180号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2015年10月8日"
+      ],
+      "spans": [
+        [
+          1389,
+          1399
+        ]
+      ]
+    },
+    {
+      "id": "Pd0556ead2583b",
+      "doc": "129",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2018）苏民终1316号的首次开庭有多少人旁听？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pd0816fa8c1d4e",
+      "doc": "186",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2018）苏05刑终1055号的书记员的姓名是什么？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pd0d4ab06f87c6",
+      "doc": "120",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2017）青执异12号裁判的作出日期是哪天？",
+      "aliases": [
+        "2017年5月11日"
+      ],
+      "spans": [
+        [
+          909,
+          919
+        ]
+      ]
+    },
+    {
+      "id": "Pd1292624dfadb",
+      "doc": "245",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2017）苏委赔10号裁判的作出日期是哪天？",
+      "aliases": [
+        "2017年11月15日"
+      ],
+      "spans": [
+        [
+          524,
+          535
+        ]
+      ]
+    },
+    {
+      "id": "Pd18a69fbd6376",
+      "doc": "193",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2020）沪0109刑初957号和（2021）沪02刑终1055号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "73天"
+      ],
+      "spans": [
+        [
+          1287,
+          1297
+        ],
+        [
+          1481,
+          1492
+        ]
+      ]
+    },
+    {
+      "id": "Pd1d82e33cfeef",
+      "doc": "106",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2016）浙01刑终1143号的书记员的姓名是什么？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pd1f5155a4f9df",
+      "doc": "185",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2019）浙0192民初6405号和（2020）浙01民终736号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "171天"
+      ],
+      "spans": [
+        [
+          673,
+          684
+        ],
+        [
+          911,
+          921
+        ]
+      ]
+    },
+    {
+      "id": "Pd328517ace1d3",
+      "doc": "144",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2016）津0111刑初576号和（2018）津01刑终326号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "366天"
+      ],
+      "spans": [
+        [
+          1134,
+          1145
+        ],
+        [
+          1240,
+          1251
+        ]
+      ]
+    },
+    {
+      "id": "Pd471286b7ad6f",
+      "doc": "156",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2015）二中民初字第00461号裁判的作出日期是哪天？",
+      "aliases": [
+        "2015年6月19日"
+      ],
+      "spans": [
+        [
+          798,
+          808
+        ]
+      ]
+    },
+    {
+      "id": "Pd562ec4114331",
+      "doc": "182",
+      "origin": "substantive",
+      "domain": "劳动争议",
+      "kind": "reasoning",
+      "question": "彭宇翔诉请的奖励与二审判决的奖励相差多少元？",
+      "aliases": [
+        "429518.6元"
+      ],
+      "spans": [
+        [
+          669,
+          677
+        ],
+        [
+          1131,
+          1141
+        ]
+      ]
+    },
+    {
+      "id": "Pd5cd0985f2060",
+      "doc": "126",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2016）苏执复160号的案卷装订完成的日期是哪天？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pd698cf5d847f9",
+      "doc": "171",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2018）豫民初3号裁判的作出日期是哪天？",
+      "aliases": [
+        "2018年10月30日"
+      ],
+      "spans": [
+        [
+          1251,
+          1262
+        ]
+      ]
+    },
+    {
+      "id": "Pd6acd8714f0da",
+      "doc": "184",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2017）京0108民初45728号裁判的机构全称是什么？",
+      "aliases": [
+        "北京市海淀区人民法院"
+      ],
+      "spans": [
+        [
+          936,
+          946
+        ]
+      ]
+    },
+    {
+      "id": "Pd6e89904106ba",
+      "doc": "98",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2018）冀02民终2730号的书记员的姓名是什么？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pd711f8778d738",
+      "doc": "248",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2019）苏1302刑初895号和（2021）苏13刑终140号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "128天"
+      ],
+      "spans": [
+        [
+          730,
+          741
+        ],
+        [
+          961,
+          970
+        ]
+      ]
+    },
+    {
+      "id": "Pd72d125511796",
+      "doc": "114",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2016）京73行初3047号和（2017）京行终744号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "236天"
+      ],
+      "spans": [
+        [
+          1033,
+          1043
+        ],
+        [
+          1123,
+          1133
+        ]
+      ]
+    },
+    {
+      "id": "Pd72d7dbe0c7b8",
+      "doc": "150",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2017）浙1125民撤1号和（2018）浙民申3524号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "354天"
+      ],
+      "spans": [
+        [
+          978,
+          989
+        ],
+        [
+          1216,
+          1227
+        ]
+      ]
+    },
+    {
+      "id": "Pd76e4e7544699",
+      "doc": "83",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2015）浙知终字第186号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2015年11月17日"
+      ],
+      "spans": [
+        [
+          2204,
+          2215
+        ]
+      ]
+    },
+    {
+      "id": "Pd7992eae157e3",
+      "doc": "108",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2016）浙民终222号裁判的机构全称是什么？",
+      "aliases": [
+        "浙江省高级人民法院"
+      ],
+      "spans": [
+        [
+          1062,
+          1071
+        ]
+      ]
+    },
+    {
+      "id": "Pd84c0c1ddece8",
+      "doc": "140",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2017）粤0114民初6921号裁判的作出日期是哪天？",
+      "aliases": [
+        "2017年12月22日"
+      ],
+      "spans": [
+        [
+          762,
+          773
+        ]
+      ]
+    },
+    {
+      "id": "Pd8cadd7cd8c9c",
+      "doc": "180",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2019）苏07民终658号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2019年4月22日"
+      ],
+      "spans": [
+        [
+          1475,
+          1485
+        ]
+      ]
+    },
+    {
+      "id": "Pd9ab6bb758d23",
+      "doc": "211",
+      "origin": "substantive",
+      "domain": "林地保护",
+      "kind": "fact",
+      "question": "鉴定认定被毁林地共多少亩？",
+      "aliases": [
+        "276.17亩"
+      ],
+      "spans": [
+        [
+          744,
+          751
+        ]
+      ]
+    },
+    {
+      "id": "Pda874a3d08617",
+      "doc": "157",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2014）宁知民初字第126号和（2015）苏知民终字第00085号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "623天"
+      ],
+      "spans": [
+        [
+          888,
+          899
+        ],
+        [
+          964,
+          974
+        ]
+      ]
+    },
+    {
+      "id": "Pdb9c97484ed23",
+      "doc": "121",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2016）湘执异15号和（2017）最高法执复2号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "283天"
+      ],
+      "spans": [
+        [
+          1030,
+          1041
+        ],
+        [
+          1112,
+          1121
+        ]
+      ]
+    },
+    {
+      "id": "Pdc1f320450de3",
+      "doc": "153",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2016）闽民撤6号和（2017）最高法民终885号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "417天"
+      ],
+      "spans": [
+        [
+          1208,
+          1218
+        ],
+        [
+          1297,
+          1307
+        ]
+      ]
+    },
+    {
+      "id": "Pde4fda512d075",
+      "doc": "132",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2018）冀民终758号的卷宗在哪天归档？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pdeecc3e9cd6eb",
+      "doc": "81",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2010）济民三初字第84号和（2011）鲁民三终字第194号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "337天"
+      ],
+      "spans": [
+        [
+          2141,
+          2151
+        ],
+        [
+          2207,
+          2217
+        ]
+      ]
+    },
+    {
+      "id": "Pdfa37e1f1904f",
+      "doc": "72",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2015）新民一初字第2号裁判的作出日期是哪天？",
+      "aliases": [
+        "2015年4月27日"
+      ],
+      "spans": [
+        [
+          1174,
+          1184
+        ]
+      ]
+    },
+    {
+      "id": "Pdfeef8d57724f",
+      "doc": "168",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2015）东中法民四初字第15号和（2016）粤民终1107号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "726天"
+      ],
+      "spans": [
+        [
+          2152,
+          2163
+        ],
+        [
+          2745,
+          2756
+        ]
+      ]
+    },
+    {
+      "id": "Pe05d80c0ab3ca",
+      "doc": "170",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2018）赣民终173号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2018年4月24日"
+      ],
+      "spans": [
+        [
+          2051,
+          2061
+        ]
+      ]
+    },
+    {
+      "id": "Pe0d911fd0391b",
+      "doc": "121",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2017）最高法执复2号的首次开庭有多少人旁听？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pe0f67027c6140",
+      "doc": "245",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2019）最高法委赔监95号的裁判文书纸质正本的印刷成本为多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pe16602833e1ff",
+      "doc": "125",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2016）粤05执异38号裁判的机构全称是什么？",
+      "aliases": [
+        "广东省汕头市中级人民法院"
+      ],
+      "spans": [
+        [
+          475,
+          487
+        ]
+      ]
+    },
+    {
+      "id": "Pe243c902dcae7",
+      "doc": "114",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2016）京73行初3047号裁判的作出日期是哪天？",
+      "aliases": [
+        "2016年9月29日"
+      ],
+      "spans": [
+        [
+          1033,
+          1043
+        ]
+      ]
+    },
+    {
+      "id": "Pe2d6e93f8b528",
+      "doc": "132",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2016）冀03民初40号裁判的作出日期是哪天？",
+      "aliases": [
+        "2018年4月10日"
+      ],
+      "spans": [
+        [
+          1360,
+          1370
+        ]
+      ]
+    },
+    {
+      "id": "Pe429625dd5b8d",
+      "doc": "96",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2014）陕民二申字第00215号的裁判文书寄送邮费是多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pe43c70a2264e4",
+      "doc": "82",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2013）浙知终字第222号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2013年6月7日"
+      ],
+      "spans": [
+        [
+          1114,
+          1123
+        ]
+      ]
+    },
+    {
+      "id": "Pe4e21282ce5d7",
+      "doc": "205",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2019）沪民终450号的裁判文书纸质正本的印刷成本为多少元？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pe5339924dc72c",
+      "doc": "207",
+      "origin": "substantive",
+      "domain": "生态修复",
+      "kind": "unanswerable",
+      "question": "评估人员在现场拍摄多少张鸟类照片？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pe65dc4e24a671",
+      "doc": "190",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2021）沪01民终12282号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2022年1月26日"
+      ],
+      "spans": [
+        [
+          1515,
+          1525
+        ]
+      ]
+    },
+    {
+      "id": "Pe66dc0e0d458a",
+      "doc": "108",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2016）浙民终222号和（2017）最高法民再412号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "456天"
+      ],
+      "spans": [
+        [
+          1072,
+          1082
+        ],
+        [
+          1296,
+          1307
+        ]
+      ]
+    },
+    {
+      "id": "Pe6d145059dbdc",
+      "doc": "73",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2014）皖民一终字第00054号的首次开庭有多少人旁听？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pe7ae3a5325af6",
+      "doc": "215",
+      "origin": "substantive",
+      "domain": "环境污染",
+      "kind": "reasoning",
+      "question": "闽某纸业公司和黄某海被判的罚金合计多少元？",
+      "aliases": [
+        "2500000元"
+      ],
+      "spans": [
+        [
+          998,
+          1006
+        ],
+        [
+          1039,
+          1046
+        ]
+      ]
+    },
+    {
+      "id": "Pe802f3535777c",
+      "doc": "202",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2020）苏0102刑初24号裁判的机构全称是什么？",
+      "aliases": [
+        "江苏省南京市玄武区人民法院"
+      ],
+      "spans": [
+        [
+          1293,
+          1306
+        ]
+      ]
+    },
+    {
+      "id": "Pe8c1752265331",
+      "doc": "144",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2016）津0111刑初576号裁判的机构全称是什么？",
+      "aliases": [
+        "天津市西青区人民法院"
+      ],
+      "spans": [
+        [
+          1123,
+          1133
+        ]
+      ]
+    },
+    {
+      "id": "Pe959623b23c04",
+      "doc": "173",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2017）云01民初2299号裁判的机构全称是什么？",
+      "aliases": [
+        "云南省昆明市中级人民法院"
+      ],
+      "spans": [
+        [
+          1728,
+          1740
+        ]
+      ]
+    },
+    {
+      "id": "Pe9e06d132f4fa",
+      "doc": "110",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2016）最高法民再61号的案卷装订完成的日期是哪天？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pe9f062f0ffc9c",
+      "doc": "85",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2012）浙台知民初字第573号裁判的机构全称是什么？",
+      "aliases": [
+        "浙江省台州市中级人民法院"
+      ],
+      "spans": [
+        [
+          1266,
+          1278
+        ]
+      ]
+    },
+    {
+      "id": "Pea86c3f77bce9",
+      "doc": "156",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2015）高民终字第3762号的卷宗在哪天归档？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Peab8f5c797559",
+      "doc": "245",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2017）苏委赔10号裁判的机构全称是什么？",
+      "aliases": [
+        "江苏省高级人民法院赔偿委员会"
+      ],
+      "spans": [
+        [
+          509,
+          523
+        ]
+      ]
+    },
+    {
+      "id": "Pecf727b24d500",
+      "doc": "206",
+      "origin": "substantive",
+      "domain": "生态修复",
+      "kind": "unanswerable",
+      "question": "修复工程开工当天到场的施工人员共多少人？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Ped5c1b54c7c2d",
+      "doc": "190",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2021）沪0115民初35993号和（2021）沪01民终12282号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "211天"
+      ],
+      "spans": [
+        [
+          1338,
+          1348
+        ],
+        [
+          1515,
+          1525
+        ]
+      ]
+    },
+    {
+      "id": "Pedd1d407db9f7",
+      "doc": "152",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2016）辽民撤8号和（2017）最高法民终626号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "372天"
+      ],
+      "spans": [
+        [
+          1320,
+          1330
+        ],
+        [
+          1558,
+          1568
+        ]
+      ]
+    },
+    {
+      "id": "Pedee36195a4c6",
+      "doc": "241",
+      "origin": "substantive",
+      "domain": "国家赔偿",
+      "kind": "unanswerable",
+      "question": "护理费实际到账的银行流水号是什么？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Peef1255619ba3",
+      "doc": "107",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2009）苏民三初字第0004号裁判的作出日期是哪天？",
+      "aliases": [
+        "2012年12月19日"
+      ],
+      "spans": [
+        [
+          726,
+          737
+        ]
+      ]
+    },
+    {
+      "id": "Pef519412ed937",
+      "doc": "110",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2016）最高法民再61号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2016年7月7日"
+      ],
+      "spans": [
+        [
+          1898,
+          1907
+        ]
+      ]
+    },
+    {
+      "id": "Pefbbd7e90dff4",
+      "doc": "107",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2009）苏民三初字第0004号和（2013）民四终字第35号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "558天"
+      ],
+      "spans": [
+        [
+          726,
+          737
+        ],
+        [
+          1063,
+          1073
+        ]
+      ]
+    },
+    {
+      "id": "Peffc10ef3e92f",
+      "doc": "242",
+      "origin": "substantive",
+      "domain": "国家赔偿",
+      "kind": "reasoning",
+      "question": "车位内存放扣押物品及车辆的起止日期相差多少天？",
+      "aliases": [
+        "1592天"
+      ],
+      "spans": [
+        [
+          517,
+          527
+        ],
+        [
+          577,
+          587
+        ]
+      ]
+    },
+    {
+      "id": "Pf00a65c9ae7ab",
+      "doc": "75",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2015）卫民公立字第6号裁判的机构全称是什么？",
+      "aliases": [
+        "宁夏回族自治区中卫市中级人民法院"
+      ],
+      "spans": [
+        [
+          1042,
+          1058
+        ]
+      ]
+    },
+    {
+      "id": "Pf0462551eef24",
+      "doc": "198",
+      "origin": "substantive",
+      "domain": "仲裁程序",
+      "kind": "fact",
+      "question": "岳阳仲裁委驳回管辖异议的日期是哪天？",
+      "aliases": [
+        "2017年8月8日"
+      ],
+      "spans": [
+        [
+          697,
+          706
+        ]
+      ]
+    },
+    {
+      "id": "Pf074e73862460",
+      "doc": "117",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2017）皖执异1号裁判的作出日期是哪天？",
+      "aliases": [
+        "2017年9月12日"
+      ],
+      "spans": [
+        [
+          898,
+          908
+        ]
+      ]
+    },
+    {
+      "id": "Pf0c6acd74fefd",
+      "doc": "186",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2018）苏05刑终1055号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2019年1月7日"
+      ],
+      "spans": [
+        [
+          2248,
+          2257
+        ]
+      ]
+    },
+    {
+      "id": "Pf0cc6f082496d",
+      "doc": "204",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2019）渝05民初256号和（2020）渝民终387号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "392天"
+      ],
+      "spans": [
+        [
+          970,
+          981
+        ],
+        [
+          1261,
+          1272
+        ]
+      ]
+    },
+    {
+      "id": "Pf18eba580ada5",
+      "doc": "155",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2019）最高法民终603号的合议庭开始评议的具体时刻是几点几分？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pf2b4661dfa2db",
+      "doc": "78",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2011）粤高法民三初字第2号和（2013）民三终字第4号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "567天"
+      ],
+      "spans": [
+        [
+          1293,
+          1303
+        ],
+        [
+          1369,
+          1379
+        ]
+      ]
+    },
+    {
+      "id": "Pf2f13fcfb23dc",
+      "doc": "83",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2015）浙金知民初字第148号裁判的作出日期是哪天？",
+      "aliases": [
+        "2015年8月12日"
+      ],
+      "spans": [
+        [
+          1981,
+          1991
+        ]
+      ]
+    },
+    {
+      "id": "Pf39222aff319f",
+      "doc": "134",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2014）万法环公初字第00001号裁判的作出日期是哪天？",
+      "aliases": [
+        "2016年1月14日"
+      ],
+      "spans": [
+        [
+          2217,
+          2227
+        ]
+      ]
+    },
+    {
+      "id": "Pf3c4d96c5f62a",
+      "doc": "114",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2017）京行终744号的书记员的姓名是什么？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pf4e4c4d24613a",
+      "doc": "160",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2018）粤73民初732号和（2019）最高法知民终14号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "341天"
+      ],
+      "spans": [
+        [
+          1193,
+          1202
+        ],
+        [
+          1263,
+          1274
+        ]
+      ]
+    },
+    {
+      "id": "Pf5773c53b06e9",
+      "doc": "186",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2018）苏0581刑初1121号裁判的机构全称是什么？",
+      "aliases": [
+        "江苏省常熟市人民法院"
+      ],
+      "spans": [
+        [
+          1963,
+          1973
+        ]
+      ]
+    },
+    {
+      "id": "Pf58d2dacf8a0b",
+      "doc": "158",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2016）粤03民初2829号裁判的作出日期是哪天？",
+      "aliases": [
+        "2018年6月8日"
+      ],
+      "spans": [
+        [
+          1263,
+          1272
+        ]
+      ]
+    },
+    {
+      "id": "Pf5b4bd35a4aa6",
+      "doc": "75",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2015）卫民公立字第6号和（2015）民申字第3377号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "156天"
+      ],
+      "spans": [
+        [
+          1059,
+          1069
+        ],
+        [
+          1264,
+          1274
+        ]
+      ]
+    },
+    {
+      "id": "Pf779adb340d0e",
+      "doc": "134",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2016）渝02民终77号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2016年9月13日"
+      ],
+      "spans": [
+        [
+          2636,
+          2646
+        ]
+      ]
+    },
+    {
+      "id": "Pf85a528588fc2",
+      "doc": "97",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "reasoning",
+      "question": "（2016）内0802刑初54号和（2016）最高法刑监6号两份裁判的作出日期相隔多少天？",
+      "aliases": [
+        "245天"
+      ],
+      "spans": [
+        [
+          1146,
+          1156
+        ],
+        [
+          1257,
+          1268
+        ]
+      ]
+    },
+    {
+      "id": "Pf85cf83104114",
+      "doc": "179",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2017）京0108民初45496号裁判的机构全称是什么？",
+      "aliases": [
+        "北京市海淀区人民法院"
+      ],
+      "spans": [
+        [
+          921,
+          931
+        ]
+      ]
+    },
+    {
+      "id": "Pf8b357002d9fb",
+      "doc": "247",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2018）最高法委赔监43号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2018年3月26日"
+      ],
+      "spans": [
+        [
+          963,
+          973
+        ]
+      ]
+    },
+    {
+      "id": "Pf8bb4cc37af5c",
+      "doc": "129",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2017）苏12民初51号裁判的机构全称是什么？",
+      "aliases": [
+        "江苏省泰州市中级人民法院"
+      ],
+      "spans": [
+        [
+          840,
+          852
+        ]
+      ]
+    },
+    {
+      "id": "Pf96510cb3e906",
+      "doc": "74",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "案号为（2011）镇商终字第0133号的文书于哪年哪月哪日作出？",
+      "aliases": [
+        "2011年4月12日"
+      ],
+      "spans": [
+        [
+          2241,
+          2251
+        ]
+      ]
+    },
+    {
+      "id": "Pf991c9069057d",
+      "doc": "121",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2016）湘执异15号裁判的机构全称是什么？",
+      "aliases": [
+        "湖南省高级人民法院"
+      ],
+      "spans": [
+        [
+          1020,
+          1029
+        ]
+      ]
+    },
+    {
+      "id": "Pfa69563052e33",
+      "doc": "108",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2016）浙民终222号裁判的作出日期是哪天？",
+      "aliases": [
+        "2016年9月29日"
+      ],
+      "spans": [
+        [
+          1072,
+          1082
+        ]
+      ]
+    },
+    {
+      "id": "Pfca772af83286",
+      "doc": "144",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2016）津0111刑初576号裁判的作出日期是哪天？",
+      "aliases": [
+        "2017年12月13日"
+      ],
+      "spans": [
+        [
+          1134,
+          1145
+        ]
+      ]
+    },
+    {
+      "id": "Pfd302f3a23b57",
+      "doc": "126",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2016）苏02执异26号裁判的作出日期是哪天？",
+      "aliases": [
+        "2016年7月27日"
+      ],
+      "spans": [
+        [
+          2069,
+          2079
+        ]
+      ]
+    },
+    {
+      "id": "Pfe243ba50785e",
+      "doc": "81",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "unanswerable",
+      "question": "（2011）鲁民三终字第194号的首次开庭有多少人旁听？",
+      "aliases": [],
+      "spans": []
+    },
+    {
+      "id": "Pff80068594163",
+      "doc": "90",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2015）嘉海行初字第6号裁判的作出日期是哪天？",
+      "aliases": [
+        "2015年6月11日"
+      ],
+      "spans": [
+        [
+          981,
+          991
+        ]
+      ]
+    },
+    {
+      "id": "Pff8b0f18cfb79",
+      "doc": "146",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "作出（2018）赣08刑初21号裁判的机构全称是什么？",
+      "aliases": [
+        "江西省吉安市中级人民法院"
+      ],
+      "spans": [
+        [
+          1039,
+          1051
+        ]
+      ]
+    },
+    {
+      "id": "Pffb6d7f3aeaea",
+      "doc": "189",
+      "origin": "procedural",
+      "domain": "裁判程序",
+      "kind": "fact",
+      "question": "（2018）沪0106民初31513号裁判的作出日期是哪天？",
+      "aliases": [
+        "2019年9月16日"
+      ],
+      "spans": [
+        [
+          1315,
+          1325
+        ]
+      ]
+    }
+  ]
+}

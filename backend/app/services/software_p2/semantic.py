@@ -1,7 +1,6 @@
 """CPU-only inference. No network, external code loaders or project execution."""
 
 import hashlib
-import importlib
 import json
 import os
 import re
@@ -14,7 +13,7 @@ SERVICES = HERE if (HERE / "software_worker.py").exists() else HERE.parent
 TOOLS = SERVICES.parents[2] / ".local-tools" if SERVICES != HERE else HERE
 sys.path.insert(0, str(SERVICES))
 sys.path.append(str(TOOLS / "software-parsers"))
-from software_worker import GRAMMARS, LANGUAGES, sources, walk
+from software_worker import GRAMMARS, LANGUAGES, parse_source, sources, walk
 
 MODEL = "jinaai/jina-embeddings-v2-base-code"
 REV = "516f4baf13dec4ddddda8631e019b5737c8bc250"
@@ -26,7 +25,6 @@ LIMIT = 48
 
 
 def collect(name, blob, expanded=False):
-    from tree_sitter import Language, Parser
 
     chunks = {}
     skipped = 0
@@ -35,16 +33,8 @@ def collect(name, blob, expanded=False):
         suffix = Path(path).suffix.lower()
         grammar = GRAMMARS[LANGUAGES[suffix]]
         try:
-            module = importlib.import_module("tree_sitter_" + grammar)
-            getter = (
-                "language_tsx"
-                if suffix == ".tsx"
-                else "language_typescript"
-                if grammar == "typescript"
-                else "language"
-            )
             data = data.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n").encode()
-            root = Parser(Language(getattr(module, getter)())).parse(data).root_node
+            root = parse_source(path, data).root_node
         except ImportError as exc:
             if SERVICES == HERE:
                 raise ValueError("缺少语法解析器 tree_sitter_" + grammar) from exc

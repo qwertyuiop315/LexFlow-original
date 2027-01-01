@@ -1,0 +1,31 @@
+.panel { display:grid; gap:1rem; grid-template-columns:minmax(0,1fr); min-width:0; overflow-wrap:anywhere; }
+.panel small { display:block; line-height:1.6; }
+.panel code { font-size:var(--t-sm); overflow-wrap:anywhere; }
+.panel > button, .edit button { justify-self:start; }
+.counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; padding:1rem 0; border-radius:1rem; background:var(--sunk); }
+.counts > div { padding:0 1rem; color:var(--ink2); font-size:var(--t-sm); }
+.counts > div + div { border-left:1px solid var(--line); }
+.counts strong { display:block; margin-top:.3rem; color:var(--ink); font-size:1.35rem; font-variant-numeric:tabular-nums; }
+.counts > div:nth-child(2) strong { color:var(--ok); }
+.tabs { display:flex; flex-wrap:wrap; gap:.4rem; }
+.tabs button { padding:.5rem .75rem; border:1px solid var(--line); border-radius:.65rem; background:var(--card); color:var(--ink2); font:inherit; font-size:var(--t-sm); cursor:pointer; }
+.tabs button[aria-pressed=true] { background:var(--ok1); border-color:var(--ok); color:var(--ok); font-weight:650; }
+.sides { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+.source, .item, .edit { min-width:0; padding:.95rem 1rem; border-radius:.9rem; border:1px solid var(--line); }
+.source + .source { margin-top:.6rem; }
+.sides > .source { margin-top:0; }
+.source pre { font-size:var(--t-sm); color:var(--ink); background:var(--sunk); overflow:auto; padding:.75rem; border-radius:.6rem; margin:.7rem 0; }
+.source i { display:inline-block; margin-right:.8rem; color:var(--ink3); font-style:normal; user-select:none; }
+.item summary { cursor:pointer; }
+.item p, .item code { display:block; margin:.6rem 0; }
+.edit { display:grid; grid-template-columns:minmax(0,1fr); gap:.75rem; }
+.edit legend { padding:0 .5rem; font-weight:650; }
+.edit [role=alert] { color:var(--danger,#a23d2a); }
+.panel :global(.field), .panel select { width:100%; max-width:100%; min-width:0; }
+.search { display:flex; gap:.6rem; align-items:center; padding:.7rem .9rem; border:1px solid var(--line); border-radius:.8rem; }
+.search input { width:100%; min-width:0; background:transparent; color:inherit; border:0; font:inherit; }
+@media(max-width:720px) {
+  .sides { grid-template-columns:minmax(0,1fr); }
+  .counts > div { padding:0 .55rem; }
+  .counts strong { font-size:1.15rem; }
+}

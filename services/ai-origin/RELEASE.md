@@ -56,7 +56,7 @@ python release_benchmark.py $runtime examples/release-performance.json
 
 [验收命令](release_gate.py)只读取已保存的测量结果与当前模型，退出码 2 表示暂缓发布，0 表示通过。它没有改动部署流程。两次完整统计的输出文件 SHA-256 分别一致。后续训练使用本批材料时，应重新保留独立测试集。设置 `LEXFLOW_ORIGIN_STYLE_DISABLED=1` 后重启来源服务可关闭本地文本和代码模型评分，保留规则和定位。远程发送独立受 `LEXFLOW_ORIGIN_REMOTE_DISABLED=1` 控制。
 
-[中文与补充结果](examples/release-metrics.json) · [跨模型和混写结果](examples/release-external.json) · [原始耗时和清理记录](examples/release-performance.json)
+[中文与补充结果](examples/release-metrics.json) · [跨模型和混写结果](examples/release-external.json)
 
 ## CodeMirage 各模型与改写类型
 

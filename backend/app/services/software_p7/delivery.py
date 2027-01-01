@@ -180,6 +180,39 @@ def build(case, result, review):
             parts.append((0, f"{index}. {places[0]} ↔ {places[1]}  ·  {pair['tokens']} 词元"))
         if not ranges["pairs"]:
             parts.append((0, "本次范围内无可列示片段，请核对索引覆盖。"))
+    if aligned := ranges.get("alignment"):
+        labels = {
+            "match": "保留",
+            "insert": "插入",
+            "delete": "删除",
+            "change": "改写",
+            "move": "移动",
+            "uncovered": "未覆盖",
+        }
+        tables["改写定位"] = [["片段", "类型", "作品 A", "作品 B", "保留词元", "片段摘要"]]
+        parts.append((1, "改写定位 · 仅保留部分计入对应数量"))
+        for index, pair in enumerate(aligned["pairs"], 1):
+            names = [pair[k][0] for k in ("left", "right")]
+            parts.append(
+                (
+                    0,
+                    f"{index}. {names[0]} L{pair['left'][1]}–{pair['ends'][0]} ↔ "
+                    f"{names[1]} L{pair['right'][1]}–{pair['ends'][1]} · 保留 {pair['tokens']} 词元",
+                )
+            )
+            for edit in pair["edits"]:
+                places = []
+                for name, side in zip(names, ("left", "right"), strict=True):
+                    span = edit[side]
+                    places.append(
+                        f"{name} L{span['lines'][0]}–{span['lines'][1]} [{span['bytes'][0]}, {span['bytes'][1]})"
+                        if span
+                        else "—"
+                    )
+                count = edit["left"]["tokens"] if edit["kind"] == "match" else 0
+                tables["改写定位"].append(
+                    [index, labels[edit["kind"]], *places, count, pair["fingerprint"]]
+                )
     for pairs in [report["pairs"], report.get("ir_pairs", [])] + [
         report.get(k, {}).get("pairs", [])
         for k in ("lineage", "professional", "architecture", "refactoring", "semantic")
@@ -192,6 +225,11 @@ def build(case, result, review):
                     p["fingerprint"],
                 ]
             )
+    attachments = {}
+    if "attribution" in report:
+        from ..software_attribution.exports import extend
+
+        attachments = extend(report, parts, tables)
     parts.extend(
         [
             (1, "方法与限制"),
@@ -204,6 +242,7 @@ def build(case, result, review):
         ]
     )
     files = documents(parts)
+    files.update(attachments)
     files["evidence.xlsx"] = workbook(tables)
     record = {k: v for k, v in result.items() if k != "report"}
     record.update(

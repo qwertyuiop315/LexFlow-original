@@ -5,6 +5,8 @@ import logging
 import os
 import time
 from collections.abc import Callable, Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any
 
 from pydantic import BaseModel, ValidationError
@@ -18,6 +20,20 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_LLM_TIMEOUT_SECONDS = 25.0
 MAX_LLM_TIMEOUT_SECONDS = 45.0
+_reading_provider: ContextVar[ProviderConfig | None] = ContextVar("reading_provider", default=None)
+_reading_budget = ContextVar("reading_output_limit", default=0)
+
+
+@contextmanager
+def reading_budget(limit: int, provider: ProviderConfig | None = None):
+    """Use exactly the provider checked when reserving this segment."""
+    selected = _reading_provider.set(provider)
+    token = _reading_budget.set(limit)
+    try:
+        yield
+    finally:
+        _reading_budget.reset(token)
+        _reading_provider.reset(selected)
 
 
 def llm_timeout_seconds(environment: Mapping[str, str] | None = None) -> float:
@@ -136,7 +152,9 @@ class LLMGateway:
         prompt_version: str | None = None,
         skill_name: str | None = None,
     ) -> tuple[str, dict[str, Any]]:
-        config = get_active_provider(db=self.db) if self.db is not None else get_runtime_provider()
+        config = _reading_provider.get() or (
+            get_active_provider(db=self.db) if self.db is not None else get_runtime_provider()
+        )
         if not config.api_key:
             self._audit(
                 config,
@@ -161,17 +179,27 @@ class LLMGateway:
             else:
                 content, usage = self._openai_compatible(config, messages, json_schema)
             latency = int((time.monotonic() - started) * 1000)
+            limit = _reading_budget.get()
+            truncated = bool(
+                limit
+                and (
+                    usage.pop("output_truncated", False)
+                    or (usage.get("completion_tokens") or 0) >= limit
+                )
+            )
             self._audit(
                 config,
                 task_type,
                 latency,
-                True,
+                not truncated,
                 usage.get("prompt_tokens"),
                 usage.get("completion_tokens"),
                 prompt_version,
-                None,
+                "segment_output_limit" if truncated else None,
                 skill_name=skill_name,
             )
+            if truncated:
+                raise LLMGatewayError("分段输出已达上限。", code="segment_output_limit", attempts=1)
             return content, {
                 "provider": config.name,
                 "model": config.model,
@@ -263,11 +291,18 @@ class LLMGateway:
             messages=request_messages,
             response_format=response_format,
             temperature=0,
+            **({"max_tokens": _reading_budget.get()} if _reading_budget.get() else {}),
         )
         usage = getattr(response, "usage", None)
         return response.choices[0].message.content or "", {
             "prompt_tokens": getattr(usage, "prompt_tokens", None),
             "completion_tokens": getattr(usage, "completion_tokens", None),
+            **(
+                {"output_truncated": True}
+                if _reading_budget.get()
+                and getattr(response.choices[0], "finish_reason", None) == "length"
+                else {}
+            ),
         }
 
     @staticmethod
@@ -293,7 +328,7 @@ class LLMGateway:
             },
             json={
                 "model": config.model,
-                "max_tokens": 8192,
+                "max_tokens": _reading_budget.get() or 8192,
                 "temperature": 0,
                 "system": system,
                 "messages": conversation,
@@ -308,6 +343,12 @@ class LLMGateway:
         return content, {
             "prompt_tokens": usage.get("input_tokens"),
             "completion_tokens": usage.get("output_tokens"),
+            **(
+                {"output_truncated": True}
+                if _reading_budget.get()
+                and payload.get("stop_reason") in {"max_tokens", "model_context_window_exceeded"}
+                else {}
+            ),
         }
 
     def _audit(
@@ -368,7 +409,9 @@ def generate_structured(
     prompt_version: str | None = None,
 ) -> dict[str, Any]:
     validation_error = ""
-    for attempt in range(1, 3):
+    # Reading retries must first acquire another persisted budget reservation.
+    max_attempts = 1 if _reading_budget.get() else 2
+    for attempt in range(1, max_attempts + 1):
         messages = [
             {
                 "role": "system",
@@ -399,11 +442,13 @@ def generate_structured(
             return payload
         except (json.JSONDecodeError, ValidationError, KeyError, TypeError, ValueError) as exc:
             validation_error = str(exc)[:360]
-            if attempt == 2:
+            if attempt == max_attempts:
                 raise LLMGatewayError(
                     "模型输出未通过结构化校验。", code="schema_validation_failed", attempts=attempt
                 ) from exc
         except LLMGatewayError as exc:
+            if exc.code == "segment_output_limit":
+                raise
             if _fallback_allowed():
                 payload = output_model.model_validate(fallback()).model_dump()
                 payload["_llm"] = {

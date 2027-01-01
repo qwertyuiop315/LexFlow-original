@@ -12,10 +12,10 @@
 - **证据工具**：图片和扫描件认字、图片与视频的生成痕迹检测、仿声检测、视频二创比对、人物与目标定位、AI 生成来源分析、软件作品技术比较。默认都在本机运行，原件、结果和人工复核一起留存，可以导出 PDF、ZIP 或归档到案件。
 - **研究资料**：法规与类案检索、知识库、法律记忆、模型评测、AI 法律案例地图。
 - **法律文书**：从已确认的记录起草，归档后可以继续修改，导出 PDF 或 DOCX。
-- **律师建议与初稿**：从已采纳的证据看还缺什么，再起草律师函、起诉状或答辩状。
+- **律师建议与初稿** 支持[按软件争点检索和复核法源](evidence-and-software.md#软件争点研究)。对照支持和相反材料，起草分析备忘录、律师函、起诉状或答辩状。证据更新时可[保留改稿并反查已生成的对外文书](lawyer-guide.md)。
 - **[接手一件事](#接手一件事)**：接收 LexFlow 手机端扫码送来的材料，写好意见送回手机。
 
-企业法务和执业律师是两个入口，用的是同一批案件和记录。证据卡、软件比较和律师建议怎么用、有哪些限制，见 [evidence-and-software.md](evidence-and-software.md)。
+企业法务和执业律师是两个入口，用的是同一批案件和记录。证据卡、软件比较和律师建议的用法和限制见 [evidence-and-software.md](evidence-and-software.md)。在全仓检索中还能[追踪一段代码的版本演变](evidence-and-software.md#追踪一段代码的版本演变)，再[逐项核对所选片段并引用到初稿](evidence-and-software.md#把演变位置加入本案复核)。
 
 ## 一件案子怎么走
 
@@ -32,9 +32,9 @@
 
 ```bash
 cd backend
-uv sync --frozen --python 3.12
-uv run alembic -c alembic.ini upgrade head
-LEXFLOW_SEED_DEMO=true ALLOW_LOCAL_AI_FALLBACK=true uv run uvicorn app.main:app --reload --port 8000
+uv sync --frozen --python 3.12 --group software
+uv run --frozen --group software alembic -c alembic.ini upgrade head
+LEXFLOW_SEED_DEMO=true ALLOW_LOCAL_AI_FALLBACK=true uv run --frozen --group software uvicorn app.main:app --reload --port 8000
 ```
 
 表结构只由 Alembic 管理。启动时会核对版本，没升级就不启动。`LEXFLOW_SEED_DEMO=true` 写入示例案件，不设就是空库。接口说明在 <http://localhost:8000/docs>。
@@ -50,7 +50,7 @@ pnpm dev
 
 打开 <http://localhost:3000>。网页默认访问 `http://localhost:8000`；和后端部署在同一个域名下时，设 `NEXT_PUBLIC_API_BASE=/api`。
 
-Windows 上可以双击 `启动本地工作台.cmd`，安装步骤见 [local-windows.md](local-windows.md)。检测模型和演示素材不在仓库里，从[发布页](https://github.com/qwertyuiop315/LexFlow-original/releases/tag/v2026.10.23)下载资源包，把 `LexFlow-workbench/` 里的文件按相对路径放到仓库根目录。
+Windows 上可以双击 `启动本地工作台.cmd`，安装步骤见 [local-windows.md](local-windows.md)。检测模型和演示素材不在仓库里，从[发布页](https://github.com/qwertyuiop315/LexFlow-original/releases/tag/v2026.10.23)下载资源包，按相对路径复制其中的模型和演示素材，保留当前代码和本地配置。
 
 ## 接手一件事
 
@@ -97,7 +97,7 @@ LexFlow 手机端的用户想请人帮忙看一件事时：
 
 ```bash
 cd backend
-LEXFLOW_ACCESS_TOKEN="自己定的口令" uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
+LEXFLOW_ACCESS_TOKEN="自己定的口令" uv run --frozen --group software uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
 用启动脚本的，先停掉正在运行的服务，再设两个变量启动。macOS：
@@ -173,48 +173,18 @@ S3_REGION=auto
 
 ```bash
 cd backend
-uv run python scripts/seed_showcase.py --env-file .env.local
+uv run --frozen --group software python scripts/seed_showcase.py --env-file .env.local
 ```
 
 用虚构内容试一次模型和北大法宝，结果里不含密钥和正文：
 
 ```bash
-uv run python scripts/validate_external_integrations.py --env-file .env.local --output ../artifacts/provider-validation/summary.json
+uv run --frozen --group software python scripts/validate_external_integrations.py --env-file .env.local --output ../artifacts/provider-validation/summary.json
 ```
 
 ## 数据库升级和回滚
 
-升级前先备份，再执行 `alembic -c alembic.ini upgrade head`。
-
-最早的版本没有用 Alembic 管理。已经有 `cases`、`documents`、`case_facts` 这些表、但没有版本记录的库，先登记再升级：
-
-```bash
-uv run alembic -c alembic.ini stamp 0001_baseline
-uv run alembic -c alembic.ini upgrade head
-```
-
-回滚用 `alembic -c alembic.ini downgrade <版本>`。回滚会删数据，程序也要同时换回对应的版本。
-
-| 从哪一版往回退 | 会删掉什么 |
-| --- | --- |
-| 0019 | 手机移交时一起交来、还没到期的原文件密文 |
-| 0018 | 手机移交过来的密文和还没取走的意见 |
-| 0017 | 证据原件、加工记录、复核和关联四张表 |
-| 0016 | 技能调用记录里的版本、输入输出摘要和复核状态 |
-| 0015 | 法律支持方案、支持点，以及排序说明 |
-| 0014 | 技能名称和执行方式 |
-| 0013 | 系统设置和模型调用记录 |
-| 0012 | 推理快照、请求权、要件、事实关联和争点节点 |
-| 0011 | 争点的类型、要件和举证责任，案件的诉求、抗辩和程序阶段 |
-| 0010 | 回收站状态 |
-| 0009 | 全部类案检索数据 |
-| 0008 | 全部法律研究数据 |
-| 0007 | 脱敏的策略、风险、检测方式和错误信息 |
-| 0006 | 意见书的版本和摘要 |
-| 0005 | 分析的版本 |
-| 0004 | 材料和事实的版本 |
-| 0003 | 全部脱敏记录 |
-| 0002 | 事实来源，以及材料的校验值、存储位置和处理状态 |
+先停机并[备份工作台](workspace-backup.md)，再按[迁移说明](deployment.md#数据库升级和回滚)在副本验证 `0030_case_ids`。启用律所模式的实例请保留原 `LEXFLOW_FIRM_KEY`。成员权限、材料授权与文书复核见[律师操作指南](lawyer-guide.md)。
 
 ## 打包和部署
 
@@ -224,10 +194,8 @@ uv run alembic -c alembic.ini upgrade head
 
 在 `dist/` 生成压缩包和校验文件，不上传。数据库、上传材料、环境文件、凭据和缓存都不会打进去，打包前还会扫一遍常见的密钥格式。
 
-- 云端部署：[deployment.md](deployment.md)、[cloud-deployment.md](cloud-deployment.md)
+- 云端部署：[deployment.md](deployment.md)
 - 本地视觉模型：[local-vision.md](local-vision.md)
-- 录屏：[recording-guide.md](recording-guide.md)
-- 以前的报告：[history/](history/README.md)
 
 ## 代码怎么分
 

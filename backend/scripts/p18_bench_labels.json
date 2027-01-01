@@ -1,0 +1,354 @@
+{
+  "K01": {
+    "support": [
+      "E4"
+    ],
+    "oppose": [
+      "E2"
+    ],
+    "abstain": false,
+    "domain": "付款",
+    "split": "fit",
+    "family": "F01"
+  },
+  "K02": {
+    "support": [],
+    "oppose": [
+      "E2"
+    ],
+    "abstain": true,
+    "domain": "付款",
+    "split": "fit",
+    "family": "F01"
+  },
+  "K03": {
+    "support": [
+      "E1"
+    ],
+    "oppose": [
+      "E3"
+    ],
+    "abstain": false,
+    "domain": "交付",
+    "split": "fit",
+    "family": "F02"
+  },
+  "K04": {
+    "support": [
+      "E1"
+    ],
+    "oppose": [],
+    "abstain": true,
+    "domain": "交付",
+    "split": "fit",
+    "family": "F02"
+  },
+  "K05": {
+    "support": [
+      "E2"
+    ],
+    "oppose": [
+      "E1"
+    ],
+    "abstain": false,
+    "domain": "版本",
+    "split": "fit",
+    "family": "F03"
+  },
+  "K06": {
+    "support": [],
+    "oppose": [
+      "E4"
+    ],
+    "abstain": true,
+    "domain": "版本",
+    "split": "fit",
+    "family": "F03"
+  },
+  "K07": {
+    "support": [
+      "E5"
+    ],
+    "oppose": [
+      "E3"
+    ],
+    "abstain": false,
+    "domain": "许可",
+    "split": "fit",
+    "family": "F04"
+  },
+  "K08": {
+    "support": [
+      "E2"
+    ],
+    "oppose": [],
+    "abstain": true,
+    "domain": "许可",
+    "split": "fit",
+    "family": "F04"
+  },
+  "K09": {
+    "support": [
+      "E5"
+    ],
+    "oppose": [
+      "E1"
+    ],
+    "abstain": false,
+    "domain": "时间",
+    "split": "fit",
+    "family": "F05"
+  },
+  "K10": {
+    "support": [],
+    "oppose": [
+      "E2"
+    ],
+    "abstain": true,
+    "domain": "时间",
+    "split": "fit",
+    "family": "F05"
+  },
+  "K11": {
+    "support": [
+      "E5"
+    ],
+    "oppose": [
+      "E1"
+    ],
+    "abstain": false,
+    "domain": "金额",
+    "split": "fit",
+    "family": "F06"
+  },
+  "K12": {
+    "support": [
+      "E2"
+    ],
+    "oppose": [],
+    "abstain": true,
+    "domain": "金额",
+    "split": "fit",
+    "family": "F06"
+  },
+  "K13": {
+    "support": [
+      "E1"
+    ],
+    "oppose": [
+      "E3"
+    ],
+    "abstain": false,
+    "domain": "通知",
+    "split": "fit",
+    "family": "F07"
+  },
+  "K14": {
+    "support": [],
+    "oppose": [
+      "E1"
+    ],
+    "abstain": true,
+    "domain": "通知",
+    "split": "fit",
+    "family": "F07"
+  },
+  "K15": {
+    "support": [
+      "E1"
+    ],
+    "oppose": [
+      "E5"
+    ],
+    "abstain": false,
+    "domain": "人名",
+    "split": "fit",
+    "family": "F08"
+  },
+  "K16": {
+    "support": [
+      "E5"
+    ],
+    "oppose": [],
+    "abstain": true,
+    "domain": "人名",
+    "split": "fit",
+    "family": "F08"
+  },
+  "K17": {
+    "support": [
+      "E1"
+    ],
+    "oppose": [
+      "E4"
+    ],
+    "abstain": false,
+    "domain": "转账",
+    "split": "test",
+    "family": "F09"
+  },
+  "K18": {
+    "support": [],
+    "oppose": [
+      "E2"
+    ],
+    "abstain": true,
+    "domain": "转账",
+    "split": "test",
+    "family": "F09"
+  },
+  "K19": {
+    "support": [
+      "E2"
+    ],
+    "oppose": [
+      "E5"
+    ],
+    "abstain": false,
+    "domain": "软件",
+    "split": "test",
+    "family": "F10"
+  },
+  "K20": {
+    "support": [
+      "E1"
+    ],
+    "oppose": [],
+    "abstain": true,
+    "domain": "软件",
+    "split": "test",
+    "family": "F10"
+  },
+  "K21": {
+    "support": [
+      "E1"
+    ],
+    "oppose": [
+      "E5"
+    ],
+    "abstain": false,
+    "domain": "出版",
+    "split": "test",
+    "family": "F11"
+  },
+  "K22": {
+    "support": [],
+    "oppose": [
+      "E1"
+    ],
+    "abstain": true,
+    "domain": "出版",
+    "split": "test",
+    "family": "F11"
+  },
+  "K23": {
+    "support": [
+      "E2"
+    ],
+    "oppose": [
+      "E1"
+    ],
+    "abstain": false,
+    "domain": "举证",
+    "split": "test",
+    "family": "F12"
+  },
+  "K24": {
+    "support": [
+      "E3"
+    ],
+    "oppose": [],
+    "abstain": true,
+    "domain": "举证",
+    "split": "test",
+    "family": "F12"
+  },
+  "K25": {
+    "support": [
+      "E4"
+    ],
+    "oppose": [
+      "E5"
+    ],
+    "abstain": false,
+    "domain": "合同",
+    "split": "test",
+    "family": "F13"
+  },
+  "K26": {
+    "support": [],
+    "oppose": [
+      "E1"
+    ],
+    "abstain": true,
+    "domain": "合同",
+    "split": "test",
+    "family": "F13"
+  },
+  "K27": {
+    "support": [
+      "E1"
+    ],
+    "oppose": [
+      "E5"
+    ],
+    "abstain": false,
+    "domain": "平台",
+    "split": "test",
+    "family": "F14"
+  },
+  "K28": {
+    "support": [
+      "E1"
+    ],
+    "oppose": [],
+    "abstain": true,
+    "domain": "平台",
+    "split": "test",
+    "family": "F14"
+  },
+  "K29": {
+    "support": [
+      "E4"
+    ],
+    "oppose": [
+      "E1"
+    ],
+    "abstain": false,
+    "domain": "主体",
+    "split": "test",
+    "family": "F15"
+  },
+  "K30": {
+    "support": [],
+    "oppose": [
+      "E4"
+    ],
+    "abstain": true,
+    "domain": "主体",
+    "split": "test",
+    "family": "F15"
+  },
+  "K31": {
+    "support": [
+      "E1"
+    ],
+    "oppose": [
+      "E3"
+    ],
+    "abstain": false,
+    "domain": "收款",
+    "split": "test",
+    "family": "F16"
+  },
+  "K32": {
+    "support": [
+      "E4"
+    ],
+    "oppose": [],
+    "abstain": true,
+    "domain": "收款",
+    "split": "test",
+    "family": "F16"
+  }
+}
